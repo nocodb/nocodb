@@ -513,4 +513,19 @@ describe('getAbbreviationSearchHalfWidth', () => {
     expect(getAbbreviationSearchHalfWidth('1M', number, 1000000)).toBe(50000);
     expect(getAbbreviationSearchHalfWidth('1.2M', number, 1200000)).toBe(50000);
   });
+
+  it('rounds ties half up so a cell stays in its own bucket', () => {
+    const auto = { abbreviate: NumberAbbreviationType.Auto };
+    expect(abbreviateNumber(1150000, auto)).toBe('1.2M');
+    expect(abbreviateNumber(1450000, auto)).toBe('1.5M');
+    expect(abbreviateNumber(-1250000, auto)).toBe('-1.2M');
+    expect(
+      formatCurrencyValue(1005000, {
+        currency_locale: 'en-US',
+        currency_code: 'USD',
+        precision: 2,
+        abbreviate: 'million',
+      })
+    ).toBe('$1.01M');
+  });
 });

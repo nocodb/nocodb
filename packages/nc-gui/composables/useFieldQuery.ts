@@ -3,14 +3,18 @@ import {
   ColumnHelper,
   type ColumnType,
   FormulaDataTypes,
+  NumberAbbreviationType,
   SqlUiFactory,
   type TableType,
   UITypes,
+  extractNumberAbbreviation,
   getAbbreviationSearchHalfWidth,
   getRollupResultUidt,
   isNumericCol,
   isVirtualCol,
   ncIsNaN,
+  parseProp,
+  resolveNumberAbbreviation,
 } from 'nocodb-sdk'
 import { linkDisplaySearchClause } from '~/utils/linkedRecordDisplay'
 
@@ -207,8 +211,15 @@ export function useFieldQuery() {
 
     if (abbreviationHalfWidth) {
       // toPrecision drops float drift: 1234.5 - 0.05 is 1234.4499999999998
-      const lower = Number((expanded - abbreviationHalfWidth).toPrecision(15))
-      const upper = Number((expanded + abbreviationHalfWidth).toPrecision(15))
+      let lower = Number((expanded - abbreviationHalfWidth).toPrecision(15))
+      let upper = Number((expanded + abbreviationHalfWidth).toPrecision(15))
+
+      // Auto mode shows a unit only once a value rounds up to it (999,950 -> 1M, 960,000 -> 960K)
+      if (resolveNumberAbbreviation(parseProp(col.meta)) === NumberAbbreviationType.Auto) {
+        const unitFloor = extractNumberAbbreviation(query!).multiplier - abbreviationHalfWidth / 1000
+        if (expanded > 0) lower = Math.max(lower, unitFloor)
+        else upper = Math.min(upper, -unitFloor)
+      }
 
       if (params.getWhereQueryAs === 'object') {
         return [

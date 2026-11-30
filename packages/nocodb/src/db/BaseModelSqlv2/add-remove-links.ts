@@ -471,7 +471,12 @@ const missingIdsByPk = (
   const pkKey = (v: unknown) =>
     String(getCompositePkValue(table.primaryKeys, v));
   const found = new Set(rows.map(pkKey));
-  return ids.filter((id) => !found.has(pkKey(id)));
+  // single pk: ids may also be keyed by column id
+  const idKey =
+    table.primaryKeys.length === 1
+      ? (id: unknown) => String(plainIds([id], table)[0])
+      : pkKey;
+  return ids.filter((id) => !found.has(idKey(id)));
 };
 
 /** {@link captureLinkHooks} for one row's link field written outside `addLinks` / `removeLinks`. */

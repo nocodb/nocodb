@@ -136,6 +136,29 @@ export const extractUserKeys = (modelValue?: UserFieldRecordType[] | UserFieldRe
   return (Array.isArray(value) ? value : [value]).map((item) => item?.id || item?.email).filter((k): k is string => !!k)
 }
 
+/**
+ * Cell value after adding invited users: multi appends to the stored keys, single keeps the last invitee.
+ * Returns undefined when no invited email resolves to a base user yet.
+ */
+export const addInvitedUsersToValue = ({
+  value,
+  emails,
+  baseUsers,
+  isMultiple,
+}: {
+  value?: UserFieldRecordType[] | UserFieldRecordType | string | null
+  emails: string[]
+  baseUsers: Pick<UserType, 'id' | 'email'>[]
+  isMultiple: boolean
+}): string | undefined => {
+  const byEmail = new Map(baseUsers.filter((user) => user.email).map((user) => [user.email!.toLowerCase(), user.id]))
+
+  const ids = emails.map((email) => byEmail.get(email.trim().toLowerCase())).filter((id): id is string => !!id)
+  if (!ids.length) return undefined
+
+  return isMultiple ? [...new Set([...extractUserKeys(value), ...ids])].join(',') : ids[ids.length - 1]
+}
+
 export interface SelectedUserType {
   label: string
   value: string

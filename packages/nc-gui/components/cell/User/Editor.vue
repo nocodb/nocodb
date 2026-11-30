@@ -2,7 +2,7 @@
 import { Checkbox, CheckboxGroup, Radio, RadioGroup } from 'ant-design-vue'
 import type { Select as AntSelect } from 'ant-design-vue'
 import { CURRENT_USER_TOKEN, type UserFieldRecordType } from 'nocodb-sdk'
-import { extractUserKeys, getOptions, getSelectedUsers, getSystemUserFilterOptions } from './utils'
+import { addInvitedUsersToValue, extractUserKeys, getOptions, getSelectedUsers, getSystemUserFilterOptions } from './utils'
 import MdiCloseCircle from '~icons/mdi/close-circle'
 
 interface Props {
@@ -392,19 +392,13 @@ function openInviteDlg(email = '', addToRecord = false) {
 }
 
 function addUsersToRecord(baseId: string, emails: string[]) {
-  const byEmail = new Map(
-    (basesUser.value.get(baseId) || []).filter((user) => user.email).map((user) => [user.email!.toLowerCase(), user]),
-  )
-
-  // Invite order, so a single-user cell keeps the last one invited.
-  const ids = emails.map((email) => byEmail.get(email.trim().toLowerCase())?.id).filter((id): id is string => !!id)
-  if (!ids.length) return
-
-  if (isMultiple.value) {
-    emit('update:modelValue', [...new Set([...extractUserKeys(modelValue), ...ids])].join(','))
-  } else {
-    emit('update:modelValue', ids[ids.length - 1])
-  }
+  const value = addInvitedUsersToValue({
+    value: modelValue,
+    emails,
+    baseUsers: basesUser.value.get(baseId) || [],
+    isMultiple: isMultiple.value,
+  })
+  if (value !== undefined) emit('update:modelValue', value)
 }
 
 // check if user is part of the base

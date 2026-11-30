@@ -9544,6 +9544,7 @@
       "unableToCreateRecordInThisView": "Unable to create a record in this view",
       "draggedContentIsNotTypeOfImage": "Dragged content is not type of image",
       "fieldToParseImageData": "Field to parse image data",
+      "sharedFormDropImageFile": "Download the image and upload the file instead",
       "someOfTheRequiredFieldsAreEmpty": "Some of the required fields are empty",
       "columnVisibilityUpdateFailed": "Failed to update field visibility",
       "unsupportedCharacter": "Unsupported character: {char}",

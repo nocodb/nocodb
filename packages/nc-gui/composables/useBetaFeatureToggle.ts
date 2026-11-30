@@ -54,6 +54,14 @@ const FEATURES = [
     isEE: true,
   },
   {
+    id: 'hide_new_fields',
+    title: 'Hide new fields in all views',
+    description: 'Show the "Hide new fields in all views" switch in the table menu.',
+    enabled: false,
+    version: 1,
+    isEngineering: true,
+  },
+  {
     id: 'integrations',
     get title() {
       return getI18n().global.t('general.integrations')

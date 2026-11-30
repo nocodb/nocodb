@@ -35,6 +35,8 @@ const { isUIAllowed, environmentRestrictionReason } = useRoles()
 
 const { isMobileMode } = useGlobal()
 
+const { isFeatureEnabled } = useBetaFeatureToggle()
+
 const { $e, $api } = useNuxtApp()
 
 const { isMysql, isPg } = useBase()
@@ -797,7 +799,7 @@ const isMmTable = computed(() => !!table.value?.mm)
                       :order="table.order"
                       @close-modal="isOptionsOpen = false"
                     />
-                    <template v-if="canUserEditEmote && table.type === 'table'">
+                    <template v-if="canUserEditEmote && table.type === 'table' && isFeatureEnabled(FEATURE_FLAG.HIDE_NEW_FIELDS)">
                       <NcDivider />
                       <NcTooltip :title="tableIconEditReason ? $t(tableIconEditReason) : ''" :disabled="!tableIconEditReason">
                         <NcMenuItem

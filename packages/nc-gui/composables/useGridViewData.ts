@@ -557,6 +557,7 @@ export function useGridViewData(
               {} as Record<string, any>,
             ),
           })),
+          { allowFormerMembers },
         )
         newRows = []
       } else {
@@ -673,7 +674,10 @@ export function useGridViewData(
           ),
         }))
         const insertData = insertRows.map((row) => cleanRow(row.row))
-        const insertedPks = await interfaceDataApi.bulkUpsertRows({ insertRows: insertData, updateRows: updateData })
+        const insertedPks = await interfaceDataApi.bulkUpsertRows(
+          { insertRows: insertData, updateRows: updateData },
+          { allowFormerMembers },
+        )
 
         bulkUpsertedRows = [
           ...insertedPks.map((pk, i) => ({ ...insertData[i], ...pk })),

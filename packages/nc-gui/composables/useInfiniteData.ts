@@ -1779,7 +1779,7 @@ export function useInfiniteData(args: {
       }
 
       const insertedData = interfaceDataApi
-        ? await interfaceDataApi.insertRow({ ...insertObj, ...(ltarState || {}) }, { before: beforeRowID })
+        ? await interfaceDataApi.insertRow({ ...insertObj, ...(ltarState || {}) }, { before: beforeRowID, allowFormerMembers })
         : await $api.dbViewRow.create(
             NOCO,
             metaValue?.base_id ?? (base?.value.id as string),
@@ -1897,7 +1897,7 @@ export function useInfiniteData(args: {
       const id = extractPkFromRow(toUpdate.row, metaValue?.columns as ColumnType[])
 
       const updatedRowData: Record<string, any> = interfaceDataApi
-        ? await interfaceDataApi.updateRow(id, { [property]: toUpdate.row[property] ?? null })
+        ? await interfaceDataApi.updateRow(id, { [property]: toUpdate.row[property] ?? null }, { allowFormerMembers })
         : await $api.dbViewRow.update(
             NOCO,
             metaValue?.base_id ?? (base?.value.id as string),

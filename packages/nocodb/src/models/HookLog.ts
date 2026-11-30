@@ -26,6 +26,7 @@ export default class HookLog implements HookLogType {
   execution_time?: string;
   response?: string;
   triggered_by?: string;
+  error_notified_at?: string;
 
   constructor(hookLog: Partial<HookLog>) {
     Object.assign(this, hookLog);
@@ -103,6 +104,7 @@ export default class HookLog implements HookLogType {
       'execution_time',
       'response',
       'triggered_by',
+      'error_notified_at',
     ]);
 
     const hook = await Hook.get(context, hookLog.fk_hook_id, false, ncMeta);

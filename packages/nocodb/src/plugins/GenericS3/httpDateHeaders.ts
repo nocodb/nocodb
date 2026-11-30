@@ -3,15 +3,19 @@ import type { S3 as S3Client } from '@aws-sdk/client-s3';
 // Response headers the S3 client parses as RFC 7231 dates (`expires` the SDK already tolerates).
 const DATE_HEADERS = ['last-modified', 'x-amz-abort-date'];
 
-const IMF_FIXDATE =
-  /^[A-Z][a-z]{2}, \d{2} [A-Z][a-z]{2} \d{4} \d{2}:\d{2}:\d{2} GMT$/;
+// IMF-fixdate, RFC 850 and asctime: the forms the SDK parser accepts.
+const HTTP_DATE = [
+  /^[A-Z][a-z]{2}, \d{2} [A-Z][a-z]{2} \d{4} \d{2}:\d{2}:\d{2} GMT$/,
+  /^[A-Z][a-z]+, \d{2}-[A-Z][a-z]{2}-\d{2} \d{2}:\d{2}:\d{2} GMT$/,
+  /^[A-Z][a-z]{2} [A-Z][a-z]{2} [ \d]\d \d{2}:\d{2}:\d{2} \d{4}$/,
+];
 
 // Go-style `2026-01-22 10:31:53.050863199 +0000 UTC`, sent by Wasabi.
 const GO_DATE =
   /^(\d{4}-\d{2}-\d{2}) (\d{2}:\d{2}:\d{2})(\.\d{1,3})?\d* ([+-]\d{2})(\d{2})\b/;
 
 export function toHttpDate(value: string): string | undefined {
-  if (IMF_FIXDATE.test(value)) return value;
+  if (HTTP_DATE.some((re) => re.test(value))) return value;
 
   const go = GO_DATE.exec(value);
   const time = go

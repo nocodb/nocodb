@@ -152,9 +152,9 @@ watch(
     .nc-key-value-content {
       @apply flex items-start gap-2 flex-1;
 
-      // Same height as the value editor beside it.
+      // Same height and corners as the value field beside it.
       > .ant-input {
-        @apply h-10 rounded-lg;
+        @apply !h-[38px] !rounded-lg;
       }
     }
   }

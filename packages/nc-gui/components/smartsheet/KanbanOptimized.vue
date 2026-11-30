@@ -876,6 +876,8 @@ const expandedFormOnRowIdDlg = computed({
 const expandFormClick = async (e: MouseEvent, row: RowType) => {
   const target = e.target as HTMLElement
   if (target.closest('.arrow') || target.closest('.slick-dots')) return
+  // The link's own handler opens it
+  if (target.closest('a.nc-cell-field-link')) return
   if (e.target as HTMLElement) {
     expandForm(row)
   }
@@ -3344,6 +3346,15 @@ const { onCardEnter, onCardLeave } = useCardCommands({
 
 .nc-card-col-wrapper {
   @apply !text-small !leading-[18px];
+
+  // Fields ignore pointer events so a click opens the record; URL, email, phone and formula links stay clickable,
+  // except inside lookups and link chips
+  :deep(
+      :is(.nc-cell-url, .nc-cell-email, .nc-cell-phonenumber, .nc-virtual-cell-formula)
+        a.nc-cell-field-link:not(.nc-virtual-cell:not(.nc-virtual-cell-formula) *)
+    ) {
+    @apply pointer-events-auto;
+  }
 
   .nc-cell,
   .nc-virtual-cell {

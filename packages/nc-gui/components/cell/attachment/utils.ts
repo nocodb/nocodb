@@ -362,12 +362,6 @@ export const [useProvideAttachmentCell, useAttachmentCell] = useInjectionState(
       } else if (event) {
         event.preventDefault()
 
-        // A dropped web image arrives as a URL, which public forms refuse
-        if (isSharedForm.value) {
-          message.error(t('msg.error.sharedFormDropImageFile'))
-          return
-        }
-
         // Sanitize the dataTransfer HTML string
         const sanitizedHtml = DOMPurify.sanitize(event.dataTransfer?.getData('text/html') ?? '') ?? ''
 
@@ -375,6 +369,12 @@ export const [useProvideAttachmentCell, useAttachmentCell] = useInjectionState(
 
         if (!imageUrl) {
           message.error(t('msg.error.draggedContentIsNotTypeOfImage'))
+          return
+        }
+
+        // A dropped web image arrives as a URL, which public forms refuse
+        if (isSharedForm.value) {
+          message.error(t('msg.error.sharedFormDropImageFile'))
           return
         }
 

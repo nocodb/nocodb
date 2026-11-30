@@ -28,7 +28,7 @@ import { DataReflection, Integration, Store } from '~/models';
 import { getRedisURL } from '~/helpers/redisHelpers';
 import { ncStaticOptions } from '~/helpers/staticAssets';
 import { RedisIoAdapter } from '~/gateways/RedisIoAdapter';
-import { DEFAULT_APP_SETTINGS } from '~/interface/AppSettings';
+import { getDefaultAppSettings } from '~/interface/AppSettings';
 import { NC_APP_SETTINGS } from '~/constants';
 import { toAppUrl } from '~/helpers/basePath';
 
@@ -386,16 +386,16 @@ export default class Noco {
 
       if (storeData?.value) {
         this._appSettings = {
-          ...DEFAULT_APP_SETTINGS,
+          ...getDefaultAppSettings(),
           ...JSON.parse(storeData.value),
         };
       } else {
-        this._appSettings = { ...DEFAULT_APP_SETTINGS };
+        this._appSettings = getDefaultAppSettings();
       }
     } catch (error) {
       // Log error but don't fail - use defaults
       console.error('Failed to load app settings, using defaults:', error);
-      this._appSettings = { ...DEFAULT_APP_SETTINGS };
+      this._appSettings = getDefaultAppSettings();
     }
   }
 

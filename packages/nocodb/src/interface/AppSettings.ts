@@ -48,3 +48,17 @@ export const DEFAULT_APP_SETTINGS: AppSettings = {
   allow_reporting_abuse: true,
   abuse_contact_email: '',
 };
+
+/** Defaults with env overrides applied; a value stored from the UI takes precedence. */
+export function getDefaultAppSettings(): AppSettings {
+  const inviteOnlyEnv = process.env.NC_INVITE_ONLY_SIGNUP?.trim().toLowerCase();
+
+  return {
+    ...DEFAULT_APP_SETTINGS,
+    ...(inviteOnlyEnv
+      ? {
+          invite_only_signup: inviteOnlyEnv === 'true' || inviteOnlyEnv === '1',
+        }
+      : {}),
+  };
+}

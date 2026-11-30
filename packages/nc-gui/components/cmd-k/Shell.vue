@@ -317,6 +317,12 @@ onClickOutside(contentEl, () => {
   }
 }
 
+// The tooltip renders outside `.nc-cmdk`; a tight box so the mark doesn't fill the line.
+.nc-cmdk-tooltip-mark {
+  @apply inline-block rounded px-0.5 py-0;
+  line-height: 1.15;
+}
+
 .nc-cmdk-modal-enter-active,
 .nc-cmdk-modal-leave-active {
   transition: opacity 160ms cubic-bezier(0.2, 0, 0, 1);

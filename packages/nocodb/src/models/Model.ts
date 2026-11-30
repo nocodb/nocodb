@@ -1535,6 +1535,10 @@ export default class Model implements TableType {
       prepareForResponse(updateObj),
     );
 
+    if ('description' in updateObj) {
+      cleanCommandPaletteCache(context.workspace_id).catch(() => {});
+    }
+
     return res;
   }
 
@@ -1587,6 +1591,9 @@ export default class Model implements TableType {
       `${CacheScope.MODEL}:${tableId}`,
       prepareForResponse(updateObj),
     );
+    if ('description' in updateObj) {
+      cleanCommandPaletteCache(context.workspace_id).catch(() => {});
+    }
     return true;
   }
 }

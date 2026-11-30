@@ -186,6 +186,8 @@ export function useSmartsheetCommands(ext: CmdSmartsheetExt = {}) {
     })
     await setMeta(newMeta)
 
+    refreshCommandPalette()
+
     $e('a:table:description:update')
   }
 

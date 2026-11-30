@@ -1,3 +1,4 @@
+import { toRaw } from 'vue'
 import { commandScore } from '~/components/cmd-k/command-score'
 import type { CmdCommand, CmdContext, CmdLevel, CmdProvider } from '~/lib/types'
 
@@ -297,8 +298,17 @@ function matchCmdToken(token: string, words: string[], text: string) {
 }
 
 /** 0 when some meaningful query word matches nothing; otherwise the mean of per-word scores. */
-/** Field weights: what the row says outranks its keywords, its hint and its section. */
-const CMD_FIELD_WEIGHTS = [1, 0.75, 0.6, 0.5]
+/** Field weights: what the row says outranks its keywords, hint, section and description. */
+const CMD_FIELD_WEIGHTS = [1, 0.75, 0.6, 0.5, 0.4]
+
+const CMD_DESCRIPTION_FIELD = 4
+
+/** Whether the latest search matched the command only through its description; keyed on the raw object, as rows get proxies. */
+const descriptionMatch = new WeakMap<CmdCommand, boolean>()
+
+export function isCmdDescriptionMatch(command: CmdCommand) {
+  return descriptionMatch.get(toRaw(command)) ?? false
+}
 
 function scoreCmdCommand(command: CmdCommand, tokens: string[], normalizedQuery: string) {
   const title = normalizedOf(command.title).text
@@ -307,22 +317,31 @@ function scoreCmdCommand(command: CmdCommand, tokens: string[], normalizedQuery:
     normalizedOf(command.keywords?.join(' ') ?? ''),
     normalizedOf(command.hint ?? ''),
     normalizedOf(command.section ?? ''),
+    normalizedOf(command.description ?? ''),
   ].map((field, i) => ({ ...field, weight: CMD_FIELD_WEIGHTS[i]! }))
+  let needsDescription = false
+  descriptionMatch.set(toRaw(command), false)
 
   // A query of only filler words ("go to") must match them all, or every row with "to" qualifies.
   const fillersOptional = !tokens.every((token) => CMD_FILLER_WORDS.has(token))
   let total = 0
   let counted = 0
   for (const token of tokens) {
-    const best = Math.max(...fields.map((field) => matchCmdToken(token, field.words, field.text) * field.weight))
-    if (best === 0) {
-      if (fillersOptional && CMD_FILLER_WORDS.has(token)) continue
+    const scores = fields.map((field) => matchCmdToken(token, field.words, field.text) * field.weight)
+    const onlyDescription = scores.every((score, i) => i === CMD_DESCRIPTION_FIELD || score === 0)
+    const optionalFiller = fillersOptional && CMD_FILLER_WORDS.has(token)
+    // Descriptions are prose: a filler ("to", "the") found only there doesn't count as a match.
+    if (Math.max(...scores) === 0 || (onlyDescription && optionalFiller)) {
+      if (optionalFiller) continue
       return 0
     }
+    const best = Math.max(...scores)
+    if (onlyDescription) needsDescription = true
     total += best
     counted++
   }
   if (!counted) return 0
+  descriptionMatch.set(toRaw(command), needsDescription)
 
   const exact = title === normalizedQuery ? 0.5 : title.startsWith(normalizedQuery) ? 0.25 : 0
   return total / counted + exact
@@ -345,7 +364,7 @@ export function searchCmdCommands(
   const tokens = normalizedQuery.split(' ')
   const candidates = expandCmdChildren(commands, tokens)
 
-  const rank = (scoreOf: (command: CmdCommand) => number) =>
+  const rank = (scoreOf: (command: CmdCommand) => number, lastOf: (command: CmdCommand) => boolean = () => false) =>
     candidates
       .map((command, index) => {
         const textScore = scoreOf(command)
@@ -356,14 +375,16 @@ export function searchCmdCommands(
           cmdUsageBoost(usage, command.id) +
           // A query that also names the option ("set stage won") runs the option, not its menu.
           (childOnlyMatch.get(command) ? 0.15 : 0)
-        return { command, index, textScore, score: textScore * (1 + boost) }
+        return { command, index, textScore, score: textScore * (1 + boost), last: lastOf(command) }
       })
       .filter(({ textScore }) => textScore > 0)
-      .sort((a, b) => b.score - a.score || a.index - b.index)
+      .sort((a, b) => Number(a.last) - Number(b.last) || b.score - a.score || a.index - b.index)
       .map(({ command }) => command)
 
-  const strict = rank((command) => scoreCmdCommand(command, tokens, normalizedQuery))
-  if (strict.length) return strict
+  // Rows matched only through their description come after every other match.
+  const strict = rank((command) => scoreCmdCommand(command, tokens, normalizedQuery), isCmdDescriptionMatch)
+  // Description-only rows mustn't hide a typo or abbreviation match on a title: those still come first.
+  if (strict.some((command) => !isCmdDescriptionMatch(command))) return strict
 
   // Typos and abbreviations: keep only fuzzy matches close to the best one. commandScore is 0 unless every
   // query character occurs in the title (transpositions included), so that check skips most titles exactly.
@@ -379,10 +400,52 @@ export function searchCmdCommands(
     return score
   }
   const best = Math.max(0, ...candidates.map(fuzzyScore))
-  return rank((command) => {
+  const fuzzy = rank((command) => {
     const score = fuzzyScore(command)
     return score >= Math.max(CMD_FUZZY_MIN, best * 0.5) ? score : 0
   })
+  for (const command of fuzzy) descriptionMatch.set(toRaw(command), false)
+  return [...fuzzy, ...strict.filter((command) => !fuzzy.includes(command))]
+}
+
+const foldCmdText = (value: string) =>
+  value
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036F]/g, '')
+    .toLowerCase()
+
+/** The description around the first query word it contains, whitespace collapsed; `hit` is that word as written. */
+export function cmdDescriptionSnippet(description: string, query: string, radius = 60): { text: string; hit?: string } {
+  const text = description.replace(/\s+/g, ' ').trim()
+  // Search an accent-folded copy, as matching does; `origin` maps each folded char back to `text`.
+  let folded = ''
+  const origin: number[] = []
+  for (let i = 0; i < text.length; i++) {
+    const char = foldCmdText(text[i]!)
+    folded += char
+    for (let k = 0; k < char.length; k++) origin.push(i)
+  }
+  origin.push(text.length)
+  const words = foldCmdText(query)
+    .split(/[^\p{L}\p{N}]+/u)
+    .filter(Boolean)
+  const meaningful = words.filter((word) => !CMD_FILLER_WORDS.has(word))
+  const [at, length] = (meaningful.length ? meaningful : words)
+    .map((token) => {
+      const index = folded.indexOf(token)
+      return index < 0 ? ([-1, 0] as const) : ([origin[index]!, origin[index + token.length]! - origin[index]!] as const)
+    })
+    .filter(([index]) => index > -1)
+    .sort((a, b) => a[0] - b[0])[0] ?? [-1, 0]
+
+  if (at < 0) return { text: text.length > radius * 2 ? `${text.slice(0, radius * 2)}…` : text }
+
+  const start = Math.max(0, at - radius)
+  const end = Math.min(text.length, at + length + radius)
+  return {
+    text: `${start > 0 ? '…' : ''}${text.slice(start, end)}${end < text.length ? '…' : ''}`,
+    hit: text.slice(at, at + length),
+  }
 }
 
 /** Groups by section in order of first appearance; commands without one share an unnamed group. */

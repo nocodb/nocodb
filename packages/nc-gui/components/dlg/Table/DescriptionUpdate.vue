@@ -23,6 +23,8 @@ const baseStore = useBase()
 
 const { loadTables } = baseStore
 
+const { refreshCommandPalette } = useCommandPalette()
+
 const inputEl = ref<HTMLTextAreaElement>()
 
 const loading = ref(false)
@@ -98,6 +100,8 @@ const updateDescription = async () => {
       tableId: tableMeta.id as string,
     })
     await setMeta(newMeta)
+
+    refreshCommandPalette()
 
     $e('a:table:description:update')
 

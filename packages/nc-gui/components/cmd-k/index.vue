@@ -1158,6 +1158,7 @@ defineExpose({
                 :command="item.data.command"
                 :selected="selectedId === item.data.command.id"
                 :height="rowHeight"
+                :query="debouncedQuery"
                 :status="statusOf(item.data.command)"
                 :index-key="shortcutIndex(item.data.command)"
                 @hover="hoverRow(item.data.command.id)"

@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { CmdCommand } from '~/lib/types'
-import { cmdRowDomId } from '~/utils/commandPaletteUtils'
+import { cmdDescriptionSnippet, cmdRowDomId, isCmdDescriptionMatch } from '~/utils/commandPaletteUtils'
 
 /** One palette row; shared by Cmd+K, Cmd+L and Cmd+J. */
 const props = defineProps<{
@@ -11,6 +11,8 @@ const props = defineProps<{
   status?: { kind: 'pending' | 'success' | 'error'; text?: string }
   /** Number-key hint inside a submenu. */
   indexKey?: string
+  /** The typed query; marks the match in a description tooltip. */
+  query?: string
 }>()
 
 const emits = defineEmits<{
@@ -19,9 +21,20 @@ const emits = defineEmits<{
   open: []
 }>()
 
-/** `text` split around each case-insensitive occurrence of the command's `highlight`. */
-function markParts(text: string) {
-  const needle = props.command.highlight?.trim().toLowerCase()
+// The match flag isn't reactive: read the query first so the same row re-checks as the user types.
+const descriptionSnippet = computed(() => {
+  const query = props.query ?? ''
+  if (!props.command.description || !isCmdDescriptionMatch(props.command)) return undefined
+  return cmdDescriptionSnippet(props.command.description, query)
+})
+
+const descriptionParts = computed(() =>
+  descriptionSnippet.value ? markParts(descriptionSnippet.value.text, descriptionSnippet.value.hit) : [],
+)
+
+/** `text` split around each case-insensitive occurrence of `match` (the command's `highlight` by default). */
+function markParts(text: string, match = props.command.highlight) {
+  const needle = match?.trim().toLowerCase()
   if (!needle) return [{ text, hit: false }]
 
   const parts: { text: string; hit: boolean }[] = []
@@ -122,6 +135,21 @@ function onMouseMove(e: MouseEvent) {
         </div>
         <!-- Short of room, the value truncates well before the title does (it shrinks 4x as fast). -->
         <div v-else key="hints" class="flex items-center gap-2 ml-auto pl-2 min-w-0 flex-shrink-[4] children:flex-none">
+          <NcTooltip v-if="descriptionSnippet" placement="top" :tooltip-style="{ zIndex: 1100 }" class="flex">
+            <template #title>
+              <span class="font-semibold mr-1">{{ $t('general.description') }}:</span>
+              <template v-for="(part, i) of descriptionParts" :key="i">
+                <mark v-if="part.hit" class="nc-cmdk-tooltip-mark">{{ part.text }}</mark>
+                <template v-else>{{ part.text }}</template>
+              </template>
+            </template>
+            <GeneralIcon
+              icon="ncAlignLeft"
+              class="h-4 w-4 text-nc-content-gray-muted"
+              :aria-label="$t('labels.commandPalette.matchedDescription')"
+              data-testid="nc-cmdk-row-description-match"
+            />
+          </NcTooltip>
           <NcTooltip
             v-if="command.value"
             show-on-truncate-only

@@ -1,3 +1,4 @@
+import { Logger } from '@nestjs/common';
 import { isLTARType, ModelTypes, UITypes, ViewTypes } from 'nocodb-sdk';
 import { isMMOrMMLike, isVirtualCol, RelationTypes } from 'nocodb-sdk';
 import { pluralize, singularize } from 'inflection';
@@ -127,6 +128,32 @@ async function isMMRelationExist(
     }
   }
   return isExist;
+}
+
+const relationLogger = new Logger('populateMeta');
+
+// relationListAll returns one row per column pair. A link stores a single column
+// pair, so a multi-column FK constraint gets no link and its columns stay plain.
+export function excludeCompositeFkRelations<
+  T extends { tn: string; cstn?: string; ts?: string },
+>(relations: T[]): T[] {
+  const colCount = new Map<string, number>();
+  const key = (r: T) => `${r.ts ?? ''}\0${r.tn}\0${r.cstn}`;
+  for (const r of relations ?? []) {
+    if (!r.cstn) continue;
+    colCount.set(key(r), (colCount.get(key(r)) ?? 0) + 1);
+  }
+  const warned = new Set<string>();
+  return (relations ?? []).filter((r) => {
+    if (!r.cstn || colCount.get(key(r)) === 1) return true;
+    if (!warned.has(key(r))) {
+      warned.add(key(r));
+      relationLogger.warn(
+        `Skipping composite foreign key '${r.cstn}' on '${r.tn}': links support single-column keys only`,
+      );
+    }
+    return false;
+  });
 }
 
 // Linking inserts only the two FKs, so every other junction column must accept that.
@@ -362,11 +389,14 @@ export async function populateMeta(
   const virtualColumnsInsert = [];
 
   /* Get all relations */
-  const relations = (
-    await sqlClient.relationListAll({
-      schema: getSourceIntrospectionSchema(source),
-    })
-  )?.data?.list;
+  // relationListAll is untyped; keep it loose for the code below
+  const relations: any = excludeCompositeFkRelations(
+    (
+      await sqlClient.relationListAll({
+        schema: getSourceIntrospectionSchema(source),
+      })
+    )?.data?.list,
+  );
 
   info.relationsCount = relations.length;
 

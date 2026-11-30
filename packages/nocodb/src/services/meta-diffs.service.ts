@@ -37,6 +37,7 @@ import { formatLinkDbMapping } from '~/helpers/formatLinkDbMapping';
 import { getFormulasReferredTheColumn } from '~/helpers/formulaHelpers';
 import {
   canLinkThroughJunction,
+  excludeCompositeFkRelations,
   getNcSystemColumnUidts,
   mapNcSystemColumns,
   NC_CONVERTIBLE_SYSTEM_UIDTS,
@@ -241,6 +242,8 @@ export class MetaDiffsService {
         schema: getSourceIntrospectionSchema(source),
       })
     )?.data?.list;
+    // Composite FKs still match links made before they were skipped, but never add one.
+    const linkableRelations = excludeCompositeFkRelations(relationList);
 
     for (const table of tableList) {
       if (table.tn === 'nc_evolutions') continue;
@@ -701,7 +704,7 @@ export class MetaDiffsService {
       }
     }
 
-    for (const relation of relationList) {
+    for (const relation of linkableRelations) {
       if (
         !relation?.found?.[RelationTypes.BELONGS_TO] &&
         !relation?.found?.[RelationTypes.ONE_TO_ONE]

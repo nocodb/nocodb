@@ -2,6 +2,7 @@
 import {
   type ColumnType,
   type TableType,
+  UITypes,
   type ViewType,
   isCreatedOrLastModifiedTimeCol,
   isLinksOrLTAR,
@@ -16,6 +17,8 @@ const props = defineProps<{
   fields: string[]
   data: Row[]
   records: Row[]
+  /** Button fields render as real buttons and overflow the fixed row height. */
+  hideButtonFields?: boolean
 }>()
 
 const emits = defineEmits<{
@@ -33,7 +36,11 @@ const { getValidSearchQueryForColumn } = useFieldQuery()
 
 const _fields = computed<ColumnType[]>(() => {
   const conditionToCheck = (col: ColumnType) =>
-    !isSystemColumn(col) && !isPrimary(col) && !isLinksOrLTAR(col) && !isCreatedOrLastModifiedTimeCol(col)
+    !isSystemColumn(col) &&
+    !isPrimary(col) &&
+    !isLinksOrLTAR(col) &&
+    !isCreatedOrLastModifiedTimeCol(col) &&
+    !(props.hideButtonFields && col.uidt === UITypes.Button)
 
   if (propsFields.value?.length) {
     return (meta.value?.columns ?? []).filter((col) => propsFields.value.includes(col.title!) && conditionToCheck(col))

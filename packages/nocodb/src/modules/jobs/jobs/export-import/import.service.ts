@@ -129,6 +129,7 @@ export class ImportService {
       baseId: string;
       data: Array<any>;
       req: NcRequest;
+      idMap?: Map<string, string>;
     },
   ) {
     // Not Implemented

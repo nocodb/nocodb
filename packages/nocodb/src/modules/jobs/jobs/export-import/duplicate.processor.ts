@@ -294,6 +294,7 @@ export class DuplicateProcessor {
           baseId: targetBase.id,
           data: exportedScripts,
           req: req,
+          idMap,
         });
       }
 

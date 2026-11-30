@@ -246,7 +246,6 @@ export function useGridCommands(
             const colOptions = columnObj.colOptions as ButtonType | undefined
             if (columnObj.uidt !== UITypes.Button || !colOptions?.type || row.rowMeta.buttonDisabled?.[column.id]) continue
             if (colOptions.type === 'url' && !row.row[columnObj.title!]?.url) continue
-            if (colOptions.type === 'script' && interfacePageDataApi) continue
             if (colOptions.type === 'workflow' && interfacePageDataApi && !interfacePageDataApi.triggerButtonWorkflow) continue
             if (colOptions.type === 'ai' && !colOptions.fk_integration_id) continue
           }

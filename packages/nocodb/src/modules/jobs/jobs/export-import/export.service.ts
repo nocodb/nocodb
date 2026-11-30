@@ -99,6 +99,8 @@ export class ExportService {
 
     for (const script of scripts) {
       serializedScripts.push({
+        // Source id: import maps it to the copy so interface Run-script buttons follow.
+        id: script.id,
         title: script.title,
         script: script.script,
         description: script.description,

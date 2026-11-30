@@ -4,6 +4,8 @@ export const useActionPane = createSharedComposable(() => {
   const actionPanelSize = ref(40)
   const isPanelExpanded = ref(false)
 
+  const isInterfaceRunsOpen = ref(false)
+
   const toggleActionPanel = () => {}
 
   const openActionPane = () => {}
@@ -14,16 +16,20 @@ export const useActionPane = createSharedComposable(() => {
 
   const clearAllExecutions = () => {}
 
+  const clearFinishedExecutions = (..._args: any) => {}
+
   const executions = computed(() => [])
 
   return {
     isPanelExpanded,
+    isInterfaceRunsOpen,
     actionPanelSize,
     toggleActionPanel,
     openActionPane,
     addScriptExecution,
     removeScriptExecution,
     clearAllExecutions,
+    clearFinishedExecutions,
     executions,
     isViewActionsEnabled,
   }

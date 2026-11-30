@@ -14,6 +14,7 @@ const props = withDefaults(
     version?: 'v3' | 'v2'
     allowRecordCreation?: boolean
     records?: Row[]
+    hideButtonFields?: boolean
   }>(),
   {
     label: '- select a record -',
@@ -143,6 +144,16 @@ provide(MetaInj, tableMeta)
 const displayField = computed(() => (tableMeta?.value?.columns ?? []).find((c) => c.pv))
 
 const localState = ref()
+
+/** Picked row's display value — falls back to the bound value (v3 `{ id, fields }`) so a remounted picker still shows it. */
+const selectedDisplayValue = computed(() => {
+  const title = displayField.value?.title
+  if (!title) return undefined
+  if (localState.value?.row) return localState.value.row[title]
+
+  const bound = vModel.value as Record<string, any> | undefined
+  return bound?.fields?.[title] ?? bound?.row?.[title] ?? bound?.[title]
+})
 const resolveInput = async (row: Row) => {
   localState.value = row
   if (props.version === 'v2') {
@@ -197,8 +208,8 @@ whenever(isOpen, () => {
       :class="{ 'record-picker-active': isOpen, '!bg-nc-bg-gray-light': disabled }"
       class="!border-nc-border-gray-medium"
     >
-      <span v-if="displayField && localState?.row" class="truncate text-left !leading-[1.5]">
-        <SmartsheetPlainCell :model-value="localState?.row[displayField.title]" :column="displayField" />
+      <span v-if="displayField && selectedDisplayValue !== undefined" class="truncate text-left !leading-[1.5]">
+        <SmartsheetPlainCell :model-value="selectedDisplayValue" :column="displayField" />
       </span>
       <span
         v-else
@@ -247,6 +258,7 @@ whenever(isOpen, () => {
             :fields="fields"
             :meta="tableMeta"
             :where="debouncedSearch"
+            :hide-button-fields="hideButtonFields"
             @resolve="resolveInput"
           />
         </div>

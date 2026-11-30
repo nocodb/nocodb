@@ -25,6 +25,7 @@ import {
   dataWrapper,
   deletedColValue,
   extractIds,
+  getCompositePkValue,
   getOppositeRelationType,
   getRelatedLinksColumn,
   touchedLinkColumnIds,
@@ -460,6 +461,18 @@ const plainIds = (ids: unknown[], table: Model): Array<string | number> =>
       ? dataWrapper(id).getByColumnNameTitleOrId(table.primaryKey)
       : (id as string | number),
   );
+
+/** Requested ids with no matching row; `rows` must select every pk column. */
+const missingIdsByPk = (
+  ids: unknown[],
+  rows: Record<string, unknown>[],
+  table: Model,
+): unknown[] => {
+  const pkKey = (v: unknown) =>
+    String(getCompositePkValue(table.primaryKeys, v));
+  const found = new Set(rows.map(pkKey));
+  return ids.filter((id) => !found.has(pkKey(id)));
+};
 
 /** {@link captureLinkHooks} for one row's link field written outside `addLinks` / `removeLinks`. */
 export const captureLinkHookRowsForColumn = ({
@@ -1134,7 +1147,7 @@ export const addOrRemoveLinks = (baseModel: IBaseModelSqlV2) => {
           {
             const childRowsQb = baseModel
               .dbDriver(childTn)
-              .select(childTable.primaryKey.column_name);
+              .select(childTable.primaryKeys.map((pk) => pk.column_name));
 
             // Exclude soft-deleted target rows — see MM branch above.
             const childSoftDeleteFilter =
@@ -1151,14 +1164,8 @@ export const addOrRemoveLinks = (baseModel: IBaseModelSqlV2) => {
               });
             } else {
               childRowsQb.whereIn(
-                parentTable.primaryKey.column_name,
-                typeof childIds[0] === 'object'
-                  ? childIds.map((c) =>
-                      dataWrapper(c).getByColumnNameTitleOrId(
-                        parentTable.primaryKey,
-                      ),
-                    )
-                  : childIds,
+                childTable.primaryKey.column_name,
+                plainIds(childIds, childTable),
               );
             }
 
@@ -1171,9 +1178,10 @@ export const addOrRemoveLinks = (baseModel: IBaseModelSqlV2) => {
             );
 
             if (childRows.length !== childIds.length) {
-              const missingIds = childIds.filter(
-                (id) =>
-                  !childRows.find((r) => r[parentColumn.column_name] === id),
+              const missingIds = missingIdsByPk(
+                childIds,
+                childRows,
+                childTable,
               );
 
               NcError.get(baseModel.context).recordNotFound(
@@ -1663,25 +1671,19 @@ export const addOrRemoveLinks = (baseModel: IBaseModelSqlV2) => {
           {
             const childRowsQb = baseModel
               .dbDriver(childTn)
-              .select(childTable.primaryKey.column_name);
+              .select(childTable.primaryKeys.map((pk) => pk.column_name));
 
-            if (parentTable.primaryKeys.length > 1) {
+            if (childTable.primaryKeys.length > 1) {
               childRowsQb.where((qb) => {
                 for (const childId of childIds) {
-                  qb.orWhere(_wherePk(parentTable.primaryKeys, childId));
+                  qb.orWhere(_wherePk(childTable.primaryKeys, childId));
                 }
               });
-            } else if (typeof childIds[0] === 'object') {
-              childRowsQb.whereIn(
-                parentTable.primaryKey.column_name,
-                childIds.map((c) =>
-                  dataWrapper(c).getByColumnNameTitleOrId(
-                    parentTable.primaryKey,
-                  ),
-                ),
-              );
             } else {
-              childRowsQb.whereIn(parentTable.primaryKey.column_name, childIds);
+              childRowsQb.whereIn(
+                childTable.primaryKey.column_name,
+                plainIds(childIds, childTable),
+              );
             }
 
             const childRows = await childBaseModel.execAndParse(
@@ -1693,17 +1695,10 @@ export const addOrRemoveLinks = (baseModel: IBaseModelSqlV2) => {
             );
 
             if (childRows.length !== childIds.length) {
-              const missingIds = childIds.filter(
-                (id) =>
-                  !childRows.find(
-                    (r) =>
-                      r[parentColumn.column_name] ===
-                      (typeof id === 'object'
-                        ? dataWrapper(id).getByColumnNameTitleOrId(
-                            parentTable.primaryKey,
-                          )
-                        : id),
-                  ),
+              const missingIds = missingIdsByPk(
+                childIds,
+                childRows,
+                childTable,
               );
 
               NcError.get(baseModel.context).recordNotFound(
@@ -1720,22 +1715,16 @@ export const addOrRemoveLinks = (baseModel: IBaseModelSqlV2) => {
               dataWrapper(row).getByColumnNameTitleOrId(parentColumn),
             );
 
-          if (parentTable.primaryKeys.length > 1) {
+          if (childTable.primaryKeys.length > 1) {
             childRowsQb.where((qb) => {
               for (const childId of childIds) {
-                qb.orWhere(_wherePk(parentTable.primaryKeys, childId));
+                qb.orWhere(_wherePk(childTable.primaryKeys, childId));
               }
             });
           } else {
             childRowsQb.whereIn(
-              parentTable.primaryKey.column_name,
-              typeof childIds[0] === 'object'
-                ? childIds.map((c) =>
-                    dataWrapper(c).getByColumnNameTitleOrId(
-                      parentTable.primaryKey,
-                    ),
-                  )
-                : childIds,
+              childTable.primaryKey.column_name,
+              plainIds(childIds, childTable),
             );
           }
 

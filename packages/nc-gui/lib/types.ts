@@ -1002,6 +1002,8 @@ interface CanvasGridColumn {
     isInvalid: boolean
     tooltip: string
     ignoreTooltip?: boolean
+    /** Shown on the cell only — no header warning (the column itself is fine). */
+    cellTooltip?: string | null
   }
   isDateDependencyField?: boolean
   abstractType: any

@@ -278,7 +278,8 @@ export class ActionManager {
   private getRecordDisplayValue(row?: Record<string, any>): string {
     if (!row?.row) return ''
 
-    const displayField = this.meta.value?.columns?.find((col) => col.pv || col.pk)
+    // Display value first — the pk column usually comes first in column order.
+    const displayField = this.meta.value?.columns?.find((col) => col.pv) ?? this.meta.value?.columns?.find((col) => col.pk)
     if (displayField?.title) {
       const title = recordTitleOf(row.row, { ...this.meta.value, columns: [displayField] }, this.metas?.value)
       if (title) return title
@@ -384,8 +385,7 @@ export class ActionManager {
         }
 
         case 'script': {
-          if (this.interfaceDataApi) return
-
+          // Interface access to script buttons is decided by `isColumnInvalid`.
           const script = await this.loadScript(colOptions.fk_script_id)
 
           for (let i = 0; i < rowIds.length; i++) {
@@ -398,6 +398,7 @@ export class ActionManager {
                 pk: rowId,
                 fieldId: column.columnObj.id!,
                 executionId: `${rowId}-${column.columnObj.id!}-${Date.now()}`,
+                tableId: this.meta.value?.id,
               })
 
               addScriptExecution(scriptExecutionId, {
@@ -406,11 +407,13 @@ export class ActionManager {
                 scriptId: script.id!,
                 scriptName: script.title || 'Untitled Script',
                 buttonFieldName: column.columnObj.title || 'Button',
+                ...(this.interfaceDataApi ? { surface: 'interface' as const } : {}),
               })
 
               await pollUntil(() => {
                 const execution = activeExecutions.value.get(scriptExecutionId)
-                return execution?.status === 'finished' || execution?.status === 'error'
+                // A run stopped through `stopExecution` is removed outright.
+                return !execution || execution.status === 'finished' || execution.status === 'error'
               })
             })
           }
@@ -495,16 +498,19 @@ export class ActionManager {
   }
 
   // Cell update methods
+  // Scripts started outside `executeAction` (interface buttons) have no repaint
+  // loop running, so every cell-update change paints itself.
   startCellUpdate(recordId: string, fieldId: string, fieldName: string, scriptExecutionId: string) {
     this.cellUpdates.set(`${recordId}:${fieldId}`, {
       fieldName,
       scriptExecutionId,
       startTime: Date.now(),
     })
+    this.triggerRefreshCanvas()
   }
 
   completeCellUpdate(recordId: string, fieldId: string) {
-    this.cellUpdates.delete(`${recordId}:${fieldId}`)
+    if (this.cellUpdates.delete(`${recordId}:${fieldId}`)) this.triggerRefreshCanvas()
   }
 
   getCellUpdateStartTime(recordId: string, fieldId: string): number | null {
@@ -516,11 +522,14 @@ export class ActionManager {
   }
 
   clearScriptCellUpdates(scriptExecutionId: string) {
+    let cleared = false
     for (const [key, value] of this.cellUpdates.entries()) {
       if (value.scriptExecutionId === scriptExecutionId) {
         this.cellUpdates.delete(key)
+        cleared = true
       }
     }
+    if (cleared) this.triggerRefreshCanvas()
   }
 
   // Bulk execution methods

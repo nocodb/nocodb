@@ -27,6 +27,9 @@ const isExpandedForm = inject(IsExpandedFormOpenInj, ref(false))
 
 const { isUIAllowed } = useRoles()
 
+// On interface pages `isUIAllowed` answers with the interface role; this adds the base-role half.
+const { canRunInterfaceScripts } = useInterfacePermissions()
+
 const isPublic = inject(IsPublicInj, ref(false))
 
 // Interface page adapter — webhook triggers re-route through the page-scoped
@@ -145,6 +148,13 @@ const isFilterConditionMet = computed(() => {
   })
 })
 
+/** Why an interface Script button is off for this user — otherwise it just reads as broken. */
+const interfaceScriptTooltip = computed(() => {
+  if (column.value.colOptions?.type !== ButtonActionsType.Script || !isInterfaceUi.value || isPublic.value) return ''
+  if (canRunInterfaceScripts.value && isUIAllowed('dataEdit')) return ''
+  return t('msg.info.interfaceScriptNeedsBaseEditor')
+})
+
 const filterDisabledTooltip = computed(() => {
   if (isFilterConditionMet.value) return ''
   return t('msg.buttonConditionNotMet')
@@ -202,7 +212,7 @@ const componentProps = computed(() => {
       disabled:
         filterDisabled ||
         isPublic.value ||
-        isInterfaceUi.value ||
+        (isInterfaceUi.value && !canRunInterfaceScripts.value) ||
         isExecuting.value ||
         !isUIAllowed('dataEdit') ||
         isLoading.value,
@@ -307,6 +317,7 @@ const triggerAction = async () => {
         pk: rowId!,
         fieldId: column.value.id!,
         executionId: `${rowId}-${column.value.id!}-${Date.now()}`,
+        tableId: meta.value?.id,
       })
 
       addScriptExecution(scriptExecutionId, {
@@ -315,6 +326,7 @@ const triggerAction = async () => {
         scriptId: script?.id as string,
         scriptName: script?.title || 'Untitled Script',
         buttonFieldName: column.value.title || 'Button',
+        ...(isInterfaceUi.value ? { surface: 'interface' as const } : {}),
       })
 
       isExecutingId.value = scriptExecutionId
@@ -351,7 +363,7 @@ const triggerAction = async () => {
       :disabled="
         isAiButtonType
           ? (isFieldAiIntegrationAvailable || isPublic || !isUIAllowed('dataEdit')) && !filterDisabledTooltip
-          : !invalidUrlTooltip && !afterActionStatus?.tooltip && !filterDisabledTooltip
+          : !invalidUrlTooltip && !afterActionStatus?.tooltip && !filterDisabledTooltip && !interfaceScriptTooltip
       "
       class="flex"
     >
@@ -363,7 +375,7 @@ const triggerAction = async () => {
             ? aiIntegrations.length
               ? $t('tooltip.aiIntegrationReConfigure')
               : $t('tooltip.aiIntegrationAddAndReConfigure')
-            : afterActionStatus?.tooltip || invalidUrlTooltip
+            : afterActionStatus?.tooltip || invalidUrlTooltip || interfaceScriptTooltip
         }}
       </template>
       <component

@@ -283,6 +283,8 @@ export function useCanvasTable({
   const baseRoleLoader = new BaseRoleLoader(getBaseRoles, () => triggerRefreshCanvas())
   const { meta: metaKey, ctrl: ctrlKey } = useMagicKeys()
   const { isDataReadOnly, isUIAllowed } = useRoles()
+  // Interface pages answer `isUIAllowed` with the interface role; this adds the base-role half.
+  const { canRunInterfaceScripts } = useInterfacePermissions()
   const { isAiFeaturesEnabled, aiIntegrations, isNocoAiAvailable, generateRows: _generateRows } = useNocoAi()
   const { isFeatureEnabled } = useBetaFeatureToggle()
   const scriptStore = useScriptStore()
@@ -664,6 +666,8 @@ export function useCanvasTable({
           isNocoAiAvailable: isNocoAiAvailable.value,
           columns: meta.value?.columns as ColumnType[],
           isInterfaceUi: !!interfacePageDataApi,
+          canRunInterfaceScripts: !!interfacePageDataApi && canRunInterfaceScripts.value && isDataEditAllowed.value,
+          isPublic: isPublicView.value,
         })
         const sqlUi = sqlUis.value[f.source_id] ?? Object.values(sqlUis.value)[0]
 
@@ -728,6 +732,7 @@ export function useCanvasTable({
           isInvalidColumn: {
             ...isInvalid,
             tooltip: isInvalid.ignoreTooltip ? null : isInvalid.tooltip && t(isInvalid.tooltip),
+            cellTooltip: isInvalid.cellTooltip ? t(isInvalid.cellTooltip) : null,
           },
           isDateDependencyField: isColumnDateDependencyField(meta.value, f.id),
           abstractType: sqlUi?.getAbstractType(f),

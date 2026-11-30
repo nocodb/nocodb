@@ -248,8 +248,10 @@ export const ButtonCellRenderer: CellRenderer = {
 
     const isInvalid = column?.isInvalidColumn?.isInvalid
     const ignoreTooltip = column?.isInvalidColumn?.ignoreTooltip
+    const cellTooltip = column?.isInvalidColumn?.cellTooltip
 
-    if (!cellRenderStore.invalidUrlTooltip && !cellRenderStore?.filterDisabled && (!isInvalid || ignoreTooltip)) return
+    if (!cellRenderStore.invalidUrlTooltip && !cellRenderStore?.filterDisabled && !cellTooltip && (!isInvalid || ignoreTooltip))
+      return
 
     const colOptions = column.columnObj?.colOptions as ButtonType
 
@@ -285,6 +287,8 @@ export const ButtonCellRenderer: CellRenderer = {
 
     if (cellRenderStore.invalidUrlTooltip) {
       tooltip = cellRenderStore.invalidUrlTooltip
+    } else if (cellTooltip) {
+      tooltip = cellTooltip
     } else if (isAiButton(column.columnObj)) {
       tooltip = column?.isInvalidColumn?.tooltip ?? ''
     }
@@ -303,7 +307,8 @@ export const ButtonCellRenderer: CellRenderer = {
     if (e.key === 'Enter') {
       const isLoading = actionManager.isLoading(pk, column.id!)
 
-      if (column.readonly || column.columnObj?.readonly || isLoading) return false
+      // Same gate as handleClick: permission-blocked cells (e.g. interface Script buttons) stay inert.
+      if (column.readonly || column.columnObj?.readonly || column.isInvalidColumn?.isInvalid || isLoading) return false
 
       if (cellRenderStore?.filterDisabled || row?.rowMeta?.buttonDisabled?.[column.id!]) return false
 

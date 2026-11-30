@@ -343,6 +343,8 @@ const isColumnInvalid = ({
   isNocoAiAvailable = false,
   columns = [],
   isInterfaceUi = false,
+  canRunInterfaceScripts = false,
+  isPublic = false,
 }: {
   col: ColumnType
   aiIntegrations?: Partial<IntegrationType>[]
@@ -350,8 +352,11 @@ const isColumnInvalid = ({
   isNocoAiAvailable?: boolean
   columns?: ColumnType[]
   isInterfaceUi?: boolean
-}): { isInvalid: boolean; tooltip: string; ignoreTooltip?: boolean } => {
-  const result = {
+  /** Interface pages only: both the interface role and the user's own base role may edit data. */
+  canRunInterfaceScripts?: boolean
+  isPublic?: boolean
+}): { isInvalid: boolean; tooltip: string; ignoreTooltip?: boolean; cellTooltip?: string } => {
+  const result: { isInvalid: boolean; tooltip: string; ignoreTooltip: boolean; cellTooltip?: string } = {
     isInvalid: false,
     tooltip: 'msg.invalidColumnConfiguration',
     ignoreTooltip: false,
@@ -374,7 +379,12 @@ const isColumnInvalid = ({
       if (isAiButton(col) && isReadOnly) {
         result.isInvalid = true
         result.ignoreTooltip = true
-      } else if (colOptions.type === ButtonActionsType.Script && (isReadOnly || isInterfaceUi)) {
+      } else if (colOptions.type === ButtonActionsType.Script && isInterfaceUi && !canRunInterfaceScripts) {
+        // A permission, not a broken field: explain on the cell, no header warning.
+        result.isInvalid = true
+        result.ignoreTooltip = true
+        if (!isPublic) result.cellTooltip = 'msg.info.interfaceScriptNeedsBaseEditor'
+      } else if (colOptions.type === ButtonActionsType.Script && isReadOnly) {
         result.isInvalid = true
         result.ignoreTooltip = true
       } else if (colOptions.type === ButtonActionsType.Webhook) {

@@ -91,6 +91,8 @@ export enum InterfaceButtonActionTypes {
   RUN_WORKFLOW = 'run_workflow',
   /** Open the NocoAI chat with the record in context, optionally sending a prompt. */
   OPEN_NOCO_AI = 'open_noco_ai',
+  /** Run a script in the clicking user's browser session, as a Script button field does in the grid. */
+  RUN_SCRIPT = 'run_script',
 }
 
 export type InterfaceButtonConfirmation = ButtonConfirmation;
@@ -181,6 +183,16 @@ export interface InterfaceButtonOpenNocoAi extends InterfaceButtonBase {
   auto_submit?: boolean;
 }
 
+/**
+ * Runs a base script client-side with the clicker's own base role — only
+ * users who could run it from the grid (base editor+) may run it here.
+ * Record-scoped hosts expose the open record as `cursor.row`.
+ */
+export interface InterfaceButtonRunScript extends InterfaceButtonBase {
+  action: InterfaceButtonActionTypes.RUN_SCRIPT;
+  fk_script_id: string;
+}
+
 export type InterfaceButtonConfig =
   | InterfaceButtonExternalUrl
   | InterfaceButtonInterfacePage
@@ -190,7 +202,8 @@ export type InterfaceButtonConfig =
   | InterfaceButtonDeleteRecord
   | InterfaceButtonRecordUrl
   | InterfaceButtonRunWorkflow
-  | InterfaceButtonOpenNocoAi;
+  | InterfaceButtonOpenNocoAi
+  | InterfaceButtonRunScript;
 
 /** Node id of the workflow trigger an interface button connects to. */
 export const INTERFACE_BUTTON_TRIGGER_NODE_TYPE = 'core.trigger.button';
@@ -222,12 +235,13 @@ export const INTERFACE_NAV_BUTTON_ACTIONS = [
   InterfaceButtonActionTypes.OPEN_RECORD_FORM,
 ] as const;
 
-/** Actions offered on page chrome (table header, record-review list, dashboard group) — nav + a record-less automation run. */
+/** Actions offered on page chrome (table header, record-review list, dashboard group) — nav + record-less automation/script runs. */
 export const INTERFACE_PAGE_BUTTON_ACTIONS = [
   InterfaceButtonActionTypes.OPEN_RECORD_FORM,
   InterfaceButtonActionTypes.INTERFACE_PAGE,
   InterfaceButtonActionTypes.EXTERNAL_URL,
   InterfaceButtonActionTypes.RUN_WORKFLOW,
+  InterfaceButtonActionTypes.RUN_SCRIPT,
 ] as const;
 
 // ────────────────────────────────────────────────────────────────────────────

@@ -56,6 +56,7 @@ interface NavItem {
   iconColor?: string
   section?: string
   projectName?: string
+  description?: string
   synced?: boolean
   managed_app_master?: boolean
   managed_app_id?: string
@@ -142,6 +143,7 @@ export const useCommandPalette = createSharedComposable(() => {
         title: item.title,
         section: item.section ? sectionLabels.value[item.section] ?? item.section : undefined,
         hint: isCurrentBase ? undefined : item.projectName,
+        description: item.description,
         icon: navIcon(item),
         priority: isCurrentBase ? CMD_PRIORITY.primary : undefined,
         searchOnly: true,

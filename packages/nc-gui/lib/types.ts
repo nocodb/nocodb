@@ -416,6 +416,8 @@ interface CmdCommand {
   section?: string
   icon?: CmdIcon
   keywords?: string[]
+  /** Searched after the title, keywords, hint and section; a row it alone matched shows an icon. */
+  description?: string
   /** Secondary text on the right, e.g. the base a table belongs to. */
   hint?: string
   /** A figure aligned to the row's right edge (a summary value); tabular digits. */

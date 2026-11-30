@@ -1743,6 +1743,7 @@
     },
     "commandPalette": {
       "placeholder": "Type a command or search…",
+      "matchedDescription": "Matched in description",
       "askAi": "Ask AI",
       "askNocoAi": "Ask NocoAI: “{query}”",
       "removeContext": "Remove context",

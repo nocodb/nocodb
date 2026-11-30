@@ -2,6 +2,7 @@ import { ProjectRoles } from 'nocodb-sdk';
 import { CacheGetType, CacheScope, MetaTable } from '~/utils/globals';
 import Noco from '~/Noco';
 import NocoCache from '~/cache/NocoCache';
+import { trimCmdPaletteDescription } from '~/helpers/commandPaletteDescription';
 
 export async function getCommandPaletteForUserWorkspace(
   userId: string,
@@ -27,11 +28,13 @@ export async function getCommandPaletteForUserWorkspace(
           't.type as table_type',
           't.meta as table_meta',
           't.order as table_order',
+          't.description as table_description',
           'v.id as view_id',
           'v.title as view_title',
           'v.type as view_type',
           'v.meta as view_meta',
           'v.order as view_order',
+          'v.description as view_description',
           'dm.disabled',
         )
         .innerJoin(`${MetaTable.PROJECT_USERS} as bu`, `b.id`, `bu.base_id`)
@@ -64,6 +67,11 @@ export async function getCommandPaletteForUserWorkspace(
           this.where('t.deleted', false).orWhereNull('t.deleted');
         }),
     };
+
+    for (const row of cmdData.data) {
+      row.table_description = trimCmdPaletteDescription(row.table_description);
+      row.view_description = trimCmdPaletteDescription(row.view_description);
+    }
 
     await NocoCache.set('root', key, cmdData);
     // append to lists for later cleanup

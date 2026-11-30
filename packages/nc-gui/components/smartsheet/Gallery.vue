@@ -521,6 +521,8 @@ const expandForm = (row: RowType, state?: Record<string, any>) => {
 const expandFormClick = async (e: MouseEvent, row: RowType) => {
   const target = e.target as HTMLElement
   if (target.closest('.arrow') || target.closest('.slick-dots')) return
+  // The link's own handler opens it
+  if (target.closest('a.nc-cell-field-link')) return
   expandForm(row)
 }
 
@@ -2096,6 +2098,11 @@ watch(isGroupedGallery, (grouped, wasGrouped) => {
 
 .nc-card-col-wrapper {
   @apply !text-small !leading-[18px];
+
+  // Fields ignore pointer events so a click opens the record; URL, email and formula links stay clickable
+  :deep(:is(.nc-cell-url, .nc-cell-email, .nc-virtual-cell-formula) a.nc-cell-field-link) {
+    @apply pointer-events-auto;
+  }
 
   .nc-cell,
   .nc-virtual-cell {

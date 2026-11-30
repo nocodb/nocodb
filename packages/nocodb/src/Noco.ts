@@ -402,21 +402,25 @@ export default class Noco {
   public static async updateAppSettings(
     settings: Partial<AppSettings>,
   ): Promise<AppSettings> {
-    const currentSettings = await this.getAppSettings();
-    const newSettings = {
-      ...currentSettings,
+    // Persist only admin-set values; defaults (incl. env overrides) stay unstored.
+    const stored = await Store.get(NC_APP_SETTINGS, false, this._ncMeta);
+    const persisted = {
+      ...(stored?.value ? JSON.parse(stored.value) : {}),
       ...settings,
     };
 
     await Store.saveOrUpdate(
       {
         key: NC_APP_SETTINGS,
-        value: JSON.stringify(newSettings),
+        value: JSON.stringify(persisted),
       },
       this._ncMeta,
     );
 
-    // Update cache
+    const newSettings: AppSettings = {
+      ...getDefaultAppSettings(),
+      ...persisted,
+    };
     this._appSettings = newSettings;
 
     return { ...newSettings };

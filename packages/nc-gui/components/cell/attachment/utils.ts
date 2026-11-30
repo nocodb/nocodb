@@ -372,6 +372,12 @@ export const [useProvideAttachmentCell, useAttachmentCell] = useInjectionState(
           return
         }
 
+        // A dropped web image arrives as a URL, which public forms refuse
+        if (isSharedForm.value) {
+          message.error(t('msg.error.sharedFormDropImageFile'))
+          return
+        }
+
         const imageData = (await getImageDataFromUrl(imageUrl)) as AttachmentReqType
         if (imageData?.mimetype) {
           await onFileSelect(

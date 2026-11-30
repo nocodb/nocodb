@@ -90,6 +90,19 @@ export {
   sanitizePublicQuery,
 } from '~/helpers/publicQuerySanitizer';
 
+/** Attachment items from a form body value: an array, or its JSON string. */
+function parseAttachmentItems(value: unknown): { url?: unknown }[] {
+  let parsed = value;
+  if (typeof value === 'string') {
+    try {
+      parsed = JSON.parse(value);
+    } catch {
+      return [];
+    }
+  }
+  return Array.isArray(parsed) ? parsed : [];
+}
+
 /**
  * DESIGN NOTE — on a shared view the view's visible column set is a real
  * boundary, in the payload AND the query: a hidden field was never published,
@@ -789,6 +802,18 @@ export class PublicDatasService {
       Object.entries(body).filter(([key]) => Object.hasOwn(fields, key)),
     );
 
+    // Attachments come only from uploaded parts: a URL would make the server
+    // fetch it for an anonymous visitor, and other client JSON is not a file.
+    for (const [column, data] of Object.entries(insertObject)) {
+      if (fields[column].uidt !== UITypes.Attachment) continue;
+      if (parseAttachmentItems(data).some((item) => item?.url)) {
+        NcError.get(context).invalidRequestBody(
+          `${column}: public forms accept uploaded files, not attachment URLs`,
+        );
+      }
+      delete insertObject[column];
+    }
+
     const attachments: Record<string, unknown[]> = Object.create(null);
 
     for (const file of param.files || []) {
@@ -810,33 +835,6 @@ export class PublicDatasService {
           })),
         );
       }
-    }
-
-    // filter the uploadByUrl attachments
-    const uploadByUrlAttachments = [];
-    for (const [column, data] of Object.entries(insertObject)) {
-      if (fields[column].uidt === UITypes.Attachment && Array.isArray(data)) {
-        data.forEach((file, uploadIndex) => {
-          if (file?.url && !file?.file) {
-            uploadByUrlAttachments.push({
-              ...file,
-              fieldName: column,
-              uploadIndex,
-            });
-          }
-        });
-      }
-    }
-
-    for (const file of uploadByUrlAttachments) {
-      attachments[file.fieldName] = attachments[file.fieldName] || [];
-
-      attachments[file.fieldName].unshift(
-        ...(await this.attachmentsService.uploadViaURL({
-          urls: [file.url],
-          req: param.req,
-        })),
-      );
     }
 
     for (const [column, data] of Object.entries(attachments)) {

@@ -357,12 +357,6 @@ async function lookupLinkFilters(
   return filters.length ? filters : undefined;
 }
 
-/**
- * Base class for models
- *
- * @class
- * @classdesc Base class for models
- */
 // User ids in a stored User cell value (objects, JSON or comma-separated ids).
 function storedUserIds(value: unknown): Set<string> {
   let parsed = value;
@@ -387,6 +381,12 @@ function storedUserIds(value: unknown): Set<string> {
   );
 }
 
+/**
+ * Base class for models
+ *
+ * @class
+ * @classdesc Base class for models
+ */
 class BaseModelSqlv2 implements IBaseModelSqlV2 {
   /** The base database driver (always non-transactional) */
   protected _dbDriver: XKnex;
@@ -11489,8 +11489,9 @@ class BaseModelSqlv2 implements IBaseModelSqlV2 {
           const skipMembershipValidation = !!extra?.skipPermissionCheck;
 
           // Removed members are not in baseUsers: keep one already in this cell, or any a paste opts in for.
+          // Undo/redo replays reuse the undo request, which carries no flag.
           const allowFormerMembers =
-            cookie?.query?.allowFormerMembers === 'true';
+            cookie?.query?.allowFormerMembers === 'true' || isReplay();
           const storedIds = storedUserIds(oldData?.[column.title]);
           const formerMemberId = async (idOrEmail: string) => {
             if (!allowFormerMembers && !storedIds.size) return null;

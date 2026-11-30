@@ -363,6 +363,30 @@ async function lookupLinkFilters(
  * @class
  * @classdesc Base class for models
  */
+// User ids in a stored User cell value (objects, JSON or comma-separated ids).
+function storedUserIds(value: unknown): Set<string> {
+  let parsed = value;
+  if (typeof parsed === 'string' && /^\s*[{[]/.test(parsed)) {
+    try {
+      parsed = JSON.parse(parsed);
+    } catch {}
+  }
+  if (typeof parsed === 'string') {
+    return new Set(
+      parsed
+        .split(',')
+        .map((id) => id.trim())
+        .filter(Boolean),
+    );
+  }
+  return new Set(
+    [parsed]
+      .flat()
+      .map((user) => (user as { id?: string } | null)?.id)
+      .filter((id): id is string => !!id),
+  );
+}
+
 class BaseModelSqlv2 implements IBaseModelSqlV2 {
   /** The base database driver (always non-transactional) */
   protected _dbDriver: XKnex;
@@ -11036,7 +11060,7 @@ class BaseModelSqlv2 implements IBaseModelSqlV2 {
   async prepareNocoData(
     data,
     isInsertData = false,
-    cookie?: { user?: any; system?: boolean },
+    cookie?: { user?: any; system?: boolean; query?: Record<string, any> },
     // oldData uses title as key whereas data uses column_name as key
     oldData?,
     extra?: {
@@ -11464,12 +11488,16 @@ class BaseModelSqlv2 implements IBaseModelSqlV2 {
           // Copy paths carry values across: keep any user that exists on this instance.
           const skipMembershipValidation = !!extra?.skipPermissionCheck;
 
-          // Removed members are not in baseUsers; keep them, e.g. pasted from another cell.
+          // Removed members are not in baseUsers: keep one already in this cell, or any a paste opts in for.
+          const allowFormerMembers =
+            cookie?.query?.allowFormerMembers === 'true';
+          const storedIds = storedUserIds(oldData?.[column.title]);
           const formerMemberId = async (idOrEmail: string) => {
+            if (!allowFormerMembers && !storedIds.size) return null;
             const id = idOrEmail.includes('@')
               ? (await User.getByEmail(idOrEmail))?.id
               : idOrEmail;
-            if (!id) return null;
+            if (!id || (!allowFormerMembers && !storedIds.has(id))) return null;
             return (await this.filterFormerMemberIds([id])).has(id) ? id : null;
           };
 

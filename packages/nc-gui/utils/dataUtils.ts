@@ -56,6 +56,12 @@ import { resolveDeferredSingleTargetValue } from '~/utils/ltarDeferredOps'
 export { isValidValue }
 
 // Core PK extraction from pre-filtered PK columns — avoids re-filtering on every call.
+/** Query for the grid's data save calls; `allowFormerMembers` lets a paste keep users removed from the workspace. */
+export const dataSaveQuery = ({ allowFormerMembers }: { allowFormerMembers?: boolean } = {}) => ({
+  typecast: 'true',
+  ...(allowFormerMembers ? { allowFormerMembers: 'true' } : {}),
+})
+
 export const extractPkFromPkColumns = (row: Record<string, any>, pkCols: ColumnType[]) => {
   if (!row || !pkCols.length) return null
 

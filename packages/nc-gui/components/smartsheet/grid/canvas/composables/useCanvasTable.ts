@@ -156,7 +156,7 @@ export function useCanvasTable({
     row: Row,
     property?: string,
     ltarState?: Record<string, any>,
-    args?: { metaValue?: TableType; viewMetaValue?: ViewType },
+    args?: { metaValue?: TableType; viewMetaValue?: ViewType; allowFormerMembers?: boolean },
     beforeRow?: string,
     path?: Array<number>,
   ) => Promise<any>
@@ -164,14 +164,14 @@ export function useCanvasTable({
     insertRows: Row[],
     updateRows: Row[],
     props: string[],
-    metas?: { metaValue?: TableType; viewMetaValue?: ViewType; skipRefresh?: boolean },
+    metas?: { metaValue?: TableType; viewMetaValue?: ViewType; skipRefresh?: boolean; allowFormerMembers?: boolean },
     newColumns?: Partial<ColumnType>[],
     path?: Array<number>,
   ) => Promise<Record<string, any>[] | void>
   bulkUpdateRows: (
     rows: Row[],
     props: string[],
-    metas?: { metaValue?: TableType; viewMetaValue?: ViewType; skipRefresh?: boolean },
+    metas?: { metaValue?: TableType; viewMetaValue?: ViewType; skipRefresh?: boolean; allowFormerMembers?: boolean },
     path?: Array<number>,
   ) => Promise<void>
   addEmptyRow: (
@@ -1609,6 +1609,10 @@ export function useCanvasTable({
     tableColumns: computed(() => (meta.value?.columns ?? []) as ColumnType[]),
   })
 
+  // Paste and fill may carry users removed from the workspace; other writes may not.
+  const pasteBulkUpdateRows: typeof bulkUpdateRows = (rows, props, metas, path) =>
+    bulkUpdateRows(rows, props, { ...metas, allowFormerMembers: true }, path)
+
   const { clearCell, copyValue, copyTable, isPasteable, handleAttachmentCellDrop } = useCopyPaste({
     hostEl: canvasRef,
     activeCell,
@@ -1657,13 +1661,22 @@ export function useCanvasTable({
       }
 
       // update/save cell value
-      await updateOrSaveRow?.(rowObj, ctx.updatedColumnTitle || columnObj.title, undefined, undefined, undefined, path)
+      await updateOrSaveRow?.(
+        rowObj,
+        ctx.updatedColumnTitle || columnObj.title,
+        undefined,
+        { allowFormerMembers: true },
+        undefined,
+        path,
+      )
       triggerRefreshCanvas()
     },
-    bulkUpdateRows,
-    bulkUpsertRows,
+    bulkUpdateRows: pasteBulkUpdateRows,
+    bulkUpsertRows: (insertRows, updateRows, props, metas, newColumns, path) =>
+      bulkUpsertRows(insertRows, updateRows, props, { ...metas, allowFormerMembers: true }, newColumns, path),
     fetchChunk,
-    updateOrSaveRow,
+    updateOrSaveRow: (row, property, ltarState, args, beforeRow, path) =>
+      updateOrSaveRow(row, property, ltarState, { ...args, allowFormerMembers: true }, beforeRow, path),
     getRows,
     getDataCache,
     actionManager,
@@ -1679,7 +1692,7 @@ export function useCanvasTable({
     getRows,
     meta: meta as Ref<TableType>,
     columns,
-    bulkUpdateRows,
+    bulkUpdateRows: pasteBulkUpdateRows,
     isPasteable,
     activeCell,
     elementMap,

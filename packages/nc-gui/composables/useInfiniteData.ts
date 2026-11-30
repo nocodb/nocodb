@@ -1721,9 +1721,11 @@ export function useInfiniteData(args: {
     {
       metaValue = meta.value,
       viewMetaValue = viewMeta.value,
+      allowFormerMembers,
     }: {
       metaValue?: TableType
       viewMetaValue?: ViewType
+      allowFormerMembers?: boolean
     } = {},
     ignoreShifting = false,
     beforeRowID?: string,
@@ -1784,7 +1786,7 @@ export function useInfiniteData(args: {
             metaValue?.id as string,
             viewMetaValue?.id as string,
             { ...insertObj, ...(ltarState || {}) },
-            { before: beforeRowID },
+            { before: beforeRowID, ...(allowFormerMembers ? { allowFormerMembers: 'true' } : {}) },
           )
 
       currentRow.rowMeta.new = false
@@ -1873,9 +1875,11 @@ export function useInfiniteData(args: {
     {
       metaValue = meta.value,
       viewMetaValue = viewMeta.value,
+      allowFormerMembers,
     }: {
       metaValue?: TableType
       viewMetaValue?: ViewType
+      allowFormerMembers?: boolean
     } = {},
     path: Array<number> = [],
   ): Promise<Record<string, any> | undefined> {
@@ -1903,7 +1907,7 @@ export function useInfiniteData(args: {
             {
               [property]: toUpdate.row[property] ?? null,
             },
-            { typecast: 'true' },
+            dataSaveQuery({ allowFormerMembers }),
           )
 
       // Update specific columns based on their types.
@@ -2026,7 +2030,7 @@ export function useInfiniteData(args: {
     row: Row,
     property?: string,
     ltarState?: Record<string, any>,
-    args: { metaValue?: TableType; viewMetaValue?: ViewType } = {},
+    args: { metaValue?: TableType; viewMetaValue?: ViewType; allowFormerMembers?: boolean } = {},
     beforeRowID?: string,
     path: Array<number> = [],
   ): Promise<void> {

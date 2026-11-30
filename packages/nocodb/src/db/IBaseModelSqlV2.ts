@@ -71,7 +71,7 @@ export interface IBaseModelSqlV2 {
   prepareNocoData(
     data,
     isInsertData,
-    cookie?: { user?: any; system?: boolean },
+    cookie?: { user?: any; system?: boolean; query?: Record<string, any> },
     // oldData uses title as key whereas data uses column_name as key
     oldData?,
     extra?: {

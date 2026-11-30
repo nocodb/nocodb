@@ -505,7 +505,14 @@ export function useGridViewData(
       metaValue = meta.value,
       onError,
       skipRefresh,
-    }: { metaValue?: TableType; viewMetaValue?: ViewType; onError?: (e: any) => void; skipRefresh?: boolean } = {},
+      allowFormerMembers,
+    }: {
+      metaValue?: TableType
+      viewMetaValue?: ViewType
+      onError?: (e: any) => void
+      skipRefresh?: boolean
+      allowFormerMembers?: boolean
+    } = {},
     path: Array<number> = [],
   ): Promise<void> {
     isBulkOperationInProgress.value = true
@@ -553,9 +560,13 @@ export function useGridViewData(
         )
         newRows = []
       } else {
-        newRows = (await $api.dbTableRow.bulkUpdate(NOCO, metaValue?.base_id as string, metaValue?.id as string, updateArray, {
-          typecast: 'true',
-        })) as Record<string, any>
+        newRows = (await $api.dbTableRow.bulkUpdate(
+          NOCO,
+          metaValue?.base_id as string,
+          metaValue?.id as string,
+          updateArray,
+          dataSaveQuery({ allowFormerMembers }),
+        )) as Record<string, any>
       }
 
       triggerAggregateReload({ fields: props.map((p) => ({ title: p })), path })
@@ -604,9 +615,11 @@ export function useGridViewData(
     {
       metaValue = meta.value,
       skipRefresh,
+      allowFormerMembers,
     }: {
       metaValue?: TableType
       skipRefresh?: boolean
+      allowFormerMembers?: boolean
     } = {},
     columns: Partial<ColumnType>[],
     path: Array<number> = [],
@@ -672,7 +685,7 @@ export function useGridViewData(
           metaValue?.base_id ?? (base.value?.id as string),
           metaValue?.id as string,
           [...insertRows.map((row) => cleanRow(row.row)), ...updateRows.map((row) => cleanRow(row.row))],
-          { typecast: 'true' },
+          dataSaveQuery({ allowFormerMembers }),
         )
       }
 

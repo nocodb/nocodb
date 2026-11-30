@@ -3,6 +3,7 @@ import { Upload } from '@aws-sdk/lib-storage';
 import type { S3ClientConfig } from '@aws-sdk/client-s3';
 import type { IStorageAdapterV2 } from '~/types/nc-plugin';
 import GenericS3 from '~/plugins/GenericS3/GenericS3';
+import { acceptNonHttpDateHeaders } from '~/plugins/GenericS3/httpDateHeaders';
 import { S3_PATCH_KEYS } from '~/constants';
 import { NcError } from '~/helpers/ncError';
 
@@ -64,6 +65,7 @@ export default class S3 extends GenericS3 implements IStorageAdapterV2 {
     }
 
     this.s3Client = new S3Client(s3Options);
+    acceptNonHttpDateHeaders(this.s3Client);
   }
 
   protected async upload(uploadParams): Promise<any> {

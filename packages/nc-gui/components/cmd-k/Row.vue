@@ -139,7 +139,7 @@ function onMouseMove(e: MouseEvent) {
             <template #title>
               <span class="font-semibold mr-1">{{ $t('general.description') }}:</span>
               <template v-for="(part, i) of descriptionParts" :key="i">
-                <mark v-if="part.hit" class="nc-cmdk-mark">{{ part.text }}</mark>
+                <mark v-if="part.hit" class="nc-cmdk-tooltip-mark">{{ part.text }}</mark>
                 <template v-else>{{ part.text }}</template>
               </template>
             </template>

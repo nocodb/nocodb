@@ -214,9 +214,11 @@ export function useFieldQuery() {
       let lower = Number((expanded - abbreviationHalfWidth).toPrecision(15))
       let upper = Number((expanded + abbreviationHalfWidth).toPrecision(15))
 
-      // Auto mode shows a unit only once a value rounds up to it (999,950 -> 1M, 960,000 -> 960K)
+      // Auto mode shows a unit only once a value rounds up to it (999.95K -> 1M, 960K stays 960K).
+      // The unit below renders at the same precision, so its half-width is a thousandth of this one.
       if (resolveNumberAbbreviation(parseProp(col.meta)) === NumberAbbreviationType.Auto) {
-        const unitFloor = extractNumberAbbreviation(query!).multiplier - abbreviationHalfWidth / 1000
+        const lowerUnitHalfWidth = abbreviationHalfWidth / 1000
+        const unitFloor = extractNumberAbbreviation(query!).multiplier - lowerUnitHalfWidth
         if (expanded > 0) lower = Math.max(lower, unitFloor)
         else upper = Math.min(upper, -unitFloor)
       }

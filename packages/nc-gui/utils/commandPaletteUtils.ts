@@ -383,7 +383,8 @@ export function searchCmdCommands(
 
   // Rows matched only through their description come after every other match.
   const strict = rank((command) => scoreCmdCommand(command, tokens, normalizedQuery), isCmdDescriptionMatch)
-  if (strict.length) return strict
+  // Description-only rows mustn't hide a typo or abbreviation match on a title: those still come first.
+  if (strict.some((command) => !isCmdDescriptionMatch(command))) return strict
 
   // Typos and abbreviations: keep only fuzzy matches close to the best one. commandScore is 0 unless every
   // query character occurs in the title (transpositions included), so that check skips most titles exactly.
@@ -399,20 +400,41 @@ export function searchCmdCommands(
     return score
   }
   const best = Math.max(0, ...candidates.map(fuzzyScore))
-  return rank((command) => {
+  const fuzzy = rank((command) => {
     const score = fuzzyScore(command)
     return score >= Math.max(CMD_FUZZY_MIN, best * 0.5) ? score : 0
   })
+  for (const command of fuzzy) descriptionMatch.set(toRaw(command), false)
+  return [...fuzzy, ...strict.filter((command) => !fuzzy.includes(command))]
 }
+
+const foldCmdText = (value: string) =>
+  value
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036F]/g, '')
+    .toLowerCase()
 
 /** The description around the first query word it contains, whitespace collapsed; `hit` is that word as written. */
 export function cmdDescriptionSnippet(description: string, query: string, radius = 60): { text: string; hit?: string } {
   const text = description.replace(/\s+/g, ' ').trim()
-  const lower = text.toLowerCase()
-  const words = query.toLowerCase().split(/\s+/).filter(Boolean)
+  // Search an accent-folded copy, as matching does; `origin` maps each folded char back to `text`.
+  let folded = ''
+  const origin: number[] = []
+  for (let i = 0; i < text.length; i++) {
+    const char = foldCmdText(text[i]!)
+    folded += char
+    for (let k = 0; k < char.length; k++) origin.push(i)
+  }
+  origin.push(text.length)
+  const words = foldCmdText(query)
+    .split(/[^\p{L}\p{N}]+/u)
+    .filter(Boolean)
   const meaningful = words.filter((word) => !CMD_FILLER_WORDS.has(word))
   const [at, length] = (meaningful.length ? meaningful : words)
-    .map((token) => [lower.indexOf(token), token.length] as const)
+    .map((token) => {
+      const index = folded.indexOf(token)
+      return index < 0 ? ([-1, 0] as const) : ([origin[index]!, origin[index + token.length]! - origin[index]!] as const)
+    })
     .filter(([index]) => index > -1)
     .sort((a, b) => a[0] - b[0])[0] ?? [-1, 0]
 

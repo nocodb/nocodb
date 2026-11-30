@@ -357,6 +357,30 @@ async function lookupLinkFilters(
   return filters.length ? filters : undefined;
 }
 
+// User ids in a stored User cell value (objects, JSON or comma-separated ids).
+function storedUserIds(value: unknown): Set<string> {
+  let parsed = value;
+  if (typeof parsed === 'string' && /^\s*[{[]/.test(parsed)) {
+    try {
+      parsed = JSON.parse(parsed);
+    } catch {}
+  }
+  if (typeof parsed === 'string') {
+    return new Set(
+      parsed
+        .split(',')
+        .map((id) => id.trim())
+        .filter(Boolean),
+    );
+  }
+  return new Set(
+    [parsed]
+      .flat()
+      .map((user) => (user as { id?: string } | null)?.id)
+      .filter((id): id is string => !!id),
+  );
+}
+
 /**
  * Base class for models
  *
@@ -10990,6 +11014,13 @@ class BaseModelSqlv2 implements IBaseModelSqlV2 {
     return false;
   }
 
+  // Ids of former workspace members among `userIds`; none in CE.
+  protected async filterFormerMemberIds(
+    _userIds: string[],
+  ): Promise<Set<string>> {
+    return new Set();
+  }
+
   // A `path`, or a `url` on our own storage host, must be one the caller owns
   // (uploaded or already stored in this base). A foreign url is an external
   // link and is never signed or read.
@@ -11029,7 +11060,7 @@ class BaseModelSqlv2 implements IBaseModelSqlV2 {
   async prepareNocoData(
     data,
     isInsertData = false,
-    cookie?: { user?: any; system?: boolean },
+    cookie?: { user?: any; system?: boolean; query?: Record<string, any> },
     // oldData uses title as key whereas data uses column_name as key
     oldData?,
     extra?: {
@@ -11457,6 +11488,20 @@ class BaseModelSqlv2 implements IBaseModelSqlV2 {
           // Copy paths carry values across: keep any user that exists on this instance.
           const skipMembershipValidation = !!extra?.skipPermissionCheck;
 
+          // Removed members are not in baseUsers: keep one already in this cell, or any a paste opts in for.
+          // Undo/redo replays reuse the undo request, which carries no flag.
+          const allowFormerMembers =
+            cookie?.query?.allowFormerMembers === 'true' || isReplay();
+          const storedIds = storedUserIds(oldData?.[column.title]);
+          const formerMemberId = async (idOrEmail: string) => {
+            if (!allowFormerMembers && !storedIds.size) return null;
+            const id = idOrEmail.includes('@')
+              ? (await User.getByEmail(idOrEmail))?.id
+              : idOrEmail;
+            if (!id || (!allowFormerMembers && !storedIds.has(id))) return null;
+            return (await this.filterFormerMemberIds([id])).has(id) ? id : null;
+          };
+
           if (
             typeof data[column.column_name] === 'string' &&
             /^\s*[{[]/.test(data[column.column_name])
@@ -11493,6 +11538,11 @@ class BaseModelSqlv2 implements IBaseModelSqlV2 {
                       if ((await User.get(user.id))?.id) userIds.push(user.id);
                       continue;
                     }
+                    const formerId = await formerMemberId(user.id);
+                    if (formerId) {
+                      userIds.push(formerId);
+                      continue;
+                    }
                     NcError.get(this.context).unprocessableEntity(
                       `User with id '${user.id}' is not part of this workspace`,
                     );
@@ -11512,6 +11562,11 @@ class BaseModelSqlv2 implements IBaseModelSqlV2 {
                       // copy; drop it only if no such user exists at all
                       const globalUser = await User.getByEmail(user.email);
                       if (globalUser?.id) userIds.push(globalUser.id);
+                      continue;
+                    }
+                    const formerId = await formerMemberId(user.email);
+                    if (formerId) {
+                      userIds.push(formerId);
                       continue;
                     }
                     NcError.get(this.context).unprocessableEntity(
@@ -11545,6 +11600,11 @@ class BaseModelSqlv2 implements IBaseModelSqlV2 {
                       if (globalUser?.id) userIds.push(globalUser.id);
                       continue;
                     }
+                    const formerId = await formerMemberId(user);
+                    if (formerId) {
+                      userIds.push(formerId);
+                      continue;
+                    }
                     NcError.get(this.context).unprocessableEntity(
                       `User with email '${user}' is not part of this workspace`,
                     );
@@ -11556,6 +11616,11 @@ class BaseModelSqlv2 implements IBaseModelSqlV2 {
                     if (skipMembershipValidation) {
                       // keep the id only if the user exists on this instance
                       if ((await User.get(user))?.id) userIds.push(user);
+                      continue;
+                    }
+                    const formerId = await formerMemberId(user);
+                    if (formerId) {
+                      userIds.push(formerId);
                       continue;
                     }
                     NcError.get(this.context).unprocessableEntity(

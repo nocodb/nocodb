@@ -278,7 +278,8 @@ export interface InterfacePageDataApi {
      */
     stackTitles?: (string | null)[]
   }): Promise<Array<{ key: string; value: { list: Record<string, any>[]; pageInfo: PaginatedType } }>>
-  insertRow(data: Record<string, any>, opts?: { before?: string }): Promise<Record<string, any>>
+  /** `allowFormerMembers`: a paste may keep users removed from the workspace (see `dataSaveQuery`). */
+  insertRow(data: Record<string, any>, opts?: { before?: string; allowFormerMembers?: boolean }): Promise<Record<string, any>>
   /**
    * Full-fidelity duplicate — the server reads the source row, so fields
    * outside the viz's allow-list survive the copy. Optional on older adapters.
@@ -288,13 +289,19 @@ export interface InterfacePageDataApi {
    * Expanding paste as one write and one undo step — edits `updateRows`, adds
    * `insertRows`. Resolves to the inserted pks, in insert order.
    */
-  bulkUpsertRows?(params: {
-    insertRows: Array<Record<string, any>>
-    updateRows: Array<{ rowId: string; data: Record<string, any> }>
-  }): Promise<Record<string, any>[]>
-  updateRow(rowId: string, data: Record<string, any>): Promise<Record<string, any>>
+  bulkUpsertRows?(
+    params: {
+      insertRows: Array<Record<string, any>>
+      updateRows: Array<{ rowId: string; data: Record<string, any> }>
+    },
+    opts?: { allowFormerMembers?: boolean },
+  ): Promise<Record<string, any>[]>
+  updateRow(rowId: string, data: Record<string, any>, opts?: { allowFormerMembers?: boolean }): Promise<Record<string, any>>
   /** Bulk inline cell edits (range paste) — multi-row twin of `updateRow`. */
-  bulkUpdateRows?(rows: Array<{ rowId: string; data: Record<string, any> }>): Promise<boolean>
+  bulkUpdateRows?(
+    rows: Array<{ rowId: string; data: Record<string, any> }>,
+    opts?: { allowFormerMembers?: boolean },
+  ): Promise<boolean>
   deleteRow(rowId: string): Promise<boolean>
   bulkDeleteRows(rowIds: string[]): Promise<boolean>
   /**

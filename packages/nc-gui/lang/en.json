@@ -7412,6 +7412,8 @@
     "teamsAdded": "Teams added successfully",
     "enterEmail": "Enter emails, comma separated",
     "inviteToBase": "Invite to Project",
+    "inviteNewUser": "Invite a New User",
+    "inviteAndAddToRecord": "Invite and Add to Record",
     "invitePeople": "Invite people",
     "inviteCollaborators": "Invite collaborators",
     "shareToWeb": "Share to web",

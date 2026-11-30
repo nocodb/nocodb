@@ -189,6 +189,9 @@ const vModel = computed({
   },
 })
 
+// Match by id: public form metas send every user with `email: ''`
+const selectedIds = computed(() => new Set(vModel.value.map((item) => item.value)))
+
 const vModelListLayout = computed(() => {
   if (isMultiple.value) {
     return (vModel.value || []).map((item) => item.value)
@@ -546,8 +549,8 @@ onMounted(() => {
             <div
               class="flex flex-col"
               :class="{
-                'w-[calc(100%_-_32px)]': !vModel.find((i) => i.email === op.email),
-                'w-[calc(100%_-_68px)]': !!vModel.find((i) => i.email === op.email),
+                'w-[calc(100%_-_32px)]': !selectedIds.has(op.id),
+                'w-[calc(100%_-_68px)]': selectedIds.has(op.id),
               }"
             >
               <div class="w-full flex gap-3">
@@ -587,7 +590,7 @@ onMounted(() => {
               </NcTooltip>
             </div>
             <GeneralIcon
-              v-if="!!vModel.find((i) => i.email === op.email)"
+              v-if="selectedIds.has(op.id)"
               id="nc-selected-item-icon"
               icon="check"
               class="flex-none text-primary w-4 h-4"

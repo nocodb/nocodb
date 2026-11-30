@@ -1,3 +1,4 @@
+import { toRaw } from 'vue'
 import { commandScore } from '~/components/cmd-k/command-score'
 import type { CmdCommand, CmdContext, CmdLevel, CmdProvider } from '~/lib/types'
 
@@ -302,11 +303,11 @@ const CMD_FIELD_WEIGHTS = [1, 0.75, 0.6, 0.5, 0.4]
 
 const CMD_DESCRIPTION_FIELD = 4
 
-/** Whether the latest search matched the command only through its description. */
+/** Whether the latest search matched the command only through its description; keyed on the raw object, as rows get proxies. */
 const descriptionMatch = new WeakMap<CmdCommand, boolean>()
 
 export function isCmdDescriptionMatch(command: CmdCommand) {
-  return descriptionMatch.get(command) ?? false
+  return descriptionMatch.get(toRaw(command)) ?? false
 }
 
 function scoreCmdCommand(command: CmdCommand, tokens: string[], normalizedQuery: string) {
@@ -319,7 +320,7 @@ function scoreCmdCommand(command: CmdCommand, tokens: string[], normalizedQuery:
     normalizedOf(command.description ?? ''),
   ].map((field, i) => ({ ...field, weight: CMD_FIELD_WEIGHTS[i]! }))
   let needsDescription = false
-  descriptionMatch.set(command, false)
+  descriptionMatch.set(toRaw(command), false)
 
   // A query of only filler words ("go to") must match them all, or every row with "to" qualifies.
   const fillersOptional = !tokens.every((token) => CMD_FILLER_WORDS.has(token))
@@ -340,7 +341,7 @@ function scoreCmdCommand(command: CmdCommand, tokens: string[], normalizedQuery:
     counted++
   }
   if (!counted) return 0
-  descriptionMatch.set(command, needsDescription)
+  descriptionMatch.set(toRaw(command), needsDescription)
 
   const exact = title === normalizedQuery ? 0.5 : title.startsWith(normalizedQuery) ? 0.25 : 0
   return total / counted + exact

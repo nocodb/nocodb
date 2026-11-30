@@ -21,11 +21,12 @@ const emits = defineEmits<{
   open: []
 }>()
 
-const descriptionSnippet = computed(() =>
-  props.command.description && isCmdDescriptionMatch(props.command)
-    ? cmdDescriptionSnippet(props.command.description, props.query ?? '')
-    : undefined,
-)
+// The match flag isn't reactive: read the query first so the same row re-checks as the user types.
+const descriptionSnippet = computed(() => {
+  const query = props.query ?? ''
+  if (!props.command.description || !isCmdDescriptionMatch(props.command)) return undefined
+  return cmdDescriptionSnippet(props.command.description, query)
+})
 
 const descriptionParts = computed(() =>
   descriptionSnippet.value ? markParts(descriptionSnippet.value.text, descriptionSnippet.value.hit) : [],

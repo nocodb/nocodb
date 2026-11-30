@@ -12,6 +12,11 @@ import Source from '~/models/Source';
 import { META_COL_NAME } from '~/constants';
 import { getSourceIntrospectionSchema, normalizeDr } from '~/helpers/dbHelpers';
 import { formatLinkDbMapping } from '~/helpers/formatLinkDbMapping';
+import {
+  belongsToLinkTitle,
+  countFksToParent,
+  hasManyLinkTitle,
+} from '~/helpers/linkTitleFromFk';
 import mapDefaultDisplayValue from '~/helpers/mapDefaultDisplayValue';
 import getColumnUiType, {
   getIntrospectedColumnMeta,
@@ -461,7 +466,11 @@ export async function populateMeta(
             uidt: UITypes.LinkToAnotherRecord,
             type: 'hm',
             hm,
-            title: pluralize(hm.title),
+            title: hasManyLinkTitle({
+              childTitle: pluralize(hm.title),
+              fkColumnTitle: getColumnNameAlias(hm.cn, source),
+              fkCountToParent: countFksToParent(relations, hm.tn, hm.rtn),
+            }),
             meta: {
               plural: pluralizeTitle(hm.title),
               singular: singularize(hm.title),
@@ -480,7 +489,11 @@ export async function populateMeta(
             uidt: UITypes.LinkToAnotherRecord,
             type: 'bt',
             bt,
-            title: `${bt.rtitle}`,
+            title: belongsToLinkTitle({
+              parentTitle: `${bt.rtitle}`,
+              fkColumnTitle: getColumnNameAlias(bt.cn, source),
+              fkCountToParent: countFksToParent(relations, bt.tn, bt.rtn),
+            }),
           };
         }),
       ];

@@ -24,6 +24,7 @@ import getColumnUiType, {
 import getTableNameAlias, { getColumnNameAlias } from '~/helpers/getTableName';
 import { getUniqueColumnAliasName } from '~/helpers/getUniqueName';
 import mapDefaultDisplayValue from '~/helpers/mapDefaultDisplayValue';
+import { repickDisplayValue } from '~/helpers/displayValueRepick';
 import { NcError } from '~/helpers/catchError';
 import { getSourceIntrospectionSchema, normalizeDr } from '~/helpers/dbHelpers';
 import {
@@ -1331,10 +1332,12 @@ export class MetaDiffsService {
                   (c) => c.column_name === change.cn,
                 );
 
+                // a hidden column cannot stay the display value
                 await Column.update(context, childCol.id, {
                   ...childCol,
                   uidt: UITypes.ForeignKey,
                   system: true,
+                  pv: false,
                 });
 
                 const dr = normalizeDr(change.dr);
@@ -1398,6 +1401,23 @@ export class MetaDiffsService {
                       parentPk: parentCol.column_name,
                     }),
                   });
+                }
+
+                // after the link insert, so a belongs-to link can be picked
+                if (childCol.pv) {
+                  const picked = await repickDisplayValue(
+                    context,
+                    childModel.id,
+                  );
+                  if (picked) {
+                    await this.metaDependencyEventHandler.handleEvent(context, {
+                      eventType: MetaEventType.COLUMN_PRIMARY_UPDATED,
+                      oldEntity: childCol,
+                      newEntity: await Column.get(context, {
+                        colId: picked.id,
+                      }),
+                    });
+                  }
                 }
               });
             }

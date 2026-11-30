@@ -23,7 +23,7 @@ export async function pickDefaultDisplayValue(columns: Column[]) {
   });
 }
 
-/** Picks a display value for a table that has none (after a soft delete). */
+/** Picks a display value for a table that has none; returns the picked column. */
 export async function repickDisplayValue(
   context: NcContext,
   modelId: string,
@@ -36,6 +36,7 @@ export async function repickDisplayValue(
   if (picked) {
     await Model.updatePrimaryColumn(context, model.id, picked.id, ncMeta);
   }
+  return picked;
 }
 
 /** Re-picks for each table (a table can lose several links in one operation). */

@@ -1,10 +1,9 @@
 import type { Knex } from 'knex';
+import { setPrimaryKey } from '~/utils/migrationUtils';
 import { MetaTable } from '~/utils/globals';
 
 const up = async (knex: Knex) => {
-  await knex.schema.alterTable(MetaTable.COL_BUTTON, (table) => {
-    table.primary(['id']);
-  });
+  await setPrimaryKey(knex, MetaTable.COL_BUTTON, ['id']);
 };
 
 const down = async (knex) => {

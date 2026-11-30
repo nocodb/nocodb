@@ -98,3 +98,84 @@ export async function migrateTableInBatches(
     `Data migration from ${sourceTable} to ${targetTable} completed (${migrated} rows)`,
   );
 }
+
+const isMysqlClient = (knex: Knex) =>
+  ['mysql', 'mysql2'].includes(knex.client.config.client);
+
+// MySQL 8.0.30+ with sql_generate_invisible_primary_key=ON gives every table
+// created without a primary key an invisible `my_row_id` key. It is hidden from
+// information_schema unless show_gipk_in_create_table_and_information_schema is
+// on, but still selectable by name.
+export async function hasGeneratedInvisiblePrimaryKey(
+  knex: Knex,
+  table: string,
+): Promise<boolean> {
+  if (!isMysqlClient(knex)) return false;
+  try {
+    await knex.raw('SELECT ?? FROM ?? LIMIT 0', ['my_row_id', table]);
+    return true;
+  } catch (e) {
+    if (e?.code === 'ER_BAD_FIELD_ERROR') return false;
+    throw e;
+  }
+}
+
+async function hasPrimaryKey(knex: Knex, table: string): Promise<boolean> {
+  const [rows] = await knex.raw(
+    `SELECT 1 FROM information_schema.TABLE_CONSTRAINTS
+     WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND CONSTRAINT_TYPE = 'PRIMARY KEY'`,
+    [table],
+  );
+  return rows.length > 0;
+}
+
+/**
+ * Add a primary key, optionally replacing the existing one.
+ *
+ * On MySQL this is a single ALTER: with sql_generate_invisible_primary_key=ON a
+ * table may never be left without a primary key, so dropping one on its own
+ * fails, and a generated `my_row_id` key must be dropped along with its column.
+ * Other dialects keep the separate knex drop and add.
+ */
+export async function setPrimaryKey(
+  knex: Knex,
+  table: string,
+  columns: string[],
+  options: {
+    // replace the existing primary key instead of adding to a keyless table
+    replace?: boolean;
+    // existing constraint name, for dialects that drop by name
+    dropName?: string;
+    constraintName?: string;
+  } = {},
+) {
+  const { replace = false, dropName, constraintName } = options;
+
+  if (!isMysqlClient(knex)) {
+    if (replace) {
+      await knex.schema.alterTable(table, (t) => {
+        t.dropPrimary(dropName);
+      });
+    }
+    await knex.schema.alterTable(table, (t) => {
+      t.primary(columns, constraintName);
+    });
+    return;
+  }
+
+  const gipk = await hasGeneratedInvisiblePrimaryKey(knex, table);
+  const clauses: string[] = [];
+  const bindings: string[] = [table];
+
+  if (gipk || (replace && (await hasPrimaryKey(knex, table)))) {
+    clauses.push('DROP PRIMARY KEY');
+  }
+  if (gipk) {
+    clauses.push('DROP COLUMN ??');
+    bindings.push('my_row_id');
+  }
+  clauses.push(`ADD PRIMARY KEY (${columns.map(() => '??').join(', ')})`);
+  bindings.push(...columns);
+
+  await knex.raw(`ALTER TABLE ?? ${clauses.join(', ')}`, bindings);
+}

@@ -1,5 +1,6 @@
 import { EnterpriseOrgUserRoles } from 'nocodb-sdk';
 import type { Knex } from 'knex';
+import { setPrimaryKey } from '~/utils/migrationUtils';
 import {
   MetaTable,
   NC_DEFAULT_ORG_ID,
@@ -130,15 +131,17 @@ export async function up(knex: Knex) {
       `);
 
       if (Number(pkColCount[0]?.[0]?.cnt) < 2) {
-        await knex.raw(`ALTER TABLE ${MetaTable.ORG_USERS} DROP PRIMARY KEY`);
         await knex.raw(
           `DELETE FROM ${MetaTable.ORG_USERS} WHERE fk_user_id IS NULL`,
         );
         await knex.raw(
           `ALTER TABLE ${MetaTable.ORG_USERS} MODIFY COLUMN fk_user_id VARCHAR(20) NOT NULL`,
         );
-        await knex.raw(
-          `ALTER TABLE ${MetaTable.ORG_USERS} ADD PRIMARY KEY (fk_org_id, fk_user_id)`,
+        await setPrimaryKey(
+          knex,
+          MetaTable.ORG_USERS,
+          ['fk_org_id', 'fk_user_id'],
+          { replace: true },
         );
       }
     }

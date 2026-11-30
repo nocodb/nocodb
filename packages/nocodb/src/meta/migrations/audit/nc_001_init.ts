@@ -1,4 +1,5 @@
 import type { Knex } from 'knex';
+import { setPrimaryKey } from '~/utils/migrationUtils';
 import { MetaTable } from '~/utils/globals';
 
 const up = async (knex: Knex) => {
@@ -38,8 +39,10 @@ const up = async (knex: Knex) => {
   });
 
   // separate constraints bc of a bug in sqlite
+  await setPrimaryKey(knex, MetaTable.AUDIT, ['id'], {
+    constraintName: 'nc_audit_v2_pkx',
+  });
   await knex.schema.alterTable(MetaTable.AUDIT, (table) => {
-    table.primary(['id'], { constraintName: 'nc_audit_v2_pkx' });
     table.index(['fk_workspace_id'], 'nc_audit_v2_fk_workspace_idx');
     table.index(['base_id', 'fk_workspace_id'], 'nc_audit_v2_tenant_idx');
     table.index(

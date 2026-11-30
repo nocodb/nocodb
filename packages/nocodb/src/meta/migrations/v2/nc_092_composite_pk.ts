@@ -1,5 +1,6 @@
 import { BaseVersion } from 'nocodb-sdk';
 import type { Knex } from 'knex';
+import { setPrimaryKey } from '~/utils/migrationUtils';
 import { MetaTable } from '~/utils/globals';
 
 const up = async (knex: Knex) => {
@@ -133,19 +134,10 @@ const up = async (knex: Knex) => {
     const tableStart = Date.now();
     console.log(`[nc_092_composite_pk] Processing table: ${table}`);
 
-    const dropPkStart = Date.now();
-    await knex.schema.alterTable(table, (t) => {
-      t.dropPrimary(customPkTitles[table] ? customPkTitles[table] : undefined);
-    });
-    console.log(
-      `[nc_092_composite_pk] Dropped old PK for ${table} in ${
-        Date.now() - dropPkStart
-      }ms`,
-    );
-
     const addPkStart = Date.now();
-    await knex.schema.alterTable(table, (t) => {
-      t.primary(columns);
+    await setPrimaryKey(knex, table, columns, {
+      replace: true,
+      dropName: customPkTitles[table],
     });
     console.log(
       `[nc_092_composite_pk] Added composite PK [${columns.join(

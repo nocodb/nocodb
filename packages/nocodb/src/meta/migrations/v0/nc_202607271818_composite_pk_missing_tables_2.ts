@@ -1,4 +1,5 @@
 import type { Knex } from 'knex';
+import { setPrimaryKey } from '~/utils/migrationUtils';
 import { MetaTable } from '~/utils/globals';
 
 // Three base-scoped tables still key without base_id, so their keys are globally
@@ -56,11 +57,10 @@ const up = async (knex: Knex) => {
   for (const [table, { pk, old, name }] of Object.entries(COMPOSITE_PKS)) {
     const tableStart = Date.now();
 
-    await knex.schema.alterTable(table, (t) => {
-      t.dropPrimary(name);
-    });
-    await knex.schema.alterTable(table, (t) => {
-      t.primary(pk, name);
+    await setPrimaryKey(knex, table, pk, {
+      replace: true,
+      dropName: name,
+      constraintName: name,
     });
     await knex.schema.alterTable(table, (t) => {
       t.index(old, `${table}_oldpk_idx`);

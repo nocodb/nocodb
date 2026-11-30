@@ -1,4 +1,5 @@
 import type { Knex } from 'knex';
+import { setPrimaryKey } from '~/utils/migrationUtils';
 import { MetaTable } from '~/utils/globals';
 
 const up = async (knex: Knex) => {
@@ -64,19 +65,10 @@ const up = async (knex: Knex) => {
       `[nc_013_composite_pk_missing_tables] Processing table: ${table}`,
     );
 
-    const dropPkStart = Date.now();
-    await knex.schema.alterTable(table, (t) => {
-      t.dropPrimary(customPkTitles[table] ? customPkTitles[table] : undefined);
-    });
-    console.log(
-      `[nc_013_composite_pk_missing_tables] Dropped old PK for ${table} in ${
-        Date.now() - dropPkStart
-      }ms`,
-    );
-
     const addPkStart = Date.now();
-    await knex.schema.alterTable(table, (t) => {
-      t.primary(columns);
+    await setPrimaryKey(knex, table, columns, {
+      replace: true,
+      dropName: customPkTitles[table],
     });
     console.log(
       `[nc_013_composite_pk_missing_tables] Added composite PK [${columns.join(

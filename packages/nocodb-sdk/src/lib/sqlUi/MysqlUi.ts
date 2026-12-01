@@ -1267,7 +1267,10 @@ export class MysqlUi implements SqlUi {
         colProp.dt = 'json';
         break;
       case 'Order':
+        // Bare decimal falls back to (10, 2), which rounds fractional reorders into ties
         colProp.dt = 'decimal';
+        colProp.dtxp = '28';
+        colProp.dtxs = '20';
         break;
       case UITypes.Deleted:
         colProp.dt = 'tinyint';

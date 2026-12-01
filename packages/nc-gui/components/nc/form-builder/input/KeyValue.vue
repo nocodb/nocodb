@@ -202,7 +202,7 @@ watch(
       }
 
       > .nc-key-value-key :deep(.ant-select-selector) {
-        @apply !h-10 !rounded-lg items-center;
+        @apply !h-[38px] !rounded-lg items-center;
       }
     }
   }

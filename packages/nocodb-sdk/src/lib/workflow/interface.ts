@@ -301,6 +301,24 @@ interface WorkflowExecutionState {
 
   // Times this run was resumed automatically after its worker died.
   autoResumes?: number;
+
+  // The run is parked on a Run workflow node waiting for the run it started.
+  awaitingRun?: {
+    nodeId: string;
+    retryKey: string;
+    runId: string;
+    deadline: number;
+    onError: 'fail' | 'continue';
+    timeoutSeconds: number;
+    // The step's input and variables, so its log still shows them once the run returns.
+    step?: Pick<
+      NodeExecutionResult,
+      'input' | 'inputVariables' | 'outputVariables'
+    >;
+  };
+
+  // A webhook caller still waiting on this run, kept while it waits on awaitingRun.
+  responseKey?: string;
 }
 
 interface IWorkflowExecution {

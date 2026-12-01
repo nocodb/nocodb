@@ -701,7 +701,18 @@ watch(
                     />
                   </template>
                   <template v-else-if="field.type === FormBuilderInputType.KeyValue">
+                    <NcFormBuilderInputMountedWrapper v-if="field.fetchOptionsKey" @mounted="loadOptions(field)">
+                      <NcFormBuilderInputKeyValue
+                        :model-value="deepReference(field.model)"
+                        :element="field"
+                        :disabled="disabled || field.disabled"
+                        :key-options="getFieldOptions(field.model)"
+                        :key-options-loading="getIsLoadingFieldOptions(field.model)"
+                        @update:model-value="setFormStateWithEmit(field.model, $event)"
+                      />
+                    </NcFormBuilderInputMountedWrapper>
                     <NcFormBuilderInputKeyValue
+                      v-else
                       :model-value="deepReference(field.model)"
                       :element="field"
                       :disabled="disabled || field.disabled"

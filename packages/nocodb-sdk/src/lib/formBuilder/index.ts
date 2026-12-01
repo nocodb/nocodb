@@ -539,6 +539,8 @@ export interface FormBuilderKeyValueElement extends FormBuilderElementBase {
   keyLabel?: string;
   /** Label for the value column */
   valueLabel?: string;
+  /** When set, keys are picked from these options instead of typed */
+  fetchOptionsKey?: string;
   /** Default key-value pairs as Record<key, value> */
   defaultValue?: Record<string, string> | null;
 }

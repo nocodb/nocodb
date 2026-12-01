@@ -5811,6 +5811,12 @@
       "runByUser": "Run by {user}",
       "ownRunsOnly": "Only runs you started are shown here",
       "originalRun": "the original run",
+      "calledRun": {
+        "runOf": "Run of {workflow}",
+        "waitingFor": "Waiting for {workflow} (times out at {time})",
+        "calledBy": "Called by {workflow}",
+        "anotherWorkflow": "another workflow"
+      },
       "runDetails": "Run details",
       "stepsRun": "Steps",
       "duration": {
@@ -6118,7 +6124,7 @@
       "pendingRunsBody": "{count} run(s) of this workflow are paused or scheduled to continue later. What should happen to them after you publish?",
       "pendingRunsKeep": "Let them finish using the version they started with",
       "pendingRunsStop": "Stop them",
-      "respondNeedsWaitingWebhook": "Replies only when the trigger is \"When webhook received\" with \"Wait for response\" on.",
+      "respondNeedsWaitingWebhook": "Replies only when the trigger is \"When called by another workflow\", or \"When webhook received\" with \"Wait for response\" on.",
       "onFailure": {
         "title": "On failure",
         "retryIfFails": "Retry if this step fails",

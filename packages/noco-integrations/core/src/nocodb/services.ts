@@ -437,6 +437,8 @@ export interface WorkflowSummary {
   id: string;
   title: string;
   enabled: boolean;
+  /** Its published nodes; `config` only from `workflowGet`, and only the called trigger's input names. */
+  nodes?: { type: string; config?: Record<string, unknown> }[];
 }
 
 export interface IWorkflowsService {

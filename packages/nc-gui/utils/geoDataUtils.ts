@@ -59,7 +59,15 @@ export const loadMapRecords = async (
 ): Promise<Record<string, any>[]> => {
   const list: Record<string, any>[] = []
   while (list.length < max) {
-    const res = await fetchPage(list.length, max - list.length)
+    let res
+    try {
+      res = await fetchPage(list.length, max - list.length)
+    } catch (e) {
+      // Rows deleted mid-load can push the next offset past the end, which the
+      // server rejects. Show the pins already read rather than failing the map.
+      if (!list.length) throw e
+      break
+    }
     const page = res?.list ?? []
     list.push(...page)
     if (!page.length || res?.pageInfo?.isLastPage !== false) break

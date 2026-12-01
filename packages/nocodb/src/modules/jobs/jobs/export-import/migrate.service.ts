@@ -228,16 +228,39 @@ export class MigrateService {
     ncSiteUrl?: string;
     options?: SerializeBaseStreamOptions;
   }): Readable {
+    let waiters: (() => void)[] = [];
+    const wake = () => {
+      const pending = waiters;
+      waiters = [];
+      pending.forEach((resolve) => resolve());
+    };
+
     const stream = new Readable({
-      read() {},
+      read: wake,
+      destroy(err, cb) {
+        wake();
+        cb(err);
+      },
     });
 
     const pushStream = (data: any) => {
+      if (stream.destroyed) return;
       if (data === null) {
         stream.push(null);
         return;
       }
       stream.push(JSON.stringify(data));
+    };
+
+    // Resolves once the reader has room again; rejects after it went away.
+    const waitForReader = async () => {
+      if (
+        !stream.destroyed &&
+        stream.readableLength >= stream.readableHighWaterMark
+      ) {
+        await new Promise<void>((resolve) => waiters.push(resolve));
+      }
+      if (stream.destroyed) throw new Error('Export aborted by the client');
     };
 
     // Produce the stream asynchronously; consumers attach a reader (axios body
@@ -258,6 +281,7 @@ export class MigrateService {
       ncSiteUrl,
       options,
       pushStream,
+      waitForReader,
     }).catch((e) => {
       this.debugLog(e);
       // Surface the failure to the consumer so a truncated export is not
@@ -289,6 +313,7 @@ export class MigrateService {
     ncSiteUrl,
     options,
     pushStream,
+    waitForReader,
   }: {
     context: NcContext;
     base: Base;
@@ -305,6 +330,7 @@ export class MigrateService {
     ncSiteUrl?: string;
     options?: SerializeBaseStreamOptions;
     pushStream: (data: any) => void;
+    waitForReader: () => Promise<void>;
   }) {
     const sourceModels = (await source.getModels()).filter(
       (m) => m.source_id === source.id && !m.mm && m.type === 'table',
@@ -348,6 +374,7 @@ export class MigrateService {
           rehostAttachments,
           excludeSensitive,
           pushStream,
+          waitForReader,
         });
       }
 
@@ -359,6 +386,7 @@ export class MigrateService {
       await this.exportService.serializeModels(context, {
         modelIds: models.map((m) => m.id),
         excludeViewIds: hidden ? [...hidden.viewIds] : undefined,
+        excludeModelIds: hidden ? [...hidden.modelIds] : undefined,
         // When the user list travels, the target is a different instance, so
         // permission subjects have to resolve by email there — their user ids
         // mean nothing. Public exports carry no users, so no emails either.
@@ -568,13 +596,27 @@ export class MigrateService {
     }
 
     if (!options?.excludeData) {
+      // Rows carry no links into the tables left out.
+      let fieldIdsByModel: Record<string, string[]>;
+      if (hidden?.modelIds.size) {
+        fieldIdsByModel = {};
+        for (const model of models) {
+          await model.getColumns();
+          fieldIdsByModel[model.id] = this.exportService
+            .filterOutColumnsIntoModels(model, hidden.modelIds)
+            .map((column) => column.id);
+        }
+      }
+
       await this.streamModelsData(context, {
         base,
         models,
+        fieldIdsByModel,
         ncSiteUrl,
         rehostAttachments,
         excludeSensitive,
         pushStream,
+        waitForReader,
       });
     }
 
@@ -596,6 +638,7 @@ export class MigrateService {
       rehostAttachments,
       excludeSensitive,
       pushStream,
+      waitForReader,
     }: {
       base: Base;
       models: Model[];
@@ -604,6 +647,7 @@ export class MigrateService {
       rehostAttachments?: boolean;
       excludeSensitive?: boolean;
       pushStream: (data: any) => void;
+      waitForReader: () => Promise<void>;
     },
   ) {
     let error = null;
@@ -611,6 +655,8 @@ export class MigrateService {
 
     for (const sourceModel of models) {
       if (error) break;
+
+      await waitForReader();
 
       const dataStream = new Readable({
         read() {},
@@ -637,6 +683,7 @@ export class MigrateService {
           // template hygiene: keep collaborator emails out of User /
           // CreatedBy / LastModifiedBy cell values
           excludeUsers: excludeSensitive,
+          waitForReader,
         })
         .catch((e) => {
           this.debugLog(e);

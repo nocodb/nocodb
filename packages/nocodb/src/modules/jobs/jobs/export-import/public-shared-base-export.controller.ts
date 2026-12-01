@@ -15,6 +15,22 @@ import { TenantContext } from '~/decorators/tenant-context.decorator';
 import { NcContext, NcRequest } from '~/interface/config';
 import { NcError } from '~/helpers/ncError';
 
+// Only bases in these workspaces (the template gallery) may give the full
+// template payload; any other shared base exports what a viewer sees.
+const templateWorkspaceIds = () =>
+  (process.env.NC_TEMPLATE_WORKSPACE_IDS || '')
+    .split(',')
+    .map((id) => id.trim())
+    .filter(Boolean);
+
+const MAX_CONCURRENT_EXPORTS = Math.max(
+  1,
+  +process.env.NC_PUBLIC_EXPORT_MAX_CONCURRENCY || 3,
+);
+
+const activeExports = new Map<string, number>();
+let activeExportCount = 0;
+
 /**
  * Public, uuid-authorized export of a shared base as the newline-delimited JSON
  * stream consumed by the remote-import pipeline. This is the host side of
@@ -41,8 +57,7 @@ export class PublicSharedBaseExportController {
     @Param('sharedBaseUuid') sharedBaseUuid: string,
     @Query('excludeData') excludeData?: string,
     @Query('excludeViews') excludeViews?: string,
-    // `full=true` opts into the richer template payload (documents, dashboards,
-    // workflows, scripts). Generic shared-base copies omit it and stay lean.
+    // `full=true` asks for the template payload; honoured only for template bases.
     @Query('full') full?: string,
   ) {
     const base = await Base.getByUuid(context, sharedBaseUuid);
@@ -71,6 +86,31 @@ export class PublicSharedBaseExportController {
       NcError.get(context).noSourcesFound();
     }
 
+    const isFull =
+      full === 'true' && templateWorkspaceIds().includes(base.fk_workspace_id);
+
+    const clientKey = req.ip ?? req.clientIp ?? 'unknown';
+
+    if (
+      activeExportCount >= MAX_CONCURRENT_EXPORTS ||
+      activeExports.get(clientKey)
+    ) {
+      NcError.get(context).tooManyRequests(
+        'Too many exports in progress, try again later',
+      );
+    }
+
+    activeExportCount++;
+    activeExports.set(clientKey, 1);
+
+    let released = false;
+    const release = () => {
+      if (released) return;
+      released = true;
+      activeExportCount--;
+      activeExports.delete(clientKey);
+    };
+
     const stream = this.migrateService.serializeBaseToStream({
       context,
       base,
@@ -78,14 +118,12 @@ export class PublicSharedBaseExportController {
       req,
       // public export never carries the collaborator list (avoid leaking emails)
       includeUsers: false,
-      // documents/dashboards/workflows/interfaces only on an explicit full
-      // (template) export; generic shared-base copies stay lean
-      includeExtras: full === 'true',
-      includeAutomations: full === 'true',
+      includeExtras: isFull,
+      includeAutomations: isFull,
       // Same-domain shared-base copy excludes scripts too (duplicate.controller),
       // and script source can hold API keys.
       excludeScripts: true,
-      includeInterfaces: full === 'true',
+      includeInterfaces: isFull,
       // emit absolute signed attachment URLs so the destination can re-host files
       rehostAttachments: full === 'true',
       // This endpoint is the cross-domain (template) surface, so always strip
@@ -102,6 +140,14 @@ export class PublicSharedBaseExportController {
     });
 
     res.setHeader('Content-Type', 'application/octet-stream');
+    // Headers go out now so the puller's connect timeout doesn't cover serialization.
+    res.flushHeaders();
+
+    // A client that goes away must not leave the server serializing the base.
+    res.on('close', () => {
+      release();
+      if (!res.writableFinished) stream.destroy();
+    });
 
     stream.on('error', () => {
       if (!res.headersSent) {

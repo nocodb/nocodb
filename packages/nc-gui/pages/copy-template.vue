@@ -3,12 +3,17 @@ const route = useRoute()
 
 const { $api } = useNuxtApp()
 
+const { appInfo } = useGlobal()
+
 const { sharedBaseId, isUseThisTemplate, options, templateName, sourceUrl } = useCopySharedBase()
 
 const { forcedProjectId } = storeToRefs(useBase())
 
 const getSharedBaseTitle = async (uuid: string, origin: string | null) => {
   if (!uuid) return
+
+  // Only ask a host the backend would pull from; any other origin is rejected on install.
+  if (origin && !(appInfo.value.templateSourceOrigins ?? []).includes(origin)) return
 
   try {
     // When the template is hosted on another domain, read its title from that

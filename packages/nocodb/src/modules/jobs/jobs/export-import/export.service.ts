@@ -213,6 +213,8 @@ export class ExportService {
       excludeViews?: boolean;
       // views to leave out, e.g. those disabled for a shared base's role
       excludeViewIds?: string[];
+      // tables left out of the export: links, lookups and rollups into them go too
+      excludeModelIds?: string[];
       excludeHooks?: boolean;
       excludeRowColorConditions?: boolean;
       excludeData?: boolean;
@@ -299,6 +301,13 @@ export class ExportService {
       const droppedColumnIds = new Set(
         allColumns.filter((c) => !model.columns.includes(c)).map((c) => c.id),
       );
+
+      if (param.excludeModelIds?.length) {
+        model.columns = this.filterOutColumnsIntoModels(
+          model,
+          new Set(param.excludeModelIds),
+        );
+      }
 
       await model.getViews();
 
@@ -1017,6 +1026,8 @@ export class ExportService {
       customConditions?: Filter[];
       // MCP's exportCsv asks for stored numerics; every other caller rounds.
       rawNumeric?: boolean;
+      // awaited before each page so a slow reader holds the producer back
+      waitForReader?: () => Promise<void>;
     },
   ) {
     context = { ...context, cache: true };
@@ -1359,6 +1370,7 @@ export class ExportService {
           filterArrJson: param.filterArrJson,
           sortArrJson: param.sortArrJson,
           customConditions: param.customConditions,
+          waitForReader: param.waitForReader,
         },
       );
     } catch (e) {
@@ -1441,6 +1453,7 @@ export class ExportService {
             mmLimit,
             mmFields,
             !streamedHeaders,
+            param.waitForReader,
           );
 
           // avoid writing headers for same model multiple times
@@ -2199,6 +2212,62 @@ export class ExportService {
     });
   }
 
+  /**
+   * Drop the link columns into `modelIds` (with a belongs-to's foreign key and
+   * the junction's system links), and the lookups and rollups through them.
+   */
+  filterOutColumnsIntoModels(model: Model, modelIds: Set<string>) {
+    const dropped = new Set<string>();
+    const junctions = new Set<string>();
+
+    for (const column of model.columns) {
+      if (!isLinksOrLTAR(column)) continue;
+      const options = column.colOptions as LinkToAnotherRecordColumn;
+      if (
+        modelIds.has(options?.fk_related_model_id) ||
+        (options?.fk_mm_model_id && modelIds.has(options.fk_mm_model_id))
+      ) {
+        dropped.add(column.id);
+        if (options.fk_mm_model_id) junctions.add(options.fk_mm_model_id);
+        if (options.type === 'bt' && options.fk_child_column_id) {
+          dropped.add(options.fk_child_column_id);
+        }
+      }
+    }
+
+    for (const column of model.columns) {
+      if (
+        isLinksOrLTAR(column) &&
+        junctions.has(
+          (column.colOptions as LinkToAnotherRecordColumn)?.fk_related_model_id,
+        )
+      ) {
+        dropped.add(column.id);
+      }
+    }
+
+    let grew = true;
+    while (grew) {
+      grew = false;
+      for (const column of model.columns) {
+        if (
+          dropped.has(column.id) ||
+          !([UITypes.Lookup, UITypes.Rollup] as string[]).includes(column.uidt)
+        ) {
+          continue;
+        }
+        const relationId = (column.colOptions as LookupType | RollupType)
+          ?.fk_relation_column_id;
+        if (dropped.has(relationId)) {
+          dropped.add(column.id);
+          grew = true;
+        }
+      }
+    }
+
+    return model.columns.filter((column) => !dropped.has(column.id));
+  }
+
   // Serialize export rows to CSV. For user-facing exports that emit the header row, the
   // column titles are escaped too (CWE-1236) — the title is as user-controlled as the
   // cells. PapaParse derives the header from the object keys, so escaping the keys would
@@ -2257,8 +2326,11 @@ export class ExportService {
       filterArrJson: any;
       sortArrJson: any;
       customConditions?: Filter[];
+      waitForReader?: () => Promise<void>;
     },
   ): Promise<void> {
+    await param?.waitForReader?.();
+
     // A consumer that stops early (a capped export) destroys the stream, but
     // `push()` after destroy just returns false — so without this the recursion
     // keeps paging the whole table and discarding every result.
@@ -2395,7 +2467,10 @@ export class ExportService {
     limit: number,
     fields: string[],
     header = false,
+    waitForReader?: () => Promise<void>,
   ): Promise<boolean> {
+    await waitForReader?.();
+
     return new Promise((resolve, reject) => {
       this.datasService
         .getDataList(context, {
@@ -2438,6 +2513,7 @@ export class ExportService {
                 fields,
                 // An empty page has not spent the header yet.
                 header && !wrote,
+                waitForReader,
               )
                 .then((laterWrote) => resolve(wrote || laterWrote))
                 .catch(reject);

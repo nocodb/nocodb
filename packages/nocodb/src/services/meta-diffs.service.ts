@@ -444,6 +444,26 @@ export class MetaDiffsService {
       });
     }
 
+    // TABLE_RELATION_ADD apply skips a relation whose table is missing from
+    // meta or has no PK; report only what it will link, else the add repeats forever.
+    const syncedTableNames = new Set(tableList.map((t) => t.tn));
+    const pkLessTableNames = new Set<string>();
+    for (const model of oldMetas) {
+      if (model.type !== ModelTypes.TABLE) continue;
+      // fresh read: the column diff spliced model.columns. Same post-sync PK
+      // rule as the removal check below.
+      const columns = await model.getColumns(undefined, undefined, false);
+      const dbCols = colListRef[model.table_name];
+      if (!columns.some((c) => c.pk) && !dbCols?.some((c: any) => c.pk)) {
+        pkLessTableNames.add(model.table_name);
+      }
+    }
+    // a new table's model exists by the time links are added
+    const isRelationLinkable = (relation: { tn: string; rtn: string }) =>
+      [relation.tn, relation.rtn].every(
+        (tn) => syncedTableNames.has(tn) && !pkLessTableNames.has(tn),
+      );
+
     for (const relationCol of virtualRelationColumns) {
       const colOpt =
         await relationCol.getColOptions<LinkToAnotherRecordColumn>();
@@ -714,7 +734,8 @@ export class MetaDiffsService {
     for (const relation of linkableRelations) {
       if (
         !relation?.found?.[RelationTypes.BELONGS_TO] &&
-        !relation?.found?.[RelationTypes.ONE_TO_ONE]
+        !relation?.found?.[RelationTypes.ONE_TO_ONE] &&
+        isRelationLinkable(relation)
       ) {
         changes
           .find((t) => t.table_name === relation.tn)
@@ -737,7 +758,8 @@ export class MetaDiffsService {
       }
       if (
         !relation?.found?.[RelationTypes.HAS_MANY] &&
-        !relation?.found?.[RelationTypes.ONE_TO_ONE]
+        !relation?.found?.[RelationTypes.ONE_TO_ONE] &&
+        isRelationLinkable(relation)
       ) {
         changes
           .find((t) => t.table_name === relation.rtn)

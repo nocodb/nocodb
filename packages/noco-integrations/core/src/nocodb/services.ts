@@ -437,6 +437,8 @@ export interface WorkflowSummary {
   id: string;
   title: string;
   enabled: boolean;
+  /** Its nodes; only the list fills them. */
+  nodes?: { type: string }[];
 }
 
 export interface IWorkflowsService {

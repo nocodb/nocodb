@@ -78,18 +78,31 @@ const [useProvideMapViewStore, useMapViewStore] = useInjectionState(
         (meta.value.columns as ColumnType[]).filter((f) => f.id === mapMetaData.value.fk_geo_data_col_id)[0] || {}
     }
 
+    let loadMapDataSeq = 0
+
     async function loadMapData() {
       if ((!base?.value?.id || !meta.value?.id || !viewMeta.value?.id) && !isPublic?.value) return
 
-      const res = !isPublic.value
-        ? await api.dbViewRow.list('noco', base.value.id!, meta.value!.id!, viewMeta.value!.id!, {
-            ...queryParams.value,
-            ...(isUIAllowed('filterSync') ? {} : { filterArrJson: JSON.stringify(nestedFilters.value) }),
-            where: where?.value,
-          })
-        : await fetchSharedViewData({ sortsArr: sorts.value, filtersArr: nestedFilters.value })
+      const seq = ++loadMapDataSeq
 
-      formattedData.value = formatData(res?.list)
+      const records = await loadMapRecords(
+        (offset, limit) =>
+          !isPublic.value
+            ? api.dbViewRow.list('noco', base.value.id!, meta.value!.id!, viewMeta.value!.id!, {
+                ...queryParams.value,
+                ...(isUIAllowed('filterSync') ? {} : { filterArrJson: JSON.stringify(nestedFilters.value) }),
+                where: where?.value,
+                offset,
+                limit,
+              })
+            : fetchSharedViewData({ sortsArr: sorts.value, filtersArr: nestedFilters.value, offset, limit }),
+        defaultPageSize,
+      )
+
+      // A newer load started while this one paged — drop the stale result
+      if (seq !== loadMapDataSeq) return
+
+      formattedData.value = formatData(records)
     }
 
     async function updateMapMeta(updateObj: Partial<MapType>) {

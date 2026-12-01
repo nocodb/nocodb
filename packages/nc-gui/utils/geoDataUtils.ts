@@ -1,3 +1,5 @@
+import { NcErrorType } from 'nocodb-sdk'
+
 export type GeoDataValidationError = 'format' | 'latitude' | 'longitude'
 
 export type GeoDataParseResult =
@@ -44,4 +46,38 @@ export const parseGeoDataValue = (raw?: string | null): GeoDataParseResult => {
   const lat = Number(latStr)
   const lng = Number(lngStr)
   return { value: `${formatGeoNumber(lat)};${formatGeoNumber(lng)}`, lat, lng }
+}
+
+/** The server refusing an offset at or past the end, as it does once rows are deleted. */
+const isOffsetPastEnd = (e: unknown) =>
+  (e as { response?: { data?: { error?: string } } })?.response?.data?.error === NcErrorType.ERR_INVALID_OFFSET_VALUE
+
+/**
+ * Reads up to `max` map records. The server may clamp a page below the limit
+ * asked for (100 on Cloud), so keep reading until the list ends.
+ */
+export const loadMapRecords = async (
+  fetchPage: (
+    offset: number,
+    limit: number,
+  ) => Promise<{ list?: Record<string, any>[]; pageInfo?: { isLastPage?: boolean } } | undefined>,
+  max = 1000,
+): Promise<Record<string, any>[]> => {
+  const list: Record<string, any>[] = []
+  while (list.length < max) {
+    let res
+    try {
+      res = await fetchPage(list.length, max - list.length)
+    } catch (e) {
+      // Rows deleted mid-load push the next offset past the end, and only that:
+      // a network drop, a 5xx or an expired token must still fail the map rather
+      // than leave it quietly short of pins.
+      if (!list.length || !isOffsetPastEnd(e)) throw e
+      break
+    }
+    const page = res?.list ?? []
+    list.push(...page)
+    if (!page.length || res?.pageInfo?.isLastPage !== false) break
+  }
+  return list.slice(0, max)
 }

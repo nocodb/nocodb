@@ -10812,6 +10812,57 @@ class BaseModelSqlv2 implements IBaseModelSqlV2 {
     return before.plus(after.minus(before).div(2));
   }
 
+  // MySQL rounds writes to the column's scale; round first so a tie is caught here.
+  protected roundOrderToColumnScale(
+    order: BigNumber,
+    orderColumn: Column,
+  ): BigNumber {
+    if (this.dbDriver.clientType() !== 'mysql2') return order;
+    const scale = parseInt(orderColumn.dtxs, 10);
+    if (!Number.isInteger(scale) || scale < 0) return order;
+    return order.decimalPlaces(scale, BigNumber.ROUND_HALF_UP);
+  }
+
+  // Rows already tied by an earlier rounding can't be split by halving.
+  protected async isOrderTied(
+    orderColumn: Column,
+    order: BigNumber,
+  ): Promise<boolean> {
+    if (this.dbDriver.clientType() !== 'mysql2') return false;
+    const query = this.dbDriver(this.tnPath)
+      .where(orderColumn.column_name, order.toString())
+      .count('* as cnt')
+      .toQuery();
+    const res = (await this.execAndParse(query, null, {
+      raw: true,
+      first: true,
+    })) as { cnt?: number | string } | undefined;
+    return Number(res?.cnt) > 1;
+  }
+
+  // MySQL 8 and MariaDB reject window functions in UPDATE ... SET.
+  protected getMysqlRecalculateOrderQuery(orderColumnName: string) {
+    const primaryKeys = this.model.primaryKeys.map((pk) => pk.column_name);
+    return {
+      sql: `UPDATE ?? t JOIN (SELECT ${primaryKeys
+        .map(() => '??')
+        .join(', ')}, ROW_NUMBER() OVER (ORDER BY ?? ASC${primaryKeys
+        .map(() => ', ?? ASC')
+        .join('')}) rn FROM ??) s ON ${primaryKeys
+        .map(() => 't.?? = s.??')
+        .join(' AND ')} SET t.?? = s.rn`,
+      params: [
+        this.tnPath,
+        ...primaryKeys,
+        orderColumnName,
+        ...primaryKeys,
+        this.tnPath,
+        ...primaryKeys.flatMap((pk) => [pk, pk]),
+        orderColumnName,
+      ],
+    };
+  }
+
   async getUniqueOrdersBeforeItem(before: unknown, amount = 1, depth = 0) {
     try {
       if (depth > MAX_RECURSION_DEPTH) {
@@ -10844,6 +10895,10 @@ class BaseModelSqlv2 implements IBaseModelSqlV2 {
 
       const currentRowOrder = new BigNumber(row[orderColumn.title] ?? 0);
 
+      if (await this.isOrderTied(orderColumn, currentRowOrder)) {
+        NcError.get(this.context).cannotCalculateIntermediateOrderError();
+      }
+
       const resultQuery = this.dbDriver(this.tnPath)
         .where(orderColumn.column_name, '<', currentRowOrder.toString())
         .max(orderColumn.column_name + ' as maxOrder')
@@ -10861,9 +10916,9 @@ class BaseModelSqlv2 implements IBaseModelSqlV2 {
       const orders = [];
 
       for (let i = 0; i < amount; i++) {
-        const intermediateOrder = this.findIntermediateOrder(
-          adjacentOrder.plus(i),
-          currentRowOrder,
+        const intermediateOrder = this.roundOrderToColumnScale(
+          this.findIntermediateOrder(adjacentOrder.plus(i), currentRowOrder),
+          orderColumn,
         );
 
         if (
@@ -10892,7 +10947,6 @@ class BaseModelSqlv2 implements IBaseModelSqlV2 {
 
     const sql = {
       mysql2: {
-        modern: `UPDATE ?? SET ?? = ROW_NUMBER() OVER (ORDER BY ?? ASC)`, // 8.0+
         legacy: {
           // 5.x and below
           init: 'SET @row_number = 0;',
@@ -10984,11 +11038,15 @@ class BaseModelSqlv2 implements IBaseModelSqlV2 {
     // For MySQL, check version and use appropriate query
     if (client === 'mysql2') {
       const version = await this.execAndGetRows('SELECT VERSION()');
+      // MariaDB 10.x also parses as >= 8 and has window functions
       const isMySql8Plus = parseFloat(version[0]?.[0]?.['VERSION()']) >= 8.0;
 
       if (isMySql8Plus) {
+        const modern = this.getMysqlRecalculateOrderQuery(
+          orderColumn.column_name,
+        );
         await this.execAndGetRows(
-          this.dbDriver.raw(sql[client].modern, params[client]).toQuery(),
+          this.dbDriver.raw(modern.sql, modern.params).toQuery(),
         );
       } else {
         await this.execAndGetRows(sql[client].legacy.init);

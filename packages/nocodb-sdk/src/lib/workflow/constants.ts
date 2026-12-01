@@ -51,6 +51,8 @@ export interface WorkflowCaller {
   workflowTitle?: string;
   runId: string;
   nodeId: string;
+  /** The step's key in the caller's run (node id plus loop indexes). */
+  retryKey?: string;
 }
 
 /** What a Run workflow node asks the engine to start. */

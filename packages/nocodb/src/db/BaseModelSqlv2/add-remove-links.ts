@@ -638,11 +638,16 @@ export const addOrRemoveLinks = (baseModel: IBaseModelSqlV2) => {
     const parentTn = parentBaseModel.getTnPath(parentTable);
 
     let relationType = isMMOrMMLike(column) ? 'mm' : colOptions.type;
+    // Refs are rows of the related table (parentTable for mm/bt)
+    const relatedBaseModel =
+      colOptions.fk_related_model_id === parentTable.id
+        ? parentBaseModel
+        : childBaseModel;
     // v2 link-records body sends `[{Id: x}, ...]`; normalize to primitive PKs once
     // so downstream audit + broadcast paths don't stringify objects as '[object Object]'.
     let childIds = _childIds.map((id) =>
       id !== null && typeof id === 'object'
-        ? childBaseModel.extractPksValues(id, true)
+        ? relatedBaseModel.extractPksValues(id, true)
         : id,
     );
 
@@ -1469,11 +1474,16 @@ export const addOrRemoveLinks = (baseModel: IBaseModelSqlV2) => {
     const childTn = childBaseModel.getTnPath(childTable);
     const parentTn = parentBaseModel.getTnPath(parentTable);
 
+    // Refs are rows of the related table (parentTable for mm/bt)
+    const relatedBaseModel =
+      colOptions.fk_related_model_id === parentTable.id
+        ? parentBaseModel
+        : childBaseModel;
     // v2 link-records body sends `[{Id: x}, ...]`; normalize to primitive PKs once
     // so downstream audit + broadcast paths don't stringify objects as '[object Object]'.
     const childIds = _childIds.map((id) =>
       id !== null && typeof id === 'object'
-        ? childBaseModel.extractPksValues(id, true)
+        ? relatedBaseModel.extractPksValues(id, true)
         : id,
     );
 
@@ -1542,6 +1552,8 @@ export const addOrRemoveLinks = (baseModel: IBaseModelSqlV2) => {
             transaction: baseModel.dbDriver,
           });
           const refBaseModel = parentBaseModel;
+          // junction values of the refs; composite-pk refs arrive as `___`-joined ids
+          let refFkValues: unknown[];
 
           // validate Ids
           {
@@ -1602,6 +1614,7 @@ export const addOrRemoveLinks = (baseModel: IBaseModelSqlV2) => {
                 extractIds(missingIds),
               );
             }
+            refFkValues = childRows.map((r) => r[parentColumn.column_name]);
           }
 
           const vTn = assocBaseModel.getTnPath(vTable);
@@ -1619,13 +1632,7 @@ export const addOrRemoveLinks = (baseModel: IBaseModelSqlV2) => {
 
           delQb.whereIn(
             `${vTable.table_name}.${vParentCol.column_name}`,
-            typeof childIds[0] === 'object'
-              ? childIds.map((c) =>
-                  dataWrapper(c).getByColumnNameTitleOrId(
-                    parentTable.primaryKey,
-                  ),
-                )
-              : childIds,
+            refFkValues,
           );
           await refBaseModel.execAndParse(delQb, null, { raw: true });
 

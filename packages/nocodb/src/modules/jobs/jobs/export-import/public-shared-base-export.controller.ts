@@ -7,7 +7,7 @@ import {
   Res,
   UseGuards,
 } from '@nestjs/common';
-import type { Response } from 'express';
+import { Response } from 'express';
 import { MigrateService } from '~/modules/jobs/jobs/export-import/migrate.service';
 import { Base } from '~/models';
 import { PublicApiLimiterGuard } from '~/guards/public-api-limiter.guard';

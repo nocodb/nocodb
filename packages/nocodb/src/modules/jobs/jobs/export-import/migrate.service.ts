@@ -2,9 +2,15 @@ import { Readable } from 'stream';
 import debug from 'debug';
 import { Injectable } from '@nestjs/common';
 import axios from 'axios';
-import { OperationSource } from 'nocodb-sdk';
+import {
+  OperationSource,
+  PermissionGrantedType,
+  PermissionKey,
+  ProjectRoles,
+} from 'nocodb-sdk';
 import type { NcContext, NcRequest } from '~/interface/config';
 import type { Base, Model, Source } from '~/models';
+import { ModelRoleVisibility, Permission } from '~/models';
 import { getFilteredAgents } from '~/utils/ssrf';
 import { NcError } from '~/helpers/ncError';
 import { assertNotLaneInstance } from '~/helpers/environmentGuards';
@@ -14,6 +20,36 @@ export interface SerializeBaseStreamOptions {
   excludeData?: boolean;
   excludeViews?: boolean;
 }
+
+/** What a shared-base viewer cannot see, and so a public export leaves out. */
+export interface SharedBaseHidden {
+  // tables, documents and dashboards
+  modelIds: Set<string>;
+  // views disabled for the shared base's role
+  viewIds: Set<string>;
+}
+
+export interface TemplateMetaPackage {
+  // the serialized base, ready for the destination to apply
+  data: unknown;
+  // per table that travels, the fields whose data travels with it
+  fieldIdsByModel: Record<string, string[]>;
+}
+
+// "<role> & up" grants: a role sees what is granted to it or to a lower role.
+const roleRank: Record<string, number> = {
+  [ProjectRoles.VIEWER]: 1,
+  [ProjectRoles.COMMENTER]: 2,
+  [ProjectRoles.EDITOR]: 3,
+  [ProjectRoles.CREATOR]: 4,
+  [ProjectRoles.OWNER]: 5,
+};
+
+const visibilityPermissions: string[] = [
+  PermissionKey.TABLE_VISIBILITY,
+  PermissionKey.DOCUMENT_VISIBILITY,
+  PermissionKey.DASHBOARD_VISIBILITY,
+];
 
 @Injectable()
 export class MigrateService {
@@ -54,6 +90,71 @@ export class MigrateService {
     warnings: string[];
   }> {
     return { messages: [], warnings: [] };
+  }
+
+  /**
+   * The template export as a meta package: every base-scoped table the
+   * same-instance duplicate copies, filtered for a public template. CE has no
+   * package format and returns null, so the ExportService schema is streamed
+   * instead; EE builds one for V3 bases.
+   */
+  protected async serializeTemplateMeta(
+    _context: NcContext,
+    _param: {
+      base: Base;
+      source: Source;
+      full: boolean;
+      excludeViews: boolean;
+      hidden: SharedBaseHidden;
+      // set when files travel as signed URLs for the destination to re-host
+      ncSiteUrl?: string;
+    },
+  ): Promise<TemplateMetaPackage | null> {
+    return null;
+  }
+
+  /**
+   * Mirror what a shared-base viewer is shown (TablesService
+   * `getAccessibleTables` with `isPublicBase`): a table is visible when its
+   * visibility grant reaches the share's role and at least one of its views is
+   * enabled for that role. Documents and dashboards follow their own
+   * visibility grants.
+   */
+  protected async sharedBaseHidden(
+    context: NcContext,
+    param: { base: Base; models: Model[] },
+  ): Promise<SharedBaseHidden> {
+    const role = (param.base.roles as string) || ProjectRoles.VIEWER;
+    const rank = roleRank[role] ?? roleRank[ProjectRoles.VIEWER];
+
+    const modelIds = new Set<string>();
+    const viewIds = new Set<string>();
+
+    for (const permission of await Permission.list(context, param.base.id)) {
+      if (!visibilityPermissions.includes(permission.permission)) continue;
+      const reaches =
+        permission.granted_type === PermissionGrantedType.ROLE &&
+        rank >= (roleRank[permission.granted_role] ?? Infinity);
+      if (!reaches) modelIds.add(permission.entity_id);
+    }
+
+    for (const visibility of await ModelRoleVisibility.list(
+      context,
+      param.base.id,
+    )) {
+      if (visibility.role === role && visibility.disabled) {
+        viewIds.add(visibility.fk_view_id);
+      }
+    }
+
+    for (const model of param.models) {
+      const views = await model.getViews();
+      if (!views.some((view) => !viewIds.has(view.id))) {
+        modelIds.add(model.id);
+      }
+    }
+
+    return { modelIds, viewIds };
   }
 
   /**
@@ -189,13 +290,59 @@ export class MigrateService {
     options?: SerializeBaseStreamOptions;
     pushStream: (data: any) => void;
   }) {
-    const models = (await source.getModels()).filter(
+    const sourceModels = (await source.getModels()).filter(
       (m) => m.source_id === source.id && !m.mm && m.type === 'table',
     );
+
+    // A public export carries only what a shared-base viewer can see.
+    const hidden = excludeSensitive
+      ? await this.sharedBaseHidden(context, { base, models: sourceModels })
+      : null;
+
+    const models = hidden
+      ? sourceModels.filter((m) => !hidden.modelIds.has(m.id))
+      : sourceModels;
+
+    const templateMeta = hidden
+      ? await this.serializeTemplateMeta(context, {
+          base,
+          source,
+          full: includeExtras,
+          excludeViews: !!options?.excludeViews,
+          hidden,
+          ncSiteUrl: rehostAttachments ? ncSiteUrl : undefined,
+        })
+      : null;
+
+    if (templateMeta) {
+      pushStream({
+        type: 'base',
+        data: { title: base.title, meta: base.meta },
+      });
+      // The receiver gates on users like for a schema; a template has none.
+      pushStream({ type: 'users', data: [] });
+      pushStream({ type: 'meta', data: templateMeta.data });
+
+      if (!options?.excludeData) {
+        await this.streamModelsData(context, {
+          base,
+          models: models.filter((m) => templateMeta.fieldIdsByModel[m.id]),
+          fieldIdsByModel: templateMeta.fieldIdsByModel,
+          ncSiteUrl,
+          rehostAttachments,
+          excludeSensitive,
+          pushStream,
+        });
+      }
+
+      pushStream(null);
+      return;
+    }
 
     const { serializedModels: exportedModels, idMap: exportModelMap } =
       await this.exportService.serializeModels(context, {
         modelIds: models.map((m) => m.id),
+        excludeViewIds: hidden ? [...hidden.viewIds] : undefined,
         // When the user list travels, the target is a different instance, so
         // permission subjects have to resolve by email there — their user ids
         // mean nothing. Public exports carry no users, so no emails either.
@@ -249,13 +396,13 @@ export class MigrateService {
         )
       : [];
 
-    const exportedDocuments = includeExtras
+    let exportedDocuments: any[] = includeExtras
       ? await this.safeSerialize('documents', () =>
           this.exportService.serializeDocuments(context),
         )
       : [];
 
-    const exportedDashboards = includeExtras
+    let exportedDashboards: any[] = includeExtras
       ? await this.safeSerialize('dashboards', () =>
           this.exportService.serializeDashboards(
             context,
@@ -264,6 +411,31 @@ export class MigrateService {
           ),
         )
       : [];
+
+    if (hidden?.modelIds.size) {
+      // A hidden document takes its sub-documents with it.
+      const hiddenDocs = new Set(hidden.modelIds);
+      let grew = true;
+      while (grew) {
+        grew = false;
+        for (const doc of exportedDocuments) {
+          if (!hiddenDocs.has(doc.id) && hiddenDocs.has(doc.parent_id)) {
+            hiddenDocs.add(doc.id);
+            grew = true;
+          }
+        }
+      }
+      exportedDocuments = exportedDocuments.filter(
+        (doc) => !hiddenDocs.has(doc.id),
+      );
+
+      const hiddenDashboards = new Set(
+        [...hidden.modelIds].map((id) => exportModelMap.get(id) ?? id),
+      );
+      exportedDashboards = exportedDashboards.filter(
+        (dashboard) => !hiddenDashboards.has(dashboard.id),
+      );
+    }
 
     const exportedInterfaces = includeInterfaces
       ? await this.safeSerialize(
@@ -359,92 +531,134 @@ export class MigrateService {
     }
 
     if (!options?.excludeData) {
-      let error = null;
-      const handledLinks = [];
-
-      for (const sourceModel of models) {
-        if (error) break;
-
-        const dataStream = new Readable({
-          read() {},
-        });
-
-        const linkStream = new Readable({
-          read() {},
-        });
-
-        this.exportService
-          .streamModelDataAsCsv(context, {
-            dataStream,
-            linkStream,
-            baseId: base.id,
-            modelId: sourceModel.id,
-            handledMmList: handledLinks,
-            // cross-domain export: emit absolute signed attachment URLs
-            ncSiteUrl,
-            signAttachmentUrls: rehostAttachments,
-            // template hygiene: keep collaborator emails out of User /
-            // CreatedBy / LastModifiedBy cell values
-            excludeUsers: excludeSensitive,
-          })
-          .catch((e) => {
-            this.debugLog(e);
-            dataStream.push(null);
-            linkStream.push(null);
-            error = e;
-          });
-
-        const dataStreamPromise = new Promise((resolve, reject) => {
-          dataStream.on('data', (data) => {
-            pushStream({
-              type: 'data',
-              modelId: sourceModel.id,
-              data,
-            });
-          });
-
-          dataStream.on('end', () => {
-            pushStream({
-              type: 'data',
-              modelId: sourceModel.id,
-              data: null,
-            });
-            resolve(null);
-          });
-
-          dataStream.on('error', (e) => {
-            reject(e);
-          });
-        });
-
-        const linkStreamPromise = new Promise((resolve, reject) => {
-          linkStream.on('data', (data) => {
-            pushStream({
-              type: 'link',
-              modelId: sourceModel.id,
-              data,
-            });
-          });
-
-          linkStream.on('end', () => {
-            pushStream({
-              type: 'link',
-              modelId: sourceModel.id,
-              data: null,
-            });
-            resolve(null);
-          });
-
-          linkStream.on('error', (e) => {
-            reject(e);
-          });
-        });
-
-        await Promise.all([dataStreamPromise, linkStreamPromise]);
-      }
+      await this.streamModelsData(context, {
+        base,
+        models,
+        ncSiteUrl,
+        rehostAttachments,
+        excludeSensitive,
+        pushStream,
+      });
     }
 
     pushStream(null);
+  }
+
+  /**
+   * Stream each table's rows and links as `data` / `link` messages. With
+   * `fieldIdsByModel`, a table carries only those fields' data — and only the
+   * links of those link fields.
+   */
+  private async streamModelsData(
+    context: NcContext,
+    {
+      base,
+      models,
+      fieldIdsByModel,
+      ncSiteUrl,
+      rehostAttachments,
+      excludeSensitive,
+      pushStream,
+    }: {
+      base: Base;
+      models: Model[];
+      fieldIdsByModel?: Record<string, string[]>;
+      ncSiteUrl?: string;
+      rehostAttachments?: boolean;
+      excludeSensitive?: boolean;
+      pushStream: (data: any) => void;
+    },
+  ) {
+    let error = null;
+    const handledLinks = [];
+
+    for (const sourceModel of models) {
+      if (error) break;
+
+      const dataStream = new Readable({
+        read() {},
+      });
+
+      const linkStream = new Readable({
+        read() {},
+      });
+
+      this.exportService
+        .streamModelDataAsCsv(context, {
+          dataStream,
+          linkStream,
+          baseId: base.id,
+          modelId: sourceModel.id,
+          handledMmList: handledLinks,
+          // a copy: the list is mutated (belongs-to swaps to its foreign key)
+          _fieldIds: fieldIdsByModel
+            ? [...fieldIdsByModel[sourceModel.id]]
+            : undefined,
+          // cross-domain export: emit absolute signed attachment URLs
+          ncSiteUrl,
+          signAttachmentUrls: rehostAttachments,
+          // template hygiene: keep collaborator emails out of User /
+          // CreatedBy / LastModifiedBy cell values
+          excludeUsers: excludeSensitive,
+        })
+        .catch((e) => {
+          this.debugLog(e);
+          dataStream.push(null);
+          linkStream.push(null);
+          error = e;
+        });
+
+      const dataStreamPromise = new Promise((resolve, reject) => {
+        dataStream.on('data', (data) => {
+          pushStream({
+            type: 'data',
+            modelId: sourceModel.id,
+            data,
+          });
+        });
+
+        dataStream.on('end', () => {
+          pushStream({
+            type: 'data',
+            modelId: sourceModel.id,
+            data: null,
+          });
+          resolve(null);
+        });
+
+        dataStream.on('error', (e) => {
+          reject(e);
+        });
+      });
+
+      const linkStreamPromise = new Promise((resolve, reject) => {
+        linkStream.on('data', (data) => {
+          pushStream({
+            type: 'link',
+            modelId: sourceModel.id,
+            data,
+          });
+        });
+
+        linkStream.on('end', () => {
+          pushStream({
+            type: 'link',
+            modelId: sourceModel.id,
+            data: null,
+          });
+          resolve(null);
+        });
+
+        linkStream.on('error', (e) => {
+          reject(e);
+        });
+      });
+
+      await Promise.all([dataStreamPromise, linkStreamPromise]);
+    }
+
+    // A table that failed part-way must not pass for a complete export.
+    if (error) throw error;
   }
 
   async migrateBase({

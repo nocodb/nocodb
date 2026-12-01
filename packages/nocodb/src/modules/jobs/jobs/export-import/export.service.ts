@@ -7,6 +7,7 @@ import {
   isCrossBaseLink,
   isLinksOrLTAR,
   isMMOrMMLike,
+  isSmartText,
   isSystemColumn,
   isVirtualCol,
   LongTextAiMetaProp,
@@ -43,6 +44,8 @@ import {
   clearPrefix,
   generateBaseIdMap,
   getEntityIdentifier,
+  signAttachmentsForTransfer,
+  signSmartTextImagesForTransfer,
 } from '~/helpers/exportImportHelpers';
 import { defaultLimitConfig } from '~/helpers/extractLimitAndOffset';
 import NcPluginMgrv2 from '~/helpers/NcPluginMgrv2';
@@ -57,7 +60,6 @@ import {
   LmtTrackedField,
   Model,
   Permission,
-  PresignedUrl,
   Script,
   Source,
   View,
@@ -209,6 +211,8 @@ export class ExportService {
     param: {
       modelIds: string[];
       excludeViews?: boolean;
+      // views to leave out, e.g. those disabled for a shared base's role
+      excludeViewIds?: string[];
       excludeHooks?: boolean;
       excludeRowColorConditions?: boolean;
       excludeData?: boolean;
@@ -297,6 +301,12 @@ export class ExportService {
       );
 
       await model.getViews();
+
+      if (param.excludeViewIds?.length) {
+        model.views = model.views.filter(
+          (view) => !param.excludeViewIds.includes(view.id),
+        );
+      }
 
       // if views are excluded, filter all views except default
       const firstView = getFirstNonPersonalView(model.views, {
@@ -1159,25 +1169,10 @@ export class ExportService {
                   try {
                     const attArr = typeof v === 'string' ? JSON.parse(v) : v;
                     if (Array.isArray(attArr) && attArr.length) {
-                      const signed = await Promise.all(
-                        attArr.map(async (att: any) => {
-                          await PresignedUrl.signAttachment({
-                            attachment: att,
-                            // generous expiry so large imports don't 403 mid-transfer
-                            expireSeconds: 4 * 60 * 60,
-                          });
-                          const absoluteUrl = att.signedUrl
-                            ? att.signedUrl
-                            : att.signedPath
-                            ? `${param.ncSiteUrl}/${att.signedPath}`
-                            : att.url;
-                          return {
-                            url: absoluteUrl,
-                            title: att.title,
-                            mimetype: att.mimetype,
-                            size: att.size,
-                          };
-                        }),
+                      const signed = await signAttachmentsForTransfer(
+                        context,
+                        attArr,
+                        param.ncSiteUrl,
                       );
                       row[colId] = JSON.stringify(signed);
                     } else {
@@ -1213,6 +1208,17 @@ export class ExportService {
                   } catch (e) {
                     row[colId] = v;
                   }
+                } else if (
+                  param.signAttachmentUrls &&
+                  param.ncSiteUrl &&
+                  isSmartText(col)
+                ) {
+                  // Cross-domain export: images as signed absolute URLs.
+                  row[colId] = await signSmartTextImagesForTransfer(
+                    context,
+                    v as string,
+                    param.ncSiteUrl,
+                  );
                 } else {
                   row[colId] = v;
                 }

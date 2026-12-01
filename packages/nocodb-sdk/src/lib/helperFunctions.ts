@@ -452,6 +452,19 @@ export function stringifyHelper(v: any): string {
   }
 }
 
+/**
+ * An integer string past 2^53, normalized, else null. Such values are kept as
+ * text so a BIGINT keeps every digit.
+ */
+export function unsafeIntegerString(value: unknown): string | null {
+  if (typeof value !== 'string') return null;
+  const trimmed = value.trim();
+  if (!/^[+-]?\d+$/.test(trimmed) || Number.isSafeInteger(Number(trimmed))) {
+    return null;
+  }
+  return BigInt(trimmed).toString();
+}
+
 export function toSafeInteger(value: number) {
   return Math.max(
     Number.MIN_SAFE_INTEGER,

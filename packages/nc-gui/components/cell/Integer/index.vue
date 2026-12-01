@@ -5,8 +5,10 @@ import {
   abbreviateNumber,
   formatNumberWithSeparator,
   getSeparatorChars,
+  parseIntValue,
   resolveColumnSeparator,
   shouldAbbreviateNumber,
+  unsafeIntegerString,
 } from 'nocodb-sdk'
 
 interface Props {
@@ -50,6 +52,9 @@ const displayValue = computed(() => {
 
   if (isNaN(Number(_vModel.value))) return null
 
+  // a BIGINT past 2^53 is a string; Number() would round it
+  if (unsafeIntegerString(_vModel.value) !== null) return parseIntValue(_vModel.value, column.value)
+
   const colMeta = parseProp(column.value.meta)
 
   if (shouldAbbreviateNumber(colMeta)) {
@@ -74,10 +79,14 @@ const displayValue = computed(() => {
 const vModel = computed({
   get: () => _vModel.value,
   set: (value) => {
+    // a BIGINT past 2^53 stays a string; Number() would round it
+    const big = unsafeIntegerString(value)
     if (value === '') {
       // if we clear / empty a cell in sqlite,
       // the value is considered as ''
       _vModel.value = null
+    } else if (big !== null) {
+      _vModel.value = big
     } else if (isForm.value && !isEditColumn.value) {
       _vModel.value = isNaN(Number(value)) ? value : Number(value)
     } else {
@@ -130,7 +139,7 @@ const onPaste = (e: ClipboardEvent) => {
     if (clipboardItem !== undefined && clipboardItem !== null && !isNaN(Number(clipboardItem))) {
       e.preventDefault()
       e.stopPropagation()
-      vModel.value = parseInt(String(clipboardItem), 10)
+      vModel.value = unsafeIntegerString(String(clipboardItem)) ?? parseInt(String(clipboardItem), 10)
     }
   }
   // Fall through to browser native paste for external clipboard

@@ -432,3 +432,12 @@ export function sortBranchesByPorts(
 
   return { nodes: reorder(nodes, targets, sortedTargets), edges: reorder(edges, outgoing, sortedEdges) }
 }
+
+/**
+ * Where a branch edge's label goes: over its own target, halfway down the drop
+ * from the shared horizontal bar (`barY`, the step path's centre) into the
+ * target, so with several branches each label stays on its own column.
+ */
+export function branchLabelPosition(barY: number, targetX: number, targetY: number): { x: number; y: number } {
+  return { x: targetX, y: barY + (targetY - barY) / 2 }
+}

@@ -298,6 +298,16 @@ interface WorkflowExecutionState {
 
   // Times this run was resumed automatically after its worker died.
   autoResumes?: number;
+
+  // The run is parked on a Run workflow node waiting for the run it started.
+  awaitingRun?: {
+    nodeId: string;
+    retryKey: string;
+    runId: string;
+    deadline: number;
+    onError: 'fail' | 'continue';
+    timeoutSeconds: number;
+  };
 }
 
 interface IWorkflowExecution {

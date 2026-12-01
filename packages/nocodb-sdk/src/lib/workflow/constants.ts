@@ -36,6 +36,49 @@ export const RESPOND_NODE_TYPE = 'core.flow.respond';
 export const WEBHOOK_RESPONSE_TIMEOUT_DEFAULT = 10;
 export const WEBHOOK_RESPONSE_TIMEOUT_MAX = 20;
 
+/** Trigger of a workflow that other workflows start with a Run workflow node. */
+export const WORKFLOW_CALLED_TRIGGER = 'nocodb.trigger.workflow_called';
+/** Starts another workflow of the base and, optionally, waits for its result. */
+export const RUN_WORKFLOW_NODE_TYPE = 'nocodb.action.run_workflow';
+
+/** Seconds a Run workflow node waits for the called run. */
+export const RUN_WORKFLOW_TIMEOUT_DEFAULT = 3600;
+export const RUN_WORKFLOW_TIMEOUT_MAX = 2_592_000;
+
+/** Who started a run through a Run workflow node. */
+export interface WorkflowCaller {
+  workflowId: string;
+  workflowTitle?: string;
+  runId: string;
+  nodeId: string;
+}
+
+/** What a Run workflow node asks the engine to start. */
+export interface RunWorkflowCall {
+  workflowId: string;
+  inputs: Record<string, unknown>;
+  wait: boolean;
+  timeoutSeconds: number;
+  onError: 'fail' | 'continue';
+}
+
+export type RunWorkflowStatus =
+  | 'queued'
+  | 'completed'
+  | 'error'
+  | 'cancelled'
+  | 'timeout'
+  | 'skipped';
+
+export interface RunWorkflowOutput {
+  runId?: string;
+  status: RunWorkflowStatus;
+  returned?: boolean;
+  body?: unknown;
+  statusCode?: number;
+  error?: string;
+}
+
 export const WEBHOOK_RESPONSE_STATUS_CODES = [
   200, 201, 202, 204, 400, 401, 403, 404, 405, 409, 422, 429, 500, 503,
 ] as const;

@@ -5791,6 +5791,12 @@
       "runByUser": "Run by {user}",
       "ownRunsOnly": "Only runs you started are shown here",
       "originalRun": "the original run",
+      "calledRun": {
+        "runOf": "Run of {workflow}",
+        "waitingFor": "Waiting for {workflow} (times out at {time})",
+        "calledBy": "Called by {workflow}",
+        "anotherWorkflow": "another workflow"
+      },
       "runDetails": "Run details",
       "stepsRun": "Steps",
       "duration": {

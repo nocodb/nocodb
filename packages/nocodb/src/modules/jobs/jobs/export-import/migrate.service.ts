@@ -107,7 +107,13 @@ export class MigrateService {
       pushStream,
     }).catch((e) => {
       this.debugLog(e);
-      // terminate the stream so the consumer stops waiting
+      // Surface the failure to the consumer so a truncated export is not
+      // mistaken for a complete one (the consumer marks the import failed),
+      // then terminate the stream.
+      pushStream({
+        type: 'error',
+        data: { message: e?.message || 'Export failed' },
+      });
       pushStream(null);
     });
 

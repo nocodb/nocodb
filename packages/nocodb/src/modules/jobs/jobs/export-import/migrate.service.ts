@@ -10,6 +10,11 @@ import { NcError } from '~/helpers/ncError';
 import { assertNotLaneInstance } from '~/helpers/environmentGuards';
 import { ExportService } from '~/modules/jobs/jobs/export-import/export.service';
 
+export interface SerializeBaseStreamOptions {
+  excludeData?: boolean;
+  excludeViews?: boolean;
+}
+
 @Injectable()
 export class MigrateService {
   private readonly debugLog = debug('nc:jobs:export');
@@ -33,88 +38,47 @@ export class MigrateService {
     return { messages: [], warnings: [] };
   }
 
-  async migrateBase({
+  /**
+   * Serialize a base into the newline-delimited JSON stream understood by the
+   * remote-import pipeline (`RemoteImportHandler`). Used by both the push-based
+   * `migrateBase` (OSS→cloud migrate) and the pull-based public shared-base
+   * export endpoint (cross-domain template install).
+   *
+   * The stream emits typed messages in order: `base`, `users`, `schema`,
+   * optionally `warnings` + migration extras, `scripts`/`documents`/
+   * `dashboards`/`workflows`/`interfaces`, then per-model `data`/`link` chunks,
+   * terminated by `null`. The receiver only starts importing data once BOTH the
+   * schema and users messages have been processed, so a `users` message is
+   * always emitted (empty array when `includeUsers` is false).
+   */
+  serializeBaseToStream({
     context,
     base,
     source,
-    secret,
-    instanceUrl,
     req,
+    includeUsers = true,
+    includeExtras = true,
+    includeAutomations = false,
+    includeInterfaces = false,
+    includeMigrationExtras = false,
+    options,
   }: {
     context: NcContext;
     base: Base;
     source: Source;
-    secret: string;
-    instanceUrl: string;
     req: NcRequest;
-  }) {
-    await assertNotLaneInstance(
-      context,
-      'Migrating a base is not allowed from an environment instance. Run the migration on the production base.',
-    );
-
-    if (!base) {
-      NcError.get(context).baseNotFound('Base not found!');
-    }
-
-    if (!source) {
-      NcError.get(context).sourceNotFound('Source not found!');
-    }
-
-    const models = (await source.getModels()).filter(
-      (m) => m.source_id === source.id && !m.mm && m.type === 'table',
-    );
-
-    const { serializedModels: exportedModels, idMap: exportModelMap } =
-      await this.exportService.serializeModels(context, {
-        modelIds: models.map((m) => m.id),
-        // The target is a different instance, so permission subjects have to
-        // resolve by email there — their user ids mean nothing.
-        includeSubjectEmails: true,
-        compatibilityMode: source.type !== 'pg',
-      });
-
-    if (!exportedModels) {
-      NcError.get(context).baseError('Export failed for source ' + source.id);
-    }
-
-    const exportedUsers = await this.exportService.serializeUsers(context, {
-      baseId: base.id,
-    });
-
-    const exportedScripts = await this.exportService.serializeScripts(context);
-
-    const exportedWorkflows = await this.exportService.serializeWorkflows(
-      context,
-      { idMap: exportModelMap },
-      req,
-    );
-
-    const exportedDocuments = await this.exportService.serializeDocuments(
-      context,
-    );
-
-    const exportedDashboards = await this.exportService.serializeDashboards(
-      context,
-      { idMap: exportModelMap },
-      req,
-    );
-
-    const exportedInterfaces = await this.exportService.serializeInterfaces(
-      context,
-      // Another instance: page-rule subjects must resolve by email there.
-      { idMap: exportModelMap, req, includeSubjectEmails: true },
-    );
-
-    // Gathered here with the other serializers, above the stream: everything
-    // below this line is live, and `migrateBase` has no try/catch, so a
-    // rejection past this point would skip the `pushStream(null)` terminator
-    // and leave the receiver holding an open request.
-    const extras = await this.collectMigrationExtras(context, {
-      models,
-      idMap: exportModelMap,
-    });
-
+    // include the workspace user list (skip for public exports to avoid leaking emails)
+    includeUsers?: boolean;
+    // include documents/dashboards (skip for public exports — they need an auth context)
+    includeExtras?: boolean;
+    // include workflows/scripts
+    includeAutomations?: boolean;
+    // include interfaces (page-rule subjects resolve by email when includeUsers)
+    includeInterfaces?: boolean;
+    // include `collectMigrationExtras` output (EE: RLS policies with subject emails)
+    includeMigrationExtras?: boolean;
+    options?: SerializeBaseStreamOptions;
+  }): Readable {
     const stream = new Readable({
       read() {},
     });
@@ -127,24 +91,118 @@ export class MigrateService {
       stream.push(JSON.stringify(data));
     };
 
-    const targetUrl = `${instanceUrl}/api/v2/meta/duplicate/remote/${secret}`;
-
-    const axiosPromise = axios({
-      method: 'post',
-      url: targetUrl,
-      headers: {
-        'Content-Type': 'application/octet-stream',
-      },
-      ...getFilteredAgents({
-        url: targetUrl,
-        source: OperationSource.MIGRATION,
-      }),
-      data: stream,
-      maxBodyLength: Infinity,
+    // Produce the stream asynchronously; consumers attach a reader (axios body
+    // or HTTP response) and drain it as messages are pushed.
+    this.writeBaseToStream({
+      context,
+      base,
+      source,
+      req,
+      includeUsers,
+      includeExtras,
+      includeAutomations,
+      includeInterfaces,
+      includeMigrationExtras,
+      options,
+      pushStream,
     }).catch((e) => {
+      this.debugLog(e);
+      // terminate the stream so the consumer stops waiting
       pushStream(null);
-      return e;
     });
+
+    return stream;
+  }
+
+  private async writeBaseToStream({
+    context,
+    base,
+    source,
+    req,
+    includeUsers,
+    includeExtras,
+    includeAutomations,
+    includeInterfaces,
+    includeMigrationExtras,
+    options,
+    pushStream,
+  }: {
+    context: NcContext;
+    base: Base;
+    source: Source;
+    req: NcRequest;
+    includeUsers: boolean;
+    includeExtras: boolean;
+    includeAutomations: boolean;
+    includeInterfaces: boolean;
+    includeMigrationExtras: boolean;
+    options?: SerializeBaseStreamOptions;
+    pushStream: (data: any) => void;
+  }) {
+    const models = (await source.getModels()).filter(
+      (m) => m.source_id === source.id && !m.mm && m.type === 'table',
+    );
+
+    const { serializedModels: exportedModels, idMap: exportModelMap } =
+      await this.exportService.serializeModels(context, {
+        modelIds: models.map((m) => m.id),
+        // When the user list travels, the target is a different instance, so
+        // permission subjects have to resolve by email there — their user ids
+        // mean nothing. Public exports carry no users, so no emails either.
+        includeSubjectEmails: includeUsers,
+        compatibilityMode: source.type !== 'pg',
+        excludeViews: options?.excludeViews,
+        excludeData: options?.excludeData,
+      });
+
+    if (!exportedModels) {
+      NcError.get(context).baseError('Export failed for source ' + source.id);
+    }
+
+    const exportedUsers = includeUsers
+      ? await this.exportService.serializeUsers(context, {
+          baseId: base.id,
+        })
+      : [];
+
+    const exportedScripts = includeAutomations
+      ? await this.exportService.serializeScripts(context)
+      : [];
+
+    const exportedWorkflows = includeAutomations
+      ? await this.exportService.serializeWorkflows(
+          context,
+          { idMap: exportModelMap },
+          req,
+        )
+      : [];
+
+    const exportedDocuments = includeExtras
+      ? await this.exportService.serializeDocuments(context)
+      : [];
+
+    const exportedDashboards = includeExtras
+      ? await this.exportService.serializeDashboards(
+          context,
+          { idMap: exportModelMap },
+          req,
+        )
+      : [];
+
+    const exportedInterfaces = includeInterfaces
+      ? await this.exportService.serializeInterfaces(context, {
+          idMap: exportModelMap,
+          req,
+          includeSubjectEmails: includeUsers,
+        })
+      : [];
+
+    const extras = includeMigrationExtras
+      ? await this.collectMigrationExtras(context, {
+          models,
+          idMap: exportModelMap,
+        })
+      : { messages: [], warnings: [] };
 
     pushStream({
       type: 'base',
@@ -165,7 +223,7 @@ export class MigrateService {
     });
 
     // Pushed straight after the schema: the notes reach the receiver's log while
-    // the migration is still starting, and the extra messages queue behind the
+    // the import is still starting, and the extra messages queue behind the
     // schema import that their ids resolve against.
     if (extras.warnings.length) {
       pushStream({
@@ -217,87 +275,142 @@ export class MigrateService {
       });
     }
 
-    let error = null;
-    const handledLinks = [];
+    if (!options?.excludeData) {
+      let error = null;
+      const handledLinks = [];
 
-    for (const sourceModel of models) {
-      if (error) break;
+      for (const sourceModel of models) {
+        if (error) break;
 
-      const dataStream = new Readable({
-        read() {},
-      });
-
-      const linkStream = new Readable({
-        read() {},
-      });
-
-      this.exportService
-        .streamModelDataAsCsv(context, {
-          dataStream,
-          linkStream,
-          baseId: base.id,
-          modelId: sourceModel.id,
-          handledMmList: handledLinks,
-        })
-        .catch((e) => {
-          this.debugLog(e);
-          dataStream.push(null);
-          linkStream.push(null);
-          error = e;
+        const dataStream = new Readable({
+          read() {},
         });
 
-      const dataStreamPromise = new Promise((resolve, reject) => {
-        dataStream.on('data', (data) => {
-          pushStream({
-            type: 'data',
+        const linkStream = new Readable({
+          read() {},
+        });
+
+        this.exportService
+          .streamModelDataAsCsv(context, {
+            dataStream,
+            linkStream,
+            baseId: base.id,
             modelId: sourceModel.id,
-            data,
+            handledMmList: handledLinks,
+          })
+          .catch((e) => {
+            this.debugLog(e);
+            dataStream.push(null);
+            linkStream.push(null);
+            error = e;
+          });
+
+        const dataStreamPromise = new Promise((resolve, reject) => {
+          dataStream.on('data', (data) => {
+            pushStream({
+              type: 'data',
+              modelId: sourceModel.id,
+              data,
+            });
+          });
+
+          dataStream.on('end', () => {
+            pushStream({
+              type: 'data',
+              modelId: sourceModel.id,
+              data: null,
+            });
+            resolve(null);
+          });
+
+          dataStream.on('error', (e) => {
+            reject(e);
           });
         });
 
-        dataStream.on('end', () => {
-          pushStream({
-            type: 'data',
-            modelId: sourceModel.id,
-            data: null,
+        const linkStreamPromise = new Promise((resolve, reject) => {
+          linkStream.on('data', (data) => {
+            pushStream({
+              type: 'link',
+              modelId: sourceModel.id,
+              data,
+            });
           });
-          resolve(null);
-        });
 
-        dataStream.on('error', (e) => {
-          reject(e);
-        });
-      });
+          linkStream.on('end', () => {
+            pushStream({
+              type: 'link',
+              modelId: sourceModel.id,
+              data: null,
+            });
+            resolve(null);
+          });
 
-      const linkStreamPromise = new Promise((resolve, reject) => {
-        linkStream.on('data', (data) => {
-          pushStream({
-            type: 'link',
-            modelId: sourceModel.id,
-            data,
+          linkStream.on('error', (e) => {
+            reject(e);
           });
         });
 
-        linkStream.on('end', () => {
-          pushStream({
-            type: 'link',
-            modelId: sourceModel.id,
-            data: null,
-          });
-          resolve(null);
-        });
-
-        linkStream.on('error', (e) => {
-          reject(e);
-        });
-      });
-
-      await Promise.all([dataStreamPromise, linkStreamPromise]);
+        await Promise.all([dataStreamPromise, linkStreamPromise]);
+      }
     }
 
     pushStream(null);
+  }
 
-    const axiosRes = await axiosPromise;
+  async migrateBase({
+    context,
+    base,
+    source,
+    secret,
+    instanceUrl,
+    req,
+  }: {
+    context: NcContext;
+    base: Base;
+    source: Source;
+    secret: string;
+    instanceUrl: string;
+    req: NcRequest;
+  }) {
+    await assertNotLaneInstance(
+      context,
+      'Migrating a base is not allowed from an environment instance. Run the migration on the production base.',
+    );
+
+    if (!base) {
+      NcError.get(context).baseNotFound('Base not found!');
+    }
+
+    if (!source) {
+      NcError.get(context).sourceNotFound('Source not found!');
+    }
+
+    const stream = this.serializeBaseToStream({
+      context,
+      base,
+      source,
+      req,
+      includeAutomations: true,
+      includeInterfaces: true,
+      includeMigrationExtras: true,
+    });
+
+    const targetUrl = `${instanceUrl}/api/v2/meta/duplicate/remote/${secret}`;
+
+    const axiosRes = await axios({
+      method: 'post',
+      url: targetUrl,
+      headers: {
+        'Content-Type': 'application/octet-stream',
+      },
+      ...getFilteredAgents({
+        url: targetUrl,
+        source: OperationSource.MIGRATION,
+      }),
+      data: stream,
+      maxBodyLength: Infinity,
+    }).catch((e) => e);
 
     return axiosRes?.response?.data || axiosRes?.data;
   }

@@ -15,6 +15,11 @@ export const useCopySharedBase = createSharedComposable(() => {
 
   const templateName = ref<string>('')
 
+  // Origin of the instance hosting the shared base (e.g. https://app.nocodb.com).
+  // Set when the shared base / template lives on a different domain/instance than
+  // the one the user is logged into — triggers the cross-domain remote pull.
+  const sourceUrl = ref<string | null>(null)
+
   const isLoading = ref(false)
 
   const options = ref({
@@ -63,9 +68,14 @@ export const useCopySharedBase = createSharedComposable(() => {
               type: ProjectTypes.DATABASE,
             }
           : {},
+        // when set, the backend pulls the shared base from this host instead of
+        // resolving it in the local DB (cross-domain template install)
+        ...(sourceUrl.value ? { sourceUrl: sourceUrl.value } : {}),
       })
 
       sharedBaseId.value = null
+
+      sourceUrl.value = null
 
       const isTemplate = isUseThisTemplate.value
 
@@ -131,5 +141,6 @@ export const useCopySharedBase = createSharedComposable(() => {
     isDuplicateDlgOpen,
     selectedWorkspace,
     templateName,
+    sourceUrl,
   }
 })

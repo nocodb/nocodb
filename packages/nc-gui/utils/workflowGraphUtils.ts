@@ -343,6 +343,37 @@ export function withRecoveredPlusNodes(
 }
 
 /**
+ * Steps that only the given ports of a node lead to: what goes when those ports
+ * go. A step another path still reaches (branches that converge) stays.
+ */
+export function stepsOnlyReachedVia(nodeId: string, portIds: Set<string>, edges: Edge[]): Set<string> {
+  const isViaPort = (edge: Edge) => {
+    const port = edgeSourcePort(edge)
+    return edge.source === nodeId && !!port && portIds.has(port)
+  }
+
+  const candidates = new Set<string>()
+  const collect = (id: string) => {
+    if (candidates.has(id) || id === nodeId) return
+    candidates.add(id)
+    edges.filter((e) => e.source === id).forEach((e) => collect(e.target))
+  }
+  edges.filter(isViaPort).forEach((e) => collect(e.target))
+
+  const keptEdges = edges.filter((e) => !isViaPort(e))
+  const reached = new Set<string>()
+  const queue = keptEdges.filter((e) => !candidates.has(e.source) && candidates.has(e.target)).map((e) => e.target)
+  while (queue.length) {
+    const id = queue.shift()!
+    if (reached.has(id)) continue
+    reached.add(id)
+    keptEdges.filter((e) => e.source === id && candidates.has(e.target)).forEach((e) => queue.push(e.target))
+  }
+
+  return new Set([...candidates].filter((id) => !reached.has(id)))
+}
+
+/**
  * Bring a node's edges in line with its ports after its config changed them
  * (a Router branch added, removed or renamed). Edges of a removed port go,
  * together with the steps only they lead to; edges of a renamed port take the
@@ -363,25 +394,8 @@ export function reconcileNodePorts(
     return edge.source === nodeId && !!port && removedIds.has(port)
   }
 
-  // Steps hanging off a removed port, unless another path still reaches them.
-  const candidates = new Set<string>()
-  const collect = (id: string) => {
-    if (candidates.has(id) || id === nodeId) return
-    candidates.add(id)
-    edges.filter((e) => e.source === id).forEach((e) => collect(e.target))
-  }
-  edges.filter(isRemovedEdge).forEach((e) => collect(e.target))
-
   const keptEdges = edges.filter((e) => !isRemovedEdge(e))
-  const reached = new Set<string>()
-  const queue = keptEdges.filter((e) => !candidates.has(e.source) && candidates.has(e.target)).map((e) => e.target)
-  while (queue.length) {
-    const id = queue.shift()!
-    if (reached.has(id)) continue
-    reached.add(id)
-    keptEdges.filter((e) => e.source === id && candidates.has(e.target)).forEach((e) => queue.push(e.target))
-  }
-  const deleted = new Set([...candidates].filter((id) => !reached.has(id)))
+  const deleted = stepsOnlyReachedVia(nodeId, removedIds, edges)
 
   const nextEdges = keptEdges
     .filter((e) => !deleted.has(e.source) && !deleted.has(e.target))

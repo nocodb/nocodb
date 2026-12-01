@@ -203,6 +203,11 @@ watch(
 
       > .nc-key-value-key :deep(.ant-select-selector) {
         @apply !h-[38px] !rounded-lg items-center;
+
+        // Typed search text sits where the chosen key was.
+        .ant-select-selection-search-input {
+          @apply !h-full;
+        }
       }
     }
   }

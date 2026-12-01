@@ -58,13 +58,13 @@ export function getSeparatorChars(
 
 /**
  * Format a numeric value using the given separator characters.
- * @param value - The raw numeric value
+ * @param value - The raw numeric value, or an integer string past 2^53
  * @param thousandSeparator - Character for thousands grouping (null = no grouping)
  * @param decimalSeparator - Character for decimal point
  * @param precision - Number of decimal places (undefined = no rounding for integers)
  */
 export function formatNumberWithSeparator(
-  value: number,
+  value: number | string,
   thousandSeparator: string | null,
   decimalSeparator: string,
   precision?: number
@@ -72,7 +72,7 @@ export function formatNumberWithSeparator(
   // Round to precision if specified
   let numStr: string;
   if (precision !== undefined && precision !== null) {
-    numStr = value.toFixed(precision);
+    numStr = Number(value).toFixed(precision);
   } else {
     numStr = String(value);
   }

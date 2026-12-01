@@ -4,8 +4,10 @@ import {
   abbreviateNumber,
   formatNumberWithSeparator,
   getSeparatorChars,
+  parseIntValue,
   resolveColumnSeparator,
   shouldAbbreviateNumber,
+  unsafeIntegerString,
 } from 'nocodb-sdk'
 
 interface Props {
@@ -23,6 +25,9 @@ const displayValue = computed(() => {
   if (props.modelValue === null) return null
 
   if (isNaN(Number(props.modelValue))) return null
+
+  // a BIGINT past 2^53 is a string; Number() would round it
+  if (unsafeIntegerString(props.modelValue) !== null) return parseIntValue(props.modelValue, column.value)
 
   const colMeta = parseProp(column.value.meta)
 

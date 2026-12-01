@@ -5,8 +5,10 @@ import {
   abbreviateNumber,
   formatNumberWithSeparator,
   getSeparatorChars,
+  parseIntValue,
   resolveColumnSeparator,
   shouldAbbreviateNumber,
+  unsafeIntegerString,
 } from 'nocodb-sdk'
 
 interface Props {
@@ -50,6 +52,9 @@ const displayValue = computed(() => {
 
   if (isNaN(Number(_vModel.value))) return null
 
+  // a BIGINT past 2^53 is a string; Number() would round it
+  if (unsafeIntegerString(_vModel.value) !== null) return parseIntValue(_vModel.value, column.value)
+
   const colMeta = parseProp(column.value.meta)
 
   if (shouldAbbreviateNumber(colMeta)) {
@@ -74,14 +79,20 @@ const displayValue = computed(() => {
 const vModel = computed({
   get: () => _vModel.value,
   set: (value) => {
+    // a BIGINT past 2^53 stays a string; Number() would round it
+    const big = unsafeIntegerString(value)
     if (value === '') {
       // if we clear / empty a cell in sqlite,
       // the value is considered as ''
       _vModel.value = null
+    } else if (big !== null) {
+      _vModel.value = big
     } else if (isForm.value && !isEditColumn.value) {
       _vModel.value = isNaN(Number(value)) ? value : Number(value)
     } else {
-      _vModel.value = value
+      // what v-model's number cast did, which the input no longer uses
+      const parsed = typeof value === 'string' ? parseFloat(value) : value
+      _vModel.value = typeof parsed === 'number' && isNaN(parsed) ? value : parsed
     }
   },
 })
@@ -130,7 +141,7 @@ const onPaste = (e: ClipboardEvent) => {
     if (clipboardItem !== undefined && clipboardItem !== null && !isNaN(Number(clipboardItem))) {
       e.preventDefault()
       e.stopPropagation()
-      vModel.value = parseInt(String(clipboardItem), 10)
+      vModel.value = unsafeIntegerString(String(clipboardItem)) ?? parseInt(String(clipboardItem), 10)
     }
   }
   // Fall through to browser native paste for external clipboard
@@ -142,11 +153,12 @@ const onPaste = (e: ClipboardEvent) => {
   <input
     v-if="!readOnly && editEnabled"
     :ref="focus"
-    v-model="vModel"
+    :value="vModel"
     :aria-label="cellAriaLabel"
     class="nc-cell-field outline-none py-1 border-none w-full h-full"
     :type="inputType"
     style="letter-spacing: 0.06rem"
+    @input="vModel = ($event.target as HTMLInputElement).value"
     @blur="editEnabled = false"
     @paste="onPaste"
     @keydown="onKeyDown"

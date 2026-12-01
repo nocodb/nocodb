@@ -44,6 +44,26 @@ export function applyMysqlTypeCast(
   } as Knex.Config['connection'];
 }
 
+/**
+ * BIGINT past 2^53 comes back as a string instead of a rounded number; safe
+ * values (ids, COUNT(*)) stay numbers. mysql2 returns DECIMAL as a string
+ * either way. Kept if the config sets its own.
+ */
+export function applyMysqlBigNumbers(
+  knexConfig: Pick<Knex.Config, 'client' | 'connection'> | undefined,
+): void {
+  if (knexConfig?.client !== 'mysql2' && knexConfig?.client !== 'mysql') return;
+  const connection = knexConfig.connection;
+  if (!connection || typeof connection !== 'object') return;
+  // a copy, as in applyMysqlTypeCast
+  knexConfig.connection = {
+    supportBigNumbers: true,
+    bigNumberStrings: false,
+    ...connection,
+    ...('password' in connection ? { password: connection.password } : {}),
+  } as Knex.Config['connection'];
+}
+
 // the callback-style connection mysql / mysql2 hand to pool.afterCreate
 export interface MysqlCallbackConnection {
   query(sql: string, callback: (err: Error | null) => void): unknown;
@@ -52,12 +72,14 @@ export interface MysqlCallbackConnection {
 /**
  * Session defaults for MySQL pools, applied to the knex config right before
  * instantiation. No-op for other clients. Non-fatal: servers that reject the
- * SET (Vitess, PlanetScale, TiDB …) keep the connection.
+ * SET (Vitess, PlanetScale, TiDB …) keep the connection. Also applies
+ * applyMysqlBigNumbers.
  */
 export function applyMysqlConnectionDefaults(
-  knexConfig: Pick<Knex.Config, 'client' | 'pool'>,
+  knexConfig: Pick<Knex.Config, 'client' | 'pool' | 'connection'>,
 ): void {
   if (knexConfig?.client !== 'mysql2' && knexConfig?.client !== 'mysql') return;
+  applyMysqlBigNumbers(knexConfig);
 
   const prevAfterCreate = knexConfig.pool?.afterCreate;
   knexConfig.pool = {

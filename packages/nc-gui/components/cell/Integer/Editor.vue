@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { VNodeRef } from '@vue/runtime-core'
-import { abbreviateNumber, shouldAbbreviateNumber, toSafeInteger } from 'nocodb-sdk'
+import { abbreviateNumber, shouldAbbreviateNumber, toSafeInteger, unsafeIntegerString } from 'nocodb-sdk'
 
 interface Props {
   // when we set a number, then it is number type
@@ -45,10 +45,14 @@ const abbreviates = computed(
 const vModel = computed({
   get: () => _vModel.value,
   set: (value) => {
+    // a BIGINT past 2^53 stays a string; Number() would round it
+    const big = unsafeIntegerString(value)
     if (value === '') {
       // if we clear / empty a cell in sqlite,
       // the value is considered as ''
       _vModel.value = null
+    } else if (big !== null) {
+      _vModel.value = big
     } else if (isForm.value && !isEditColumn.value) {
       _vModel.value = isNaN(Number(value)) ? value : Number(value)
     } else {
@@ -100,6 +104,12 @@ const onInput = (e: Event) => {
 
   if (text === '') {
     _vModel.value = null
+    return
+  }
+
+  const big = unsafeIntegerString(text)
+  if (big !== null) {
+    _vModel.value = big
     return
   }
 
@@ -158,9 +168,16 @@ function onKeyDown(e: any) {
     // and works regardless of whether the input is rendered as type=number
     // (grid / expanded form) or type=text (form view).
     e.preventDefault()
+    const direction = e.key === 'ArrowUp' ? 1 : -1
+    const big = unsafeIntegerString(_vModel.value)
+    if (big !== null) {
+      const stepped = (BigInt(big) + BigInt(direction)).toString()
+      vModel.value = stepped
+      inputText.value = stepped
+      return
+    }
     const current = Number(_vModel.value ?? 0)
     if (isNaN(current)) return
-    const direction = e.key === 'ArrowUp' ? 1 : -1
     const stepped = toSafeInteger(current + direction)
     vModel.value = stepped
     // the model watcher skips while focused, so drive the visible value here
@@ -178,7 +195,7 @@ const onPaste = (e: ClipboardEvent) => {
     if (clipboardItem !== undefined && clipboardItem !== null && !isNaN(Number(clipboardItem))) {
       e.preventDefault()
       e.stopPropagation()
-      const pasted = parseInt(String(clipboardItem), 10)
+      const pasted = unsafeIntegerString(String(clipboardItem)) ?? parseInt(String(clipboardItem), 10)
       vModel.value = pasted
       inputText.value = String(pasted)
     }

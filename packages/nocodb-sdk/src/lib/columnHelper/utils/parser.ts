@@ -1,7 +1,11 @@
 import dayjs from 'dayjs';
 import { ColumnType } from '~/lib/Api';
 import { convertMS2Duration } from '~/lib/durationUtils';
-import { parseProp, roundUpToPrecision } from '~/lib/helperFunctions';
+import {
+  parseProp,
+  roundUpToPrecision,
+  unsafeIntegerString,
+} from '~/lib/helperFunctions';
 import {
   ncIsArray,
   ncIsBoolean,
@@ -54,13 +58,16 @@ export const parseIntValue = (
     return null;
   }
 
+  // a BIGINT past 2^53 arrives as a string; Number() would round it
+  const big = unsafeIntegerString(value);
+
   value = parseInt(value.toString(), 10);
 
   const columnMeta = parseProp(col?.meta);
   const separator = resolveColumnSeparator(columnMeta);
 
   if (options?.skipThousandSeparator) {
-    return Number(value);
+    return big ?? Number(value);
   }
 
   if (!options?.skipAbbreviation && shouldAbbreviateNumber(columnMeta)) {
@@ -70,16 +77,22 @@ export const parseIntValue = (
   }
 
   if (separator === SeparatorType.Locale) {
-    return Number(value).toLocaleString(options?.locale || undefined);
+    return (big !== null ? BigInt(big) : Number(value)).toLocaleString(
+      options?.locale || undefined
+    );
   }
 
   const { thousandSeparator } = getSeparatorChars(separator);
 
   if (!thousandSeparator) {
-    return Number(value);
+    return big ?? Number(value);
   }
 
-  return formatNumberWithSeparator(Number(value), thousandSeparator, '.');
+  return formatNumberWithSeparator(
+    big ?? Number(value),
+    thousandSeparator,
+    '.'
+  );
 };
 
 export const parseDecimalValue = (

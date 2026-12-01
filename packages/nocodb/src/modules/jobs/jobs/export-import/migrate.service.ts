@@ -114,6 +114,22 @@ export class MigrateService {
   }
 
   /**
+   * Sidebar folders for the ExportService path — the V3 meta package carries
+   * its sections itself. CE has no sections; EE serializes them.
+   */
+  protected async serializeSections(
+    _context: NcContext,
+    _param: {
+      base: Base;
+      source: Source;
+      models: Model[];
+      idMap: Map<string, string>;
+    },
+  ): Promise<unknown | null> {
+    return null;
+  }
+
+  /**
    * Mirror what a shared-base viewer is shown (TablesService
    * `getAccessibleTables` with `isPublicBase`): a table is visible when its
    * visibility grant reaches the share's role and at least one of its views is
@@ -452,6 +468,19 @@ export class MigrateService {
         )
       : [];
 
+    // After the dashboards: their aliases join the id map there.
+    const exportedSections = await this.serializeSections(context, {
+      base,
+      source,
+      models,
+      idMap: exportModelMap,
+    }).catch((e) => {
+      // Folders are layout: a public export without them still installs.
+      if (includeUsers) throw e;
+      this.debugLog(`sections serialize failed: ${e?.message}`);
+      return null;
+    });
+
     const extras = includeMigrationExtras
       ? await this.collectMigrationExtras(context, {
           models,
@@ -527,6 +556,14 @@ export class MigrateService {
       pushStream({
         type: 'interfaces',
         data: exportedInterfaces,
+      });
+    }
+
+    // Last of the schema: the folders' members must all exist by now.
+    if (exportedSections) {
+      pushStream({
+        type: 'sections',
+        data: exportedSections,
       });
     }
 

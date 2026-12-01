@@ -1507,13 +1507,6 @@
     "allowAllMimeTypes": "Allow All Mime Types",
     "relations": "Relations",
     "renameFile": "Rename File",
-    "links": {
-      "noAction": "No Action",
-      "cascade": "Cascade",
-      "restrict": "Restrict",
-      "setNull": "Set NULL",
-      "setDefault": "Set Default"
-    },
     "selectFieldsFromRightPannelToAddHere": "Select fields from right panel to add here",
     "dropHereToStartNewRow": "Drop here to start a new row",
     "noOptionsFound": "No options found",
@@ -4184,7 +4177,6 @@
     },
     "linkToAnotherRecord": "Link to another record",
     "links": "Links",
-    "onUpdate": "On update",
     "onDelete": "On delete",
     "account": "Account",
     "language": "Language",
@@ -8586,6 +8578,7 @@
       "migrating": "Migrating..."
     },
     "info": {
+      "linkForeignKeyNoAction": "The foreign key is created with NO ACTION on update and delete; set CASCADE or RESTRICT rules in your database if needed.",
       "docMovedToTrash": "Moved to project trash",
       "docDeletedPermanently": "Document deleted",
       "passwordChangeSignsOut": "Changing your password signs you out on other devices.",

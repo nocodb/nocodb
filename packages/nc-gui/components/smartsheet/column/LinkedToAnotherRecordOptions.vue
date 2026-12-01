@@ -84,8 +84,6 @@ if (!isEdit.value) {
   })
 }
 
-const onUpdateDeleteOptions = ['NO ACTION', 'CASCADE', 'RESTRICT', 'SET NULL', 'SET DEFAULT']
-
 if (!isEdit.value) {
   if (!vModel.value.parentId) vModel.value.parentId = meta.value?.id
   if (!vModel.value.childColumn) vModel.value.childColumn = `${meta.value?.table_name}_id`
@@ -94,8 +92,6 @@ if (!isEdit.value) {
   if (!vModel.value.parentColumn) vModel.value.parentColumn = vModel.value.rcn || ''
 
   if (!vModel.value.type) vModel.value.type = 'mm'
-  if (!vModel.value.onUpdate) vModel.value.onUpdate = onUpdateDeleteOptions[0]
-  if (!vModel.value.onDelete) vModel.value.onDelete = onUpdateDeleteOptions[0]
   if (!vModel.value.virtual) vModel.value.virtual = sqlUi instanceof SqliteUi // appInfo.isCloud || sqlUi === SqliteUi
   if (!vModel.value.alias) vModel.value.alias = vModel.value.column_name
 } else {
@@ -1020,63 +1016,6 @@ const handleScrollIntoView = () => {
       <div v-if="advancedOptions" class="flex flex-col gap-4">
         <LazySmartsheetColumnLinkOptions v-if="isLinks" v-model:value="vModel" />
         <template v-if="!isXcdbBase && !isEdit">
-          <div class="flex flex-row space-x-2">
-            <a-form-item class="flex w-1/2">
-              <a-select
-                v-model:value="vModel.onUpdate"
-                :disabled="vModel.virtual"
-                name="onUpdate"
-                dropdown-class-name="nc-dropdown-on-update"
-                @change="onDataTypeChange"
-              >
-                <template #label>
-                  <span class="capitalize">{{ $t('labels.onUpdate') }}</span>
-                </template>
-                <template #suffixIcon>
-                  <GeneralIcon icon="arrowDown" class="text-nc-content-gray-subtle" />
-                </template>
-                <a-select-option v-for="(option, i) of onUpdateDeleteOptions" :key="i" :value="option">
-                  <template v-if="option === 'NO ACTION'">{{ $t('title.links.noAction') }}</template>
-                  <template v-else-if="option === 'CASCADE'">{{ $t('title.links.cascade') }}</template>
-                  <template v-else-if="option === 'RESTRICT'">{{ $t('title.links.restrict') }}</template>
-                  <template v-else-if="option === 'SET NULL'">{{ $t('title.links.setNull') }}</template>
-                  <template v-else-if="option === 'SET DEFAULT'">{{ $t('title.links.setDefault') }}</template>
-                  <template v-else>
-                    {{ option }}
-                  </template>
-                </a-select-option>
-              </a-select>
-            </a-form-item>
-
-            <a-form-item class="flex w-1/2">
-              <template #label>
-                <span class="capitalize">{{ $t('labels.onDelete') }}</span>
-              </template>
-
-              <a-select
-                v-model:value="vModel.onDelete"
-                :disabled="vModel.virtual"
-                name="onDelete"
-                dropdown-class-name="nc-dropdown-on-delete"
-                @change="onDataTypeChange"
-              >
-                <template #suffixIcon>
-                  <GeneralIcon icon="arrowDown" class="text-nc-content-gray-subtle" />
-                </template>
-                <a-select-option v-for="(option, i) of onUpdateDeleteOptions" :key="i" :value="option">
-                  <template v-if="option === 'NO ACTION'">{{ $t('title.links.noAction') }}</template>
-                  <template v-else-if="option === 'CASCADE'">{{ $t('title.links.cascade') }}</template>
-                  <template v-else-if="option === 'RESTRICT'">{{ $t('title.links.restrict') }}</template>
-                  <template v-else-if="option === 'SET NULL'">{{ $t('title.links.setNull') }}</template>
-                  <template v-else-if="option === 'SET DEFAULT'">{{ $t('title.links.setDefault') }}</template>
-                  <template v-else>
-                    {{ option }}
-                  </template>
-                </a-select-option>
-              </a-select>
-            </a-form-item>
-          </div>
-
           <div class="flex flex-row">
             <a-form-item>
               <div class="flex items-center gap-1">
@@ -1085,6 +1024,9 @@ const handleScrollIntoView = () => {
                     {{ $t('title.virtualRelation') }}
                   </div>
                 </NcSwitch>
+              </div>
+              <div v-if="!vModel.virtual" class="mt-1 text-xs text-nc-content-gray-muted nc-link-fk-rule-info">
+                {{ $t('msg.info.linkForeignKeyNoAction') }}
               </div>
             </a-form-item>
           </div>

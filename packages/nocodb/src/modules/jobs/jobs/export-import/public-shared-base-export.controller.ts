@@ -108,10 +108,11 @@ export class PublicSharedBaseExportController {
     activeExportCount++;
     activeExports.set(clientKey, 1);
 
-    let released = false;
+    // The slot is held until both the response and the producer are done: a
+    // client that hangs up must not leave unaccounted work running.
+    let pending = 2;
     const release = () => {
-      if (released) return;
-      released = true;
+      if (--pending) return;
       activeExportCount--;
       activeExports.delete(clientKey);
     };
@@ -138,6 +139,7 @@ export class PublicSharedBaseExportController {
       // user-email cell values. Same-domain duplicate / migrate keep full fidelity.
       excludeSensitive: true,
       ncSiteUrl: req.ncSiteUrl,
+      onSettled: release,
       options: {
         excludeData: excludeData === 'true',
         excludeViews: excludeViews === 'true',

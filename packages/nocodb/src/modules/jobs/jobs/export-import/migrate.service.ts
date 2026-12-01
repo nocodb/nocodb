@@ -126,6 +126,10 @@ export class MigrateService {
       source: Source;
       models: Model[];
       idMap: Map<string, string>;
+      // left out of the export, so out of the folders too
+      hidden?: SharedBaseHidden | null;
+      includeAutomations?: boolean;
+      excludeScripts?: boolean;
     },
   ): Promise<unknown | null> {
     return null;
@@ -207,11 +211,14 @@ export class MigrateService {
     excludeSensitive = false,
     ncSiteUrl,
     options,
+    onSettled,
   }: {
     context: NcContext;
     base: Base;
     source: Source;
     req: NcRequest;
+    // called once the producer has stopped, whether it finished or not
+    onSettled?: () => void;
     // include the workspace user list (skip for public exports to avoid leaking emails)
     includeUsers?: boolean;
     // include documents/dashboards (skip for public exports — they need an auth context)
@@ -288,25 +295,27 @@ export class MigrateService {
       options,
       pushStream,
       waitForReader,
-    }).catch((e) => {
-      if (stream.destroyed) {
-        this.debugLog(e);
-        return;
-      }
-      this.logger.error(e?.message, e?.stack);
-      // Surface the failure to the consumer so a truncated export is not
-      // mistaken for a complete one (the consumer marks the import failed),
-      // then terminate the stream. A public export doesn't say why.
-      pushStream({
-        type: 'error',
-        data: {
-          message: excludeSensitive
-            ? 'Export failed'
-            : e?.message || 'Export failed',
-        },
-      });
-      pushStream(null);
-    });
+    })
+      .catch((e) => {
+        if (stream.destroyed) {
+          this.debugLog(e);
+          return;
+        }
+        this.logger.error(e?.message, e?.stack);
+        // Surface the failure to the consumer so a truncated export is not
+        // mistaken for a complete one (the consumer marks the import failed),
+        // then terminate the stream. A public export doesn't say why.
+        pushStream({
+          type: 'error',
+          data: {
+            message: excludeSensitive
+              ? 'Export failed'
+              : e?.message || 'Export failed',
+          },
+        });
+        pushStream(null);
+      })
+      .finally(() => onSettled?.());
 
     return stream;
   }
@@ -355,6 +364,9 @@ export class MigrateService {
       ? await this.sharedBaseHidden(context, { base, models: sourceModels })
       : null;
 
+    // Stop between phases once the client has gone.
+    await waitForReader();
+
     const models = hidden
       ? sourceModels.filter((m) => !hidden.modelIds.has(m.id))
       : sourceModels;
@@ -369,6 +381,8 @@ export class MigrateService {
           ncSiteUrl: rehostAttachments ? ncSiteUrl : undefined,
         })
       : null;
+
+    await waitForReader();
 
     if (templateMeta) {
       pushStream({
@@ -431,6 +445,8 @@ export class MigrateService {
         excludeComments: excludeSensitive,
         excludePermissions: excludeSensitive,
       });
+
+    await waitForReader();
 
     if (!exportedModels) {
       NcError.get(context).baseError('Export failed for source ' + source.id);
@@ -527,12 +543,17 @@ export class MigrateService {
       source,
       models,
       idMap: exportModelMap,
+      hidden,
+      includeAutomations,
+      excludeScripts,
     }).catch((e) => {
       // Folders are layout: a public export without them still installs.
       if (includeUsers) throw e;
       this.debugLog(`sections serialize failed: ${e?.message}`);
       return null;
     });
+
+    await waitForReader();
 
     const extras = includeMigrationExtras
       ? await this.collectMigrationExtras(context, {

@@ -329,7 +329,7 @@ export class ExportService {
         model.views = firstView ? [firstView as View] : [];
       } else {
         model.views = model.views.map((view) => {
-          if (view.id === firstView.id) {
+          if (view.id === firstView?.id) {
             (view as any).is_default = true;
           }
           return view;
@@ -1088,9 +1088,14 @@ export class ExportService {
       }
     }
 
+    // An import stream reads stored values only: virtual fields are rebuilt on
+    // the other side, and link rows travel on the link stream.
     let fields = param._fieldIds
       ? model.columns
           .filter((c) => param._fieldIds?.includes(c.id))
+          .filter(
+            (c) => dataExportMode || (!isLinksOrLTAR(c) && !isVirtualCol(c)),
+          )
           .map((c) => c.title)
       : model.columns
           .filter((c) => !isLinksOrLTAR(c) && !isVirtualCol(c))
@@ -1224,11 +1229,16 @@ export class ExportService {
                   isSmartText(col)
                 ) {
                   // Cross-domain export: images as signed absolute URLs.
-                  row[colId] = await signSmartTextImagesForTransfer(
-                    context,
-                    v as string,
-                    param.ncSiteUrl,
-                  );
+                  // Like attachments, a value that can't be signed is dropped.
+                  try {
+                    row[colId] = await signSmartTextImagesForTransfer(
+                      context,
+                      v as string,
+                      param.ncSiteUrl,
+                    );
+                  } catch (e) {
+                    row[colId] = null;
+                  }
                 } else {
                   row[colId] = v;
                 }
@@ -2391,40 +2401,42 @@ export class ExportService {
             // check if formatter is async
             const formatterPromise = formatter(result.list);
             if (formatterPromise instanceof Promise) {
-              formatterPromise.then(({ data }) => {
-                if (dataExportMode) {
-                  escapeFormulaeInRows(data, model.columns);
-                }
-                stream.push(
-                  this.unparseExportRows(data, {
-                    header,
-                    delimiter,
-                    escapeHeader: dataExportMode,
-                  }),
-                );
-                if (result.pageInfo.isLastPage) {
-                  stream.push(null);
-                  resolve();
-                } else {
-                  this.recursiveRead(
-                    context,
-                    formatter,
-                    baseModel,
-                    stream,
-                    model,
-                    view,
-                    offset + limit,
-                    limit,
-                    fields,
-                    false,
-                    delimiter,
-                    dataExportMode,
-                    param,
-                  )
-                    .then(resolve)
-                    .catch(reject);
-                }
-              });
+              formatterPromise
+                .then(({ data }) => {
+                  if (dataExportMode) {
+                    escapeFormulaeInRows(data, model.columns);
+                  }
+                  stream.push(
+                    this.unparseExportRows(data, {
+                      header,
+                      delimiter,
+                      escapeHeader: dataExportMode,
+                    }),
+                  );
+                  if (result.pageInfo.isLastPage) {
+                    stream.push(null);
+                    resolve();
+                  } else {
+                    this.recursiveRead(
+                      context,
+                      formatter,
+                      baseModel,
+                      stream,
+                      model,
+                      view,
+                      offset + limit,
+                      limit,
+                      fields,
+                      false,
+                      delimiter,
+                      dataExportMode,
+                      param,
+                    )
+                      .then(resolve)
+                      .catch(reject);
+                  }
+                })
+                .catch(reject);
             } else {
               if (dataExportMode) {
                 escapeFormulaeInRows(formatterPromise.data, model.columns);

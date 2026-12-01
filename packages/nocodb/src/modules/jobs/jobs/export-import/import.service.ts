@@ -2605,6 +2605,8 @@ export class ImportService {
     return new Promise((resolve, reject) => {
       papaparse.parse(dataStream, {
         newline: '\r\n',
+        // A source stream destroyed mid-table must settle this, not hang it.
+        error: (e) => reject(e),
         step: async (results, parser) => {
           if (!headers.length) {
             parser.pause();
@@ -2852,6 +2854,7 @@ export class ImportService {
 
     return new Promise((resolve, reject) => {
       papaparse.parse<string[]>(linkStream, {
+        error: (e) => reject(e),
         newline: '\r\n',
         step: async (results, parser) => {
           if (!headersFound) {

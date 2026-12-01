@@ -1,3 +1,6 @@
+import { ColumnType } from '~/lib/Api';
+import { parseProp } from '~/lib/helperFunctions';
+import UITypes from '~/lib/UITypes';
 import { SeparatorType } from './common';
 import {
   formatNumberWithSeparator,
@@ -110,6 +113,68 @@ export function shouldAbbreviateNumber(
 }
 
 /**
+ * Decimal places the cell is rendered with — mirrors `parseIntValue`,
+ * `parseDecimalValue` and `formatCurrencyValue`, since the search bucket below
+ * has to be the one the reader can actually see.
+ */
+function resolveDisplayPrecision(
+  col: ColumnType,
+  meta: Record<string, any>
+): number {
+  switch (col.uidt) {
+    case UITypes.Currency:
+      return Math.min(meta.precision ?? 2, 2);
+    case UITypes.Decimal:
+      return meta.precision ?? 1;
+    default:
+      return 1;
+  }
+}
+
+/**
+ * Half-width of the bucket an abbreviated search query stands for. An abbreviated
+ * cell shows a rounded value, so every number within +/- this of the expanded query
+ * renders the same string: searching `1.2M` has to find 1,234,567, not only
+ * 1,200,000. Callers pair it with the expanded value as `[n - w, n + w)`, matching
+ * the half-up rounding `abbreviateNumber` applies.
+ *
+ * Null when the query carries no unit, or the column doesn't abbreviate — those
+ * searches stay exact.
+ */
+export function getAbbreviationSearchHalfWidth(
+  query: string,
+  col: ColumnType,
+  expanded?: number
+): number | null {
+  const meta = parseProp(col.meta);
+
+  if (!shouldAbbreviateNumber(meta)) return null;
+
+  const { multiplier } = extractNumberAbbreviation(query);
+
+  if (multiplier === 1) return null;
+
+  // clamped like `abbreviateNumber`, whose precision governs the rendered string
+  let precision = Math.min(Math.max(resolveDisplayPrecision(col, meta), 0), 4);
+
+  // a query more precise than the cell (`1.234M` on a 1-decimal column) narrows to its own digits
+  if (expanded !== undefined && Number.isFinite(expanded)) {
+    const typedDecimals =
+      String(Number((expanded / multiplier).toPrecision(15))).split('.')[1]
+        ?.length ?? 0;
+    precision = Math.max(precision, typedDecimals);
+  }
+
+  return (0.5 * multiplier) / Math.pow(10, precision);
+}
+
+/** Round half up on the decimal value (1.15 -> 1.2, -1.25 -> -1.2); `toFixed` rounds the binary value. */
+function roundHalfUp(value: number, precision: number): number {
+  const factor = Math.pow(10, precision);
+  return Math.round(Number((value * factor).toPrecision(15))) / factor;
+}
+
+/**
  * Auto mode: pick the unit by magnitude, then re-check after rounding so a
  * boundary value promotes (999999 @ precision 1 → 1M, not 1000K).
  */
@@ -120,9 +185,7 @@ function pickAutoUnit(
   const index = AUTO_UNIT_ORDER.findIndex((u) => Math.abs(value) >= u.divisor);
   const unit = index === -1 ? undefined : AUTO_UNIT_ORDER[index];
 
-  const rounded = Number(
-    (unit ? value / unit.divisor : value).toFixed(precision)
-  );
+  const rounded = roundHalfUp(unit ? value / unit.divisor : value, precision);
   if (Math.abs(rounded) < 1000) return unit;
 
   if (!unit) return UNIT_THOUSAND;
@@ -150,8 +213,7 @@ export function abbreviateNumber(
   }
 
   const scaled = unit ? value / unit.divisor : value;
-  // Number() strips trailing zeros: 1.50 -> 1.5
-  const rounded = Number(scaled.toFixed(precision));
+  const rounded = roundHalfUp(scaled, precision);
 
   const separator = resolveColumnSeparator(meta ?? {});
 
@@ -215,7 +277,9 @@ export function formatCurrencyValue(
     ...currencyOptions,
     minimumFractionDigits: 0,
     maximumFractionDigits: fractionDigits,
-  }).formatToParts(unit ? value / unit.divisor : value);
+  }).formatToParts(
+    roundHalfUp(unit ? value / unit.divisor : value, fractionDigits)
+  );
 
   if (!unit) return parts.map((p) => p.value).join('');
 

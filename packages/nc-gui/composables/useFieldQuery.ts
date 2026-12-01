@@ -3,13 +3,18 @@ import {
   ColumnHelper,
   type ColumnType,
   FormulaDataTypes,
+  NumberAbbreviationType,
   SqlUiFactory,
   type TableType,
   UITypes,
+  extractNumberAbbreviation,
+  getAbbreviationSearchHalfWidth,
   getRollupResultUidt,
   isNumericCol,
   isVirtualCol,
   ncIsNaN,
+  parseProp,
+  resolveNumberAbbreviation,
 } from 'nocodb-sdk'
 import { linkDisplaySearchClause } from '~/utils/linkedRecordDisplay'
 
@@ -47,8 +52,8 @@ export function createFieldQueryScope(): FieldQueryScope {
 
 export interface ValidSearchQueryForColumnReturnType {
   fk_column_id: string
-  comparison_op: 'like' | 'eq'
-  value: string
+  comparison_op: 'like' | 'eq' | 'ge' | 'lt'
+  value: string | number
 }
 
 export function useFieldQuery() {
@@ -106,7 +111,7 @@ export function useFieldQuery() {
     query?: string,
     tableMeta?: TableType,
     params: { getWhereQueryAs?: 'string' | 'object'; serializeLinkRecordSearchQuery?: boolean } = {},
-  ): string | ValidSearchQueryForColumnReturnType => {
+  ): string | ValidSearchQueryForColumnReturnType[] => {
     if (!isValidValue(query)) return ''
 
     // A single-record link (e.g. as a display value) is searched by its leaf text
@@ -115,7 +120,7 @@ export function useFieldQuery() {
         meta: tableMeta,
         metas: metas.value,
       })
-      if (linkClause !== undefined) return linkClause
+      if (linkClause !== undefined) return typeof linkClause === 'object' ? [linkClause] : linkClause
     }
 
     let searchQuery = query
@@ -179,11 +184,13 @@ export function useFieldQuery() {
           col.dt !== 'bigint'
     ) {
       if (params.getWhereQueryAs === 'object') {
-        return {
-          fk_column_id: col.id!,
-          comparison_op: 'like',
-          value: searchQuery ?? '',
-        }
+        return [
+          {
+            fk_column_id: col.id!,
+            comparison_op: 'like',
+            value: searchQuery ?? '',
+          },
+        ]
       }
 
       return `(${col.title},like,%${searchQuery}%)`
@@ -196,12 +203,45 @@ export function useFieldQuery() {
 
     if (isNumericSearchTarget && ncIsNaN(searchQuery)) return ''
 
-    if (params.getWhereQueryAs === 'object') {
-      return {
-        fk_column_id: col.id!,
-        comparison_op: 'eq',
-        value: searchQuery ?? '',
+    // An abbreviating column renders a rounded value, so `1.2M` on screen is anything in
+    // [1150000, 1250000). Match that bucket rather than the single value the suffix expands
+    // to, or a row stays invisible to the very string it displays.
+    const expanded = Number(searchQuery)
+    const abbreviationHalfWidth = isNumericSearchTarget ? getAbbreviationSearchHalfWidth(query!, col, expanded) : null
+
+    if (abbreviationHalfWidth) {
+      // toPrecision drops float drift: 1234.5 - 0.05 is 1234.4499999999998
+      let lower = Number((expanded - abbreviationHalfWidth).toPrecision(15))
+      let upper = Number((expanded + abbreviationHalfWidth).toPrecision(15))
+
+      // Auto mode shows a unit only once a value rounds up to it (999.95K -> 1M, 960K stays 960K).
+      // The unit below renders at the same precision, so its half-width is a thousandth of this one.
+      if (resolveNumberAbbreviation(parseProp(col.meta)) === NumberAbbreviationType.Auto) {
+        const lowerUnitHalfWidth = abbreviationHalfWidth / 1000
+        const unitFloor = extractNumberAbbreviation(query!).multiplier - lowerUnitHalfWidth
+        if (expanded > 0) lower = Math.max(lower, unitFloor)
+        else upper = Math.min(upper, -unitFloor)
       }
+
+      if (params.getWhereQueryAs === 'object') {
+        return [
+          { fk_column_id: col.id!, comparison_op: 'ge', value: lower },
+          { fk_column_id: col.id!, comparison_op: 'lt', value: upper },
+        ]
+      }
+
+      // grouped, so the pair stays intact where callers join clauses with `~or`
+      return `((${col.title},ge,${lower})~and(${col.title},lt,${upper}))`
+    }
+
+    if (params.getWhereQueryAs === 'object') {
+      return [
+        {
+          fk_column_id: col.id!,
+          comparison_op: 'eq',
+          value: searchQuery ?? '',
+        },
+      ]
     }
 
     return `(${col.title},eq,${searchQuery})`

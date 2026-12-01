@@ -45,3 +45,24 @@ export const parseGeoDataValue = (raw?: string | null): GeoDataParseResult => {
   const lng = Number(lngStr)
   return { value: `${formatGeoNumber(lat)};${formatGeoNumber(lng)}`, lat, lng }
 }
+
+/**
+ * Reads up to `max` map records. The server may clamp a page below the limit
+ * asked for (100 on Cloud), so keep reading until the list ends.
+ */
+export const loadMapRecords = async (
+  fetchPage: (
+    offset: number,
+    limit: number,
+  ) => Promise<{ list?: Record<string, any>[]; pageInfo?: { isLastPage?: boolean } } | undefined>,
+  max = 1000,
+): Promise<Record<string, any>[]> => {
+  const list: Record<string, any>[] = []
+  while (list.length < max) {
+    const res = await fetchPage(list.length, max - list.length)
+    const page = res?.list ?? []
+    list.push(...page)
+    if (!page.length || res?.pageInfo?.isLastPage !== false) break
+  }
+  return list.slice(0, max)
+}

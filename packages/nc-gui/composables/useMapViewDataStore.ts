@@ -81,15 +81,21 @@ const [useProvideMapViewStore, useMapViewStore] = useInjectionState(
     async function loadMapData() {
       if ((!base?.value?.id || !meta.value?.id || !viewMeta.value?.id) && !isPublic?.value) return
 
-      const res = !isPublic.value
-        ? await api.dbViewRow.list('noco', base.value.id!, meta.value!.id!, viewMeta.value!.id!, {
-            ...queryParams.value,
-            ...(isUIAllowed('filterSync') ? {} : { filterArrJson: JSON.stringify(nestedFilters.value) }),
-            where: where?.value,
-          })
-        : await fetchSharedViewData({ sortsArr: sorts.value, filtersArr: nestedFilters.value })
+      const records = await loadMapRecords(
+        (offset, limit) =>
+          !isPublic.value
+            ? api.dbViewRow.list('noco', base.value.id!, meta.value!.id!, viewMeta.value!.id!, {
+                ...queryParams.value,
+                ...(isUIAllowed('filterSync') ? {} : { filterArrJson: JSON.stringify(nestedFilters.value) }),
+                where: where?.value,
+                offset,
+                limit,
+              })
+            : fetchSharedViewData({ sortsArr: sorts.value, filtersArr: nestedFilters.value, offset, limit }),
+        defaultPageSize,
+      )
 
-      formattedData.value = formatData(res?.list)
+      formattedData.value = formatData(records)
     }
 
     async function updateMapMeta(updateObj: Partial<MapType>) {

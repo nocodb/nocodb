@@ -4655,7 +4655,7 @@
     "seeWhatsNewEachVersion": "See what's new in each version",
     "runningScript": "Running Script ...",
     "editingDashboard": "You are now editing this dashboard",
-    "workflowUnpublishedChanges": "Workflow has unpublished changes",
+    "workflowUnpublishedChanges": "Draft saved · not published",
     "editDashboard": "Edit Dashboard",
     "theCurrentTable": "the current table",
     "junctionTable": "Junction Table: {title}",

@@ -78,6 +78,7 @@ export class MigrateService {
     includeInterfaces = false,
     includeMigrationExtras = false,
     rehostAttachments = false,
+    excludeSensitive = false,
     ncSiteUrl,
     options,
   }: {
@@ -97,6 +98,10 @@ export class MigrateService {
     includeMigrationExtras?: boolean;
     // emit absolute signed attachment URLs so a cross-domain destination can re-host
     rehostAttachments?: boolean;
+    // strip data that doesn't belong in a cross-domain template / would leak the
+    // source instance's config: webhooks, comments, permissions, user-email cells.
+    // See writeBaseToStream for the rationale per item.
+    excludeSensitive?: boolean;
     // this instance's site URL, required to build absolute attachment URLs
     ncSiteUrl?: string;
     options?: SerializeBaseStreamOptions;
@@ -126,6 +131,7 @@ export class MigrateService {
       includeInterfaces,
       includeMigrationExtras,
       rehostAttachments,
+      excludeSensitive,
       ncSiteUrl,
       options,
       pushStream,
@@ -155,6 +161,7 @@ export class MigrateService {
     includeInterfaces,
     includeMigrationExtras,
     rehostAttachments,
+    excludeSensitive,
     ncSiteUrl,
     options,
     pushStream,
@@ -169,6 +176,7 @@ export class MigrateService {
     includeInterfaces: boolean;
     includeMigrationExtras: boolean;
     rehostAttachments?: boolean;
+    excludeSensitive?: boolean;
     ncSiteUrl?: string;
     options?: SerializeBaseStreamOptions;
     pushStream: (data: any) => void;
@@ -187,6 +195,17 @@ export class MigrateService {
         compatibilityMode: source.type !== 'pg',
         excludeViews: options?.excludeViews,
         excludeData: options?.excludeData,
+        // Cross-domain template hygiene: these don't belong in a base copied to
+        // a different instance and would leak the source's config —
+        //  • hooks/webhooks: carry the author's notification URLs/secrets/payloads,
+        //    are useless on the destination, and workflows don't depend on them
+        //    (a workflow's webhook trigger lives in its own node graph). A Button's
+        //    fk_webhook_id simply resolves to none on import.
+        //  • comments: contain discussion text + author emails.
+        //  • permissions: table/field grants reference the source's users/roles.
+        excludeHooks: excludeSensitive,
+        excludeComments: excludeSensitive,
+        excludePermissions: excludeSensitive,
       });
 
     if (!exportedModels) {
@@ -342,6 +361,9 @@ export class MigrateService {
             // cross-domain export: emit absolute signed attachment URLs
             ncSiteUrl,
             signAttachmentUrls: rehostAttachments,
+            // template hygiene: keep collaborator emails out of User /
+            // CreatedBy / LastModifiedBy cell values
+            excludeUsers: excludeSensitive,
           })
           .catch((e) => {
             this.debugLog(e);

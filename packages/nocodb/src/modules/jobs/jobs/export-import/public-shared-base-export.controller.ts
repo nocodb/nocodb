@@ -84,6 +84,12 @@ export class PublicSharedBaseExportController {
       includeAutomations: full === 'true',
       // emit absolute signed attachment URLs so the destination can re-host files
       rehostAttachments: full === 'true',
+      // This endpoint is the cross-domain (template) surface, so always strip
+      // source-instance-specific / leaky data: webhooks (author notification
+      // URLs+secrets; not needed and workflows don't depend on them), comments
+      // (text + author emails), permissions (source user/role grants), and
+      // user-email cell values. Same-domain duplicate / migrate keep full fidelity.
+      excludeSensitive: true,
       ncSiteUrl: req.ncSiteUrl,
       options: {
         excludeData: excludeData === 'true',

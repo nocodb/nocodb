@@ -2503,6 +2503,10 @@ export class ImportService {
       skipDuplicates?: boolean;
       // Rows skip the write-time check, so each attachment must already be held here; null trusts them.
       attachmentHolder: AttachmentHolder | null;
+      // cross-domain import: re-host each attachment cell's files into the
+      // destination storage. Returns the rewritten attachment array. When
+      // omitted (same-domain / migrate), attachment cells are written verbatim.
+      rehostAttachment?: (items: any[]) => Promise<any[]>;
     },
   ): Promise<void> {
     const {
@@ -2513,10 +2517,13 @@ export class ImportService {
       destModel,
       req,
       skipDuplicates = false,
+      rehostAttachment,
     } = param;
 
     const dataHashSet: Set<string> = new Set();
     const headers: string[] = [];
+    // destination column_names that are Attachment type (for re-hosting)
+    const attachmentCols = new Set<string>();
     let chunk = [];
 
     let attachmentColumns: string[] | undefined;
@@ -2548,6 +2555,26 @@ export class ImportService {
           dropped,
           destModel.title,
         );
+      }
+    };
+
+    // Re-host attachment files for a chunk before insert (cross-domain only).
+    const rehostChunkAttachments = async (rows: any[]) => {
+      if (!rehostAttachment || !attachmentCols.size) return;
+      for (const row of rows) {
+        for (const colName of attachmentCols) {
+          const val = row[colName];
+          if (!val) continue;
+          let items: any[];
+          try {
+            items = typeof val === 'string' ? JSON.parse(val) : val;
+          } catch {
+            continue;
+          }
+          if (!Array.isArray(items) || !items.length) continue;
+          const rehosted = await rehostAttachment(items);
+          row[colName] = JSON.stringify(rehosted);
+        }
       }
     };
 
@@ -2584,6 +2611,9 @@ export class ImportService {
                     }
                   } else {
                     headers.push(col.column_name);
+                    if (col.uidt === UITypes.Attachment) {
+                      attachmentCols.add(col.column_name);
+                    }
                   }
                 } else {
                   headers.push(null);
@@ -2624,6 +2654,7 @@ export class ImportService {
               if (chunk.length >= IMPORT_BATCH_SIZE) {
                 parser.pause();
                 try {
+                  await rehostChunkAttachments(chunk);
                   await dropAttachments(chunk);
                   await this.bulkDataService.bulkDataInsert(context, {
                     baseName: destProject.id,
@@ -2662,6 +2693,7 @@ export class ImportService {
         complete: async () => {
           if (chunk.length > 0) {
             try {
+              await rehostChunkAttachments(chunk);
               await dropAttachments(chunk);
               await this.bulkDataService.bulkDataInsert(context, {
                 baseName: destProject.id,

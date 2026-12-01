@@ -82,6 +82,9 @@ export class PublicSharedBaseExportController {
       // (template) export; generic shared-base copies stay lean
       includeExtras: full === 'true',
       includeAutomations: full === 'true',
+      // emit absolute signed attachment URLs so the destination can re-host files
+      rehostAttachments: full === 'true',
+      ncSiteUrl: req.ncSiteUrl,
       options: {
         excludeData: excludeData === 'true',
         excludeViews: excludeViews === 'true',

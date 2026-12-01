@@ -57,6 +57,7 @@ import {
   LmtTrackedField,
   Model,
   Permission,
+  PresignedUrl,
   Script,
   Source,
   View,
@@ -987,6 +988,10 @@ export class ExportService {
        */
       _fieldIds?: string[];
       ncSiteUrl?: string;
+      // emit absolute, fetchable attachment URLs (signed) instead of the raw
+      // stored path/url — used for cross-domain export so the destination can
+      // re-host the files. Off by default (same-domain/migrate keep verbatim).
+      signAttachmentUrls?: boolean;
       delimiter?: string;
       excludeUsers?: boolean;
       includeCrossBaseColumns?: boolean;
@@ -1131,7 +1136,7 @@ export class ExportService {
 
     dataStream.setEncoding('utf8');
 
-    const formatData = (data: any) => {
+    const formatData = async (data: any) => {
       for (const row of data) {
         for (const [k, v] of Object.entries(row)) {
           const col = model.columns.find((c) => c.title === k);
@@ -1148,6 +1153,43 @@ export class ExportService {
                 }
                 break;
               case UITypes.Attachment:
+                // Cross-domain export: emit absolute, signed URLs so the
+                // destination can download + re-host each file.
+                if (param.signAttachmentUrls && param.ncSiteUrl) {
+                  try {
+                    const attArr = typeof v === 'string' ? JSON.parse(v) : v;
+                    if (Array.isArray(attArr) && attArr.length) {
+                      const signed = await Promise.all(
+                        attArr.map(async (att: any) => {
+                          await PresignedUrl.signAttachment({
+                            attachment: att,
+                            // generous expiry so large imports don't 403 mid-transfer
+                            expireSeconds: 4 * 60 * 60,
+                          });
+                          const absoluteUrl = att.signedUrl
+                            ? att.signedUrl
+                            : att.signedPath
+                            ? `${param.ncSiteUrl}/${att.signedPath}`
+                            : att.url;
+                          return {
+                            url: absoluteUrl,
+                            title: att.title,
+                            mimetype: att.mimetype,
+                            size: att.size,
+                          };
+                        }),
+                      );
+                      row[colId] = JSON.stringify(signed);
+                    } else {
+                      row[colId] =
+                        typeof v === 'string' ? v : JSON.stringify(v);
+                    }
+                  } catch (e) {
+                    row[colId] = null;
+                  }
+                  break;
+                }
+                // Default (same-domain / migrate): keep the stored value verbatim.
                 try {
                   if (typeof v === 'string') {
                     try {

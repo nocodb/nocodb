@@ -77,6 +77,8 @@ export class MigrateService {
     includeAutomations = false,
     includeInterfaces = false,
     includeMigrationExtras = false,
+    rehostAttachments = false,
+    ncSiteUrl,
     options,
   }: {
     context: NcContext;
@@ -93,6 +95,10 @@ export class MigrateService {
     includeInterfaces?: boolean;
     // include `collectMigrationExtras` output (EE: RLS policies with subject emails)
     includeMigrationExtras?: boolean;
+    // emit absolute signed attachment URLs so a cross-domain destination can re-host
+    rehostAttachments?: boolean;
+    // this instance's site URL, required to build absolute attachment URLs
+    ncSiteUrl?: string;
     options?: SerializeBaseStreamOptions;
   }): Readable {
     const stream = new Readable({
@@ -119,6 +125,8 @@ export class MigrateService {
       includeAutomations,
       includeInterfaces,
       includeMigrationExtras,
+      rehostAttachments,
+      ncSiteUrl,
       options,
       pushStream,
     }).catch((e) => {
@@ -146,6 +154,8 @@ export class MigrateService {
     includeAutomations,
     includeInterfaces,
     includeMigrationExtras,
+    rehostAttachments,
+    ncSiteUrl,
     options,
     pushStream,
   }: {
@@ -158,6 +168,8 @@ export class MigrateService {
     includeAutomations: boolean;
     includeInterfaces: boolean;
     includeMigrationExtras: boolean;
+    rehostAttachments?: boolean;
+    ncSiteUrl?: string;
     options?: SerializeBaseStreamOptions;
     pushStream: (data: any) => void;
   }) {
@@ -327,6 +339,9 @@ export class MigrateService {
             baseId: base.id,
             modelId: sourceModel.id,
             handledMmList: handledLinks,
+            // cross-domain export: emit absolute signed attachment URLs
+            ncSiteUrl,
+            signAttachmentUrls: rehostAttachments,
           })
           .catch((e) => {
             this.debugLog(e);

@@ -8977,7 +8977,7 @@
       "supportChatUnavailableSubtitle": "The support chat might be blocked by an ad blocker. Try disabling it and reload the page.",
       "leaveWithoutFinishing": "Leave without finishing?",
       "leaveWithoutFinishingConfirmation": "Your changes are automatically saved, but you're still in edit mode.",
-      "workflowHasUnpublishedChanges": "This workflow has unpublished draft changes. Make sure to publish them so your updates take effect.",
+      "workflowHasUnpublishedChanges": "Your changes are saved as a draft. Publish when you're ready for them to go live.",
       "matchedByButtonLabel": "Matched by button label",
       "matchedByFieldDescription": "Matched by field description",
       "workspaceRoleUpdateNotice": "Changing a user’s workspace role will also update user’s access to projects where they do not have explicit roles.",

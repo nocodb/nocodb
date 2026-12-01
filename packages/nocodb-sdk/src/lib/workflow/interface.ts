@@ -308,6 +308,9 @@ interface WorkflowExecutionState {
     onError: 'fail' | 'continue';
     timeoutSeconds: number;
   };
+
+  // A webhook caller still waiting on this run, kept while it waits on awaitingRun.
+  responseKey?: string;
 }
 
 interface IWorkflowExecution {

@@ -21,6 +21,22 @@ export class MigrateService {
 
   constructor(private readonly exportService: ExportService) {}
 
+  // Best-effort serialization for optional "extras" (documents/dashboards/
+  // workflows/scripts). A public export has no authenticated user, so some of
+  // these can fail (e.g. dashboard widget handlers); skip-with-log rather than
+  // truncate the whole base export.
+  private async safeSerialize<T>(
+    label: string,
+    fn: () => Promise<T[]>,
+  ): Promise<T[]> {
+    try {
+      return (await fn()) ?? [];
+    } catch (e) {
+      this.debugLog(`extras serialize failed (${label}): ${e?.message}`);
+      return [];
+    }
+  }
+
   /**
    * Base configuration that none of the fixed steps below carry: extra typed
    * messages to stream, plus human-readable notes replayed into the target's
@@ -71,7 +87,7 @@ export class MigrateService {
     includeUsers?: boolean;
     // include documents/dashboards (skip for public exports — they need an auth context)
     includeExtras?: boolean;
-    // include workflows/scripts
+    // include workflows/scripts (opt-in; migrate and the full template export)
     includeAutomations?: boolean;
     // include interfaces (page-rule subjects resolve by email when includeUsers)
     includeInterfaces?: boolean;
@@ -172,26 +188,34 @@ export class MigrateService {
       : [];
 
     const exportedScripts = includeAutomations
-      ? await this.exportService.serializeScripts(context)
+      ? await this.safeSerialize('scripts', () =>
+          this.exportService.serializeScripts(context),
+        )
       : [];
 
     const exportedWorkflows = includeAutomations
-      ? await this.exportService.serializeWorkflows(
-          context,
-          { idMap: exportModelMap },
-          req,
+      ? await this.safeSerialize('workflows', () =>
+          this.exportService.serializeWorkflows(
+            context,
+            { idMap: exportModelMap },
+            req,
+          ),
         )
       : [];
 
     const exportedDocuments = includeExtras
-      ? await this.exportService.serializeDocuments(context)
+      ? await this.safeSerialize('documents', () =>
+          this.exportService.serializeDocuments(context),
+        )
       : [];
 
     const exportedDashboards = includeExtras
-      ? await this.exportService.serializeDashboards(
-          context,
-          { idMap: exportModelMap },
-          req,
+      ? await this.safeSerialize('dashboards', () =>
+          this.exportService.serializeDashboards(
+            context,
+            { idMap: exportModelMap },
+            req,
+          ),
         )
       : [];
 

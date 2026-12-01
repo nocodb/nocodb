@@ -41,6 +41,9 @@ export class PublicSharedBaseExportController {
     @Param('sharedBaseUuid') sharedBaseUuid: string,
     @Query('excludeData') excludeData?: string,
     @Query('excludeViews') excludeViews?: string,
+    // `full=true` opts into the richer template payload (documents, dashboards,
+    // workflows, scripts). Generic shared-base copies omit it and stay lean.
+    @Query('full') full?: string,
   ) {
     const base = await Base.getByUuid(context, sharedBaseUuid);
 
@@ -73,9 +76,12 @@ export class PublicSharedBaseExportController {
       base,
       source,
       req,
-      // public export never carries collaborator emails or auth-scoped extras
+      // public export never carries the collaborator list (avoid leaking emails)
       includeUsers: false,
-      includeExtras: false,
+      // documents/dashboards + workflows/scripts only on an explicit full
+      // (template) export; generic shared-base copies stay lean
+      includeExtras: full === 'true',
+      includeAutomations: full === 'true',
       options: {
         excludeData: excludeData === 'true',
         excludeViews: excludeViews === 'true',

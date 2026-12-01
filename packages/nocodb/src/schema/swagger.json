@@ -4747,6 +4747,11 @@
                     "type": "string",
                     "required": false,
                     "description": "Origin of the instance hosting the shared base (e.g. https://app.nocodb.com). Provided when copying a template across domains/instances; the server pulls the shared base from this host."
+                  },
+                  "full": {
+                    "type": "boolean",
+                    "required": false,
+                    "description": "When copying a template across instances, request the richer payload (documents, dashboards, workflows, scripts) in addition to schema/views/data."
                   }
                 }
               },

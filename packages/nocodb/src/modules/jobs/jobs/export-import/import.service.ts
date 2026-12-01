@@ -146,6 +146,8 @@ export class ImportService {
       baseId: string;
       data: Array<any>;
       req: NcRequest;
+      // filled with source doc id -> new doc id
+      idMap?: Map<string, string>;
     },
   ) {
     // Not Implemented in CE

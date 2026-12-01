@@ -78,6 +78,7 @@ export interface AppInfo {
   stripePublishableKey?: string
   marketingRootUrl?: string
   templatesRootUrl?: string
+  templateSourceOrigins?: string[]
   openReplayKey?: string | null
   posthogKey?: string | null
   disableSupportChat: boolean

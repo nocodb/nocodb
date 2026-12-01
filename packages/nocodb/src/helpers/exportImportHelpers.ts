@@ -1,11 +1,14 @@
+import mime from 'mime/lite';
 import { isSmartText, parseProp, UITypes } from 'nocodb-sdk';
 import type { Model } from '~/models';
 import type { NcContext } from '~/interface/config';
-import { Column, FileReference, Hook, Source } from '~/models';
+import { Column, FileReference, Hook, PresignedUrl, Source } from '~/models';
 import Noco from '~/Noco';
 import NcPluginMgrv2 from '~/helpers/NcPluginMgrv2';
 import {
+  attachmentRefResolvesToStorage,
   attachmentStorageRefs,
+  filterHeldAttachments,
   holdAttachmentRefsInBase,
   sourcesSharingConnection,
 } from '~/helpers/attachmentHelpers';
@@ -329,4 +332,128 @@ export async function dropUnheldAttachments(
     cell.row[cell.key] = JSON.stringify(kept);
   }
   return dropped;
+}
+
+// Long enough for a large template's files to download before the links expire.
+const TRANSFER_URL_EXPIRY_SECONDS = 4 * 60 * 60;
+
+export interface TransferAttachment {
+  url: string;
+  title?: string;
+  mimetype?: string;
+  size?: number;
+}
+
+/**
+ * For a copy to another instance: each attachment as an absolute, signed URL
+ * the destination can download. Only files this base holds are signed — the
+ * same rule reads apply — so a cell naming someone else's file can't hand it
+ * out; external links pass through as they are.
+ */
+export async function signAttachmentsForTransfer(
+  context: NcContext,
+  attachments: any[],
+  ncSiteUrl: string,
+): Promise<TransferAttachment[]> {
+  const held = await filterHeldAttachments(context, { attachments });
+
+  return Promise.all(
+    held.map(async (attachment) => {
+      const copy = { ...attachment };
+      await PresignedUrl.signAttachment({
+        attachment: copy,
+        expireSeconds: TRANSFER_URL_EXPIRY_SECONDS,
+      });
+      return {
+        url:
+          copy.signedUrl ??
+          (copy.signedPath ? `${ncSiteUrl}/${copy.signedPath}` : copy.url),
+        title: copy.title,
+        mimetype: copy.mimetype,
+        size: copy.size,
+      };
+    }),
+  );
+}
+
+// `![alt](destination)` — SmartText stores images as markdown.
+const MARKDOWN_IMAGE_RE = /!\[([^\]]*)\]\(([^)\s]+)\)/g;
+
+/**
+ * SmartText images point into this instance's storage. For a copy to another
+ * instance, swap each held one for a signed absolute URL; an image the base
+ * doesn't hold is reduced to its alt text.
+ */
+export async function signSmartTextImagesForTransfer(
+  context: NcContext,
+  markdown: string,
+  ncSiteUrl: string,
+): Promise<string> {
+  if (typeof markdown !== 'string' || !markdown.includes('![')) return markdown;
+
+  const paths = [...markdown.matchAll(MARKDOWN_IMAGE_RE)]
+    .map((match) => match[2])
+    .filter((path) => attachmentRefResolvesToStorage(path));
+  if (!paths.length) return markdown;
+
+  const held = await FileReference.listHeldFileUrls(
+    { baseId: context.base_id },
+    paths,
+  );
+
+  const signed = new Map<string, string>();
+  for (const path of new Set(paths)) {
+    if (!held.has(path)) continue;
+    const [attachment] = await signAttachmentsForTransfer(
+      context,
+      [{ path, mimetype: mime.getType(path) ?? 'application/octet-stream' }],
+      ncSiteUrl,
+    );
+    if (attachment?.url) signed.set(path, attachment.url);
+  }
+
+  return markdown.replace(MARKDOWN_IMAGE_RE, (match, alt, path) => {
+    if (!attachmentRefResolvesToStorage(path)) return match;
+    const url = signed.get(path);
+    return url ? `![${alt}](${url})` : alt;
+  });
+}
+
+/**
+ * The destination's half of {@link signSmartTextImagesForTransfer}: re-host
+ * every absolute image URL and point the markdown at the copy. Returns the
+ * storage paths now in use, which the caller holds for the column.
+ */
+export async function rehostSmartTextImages(
+  markdown: string,
+  rehost: (items: TransferAttachment[]) => Promise<any[]>,
+): Promise<{ markdown: string; paths: string[] }> {
+  if (typeof markdown !== 'string' || !markdown.includes('![')) {
+    return { markdown, paths: [] };
+  }
+
+  const urls = [
+    ...new Set(
+      [...markdown.matchAll(MARKDOWN_IMAGE_RE)]
+        .map((match) => match[2])
+        .filter((url) => /^https?:\/\//i.test(url)),
+    ),
+  ];
+  if (!urls.length) return { markdown, paths: [] };
+
+  const rehosted = new Map<string, string>();
+  for (const url of urls) {
+    const [attachment] = await rehost([{ url }]);
+    const ref = attachment?.path ?? attachment?.url;
+    if (ref && ref !== url) rehosted.set(url, ref);
+  }
+
+  return {
+    markdown: markdown.replace(MARKDOWN_IMAGE_RE, (match, alt, url) =>
+      rehosted.has(url) ? `![${alt}](${rehosted.get(url)})` : match,
+    ),
+    paths: [...rehosted.values()].filter((ref) =>
+      attachmentRefResolvesToStorage(ref),
+    ),
+  };
 }

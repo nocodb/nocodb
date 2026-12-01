@@ -5,6 +5,7 @@ import {
   isLinksOrLTAR,
   isLinkV2,
   isRollupFormula,
+  isSmartText,
   isVirtualCol,
   KANBAN_SUMMARY_COUNT,
   kanbanSummaryToView,
@@ -48,6 +49,7 @@ import {
   getEntityIdentifier,
   getParentIdentifier,
   keepHeldAttachments,
+  rehostSmartTextImages,
   reverseGet,
   withoutId,
   withoutNull,
@@ -56,6 +58,7 @@ import {
   Base,
   Column,
   Comment,
+  FileReference,
   Hook,
   LinkToAnotherRecordColumn,
   LmtTrackedField,
@@ -80,6 +83,7 @@ import { TablesService } from '~/services/tables.service';
 import { ViewColumnsService } from '~/services/view-columns.service';
 import { ViewsService } from '~/services/views.service';
 import NcConnectionMgrv2 from '~/utils/common/NcConnectionMgrv2';
+import NcPluginMgrv2 from '~/helpers/NcPluginMgrv2';
 import Noco from '~/Noco';
 import { extractProps } from '~/helpers/extractProps';
 
@@ -2503,6 +2507,10 @@ export class ImportService {
       skipDuplicates?: boolean;
       // Rows skip the write-time check, so each attachment must already be held here; null trusts them.
       attachmentHolder: AttachmentHolder | null;
+      // cross-domain import: re-host each attachment cell's files into the
+      // destination storage. Returns the rewritten attachment array. When
+      // omitted (same-domain / migrate), attachment cells are written verbatim.
+      rehostAttachment?: (items: any[]) => Promise<any[]>;
     },
   ): Promise<void> {
     const {
@@ -2513,10 +2521,17 @@ export class ImportService {
       destModel,
       req,
       skipDuplicates = false,
+      rehostAttachment,
     } = param;
 
     const dataHashSet: Set<string> = new Set();
     const headers: string[] = [];
+    // destination column_names that are Attachment type (for re-hosting)
+    const attachmentCols = new Set<string>();
+    // SmartText column_name → column, for re-hosting the images in its markdown
+    const smartTextCols = new Map<string, Column>();
+    // re-hosted SmartText image paths per column id, held once the rows land
+    const rehostedImagePaths = new Map<string, Set<string>>();
     let chunk = [];
 
     let attachmentColumns: string[] | undefined;
@@ -2551,9 +2566,47 @@ export class ImportService {
       }
     };
 
+    // Re-host attachment files for a chunk before insert (cross-domain only).
+    const rehostChunkAttachments = async (rows: any[]) => {
+      if (!rehostAttachment) return;
+      for (const [colName, column] of smartTextCols) {
+        for (const row of rows) {
+          if (typeof row[colName] !== 'string') continue;
+          const { markdown, paths } = await rehostSmartTextImages(
+            row[colName],
+            rehostAttachment,
+          );
+          row[colName] = markdown;
+          if (!paths.length) continue;
+          if (!rehostedImagePaths.has(column.id)) {
+            rehostedImagePaths.set(column.id, new Set());
+          }
+          paths.forEach((path) => rehostedImagePaths.get(column.id).add(path));
+        }
+      }
+      if (!attachmentCols.size) return;
+      for (const row of rows) {
+        for (const colName of attachmentCols) {
+          const val = row[colName];
+          if (!val) continue;
+          let items: any[];
+          try {
+            items = typeof val === 'string' ? JSON.parse(val) : val;
+          } catch {
+            continue;
+          }
+          if (!Array.isArray(items) || !items.length) continue;
+          const rehosted = await rehostAttachment(items);
+          row[colName] = JSON.stringify(rehosted);
+        }
+      }
+    };
+
     return new Promise((resolve, reject) => {
       papaparse.parse(dataStream, {
         newline: '\r\n',
+        // A source stream destroyed mid-table must settle this, not hang it.
+        error: (e) => reject(e),
         step: async (results, parser) => {
           if (!headers.length) {
             parser.pause();
@@ -2584,6 +2637,11 @@ export class ImportService {
                     }
                   } else {
                     headers.push(col.column_name);
+                    if (col.uidt === UITypes.Attachment) {
+                      attachmentCols.add(col.column_name);
+                    } else if (isSmartText(col)) {
+                      smartTextCols.set(col.column_name, col);
+                    }
                   }
                 } else {
                   headers.push(null);
@@ -2624,6 +2682,7 @@ export class ImportService {
               if (chunk.length >= IMPORT_BATCH_SIZE) {
                 parser.pause();
                 try {
+                  await rehostChunkAttachments(chunk);
                   await dropAttachments(chunk);
                   await this.bulkDataService.bulkDataInsert(context, {
                     baseName: destProject.id,
@@ -2662,6 +2721,7 @@ export class ImportService {
         complete: async () => {
           if (chunk.length > 0) {
             try {
+              await rehostChunkAttachments(chunk);
               await dropAttachments(chunk);
               await this.bulkDataService.bulkDataInsert(context, {
                 baseName: destProject.id,
@@ -2688,6 +2748,32 @@ export class ImportService {
               return;
             }
             chunk = [];
+          }
+
+          // The rows skipped the write that holds SmartText images, so the
+          // re-hosted ones are held for their column here.
+          try {
+            const storage = rehostedImagePaths.size
+              ? (await NcPluginMgrv2.storageAdapter()).name
+              : undefined;
+            for (const [columnId, paths] of rehostedImagePaths) {
+              await FileReference.bulkInsert(
+                context,
+                [...paths].map((fileUrl) => ({
+                  storage,
+                  file_url: fileUrl,
+                  file_size: 0,
+                  fk_user_id: req?.user?.id ?? 'anonymous',
+                  source_id: destBase.id,
+                  fk_model_id: destModel.id,
+                  fk_column_id: columnId,
+                  is_external: !destBase.isMeta(),
+                })),
+              );
+            }
+          } catch (e) {
+            reject(e);
+            return;
           }
 
           // Rows were imported with their original ids, which does NOT advance
@@ -2768,6 +2854,7 @@ export class ImportService {
 
     return new Promise((resolve, reject) => {
       papaparse.parse<string[]>(linkStream, {
+        error: (e) => reject(e),
         newline: '\r\n',
         step: async (results, parser) => {
           if (!headersFound) {

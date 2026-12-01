@@ -3,17 +3,27 @@ const route = useRoute()
 
 const { $api } = useNuxtApp()
 
-const { sharedBaseId, isUseThisTemplate, options, templateName } = useCopySharedBase()
+const { appInfo } = useGlobal()
+
+const { sharedBaseId, isUseThisTemplate, options, templateName, sourceUrl } = useCopySharedBase()
 
 const { forcedProjectId } = storeToRefs(useBase())
 
-const getSharedBaseTitle = async () => {
-  if (!route.query.base) return
+const getSharedBaseTitle = async (uuid: string, origin: string | null) => {
+  if (!uuid) return
+
+  // Only ask a host the backend would pull from; any other origin is rejected on install.
+  if (origin && !(appInfo.value.templateSourceOrigins ?? []).includes(origin)) return
 
   try {
-    const sharedBaseMeta = await $api.public.sharedBaseGet(route.query.base as string)
+    // When the template is hosted on another domain, read its title from that
+    // host directly (the public meta endpoint is open / CORS-enabled); otherwise
+    // use the local API client.
+    const sharedBaseMeta = origin
+      ? await $fetch<{ base_title?: string }>(`${origin}/api/v2/public/shared-base/${uuid}/meta`)
+      : await $api.public.sharedBaseGet(uuid)
 
-    templateName.value = (sharedBaseMeta?.base_title as string) ?? ''
+    templateName.value = sharedBaseMeta?.base_title ?? ''
   } catch (e: any) {
     console.error(e)
   }
@@ -25,11 +35,16 @@ onMounted(async () => {
   options.value.includeData = true
   options.value.includeViews = true
 
-  sharedBaseId.value = route.query.base as string
+  // An explicit `?source=<origin>` wins over the origin of a full URL in `base`.
+  const { uuid, origin } = parseSharedBaseParam(route.query.base as string)
+
+  sharedBaseId.value = uuid
+
+  sourceUrl.value = (route.query.source as string) || origin || null
 
   if (forcedProjectId?.value) forcedProjectId.value = undefined
 
-  await getSharedBaseTitle()
+  await getSharedBaseTitle(uuid, sourceUrl.value)
 
   navigateTo(`/`)
 })

@@ -10,6 +10,7 @@ import { ImportService } from '~/modules/jobs/jobs/export-import/import.service'
 import { AtImportController } from '~/modules/jobs/jobs/at-import/at-import.controller';
 import { AtImportProcessor } from '~/modules/jobs/jobs/at-import/at-import.processor';
 import { DuplicateController } from '~/modules/jobs/jobs/export-import/duplicate.controller';
+import { PublicSharedBaseExportController } from '~/modules/jobs/jobs/export-import/public-shared-base-export.controller';
 import { DuplicateProcessor } from '~/modules/jobs/jobs/export-import/duplicate.processor';
 import { DuplicateService } from '~/modules/jobs/jobs/export-import/duplicate.service';
 import { MetaSyncController } from '~/modules/jobs/jobs/meta-sync/meta-sync.controller';
@@ -71,6 +72,7 @@ export const JobsModuleMetadata = {
     JobsController,
     DuplicateController,
     MigrateController,
+    PublicSharedBaseExportController,
     AtImportController,
     MetaSyncController,
     SourceCreateController,

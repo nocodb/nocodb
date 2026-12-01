@@ -7,6 +7,7 @@ import {
   isCrossBaseLink,
   isLinksOrLTAR,
   isMMOrMMLike,
+  isSmartText,
   isSystemColumn,
   isVirtualCol,
   LongTextAiMetaProp,
@@ -43,6 +44,8 @@ import {
   clearPrefix,
   generateBaseIdMap,
   getEntityIdentifier,
+  signAttachmentsForTransfer,
+  signSmartTextImagesForTransfer,
 } from '~/helpers/exportImportHelpers';
 import { defaultLimitConfig } from '~/helpers/extractLimitAndOffset';
 import NcPluginMgrv2 from '~/helpers/NcPluginMgrv2';
@@ -208,6 +211,10 @@ export class ExportService {
     param: {
       modelIds: string[];
       excludeViews?: boolean;
+      // views to leave out, e.g. those disabled for a shared base's role
+      excludeViewIds?: string[];
+      // columns left out, from `columnsDroppedWithModels`
+      excludeColumnIds?: Set<string>;
       excludeHooks?: boolean;
       excludeRowColorConditions?: boolean;
       excludeData?: boolean;
@@ -295,7 +302,19 @@ export class ExportService {
         allColumns.filter((c) => !model.columns.includes(c)).map((c) => c.id),
       );
 
+      if (param.excludeColumnIds?.size) {
+        model.columns = model.columns.filter(
+          (column) => !param.excludeColumnIds.has(column.id),
+        );
+      }
+
       await model.getViews();
+
+      if (param.excludeViewIds?.length) {
+        model.views = model.views.filter(
+          (view) => !param.excludeViewIds.includes(view.id),
+        );
+      }
 
       // if views are excluded, filter all views except default
       const firstView = getFirstNonPersonalView(model.views, {
@@ -310,7 +329,7 @@ export class ExportService {
         model.views = firstView ? [firstView as View] : [];
       } else {
         model.views = model.views.map((view) => {
-          if (view.id === firstView.id) {
+          if (view.id === firstView?.id) {
             (view as any).is_default = true;
           }
           return view;
@@ -987,6 +1006,10 @@ export class ExportService {
        */
       _fieldIds?: string[];
       ncSiteUrl?: string;
+      // emit absolute, fetchable attachment URLs (signed) instead of the raw
+      // stored path/url — used for cross-domain export so the destination can
+      // re-host the files. Off by default (same-domain/migrate keep verbatim).
+      signAttachmentUrls?: boolean;
       delimiter?: string;
       excludeUsers?: boolean;
       includeCrossBaseColumns?: boolean;
@@ -1002,6 +1025,8 @@ export class ExportService {
       customConditions?: Filter[];
       // MCP's exportCsv asks for stored numerics; every other caller rounds.
       rawNumeric?: boolean;
+      // awaited before each page so a slow reader holds the producer back
+      waitForReader?: () => Promise<void>;
     },
   ) {
     context = { ...context, cache: true };
@@ -1063,9 +1088,14 @@ export class ExportService {
       }
     }
 
+    // An import stream reads stored values only: virtual fields are rebuilt on
+    // the other side, and link rows travel on the link stream.
     let fields = param._fieldIds
       ? model.columns
           .filter((c) => param._fieldIds?.includes(c.id))
+          .filter(
+            (c) => dataExportMode || (!isLinksOrLTAR(c) && !isVirtualCol(c)),
+          )
           .map((c) => c.title)
       : model.columns
           .filter((c) => !isLinksOrLTAR(c) && !isVirtualCol(c))
@@ -1131,7 +1161,7 @@ export class ExportService {
 
     dataStream.setEncoding('utf8');
 
-    const formatData = (data: any) => {
+    const formatData = async (data: any) => {
       for (const row of data) {
         for (const [k, v] of Object.entries(row)) {
           const col = model.columns.find((c) => c.title === k);
@@ -1148,6 +1178,28 @@ export class ExportService {
                 }
                 break;
               case UITypes.Attachment:
+                // Cross-domain export: emit absolute, signed URLs so the
+                // destination can download + re-host each file.
+                if (param.signAttachmentUrls && param.ncSiteUrl) {
+                  try {
+                    const attArr = typeof v === 'string' ? JSON.parse(v) : v;
+                    if (Array.isArray(attArr) && attArr.length) {
+                      const signed = await signAttachmentsForTransfer(
+                        context,
+                        attArr,
+                        param.ncSiteUrl,
+                      );
+                      row[colId] = JSON.stringify(signed);
+                    } else {
+                      row[colId] =
+                        typeof v === 'string' ? v : JSON.stringify(v);
+                    }
+                  } catch (e) {
+                    row[colId] = null;
+                  }
+                  break;
+                }
+                // Default (same-domain / migrate): keep the stored value verbatim.
                 try {
                   if (typeof v === 'string') {
                     try {
@@ -1170,6 +1222,22 @@ export class ExportService {
                     row[colId] = JSON.stringify(v);
                   } catch (e) {
                     row[colId] = v;
+                  }
+                } else if (
+                  param.signAttachmentUrls &&
+                  param.ncSiteUrl &&
+                  isSmartText(col)
+                ) {
+                  // Cross-domain export: images as signed absolute URLs.
+                  // Like attachments, a value that can't be signed is dropped.
+                  try {
+                    row[colId] = await signSmartTextImagesForTransfer(
+                      context,
+                      v as string,
+                      param.ncSiteUrl,
+                    );
+                  } catch (e) {
+                    row[colId] = null;
                   }
                 } else {
                   row[colId] = v;
@@ -1311,6 +1379,7 @@ export class ExportService {
           filterArrJson: param.filterArrJson,
           sortArrJson: param.sortArrJson,
           customConditions: param.customConditions,
+          waitForReader: param.waitForReader,
         },
       );
     } catch (e) {
@@ -1393,6 +1462,7 @@ export class ExportService {
             mmLimit,
             mmFields,
             !streamedHeaders,
+            param.waitForReader,
           );
 
           // avoid writing headers for same model multiple times
@@ -2151,6 +2221,73 @@ export class ExportService {
     });
   }
 
+  /**
+   * Columns that go with the tables in `modelIds`, across the whole base:
+   * their own columns, links into them (with a belongs-to's foreign key and
+   * the junction's system links), and every lookup or rollup through or onto
+   * a dropped column. `models` must have their columns loaded.
+   */
+  columnsDroppedWithModels(models: Model[], modelIds: Set<string>) {
+    const dropped = new Set<string>();
+    const junctions = new Set<string>();
+    const columns = models.flatMap((model) => model.columns ?? []);
+
+    for (const model of models) {
+      if (!modelIds.has(model.id)) continue;
+      for (const column of model.columns ?? []) dropped.add(column.id);
+    }
+
+    for (const column of columns) {
+      if (!isLinksOrLTAR(column)) continue;
+      const options = column.colOptions as LinkToAnotherRecordColumn;
+      if (
+        modelIds.has(options?.fk_related_model_id) ||
+        (options?.fk_mm_model_id && modelIds.has(options.fk_mm_model_id))
+      ) {
+        dropped.add(column.id);
+        if (options.fk_mm_model_id) junctions.add(options.fk_mm_model_id);
+        if (options.type === 'bt' && options.fk_child_column_id) {
+          dropped.add(options.fk_child_column_id);
+        }
+      }
+    }
+
+    for (const column of columns) {
+      if (
+        isLinksOrLTAR(column) &&
+        junctions.has(
+          (column.colOptions as LinkToAnotherRecordColumn)?.fk_related_model_id,
+        )
+      ) {
+        dropped.add(column.id);
+      }
+    }
+
+    let grew = true;
+    while (grew) {
+      grew = false;
+      for (const column of columns) {
+        if (dropped.has(column.id)) continue;
+        let targetId: string | undefined;
+        if (column.uidt === UITypes.Lookup) {
+          targetId = (column.colOptions as LookupType)?.fk_lookup_column_id;
+        } else if (column.uidt === UITypes.Rollup) {
+          targetId = (column.colOptions as RollupType)?.fk_rollup_column_id;
+        } else {
+          continue;
+        }
+        const relationId = (column.colOptions as LookupType | RollupType)
+          ?.fk_relation_column_id;
+        if (dropped.has(relationId) || dropped.has(targetId)) {
+          dropped.add(column.id);
+          grew = true;
+        }
+      }
+    }
+
+    return dropped;
+  }
+
   // Serialize export rows to CSV. For user-facing exports that emit the header row, the
   // column titles are escaped too (CWE-1236) — the title is as user-controlled as the
   // cells. PapaParse derives the header from the object keys, so escaping the keys would
@@ -2209,8 +2346,11 @@ export class ExportService {
       filterArrJson: any;
       sortArrJson: any;
       customConditions?: Filter[];
+      waitForReader?: () => Promise<void>;
     },
   ): Promise<void> {
+    await param?.waitForReader?.();
+
     // A consumer that stops early (a capped export) destroys the stream, but
     // `push()` after destroy just returns false — so without this the recursion
     // keeps paging the whole table and discarding every result.
@@ -2261,40 +2401,42 @@ export class ExportService {
             // check if formatter is async
             const formatterPromise = formatter(result.list);
             if (formatterPromise instanceof Promise) {
-              formatterPromise.then(({ data }) => {
-                if (dataExportMode) {
-                  escapeFormulaeInRows(data, model.columns);
-                }
-                stream.push(
-                  this.unparseExportRows(data, {
-                    header,
-                    delimiter,
-                    escapeHeader: dataExportMode,
-                  }),
-                );
-                if (result.pageInfo.isLastPage) {
-                  stream.push(null);
-                  resolve();
-                } else {
-                  this.recursiveRead(
-                    context,
-                    formatter,
-                    baseModel,
-                    stream,
-                    model,
-                    view,
-                    offset + limit,
-                    limit,
-                    fields,
-                    false,
-                    delimiter,
-                    dataExportMode,
-                    param,
-                  )
-                    .then(resolve)
-                    .catch(reject);
-                }
-              });
+              formatterPromise
+                .then(({ data }) => {
+                  if (dataExportMode) {
+                    escapeFormulaeInRows(data, model.columns);
+                  }
+                  stream.push(
+                    this.unparseExportRows(data, {
+                      header,
+                      delimiter,
+                      escapeHeader: dataExportMode,
+                    }),
+                  );
+                  if (result.pageInfo.isLastPage) {
+                    stream.push(null);
+                    resolve();
+                  } else {
+                    this.recursiveRead(
+                      context,
+                      formatter,
+                      baseModel,
+                      stream,
+                      model,
+                      view,
+                      offset + limit,
+                      limit,
+                      fields,
+                      false,
+                      delimiter,
+                      dataExportMode,
+                      param,
+                    )
+                      .then(resolve)
+                      .catch(reject);
+                  }
+                })
+                .catch(reject);
             } else {
               if (dataExportMode) {
                 escapeFormulaeInRows(formatterPromise.data, model.columns);
@@ -2347,7 +2489,10 @@ export class ExportService {
     limit: number,
     fields: string[],
     header = false,
+    waitForReader?: () => Promise<void>,
   ): Promise<boolean> {
+    await waitForReader?.();
+
     return new Promise((resolve, reject) => {
       this.datasService
         .getDataList(context, {
@@ -2390,6 +2535,7 @@ export class ExportService {
                 fields,
                 // An empty page has not spent the header yet.
                 header && !wrote,
+                waitForReader,
               )
                 .then((laterWrote) => resolve(wrote || laterWrote))
                 .catch(reject);

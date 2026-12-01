@@ -48,6 +48,7 @@ export enum MigrationJobTypes {
 
 export enum JobTypes {
   DuplicateBase = 'duplicate-base',
+  DuplicateSharedBaseRemote = 'duplicate-shared-base-remote',
   DuplicateModel = 'duplicate-model',
   DuplicateColumn = 'duplicate-column',
   DuplicateDashboard = 'duplicate-dashboard',
@@ -333,6 +334,22 @@ export interface DuplicateBaseJobData extends JobData {
     excludePersonalViews?: boolean;
     excludePermissions?: boolean;
     excludeRls?: boolean;
+  };
+}
+
+export interface DuplicateSharedBaseRemoteJobData extends JobData {
+  // the freshly-created (empty) destination base to import the template into
+  baseId: string;
+  // origin of the host instance that owns the shared base (e.g. https://app.nocodb.com)
+  sourceUrl: string;
+  // the public shared-base uuid on the host
+  sharedBaseUuid: string;
+  // request the richer template payload (documents/dashboards/workflows/interfaces)
+  full?: boolean;
+  req: NcRequest;
+  options?: {
+    excludeData?: boolean;
+    excludeViews?: boolean;
   };
 }
 

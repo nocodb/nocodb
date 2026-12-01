@@ -237,3 +237,14 @@ export function computeBaseReorder(
 
   return rest.map((b, i) => ({ base: b, order: i + 1 })).filter((change) => change.order !== change.base.order)
 }
+
+// A shared-base link param is a bare uuid or a full URL (e.g. https://app.nocodb.com/base/<uuid>).
+export const parseSharedBaseParam = (raw: string): { uuid: string; origin: string | null } => {
+  try {
+    const url = new URL(raw)
+    const match = url.pathname.match(/\/base\/([^/?#]+)/)
+    return { uuid: match?.[1] ?? raw, origin: url.origin }
+  } catch {
+    return { uuid: raw, origin: null }
+  }
+}

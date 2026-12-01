@@ -444,6 +444,28 @@ export class MetaDiffsService {
       });
     }
 
+    const hasPostSyncPk = (model: Model): boolean => {
+      if (model.primaryKey) return true;
+      const dbCols = colListRef[model.table_name];
+      return !!(dbCols && dbCols.find((c: any) => c.pk));
+    };
+
+    // TABLE_RELATION_ADD apply skips a relation whose table is missing from
+    // meta or has no PK; report only what it will link, else the add repeats forever.
+    const syncedTableNames = new Set(tableList.map((t) => t.tn));
+    const tableModelByName = new Map(
+      oldMetas
+        .filter((m) => m.type === ModelTypes.TABLE)
+        .map((m) => [m.table_name, m]),
+    );
+    const isRelationLinkable = (relation: { tn: string; rtn: string }) =>
+      [relation.tn, relation.rtn].every((tn) => {
+        if (!syncedTableNames.has(tn)) return false;
+        const model = tableModelByName.get(tn);
+        // a new table's model exists by the time links are added
+        return !model || hasPostSyncPk(model);
+      });
+
     for (const relationCol of virtualRelationColumns) {
       const colOpt =
         await relationCol.getColOptions<LinkToAnotherRecordColumn>();
@@ -514,11 +536,6 @@ export class MetaDiffsService {
       // apply later, undoing the recovery.
       await parentModel.getColumns();
       await childModel.getColumns();
-      const hasPostSyncPk = (model: Model): boolean => {
-        if (model.primaryKey) return true;
-        const dbCols = colListRef[model.table_name];
-        return !!(dbCols && dbCols.find((c: any) => c.pk));
-      };
       const parentHasPk = hasPostSyncPk(parentModel);
       const childHasPk = hasPostSyncPk(childModel);
       if (!parentHasPk || !childHasPk) {
@@ -714,7 +731,8 @@ export class MetaDiffsService {
     for (const relation of linkableRelations) {
       if (
         !relation?.found?.[RelationTypes.BELONGS_TO] &&
-        !relation?.found?.[RelationTypes.ONE_TO_ONE]
+        !relation?.found?.[RelationTypes.ONE_TO_ONE] &&
+        isRelationLinkable(relation)
       ) {
         changes
           .find((t) => t.table_name === relation.tn)
@@ -737,7 +755,8 @@ export class MetaDiffsService {
       }
       if (
         !relation?.found?.[RelationTypes.HAS_MANY] &&
-        !relation?.found?.[RelationTypes.ONE_TO_ONE]
+        !relation?.found?.[RelationTypes.ONE_TO_ONE] &&
+        isRelationLinkable(relation)
       ) {
         changes
           .find((t) => t.table_name === relation.rtn)

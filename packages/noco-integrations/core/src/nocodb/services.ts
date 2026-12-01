@@ -437,8 +437,8 @@ export interface WorkflowSummary {
   id: string;
   title: string;
   enabled: boolean;
-  /** Its nodes; only the list fills them. */
-  nodes?: { type: string }[];
+  /** Its published nodes; `config` only from `workflowGet`. */
+  nodes?: { type: string; config?: Record<string, unknown> }[];
 }
 
 export interface IWorkflowsService {

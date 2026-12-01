@@ -307,6 +307,11 @@ interface WorkflowExecutionState {
     deadline: number;
     onError: 'fail' | 'continue';
     timeoutSeconds: number;
+    // The step's input and variables, so its log still shows them once the run returns.
+    step?: Pick<
+      NodeExecutionResult,
+      'input' | 'inputVariables' | 'outputVariables'
+    >;
   };
 
   // A webhook caller still waiting on this run, kept while it waits on awaitingRun.

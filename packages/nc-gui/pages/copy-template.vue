@@ -34,6 +34,7 @@ onMounted(async () => {
 
   options.value.includeData = true
   options.value.includeViews = true
+  options.value.includeInterfaces = true
 
   // An explicit `?source=<origin>` wins over the origin of a full URL in `base`.
   const { uuid, origin } = parseSharedBaseParam(route.query.base as string)

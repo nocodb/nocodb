@@ -1220,11 +1220,34 @@ export class MetaDiffsService {
               )?.data?.list?.map((c) => ({ ...c, column_name: c.cn }));
               const column = columns.find((c) => c.cn === change.cn);
 
-              // check if new type is compatible with old uidt
-              const allowedDatatypes = sqlUi.getDataTypeListForUiType(column);
+              // `column` is a raw introspection row with no uidt — compare
+              // against the stored one.
+              const storedUidt = change.column.uidt;
 
-              // if UIDT not compatible with new type then change uidt
-              if (!allowedDatatypes?.includes(column.dt)) {
+              // A uidt still matching what introspection gave the old `dt` was
+              // never customised, so it follows the DB (text -> varchar turns
+              // LongText into SingleLineText). A user-chosen one is kept unless
+              // the type family changes — the field-editor allowlists are too
+              // narrow here (SingleSelect allows only `text`).
+              const wasIntrospectedUidt =
+                !!change.column.dt &&
+                storedUidt === sqlUi.getMetaUIDataType(change.column);
+              // PgUi types `numeric` and `money` as 'string'; Currency, Rating
+              // etc. span int, numeric and float types, so all numbers are one
+              // family.
+              const typeFamily = (col) => {
+                if (['numeric', 'money'].includes(col.dt?.toLowerCase()))
+                  return 'number';
+                const t = sqlUi.getAbstractType(col);
+                if (t === 'text') return 'string';
+                if (t === 'integer' || t === 'float') return 'number';
+                return t;
+              };
+
+              if (
+                wasIntrospectedUidt ||
+                typeFamily(change.column) !== typeFamily(column)
+              ) {
                 column.uidt = sqlUi.getMetaUIDataType(column);
               }
 

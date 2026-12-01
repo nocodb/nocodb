@@ -51,6 +51,8 @@ enum MailEvent {
   SEND_RECORD = 'SEND_RECORD',
   LIMIT_REACHED = 'LIMIT_REACHED',
   GRACE_PERIOD_ENDING = 'GRACE_PERIOD_ENDING',
+  // Hard block: runs are rejected outright, no grace left.
+  AUTOMATION_LIMIT_REACHED = 'AUTOMATION_LIMIT_REACHED',
   PAYMENT_FAILED = 'PAYMENT_FAILED',
   SUBSCRIPTION_CREATED = 'SUBSCRIPTION_CREATED',
   SUBSCRIPTION_CANCELED = 'SUBSCRIPTION_CANCELED',
@@ -74,6 +76,8 @@ enum MailEvent {
   ON_PREM_SUBSCRIPTION_CANCELED = 'ON_PREM_SUBSCRIPTION_CANCELED',
   // HQ roadmap (cloud): status changes, merges, replies and assignments on a followed request.
   ROADMAP_UPDATE = 'ROADMAP_UPDATE',
+  // Seat pricing v2 move (cloud): announce, renewal and switch reminders.
+  SEAT_PRICING_NOTICE = 'SEAT_PRICING_NOTICE',
 }
 
 interface CommentPayload {

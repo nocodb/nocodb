@@ -46,5 +46,11 @@ describe('Number past 2^53', () => {
       })
     ).toBe(BIG);
     expect(helper.serializeValue('42', params)).toBe(42);
+    // a comma decimal mark is not a digit group
+    expect(
+      helper.serializeValue('900719925474099,3', {
+        col: col(SeparatorType.PeriodComma),
+      } as any)
+    ).not.toBe(BIG);
   });
 });

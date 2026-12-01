@@ -19,13 +19,13 @@ import { ColumnType } from '~/lib/Api';
 import { populateFillHandleStringNumber } from '../utils/fill-handler';
 import { ncIsNaN } from '~/lib/is';
 
-// '9,007,199,254,740,993' -> '9007199254740993'
+// '9,007,199,254,740,993' -> '9007199254740993', with the column's own separator
 const stripDigitGroups = (value: unknown, col?: ColumnType) => {
   if (typeof value !== 'string') return value;
   const { thousandSeparator } = getSeparatorChars(
     resolveColumnSeparator(parseProp(col?.meta))
   );
-  let text = value.replace(/[\s,'\u00a0\u202f]/g, '');
+  let text = value.replace(/\s/g, '');
   if (thousandSeparator) text = text.split(thousandSeparator).join('');
   return text;
 };

@@ -90,9 +90,7 @@ const vModel = computed({
     } else if (isForm.value && !isEditColumn.value) {
       _vModel.value = isNaN(Number(value)) ? value : Number(value)
     } else {
-      // what v-model's number cast did, which the input no longer uses
-      const parsed = typeof value === 'string' ? parseFloat(value) : value
-      _vModel.value = typeof parsed === 'number' && isNaN(parsed) ? value : parsed
+      _vModel.value = value
     }
   },
 })
@@ -153,12 +151,11 @@ const onPaste = (e: ClipboardEvent) => {
   <input
     v-if="!readOnly && editEnabled"
     :ref="focus"
-    :value="vModel"
+    v-model="vModel"
     :aria-label="cellAriaLabel"
     class="nc-cell-field outline-none py-1 border-none w-full h-full"
     :type="inputType"
     style="letter-spacing: 0.06rem"
-    @input="vModel = ($event.target as HTMLInputElement).value"
     @blur="editEnabled = false"
     @paste="onPaste"
     @keydown="onKeyDown"

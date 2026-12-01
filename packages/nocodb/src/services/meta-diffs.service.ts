@@ -34,6 +34,11 @@ import {
   resolvePkAfterSync,
 } from '~/services/meta-diffs/pk-preservation';
 import { formatLinkDbMapping } from '~/helpers/formatLinkDbMapping';
+import {
+  belongsToLinkTitle,
+  countFksToParent,
+  hasManyLinkTitle,
+} from '~/helpers/linkTitleFromFk';
 import { getFormulasReferredTheColumn } from '~/helpers/formulaHelpers';
 import {
   canLinkThroughJunction,
@@ -153,6 +158,8 @@ type MetaDiffChange = {
       relationType: RelationTypes;
       cstn?: string;
       dr?: string;
+      // DB FKs from tn to rtn; above 1, Link titles name the FK column
+      fkCountToParent?: number;
     }
   | {
       type: MetaDiffType.TABLE_COLUMN_PROPS_CHANGED;
@@ -718,6 +725,11 @@ export class MetaDiffsService {
             relationType: RelationTypes.BELONGS_TO,
             cstn: relation.cstn,
             dr: normalizeDr(relation.dr),
+            fkCountToParent: countFksToParent(
+              relationList,
+              relation.tn,
+              relation.rtn,
+            ),
           });
       }
       if (
@@ -735,6 +747,11 @@ export class MetaDiffsService {
             msg: `New relation added`,
             relationType: RelationTypes.HAS_MANY,
             dr: normalizeDr(relation.dr),
+            fkCountToParent: countFksToParent(
+              relationList,
+              relation.tn,
+              relation.rtn,
+            ),
           });
       }
     }
@@ -1345,7 +1362,13 @@ export class MetaDiffsService {
                 if (change.relationType === RelationTypes.BELONGS_TO) {
                   const title = getUniqueColumnAliasName(
                     childModel.columns,
-                    `${parentModel.title || parentModel.table_name}`,
+                    belongsToLinkTitle({
+                      parentTitle: `${
+                        parentModel.title || parentModel.table_name
+                      }`,
+                      fkColumnTitle: childCol.title,
+                      fkCountToParent: change.fkCountToParent,
+                    }),
                   );
                   await Column.insert<LinkToAnotherRecordColumn>(context, {
                     uidt: UITypes.LinkToAnotherRecord,
@@ -1373,7 +1396,13 @@ export class MetaDiffsService {
                   // sees the previous insert when computing its title.
                   const title = getUniqueColumnAliasName(
                     parentModel.columns,
-                    pluralize(childModel.title || childModel.table_name),
+                    hasManyLinkTitle({
+                      childTitle: pluralize(
+                        childModel.title || childModel.table_name,
+                      ),
+                      fkColumnTitle: childCol.title,
+                      fkCountToParent: change.fkCountToParent,
+                    }),
                   );
                   await Column.insert<LinkToAnotherRecordColumn>(context, {
                     // External-source relations use LinkToAnotherRecord (LTAR),

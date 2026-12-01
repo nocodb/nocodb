@@ -78,8 +78,12 @@ const [useProvideMapViewStore, useMapViewStore] = useInjectionState(
         (meta.value.columns as ColumnType[]).filter((f) => f.id === mapMetaData.value.fk_geo_data_col_id)[0] || {}
     }
 
+    let loadMapDataSeq = 0
+
     async function loadMapData() {
       if ((!base?.value?.id || !meta.value?.id || !viewMeta.value?.id) && !isPublic?.value) return
+
+      const seq = ++loadMapDataSeq
 
       const records = await loadMapRecords(
         (offset, limit) =>
@@ -94,6 +98,9 @@ const [useProvideMapViewStore, useMapViewStore] = useInjectionState(
             : fetchSharedViewData({ sortsArr: sorts.value, filtersArr: nestedFilters.value, offset, limit }),
         defaultPageSize,
       )
+
+      // A newer load started while this one paged — drop the stale result
+      if (seq !== loadMapDataSeq) return
 
       formattedData.value = formatData(records)
     }

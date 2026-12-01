@@ -7,18 +7,6 @@ const { sharedBaseId, isUseThisTemplate, options, templateName, sourceUrl } = us
 
 const { forcedProjectId } = storeToRefs(useBase())
 
-// `route.query.base` may be a bare uuid or a full shared-base URL
-// (e.g. https://app.nocodb.com/base/<uuid>). An explicit `?source=<origin>` wins.
-const parseBaseParam = (raw: string) => {
-  try {
-    const url = new URL(raw)
-    const match = url.pathname.match(/\/base\/([^/?#]+)/)
-    return { uuid: match?.[1] ?? raw, origin: url.origin as string | null }
-  } catch {
-    return { uuid: raw, origin: null as string | null }
-  }
-}
-
 const getSharedBaseTitle = async (uuid: string, origin: string | null) => {
   if (!uuid) return
 
@@ -30,7 +18,7 @@ const getSharedBaseTitle = async (uuid: string, origin: string | null) => {
       ? await $fetch<{ base_title?: string }>(`${origin}/api/v2/public/shared-base/${uuid}/meta`)
       : await $api.public.sharedBaseGet(uuid)
 
-    templateName.value = ((sharedBaseMeta as any)?.base_title as string) ?? ''
+    templateName.value = sharedBaseMeta?.base_title ?? ''
   } catch (e: any) {
     console.error(e)
   }
@@ -42,7 +30,8 @@ onMounted(async () => {
   options.value.includeData = true
   options.value.includeViews = true
 
-  const { uuid, origin } = parseBaseParam(route.query.base as string)
+  // An explicit `?source=<origin>` wins over the origin of a full URL in `base`.
+  const { uuid, origin } = parseSharedBaseParam(route.query.base as string)
 
   sharedBaseId.value = uuid
 

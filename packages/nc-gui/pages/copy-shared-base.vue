@@ -5,25 +5,14 @@ const { sharedBaseId, isUseThisTemplate, options, sourceUrl } = useCopySharedBas
 
 const { forcedProjectId } = storeToRefs(useBase())
 
-// `route.query.base` may be a bare uuid or a full shared-base URL
-// (e.g. https://app.nocodb.com/base/<uuid>). An explicit `?source=<origin>` wins.
-const parseBaseParam = (raw: string) => {
-  try {
-    const url = new URL(raw)
-    const match = url.pathname.match(/\/base\/([^/?#]+)/)
-    return { uuid: match?.[1] ?? raw, origin: url.origin as string | null }
-  } catch {
-    return { uuid: raw, origin: null as string | null }
-  }
-}
-
 onMounted(() => {
   isUseThisTemplate.value = false
 
   options.value.includeData = true
   options.value.includeViews = true
 
-  const { uuid, origin } = parseBaseParam(route.query.base as string)
+  // An explicit `?source=<origin>` wins over the origin of a full URL in `base`.
+  const { uuid, origin } = parseSharedBaseParam(route.query.base as string)
 
   sharedBaseId.value = uuid
 

@@ -344,7 +344,7 @@ export interface DuplicateSharedBaseRemoteJobData extends JobData {
   sourceUrl: string;
   // the public shared-base uuid on the host
   sharedBaseUuid: string;
-  // request the richer template payload (documents/dashboards/workflows/scripts)
+  // request the richer template payload (documents/dashboards/workflows/interfaces)
   full?: boolean;
   req: NcRequest;
   options?: {

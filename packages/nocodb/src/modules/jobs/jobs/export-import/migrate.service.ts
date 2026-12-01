@@ -28,7 +28,9 @@ export class MigrateService {
   private async safeSerialize<T>(
     label: string,
     fn: () => Promise<T[]>,
+    bestEffort = true,
   ): Promise<T[]> {
+    if (!bestEffort) return (await fn()) ?? [];
     try {
       return (await fn()) ?? [];
     } catch (e) {
@@ -75,6 +77,7 @@ export class MigrateService {
     includeUsers = true,
     includeExtras = true,
     includeAutomations = false,
+    excludeScripts = false,
     includeInterfaces = false,
     includeMigrationExtras = false,
     rehostAttachments = false,
@@ -92,6 +95,8 @@ export class MigrateService {
     includeExtras?: boolean;
     // include workflows/scripts (opt-in; migrate and the full template export)
     includeAutomations?: boolean;
+    // drop scripts from the automations (public export: script source can hold keys)
+    excludeScripts?: boolean;
     // include interfaces (page-rule subjects resolve by email when includeUsers)
     includeInterfaces?: boolean;
     // include `collectMigrationExtras` output (EE: RLS policies with subject emails)
@@ -128,6 +133,7 @@ export class MigrateService {
       includeUsers,
       includeExtras,
       includeAutomations,
+      excludeScripts,
       includeInterfaces,
       includeMigrationExtras,
       rehostAttachments,
@@ -158,6 +164,7 @@ export class MigrateService {
     includeUsers,
     includeExtras,
     includeAutomations,
+    excludeScripts,
     includeInterfaces,
     includeMigrationExtras,
     rehostAttachments,
@@ -173,6 +180,7 @@ export class MigrateService {
     includeUsers: boolean;
     includeExtras: boolean;
     includeAutomations: boolean;
+    excludeScripts: boolean;
     includeInterfaces: boolean;
     includeMigrationExtras: boolean;
     rehostAttachments?: boolean;
@@ -218,19 +226,26 @@ export class MigrateService {
         })
       : [];
 
-    const exportedScripts = includeAutomations
-      ? await this.safeSerialize('scripts', () =>
-          this.exportService.serializeScripts(context),
-        )
-      : [];
+    const exportedScripts =
+      includeAutomations && !excludeScripts
+        ? await this.safeSerialize(
+            'scripts',
+            () => this.exportService.serializeScripts(context),
+            // migrate (authenticated, includeUsers) must fail loudly, as on develop
+            !includeUsers,
+          )
+        : [];
 
     const exportedWorkflows = includeAutomations
-      ? await this.safeSerialize('workflows', () =>
-          this.exportService.serializeWorkflows(
-            context,
-            { idMap: exportModelMap },
-            req,
-          ),
+      ? await this.safeSerialize(
+          'workflows',
+          () =>
+            this.exportService.serializeWorkflows(
+              context,
+              { idMap: exportModelMap },
+              req,
+            ),
+          !includeUsers,
         )
       : [];
 
@@ -251,11 +266,18 @@ export class MigrateService {
       : [];
 
     const exportedInterfaces = includeInterfaces
-      ? await this.exportService.serializeInterfaces(context, {
-          idMap: exportModelMap,
-          req,
-          includeSubjectEmails: includeUsers,
-        })
+      ? await this.safeSerialize(
+          'interfaces',
+          () =>
+            this.exportService.serializeInterfaces(context, {
+              idMap: exportModelMap,
+              req,
+              includeSubjectEmails: includeUsers,
+              // page rules name the source's users/roles, like permissions
+              excludePermissions: excludeSensitive,
+            }),
+          !includeUsers,
+        )
       : [];
 
     const extras = includeMigrationExtras

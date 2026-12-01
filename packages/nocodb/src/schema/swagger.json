@@ -4751,7 +4751,7 @@
                   "full": {
                     "type": "boolean",
                     "required": false,
-                    "description": "When copying a template across instances, request the richer payload (documents, dashboards, workflows, scripts) in addition to schema/views/data."
+                    "description": "When copying a template across instances, request the richer payload (documents, dashboards, workflows, interfaces) in addition to schema/views/data."
                   }
                 }
               },
@@ -15195,13 +15195,18 @@
                     "base_id": {
                       "type": "string",
                       "description": "Base ID"
+                    },
+                    "base_title": {
+                      "type": "string",
+                      "description": "Base Title"
                     }
                   }
                 },
                 "examples": {
                   "Example 1": {
                     "value": {
-                      "base_id": "p_63b4q0qengen1x"
+                      "base_id": "p_63b4q0qengen1x",
+                      "base_title": "My Base"
                     }
                   }
                 }

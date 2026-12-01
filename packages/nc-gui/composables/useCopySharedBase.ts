@@ -71,7 +71,7 @@ export const useCopySharedBase = createSharedComposable(() => {
         // when set, the backend pulls the shared base from this host instead of
         // resolving it in the local DB (cross-domain template install)
         ...(sourceUrl.value ? { sourceUrl: sourceUrl.value } : {}),
-        // a template install pulls the richer payload (docs/dashboards/workflows/scripts);
+        // a template install pulls the richer payload (docs/dashboards/workflows/interfaces);
         // a plain shared-base copy stays lean
         ...(isUseThisTemplate.value ? { full: true } : {}),
       })

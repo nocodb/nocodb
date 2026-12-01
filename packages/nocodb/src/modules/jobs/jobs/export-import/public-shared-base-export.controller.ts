@@ -78,10 +78,14 @@ export class PublicSharedBaseExportController {
       req,
       // public export never carries the collaborator list (avoid leaking emails)
       includeUsers: false,
-      // documents/dashboards + workflows/scripts only on an explicit full
+      // documents/dashboards/workflows/interfaces only on an explicit full
       // (template) export; generic shared-base copies stay lean
       includeExtras: full === 'true',
       includeAutomations: full === 'true',
+      // Same-domain shared-base copy excludes scripts too (duplicate.controller),
+      // and script source can hold API keys.
+      excludeScripts: true,
+      includeInterfaces: full === 'true',
       // emit absolute signed attachment URLs so the destination can re-host files
       rehostAttachments: full === 'true',
       // This endpoint is the cross-domain (template) surface, so always strip

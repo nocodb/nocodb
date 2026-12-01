@@ -16,10 +16,13 @@ import { TenantContext } from '~/decorators/tenant-context.decorator';
 import { NcContext, NcRequest } from '~/interface/config';
 import { NcError } from '~/helpers/ncError';
 
+// The "Noco Base Templates" workspace on app.nocodb.com.
+const TEMPLATE_WORKSPACE_ID = 'w1tr48p3';
+
 // Only bases in these workspaces (the template gallery) may give the full
 // template payload; any other shared base exports what a viewer sees.
 const templateWorkspaceIds = () =>
-  (process.env.NC_TEMPLATE_WORKSPACE_IDS || '')
+  (process.env.NC_TEMPLATE_WORKSPACE_IDS || TEMPLATE_WORKSPACE_ID)
     .split(',')
     .map((id) => id.trim())
     .filter(Boolean);

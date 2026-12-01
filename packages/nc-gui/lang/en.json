@@ -5902,7 +5902,11 @@
         "deleteLoopTitle": "Delete {title}?",
         "deleteLoopBody": "The {n} step inside the loop is deleted too. Steps after the loop stay. | The {n} steps inside the loop are deleted too. Steps after the loop stay.",
         "deleteBranchesTitle": "Delete {title}?",
-        "deleteBranchesBody": "The {n} step in its branches is deleted too. | The {n} steps in its branches are deleted too."
+        "deleteBranchesBody": "The {n} step in its branches is deleted too. | The {n} steps in its branches are deleted too.",
+        "routerBranches": "{n} branch | {n} branches",
+        "routerBranchWhen": "Runs when {condition}, unless an earlier branch matched",
+        "routerBranchWhenConditions": "Runs when its conditions are met, unless an earlier branch matched",
+        "routerOtherwiseWhen": "Runs when no branch matches"
       },
       "addStep": "Add a step",
       "stepStatus": {
@@ -6159,6 +6163,21 @@
         "minutesCount": "{count} minute | {count} minutes",
         "noMatchingRuns": "No runs match these filters",
         "clearFilters": "Clear filters"
+      },
+      "router": {
+        "branches": "Branches",
+        "firstMatchHint": "Branches are checked from top to bottom. The first one whose conditions match runs.",
+        "untitledBranch": "Branch {n}",
+        "branchName": "Branch name",
+        "branchActions": "Branch actions",
+        "addBranch": "Add branch",
+        "moveUp": "Move up",
+        "moveDown": "Move down",
+        "deleteBranch": "Delete branch",
+        "deleteBranchTitle": "Delete {title}?",
+        "deleteBranchBody": "The {n} step in this branch is deleted too. | The {n} steps in this branch are deleted too.",
+        "otherwise": "Otherwise",
+        "otherwiseHint": "Runs when no branch matches. Leave it empty to stop there."
       }
     },
     "deployToEnvironment": "Deploy to {environment}",

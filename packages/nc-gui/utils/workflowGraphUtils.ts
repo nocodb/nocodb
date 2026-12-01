@@ -1,6 +1,22 @@
 import type { Edge, Node } from '@vue-flow/core'
 import type { WorkflowNodeDefinition } from 'nocodb-sdk'
-import { GeneralNodeID } from 'nocodb-sdk'
+import { GeneralNodeID, resolveWorkflowNodePorts } from 'nocodb-sdk'
+
+/**
+ * A node type's meta with the ports of one node's config: a Router has one
+ * output per branch. Returns the meta unchanged for fixed-port types.
+ */
+export function withNodePorts<T extends WorkflowNodeDefinition & { output?: number }>(
+  nodeMeta: T | null,
+  config?: Record<string, any> | null,
+): T | null {
+  if (!nodeMeta?.dynamicPorts) return nodeMeta
+
+  const ports = resolveWorkflowNodePorts(nodeMeta, config)
+  const outputCount = ports.filter((p) => p.direction === 'output').length
+
+  return { ...nodeMeta, ports, output: outputCount || undefined }
+}
 
 /**
  * Filter out plus nodes and their associated edges
@@ -200,7 +216,7 @@ export function findParentNodesNeedingPlusNodes(
   incomingEdges: Edge[],
   outgoingEdges: Edge[],
   nodes: Node[],
-  getNodeMetaByIdFn: (id?: string) => WorkflowNodeDefinition | null,
+  getNodeMetaFn: (node: Node) => WorkflowNodeDefinition | null,
   allEdges: Edge[],
 ): Map<string, Array<{ id: string; label?: string }>> {
   const parentNodesWithEmptyPorts = new Map<string, Array<{ id: string; label?: string }>>()
@@ -209,7 +225,7 @@ export function findParentNodesNeedingPlusNodes(
     const parentNode = nodes.find((n) => n.id === inEdge.source)
     if (!parentNode) return
 
-    const parentNodeMeta = getNodeMetaByIdFn(parentNode.type)
+    const parentNodeMeta = getNodeMetaFn(parentNode)
     const outputPorts = getNodeOutputPorts(parentNodeMeta)
 
     // Only process multi-port nodes
@@ -274,7 +290,7 @@ export function withCanvasEdgeDefaults(edges: Array<Edge>): Array<Edge> {
 export function withRecoveredPlusNodes(
   nodes: Array<Node>,
   edges: Array<Edge>,
-  getNodeMetaByIdFn: (id?: string) => WorkflowNodeDefinition | null,
+  getNodeMetaFn: (node: Node) => WorkflowNodeDefinition | null,
   generateNodeId: (nodes: Array<Node>) => string,
 ): { nodes: Array<Node>; edges: Array<Edge> } {
   const nextNodes = [...nodes]
@@ -284,7 +300,7 @@ export function withRecoveredPlusNodes(
   for (const node of nodes) {
     if (Object.values(GeneralNodeID).includes(node.type as any)) continue
 
-    const nodeMeta = getNodeMetaByIdFn(node.type)
+    const nodeMeta = getNodeMetaFn(node)
     const isMultiPort = getNodeOutputPorts(nodeMeta).length > 1
 
     for (const port of findEmptyOutputPorts(node.id, nodeMeta, nextEdges)) {
@@ -324,4 +340,95 @@ export function withRecoveredPlusNodes(
   }
 
   return { nodes: nextNodes, edges: nextEdges }
+}
+
+/**
+ * Bring a node's edges in line with its ports after its config changed them
+ * (a Router branch added, removed or renamed). Edges of a removed port go,
+ * together with the steps only they lead to; edges of a renamed port take the
+ * new label. Ports with no edge yet are returned so the caller can add plus nodes.
+ */
+export function reconcileNodePorts(
+  nodeId: string,
+  oldPorts: Array<{ id: string; label?: string }>,
+  newPorts: Array<{ id: string; label?: string }>,
+  nodes: Node[],
+  edges: Edge[],
+): { nodes: Node[]; edges: Edge[]; addedPorts: Array<{ id: string; label?: string }> } {
+  const newById = new Map(newPorts.map((p) => [p.id, p]))
+  const removedIds = new Set(oldPorts.filter((p) => !newById.has(p.id)).map((p) => p.id))
+
+  const isRemovedEdge = (edge: Edge) => {
+    const port = edgeSourcePort(edge)
+    return edge.source === nodeId && !!port && removedIds.has(port)
+  }
+
+  // Steps hanging off a removed port, unless another path still reaches them.
+  const candidates = new Set<string>()
+  const collect = (id: string) => {
+    if (candidates.has(id) || id === nodeId) return
+    candidates.add(id)
+    edges.filter((e) => e.source === id).forEach((e) => collect(e.target))
+  }
+  edges.filter(isRemovedEdge).forEach((e) => collect(e.target))
+
+  const keptEdges = edges.filter((e) => !isRemovedEdge(e))
+  const reached = new Set<string>()
+  const queue = keptEdges.filter((e) => !candidates.has(e.source) && candidates.has(e.target)).map((e) => e.target)
+  while (queue.length) {
+    const id = queue.shift()!
+    if (reached.has(id)) continue
+    reached.add(id)
+    keptEdges.filter((e) => e.source === id && candidates.has(e.target)).forEach((e) => queue.push(e.target))
+  }
+  const deleted = new Set([...candidates].filter((id) => !reached.has(id)))
+
+  const nextEdges = keptEdges
+    .filter((e) => !deleted.has(e.source) && !deleted.has(e.target))
+    .map((edge) => {
+      const port = edge.source === nodeId ? newById.get(edgeSourcePort(edge) ?? '') : undefined
+      if (!port?.label || edge.label === port.label) return edge
+      return { ...edge, label: port.label }
+    })
+
+  const addedPorts = newPorts.filter((p) => !nextEdges.some((e) => e.source === nodeId && edgeSourcePort(e) === p.id))
+
+  return {
+    nodes: nodes.filter((n) => !deleted.has(n.id)),
+    edges: nextEdges,
+    addedPorts,
+  }
+}
+
+/**
+ * Put a node's outgoing edges, and the steps they lead to, in the order of its
+ * ports, keeping the slots they hold in each list. The layout places branches in
+ * list order, so a Router's new or moved branch would otherwise land after Otherwise.
+ */
+export function sortBranchesByPorts(
+  nodeId: string,
+  ports: Array<{ id: string }>,
+  nodes: Node[],
+  edges: Edge[],
+): { nodes: Node[]; edges: Edge[] } {
+  const rank = new Map(ports.map((p, i) => [p.id, i]))
+  const byPort = (a: Edge, b: Edge) =>
+    (rank.get(edgeSourcePort(a) ?? '') ?? ports.length) - (rank.get(edgeSourcePort(b) ?? '') ?? ports.length)
+
+  const reorder = <T>(list: T[], picks: T[], sorted: T[]): T[] => {
+    if (sorted.every((item, i) => item === picks[i])) return list
+    const slots = picks.map((item) => list.indexOf(item))
+    const next = [...list]
+    slots.forEach((slot, i) => (next[slot] = sorted[i]!))
+    return next
+  }
+
+  const outgoing = edges.filter((e) => e.source === nodeId)
+  const sortedEdges = [...outgoing].sort(byPort)
+
+  const targetIds = sortedEdges.map((e) => e.target)
+  const targets = nodes.filter((n) => targetIds.includes(n.id))
+  const sortedTargets = [...targets].sort((a, b) => targetIds.indexOf(a.id) - targetIds.indexOf(b.id))
+
+  return { nodes: reorder(nodes, targets, sortedTargets), edges: reorder(edges, outgoing, sortedEdges) }
 }

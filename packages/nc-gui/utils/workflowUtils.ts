@@ -9,7 +9,14 @@ import type {
   WorkflowNodeDefinition,
   WorkflowType,
 } from 'nocodb-sdk'
-import { GeneralNodeID, INIT_WORKFLOW_NODES, TRIGGER_MAX_CHAIN_DEPTH, WorkflowNodeCategory, WorkflowSkipReason } from 'nocodb-sdk'
+import {
+  GeneralNodeID,
+  INIT_WORKFLOW_NODES,
+  TRIGGER_MAX_CHAIN_DEPTH,
+  WorkflowNodeCategory,
+  WorkflowSkipReason,
+  resolveWorkflowNodePorts,
+} from 'nocodb-sdk'
 import { generateRandomUUID } from '~/utils/generateName'
 import type { IconMapKey } from '~/utils/iconUtils'
 import { getI18n } from '~/plugins/a.i18n'
@@ -83,8 +90,10 @@ interface UIWorkflowNodeDefinition extends WorkflowNodeDefinition {
 }
 
 function transformNode(backendNode: WorkflowNodeDefinition): UIWorkflowNodeDefinition {
-  const inputPorts = backendNode.ports.filter((p: any) => p.direction === 'input')
-  const outputPorts = backendNode.ports.filter((p: any) => p.direction === 'output')
+  // Counts for a node with no config yet; a Router's real count comes from `withNodePorts`.
+  const ports = resolveWorkflowNodePorts(backendNode)
+  const inputPorts = ports.filter((p) => p.direction === 'input')
+  const outputPorts = ports.filter((p) => p.direction === 'output')
 
   return {
     ...backendNode,

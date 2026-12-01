@@ -72,6 +72,11 @@ interface Group {
 
 const _groupBy = ref<Group[]>([])
 
+const topGroupColumn = computed(() => {
+  const id = _groupBy.value[0]?.fk_column_id
+  return id ? metaColumnById.value?.[id] : undefined
+})
+
 // Timeline groups one level; a multi-value field there can split into a group per value.
 const splitCandidateColumn = computed(() => {
   const id = _groupBy.value[0]?.fk_column_id
@@ -692,10 +697,17 @@ useGroupByCommands({
             />
           </div>
 
+          <!-- Saved to the view: a share can't change them, a viewer sees them read-only. -->
           <SmartsheetToolbarTimelineGroupSplit
-            v-if="isEeUI && view?.type === ViewTypes.TIMELINE && splitCandidateColumn"
+            v-if="isEeUI && view?.type === ViewTypes.TIMELINE && splitCandidateColumn && !isPublic && !isSharedBase"
             :column="splitCandidateColumn"
-            :disabled="isLocked"
+            :disabled="isLocked || !canSyncGroupBy"
+          />
+
+          <SmartsheetToolbarTimelineGroupUtilization
+            v-if="isEeUI && view?.type === ViewTypes.TIMELINE && topGroupColumn && !isPublic && !isSharedBase"
+            :column="topGroupColumn"
+            :disabled="isLocked || !canSyncGroupBy"
           />
 
           <!-- Hide empty groups toggle -->

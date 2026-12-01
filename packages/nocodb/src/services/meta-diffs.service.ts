@@ -444,27 +444,25 @@ export class MetaDiffsService {
       });
     }
 
-    const hasPostSyncPk = (model: Model): boolean => {
-      if (model.primaryKey) return true;
-      const dbCols = colListRef[model.table_name];
-      return !!(dbCols && dbCols.find((c: any) => c.pk));
-    };
-
     // TABLE_RELATION_ADD apply skips a relation whose table is missing from
     // meta or has no PK; report only what it will link, else the add repeats forever.
     const syncedTableNames = new Set(tableList.map((t) => t.tn));
-    const tableModelByName = new Map(
-      oldMetas
-        .filter((m) => m.type === ModelTypes.TABLE)
-        .map((m) => [m.table_name, m]),
-    );
+    const pkLessTableNames = new Set<string>();
+    for (const model of oldMetas) {
+      if (model.type !== ModelTypes.TABLE) continue;
+      // fresh read: the column diff spliced model.columns. Same post-sync PK
+      // rule as the removal check below.
+      const columns = await model.getColumns(undefined, undefined, false);
+      const dbCols = colListRef[model.table_name];
+      if (!columns.some((c) => c.pk) && !dbCols?.some((c: any) => c.pk)) {
+        pkLessTableNames.add(model.table_name);
+      }
+    }
+    // a new table's model exists by the time links are added
     const isRelationLinkable = (relation: { tn: string; rtn: string }) =>
-      [relation.tn, relation.rtn].every((tn) => {
-        if (!syncedTableNames.has(tn)) return false;
-        const model = tableModelByName.get(tn);
-        // a new table's model exists by the time links are added
-        return !model || hasPostSyncPk(model);
-      });
+      [relation.tn, relation.rtn].every(
+        (tn) => syncedTableNames.has(tn) && !pkLessTableNames.has(tn),
+      );
 
     for (const relationCol of virtualRelationColumns) {
       const colOpt =
@@ -536,6 +534,11 @@ export class MetaDiffsService {
       // apply later, undoing the recovery.
       await parentModel.getColumns();
       await childModel.getColumns();
+      const hasPostSyncPk = (model: Model): boolean => {
+        if (model.primaryKey) return true;
+        const dbCols = colListRef[model.table_name];
+        return !!(dbCols && dbCols.find((c: any) => c.pk));
+      };
       const parentHasPk = hasPostSyncPk(parentModel);
       const childHasPk = hasPostSyncPk(childModel);
       if (!parentHasPk || !childHasPk) {

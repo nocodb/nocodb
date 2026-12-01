@@ -12,7 +12,7 @@ import {
   isSupportedDisplayValueColumn,
   parseProp,
 } from 'nocodb-sdk'
-import { GROUP_BY_MAX_LEVELS, UITypes, isLinksOrLTAR } from 'nocodb-sdk'
+import { GROUP_BY_MAX_LEVELS, UITypes, UTILIZATION_RANKED_GROUP_MAX, isLinksOrLTAR } from 'nocodb-sdk'
 import type { Ref } from 'vue'
 import type { Group } from '../lib/types'
 import type { InterfacePageDataApi } from '../lib/interfaceData'
@@ -32,8 +32,6 @@ const excludedGroupingUidt = [UITypes.Attachment, UITypes.QrCode, UITypes.Barcod
 const SPLIT_GROUP_FETCH_LIMIT = 1000
 
 const SPLIT_GROUP_MAX_COMBINATIONS = 10000
-// The server ranks at most this many groups by utilization (MAX_UTILIZATION_GROUPS).
-const RANKED_GROUP_MAX = 10000
 
 const [useProvideViewGroupBy, useViewGroupBy] = useInjectionState(
   (
@@ -603,7 +601,7 @@ const [useProvideViewGroupBy, useViewGroupBy] = useInjectionState(
         let response = await fetchGroupPage(groupOffset)
 
         if (isRanked && !isServerSplit && !groupOffset && 'truncated' in response && response.truncated) {
-          message.warning(t('msg.warning.rankedGroupsTruncated', { limit: RANKED_GROUP_MAX }))
+          message.warning(t('msg.warning.rankedGroupsTruncated', { limit: UTILIZATION_RANKED_GROUP_MAX }))
         }
 
         if (isServerSplit) {

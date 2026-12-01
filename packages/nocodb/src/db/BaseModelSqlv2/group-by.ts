@@ -187,7 +187,7 @@ const checkboxGroupKey = ({
 };
 
 // Split groups read every linked record at once, up to this many.
-const SPLIT_GROUP_MAX = 10000;
+export const SPLIT_GROUP_MAX = 10000;
 
 export const groupBy = (baseModel: IBaseModelSqlV2, logger: Logger) => {
   // knex drops `nulls` for a raw expression, so pg/Oracle would put NULL last

@@ -20,6 +20,9 @@ import UITypes, {
 
 export const UTILIZATION_AGGREGATION = 'utilization';
 
+/** Groups a timeline ranks by utilization; past this the list is cut (`truncated`). */
+export const UTILIZATION_RANKED_GROUP_MAX = 10_000;
+
 export type UtilizationAllocatedRate = 'total' | 'day' | 'week' | 'month';
 
 export type UtilizationAvailableRate = 'day' | 'week' | 'month';

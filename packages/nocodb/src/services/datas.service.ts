@@ -480,7 +480,12 @@ export class DatasService {
       listArgs: Parameters<BaseModelSqlv2['groupBy']>[0] &
         Record<string, unknown>;
     },
-  ): Promise<{ data: Record<string, unknown>[]; count: number }> {
+  ): Promise<{
+    data: Record<string, unknown>[];
+    count: number;
+    /** The ranked list stopped at its cap. */
+    truncated?: boolean;
+  }> {
     const { baseModel, listArgs } = param;
     const data = await baseModel.groupBy(listArgs);
     // A split list already holds every group: counting would run it again.
@@ -514,7 +519,7 @@ export class DatasService {
       listArgs.sortArr = JSON.parse(listArgs.sortArrJson);
     } catch (e) {}
 
-    const { data, count } = await this.groupByPage(context, {
+    const { data, count, truncated } = await this.groupByPage(context, {
       model,
       view,
       source,
@@ -522,10 +527,14 @@ export class DatasService {
       listArgs,
     });
 
-    return new PagedResponseImpl(data, {
-      ...query,
-      count,
-    });
+    return new PagedResponseImpl(
+      data,
+      {
+        ...query,
+        count,
+      },
+      truncated ? { truncated } : undefined,
+    );
   }
 
   async getDataGroupByCount(

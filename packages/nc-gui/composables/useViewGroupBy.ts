@@ -32,6 +32,8 @@ const excludedGroupingUidt = [UITypes.Attachment, UITypes.QrCode, UITypes.Barcod
 const SPLIT_GROUP_FETCH_LIMIT = 1000
 
 const SPLIT_GROUP_MAX_COMBINATIONS = 10000
+// The server ranks at most this many groups by utilization (MAX_UTILIZATION_GROUPS).
+const RANKED_GROUP_MAX = 10000
 
 const [useProvideViewGroupBy, useViewGroupBy] = useInjectionState(
   (
@@ -600,12 +602,18 @@ const [useProvideViewGroupBy, useViewGroupBy] = useInjectionState(
         // if (!options?.triggerChildOnly) {
         let response = await fetchGroupPage(groupOffset)
 
+        if (isRanked && !isServerSplit && !groupOffset && 'truncated' in response && response.truncated) {
+          message.warning(t('msg.warning.rankedGroupsTruncated', { limit: RANKED_GROUP_MAX }))
+        }
+
         if (isServerSplit) {
           // Keyed by the linked record, so two people sharing a name stay apart.
           let rows: Record<string, any>[] = response.list ?? []
           // The server sends one group past its cap when it cut the list.
           const people = rows.filter((item) => item.__nc_split_id !== null && item.__nc_split_id !== undefined)
-          if (people.length > SPLIT_GROUP_MAX_COMBINATIONS) {
+          // A ranked list comes already cut, with `truncated` set.
+          const cutByServer = 'truncated' in response && !!response.truncated
+          if (people.length > SPLIT_GROUP_MAX_COMBINATIONS || cutByServer) {
             message.warning(t('msg.warning.splitGroupsLinkTruncated', { limit: SPLIT_GROUP_MAX_COMBINATIONS }))
             rows = rows.filter((item) => !people.slice(SPLIT_GROUP_MAX_COMBINATIONS).includes(item))
           }

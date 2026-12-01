@@ -616,6 +616,19 @@ describe('timelineUtilization', () => {
       ).toEqual({ allocated: 40, available: 32, time_off: 1 });
     });
 
+    it('never counts a partial record on a day with no hours as PTO', () => {
+      const cell = computeUtilization({
+        buckets: [week1],
+        tasks: [{ ...busyWeek, available: 0 }],
+        timeOff: [{ resource: 'a', fromDay: day('2026-09-08'), amount: 3 }],
+        timeOffUnit: 'hours',
+        allocatedRate: 'day',
+        availableRate: 'day',
+        workingDays: MONDAY_TO_FRIDAY,
+      }).groups[0].buckets[0];
+      expect(cell).toEqual({ allocated: 40, available: 0, time_off: 0 });
+    });
+
     it('ignores a zero amount', () => {
       expect(
         run([{ resource: 'a', fromDay: day('2026-09-08'), amount: 0 }], 'hours')
@@ -680,6 +693,29 @@ describe('timelineUtilization', () => {
       expect(res.groups).toHaveLength(200);
       expect(Date.now() - started).toBeLessThan(2000);
     });
+  });
+
+  it('reports listed resources with no task, with their capacity and time off', () => {
+    const result = computeUtilization({
+      buckets: [week1],
+      tasks: [
+        {
+          fromDay: week1.startDay,
+          toDay: week1.endDay - 1,
+          allocated: 8,
+          resources: ['a'],
+        },
+      ],
+      timeOff: [{ resource: 'idle', fromDay: day('2026-09-08') }],
+      allocatedRate: 'day',
+      availableRate: 'day',
+      availableValue: 8,
+      workingDays: MONDAY_TO_FRIDAY,
+      resources: ['idle'],
+    });
+    const idle = result.groups.find((g) => g.key === 'idle');
+    // Four working days left after a day off, and no work to flag it as PTO.
+    expect(idle?.total).toEqual({ allocated: 0, available: 32, time_off: 0 });
   });
 
   describe('ordering groups by utilization', () => {

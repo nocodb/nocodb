@@ -697,16 +697,17 @@ useGroupByCommands({
             />
           </div>
 
+          <!-- Saved to the view: a share can't change them, a viewer sees them read-only. -->
           <SmartsheetToolbarTimelineGroupSplit
-            v-if="isEeUI && view?.type === ViewTypes.TIMELINE && splitCandidateColumn"
+            v-if="isEeUI && view?.type === ViewTypes.TIMELINE && splitCandidateColumn && !isPublic && !isSharedBase"
             :column="splitCandidateColumn"
-            :disabled="isLocked"
+            :disabled="isLocked || !canSyncGroupBy"
           />
 
           <SmartsheetToolbarTimelineGroupUtilization
-            v-if="isEeUI && view?.type === ViewTypes.TIMELINE && topGroupColumn"
+            v-if="isEeUI && view?.type === ViewTypes.TIMELINE && topGroupColumn && !isPublic && !isSharedBase"
             :column="topGroupColumn"
-            :disabled="isLocked"
+            :disabled="isLocked || !canSyncGroupBy"
           />
 
           <!-- Hide empty groups toggle -->

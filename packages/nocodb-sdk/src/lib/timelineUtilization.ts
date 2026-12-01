@@ -323,6 +323,8 @@ export interface ComputeUtilizationParams {
   multipleResources?: UtilizationMultiResourceMode;
   /** Working hours per resource, read off the resource itself; wins over task values. */
   resourceCapacity?: Record<string, number | null>;
+  /** Resources reported even with no task in the window, so their capacity counts. */
+  resources?: string[];
 }
 
 export interface ComputeUtilizationResult {
@@ -454,6 +456,10 @@ export function computeUtilization(
     }
   }
 
+  for (const key of params.resources ?? []) {
+    if (key) accFor(key);
+  }
+
   for (const t of params.timeOff ?? []) {
     const acc = t.resource ? byResource.get(t.resource) : undefined;
     if (!acc) continue;
@@ -522,7 +528,9 @@ export function computeUtilization(
             ? capacityPerDay * Math.min(part, 1)
             : Math.min(part, capacityPerDay);
         }
-        const dayOff = off > 0 || (part > 1e-9 && left <= 1e-9);
+        // A partial record only takes a day off a day that has hours to take.
+        const dayOff =
+          off > 0 || (capacityPerDay > 1e-9 && part > 1e-9 && left <= 1e-9);
         if (!dayOff) cell.available += left;
         if (dayOff && work > 0) cell.time_off++;
       }

@@ -664,7 +664,12 @@ export class PublicDatasService {
       listArgs: Parameters<BaseModelSqlv2['groupBy']>[0] &
         Record<string, unknown>;
     },
-  ): Promise<{ data: Record<string, unknown>[]; count: number }> {
+  ): Promise<{
+    data: Record<string, unknown>[];
+    count: number;
+    /** The ranked list stopped at its cap. */
+    truncated?: boolean;
+  }> {
     const { baseModel, listArgs } = param;
     const data = await baseModel.groupBy(listArgs);
     // A split list already holds every group: counting would run it again.
@@ -715,7 +720,7 @@ export class PublicDatasService {
           : null;
       }
 
-      const { data, count } = await this.groupByPage(context, {
+      const { data, count, truncated } = await this.groupByPage(context, {
         model,
         view,
         source,
@@ -723,10 +728,14 @@ export class PublicDatasService {
         listArgs,
       });
 
-      return new PagedResponseImpl(data, {
-        ...query,
-        count,
-      });
+      return new PagedResponseImpl(
+        data,
+        {
+          ...query,
+          count,
+        },
+        truncated ? { truncated } : undefined,
+      );
     } catch (e) {
       // The shared-view column guard below throws a deliberate 4xx; the
       // catch-all would otherwise report it as a server error.

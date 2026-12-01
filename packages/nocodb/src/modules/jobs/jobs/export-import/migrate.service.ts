@@ -1,12 +1,13 @@
 import { Readable } from 'stream';
 import debug from 'debug';
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import axios from 'axios';
 import {
   OperationSource,
   PermissionGrantedType,
   PermissionKey,
   ProjectRoles,
+  ViewLockType,
 } from 'nocodb-sdk';
 import type { NcContext, NcRequest } from '~/interface/config';
 import type { Base, Model, Source } from '~/models';
@@ -54,6 +55,7 @@ const visibilityPermissions: string[] = [
 @Injectable()
 export class MigrateService {
   private readonly debugLog = debug('nc:jobs:export');
+  private readonly logger = new Logger(MigrateService.name);
 
   constructor(private readonly exportService: ExportService) {}
 
@@ -165,6 +167,10 @@ export class MigrateService {
 
     for (const model of param.models) {
       const views = await model.getViews();
+      // Personal views are only ever shown to their owner.
+      for (const view of views) {
+        if (view.lock_type === ViewLockType.Personal) viewIds.add(view.id);
+      }
       if (!views.some((view) => !viewIds.has(view.id))) {
         modelIds.add(model.id);
       }
@@ -283,13 +289,21 @@ export class MigrateService {
       pushStream,
       waitForReader,
     }).catch((e) => {
-      this.debugLog(e);
+      if (stream.destroyed) {
+        this.debugLog(e);
+        return;
+      }
+      this.logger.error(e?.message, e?.stack);
       // Surface the failure to the consumer so a truncated export is not
       // mistaken for a complete one (the consumer marks the import failed),
-      // then terminate the stream.
+      // then terminate the stream. A public export doesn't say why.
       pushStream({
         type: 'error',
-        data: { message: e?.message || 'Export failed' },
+        data: {
+          message: excludeSensitive
+            ? 'Export failed'
+            : e?.message || 'Export failed',
+        },
       });
       pushStream(null);
     });
@@ -382,11 +396,22 @@ export class MigrateService {
       return;
     }
 
+    // Worked out once for the whole base: a lookup can reach a hidden table
+    // through a visible one.
+    let droppedColumnIds: Set<string> | undefined;
+    if (hidden?.modelIds.size) {
+      for (const model of sourceModels) await model.getColumns();
+      droppedColumnIds = this.exportService.columnsDroppedWithModels(
+        sourceModels,
+        hidden.modelIds,
+      );
+    }
+
     const { serializedModels: exportedModels, idMap: exportModelMap } =
       await this.exportService.serializeModels(context, {
         modelIds: models.map((m) => m.id),
         excludeViewIds: hidden ? [...hidden.viewIds] : undefined,
-        excludeModelIds: hidden ? [...hidden.modelIds] : undefined,
+        excludeColumnIds: droppedColumnIds,
         // When the user list travels, the target is a different instance, so
         // permission subjects have to resolve by email there — their user ids
         // mean nothing. Public exports carry no users, so no emails either.
@@ -598,12 +623,11 @@ export class MigrateService {
     if (!options?.excludeData) {
       // Rows carry no links into the tables left out.
       let fieldIdsByModel: Record<string, string[]>;
-      if (hidden?.modelIds.size) {
+      if (droppedColumnIds) {
         fieldIdsByModel = {};
         for (const model of models) {
-          await model.getColumns();
-          fieldIdsByModel[model.id] = this.exportService
-            .filterOutColumnsIntoModels(model, hidden.modelIds)
+          fieldIdsByModel[model.id] = model.columns
+            .filter((column) => !droppedColumnIds.has(column.id))
             .map((column) => column.id);
         }
       }

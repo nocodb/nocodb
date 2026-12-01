@@ -213,8 +213,8 @@ export class ExportService {
       excludeViews?: boolean;
       // views to leave out, e.g. those disabled for a shared base's role
       excludeViewIds?: string[];
-      // tables left out of the export: links, lookups and rollups into them go too
-      excludeModelIds?: string[];
+      // columns left out, from `columnsDroppedWithModels`
+      excludeColumnIds?: Set<string>;
       excludeHooks?: boolean;
       excludeRowColorConditions?: boolean;
       excludeData?: boolean;
@@ -302,10 +302,9 @@ export class ExportService {
         allColumns.filter((c) => !model.columns.includes(c)).map((c) => c.id),
       );
 
-      if (param.excludeModelIds?.length) {
-        model.columns = this.filterOutColumnsIntoModels(
-          model,
-          new Set(param.excludeModelIds),
+      if (param.excludeColumnIds?.size) {
+        model.columns = model.columns.filter(
+          (column) => !param.excludeColumnIds.has(column.id),
         );
       }
 
@@ -2213,14 +2212,22 @@ export class ExportService {
   }
 
   /**
-   * Drop the link columns into `modelIds` (with a belongs-to's foreign key and
-   * the junction's system links), and the lookups and rollups through them.
+   * Columns that go with the tables in `modelIds`, across the whole base:
+   * their own columns, links into them (with a belongs-to's foreign key and
+   * the junction's system links), and every lookup or rollup through or onto
+   * a dropped column. `models` must have their columns loaded.
    */
-  filterOutColumnsIntoModels(model: Model, modelIds: Set<string>) {
+  columnsDroppedWithModels(models: Model[], modelIds: Set<string>) {
     const dropped = new Set<string>();
     const junctions = new Set<string>();
+    const columns = models.flatMap((model) => model.columns ?? []);
 
-    for (const column of model.columns) {
+    for (const model of models) {
+      if (!modelIds.has(model.id)) continue;
+      for (const column of model.columns ?? []) dropped.add(column.id);
+    }
+
+    for (const column of columns) {
       if (!isLinksOrLTAR(column)) continue;
       const options = column.colOptions as LinkToAnotherRecordColumn;
       if (
@@ -2235,7 +2242,7 @@ export class ExportService {
       }
     }
 
-    for (const column of model.columns) {
+    for (const column of columns) {
       if (
         isLinksOrLTAR(column) &&
         junctions.has(
@@ -2249,23 +2256,26 @@ export class ExportService {
     let grew = true;
     while (grew) {
       grew = false;
-      for (const column of model.columns) {
-        if (
-          dropped.has(column.id) ||
-          !([UITypes.Lookup, UITypes.Rollup] as string[]).includes(column.uidt)
-        ) {
+      for (const column of columns) {
+        if (dropped.has(column.id)) continue;
+        let targetId: string | undefined;
+        if (column.uidt === UITypes.Lookup) {
+          targetId = (column.colOptions as LookupType)?.fk_lookup_column_id;
+        } else if (column.uidt === UITypes.Rollup) {
+          targetId = (column.colOptions as RollupType)?.fk_rollup_column_id;
+        } else {
           continue;
         }
         const relationId = (column.colOptions as LookupType | RollupType)
           ?.fk_relation_column_id;
-        if (dropped.has(relationId)) {
+        if (dropped.has(relationId) || dropped.has(targetId)) {
           dropped.add(column.id);
           grew = true;
         }
       }
     }
 
-    return model.columns.filter((column) => !dropped.has(column.id));
+    return dropped;
   }
 
   // Serialize export rows to CSV. For user-facing exports that emit the header row, the

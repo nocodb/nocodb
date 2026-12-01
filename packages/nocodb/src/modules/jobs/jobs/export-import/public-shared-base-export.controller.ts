@@ -1,3 +1,4 @@
+import { finished } from 'node:stream';
 import {
   Controller,
   Get,
@@ -27,6 +28,10 @@ const MAX_CONCURRENT_EXPORTS = Math.max(
   1,
   +process.env.NC_PUBLIC_EXPORT_MAX_CONCURRENCY || 3,
 );
+
+// A client that stops reading, or reads a trickle, must not keep its slot.
+const EXPORT_IDLE_TIMEOUT_MS = 5 * 60_000;
+const EXPORT_MAX_DURATION_MS = 30 * 60_000;
 
 const activeExports = new Map<string, number>();
 let activeExportCount = 0;
@@ -125,7 +130,7 @@ export class PublicSharedBaseExportController {
       excludeScripts: true,
       includeInterfaces: isFull,
       // emit absolute signed attachment URLs so the destination can re-host files
-      rehostAttachments: full === 'true',
+      rehostAttachments: isFull,
       // This endpoint is the cross-domain (template) surface, so always strip
       // source-instance-specific / leaky data: webhooks (author notification
       // URLs+secrets; not needed and workflows don't depend on them), comments
@@ -143,8 +148,23 @@ export class PublicSharedBaseExportController {
     // Headers go out now so the puller's connect timeout doesn't cover serialization.
     res.flushHeaders();
 
+    const abort = () => {
+      stream.destroy();
+      res.destroy();
+    };
+    let idleTimer = setTimeout(abort, EXPORT_IDLE_TIMEOUT_MS);
+    const maxTimer = setTimeout(abort, EXPORT_MAX_DURATION_MS);
+    // `data` only fires as the client drains what was already sent.
+    stream.on('data', () => {
+      clearTimeout(idleTimer);
+      idleTimer = setTimeout(abort, EXPORT_IDLE_TIMEOUT_MS);
+    });
+
     // A client that goes away must not leave the server serializing the base.
-    res.on('close', () => {
+    // `finished` also fires for a client that left before this was attached.
+    finished(res, () => {
+      clearTimeout(idleTimer);
+      clearTimeout(maxTimer);
       release();
       if (!res.writableFinished) stream.destroy();
     });

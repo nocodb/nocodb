@@ -47,8 +47,13 @@ export const formatExportDateValue = (
     return parsed?.isValid() ? parsed.format(constructDateFormat(col)) : value;
   }
 
-  // Strings without an offset are stored UTC
-  const parsed = value instanceof Date ? dayjs(value).utc() : dayjs.utc(text);
+  // Strings without an offset are stored UTC; digit-only ones are epoch ms (external DBs), as in the grid
+  const parsed =
+    value instanceof Date
+      ? dayjs(value).utc()
+      : ncIsString(text) && /^\d+$/.test(text)
+      ? dayjs(+text).utc()
+      : dayjs.utc(text);
   if (!parsed.isValid()) return value;
 
   const zone = [getColumnDisplayTimezone(col), clientTimezone].find(

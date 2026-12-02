@@ -49,6 +49,15 @@ describe('formatExportDateValue', () => {
     }
   });
 
+  it('reads digit-only strings and numbers as epoch milliseconds, like the grid', () => {
+    const col = dateTimeCol({ date_format: 'DD.MM.YYYY' });
+    // 2026-07-01 12:00:00 UTC
+    expect(formatExportDateValue('1782907200000', col)).toBe(
+      '01.07.2026 12:00'
+    );
+    expect(formatExportDateValue(1782907200000, col)).toBe('01.07.2026 12:00');
+  });
+
   describe('DateTime timezone', () => {
     const fmt = { date_format: 'DD.MM.YYYY', time_format: 'HH:mm:ss' };
 

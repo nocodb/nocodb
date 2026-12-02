@@ -172,6 +172,7 @@ const displayProps = computed(() => {
       return { isUpdatedFromCopyNPaste: currentRow.value?.rowMeta?.isUpdatedFromCopyNPaste }
     case 'singleSelect':
     case 'multiSelect':
+      return { showReadonlyField: true, disableOptionCreation: false }
     case 'user':
       return { showReadonlyField: true }
     default:

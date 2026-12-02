@@ -8,7 +8,7 @@ const config: XcPluginConfig = {
   builder: SMTPPlugin,
   id: 'smtp',
   title: 'SMTP',
-  version: '0.0.6',
+  version: '0.0.7',
   icon: 'ncMail',
   description: 'SMTP email client',
   price: 'Free',
@@ -37,12 +37,12 @@ const config: XcPluginConfig = {
       },
       {
         key: 'name',
-        label: 'From domain',
+        label: 'EHLO hostname',
         placeholder: 'your-domain.com',
         type: XcType.SingleLineText,
         required: true,
         help_text:
-          "Specify the domain name that will be used in the 'From' address (e.g., yourdomain.com). This should match the domain of the 'From' address.",
+          'Hostname NocoDB sends to the SMTP server in its EHLO greeting, such as your-domain.com. Use a plain hostname, not an email address.',
       },
       {
         key: 'port',
@@ -51,7 +51,7 @@ const config: XcPluginConfig = {
         type: XcType.SingleLineText,
         required: true,
         help_text:
-          'Enter the port number used by the SMTP server (e.g., 587 for TLS, 465 for SSL, or 25 for insecure connections).',
+          'Enter the port number used by the SMTP server: 587 for STARTTLS (e.g. Office 365), 465 for SSL/TLS, or 25 for unencrypted connections.',
       },
       {
         key: 'username',
@@ -78,16 +78,16 @@ const config: XcPluginConfig = {
         type: XcType.Checkbox,
         required: false,
         help_text:
-          'Enable this if your SMTP server requires a secure connection (SSL/TLS).',
+          'Connect over TLS from the start, usually on port 465. Leave this off for port 587, which upgrades with STARTTLS.',
       },
       {
         key: 'ignoreTLS',
-        label: 'Ignore TLS errors',
-        placeholder: 'Ignore TLS',
+        label: 'Disable STARTTLS',
+        placeholder: 'Disable STARTTLS',
         type: XcType.Checkbox,
         required: false,
         help_text:
-          'Enable this if you want to ignore any TLS errors that may occur during the connection. Enabling this disables STARTTLS even if SMTP servers support it, hence may compromise security.',
+          'Send without upgrading to TLS, even if the server supports STARTTLS. Leave this off for most providers: many, including Office 365, only allow login over TLS. To accept an invalid certificate, turn off "Reject unauthorized" instead.',
       },
       {
         key: 'rejectUnauthorized',

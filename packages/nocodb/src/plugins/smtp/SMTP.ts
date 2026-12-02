@@ -65,9 +65,14 @@ const smtpErrorHint = (e: SmtpError): string | undefined => {
   }
 };
 
+// OpenSSL errors are one long unbroken string (code, file path, line) that
+// overflows the toast; keep only the reason, e.g. "wrong version number".
+const shortenTlsError = (message: string): string =>
+  message.match(/SSL routines:[^:]*:([^:]+)/)?.[1] ?? message;
+
 const smtpTestErrorMessage = (e: SmtpError): string => {
   const hint = smtpErrorHint(e);
-  const raw = e?.message?.trim();
+  const raw = shortenTlsError(e?.message?.trim() ?? '');
   return hint ? `${hint} (${raw})` : raw;
 };
 

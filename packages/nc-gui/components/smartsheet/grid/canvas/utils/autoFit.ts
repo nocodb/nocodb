@@ -1,5 +1,8 @@
 import { type ColumnType, UITypes, parseProp } from 'nocodb-sdk'
+import dayjs from 'dayjs'
+import type { TimeZone } from '@vvo/tzdb'
 import { getSelectedUsers } from '../../../../cell/User/utils'
+import { timeCellMaxWidthMap, timeFormatsObj } from './cell'
 
 // Types drawn as plain text, so measuring their display text gives the width they need
 const TEXT_TYPES = new Set<string>([
@@ -14,11 +17,8 @@ const TEXT_TYPES = new Set<string>([
   UITypes.Percent,
   UITypes.Duration,
   UITypes.Date,
-  UITypes.DateTime,
   UITypes.Time,
   UITypes.Year,
-  UITypes.CreatedTime,
-  UITypes.LastModifiedTime,
   UITypes.AutoNumber,
   UITypes.ID,
   UITypes.GeoData,
@@ -28,6 +28,8 @@ const TEXT_TYPES = new Set<string>([
 ])
 
 const USER_TYPES = new Set<string>([UITypes.User, UITypes.CreatedBy, UITypes.LastModifiedBy])
+
+const DATE_TIME_TYPES = new Set<string>([UITypes.DateTime, UITypes.CreatedTime, UITypes.LastModifiedTime])
 
 // Matches the cell renderers: 10px cell padding per side, 8px chip padding per side, 8px between chips
 const CELL_PADDING = 20
@@ -42,7 +44,12 @@ export type AutoFitContext = Omit<ParsePlainCellValueProps['params'], 'col'>
 
 // grid columns carry the formula display type and the user options map in `extra`
 type AutoFitColumn = ColumnType & {
-  extra?: { display_type?: string; optionsMap?: Parameters<typeof getSelectedUsers>[0] }
+  extra?: {
+    display_type?: string
+    optionsMap?: Parameters<typeof getSelectedUsers>[0]
+    timezone?: TimeZone
+    isDisplayTimezone?: boolean
+  }
 }
 
 /** Whether double-clicking the column divider can fit this field to its content. */
@@ -52,6 +59,7 @@ export function isAutoFitSupported(column: AutoFitColumn) {
   return (
     TEXT_TYPES.has(uidt) ||
     USER_TYPES.has(uidt) ||
+    DATE_TIME_TYPES.has(uidt) ||
     [UITypes.SingleSelect, UITypes.MultiSelect, UITypes.Links].includes(uidt as UITypes)
   )
 }
@@ -103,6 +111,11 @@ export function measureAutoFitCell(
       return textWidth(text, '500 13px Inter') + LINKS_ICON + CELL_PADDING
     }
 
+    case UITypes.DateTime:
+    case UITypes.CreatedTime:
+    case UITypes.LastModifiedTime:
+      return measureDateTimeCell(textWidth, column, value)
+
     case UITypes.Formula:
       return textWidth(String(value).split('\n')[0]!) + CELL_PADDING
 
@@ -114,4 +127,34 @@ export function measureAutoFitCell(
       return textWidth(`${text ?? ''}`.split('\n')[0]!) + CELL_PADDING
     }
   }
+}
+
+// Inverts the DateTime renderer's layout: the date gets 60% of the text area (capped at 110px), the time the rest
+function measureDateTimeCell(textWidth: (text: string) => number, column: AutoFitColumn, value: unknown): number {
+  const padding = CELL_PADDING / 2
+  if (!dayjs(value as string).isValid()) return CELL_PADDING
+
+  const columnMeta = parseProp(column.meta)
+  const dateFormat = columnMeta?.date_format ?? 'YYYY-MM-DD'
+  const timeFormat = columnMeta?.time_format ?? 'HH:mm'
+  const is12hrFormat = columnMeta?.is12hrFormat
+  const timezone = column.extra?.timezone
+
+  const dateTime = timezone
+    ? withTimezone(timezone.name).timezonize(dayjs(value as string))
+    : dayjs(value as string)
+        .utc()
+        .local()
+  const dateNeeded = textWidth(dateTime.format(dateFormat)) + 8
+  const timeNeeded = Math.min(
+    textWidth(dateTime.format(is12hrFormat ? timeFormatsObj[timeFormat] : timeFormat)),
+    timeCellMaxWidthMap[timeFormat]?.[is12hrFormat ? 12 : 24] ?? 80,
+  )
+  const timezoneWidth = column.extra?.isDisplayTimezone && timezone?.abbreviation ? textWidth(timezone.abbreviation) + 8 : 0
+
+  // smallest date+time area where the date isn't truncated and the remainder holds the time
+  const forDate = Math.min(dateNeeded, 110) / 0.6
+  const forTime = timeNeeded / 0.4 <= 110 / 0.6 ? timeNeeded / 0.4 : 110 + timeNeeded
+
+  return Math.max(forDate, forTime) + timezoneWidth + padding * 3
 }

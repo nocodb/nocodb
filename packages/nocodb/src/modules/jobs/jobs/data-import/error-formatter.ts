@@ -1,3 +1,4 @@
+import { NcBaseErrorv2 } from 'nocodb-sdk';
 import { DBErrorExtractor } from '~/helpers/db-error/extractor';
 
 /**
@@ -53,6 +54,8 @@ export function describeRowError(
   row?: Record<string, unknown>,
 ): string {
   if (!err || typeof err !== 'object') return 'Database rejected the row';
+  // NcError messages are user-safe and already name the field.
+  if (err instanceof NcBaseErrorv2) return err.message;
 
   const extracted = DBErrorExtractor.get().extractDbError(err, {
     ignoreDefault: true,

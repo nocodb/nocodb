@@ -40,10 +40,7 @@ const smtpErrorHint = (e: SmtpError): string | undefined => {
   if (/wrong version number/i.test(message)) {
     return 'TLS mismatch between port and "Use secure connection". Use port 587 with it off (STARTTLS), or port 465 with it on.';
   }
-  if (
-    /invalid domain/i.test(response) ||
-    (e?.responseCode === 501 && ['EHLO', 'HELO'].includes(e?.command))
-  ) {
+  if (['EHLO', 'HELO'].includes(e?.command) && e?.responseCode === 501) {
     return 'The server rejected the EHLO hostname. Set "EHLO hostname" to a plain hostname such as example.com, not an email address.';
   }
   if (e?.code === 'ETIMEDOUT' && /greeting never received/i.test(message)) {

@@ -31,6 +31,8 @@ import {
   AGGREGATION_HEIGHT,
   GROUP_EXPANDED_BOTTOM_PADDING,
   GROUP_HEADER_HEIGHT,
+  GROUP_MENU_BUTTON_RIGHT_OFFSET,
+  GROUP_MENU_BUTTON_SIZE,
   GROUP_PADDING,
   MAX_SELECTED_ROWS,
 } from '../utils/constants'
@@ -3930,9 +3932,7 @@ export function useCanvasRender({
     // are only rendered for scrollable columns). -1 strips fixedColsWidth's
     // divider-pixel seed.
     // Phones freeze only the row-number gutter, so the band spans the visible width there.
-    const mergedWidth = isMobileMode.value
-      ? Math.min(adjustedWidth, width.value - 2 * xOffset) - 1
-      : fixedColsWidth.value - 1 - xOffset
+    const mergedWidth = isMobileMode.value ? width.value - 2 * xOffset - 1 : fixedColsWidth.value - 1 - xOffset
     // Track absolute position in virtual space
     let currentOffset = yOffset
 
@@ -3954,7 +3954,8 @@ export function useCanvasRender({
       }
 
       if (group) {
-        if (!group.aggregationState) {
+        // Phones don't draw per-column group totals
+        if (!group.aggregationState && !isMobileMode.value) {
           aggregationPendingGroups.push(group)
         }
 
@@ -4321,7 +4322,7 @@ export function useCanvasRender({
           setCursor('pointer')
         }
 
-        const moreButtonX = xOffset + mergedWidth - 12 - 24
+        const moreButtonX = xOffset + mergedWidth - GROUP_MENU_BUTTON_RIGHT_OFFSET
 
         // Touch has no hover, so phones keep the menu button next to the count
         if (isMobileMode.value || !isMouseHoveringOverGroupHeader) {
@@ -4355,7 +4356,7 @@ export function useCanvasRender({
           renderIconButton(ctx, {
             buttonX: moreButtonX,
             buttonY: contentY + 1,
-            buttonSize: 28,
+            buttonSize: GROUP_MENU_BUTTON_SIZE,
             icon: 'ncMoreVertical',
             iconData: {
               size: 16,

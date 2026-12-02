@@ -36,6 +36,8 @@ import {
   COLUMN_DRAG_LEFT_SCROLL_ZONE,
   GROUP_CHUNK_SIZE,
   GROUP_HEADER_HEIGHT,
+  GROUP_MENU_BUTTON_RIGHT_OFFSET,
+  GROUP_MENU_BUTTON_SIZE,
   GROUP_PADDING,
   MAX_SELECTED_ROWS,
 } from './utils/constants'
@@ -1948,9 +1950,13 @@ async function handleMouseUp(e: MouseEvent, _elementMap: CanvasElement) {
       const rowIndex = row?.rowMeta?.rowIndex ?? -1
 
       // The group menu button sits at the right end of the full-width header band
-      const moreButtonX = (element?.x ?? 0) + (element?.width ?? 0) - 36
+      const moreButtonX = (element?.x ?? 0) + (element?.width ?? 0) - GROUP_MENU_BUTTON_RIGHT_OFFSET
       const isOnGroupMenuButton =
-        !!element?.isGroup && x >= moreButtonX && x <= moreButtonX + 28 && y > element.y + 8 && y < element.y + element.height - 8
+        !!element?.isGroup &&
+        x >= moreButtonX &&
+        x <= moreButtonX + GROUP_MENU_BUTTON_SIZE &&
+        y > element.y + 8 &&
+        y < element.y + element.height - 8
 
       if (isOnGroupMenuButton) {
         const isSameGroupMenuOpen =

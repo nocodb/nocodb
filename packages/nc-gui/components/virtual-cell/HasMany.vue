@@ -3,6 +3,10 @@ import type { ColumnType } from 'nocodb-sdk'
 import { isSystemColumn } from 'nocodb-sdk'
 import type { Ref } from 'vue'
 import { forcedNextTick } from '../../utils/browserUtils'
+import { LazyVirtualCellComponentsLinkRecordDropdown } from '#components'
+
+// Display surfaces (cards) can't open the link dropdown or reach the hover actions.
+const { displayOnly = false } = defineProps<{ displayOnly?: boolean }>()
 
 const column = inject(ColumnInj)!
 
@@ -222,7 +226,11 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <LazyVirtualCellComponentsLinkRecordDropdown v-model:is-open="isOpen" :variant="isSimpleLinkRecordList ? 'simple' : 'classic'">
+  <component
+    :is="displayOnly ? SlotPassthrough : LazyVirtualCellComponentsLinkRecordDropdown"
+    v-model:is-open="isOpen"
+    :variant="isSimpleLinkRecordList ? 'simple' : 'classic'"
+  >
     <div class="nc-cell-field flex items-center gap-1 w-full chips-wrapper min-h-6.5 relative">
       <div
         class="chips flex items-center img-container flex-1 hm-items min-w-0 overflow-y-auto overflow-x-hidden"
@@ -248,7 +256,7 @@ onUnmounted(() => {
       </div>
 
       <div
-        v-if="!isUnderLookup && !isSystemColumn(column)"
+        v-if="!displayOnly && !isUnderLookup && !isSystemColumn(column)"
         class="flex justify-end gap-[2px] min-h-4 items-center absolute right-0 top-0 bottom-0 has-many-actions"
         :class="{ active }"
         @click.stop
@@ -313,7 +321,7 @@ onUnmounted(() => {
         @escape="isOpen = false"
       />
     </template>
-  </LazyVirtualCellComponentsLinkRecordDropdown>
+  </component>
 </template>
 
 <style scoped>

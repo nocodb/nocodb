@@ -48,11 +48,14 @@ const smtpErrorHint = (e: SmtpError): string | undefined => {
   }
   if (
     (e?.code === 'ETIMEDOUT' && /connection timeout/i.test(message)) ||
-    e?.code === 'ECONNECTION' ||
     e?.code === 'EDNS' ||
     /ECONNREFUSED|ENOTFOUND|EHOSTUNREACH|ENETUNREACH/.test(message)
   ) {
     return 'Could not connect to the SMTP server. Check the host and port, and that a firewall allows outbound SMTP.';
+  }
+  // nodemailer's ECONNECTION is a close after the TCP connect, not a refusal.
+  if (e?.code === 'ECONNECTION') {
+    return 'The SMTP server closed the connection unexpectedly. It may be rate limiting or rejecting this client.';
   }
   if (e?.code === 'ETIMEDOUT') {
     return 'The SMTP server stopped responding.';

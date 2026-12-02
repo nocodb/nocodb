@@ -314,10 +314,15 @@ export class OrgUsersService {
               });
 
               if (!res) {
-                return { invite_token, email };
+                // A configured mailer that returned false failed to send
+                return {
+                  invite_token,
+                  email,
+                  mail_failed: await this.mailService.isConfigured(),
+                };
               }
             } catch (e) {
-              return { invite_token, email };
+              return { invite_token, email, mail_failed: true };
             }
           } else {
             await this.mailService.sendMail({

@@ -35,7 +35,7 @@ const inviteData = reactive({
 })
 
 // Collected invite results — populated when SMTP is not configured
-const inviteResults = ref<{ email: string; token: string }[]>([])
+const inviteResults = ref<{ email: string; token: string; mailFailed?: boolean }[]>([])
 
 const emailBadges = ref<string[]>([])
 
@@ -126,7 +126,7 @@ const submitInvite = async (payloadEmails: string[]) => {
   try {
     const orgId = hasOrgRoles.value ? appInfo.value.defaultOrgId || NC_DEFAULT_ORG_ID : undefined
 
-    const results: { email: string; token: string }[] = []
+    const results: { email: string; token: string; mailFailed?: boolean }[] = []
 
     for (const email of payloadEmails) {
       // CE endpoint creates user + adds to default org as viewer
@@ -135,9 +135,9 @@ const submitInvite = async (payloadEmails: string[]) => {
         email,
       } as unknown as OrgUserReqType)
 
-      // Collect invite token (present when SMTP is not configured)
+      // Collect invite token (present when the invite email wasn't sent)
       if (res.invite_token) {
-        results.push({ email, token: res.invite_token })
+        results.push({ email, token: res.invite_token, mailFailed: !!res.mail_failed })
       }
 
       // On-prem: update org role if different from default viewer
@@ -199,6 +199,9 @@ const hasInviteResults = computed(() => inviteResults.value.length > 0)
 
 const isSingleInvite = computed(() => inviteResults.value.length === 1)
 
+// A mailer is set up but sending failed, as opposed to no mailer at all
+const isMailFailed = computed(() => inviteResults.value.some((r) => r.mailFailed))
+
 const singleInviteUrl = computed(() =>
   isSingleInvite.value ? `${dashboardUrl.value}/signup/${inviteResults.value[0].token}` : null,
 )
@@ -247,7 +250,7 @@ const clickInviteMore = () => {
                 class="!p-3"
               />
               <div class="text-xs text-nc-content-gray-muted ml-1">
-                {{ $t('msg.info.userInviteNoSMTP') }}
+                {{ isMailFailed ? $t('msg.info.userInviteSMTPFailed') : $t('msg.info.userInviteNoSMTP') }}
               </div>
             </template>
 
@@ -255,7 +258,7 @@ const clickInviteMore = () => {
             <template v-else>
               <NcAlert
                 type="warning"
-                :message="$t('msg.info.userInviteNoSMTPBulk')"
+                :message="isMailFailed ? $t('msg.info.userInviteSMTPFailedBulk') : $t('msg.info.userInviteNoSMTPBulk')"
                 message-class="!text-bodyDefaultSm"
                 class="!p-3"
               />

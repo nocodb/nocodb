@@ -115,6 +115,14 @@ export class MigrateService {
     return null;
   }
 
+  // Files in documents and interface pages as signed URLs; CE has neither.
+  protected async signFilesForTransfer(
+    _context: NcContext,
+    param: { documents: any[]; interfaces: any[]; ncSiteUrl: string },
+  ): Promise<{ documents: any[]; interfaces: any[] }> {
+    return param;
+  }
+
   /**
    * Sidebar folders for the ExportService path — the V3 meta package carries
    * its sections itself. CE has no sections; EE serializes them.
@@ -522,7 +530,7 @@ export class MigrateService {
       );
     }
 
-    const exportedInterfaces = includeInterfaces
+    let exportedInterfaces: any[] = includeInterfaces
       ? await this.safeSerialize(
           'interfaces',
           () =>
@@ -536,6 +544,15 @@ export class MigrateService {
           !includeUsers,
         )
       : [];
+
+    if (rehostAttachments && ncSiteUrl) {
+      ({ documents: exportedDocuments, interfaces: exportedInterfaces } =
+        await this.signFilesForTransfer(context, {
+          documents: exportedDocuments,
+          interfaces: exportedInterfaces,
+          ncSiteUrl,
+        }));
+    }
 
     // After the dashboards: their aliases join the id map there.
     const exportedSections = await this.serializeSections(context, {

@@ -264,6 +264,7 @@ export const baseModelInsert = (baseModel: IBaseModelSqlV2) => {
       onInsertedPks,
       skipPermissionCheck = false,
       skipAttachmentOwnershipCheck = false,
+      keepSystemTimestamps = false,
       triggerLinkUpdateHooks = false,
       formColumns,
     }: {
@@ -291,6 +292,8 @@ export const baseModelInsert = (baseModel: IBaseModelSqlV2) => {
       skipPermissionCheck?: boolean;
       /** Trusted internal copy paths only — see `prepareNocoData`. */
       skipAttachmentOwnershipCheck?: boolean;
+      /** Trusted internal copy paths only — see `prepareNocoData`. */
+      keepSystemTimestamps?: boolean;
       /** Fire update hooks on the records the nested links change — user writes only */
       triggerLinkUpdateHooks?: boolean;
       /** Map only these columns (and the pks), by title or id — see `nestedInsert`. */
@@ -424,6 +427,7 @@ export const baseModelInsert = (baseModel: IBaseModelSqlV2) => {
                 allowSystemColumn,
                 skipPermissionCheck,
                 skipAttachmentOwnershipCheck,
+                keepSystemTimestamps,
               }),
           ),
         );

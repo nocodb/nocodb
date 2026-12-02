@@ -2528,6 +2528,8 @@ export class ImportService {
       // destination storage. Returns the rewritten attachment array. When
       // omitted (same-domain / migrate), attachment cells are written verbatim.
       rehostAttachment?: (items: any[]) => Promise<any[]>;
+      // Keep the rows' system CreatedTime/LastModifiedTime (snapshots only).
+      keepSystemTimestamps?: boolean;
     },
   ): Promise<void> {
     const {
@@ -2721,6 +2723,7 @@ export class ImportService {
                     // general) the acting user — the ownership check can never
                     // pass here; dropAttachments checks them against the holder
                     skipAttachmentOwnershipCheck: true,
+                    keepSystemTimestamps: param.keepSystemTimestamps,
                     skipPayloadLimit: true,
                   });
                 } catch (e) {
@@ -2757,6 +2760,7 @@ export class ImportService {
                 skipPermissionCheck: true,
                 // see the chunked insert above
                 skipAttachmentOwnershipCheck: true,
+                keepSystemTimestamps: param.keepSystemTimestamps,
                 skipPayloadLimit: true,
               });
             } catch (e) {

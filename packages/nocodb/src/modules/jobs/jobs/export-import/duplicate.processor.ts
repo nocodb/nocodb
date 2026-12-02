@@ -355,6 +355,11 @@ export class DuplicateProcessor {
           hrTime,
           req,
           droppedAttachments,
+          // Restore round-trips the original times, so the snapshot keeps them too.
+          keepSystemTimestamps: [
+            JobTypes.CreateSnapshot,
+            JobTypes.RestoreSnapshot,
+          ].includes(operation),
         });
       }
 
@@ -998,6 +1003,8 @@ export class DuplicateProcessor {
       handledLinks?: string[];
       req: any;
       droppedAttachments: DroppedAttachments;
+      // Snapshots keep the rows' original system created/modified times.
+      keepSystemTimestamps?: boolean;
     },
   ) {
     const {
@@ -1064,6 +1071,7 @@ export class DuplicateProcessor {
           handledMmList: handledLinks,
           excludeUsers: options?.excludeUsers,
           crossBaseLinkMmModelIds: options?.crossBaseLinkMmModelIds,
+          includeSystemTimestamps: param.keepSystemTimestamps,
         })
         .catch((e) => {
           this.debugLog(e);
@@ -1087,6 +1095,7 @@ export class DuplicateProcessor {
           sourceModel,
           param.droppedAttachments,
         ),
+        keepSystemTimestamps: param.keepSystemTimestamps,
       });
       await holdCopiedSmartTextImages(targetContext, {
         sourceModel,
@@ -1138,6 +1147,8 @@ export class DuplicateProcessor {
       };
       req: any;
       droppedAttachments: DroppedAttachments;
+      // Snapshots keep the rows' original system created/modified times.
+      keepSystemTimestamps?: boolean;
     },
   ) {
     const {
@@ -1178,6 +1189,7 @@ export class DuplicateProcessor {
           modelId: sourceModel.id,
           handledMmList: handledLinks,
           excludeUsers: options?.excludeUsers,
+          includeSystemTimestamps: param.keepSystemTimestamps,
         })
         .catch((e) => {
           this.debugLog(e);
@@ -1203,6 +1215,7 @@ export class DuplicateProcessor {
           sourceModel,
           param.droppedAttachments,
         ),
+        keepSystemTimestamps: param.keepSystemTimestamps,
       });
       await holdCopiedSmartTextImages(targetContext, {
         sourceModel,

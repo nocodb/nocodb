@@ -4887,6 +4887,8 @@ class BaseModelSqlv2 implements IBaseModelSqlV2 {
       skipPermissionCheck?: boolean;
       /** Trusted internal copy paths only — see `prepareNocoData`. */
       skipAttachmentOwnershipCheck?: boolean;
+      /** Trusted internal copy paths only — see `prepareNocoData`. */
+      keepSystemTimestamps?: boolean;
       /** Fire update hooks on the records the nested links change — user writes only */
       triggerLinkUpdateHooks?: boolean;
       /** Map only these columns (and the pks), by title or id — see `nestedInsert`. */
@@ -11140,6 +11142,9 @@ class BaseModelSqlv2 implements IBaseModelSqlV2 {
       // copy paths, which re-insert another base's rows verbatim and so can
       // never satisfy it. Not settable over HTTP.
       skipAttachmentOwnershipCheck?: boolean;
+      // Keep incoming system CreatedTime/LastModifiedTime on insert. Trusted
+      // snapshot copies only; not settable over HTTP.
+      keepSystemTimestamps?: boolean;
     },
   ): Promise<void> {
     const runAfterForLoop = [];
@@ -11293,7 +11298,22 @@ class BaseModelSqlv2 implements IBaseModelSqlV2 {
       )
         continue;
 
-      if (column.system) {
+      const keepTimestamp =
+        isInsertData &&
+        extra?.keepSystemTimestamps &&
+        column.system &&
+        isCreatedOrLastModifiedTimeCol(column) &&
+        !ncIsUndefined(data[column.column_name]) &&
+        !ncIsNull(data[column.column_name]) &&
+        dayjs(data[column.column_name]).isValid();
+
+      if (keepTimestamp) {
+        // Same write as a DateTime: pg/mysql store these in the db timezone.
+        data[column.column_name] = this.formatDate(
+          dayjs(data[column.column_name]).toISOString(),
+          column,
+        );
+      } else if (column.system) {
         if (isInsertData) {
           if (column.uidt === UITypes.CreatedTime) {
             data[column.column_name] = this.now();

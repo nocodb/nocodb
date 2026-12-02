@@ -4,6 +4,7 @@ import debug from 'debug';
 import {
   getFirstNonPersonalView,
   isAllowedLmtTrackedField,
+  isCreatedOrLastModifiedTimeCol,
   isCrossBaseLink,
   isLinksOrLTAR,
   isMMOrMMLike,
@@ -1030,6 +1031,8 @@ export class ExportService {
       rawNumeric?: boolean;
       // awaited before each page so a slow reader holds the producer back
       waitForReader?: () => Promise<void>;
+      // Also export system CreatedTime/LastModifiedTime (snapshots only).
+      includeSystemTimestamps?: boolean;
     },
   ) {
     context = { ...context, cache: true };
@@ -1103,6 +1106,14 @@ export class ExportService {
       : model.columns
           .filter((c) => !isLinksOrLTAR(c) && !isVirtualCol(c))
           .map((c) => c.title);
+
+    if (param.includeSystemTimestamps && !param._fieldIds && !dataExportMode) {
+      fields.push(
+        ...model.columns
+          .filter((c) => c.system && isCreatedOrLastModifiedTimeCol(c))
+          .map((c) => c.title),
+      );
+    }
 
     const refView =
       view ?? (await View.getFirstCollaborativeView(context, model.id));

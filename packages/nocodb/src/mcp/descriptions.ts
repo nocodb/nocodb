@@ -73,6 +73,7 @@ DATE/TIME FILTERING (for Date, DateTime, CreatedTime, LastModifiedTime fields):
   eq, neq, gt, lt, gte, lte - Date comparisons (gt=after, lt=before, gte=on or after, lte=on or before):
     Sub-operators (no value): today, tomorrow, yesterday, oneWeekAgo, oneWeekFromNow, oneMonthAgo, oneMonthFromNow
     Sub-operators (value = days): daysAgo, daysFromNow
+    Sub-operators (value = hours/minutes, DateTime only): hoursAgo, hoursFromNow, minutesAgo, minutesFromNow
     Sub-operator (value = YYYY-MM-DD): exactDate
     Examples:
       (created_at,eq,today)                    Created today

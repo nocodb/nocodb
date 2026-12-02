@@ -4,6 +4,7 @@ import type CustomKnex from '~/db/CustomKnex';
 import type { Knex } from '~/db/CustomKnex';
 import type { IBaseModelSqlV2 } from '~/db/IBaseModelSqlV2';
 import { GenericDBQueryClient } from '~/dbQueryClient/generic';
+import { escapeBindingPlaceholders } from '~/helpers/sqlSanitize';
 
 export class PGDBQueryClient
   extends GenericDBQueryClient
@@ -30,7 +31,12 @@ export class PGDBQueryClient
     const knex = baseModel.dbDriver;
     const jsonBuildObject = knex.raw(
       `JSON_BUILD_OBJECT(${Object.keys(expressions)
-        .map((k) => `'${k}', ${expressions[k]}`)
+        .map(
+          (k) =>
+            `${escapeBindingPlaceholders(knex.raw('?', [k]).toQuery())}, ${
+              expressions[k]
+            }`,
+        )
         .join(', ')})`,
     );
     tQb.select(jsonBuildObject);

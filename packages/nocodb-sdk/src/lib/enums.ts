@@ -505,6 +505,7 @@ export enum AppEvents {
   APP_MEMBER_REMOVE = 'app.member.remove',
 
   CREDIT_GRANT = 'credit.grant',
+  CREDIT_REVOKE = 'credit.revoke',
   CREDIT_TOPUP = 'credit.topup',
   CREDITS_EXHAUSTED = 'credit.exhausted',
 

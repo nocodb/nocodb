@@ -1332,6 +1332,10 @@
       "nextYear": "the next year",
       "nextNumberOfDays": "the next number of days",
       "pastNumberOfDays": "the past number of days",
+      "nextNumberOfHours": "the next number of hours",
+      "pastNumberOfHours": "the past number of hours",
+      "nextNumberOfMinutes": "the next number of minutes",
+      "pastNumberOfMinutes": "the past number of minutes",
       "thisCalendarWeek": "this week",
       "thisCalendarMonth": "this month",
       "thisCalendarYear": "this year",
@@ -1351,6 +1355,10 @@
       "oneMonthFromNow": "one month from now",
       "daysAgo": "number of days ago",
       "daysFromNow": "number of days from now",
+      "hoursAgo": "number of hours ago",
+      "hoursFromNow": "number of hours from now",
+      "minutesAgo": "number of minutes ago",
+      "minutesFromNow": "number of minutes from now",
       "exactDate": "exact date",
       "exactMonth": "exact month"
     }
@@ -10133,7 +10141,7 @@
     "priceNotice": {
       "title": "From {date}, {plan} is billed per workspace seat.",
       "estimate": "Your estimate: {estimate}/mo (now {current}).",
-      "estimateDiscounted": "Your price with your discount: {estimate}/mo (now {current}).",
+      "estimateDiscounted": "Your price with your discount: {estimate}/mo for the first {months} months (now {current}).",
       "details": "How the new pricing works"
     },
     "appSeat": {
@@ -10251,6 +10259,8 @@
       "showDetails": "Show details",
       "packRow": "{count} pack",
       "boughtOn": "Bought {date}",
+      "platformRow": "{count} credits from NocoDB",
+      "addedOn": "Added {date}",
       "leftCount": "{count} left",
       "expiresOn": "Expires {date}",
       "planUsedFirst": "Plan credits are used first · {remaining} of {total} remaining this cycle",
@@ -10292,6 +10302,9 @@
         "rolloverEnd": "Top-up expired. Unused credits lapse {months} months after purchase",
         "topup": "Purchased a {count}-credit pack",
         "refund": "Purchase refunded. Credits removed",
+        "platformGrant": "Credits from NocoDB: {note}",
+        "platformRevoke": "Credits from NocoDB withdrawn",
+        "platformExpired": "Credits from NocoDB expired",
         "transferOut": "Moved to {title}",
         "transferOutGeneric": "Moved to another {scope}",
         "transferIn": "Received from {title}",

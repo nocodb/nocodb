@@ -4,7 +4,7 @@ import { ClientType, FormulaDataTypes, JSEPNode, UITypes } from 'nocodb-sdk';
 import commonFns, {
   escapePlaceholders,
   extractDatetimeFormat,
-  getDatetimeFormatTimezone,
+  getFormulaTimezone,
   isDatetimeInstantNode,
   isNumericValueArg,
   jsonPathFromLiteral,
@@ -157,7 +157,7 @@ const pgInstantInZone = (sql: string, timezone: string) =>
   )}')`;
 
 // the zone DATETIME_PARSE reads bare text in
-const pgTextZone = () => getDatetimeFormatTimezone() ?? 'UTC';
+const pgTextZone = () => getFormulaTimezone() ?? 'UTC';
 
 // text as an instant, bare text in DATETIME_PARSE's zone; NULL rather than a
 // failed query for a non-date, which `::timestamp` would raise on
@@ -169,7 +169,7 @@ const pgZoneWall = (sql: string, node?: ParsedFormulaNode) => {
   if (node?.dataType === FormulaDataTypes.STRING)
     return `(${pgTextInstant(sql)} AT TIME ZONE ${sqlString(pgTextZone())})`;
   return isDatetimeInstantNode(node)
-    ? pgInstantInZone(sql, pgTextZone())
+    ? pgInstantInZone(sql, getFormulaTimezone(node) ?? 'UTC')
     : `(${sql})::TIMESTAMP`;
 };
 
@@ -183,9 +183,9 @@ const pgDateCompareDialect: DateCompareSqlDialect = {
     return unit ? `date_trunc('${unit}', ${ts})` : ts;
   },
   datetimeLiteral: (iso) => `TIMESTAMP '${iso}'`,
-  // the zone DATETIME_FORMAT and TODAY() use
-  localInstant: (sql) => {
-    const timezone = getDatetimeFormatTimezone();
+  // the zone DATETIME_FORMAT and DATESTR read this node in
+  localInstant: (sql, node) => {
+    const timezone = getFormulaTimezone(node);
     return timezone ? pgInstantInZone(sql, timezone) : sql;
   },
 };
@@ -518,19 +518,23 @@ const pg = {
       ),
     };
   },
+  // the date in the zone DATETIME_FORMAT renders in
   DATESTR: async ({ fn, knex, pt }: MapFnArgs) => {
+    let dateExpr = `(${(await fn(pt?.arguments[0])).builder})`;
+    const timezone = getFormulaTimezone(pt?.arguments[0]);
+    if (timezone && isDatetimeInstantNode(pt?.arguments[0])) {
+      dateExpr = pgInstantInZone(dateExpr, timezone);
+    }
     return {
       builder: knex.raw(
-        `TO_CHAR((${
-          (await fn(pt?.arguments[0])).builder
-        }), 'YYYY-MM-DD')::text`,
+        escapePlaceholders(`TO_CHAR(${dateExpr}, 'YYYY-MM-DD')::text`),
       ),
     };
   },
   DATETIME_FORMAT: async ({ fn, knex, pt }: MapFnArgs) => {
     const format = extractDatetimeFormat(pt);
     let dateExpr = `${(await fn(pt?.arguments[0])).builder}`;
-    const timezone = getDatetimeFormatTimezone();
+    const timezone = getFormulaTimezone(pt?.arguments[0]);
     if (timezone && isDatetimeInstantNode(pt?.arguments[0])) {
       dateExpr = pgInstantInZone(dateExpr, timezone);
     }
@@ -590,7 +594,7 @@ const pg = {
   // the date in the same zone DATETIME_FORMAT renders in; NOW() runs per query,
   // so a cached plan stays correct
   TODAY: async ({ knex }: MapFnArgs) => {
-    const timezone = (getDatetimeFormatTimezone() ?? 'UTC').replace(/'/g, "''");
+    const timezone = (getFormulaTimezone() ?? 'UTC').replace(/'/g, "''");
     return {
       builder: knex.raw(`((NOW() AT TIME ZONE '${timezone}')::date)`),
     };
@@ -612,7 +616,7 @@ const pg = {
           getDatetimeParseHandler(ClientType.PG).build(
             `${value.toQuery()}`,
             pt.arguments[1]?.value,
-            getDatetimeFormatTimezone() ?? 'UTC',
+            getFormulaTimezone() ?? 'UTC',
           ),
         ),
       ),
@@ -881,14 +885,14 @@ const pg = {
     if (kind === 'money') {
       // pg has no money → float8 cast, and money text follows `lc_monetary`.
       // Money is always finite, so it needs no Infinity/NaN guard.
-      return { builder: knex.raw(`(:value)::NUMERIC::FLOAT8`, { value }) };
+      return { builder: knex.raw(`(?)::NUMERIC::FLOAT8`, [value]) };
     }
     if (kind) {
       // IEEE arithmetic and stored numeric/float8 values can be Infinity/NaN
       return {
         builder: knex.raw(
-          `NULLIF(NULLIF(NULLIF((:value)::FLOAT8, 'Infinity'), '-Infinity'), 'NaN')`,
-          { value },
+          `NULLIF(NULLIF(NULLIF((?)::FLOAT8, 'Infinity'), '-Infinity'), 'NaN')`,
+          [value],
         ),
       };
     }
@@ -896,12 +900,10 @@ const pg = {
     return {
       builder: knex.raw(
         `CASE
-  WHEN (:value)::TEXT ~ '[.][^.]*[.]' THEN NULL
-  ELSE POW(-1, LENGTH(REGEXP_REPLACE((:value)::TEXT, '[^-]', '', 'g'))) * NULLIF(NULLIF(REGEXP_REPLACE((:value)::TEXT, '[^\\d.]+', '', 'g'), ''), '.')::NUMERIC / CASE WHEN STRPOS((:value)::TEXT, '%') > 0 THEN 100 ELSE 1 END
+  WHEN (?)::TEXT ~ '[.][^.]*[.]' THEN NULL
+  ELSE POW(-1, LENGTH(REGEXP_REPLACE((?)::TEXT, '[^-]', '', 'g'))) * NULLIF(NULLIF(REGEXP_REPLACE((?)::TEXT, '[^\\d.]+', '', 'g'), ''), '.')::NUMERIC / CASE WHEN STRPOS((?)::TEXT, '%') > 0 THEN 100 ELSE 1 END
 END`,
-        {
-          value,
-        },
+        [value, value, value, value],
       ),
     };
   },

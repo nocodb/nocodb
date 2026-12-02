@@ -533,6 +533,9 @@ const _legacyToCanonical = {
   'US/Samoa': 'Pacific/Pago_Pago',
   'W-SU': 'Europe/Moscow',
   Zulu: 'Etc/UTC',
+  // what a UTC host reports; Intl.supportedValuesOf leaves them out
+  UTC: 'Etc/UTC',
+  GMT: 'Etc/GMT',
 } as Record<string, string>;
 
 const _timezoneAliases: Record<string, string> = { ..._legacyToCanonical };

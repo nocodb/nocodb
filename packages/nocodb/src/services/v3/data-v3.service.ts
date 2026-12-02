@@ -1,4 +1,5 @@
 import {
+  isArrayShapeLtar,
   isLinksOrLTAR,
   isVirtualCol,
   NcApiVersion,
@@ -649,6 +650,8 @@ export class DataV3Service {
         const key = dataWrapper(record.fields).getColumnKeyName(column);
         const value = record.fields[key];
         if (value === null || value === undefined) continue;
+        // A to-many `0` / `""` is an empty-link echo, dropped by the transform.
+        if (!value && isArrayShapeLtar(column)) continue;
 
         const entries = Array.isArray(value) ? value : [value];
         if (!entries.some(isDisplayValue)) continue;
@@ -691,6 +694,43 @@ export class DataV3Service {
     }
   }
 
+  /**
+   * A to-many link takes an array. A bare id or display value there is read as
+   * "link exactly this one record", so echoing a read back - where a to-many
+   * link is a count - silently replaced every link with one to the record whose
+   * id equalled the count (#10712). `isArrayShapeLtar` is the same rule the v3
+   * read uses to decide array vs object, so writes now accept what reads emit.
+   * `0` and `""` (an echo of no links) are dropped by the transform instead.
+   */
+  private assertArrayShapeLinks(
+    context: NcContext,
+    fields: any,
+    ltarColumns: Column[],
+    option?: { byDisplayValue?: boolean },
+  ): void {
+    if (!fields || typeof fields !== 'object' || Array.isArray(fields)) return;
+
+    for (const column of ltarColumns) {
+      if (!isArrayShapeLtar(column)) continue;
+
+      const value = fields[dataWrapper(fields).getColumnKeyName(column)];
+      // Objects are left alone: `{id}` states a single target explicitly,
+      // while a count echo is always a bare number.
+      if (typeof value !== 'string' && typeof value !== 'number') continue;
+      if (!value) continue;
+
+      const single = JSON.stringify(
+        option?.byDisplayValue ? [value] : [{ id: value }],
+      );
+      NcError.get(context).unprocessableEntity(
+        `Link field '${column.title}' links many records, so it takes an array. ` +
+          `Omit the field to leave its links unchanged, send ${single} to link ` +
+          `only that record, or [] to unlink all. ` +
+          `A bare value would replace every link on this record.`,
+      );
+    }
+  }
+
   private async transformLTARFieldsToInternal(
     context: NcContext,
     fields: any,
@@ -702,6 +742,7 @@ export class DataV3Service {
     if (!fields || typeof fields !== 'object' || Array.isArray(fields)) {
       return fields ?? {};
     }
+    this.assertArrayShapeLinks(context, fields, ltarColumns);
     const transformedFields = { ...fields };
     const getPrimaryKey = (column: Column) => {
       return option?.skipSubstitutingColumnIds ? column.id : column.title;
@@ -709,6 +750,14 @@ export class DataV3Service {
 
     for (const column of ltarColumns) {
       const key = dataWrapper(fields).getColumnKeyName(column);
+      // A to-many `0` / `""` echoes a record with no links: leave them alone.
+      if (
+        (fields[key] === 0 || fields[key] === '') &&
+        isArrayShapeLtar(column)
+      ) {
+        delete transformedFields[key];
+        continue;
+      }
       if (fields[key]) {
         const info = await this.getRelatedModelInfo(context, column);
 
@@ -1153,6 +1202,14 @@ export class DataV3Service {
 
     // 4. Transform LTAR fields
     const ltarColumns = columns.filter((col) => isLinksOrLTAR(col));
+
+    // Before resolution, which would turn a bare display value into `{id}` and
+    // hide it from the array-shape check.
+    for (const record of records) {
+      this.assertArrayShapeLinks(context, record?.fields, ltarColumns, {
+        byDisplayValue: true,
+      });
+    }
 
     // Resolve any link targets given as display values into {id} form before
     // the normal transform runs, so everything downstream still sees ids.

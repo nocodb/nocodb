@@ -56,6 +56,10 @@ export const STRUCTURED_FILTER_SUB_OPERATORS = [
   'oneMonthFromNow',
   'daysAgo',
   'daysFromNow',
+  'hoursAgo',
+  'hoursFromNow',
+  'minutesAgo',
+  'minutesFromNow',
   'exactDate',
   ...IS_WITHIN_COMPARISON_SUB_OPS,
 ] as const;

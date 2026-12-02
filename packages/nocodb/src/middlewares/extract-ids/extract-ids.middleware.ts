@@ -38,6 +38,7 @@ import type {
   NestMiddleware,
 } from '@nestjs/common';
 import { resolveShareAccessSource } from '~/helpers/accessSource';
+import { resolveRequestTimezones } from '~/helpers/requestTimezone';
 import { hasModelRoleVisibilityAccess } from '~/helpers/tableHelpers';
 import {
   AutomationSection,
@@ -159,7 +160,7 @@ export class ExtractIdsMiddleware implements NestMiddleware, CanActivate {
         tab_id: req.ncTabId,
         nc_site_url: req.ncSiteUrl,
         // same as legacyExtractIds, so v1/v3 honour it like v2
-        timezone: query.whereTz,
+        ...resolveRequestTimezones(req, req.ncApiVersion),
         permissions: [],
       };
 
@@ -555,7 +556,7 @@ export class ExtractIdsMiddleware implements NestMiddleware, CanActivate {
       base_id: RootScopes.BYPASS,
       api_version: getApiVersionFromUrl(req.route.path),
       socket_id: req.headers['xc-socket-id'],
-      timezone: req.query?.whereTz,
+      ...resolveRequestTimezones(req, getApiVersionFromUrl(req.route.path)),
     };
     req.ncApiVersion = context.api_version;
     req.ncSocketId = context.socket_id;
@@ -1115,6 +1116,7 @@ export class ExtractIdsMiddleware implements NestMiddleware, CanActivate {
       tab_id: req.ncTabId,
       nc_site_url: req.ncSiteUrl,
       timezone: context.timezone,
+      readTimezone: context.readTimezone,
       is_api_token: req.user?.is_api_token,
       permissions: [],
       ...(params.publicDataUuid ||

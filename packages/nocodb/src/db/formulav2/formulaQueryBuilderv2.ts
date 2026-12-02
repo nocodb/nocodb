@@ -16,6 +16,7 @@ import { DBErrorExtractor } from 'src/helpers/db-error/extractor';
 import { stripQueryFromDbMessage } from 'src/helpers/db-error/utils';
 import genRollupSelectv2 from '../genRollupSelectv2';
 import { assertParsedTreeFunctions } from './assertParsedTreeFunctions';
+import { runWithFormulaTimezone } from './formula-timezone-scope';
 import { getLmtSyntheticFormula } from './lmtSyntheticFormula';
 import { lmbFieldQueryBuilder } from './lmbFieldQueryBuilder';
 import { lookupOrLtarBuilder } from './lookup-or-ltar-builder';
@@ -941,25 +942,27 @@ export default async function formulaQueryBuilderv2({
       });
     }
     // generate qb
-    qb = await _formulaQueryBuilder({
-      baseModelSqlv2,
-      _tree,
-      model,
-      aliasToColumn,
-      tableAlias,
-      columnIdToUidt,
-      column,
-      parsedTree:
-        parsedTree ??
-        (await column
-          ?.getColOptions<FormulaColumn | ButtonColumn>()
-          .then((formula) => formula?.getParsedTree())),
-      baseUsers,
-      parentColumns,
-      columns,
-      getAliasCount,
-      formulaBuilderCache,
-    });
+    qb = await runWithFormulaTimezone(context, columns, async () =>
+      _formulaQueryBuilder({
+        baseModelSqlv2,
+        _tree,
+        model,
+        aliasToColumn,
+        tableAlias,
+        columnIdToUidt,
+        column,
+        parsedTree:
+          parsedTree ??
+          (await column
+            ?.getColOptions<FormulaColumn | ButtonColumn>()
+            .then((formula) => formula?.getParsedTree())),
+        baseUsers,
+        parentColumns,
+        columns,
+        getAliasCount,
+        formulaBuilderCache,
+      }),
+    );
     let sqlLength = 0;
     try {
       sqlLength = qb?.builder?.toSQL?.().sql?.length ?? 0;

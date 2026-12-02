@@ -1,7 +1,8 @@
 import fs from 'fs';
 import path from 'path';
 import { NcError } from '~/helpers/catchError';
-import { getToolDir } from '~/utils/nc-config';
+import Noco from '~/Noco';
+import { getToolDir, jdbcToXcConfig } from '~/utils/nc-config';
 
 /**
  * Resolve a path to its real filesystem target.
@@ -91,10 +92,60 @@ export function isSameSqliteFile(a: unknown, b: unknown): boolean {
   return ca === cb || sameFile(fileId(ca), fileId(cb));
 }
 
+/** Filename a knex config opens, or undefined when it is not SQLite. */
+function sqliteFilenameOf(config: unknown): unknown {
+  const c = config as { client?: unknown; connection?: unknown } | undefined;
+  if (!String(c?.client ?? '').includes('sqlite')) return undefined;
+  return typeof c.connection === 'string'
+    ? c.connection
+    : (c.connection as { filename?: unknown } | undefined)?.filename;
+}
+
 /**
- * Reject SQLite filenames that point at NocoDB's own state (`noco.db`,
- * `nc_data.db`, `nc_minimal_dbs/`). SQLite is not a supported production
- * database on cloud; self-host operators are trusted for everything else.
+ * SQLite files NocoDB opens itself, wherever the env points them: the meta DB
+ * (`NC_DB` / `NC_DB_JSON`, already loaded into `Noco.config`) and the data DB
+ * (`NC_DATA_DB*`, `DATA_DATABASE_URL`). The data DB is parsed here
+ * synchronously because this guard runs synchronously.
+ */
+function configuredInternalDbFilenames(): unknown[] {
+  const names: unknown[] = [sqliteFilenameOf(Noco.config?.meta?.db)];
+  try {
+    const dataUrl = process.env.NC_DATA_DB;
+    if (dataUrl) {
+      const url = new URL(dataUrl);
+      if (url.protocol.startsWith('sqlite3')) {
+        names.push(
+          url.searchParams.get('d') || url.searchParams.get('database'),
+        );
+      }
+    }
+    const dataJson =
+      process.env.NC_DATA_DB_JSON ||
+      (process.env.NC_DATA_DB_JSON_FILE
+        ? fs.readFileSync(process.env.NC_DATA_DB_JSON_FILE, 'utf8')
+        : undefined);
+    if (dataJson) {
+      names.push(sqliteFilenameOf(JSON.parse(dataJson)));
+    }
+  } catch {
+    // Malformed data DB config fails when the connection opens.
+  }
+  try {
+    const jdbcUrl = process.env.DATA_DATABASE_URL;
+    if (jdbcUrl) {
+      names.push(sqliteFilenameOf(jdbcToXcConfig(jdbcUrl)));
+    }
+  } catch {
+    // Malformed URL fails when the connection opens.
+  }
+  return names;
+}
+
+/**
+ * Reject SQLite filenames that point at NocoDB's own state (the meta and data
+ * DBs, `noco.db`, `nc_data.db`, `nc_minimal_dbs/`). SQLite is not a supported
+ * production database on cloud; self-host operators are trusted for everything
+ * else.
  *
  * Returns the canonical path so what gets persisted is the file that will
  * actually be opened — a later re-validation of the stored config then reaches
@@ -113,6 +164,15 @@ export function validateSqliteFilename(rawFilename: unknown): string {
   const internalDbs = [
     path.join(toolDir, 'noco.db'),
     path.join(toolDir, 'nc_data.db'),
+    ...configuredInternalDbFilenames()
+      .filter(
+        (name): name is string =>
+          typeof name === 'string' &&
+          name.length > 0 &&
+          name !== ':memory:' &&
+          !name.includes('\0'),
+      )
+      .map(canonicalize),
   ];
   if (
     internalDbs.includes(resolved) ||

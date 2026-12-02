@@ -18,6 +18,10 @@ import {
   isBooleanFormulaType,
   pgBooleanAsNumberSql,
 } from '~/db/formulav2/formula-query-builder.helpers';
+import {
+  getScopedColumnTimezone,
+  getScopedRequestTimezone,
+} from '~/db/formulav2/formula-timezone-scope';
 
 // For SQL assembled by hand into a bindingless `knex.raw`: an outer `toQuery()`
 // fills every `?` with the next binding, even inside a string literal, so a
@@ -238,6 +242,18 @@ export function getDatetimeFormatTimezone(): string | undefined {
   return timezone;
 }
 
+// The zone a pg formula reads instants in: a referenced field's own display
+// zone, else the request's (`xc-timezone`), else the server's. Undefined for UTC.
+export function getFormulaTimezone(node?: MapFnArgs['pt']): string | undefined {
+  const timezone =
+    (node?.type === JSEPNode.IDENTIFIER &&
+      getScopedColumnTimezone(node.referencedColumn?.id)) ||
+    getScopedRequestTimezone();
+  if (!timezone) return getDatetimeFormatTimezone();
+  const canonical = getCanonicalTimezone(getNodejsTimezone(timezone));
+  return UTC_TIMEZONE_REGEX.test(canonical) ? undefined : canonical;
+}
+
 // shared with the SDK, which classifies a referenced formula by it
 export { isDatetimeInstantNode } from 'nocodb-sdk';
 
@@ -313,7 +329,9 @@ export async function treatArgAsConditionalExp(
   const condArg = (await args.fn(argument)).builder;
 
   let condStr: string;
-  let bindings = {};
+  // Positional `?`, not named `:condArg`: knex's named replace expands `$'`
+  // in a raw value (a formula string literal), breaking out of its quotes.
+  let bindings: Knex.RawBinding[] = [];
 
   // based on the data type of the argument, we need to handle the condition
   // if string - value is not null and not empty then true
@@ -322,17 +340,18 @@ export async function treatArgAsConditionalExp(
   // if date - value is not null then true
   switch (argument.dataType as FormulaDataTypes) {
     case FormulaDataTypes.NUMERIC:
-      condStr = `(:condArg) IS NOT NULL AND (:condArg) != 0`;
-      bindings = { condArg };
+      condStr = `(?) IS NOT NULL AND (?) != 0`;
+      bindings = [condArg, condArg];
       break;
     case FormulaDataTypes.STRING:
       // Oracle treats '' as NULL — the != '' arm is never true there (and
       // is illegal on CLOBs), so IS NOT NULL alone is the equivalent check.
       condStr =
         args.knex.clientType() === 'oracledb'
-          ? `(:condArg) IS NOT NULL`
-          : `(:condArg) IS NOT NULL AND (:condArg) != ''`;
-      bindings = { condArg };
+          ? `(?) IS NOT NULL`
+          : `(?) IS NOT NULL AND (?) != ''`;
+      bindings =
+        args.knex.clientType() === 'oracledb' ? [condArg] : [condArg, condArg];
       break;
     case FormulaDataTypes.BOOLEAN: {
       // T-SQL and Oracle have no `false` literal; use 0 (matches bit /
@@ -340,13 +359,13 @@ export async function treatArgAsConditionalExp(
       const falseLit = ['mssql', 'oracledb'].includes(args.knex.clientType())
         ? '0'
         : 'false';
-      condStr = `(:condArg) IS NOT NULL AND (:condArg) != ${falseLit}`;
-      bindings = { condArg };
+      condStr = `(?) IS NOT NULL AND (?) != ${falseLit}`;
+      bindings = [condArg, condArg];
       break;
     }
     case FormulaDataTypes.DATE:
-      condStr = `(:condArg) IS NOT NULL`;
-      bindings = { condArg };
+      condStr = `(?) IS NOT NULL`;
+      bindings = [condArg];
       break;
     case FormulaDataTypes.COND_EXP: {
       // A comparison (`x > 0`, `a = b`, …) or AND / OR. On MSSQL both are
@@ -369,8 +388,8 @@ export async function treatArgAsConditionalExp(
         args.knex.clientType() === 'mssql' &&
         (isComparison || isLogicalCall)
       ) {
-        condStr = `(:condArg) <> 0`;
-        bindings = { condArg };
+        condStr = `(?) <> 0`;
+        bindings = [condArg];
       }
       break;
     }
@@ -891,8 +910,8 @@ export default {
     const query = (await args.fn(args.pt.arguments[0])).builder;
     return {
       builder: args.knex.raw(
-        `CASE WHEN :query >= 0 THEN CEIL((:query) / 2.0) * 2 \n ELSE FLOOR((:query + 2) / 2.0) * 2 - 2\n END`,
-        { query },
+        `CASE WHEN ? >= 0 THEN CEIL((?) / 2.0) * 2 \n ELSE FLOOR((? + 2) / 2.0) * 2 - 2\n END`,
+        [query, query, query],
       ),
     };
   },
@@ -900,8 +919,8 @@ export default {
     const query = (await args.fn(args.pt.arguments[0])).builder;
     return {
       builder: args.knex.raw(
-        `CASE WHEN :query >= 0 THEN CEIL((:query - 1) / 2.0) * 2 + 1 \n ELSE FLOOR((:query + 1) / 2.0) * 2 - 1\n END`,
-        { query },
+        `CASE WHEN ? >= 0 THEN CEIL((? - 1) / 2.0) * 2 + 1 \n ELSE FLOOR((? + 1) / 2.0) * 2 - 1\n END`,
+        [query, query, query],
       ),
     };
   },

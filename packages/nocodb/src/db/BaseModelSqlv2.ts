@@ -4061,14 +4061,14 @@ class BaseModelSqlv2 implements IBaseModelSqlV2 {
       const aiPkCol = this.model.primaryKeys.find((pk) => pk.ai);
       const agPkCol = this.model.primaryKeys.find((pk) => pk.meta?.ag);
 
-      // When `typecast` is true, validate sequentially — missing select
-      // options are added inline via `Column.update`, and concurrent
-      // validates would race on the option-title unique constraint.
-      // Without typecast there's no Column.update, so concurrent is safe.
+      // Typecast: missing select options are added once, after every row
+      // has passed validation, so a rejected batch adds none.
       if (!raw && typecast) {
+        const missingOptions = new Map<Column, Set<any>>();
         for (const d of datas) {
-          await this.validate(d, columns, { typecast });
+          await this.validate(d, columns, { typecast, missingOptions });
         }
+        await this.appendCollectedOptions(missingOptions);
       }
 
       const preparedDatas = raw
@@ -4944,9 +4944,16 @@ class BaseModelSqlv2 implements IBaseModelSqlV2 {
 
       // validate update data
       if (!raw) {
+        // Options are added only once every row has passed validation.
+        const missingOptions = new Map<Column, Set<any>>();
         for (const d of datas) {
-          await this.validate(d, columns, { allowSystemColumn, typecast });
+          await this.validate(d, columns, {
+            allowSystemColumn,
+            typecast,
+            missingOptions,
+          });
         }
+        await this.appendCollectedOptions(missingOptions);
       }
 
       const mapColumns = formMappingColumns(this.model, formColumns);
@@ -5627,7 +5634,12 @@ class BaseModelSqlv2 implements IBaseModelSqlV2 {
     while (true) {
       const pkQb = qb.clone().clear('select');
       for (const pk of this.model.primaryKeys) {
-        pkQb.select(this.dbDriver.raw('?? as ??', [pk.column_name, pk.title]));
+        pkQb.select(
+          rawFromBuilder(
+            this.dbDriver,
+            this.dbDriver.raw('?? as ??', [pk.column_name, pk.title]),
+          ),
+        );
       }
       pkQb.limit(batchSize).offset(batchStart);
       // Every PK column, not just the first — limit/offset paging needs a total
@@ -7066,12 +7078,20 @@ class BaseModelSqlv2 implements IBaseModelSqlV2 {
     {
       typecast,
       allowSystemColumn,
-    }: { typecast?: boolean; allowSystemColumn?: boolean } = {
+      missingOptions,
+    }: {
+      typecast?: boolean;
+      allowSystemColumn?: boolean;
+      // Typecast: collects missing options for the caller to add once every
+      // row has passed; without it, this row's are added once it passes.
+      missingOptions?: Map<Column, Set<any>>;
+    } = {
       typecast: false,
       allowSystemColumn: false,
     },
   ): Promise<boolean> {
     const cols = columns || (await this.model.getColumns());
+    const rowMissingOptions = missingOptions ?? new Map<Column, Set<any>>();
     // let cols = Object.keys(this.columns);
     for (let i = 0; i < cols.length; ++i) {
       const column = this.model.columns[i];
@@ -7122,34 +7142,7 @@ class BaseModelSqlv2 implements IBaseModelSqlV2 {
         await this.validateOptions(column, data);
       } catch (ex) {
         if (ex instanceof OptionsNotExistsError && typecast) {
-          const options = await SelectOption.appendMissing(
-            this.context,
-            column,
-            ex.options,
-          );
-          // The request's meta cache still holds the options from before the append.
-          this.context.cacheMap?.clear();
-          column.colOptions = { options };
-          const UpdatedColumn = await Column.get(this.context, {
-            colId: column.id,
-          });
-
-          const table = await Model.getWithInfo(this.context, {
-            id: column.fk_model_id,
-          });
-
-          NocoSocket.broadcastEvent(this.context, {
-            event: EventType.META_EVENT,
-            payload: {
-              action: 'column_update',
-              payload: {
-                table: tableForBroadcast(table),
-                column: UpdatedColumn,
-                // Appending options leaves every existing row as it was.
-                skipDataReload: true,
-              },
-            },
-          });
+          this.collectMissingOptions(rowMissingOptions, column, ex.options);
         } else {
           throw ex;
         }
@@ -7172,6 +7165,9 @@ class BaseModelSqlv2 implements IBaseModelSqlV2 {
         apiVersion: this.context.api_version,
         customValidators: customValidators as any,
       });
+    }
+    if (!missingOptions) {
+      await this.appendCollectedOptions(rowMissingOptions);
     }
     return true;
   }
@@ -7226,6 +7222,21 @@ class BaseModelSqlv2 implements IBaseModelSqlV2 {
     column: Column<any>,
     insertOrUpdateObject: Record<string, any>,
   ) {
+    const res = await this.findMissingOptions(column, insertOrUpdateObject);
+    if (res?.missing.length) {
+      NcError.get(this.context).optionsNotExists({
+        columnTitle: column.title,
+        validOptions: res.options,
+        options: res.missing,
+      });
+    }
+  }
+
+  /** Values of a select cell that aren't options of the column yet. */
+  protected async findMissingOptions(
+    column: Column<any>,
+    insertOrUpdateObject: Record<string, any>,
+  ): Promise<{ options: string[]; missing: any[] } | undefined> {
     // if SingleSelect or MultiSelect, then validate the options
     if (
       !(
@@ -7275,13 +7286,88 @@ class BaseModelSqlv2 implements IBaseModelSqlV2 {
         notExistedOptions.push(val);
       }
     }
-    if (notExistedOptions.length > 0) {
-      NcError.get(this.context).optionsNotExists({
-        columnTitle,
-        validOptions: options,
-        options: notExistedOptions,
-      });
+    return { options, missing: notExistedOptions };
+  }
+
+  protected collectMissingOptions(
+    missingOptions: Map<Column, Set<any>>,
+    column: Column,
+    titles: any[],
+  ) {
+    const titlesOfColumn = missingOptions.get(column) ?? new Set<any>();
+    titles.forEach((title) => titlesOfColumn.add(title));
+    missingOptions.set(column, titlesOfColumn);
+  }
+
+  /** Typecast: adds the options `validate` found missing, one append per column. */
+  protected async appendCollectedOptions(
+    missingOptions: Map<Column, Set<any>>,
+    broadcast = true,
+  ) {
+    for (const [column, titles] of missingOptions) {
+      await this.appendSelectOptions(column, [...titles], broadcast);
     }
+  }
+
+  /** Creates `titles` as options of `column` and refreshes what the request holds. */
+  protected async appendSelectOptions(
+    column: Column,
+    titles: any[],
+    broadcast: boolean,
+  ) {
+    const options = await SelectOption.appendMissing(
+      this.context,
+      column,
+      titles,
+    );
+    column.colOptions = { options };
+
+    // Refresh only what can hold this column in the request's meta cache. The
+    // getColOptions entry gets the new options, so rebuilds don't reread the
+    // whole list; the rest is dropped. Instances still held elsewhere (e.g. a
+    // Model cached by alias) share the column objects updated above.
+    const cacheMap = this.context.cacheMap;
+    if (cacheMap) {
+      for (const key of [...cacheMap.keys()]) {
+        // Column.getColOptions `<colId>`
+        if (key.endsWith(`:${column.id}`)) {
+          cacheMap.set(key, Promise.resolve(column.colOptions));
+        } else if (
+          // Column.get `<colId>:[d]`
+          key.endsWith(`:${column.id}:`) ||
+          key.endsWith(`:${column.id}:d`) ||
+          // Column.list `<modelId>:<viewId>:[d]`, Model.get / getByIdOrName `<modelId>:[d]`
+          key.includes(`:${column.fk_model_id}:`) ||
+          // Model.getByAliasOrId `<baseId>:<sourceId>:<modelId>`
+          key.endsWith(`:${column.fk_model_id}`)
+        ) {
+          cacheMap.delete(key);
+        }
+      }
+    }
+
+    if (!broadcast) return;
+
+    const UpdatedColumn = await Column.get(this.context, {
+      colId: column.id,
+    });
+
+    const table = await Model.getWithInfo(this.context, {
+      id: column.fk_model_id,
+    });
+
+    NocoSocket.broadcastEvent(this.context, {
+      event: EventType.META_EVENT,
+      payload: {
+        action: 'column_update',
+        payload: {
+          table: tableForBroadcast(table),
+          column: UpdatedColumn,
+          // Appending options leaves every existing row as it was.
+          skipDataReload: true,
+        },
+      },
+    });
   }
 
   async addChild({
@@ -12448,10 +12534,13 @@ class BaseModelSqlv2 implements IBaseModelSqlV2 {
           .clone()
           .clear('select')
           .select(
-            this.dbDriver.raw('?? as ??', [
-              this.model.primaryKey.column_name,
-              this.model.primaryKey.title,
-            ]),
+            rawFromBuilder(
+              this.dbDriver,
+              this.dbDriver.raw('?? as ??', [
+                this.model.primaryKey.column_name,
+                this.model.primaryKey.title,
+              ]),
+            ),
           )
           .limit(batchSize)
           .offset(batchStart)

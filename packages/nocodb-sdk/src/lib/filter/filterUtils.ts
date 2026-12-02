@@ -722,6 +722,50 @@ export const comparisonSubOpList = (
           UITypes.CreatedTime,
         ],
       },
+      {
+        text: 'the next number of hours',
+        i18nKey: 'filterOperation.subOp.nextNumberOfHours',
+        value: 'nextNumberOfHours',
+        ignoreVal: false,
+        includedTypes: [
+          UITypes.DateTime,
+          UITypes.LastModifiedTime,
+          UITypes.CreatedTime,
+        ],
+      },
+      {
+        text: 'the past number of hours',
+        i18nKey: 'filterOperation.subOp.pastNumberOfHours',
+        value: 'pastNumberOfHours',
+        ignoreVal: false,
+        includedTypes: [
+          UITypes.DateTime,
+          UITypes.LastModifiedTime,
+          UITypes.CreatedTime,
+        ],
+      },
+      {
+        text: 'the next number of minutes',
+        i18nKey: 'filterOperation.subOp.nextNumberOfMinutes',
+        value: 'nextNumberOfMinutes',
+        ignoreVal: false,
+        includedTypes: [
+          UITypes.DateTime,
+          UITypes.LastModifiedTime,
+          UITypes.CreatedTime,
+        ],
+      },
+      {
+        text: 'the past number of minutes',
+        i18nKey: 'filterOperation.subOp.pastNumberOfMinutes',
+        value: 'pastNumberOfMinutes',
+        ignoreVal: false,
+        includedTypes: [
+          UITypes.DateTime,
+          UITypes.LastModifiedTime,
+          UITypes.CreatedTime,
+        ],
+      },
       ...(
         [
           ['thisCalendarWeek', 'this week'],
@@ -898,6 +942,50 @@ export const comparisonSubOpList = (
               UITypes.LastModifiedTime,
               UITypes.CreatedTime,
             ]),
+      ],
+    },
+    {
+      text: 'number of hours ago',
+      i18nKey: 'filterOperation.subOp.hoursAgo',
+      value: 'hoursAgo',
+      ignoreVal: false,
+      includedTypes: [
+        UITypes.DateTime,
+        UITypes.LastModifiedTime,
+        UITypes.CreatedTime,
+      ],
+    },
+    {
+      text: 'number of hours from now',
+      i18nKey: 'filterOperation.subOp.hoursFromNow',
+      value: 'hoursFromNow',
+      ignoreVal: false,
+      includedTypes: [
+        UITypes.DateTime,
+        UITypes.LastModifiedTime,
+        UITypes.CreatedTime,
+      ],
+    },
+    {
+      text: 'number of minutes ago',
+      i18nKey: 'filterOperation.subOp.minutesAgo',
+      value: 'minutesAgo',
+      ignoreVal: false,
+      includedTypes: [
+        UITypes.DateTime,
+        UITypes.LastModifiedTime,
+        UITypes.CreatedTime,
+      ],
+    },
+    {
+      text: 'number of minutes from now',
+      i18nKey: 'filterOperation.subOp.minutesFromNow',
+      value: 'minutesFromNow',
+      ignoreVal: false,
+      includedTypes: [
+        UITypes.DateTime,
+        UITypes.LastModifiedTime,
+        UITypes.CreatedTime,
       ],
     },
     {

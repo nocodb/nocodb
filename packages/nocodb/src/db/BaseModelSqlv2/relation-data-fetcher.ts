@@ -498,6 +498,8 @@ export const relationDataFetcher = (param: {
                 .as('list'),
             ),
             childColumns,
+            // Same shape as hmList, whatever the batch size.
+            { apiVersion: apiVersion ?? NcApiVersion.V2 },
           ),
         );
         const proto = await childBaseModel.getProto();
@@ -686,6 +688,9 @@ export const relationDataFetcher = (param: {
       const children = await refBaseModel.execAndParse(
         qb,
         await refTable.getColumns(),
+        // Without this the linked rows skip the v3 conversions the owner row
+        // gets, so a v3 read returned MultiSelect as "a,b" (#10712).
+        { apiVersion: apiVersion ?? NcApiVersion.V2 },
       );
       const proto = await refBaseModel.getProto();
 
@@ -1000,6 +1005,8 @@ export const relationDataFetcher = (param: {
         const children = await childBaseModel.execAndParse(
           qb,
           await childTable.getColumns(),
+          // See mmList: the linked rows need the caller's api version too.
+          { apiVersion: apiVersion ?? NcApiVersion.V2 },
         );
 
         const proto = await childBaseModel.getProto();
@@ -1232,6 +1239,8 @@ export const relationDataFetcher = (param: {
             !needsUnionMemberWrap(baseModel),
           ),
           refColumns,
+          // Same shape as mmList, whatever the batch size.
+          { apiVersion: apiVersion ?? NcApiVersion.V2 },
         ),
       );
 

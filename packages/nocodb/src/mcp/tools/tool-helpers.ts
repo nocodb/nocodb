@@ -1,6 +1,10 @@
 import { z } from 'zod';
 import { isLinksOrLTAR, ProjectRoles } from 'nocodb-sdk';
-import type { McpServer } from '@modelcontextprotocol/server';
+import { isInputRequiredResult } from '@modelcontextprotocol/server';
+import type {
+  InputRequiredResult,
+  McpServer,
+} from '@modelcontextprotocol/server';
 import type { NcContext, NcRequest, UserType } from 'nocodb-sdk';
 import type {
   McpToolAcl,
@@ -109,6 +113,7 @@ export const FAN_OUT_OPS = [
 export type FanOutOp = (typeof FAN_OUT_OPS)[number];
 
 /** What `runTool` hands back — the MCP content envelope every tool returns. */
+// A tool that asks the user first returns the `input_required` result as is.
 export type McpToolResult = Awaited<ReturnType<typeof runTool>>;
 
 interface McpToolIds {
@@ -221,17 +226,22 @@ const MCP_STRUCTURED_PAYLOAD = Symbol('mcpStructuredPayload');
 export async function runTool(
   fn: () => Promise<unknown>,
   opts?: { compact?: boolean },
-): Promise<{
-  content: McpContentBlock[];
-  isError?: boolean;
-  [MCP_STRUCTURED_PAYLOAD]?: Record<string, unknown>;
-}> {
+): Promise<
+  | {
+      content: McpContentBlock[];
+      isError?: boolean;
+      [MCP_STRUCTURED_PAYLOAD]?: Record<string, unknown>;
+    }
+  | InputRequiredResult
+> {
   try {
     // A write that returns 200 plus the full object encodes "applied",
     // "dropped" and "stored but inert" identically. Anything the services
     // flagged is surfaced alongside the payload so the caller does not have
     // to diff a re-read to find out which one happened.
     const [result, warnings] = await collectV3Warnings(fn);
+
+    if (isInputRequiredResult(result)) return result;
 
     if (result && typeof result === 'object' && MCP_CONTENT_BLOCKS in result) {
       return {
@@ -322,8 +332,9 @@ export function deletionReceipt(
  * `outputSchema` for a tool that answers with `deletionReceipt`. Loose: the
  * collateral, and any `warnings`, ride alongside the fixed keys.
  */
+// `deleted: false` is the not-confirmed answer, which the same tools return.
 export const deletionReceiptOutputSchema = z.looseObject({
-  deleted: z.literal(true),
+  deleted: z.boolean(),
   resource: z.string(),
   id: z.string(),
 });

@@ -38,7 +38,7 @@ export interface DateCompareSqlDialect {
   datetimeLiteral(iso: string): string;
   // a comparison as the dialect's scalar boolean, NULL when either side is
   predicate?(sql: string): string;
-  // a datetime instant as wall time in the zone TODAY() uses, if not UTC
+  // a datetime instant as wall time in the zone DATETIME_FORMAT shows it in
   localInstant?(sql: string, node: MapFnArgs['pt']): string;
 }
 

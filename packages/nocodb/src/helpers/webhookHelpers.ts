@@ -14,12 +14,15 @@ import {
   formulaDateUidt,
   getColumnResultType,
   getNodejsTimezone,
+  getTimeCountAnchor,
   HookOperationCode,
   isCalendarPeriodSubOp,
   isDateMonthFormat,
   isDateWithinPeriod,
   isLinksOrLTAR,
+  isTimeCountSubOp,
   isUnratedRating,
+  matchTimeCount,
   parseDateInTimezone,
   parseProp,
   UITypes,
@@ -197,6 +200,23 @@ export async function validateCondition(
           if (val) val = dayjs(val).date(1);
         }
 
+        // hours/minutes compare against the exact instant, not whole days
+        const timeSubOp = filter.comparison_sub_op;
+        let timeCount:
+          | { tz: string; now: dayjs.Dayjs; anchor: dayjs.Dayjs }
+          | undefined;
+        if (isTimeCountSubOp(timeSubOp)) {
+          const tz = getNodejsTimezone(
+            parseProp(filter.meta).timezone,
+            parseProp(dateColumn?.meta).timezone,
+            context.timezone,
+          );
+          const exactNow = dayjs().tz(tz).startOf('second');
+          const anchor = getTimeCountAnchor(timeSubOp, rawFilterVal, exactNow);
+          if (!anchor) return;
+          timeCount = { tz, now: exactNow, anchor };
+        }
+
         // handle sub operation
         switch (filter.comparison_sub_op) {
           case 'today':
@@ -261,6 +281,18 @@ export async function validateCondition(
         }
 
         const matchDate = (dataVal: any) => {
+          if (timeCount && isTimeCountSubOp(timeSubOp)) {
+            if (!dataVal) return filter.comparison_op === 'neq';
+            return matchTimeCount(
+              timeSubOp,
+              filter.comparison_op,
+              dateUidt === UITypes.Date && typeof dataVal === 'string'
+                ? parseDateInTimezone(dataVal.slice(0, 10), timeCount.tz)
+                : dayjs.utc(dataVal).tz(timeCount.tz),
+              timeCount.anchor,
+              timeCount.now,
+            );
+          }
           // a Date is its wall date, even as pg's midnight +00:00
           const day =
             dateUidt === UITypes.Date && typeof dataVal === 'string'

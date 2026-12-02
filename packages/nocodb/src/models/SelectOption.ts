@@ -3,6 +3,7 @@ import type { SelectOptionType } from 'nocodb-sdk';
 import type { NcContext } from '~/interface/config';
 import Noco from '~/Noco';
 import NocoCache from '~/cache/NocoCache';
+import { isCacheBypassed } from '~/cache/cacheBypassScope';
 import { extractProps } from '~/helpers/extractProps';
 import {
   CacheDelDirection,
@@ -12,6 +13,11 @@ import {
 } from '~/utils/globals';
 import { Column, View } from '~/models';
 import { NcError } from '~/helpers/catchError';
+
+type InsertedOption = SelectOption & {
+  created_at?: string;
+  updated_at?: string;
+};
 
 export default class SelectOption implements SelectOptionType {
   id: string;
@@ -74,6 +80,19 @@ export default class SelectOption implements SelectOptionType {
     data: Partial<SelectOption>[],
     ncMeta = Noco.ncMeta,
   ) {
+    return !!(await this.bulkInsertRows(context, data, ncMeta)).length;
+  }
+
+  /**
+   * Inserts options and returns the inserted rows. `cachedListSize`: see
+   * `NocoCache.appendManyToList`'s `expectedSize`.
+   */
+  private static async bulkInsertRows(
+    context: NcContext,
+    data: Partial<SelectOption>[],
+    ncMeta = Noco.ncMeta,
+    cachedListSize?: number,
+  ): Promise<InsertedOption[]> {
     const insertObj = [];
 
     for (const d of data) {
@@ -88,31 +107,36 @@ export default class SelectOption implements SelectOptionType {
     }
 
     if (!insertObj.length) {
-      return false;
+      return [];
     }
 
-    const bulkData = await ncMeta.bulkMetaInsert(
+    const bulkData: InsertedOption[] = await ncMeta.bulkMetaInsert(
       context.workspace_id,
       context.base_id,
       MetaTable.COL_SELECT_OPTIONS,
       insertObj,
     );
 
+    // One atomic list add per column instead of one per option.
+    const byColumn = new Map<string, InsertedOption[]>();
     for (const d of bulkData) {
-      await NocoCache.set(
-        context,
-        `${CacheScope.COL_SELECT_OPTION}:${d.id}`,
-        d,
-      );
-      await NocoCache.appendToList(
+      if (!byColumn.has(d.fk_column_id)) byColumn.set(d.fk_column_id, []);
+      byColumn.get(d.fk_column_id).push(d);
+    }
+    for (const [columnId, rows] of byColumn) {
+      await NocoCache.appendManyToList(
         context,
         CacheScope.COL_SELECT_OPTION,
-        [d.fk_column_id],
-        `${CacheScope.COL_SELECT_OPTION}:${d.id}`,
+        [columnId],
+        rows.map((d) => ({
+          key: `${CacheScope.COL_SELECT_OPTION}:${d.id}`,
+          value: d,
+        })),
+        cachedListSize,
       );
     }
 
-    return true;
+    return bulkData;
   }
 
   public static async get(
@@ -223,7 +247,10 @@ export default class SelectOption implements SelectOptionType {
     }
 
     let maxOrder = existing.reduce((m, o) => Math.max(m, o.order ?? 0), 0);
-    await this.bulkInsert(
+    // Adds the new options to a cached list atomically, leaves an absent list
+    // absent, and drops a list that doesn't hold exactly `existing` (stale, or
+    // changed concurrently) — so no reload is needed here.
+    const inserted = await this.bulkInsertRows(
       context,
       missing.map((title, i) => ({
         fk_column_id: column.id,
@@ -232,10 +259,17 @@ export default class SelectOption implements SelectOptionType {
         color: enumColors.get('light', existing.length + i),
       })),
       ncMeta,
+      existing.length,
     );
-    await invalidateList();
+    // Under runWithoutCache that append is skipped: drop the list instead.
+    if (isCacheBypassed()) await invalidateList();
 
-    const { options } = await this.read(context, column.id, ncMeta);
+    const options = [
+      ...existing,
+      ...inserted.map(
+        ({ created_at: _c, updated_at: _u, ...o }) => new SelectOption(o),
+      ),
+    ].sort((x, y) => (x.order ?? 0) - (y.order ?? 0));
     // Cached single-query SQL can embed option order (select sorts).
     await View.clearSingleQueryCache(context, column.fk_model_id, null, ncMeta);
 
@@ -255,6 +289,8 @@ export default class SelectOption implements SelectOptionType {
       await NocoCache.update(context, `${CacheScope.COLUMN}:${column.id}`, {
         dtxp,
       });
+      // Keeps the caller's column object in step with meta.
+      column.dtxp = dtxp;
     }
 
     return options;

@@ -82,6 +82,8 @@ export enum CreditGrantSourceType {
   PLAN = 'plan',
   /** Paid top-up. id: the Stripe Checkout Session (`cs_…`). */
   STRIPE_CHECKOUT = 'stripe_checkout',
+  /** Issued by NocoDB through the operator API. id: `{scopeId}:{idempotency key}`. */
+  PLATFORM = 'platform',
 }
 
 /** Append-only ledger entry kinds. Debits negative, grants positive. */
@@ -326,6 +328,12 @@ export type CreditLedgerReasonType =
   | { kind: 'topup'; pack_credits: number }
   /** Stripe refund/chargeback clawed the fulfilled top-up back. */
   | { kind: 'refund' }
+  /** Credits issued by NocoDB; `note` is shown to the customer. */
+  | { kind: 'platform_grant'; note: string }
+  /** NocoDB withdrew the unspent remainder of a platform grant. */
+  | { kind: 'platform_revoke' }
+  /** A platform grant reached its expiry, or its workspace joined an org. */
+  | { kind: 'platform_expired' }
   /**
    * Balance moved between scopes (e.g. workspace → org). `title` is a
    * SNAPSHOT of the counterpart's display name at move time — the ledger is a

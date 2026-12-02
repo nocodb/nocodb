@@ -15,6 +15,7 @@ import {
   DATE_RANGE_SUB_OP,
   isPendingDateRangeWhere,
 } from '~/lib/filter/calendarDateRange';
+import { TIME_COUNT_COMPARISON_SUB_OPS } from '~/lib/parser/queryFilter/query-filter-ops';
 export {
   COMPARISON_OPS,
   COMPARISON_SUB_OPS,
@@ -229,6 +230,21 @@ export function validateFilterComparison(
         throw new BadRequest(`'${sub_op}' is not supported.`);
       }
       errors.push({ message: `'${sub_op}' is not supported.` });
+    }
+
+    // hours/minutes need a time part
+    if (
+      uidt === UITypes.Date &&
+      (TIME_COUNT_COMPARISON_SUB_OPS as readonly string[]).includes(sub_op)
+    ) {
+      if (validateFilterComparison) {
+        throw new BadRequest(
+          `'${sub_op}' is not supported for UI Type '${uidt}'.`
+        );
+      }
+      errors.push({
+        message: `'${sub_op}' is not supported for UI Type '${uidt}'.`,
+      });
     }
 
     // Ensure `isWithin` has correct sub-operators, and other operators don't use `isWithin` sub-operators

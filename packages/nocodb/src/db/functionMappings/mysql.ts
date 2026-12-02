@@ -495,7 +495,7 @@ const mysql2 = {
     const value = (await fn(pt.arguments[0])).builder;
     // a double, as on pg: VALUE(12.6) is 12.6, not 13
     if (await isNumericValueArg(pt.arguments[0], model)) {
-      return { builder: knex.raw(`((:value) * 1e0)`, { value }) };
+      return { builder: knex.raw(`((?) * 1e0)`, [value]) };
     }
 
     // NULL for no digits or more than one dot; a % divides by 100.
@@ -503,10 +503,10 @@ const mysql2 = {
     return {
       builder: knex.raw(
         `(CASE
-  WHEN :value REGEXP '[.][^.]*[.]' OR :value NOT REGEXP '[0-9]' THEN NULL
-  ELSE POW(-1, LENGTH(REGEXP_REPLACE(:value, '[^-]', ''))) * REGEXP_REPLACE(:value, '[^0-9.]+', '') / IF(LOCATE('%', :value) > 0, 100, 1)
+  WHEN ? REGEXP '[.][^.]*[.]' OR ? NOT REGEXP '[0-9]' THEN NULL
+  ELSE POW(-1, LENGTH(REGEXP_REPLACE(?, '[^-]', ''))) * REGEXP_REPLACE(?, '[^0-9.]+', '') / IF(LOCATE('%', ?) > 0, 100, 1)
 END)`,
-        { value },
+        [value, value, value, value, value],
       ),
     };
   },

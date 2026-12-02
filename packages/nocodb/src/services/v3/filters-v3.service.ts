@@ -43,7 +43,8 @@ function extractLogicalOp(group_operator: 'AND' | 'OR') {
 
 const isKnownTimezone = (timezone: unknown) =>
   typeof timezone === 'string' &&
-  (nodejsTimezones.has(timezone) || !!timezoneAliases[timezone]);
+  // own keys only: `constructor` etc. would pass a plain lookup
+  (nodejsTimezones.has(timezone) || Object.hasOwn(timezoneAliases, timezone));
 
 export const assertTimezone = (context: NcContext, timezone: unknown) => {
   if (timezone !== undefined && timezone !== null && !isKnownTimezone(timezone))

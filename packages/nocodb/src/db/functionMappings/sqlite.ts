@@ -283,15 +283,18 @@ const sqlite3 = {
       return {
         builder: knex.raw(
           `CASE
-        WHEN :source LIKE '%:%' THEN
-          STRFTIME('%Y-%m-%dT%H:%M:%fZ', DATETIME(:source, 'utc', ':fullModifier'))
+        WHEN ? LIKE '%:%' THEN
+          STRFTIME('%Y-%m-%dT%H:%M:%fZ', DATETIME(?, 'utc', ?))
         ELSE
-          DATE(:source, ':fullModifier')
+          DATE(?, ?)
         END`,
-          {
+          [
             source,
-            fullModifier: knex.raw(fullModifierRaw),
-          },
+            source,
+            fullModifierRaw,
+            source,
+            fullModifierRaw,
+          ],
         ),
       };
     }

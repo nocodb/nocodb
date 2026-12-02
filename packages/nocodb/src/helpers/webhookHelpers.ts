@@ -46,6 +46,7 @@ import type { WebhookAddJob, WebhookRetryState } from '~/interface/Jobs';
 import { Filter, Source } from '~/models';
 import { populateUpdatePayloadDiff } from '~/utils';
 import { WebhookInvoker } from '~/utils/webhook-invoker';
+import { getWebhookMaxBodySize } from '~/utils/nc-config/constants';
 import { travelLookupColumn } from '~/helpers/columnHelpers';
 import { hardenHandlebarsPathHelpers } from '~/helpers/handlebarsProtoGuard';
 import { getModelContext, setModelContext } from '~/helpers/modelContext';
@@ -546,9 +547,78 @@ export function sanitizeUserForHook(user: any) {
   };
 }
 
+const MAX_LOGGED_BODY_SIZE = 1024 * 1024;
+
+function bodyAsText(data: unknown): string | null {
+  if (data === null || data === undefined) return null;
+  if (typeof data === 'string') return data;
+  try {
+    return JSON.stringify(data) ?? null;
+  } catch {
+    return null;
+  }
+}
+
+function bodyByteLength(data: unknown) {
+  if (Buffer.isBuffer(data)) return data.length;
+  const text = bodyAsText(data);
+  return text === null ? 0 : Buffer.byteLength(text);
+}
+
+const toMB = (bytes: number) => (bytes / 1024 / 1024).toFixed(2);
+
+const truncated = (head: string, size: number) =>
+  `${head}… [truncated, ${toMB(size)} MB]`;
+
+// A hook log is inserted per delivery; a full multi-MB body in each exhausted the worker heap.
+export function capBodyForLog(data: unknown) {
+  const limit = Math.min(getWebhookMaxBodySize(), MAX_LOGGED_BODY_SIZE);
+  if (Buffer.isBuffer(data)) {
+    return data.length <= limit
+      ? data
+      : truncated(data.toString('utf8', 0, limit), data.length);
+  }
+  const text = bodyAsText(data);
+  if (text === null) return data;
+  const size = Buffer.byteLength(text);
+  if (size <= limit) return data;
+  // limit is in bytes; a char is 1-3 bytes, so cut chars first and re-cut by bytes
+  return truncated(
+    Buffer.from(text.slice(0, limit)).toString('utf8', 0, limit),
+    size,
+  );
+}
+
+// AxiosError#toJSON includes config, whose data is the whole request body.
+export function serializeWebhookError(e: any) {
+  const {
+    config: _config,
+    request: _request,
+    response: _response,
+    ...rest
+  } = typeof e?.toJSON === 'function' ? e.toJSON() : { ...e };
+  return JSON.stringify(rest);
+}
+
+// No response and a code outside the retryable set, so it is never retried.
+function assertBodyWithinLimit(reqPayload: any) {
+  const limit = reqPayload?.maxBodyLength;
+  if (!(limit > 0)) return;
+  const size = bodyByteLength(reqPayload.data);
+  if (size > limit) {
+    throw Object.assign(
+      new Error(
+        `Webhook payload is ${toMB(size)} MB, over the ${toMB(limit)} MB limit`,
+      ),
+      { code: 'ERR_WEBHOOK_PAYLOAD_TOO_LARGE' },
+    );
+  }
+}
+
 function extractReqPayloadForLog(reqPayload, response?: AxiosResponse<any>) {
   return {
     ...reqPayload,
+    data: capBodyForLog(reqPayload.data),
     headers: {
       ...(response?.config?.headers || {}),
       ...(reqPayload.headers || {}),
@@ -566,7 +636,7 @@ function extractResPayloadForLog(response: AxiosResponse<any>) {
     status: response.status,
     statusText: response.statusText,
     headers: response.headers,
-    data: response.data,
+    data: capBodyForLog(response.data),
   };
 }
 
@@ -575,6 +645,7 @@ export async function handleHttpWebHook({
 }: {
   reqPayload: any;
 }): Promise<any> {
+  assertBodyWithinLimit(reqPayload);
   const response = await axios(reqPayload);
   return {
     response,

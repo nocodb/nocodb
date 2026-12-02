@@ -1050,6 +1050,14 @@ export class MetaService {
     return (+(await query.first())?.order || 0) + 1;
   }
 
+  // toQuery()/toString() inline and escape every value; a large one (a failed webhook's hook log) exhausted the heap.
+  protected sqlWithPlaceholders(q: Knex.QueryBuilder | Knex.Raw): string {
+    const compiled = q.toSQL();
+    return (Array.isArray(compiled) ? compiled : [compiled])
+      .map((c) => c.sql)
+      .join(';');
+  }
+
   protected async logHelper(workspace_id, base_id, target, q) {
     // logHelper is invoked fire-and-forget by metaGet2/metaList2/etc., so any
     // throw here becomes an unhandledRejection that crashes the process under
@@ -1058,18 +1066,18 @@ export class MetaService {
     // (e.g. {table_name: undefined}). The actual query execution will surface
     // the same error through the normal request error handler — diagnostic
     // logging must never crash the process.
-    let qStr: string;
-    try {
-      qStr = q.toQuery();
-    } catch {
-      return;
-    }
-
     if (
       (workspace_id === RootScopes.BYPASS && base_id === RootScopes.BYPASS) ||
       (workspace_id === RootScopes.FULL_BYPASS &&
         base_id === RootScopes.FULL_BYPASS)
     ) {
+      return;
+    }
+
+    let qStr: string;
+    try {
+      qStr = this.sqlWithPlaceholders(q);
+    } catch {
       return;
     }
 
@@ -1219,7 +1227,7 @@ export class MetaService {
     operation: 'delete' | 'update',
   ) {
     // Convert the query builder to a SQL string to inspect the presence of a WHERE clause.
-    const sql = queryBuilder.toString();
+    const sql = this.sqlWithPlaceholders(queryBuilder);
 
     // Ensure that a WHERE condition is present in the query builder.
     // Note: The `hasWhere` method alone is not sufficient since it can indicate an empty nested WHERE group.

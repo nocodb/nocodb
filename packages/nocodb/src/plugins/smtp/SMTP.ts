@@ -8,16 +8,17 @@ import { emailAddressOnly } from '~/helpers/emailFrom';
 
 const logger = new Logger('SMTP');
 
-// nodemailer waits up to 2 min to connect and 10 min on an idle socket, so a
-// test outlives a 60s reverse proxy and the user sees a bare timeout.
-// socketTimeout must exceed Microsoft's ~35s delay before a `535 5.7.3`.
-// greetingTimeout keeps nodemailer's 30s: some relays delay their banner on
-// purpose, and this transport sends every email, not just the test.
+// nodemailer waits up to 2 min to connect. greetingTimeout keeps its 30s:
+// some relays delay their banner on purpose.
 const SMTP_TIMEOUTS = {
   connectionTimeout: 10_000,
   greetingTimeout: 30_000,
-  socketTimeout: 45_000,
 };
+
+// Test only: nodemailer's 10 min idle wait outlives a 60s reverse proxy, so the
+// user sees a bare timeout. Must exceed Microsoft's ~35s delay before `535 5.7.3`.
+// Real sends keep the default, since content scanning after DATA can be slow.
+const SMTP_TEST_SOCKET_TIMEOUT = 45_000;
 
 interface SmtpError {
   message?: string;
@@ -79,7 +80,11 @@ export default class SMTP implements IEmailAdapter {
   }
 
   public async init(): Promise<any> {
-    const config = {
+    this.transporter = nodemailer.createTransport(this.transportConfig());
+  }
+
+  private transportConfig(overrides: { socketTimeout?: number } = {}) {
+    return {
       name: this.input?.name,
       host: this.input?.host,
       port: parseInt(this.input?.port, 10),
@@ -106,37 +111,43 @@ export default class SMTP implements IEmailAdapter {
           }
         : {}),
       ...SMTP_TIMEOUTS,
+      ...overrides,
       // Message fields can come from scripts and workflows: never read a local file or URL.
       disableFileAccess: true,
       disableUrlAccess: true,
     };
+  }
 
-    this.transporter = nodemailer.createTransport(config);
+  private async send(transporter: Mail, mail: XcEmail) {
+    const { fromName, ...rest } = mail;
+    // Override only the display name (keep the configured/verified address)
+    // when a sender name is supplied (white-label); otherwise unchanged.
+    const from = fromName
+      ? { name: fromName, address: emailAddressOnly(this.input.from) }
+      : this.input.from;
+    await transporter.sendMail({ ...rest, from });
   }
 
   public async mailSend(mail: XcEmail): Promise<any> {
-    if (this.transporter) {
-      const { fromName, ...rest } = mail;
-      // Override only the display name (keep the configured/verified address)
-      // when a sender name is supplied (white-label); otherwise unchanged.
-      const from = fromName
-        ? { name: fromName, address: emailAddressOnly(this.input.from) }
-        : this.input.from;
-      await this.transporter.sendMail({ ...rest, from });
-    }
+    if (this.transporter) await this.send(this.transporter, mail);
   }
 
   public async test(): Promise<boolean> {
+    const transporter = nodemailer.createTransport(
+      this.transportConfig({ socketTimeout: SMTP_TEST_SOCKET_TIMEOUT }),
+    );
     try {
-      await this.mailSend({
+      await this.send(transporter, {
         to: this.input.from,
         subject: 'Test email',
         html: 'Test email',
-      } as any);
+      } as XcEmail);
       return true;
     } catch (e) {
       logger.warn(`SMTP test failed: ${e?.message}`);
       NcError.pluginTestError(smtpTestErrorMessage(e));
+    } finally {
+      transporter.close();
     }
   }
 }

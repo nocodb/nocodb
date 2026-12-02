@@ -1031,6 +1031,8 @@ export class ExportService {
       rawNumeric?: boolean;
       // awaited before each page so a slow reader holds the producer back
       waitForReader?: () => Promise<void>;
+      // Also export system CreatedTime/LastModifiedTime (snapshots only).
+      includeSystemTimestamps?: boolean;
     },
   ) {
     context = { ...context, cache: true };
@@ -1105,8 +1107,7 @@ export class ExportService {
           .filter((c) => !isLinksOrLTAR(c) && !isVirtualCol(c))
           .map((c) => c.title);
 
-    // Copies keep the rows' original created/modified times.
-    if (!param._fieldIds && !dataExportMode) {
+    if (param.includeSystemTimestamps && !param._fieldIds && !dataExportMode) {
       fields.push(
         ...model.columns
           .filter((c) => c.system && isCreatedOrLastModifiedTimeCol(c))

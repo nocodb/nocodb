@@ -11143,7 +11143,7 @@ class BaseModelSqlv2 implements IBaseModelSqlV2 {
       // never satisfy it. Not settable over HTTP.
       skipAttachmentOwnershipCheck?: boolean;
       // Keep incoming system CreatedTime/LastModifiedTime on insert. Trusted
-      // copy paths only (duplicate / snapshot); not settable over HTTP.
+      // snapshot copies only; not settable over HTTP.
       keepSystemTimestamps?: boolean;
     },
   ): Promise<void> {

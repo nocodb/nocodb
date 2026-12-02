@@ -2309,7 +2309,8 @@ export function useCanvasRender({
       if (fixedCols.value.length) {
         xOffset = isGroupBy.value ? initialXOffset : 0
         fixedCols.value.forEach((column, idx) => {
-          let width = parseCellWidth(column.width)
+          // The row-number cell starts at the group indent, so drop it here or the fills spill into the next column
+          const width = parseCellWidth(column.width) - (isGroupBy.value && column.id === 'row_number' ? initialXOffset : 0)
 
           const colIdx = columnIdToIndex.value.get(column.id!) ?? -1
 
@@ -2351,7 +2352,6 @@ export function useCanvasRender({
           }
 
           if (column.id === 'row_number') {
-            if (isGroupBy.value) width -= initialXOffset
             renderRowMeta(ctx, row, { xOffset, yOffset, width }, rowColor)
           } else {
             const value = row.row[column.title]
@@ -2524,7 +2524,7 @@ export function useCanvasRender({
         xOffset = isGroupBy.value ? initialXOffset : 0
 
         fixedCols.value.forEach((column) => {
-          let width = parseCellWidth(column.width)
+          const width = parseCellWidth(column.width) - (isGroupBy.value && column.id === 'row_number' ? initialXOffset : 0)
 
           const colIdx = columnIdToIndex.value.get(column.id!) ?? -1
           if (selection.value.isCellInRange({ row: rowIdx, col: colIdx })) {
@@ -2545,7 +2545,6 @@ export function useCanvasRender({
           }
 
           if (column.id === 'row_number') {
-            if (isGroupBy.value) width -= initialXOffset
             renderRowMeta(ctx, row!, { xOffset, yOffset, width })
           } else {
             const isActive = activeCell.value.row === rowIdx && activeCell.value.column === colIdx
@@ -2939,6 +2938,17 @@ export function useCanvasRender({
     const x = fixedColsWidth.value - 1 + 0.5
 
     ctx.save()
+
+    // Phones draw group headers as full-width bands; keep the line off them
+    if (isMobileMode.value && isGroupBy.value) {
+      ctx.beginPath()
+      ctx.rect(0, 0, width.value, height.value)
+      for (const el of elementMap.elements) {
+        if (el.type === ElementTypes.GROUP) ctx.rect(el.x, el.y, el.width ?? 0, el.height)
+      }
+      ctx.clip('evenodd')
+    }
+
     // dark: gray-300 glares against the canvas — drop to the border token
     ctx.strokeStyle = getColor(themeV4Colors.gray['300'], 'var(--color-gray-200)')
     ctx.lineWidth = 1
@@ -3607,6 +3617,7 @@ export function useCanvasRender({
 
     const adjustedWidth = Math.max(
       fixedColsWidth.value - indent,
+      isMobileMode.value ? width.value - 2 * indent : 0,
       totalWidth.value - scrollLeft.value - 256 < width.value
         ? totalWidth.value - scrollLeft.value - 256 - 2 * indent
         : width.value,
@@ -3907,16 +3918,21 @@ export function useCanvasRender({
     const xOffset = (level + 1) * 13
     const isMmTable = !!meta.value?.mm
 
-    // Group title band spans the whole frozen region (per-column aggregations
-    // are only rendered for scrollable columns). -1 strips fixedColsWidth's
-    // divider-pixel seed.
-    const mergedWidth = fixedColsWidth.value - 1 - xOffset
     const adjustedWidth = Math.max(
       fixedColsWidth.value - (level + 1) * 13,
+      // Phones keep the group card screen-wide even when scrolled to the table's right end
+      isMobileMode.value ? width.value - 2 * xOffset : 0,
       totalWidth.value - scrollLeft.value - 256 < width.value
         ? totalWidth.value - scrollLeft.value - 256 - 2 * xOffset
         : width.value,
     )
+    // Group title band spans the whole frozen region (per-column aggregations
+    // are only rendered for scrollable columns). -1 strips fixedColsWidth's
+    // divider-pixel seed.
+    // Phones freeze only the row-number gutter, so the band spans the visible width there.
+    const mergedWidth = isMobileMode.value
+      ? Math.min(adjustedWidth, width.value - 2 * xOffset) - 1
+      : fixedColsWidth.value - 1 - xOffset
     // Track absolute position in virtual space
     let currentOffset = yOffset
 
@@ -3951,6 +3967,7 @@ export function useCanvasRender({
           groupIndex: i,
           group,
           type: ElementTypes.GROUP,
+          width: mergedWidth,
         })
       }
 
@@ -4088,7 +4105,7 @@ export function useCanvasRender({
           })
         }
 
-        if (!appInfo.value.disableGroupByAggregation) {
+        if (!appInfo.value.disableGroupByAggregation && !isMobileMode.value) {
           const { start: startColIndex, end: endColIndex } = colSlice.value
           const visibleCols = columns.value.slice(startColIndex, endColIndex)
 
@@ -4287,7 +4304,8 @@ export function useCanvasRender({
         const contentX = xOffset + 34
 
         // mergedWidth already excludes the indent, so only the chevron offset and an 11px gap before the count are subtracted.
-        const availableWidth = mergedWidth - (contentX - xOffset) - 11
+        // Phones also reserve room for the always-visible menu button.
+        const availableWidth = mergedWidth - (contentX - xOffset) - 11 - (isMobileMode.value ? 32 : 0)
 
         const contentY = groupHeaderY + (GROUP_HEADER_HEIGHT - 30) / 2
 
@@ -4303,10 +4321,13 @@ export function useCanvasRender({
           setCursor('pointer')
         }
 
-        if (!isMouseHoveringOverGroupHeader) {
+        const moreButtonX = xOffset + mergedWidth - 12 - 24
+
+        // Touch has no hover, so phones keep the menu button next to the count
+        if (isMobileMode.value || !isMouseHoveringOverGroupHeader) {
           const countRender = renderSingleLineText(ctx, {
             text: `${group?.count ?? '-'}`,
-            x: xOffset + mergedWidth - 12,
+            x: isMobileMode.value ? moreButtonX - 4 : xOffset + mergedWidth - 12,
             y: contentY - 1,
             height: GROUP_HEADER_HEIGHT,
             verticalAlign: 'middle',
@@ -4318,7 +4339,7 @@ export function useCanvasRender({
 
           const contentRender = renderSingleLineText(ctx, {
             text: 'Count',
-            x: xOffset + mergedWidth - 12 - countWidth - 8,
+            x: (isMobileMode.value ? moreButtonX - 4 : xOffset + mergedWidth - 12) - countWidth - 8,
             y: contentY - 1,
             height: GROUP_HEADER_HEIGHT,
             verticalAlign: 'middle',
@@ -4328,9 +4349,11 @@ export function useCanvasRender({
           })
 
           contentWidth = contentRender.width
-        } else {
+        }
+
+        if (isMobileMode.value || isMouseHoveringOverGroupHeader) {
           renderIconButton(ctx, {
-            buttonX: xOffset + mergedWidth - 12 - 24,
+            buttonX: moreButtonX,
             buttonY: contentY + 1,
             buttonSize: 28,
             icon: 'ncMoreVertical',

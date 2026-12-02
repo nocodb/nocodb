@@ -29,8 +29,10 @@ import { getWebhookMaxBodySize } from '~/utils/nc-config/constants';
 import { NcError } from '~/helpers/ncError';
 import NcPluginMgrv2 from '~/helpers/NcPluginMgrv2';
 import {
+  capBodyForLog,
   handleHttpWebHook,
   parseBody,
+  serializeWebhookError,
   sanitizeUserForHook,
   validateCondition,
 } from '~/helpers/webhookHelpers';
@@ -474,7 +476,7 @@ export class WebhookInvoker {
           ),
           error_code: e.error_code ?? e.code,
           error_message: note ? `${e.message} (${note})` : e.message,
-          error: JSON.stringify(e),
+          error: serializeWebhookError(e),
           response: e.response
             ? JSON.stringify(this.extractResPayloadForLog(e.response))
             : null,
@@ -525,13 +527,14 @@ export class WebhookInvoker {
       status: response.status,
       statusText: response.statusText,
       headers: response.headers,
-      data: response.data,
+      data: capBodyForLog(response.data),
     };
   }
 
   extractReqPayloadForLog(reqPayload, response?: AxiosResponse<any>) {
     return {
       ...reqPayload,
+      data: capBodyForLog(reqPayload.data),
       headers: {
         ...(response?.config?.headers || {}),
         ...(reqPayload.headers || {}),
@@ -1049,7 +1052,7 @@ export class WebhookInvoker {
           error_message: attemptNote
             ? `${e.message} (${attemptNote})`
             : e.message,
-          error: JSON.stringify(e),
+          error: serializeWebhookError(e),
           triggered_by: user?.email,
           conditions,
           response: e.response

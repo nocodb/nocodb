@@ -809,7 +809,10 @@ export class WebhookInvoker {
                 operation: hookPayload.operation as any,
                 fk_hook_id: hook.id,
                 type: notification.type,
-                payload: JSON.stringify(parsedPayload),
+                payload: JSON.stringify({
+                  ...parsedPayload,
+                  html: capBodyForLog(parsedPayload?.html),
+                }),
                 response: JSON.stringify(res),
                 triggered_by: user?.email,
                 conditions: JSON.stringify(filters),
@@ -990,7 +993,7 @@ export class WebhookInvoker {
                   config: {
                     url: res.config.url,
                     method: res.config.method,
-                    data: res.config.data,
+                    data: capBodyForLog(res.config.data),
                     headers: res.config.headers,
                     params: res.config.params,
                   },

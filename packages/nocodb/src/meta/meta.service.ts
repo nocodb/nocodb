@@ -1066,18 +1066,18 @@ export class MetaService {
     // (e.g. {table_name: undefined}). The actual query execution will surface
     // the same error through the normal request error handler — diagnostic
     // logging must never crash the process.
-    let qStr: string;
-    try {
-      qStr = this.sqlWithPlaceholders(q);
-    } catch {
-      return;
-    }
-
     if (
       (workspace_id === RootScopes.BYPASS && base_id === RootScopes.BYPASS) ||
       (workspace_id === RootScopes.FULL_BYPASS &&
         base_id === RootScopes.FULL_BYPASS)
     ) {
+      return;
+    }
+
+    let qStr: string;
+    try {
+      qStr = this.sqlWithPlaceholders(q);
+    } catch {
       return;
     }
 

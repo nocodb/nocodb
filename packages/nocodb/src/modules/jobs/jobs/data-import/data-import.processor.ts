@@ -98,6 +98,20 @@ const ROW_LEVEL_ERRORS = new Set<NcErrorType>([
   NcErrorType.ERR_INVALID_ATTACHMENT_JSON,
 ]);
 
+/**
+ * A batch error the per-row retry can isolate. On mux sources the driver error
+ * is wrapped in an external NcError and kept as its `cause`.
+ */
+export function isRowLevelImportError(err: unknown): boolean {
+  if (err instanceof NcBaseErrorv2 && ROW_LEVEL_ERRORS.has(err.error)) {
+    return true;
+  }
+  return (
+    isDataConversionError(err) ||
+    isDataConversionError((err as { cause?: unknown })?.cause)
+  );
+}
+
 export interface ColumnMapEntry {
   destCn: string;
   uidt: string;
@@ -956,9 +970,7 @@ export class DataImportProcessor {
           err.stack,
         );
 
-        const isRowLevel =
-          (err instanceof NcBaseErrorv2 && ROW_LEVEL_ERRORS.has(err.error)) ||
-          isDataConversionError(err);
+        const isRowLevel = isRowLevelImportError(err);
         const batchStartRow = processedRows - pending.length + 1;
         if (!isRowLevel) {
           stats.rowsFailed += pending.length;

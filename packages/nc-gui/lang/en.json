@@ -10318,7 +10318,7 @@
       "hideLimits": "Hide limits",
       "showLimits": "Show limits",
       "usageThisCycle": "Usage this cycle",
-      "ofLimit": "of {limit}",
+      "usedOfLimit": "{used} of {limit}",
       "seatsOnWorkspace": "Seats on this workspace",
       "seatsOnOrg": "Seats in this organization",
       "workspaceSubscription": "Workspace subscription",

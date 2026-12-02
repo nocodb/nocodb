@@ -1,7 +1,9 @@
 import {
   convertMS2Duration,
+  formatExportDateValue,
   getEffectiveLookupColumn,
   getRollupFormulaDisplayColumn,
+  isFieldDateFormatColumn,
   isLinksOrLTAR,
   isRollupFormula,
   isSupportedDisplayValueColumn,
@@ -136,6 +138,7 @@ export async function serializeCellValue(
     siteUrl,
     locale,
     rawNumeric,
+    fieldDateFormat,
   }: {
     column?: Column;
     value: any;
@@ -144,6 +147,9 @@ export async function serializeCellValue(
     // Emit Decimal/Currency as stored instead of at the field's display
     // precision. Off by default: every existing export rounds.
     rawNumeric?: boolean;
+    // Emit Date/DateTime in the field's display format instead of as stored.
+    // `timezone` is the client's, used when the field has none.
+    fieldDateFormat?: { timezone?: string };
   },
 ) {
   if (!column) {
@@ -152,6 +158,10 @@ export async function serializeCellValue(
 
   // 0 and false are values: they still go through the column's formatter
   if (value === null || value === undefined || value === '') return value;
+
+  if (fieldDateFormat && isFieldDateFormatColumn(column)) {
+    return formatExportDateValue(value, column, fieldDateFormat.timezone);
+  }
 
   switch (column?.uidt) {
     case UITypes.Rollup: {
@@ -182,6 +192,7 @@ export async function serializeCellValue(
         siteUrl,
         locale,
         rawNumeric,
+        fieldDateFormat,
       });
     }
     case UITypes.Attachment: {
@@ -257,6 +268,7 @@ export async function serializeCellValue(
               siteUrl,
               locale,
               rawNumeric,
+              fieldDateFormat,
             }),
           ),
         );

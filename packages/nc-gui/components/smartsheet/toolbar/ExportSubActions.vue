@@ -3,7 +3,7 @@ import { ExportTypes, ViewTypes } from 'nocodb-sdk'
 
 const selectedView = inject(ActiveViewInj)!
 
-const { exportFile, activeExportType } = useViewExport()
+const { exportFile, activeExportType, useFieldDateFormat } = useViewExport()
 
 // `.ics` export only makes sense for calendar views, which carry the date range
 // fields used to build the calendar events.
@@ -15,7 +15,7 @@ const isCalendarView = computed(() => selectedView.value?.type === ViewTypes.CAL
     {{ $t('labels.downloadData') }}
   </NcMenuItemLabel>
 
-  <NcMenuItem v-e="['a:download:csv']" @click.stop="exportFile(ExportTypes.CSV)">
+  <NcMenuItem v-e="['a:download:csv', { fieldDateFormat: useFieldDateFormat }]" @click.stop="exportFile(ExportTypes.CSV)">
     <div class="flex flex-row items-center nc-base-menu-item !py-0 children:flex-none">
       <GeneralLoader v-if="activeExportType === ExportTypes.CSV" size="regular" />
       <GeneralIcon v-else icon="ncFileTypeCsvSmall" class="w-4" />
@@ -33,7 +33,7 @@ const isCalendarView = computed(() => selectedView.value?.type === ViewTypes.CAL
     </div>
   </NcMenuItem>
 
-  <NcMenuItem v-e="['a:download:excel']" @click.stop="exportFile(ExportTypes.EXCEL)">
+  <NcMenuItem v-e="['a:download:excel', { fieldDateFormat: useFieldDateFormat }]" @click.stop="exportFile(ExportTypes.EXCEL)">
     <div class="flex flex-row items-center nc-base-menu-item !py-0 children:flex-none">
       <GeneralLoader v-if="activeExportType === ExportTypes.EXCEL" size="regular" />
       <GeneralIcon v-else icon="ncFileTypeExcel" class="w-4" />
@@ -54,5 +54,18 @@ const isCalendarView = computed(() => selectedView.value?.type === ViewTypes.CAL
       <!-- Download as iCalendar (.ics) -->
       {{ $t('labels.icsCalendar') }}
     </div>
+  </NcMenuItem>
+
+  <NcDivider />
+
+  <!-- Opt-in: dates as the field displays them (CSV/Excel) -->
+  <NcMenuItem data-testid="nc-export-field-date-format" @click.stop="useFieldDateFormat = !useFieldDateFormat">
+    <NcTooltip placement="right" class="w-full">
+      <template #title>{{ $t('tooltip.keepFieldDateFormat') }}</template>
+      <div class="flex items-center justify-between gap-3 nc-base-menu-item !py-0 w-full">
+        {{ $t('labels.keepFieldDateFormat') }}
+        <NcSwitch :checked="useFieldDateFormat" size="xsmall" class="pointer-events-none" />
+      </div>
+    </NcTooltip>
   </NcMenuItem>
 </template>

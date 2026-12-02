@@ -50,6 +50,12 @@ export class DataExportProcessor {
 
     const hrTime = initTime();
 
+    // opt-in; the timezone is the client's, for fields without their own
+    const fieldDateFormat =
+      options?.useFieldDateFormat === true
+        ? { timezone: options.filenameTimeZone }
+        : undefined;
+
     const model = await Model.get(context, modelId);
 
     if (!model) NcError.tableNotFound(modelId);
@@ -164,6 +170,7 @@ export class DataExportProcessor {
             sortArrJson: options.sortArrJson,
             locale,
             maxRows: options?.maxRows,
+            fieldDateFormat,
           })
           .then((stats) => {
             excelStats = stats;
@@ -207,6 +214,7 @@ export class DataExportProcessor {
             filterArrJson: options.filterArrJson,
             sortArrJson: options.sortArrJson,
             locale,
+            fieldDateFormat,
           })
           .catch((e) => {
             this.logger.debug(e);

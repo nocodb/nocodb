@@ -8890,6 +8890,8 @@
       "deleteProject": "Do you want to delete the project?",
       "userInviteNoSMTP": "Looks like you have not configured mailer yet! Please copy above invite link and send it to",
       "userInviteNoSMTPBulk": "Email delivery is not configured. To share access, copy each user's invite URL from the actions menu in the user list.",
+      "userInviteSMTPFailed": "The invite email couldn't be sent. Check the email plugin settings, or copy the invite link above and send it to the user.",
+      "userInviteSMTPFailedBulk": "Some invite emails couldn't be sent. Check the email plugin settings, or copy each user's invite URL from the actions menu in the user list.",
       "orgTeamAdminNote": "Organization teams do not have individual team owners. All organization administrators have full management access to every team.",
       "maxTeamNestingReached": "Maximum nesting depth reached. Teams can only be nested up to 3 levels.",
       "formInput": "Enter form input label",

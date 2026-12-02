@@ -314,10 +314,15 @@ export class OrgUsersService {
               });
 
               if (!res) {
-                return { invite_token, email };
+                // A configured mailer that returned false failed to send
+                return {
+                  invite_token,
+                  email,
+                  mail_failed: await this.mailService.isConfigured(),
+                };
               }
             } catch (e) {
-              return { invite_token, email };
+              return { invite_token, email, mail_failed: true };
             }
           } else {
             await this.mailService.sendMail({
@@ -382,11 +387,11 @@ export class OrgUsersService {
 
     if (!pluginData) {
       NcError.badRequest(
-        `No Email Plugin is found. Please go to App Store to configure first or copy the invitation URL to users instead.`,
+        `No email plugin set up. Copy the invite URL, or add one from the App Store.`,
       );
     }
 
-    await this.mailService.sendMail({
+    const sent = await this.mailService.sendMail({
       mailEvent: MailEvent.ORGANIZATION_INVITE,
       payload: {
         user,
@@ -394,6 +399,13 @@ export class OrgUsersService {
         token: invite_token,
       },
     });
+
+    // sendMail reports SMTP failures as false rather than throwing
+    if (!sent) {
+      NcError.badRequest(
+        `Invite email not sent. Copy the invite URL and check the email plugin and site URL.`,
+      );
+    }
 
     this.appHooksService.emit(AppEvents.ORG_USER_RESEND_INVITE, {
       user: user as UserType,

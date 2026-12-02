@@ -1216,6 +1216,10 @@
                       "type": "string",
                       "description": "User email",
                       "example": "user@example.com"
+                    },
+                    "mail_failed": {
+                      "type": "boolean",
+                      "description": "True when an email plugin is configured but sending the invite failed; false when no email plugin is set up. Present only when invite_token is returned."
                     }
                   }
                 },

@@ -173,6 +173,7 @@ export class FiltersV3Service {
     viewWebhookManager,
     insertedFilters,
     fkLevelId,
+    keepEnabled = false,
     ncMeta = Noco.ncMeta,
   }: {
     context: any;
@@ -190,8 +191,15 @@ export class FiltersV3Service {
     insertedFilters?: Filter[];
     /** List views only — scopes every inserted filter/group to a level. */
     fkLevelId?: string;
+    /** Copying a view's filters: keep each node's on/off state, which the public API ignores. */
+    keepEnabled?: boolean;
     ncMeta?: MetaService;
   }): Promise<void> {
+    const enabledOf = (node: any) =>
+      keepEnabled && typeof node?.enabled === 'boolean'
+        ? { enabled: node.enabled }
+        : {};
+
     validatePayload(
       'swagger-v3.json#/components/schemas/FilterCreate',
       groupOrFilter,
@@ -288,6 +296,7 @@ export class FiltersV3Service {
             groupOrFilter as FilterV3Type,
             ncMeta,
           )),
+          ...enabledOf(groupOrFilter),
           fk_parent_id: parentId === 'root' ? null : parentId,
           ...additionalProps,
           logical_op: extractLogicalOp(logicalOp),
@@ -340,6 +349,7 @@ export class FiltersV3Service {
           context,
           {
             is_group: true,
+            ...enabledOf(groupOrFilter),
             fk_parent_id: null, // Root groups have no parent
             logical_op: extractLogicalOp(logicalOp),
             ...additionalProps,
@@ -358,6 +368,7 @@ export class FiltersV3Service {
         context,
         {
           is_group: true,
+          ...enabledOf(groupOrFilter),
           fk_parent_id: parentId, // Root groups have no parent
           logical_op: extractLogicalOp(logicalOp),
           ...additionalProps,
@@ -382,6 +393,7 @@ export class FiltersV3Service {
                 child as FilterV3Type,
                 ncMeta,
               )),
+              ...enabledOf(child),
               fk_parent_id: currentParentId, // Link to the parent group
               logical_op:
                 extractLogicalOp(groupOrFilter.group_operator) || 'and', // Pass the logical operator
@@ -404,6 +416,7 @@ export class FiltersV3Service {
             viewWebhookManager,
             insertedFilters,
             fkLevelId,
+            keepEnabled,
             ncMeta,
           });
         }
@@ -414,6 +427,7 @@ export class FiltersV3Service {
         context,
         {
           ...withFilterOwner(groupOrFilter),
+          ...enabledOf(groupOrFilter),
           fk_parent_id: currentParentId, // Link to the parent group or root
           logical_op: extractLogicalOp(logicalOp), // Pass the logical operator
           ...additionalProps,

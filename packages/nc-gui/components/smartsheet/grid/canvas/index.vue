@@ -36,6 +36,8 @@ import {
   COLUMN_DRAG_LEFT_SCROLL_ZONE,
   GROUP_CHUNK_SIZE,
   GROUP_HEADER_HEIGHT,
+  GROUP_MENU_BUTTON_RIGHT_OFFSET,
+  GROUP_MENU_BUTTON_SIZE,
   GROUP_PADDING,
   MAX_SELECTED_ROWS,
 } from './utils/constants'
@@ -1947,7 +1949,32 @@ async function handleMouseUp(e: MouseEvent, _elementMap: CanvasElement) {
       const row = element?.row
       const rowIndex = row?.rowMeta?.rowIndex ?? -1
 
-      if (element?.isGroup) {
+      // The group menu button sits at the right end of the full-width header band
+      const moreButtonX = (element?.x ?? 0) + (element?.width ?? 0) - GROUP_MENU_BUTTON_RIGHT_OFFSET
+      const isOnGroupMenuButton =
+        !!element?.isGroup &&
+        x >= moreButtonX &&
+        x <= moreButtonX + GROUP_MENU_BUTTON_SIZE &&
+        y > element.y + 8 &&
+        y < element.y + element.height - 8
+
+      if (isOnGroupMenuButton) {
+        const isSameGroupMenuOpen =
+          prevMenuState.isDropdownVisible &&
+          prevMenuState.openGroupContextMenuDropdown?.path?.join(',') === group?.path?.join(',')
+
+        if (!isSameGroupMenuOpen) {
+          openGroupContextMenuDropdown.value = group
+          isDropdownVisible.value = true
+          overlayStyle.value = {
+            top: `${rect.top + y - 36}px`,
+            left: `${rect.left + element.x}px`,
+            width: `${element.width}px`,
+            height: `36px`,
+            position: 'fixed',
+          }
+        }
+      } else if (element?.isGroup) {
         toggleExpand(group)
       } else if (element?.isRow && row) {
         if (removeInlineAddRecord.value && rowIndex >= EXTERNAL_SOURCE_VISIBLE_ROWS) return

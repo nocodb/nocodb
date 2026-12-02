@@ -177,9 +177,11 @@ const resendInvite = async (user: UserType) => {
 
     // Invite email sent successfully
     message.success(t('msg.success.inviteEmailSent'))
-    await loadUsers()
   } catch (e: any) {
     message.error(await extractSdkResponseErrorMsg(e))
+  } finally {
+    // The invite token is regenerated even when sending fails
+    await loadUsers()
   }
 
   $e('a:org-user:resend-invite')

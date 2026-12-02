@@ -1513,6 +1513,8 @@ export class ExportService {
       filterArrJson?: any;
       sortArrJson?: any;
       locale?: string;
+      // Date/DateTime in the field's display format
+      fieldDateFormat?: { timezone?: string };
     },
   ) {
     context = { ...context, cache: true };
@@ -1583,6 +1585,7 @@ export class ExportService {
               column: col,
               siteUrl: param.ncSiteUrl,
               locale: param.locale,
+              fieldDateFormat: param.fieldDateFormat,
             });
             includedColumns.push({
               col,

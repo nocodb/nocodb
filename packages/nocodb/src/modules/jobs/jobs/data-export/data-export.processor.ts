@@ -151,6 +151,7 @@ export class DataExportProcessor {
             filterArrJson: options.filterArrJson,
             sortArrJson: options.sortArrJson,
             locale,
+            fieldDateFormat,
           })
           .catch((e) => {
             this.logger.debug(e);

@@ -1,7 +1,7 @@
 import { useStorage } from '@vueuse/core'
 import { ExportTypes, PermissionEntity, PermissionKey } from 'nocodb-sdk'
 
-/** Per-browser choice to export CSV/Excel dates in each field's display format; off by default. */
+/** Per-browser choice to export CSV/Excel/JSON dates in each field's display format; off by default. */
 export const useExportFieldDateFormat = () => useStorage('nc-export-field-date-format', false)
 
 /** Exports the injected view's data; call inside the smartsheet (or shared view) tree. */
@@ -113,9 +113,7 @@ export function useViewExport() {
       const options = {
         filenameTimeZone,
         ...extraParams,
-        ...(useFieldDateFormat.value && [ExportTypes.CSV, ExportTypes.EXCEL].includes(exportType)
-          ? { useFieldDateFormat: true }
-          : {}),
+        ...(useFieldDateFormat.value && exportType !== ExportTypes.ICS ? { useFieldDateFormat: true } : {}),
       }
 
       let jobData: { id: string }

@@ -24,6 +24,7 @@ import type {
 import type { DataImportJobData } from '~/interface/Jobs';
 import type { NcContext } from '~/interface/config';
 import type { IBaseModelSqlV2 } from '~/db/IBaseModelSqlV2';
+import type { BaseModelSqlv2 } from '~/db/BaseModelSqlv2';
 import { describeRowError } from '~/modules/jobs/jobs/data-import/error-formatter';
 import {
   deleteImportAttachment,
@@ -51,6 +52,7 @@ import { MetaTable } from '~/utils/globals';
 import { generateAuditV1Payload } from '~/utils/audit';
 import NcConnectionMgrv2 from '~/utils/common/NcConnectionMgrv2';
 import { processConcurrently } from '~/utils';
+import { isDeadlockError } from '~/helpers/db-error/utils';
 import { chunkArray } from '~/utils/tsUtils';
 import { batchLinkBroadcasts } from '~/db/BaseModelSqlv2/link-broadcast-batch';
 import { searchIndexQueue } from '~/db/search/searchIndexQueue';
@@ -72,6 +74,8 @@ const MAX_SYSTEM_ERRORS = 20;
 const LINK_RESOLVE_CHUNK = 200;
 /** Parent rows linked in parallel during the link phase. */
 const LINK_CONCURRENCY = 25;
+/** Retries of a link write the database aborted to break a deadlock. */
+const LINK_DEADLOCK_RETRIES = 3;
 /**
  * Flush accumulated link intents to the DB once this many pile up, instead of
  * holding the whole sheet's `{pk, values}` map in memory until the end. Keeps
@@ -1202,7 +1206,7 @@ export class DataImportProcessor {
               ? [childIds[0]]
               : childIds;
             try {
-              await baseModel.addLinks({
+              await this.addLinksRetryingDeadlocks(baseModel, {
                 cookie: req,
                 colId,
                 rowId: String(r.pk),
@@ -1236,5 +1240,25 @@ export class DataImportProcessor {
     }
 
     return { linksCreated, valuesUnmatched, linksFailed };
+  }
+
+  /**
+   * Safe to repeat: `addLinks` skips links that already exist, and off a
+   * transaction the junction insert may have committed before the deadlock.
+   */
+  private async addLinksRetryingDeadlocks(
+    baseModel: BaseModelSqlv2,
+    params: Parameters<BaseModelSqlv2['addLinks']>[0],
+  ) {
+    for (let attempt = 0; ; attempt++) {
+      try {
+        return await baseModel.addLinks(params);
+      } catch (e) {
+        if (attempt >= LINK_DEADLOCK_RETRIES || !isDeadlockError(e)) throw e;
+        await new Promise((resolve) =>
+          setTimeout(resolve, (attempt + 1) * (20 + Math.random() * 80)),
+        );
+      }
+    }
   }
 }

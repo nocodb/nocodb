@@ -276,6 +276,18 @@ export function isTransientError(error: any): boolean {
   return false;
 }
 
+/**
+ * The database aborted the statement to break a deadlock (Postgres 40P01,
+ * MySQL ER_LOCK_DEADLOCK). Follows `cause`, where an NcError wrapping an
+ * external-source error keeps the driver error.
+ */
+export function isDeadlockError(error: any): boolean {
+  for (let e = error, depth = 0; e && depth < 5; e = e.cause, depth++) {
+    if (e.code === '40P01' || e.code === 'ER_LOCK_DEADLOCK') return true;
+  }
+  return false;
+}
+
 // The messages `NcError._.externalError` / `externalTimeOut` raise for a failed
 // external query, as they are persisted on a formula column. Matched on text
 // because that is all a stored error keeps.

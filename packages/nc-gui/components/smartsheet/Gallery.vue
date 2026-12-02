@@ -14,6 +14,7 @@ import type { Attachment, Group } from '../../lib/types'
 import { galleryGroupScope, isGalleryReorderAllowed, resolveGalleryCardDrop } from '../../utils/galleryCardReorder'
 import type { Row as RowType } from '#imports'
 import { NavigateDir } from '#imports'
+import { NcTooltip } from '#components'
 const meta = inject(MetaInj, ref())
 const view = inject(ActiveViewInj, ref())
 const reloadViewMetaHook = inject(ReloadViewMetaHookInj)
@@ -125,6 +126,16 @@ const isActiveViewFieldHeaderVisible = computed(() => {
 
   return storeFieldHeaderVisible.value
 })
+
+// A disabled tooltip still mounts its trigger and listeners; with field headers shown it never opens.
+const cardFieldTooltip = computed(() => isLegacyCellDisplay || !isActiveViewFieldHeaderVisible.value)
+
+const cardFieldTooltipProps = computed(() => ({
+  hideOnClick: true,
+  disabled: isActiveViewFieldHeaderVisible.value,
+  placement: 'left' as const,
+  arrow: false,
+}))
 
 const totalRows = computed(() => {
   if (blockExternalSourceRecordVisibility(isExternalSource.value)) return Math.min(200, _totalRows.value)
@@ -1462,7 +1473,7 @@ watch(isGroupedGallery, (grouped, wasGrouped) => {
               <template
                 v-if="!isRowEmpty(record, displayField) || isAllowToRenderRowEmptyField(displayField) || isPercent(displayField)"
               >
-                <LazySmartsheetVirtualCell
+                <LazySmartsheetCellDisplay
                   v-if="isVirtualCol(displayField)"
                   v-model="record.row[displayField.title]"
                   class="!text-nc-content-brand"
@@ -1478,12 +1489,10 @@ watch(isGroupedGallery, (grouped, wasGrouped) => {
                   :disabled="!isDisplayFieldTextOrNumber"
                   :title="`${record.row[displayField.title] ?? ''}`"
                 >
-                  <LazySmartsheetCell
+                  <LazySmartsheetCellDisplay
                     v-model="record.row[displayField.title]"
                     class="!text-nc-content-brand"
                     :column="displayField"
-                    :edit-enabled="false"
-                    :read-only="true"
                   />
                 </NcTooltip>
               </template>
@@ -1495,19 +1504,7 @@ watch(isGroupedGallery, (grouped, wasGrouped) => {
               class="nc-gallery-tile-secondary !children:pointer-events-none"
               :class="{ 'nc-gallery-tile-on-cover': hasPosterCover(record) }"
             >
-              <LazySmartsheetVirtualCell
-                v-if="isVirtualCol(secondaryField)"
-                v-model="record.row[secondaryField.title]"
-                :column="secondaryField"
-                :row="record"
-              />
-              <LazySmartsheetCell
-                v-else
-                v-model="record.row[secondaryField.title]"
-                :column="secondaryField"
-                :edit-enabled="false"
-                :read-only="true"
-              />
+              <LazySmartsheetCellDisplay v-model="record.row[secondaryField.title]" :column="secondaryField" :row="record" />
             </div>
           </div>
         </div>
@@ -1549,7 +1546,7 @@ watch(isGroupedGallery, (grouped, wasGrouped) => {
                     !isRowEmpty(record, displayField) || isAllowToRenderRowEmptyField(displayField) || isPercent(displayField)
                   "
                 >
-                  <LazySmartsheetVirtualCell
+                  <LazySmartsheetCellDisplay
                     v-if="isVirtualCol(displayField)"
                     v-model="record.row[displayField.title]"
                     class="!text-nc-content-brand"
@@ -1565,12 +1562,10 @@ watch(isGroupedGallery, (grouped, wasGrouped) => {
                     :disabled="!isDisplayFieldTextOrNumber"
                     :title="`${record.row[displayField.title] ?? ''}`"
                   >
-                    <LazySmartsheetCell
+                    <LazySmartsheetCellDisplay
                       v-model="record.row[displayField.title]"
                       class="!text-nc-content-brand"
                       :column="displayField"
-                      :edit-enabled="false"
-                      :read-only="true"
                     />
                   </NcTooltip>
                 </template>
@@ -1586,15 +1581,13 @@ watch(isGroupedGallery, (grouped, wasGrouped) => {
               }"
               @click="handleClick(col, $event)"
             >
-              <NcTooltip
-                hide-on-click
-                :disabled="isActiveViewFieldHeaderVisible"
+              <component
+                :is="cardFieldTooltip ? NcTooltip : 'div'"
+                v-bind="cardFieldTooltip ? cardFieldTooltipProps : {}"
                 class="w-full z-10 flex"
                 :class="{
                   'pointer-events-auto': !isActiveViewFieldHeaderVisible,
                 }"
-                placement="left"
-                :arrow="false"
               >
                 <template #title>
                   <LazySmartsheetHeaderVirtualCell
@@ -1646,26 +1639,17 @@ watch(isGroupedGallery, (grouped, wasGrouped) => {
                       v-if="!isRowEmpty(record, col) || isAllowToRenderRowEmptyField(col)"
                       class="flex flex-row w-full text-nc-content-gray items-center justify-start min-h-7 py-1"
                     >
-                      <LazySmartsheetVirtualCell
-                        v-if="isVirtualCol(col)"
+                      <LazySmartsheetCellDisplay
                         v-model="record.row[col.title]"
                         :column="col"
                         :row="record"
-                        class="!text-nc-content-gray"
-                      />
-                      <LazySmartsheetCell
-                        v-else
-                        v-model="record.row[col.title]"
-                        :column="col"
-                        :edit-enabled="false"
-                        :read-only="true"
                         class="!text-nc-content-gray"
                       />
                     </div>
                     <div v-else class="flex flex-row w-full h-7 items-center justify-start">-</div>
                   </div>
                 </div>
-              </NcTooltip>
+              </component>
             </div>
           </div>
         </div>

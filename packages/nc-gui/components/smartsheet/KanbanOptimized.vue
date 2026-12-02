@@ -4,6 +4,7 @@ import Draggable from 'vuedraggable'
 import tinycolor from 'tinycolor2'
 import { type ColumnType, type InterfaceKanbanVizTheme, PermissionEntity, PermissionKey, UITypes, isVirtualCol } from 'nocodb-sdk'
 import type { Row as RowType } from '#imports'
+import { NcTooltip } from '#components'
 
 interface Attachment {
   url: string
@@ -1986,6 +1987,16 @@ const isActiveViewFieldHeaderVisible = computed(() => {
   return storeFieldHeaderVisible.value
 })
 
+// A disabled tooltip still mounts its trigger and listeners; with field headers shown it never opens.
+const cardFieldTooltip = computed(() => isLegacyCellDisplay || !isActiveViewFieldHeaderVisible.value)
+
+const cardFieldTooltipProps = computed(() => ({
+  hideOnClick: true,
+  disabled: isActiveViewFieldHeaderVisible.value,
+  placement: 'left' as const,
+  arrow: false,
+}))
+
 const cardFields = (record: RowType) => {
   if (!hideEmptyCardFields.value) return fieldsWithoutDisplay.value
 
@@ -2552,7 +2563,7 @@ const { onCardEnter, onCardLeave } = useCardCommands({
                                           <template
                                             v-if="!isRowEmpty(record, displayField) || isAllowToRenderRowEmptyField(displayField)"
                                           >
-                                            <LazySmartsheetVirtualCell
+                                            <LazySmartsheetCellDisplay
                                               v-if="isVirtualCol(displayField)"
                                               v-model="record.row[displayField.title]"
                                               class="!text-nc-content-brand"
@@ -2568,12 +2579,10 @@ const { onCardEnter, onCardLeave } = useCardCommands({
                                               :disabled="!isDisplayFieldTextOrNumber"
                                               :title="`${record.row[displayField.title] ?? ''}`"
                                             >
-                                              <LazySmartsheetCell
+                                              <LazySmartsheetCellDisplay
                                                 v-model="record.row[displayField.title]"
                                                 class="!text-nc-content-brand"
                                                 :column="displayField"
-                                                :edit-enabled="false"
-                                                :read-only="true"
                                               />
                                             </NcTooltip>
                                           </template>
@@ -2590,15 +2599,13 @@ const { onCardEnter, onCardLeave } = useCardCommands({
                                         }"
                                         @click="handleCellClick(col, $event)"
                                       >
-                                        <NcTooltip
-                                          hide-on-click
-                                          :disabled="isActiveViewFieldHeaderVisible"
+                                        <component
+                                          :is="cardFieldTooltip ? NcTooltip : 'div'"
+                                          v-bind="cardFieldTooltip ? cardFieldTooltipProps : {}"
                                           class="w-full z-10 flex"
                                           :class="{
                                             'pointer-events-auto': !isActiveViewFieldHeaderVisible,
                                           }"
-                                          placement="left"
-                                          :arrow="false"
                                         >
                                           <template #title>
                                             <LazySmartsheetHeaderVirtualCell
@@ -2662,27 +2669,17 @@ const { onCardEnter, onCardLeave } = useCardCommands({
                                                 "
                                                 class="flex flex-row w-full text-nc-content-gray items-center justify-start min-h-7 py-1"
                                               >
-                                                <LazySmartsheetVirtualCell
-                                                  v-if="isVirtualCol(col)"
+                                                <LazySmartsheetCellDisplay
                                                   v-model="record.row[col.title]"
                                                   :column="col"
                                                   :row="record"
-                                                  class="!text-nc-content-gray"
-                                                />
-
-                                                <LazySmartsheetCell
-                                                  v-else
-                                                  v-model="record.row[col.title]"
-                                                  :column="col"
-                                                  :edit-enabled="false"
-                                                  :read-only="true"
                                                   class="!text-nc-content-gray"
                                                 />
                                               </div>
                                               <div v-else class="flex flex-row w-full h-7 items-center justify-start">-</div>
                                             </div>
                                           </div>
-                                        </NcTooltip>
+                                        </component>
                                       </div>
                                     </div>
                                   </div>

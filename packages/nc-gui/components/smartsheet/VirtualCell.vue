@@ -1,15 +1,5 @@
 <script setup lang="ts">
-import {
-  type ColumnType,
-  FormulaDataTypes,
-  type LinkToAnotherRecordType,
-  RelationTypes,
-  type RollupType,
-  isBtLikeV2Junction,
-  isMMOrMMLike,
-  isRollupFormula,
-} from 'nocodb-sdk'
-import { isCreatedOrLastModifiedByCol, isCreatedOrLastModifiedTimeCol } from 'nocodb-sdk'
+import { type ColumnType, FormulaDataTypes, type RollupType, isRollupFormula } from 'nocodb-sdk'
 import { NavigateDir } from '#imports'
 
 const props = defineProps<{
@@ -20,6 +10,7 @@ const props = defineProps<{
   path?: Array<number>
   readOnly?: boolean
   isAllowed?: boolean
+  displayOnly?: boolean
 }>()
 
 const emit = defineEmits(['update:modelValue', 'navigate', 'save'])
@@ -54,27 +45,7 @@ function onNavigate(dir: NavigateDir, e: KeyboardEvent) {
 
 const isPrimaryCol = computed(() => isPrimary(column.value))
 
-const virtualCellType = computed(() => {
-  if (isBtLikeV2Junction(column.value)) {
-    const opts = column.value.colOptions as LinkToAnotherRecordType
-    if (opts?.type === RelationTypes.ONE_TO_ONE) return 'oo'
-    return 'bt'
-  }
-  if (isLink(column.value)) return 'link'
-  if (isHm(column.value)) return 'hm'
-  if (isMMOrMMLike(column.value)) return 'mm'
-  if (isBt(column.value)) return 'bt'
-  if (isOo(column.value)) return 'oo'
-  if (isRollup(column.value)) return 'rollup'
-  if (isFormula(column.value)) return 'formula'
-  if (isQrCode(column.value)) return 'qrCode'
-  if (isBarcode(column.value)) return 'barcode'
-  if (isCount(column.value)) return 'count'
-  if (isLookup(column.value)) return 'lookup'
-  if (isButton(column.value)) return 'button'
-  if (isCreatedOrLastModifiedTimeCol(column.value)) return 'createdOrLastModifiedTimeCol'
-  if (isCreatedOrLastModifiedByCol(column.value)) return 'createdOrLastModifiedByCol'
-})
+const virtualCellType = computed(() => getVirtualCellRenderType(column.value))
 
 const virtualCellClassName = computed(() => {
   let className = `nc-virtual-cell-${(column.value.uidt || 'default').toLowerCase()}`
@@ -106,8 +77,8 @@ const virtualCellClassName = computed(() => {
     @keydown.shift.enter.exact="onNavigate(NavigateDir.PREV, $event)"
   >
     <VirtualCellLinks v-if="virtualCellType === 'link'" />
-    <VirtualCellHasMany v-else-if="virtualCellType === 'hm'" />
-    <VirtualCellManyToMany v-else-if="virtualCellType === 'mm'" />
+    <VirtualCellHasMany v-else-if="virtualCellType === 'hm'" :display-only="displayOnly" />
+    <VirtualCellManyToMany v-else-if="virtualCellType === 'mm'" :display-only="displayOnly" />
     <VirtualCellBelongsTo v-else-if="virtualCellType === 'bt'" />
     <VirtualCellOneToOne v-else-if="virtualCellType === 'oo'" />
     <VirtualCellRollup v-else-if="virtualCellType === 'rollup'" />

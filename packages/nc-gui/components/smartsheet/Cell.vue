@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { ColumnType } from 'nocodb-sdk'
-import { isSystemColumn } from 'nocodb-sdk'
 import { NavigateDir } from '~/lib/enums'
+import type { CellRenderContext } from '~/utils/cellRenderUtils'
 
 interface Props {
   column: ColumnType
@@ -235,43 +235,9 @@ const currentDate = () => {
   vModel.value = sqlUi.value?.getCurrentDateDefault?.(column.value)
 }
 
-const isPrimaryCol = computed(() => isPrimary(column.value))
-
 const isPrimaryKeyCol = computed(() => isPrimaryKey(column.value))
 
-const cellType = computed(() => {
-  if (isAI(column.value)) return 'ai'
-  if (isTextArea(column.value)) return 'textarea'
-  if (isGeoData(column.value)) return 'geoData'
-  if (isUUID(column.value)) return 'uuid'
-  if (isAutoNumber(column.value)) return 'integer'
-  if (isBoolean(column.value, abstractType.value)) return 'checkbox'
-  if (isAttachment(column.value)) return 'attachment'
-  if (isSingleSelect(column.value)) return 'singleSelect'
-  if (isMultiSelect(column.value)) return 'multiSelect'
-  if (isDate(column.value, abstractType.value)) return 'datePicker'
-  if (isYear(column.value, abstractType.value)) return 'yearPicker'
-  // Check Time before DateTime: a lookup formatting override sets uidt=Time but
-  // keeps the source's `datetime` abstract type, so isDateTime would otherwise win
-  // and render a datetime picker instead of a time one. uidt is authoritative.
-  if (isTime(column.value, abstractType.value)) return 'timePicker'
-  if (isDateTime(column.value, abstractType.value)) return 'dateTimePicker'
-  if (isRating(column.value)) return 'rating'
-  if (isDuration(column.value)) return 'duration'
-  if (isEmail(column.value)) return 'email'
-  if (isURL(column.value)) return 'url'
-  if (isPhoneNumber(column.value)) return 'phoneNumber'
-  if (isPercent(column.value)) return 'percent'
-  if (isCurrency(column.value)) return 'currency'
-  if (isColour(column.value)) return 'colour'
-  if (isUser(column.value)) return 'user'
-  if (isDecimal(column.value)) return 'decimal'
-  if (isInt(column.value, abstractType.value)) return 'integer'
-  if (isFloat(column.value, abstractType.value)) return 'float'
-  if (isString(column.value, abstractType.value)) return 'text'
-  if (isJSON(column.value)) return 'json'
-  return 'text'
-})
+const cellType = computed(() => getCellRenderType(column.value, abstractType.value))
 
 const showNullComponent = computed(() => {
   return (readOnly.value || !editEnabled.value) && vModel.value === null && isShowNullField(column.value) && showNull.value
@@ -325,73 +291,31 @@ const showReadonlyField = computed(() => {
   }
 })
 
-const showLockedOverlay = computed(() => {
-  /**
-   * We have to show lock overlay only on root level of the cell
-   * else overlay will cover area of rendered cell and actual value will not be visible
-   */
-  return (
-    !isUnderLookup.value &&
-    !isUnderLTAR.value &&
-    ((isPublic.value && readOnly.value && !isForm.value) || isSystemColumn(column.value)) &&
-    cellType.value !== 'attachment' &&
-    cellType.value !== 'textarea' &&
-    cellType.value !== 'ai' &&
-    cellType.value !== 'json' &&
-    cellType.value !== 'geoData'
-  )
-})
+const renderContext = computed<CellRenderContext>(() => ({
+  isForm: isForm.value,
+  isGrid: isGrid.value,
+  isCalendar: isCalendar.value,
+  isSurveyForm: isSurveyForm.value,
+  isEditColumnMenu: isEditColumnMenu.value,
+  isExpandedFormOpen: isExpandedFormOpen.value,
+  isUnderLTAR: isUnderLTAR.value,
+  isUnderLookup: isUnderLookup.value,
+  isPublic: isPublic.value,
+}))
 
-const cellClassName = computed(() => {
-  let className = `nc-cell-${(column.value?.uidt || 'default').toLowerCase()}`
+const showLockedOverlay = computed(() => showCellLockedOverlay(column.value, cellType.value, renderContext.value, readOnly.value))
 
-  if (isPrimaryCol.value && !props.virtual && !isForm.value && !isCalendar.value) {
-    className += ' nc-display-value-cell'
-  }
-
-  if (
-    isGrid.value &&
-    isNumericField.value &&
-    !isEditColumnMenu.value &&
-    !isForm.value &&
-    !isExpandedFormOpen.value &&
-    cellType.value !== 'rating' &&
-    cellType.value !== 'yearPicker'
-  ) {
-    className += ' nc-grid-numeric-cell-right'
-  }
-
-  // One height utility only — h-10 and h-full tie on specificity, so emission order would decide.
-  const isFormFixedHeight =
-    !isEditColumnMenu.value &&
-    isForm.value &&
-    !props.virtual &&
-    cellType.value !== 'attachment' &&
-    cellType.value !== 'textarea' &&
-    cellType.value !== 'ai'
-
-  className += isFormFixedHeight ? ' h-10' : ' h-full'
-
-  if ((isForm.value && isNumericField.value && isExpandedFormOpen.value) || isEditColumnMenu.value) {
-    className += ' nc-grid-numeric-cell-left'
-  }
-
-  if (cellType.value === 'textarea' && (isForm.value || isSurveyForm.value) && !isUnderLTAR.value && !isUnderLookup.value) {
-    className += ' !min-h-30'
-  }
-
-  if (cellType.value === 'ai') {
-    className += ' nc-cell-longtext-ai'
-  }
-
-  return className
-})
+const cellClassName = computed(() =>
+  getCellClassName(column.value, cellType.value, renderContext.value, {
+    virtual: props.virtual,
+    isNumericField: isNumericField.value,
+  }),
+)
 </script>
 
 <template>
-  <div
-    :class="[cellClassName, { 'nc-under-ltar': isUnderLTAR }]"
-    class="nc-cell w-full relative"
+  <SmartsheetCellShell
+    :cell-class="[cellClassName, { 'nc-under-ltar': isUnderLTAR }]"
     @contextmenu="onContextmenu"
     @keydown.enter.exact="navigate(NavigateDir.NEXT, $event)"
     @keydown.shift.enter.exact="navigate(NavigateDir.PREV, $event)"
@@ -548,74 +472,5 @@ const cellClassName = computed(() => {
 
       <div v-if="showLockedOverlay" class="nc-locked-overlay" />
     </template>
-  </div>
+  </SmartsheetCellShell>
 </template>
-
-<style lang="scss" scoped>
-.nc-grid-numeric-cell-left {
-  text-align: left;
-  :deep(input) {
-    text-align: left;
-  }
-}
-.nc-grid-numeric-cell-right {
-  text-align: right;
-  :deep(input) {
-    text-align: right;
-  }
-}
-
-.nc-cell {
-  @apply text-sm text-nc-content-gray-subtle2;
-  font-weight: 500;
-
-  :deep(.nc-cell-field),
-  :deep(input),
-  :deep(textarea),
-  :deep(.nc-cell-field-link) {
-    &:not(.ant-select-selection-search-input) {
-      @apply !text-sm;
-      font-weight: 500;
-    }
-  }
-
-  :deep(input::placeholder),
-  :deep(textarea::placeholder) {
-    @apply text-nc-content-gray-disabled;
-    font-weight: 300;
-  }
-
-  &.nc-display-value-cell {
-    @apply !text-nc-content-brand !font-semibold;
-
-    :deep(.nc-cell-field),
-    :deep(input),
-    :deep(textarea),
-    :deep(.nc-cell-field-link) {
-      @apply !font-semibold;
-    }
-  }
-
-  &.nc-cell-longtext {
-    @apply leading-5;
-  }
-
-  :deep(.ant-picker-input) {
-    @apply text-sm leading-4;
-    font-weight: 500;
-
-    input {
-      @apply text-sm leading-4;
-      font-weight: 500;
-    }
-  }
-
-  :deep(.nc-cell-field) {
-    @apply px-0;
-  }
-
-  &:has(.nc-currency-code) {
-    @apply !py-0 !pl-0 flex items-stretch;
-  }
-}
-</style>

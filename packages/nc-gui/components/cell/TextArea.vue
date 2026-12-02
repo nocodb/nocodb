@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import type { AIRecordType } from 'nocodb-sdk'
 import { isSmartText } from 'nocodb-sdk'
-import { NcMarkdownParser } from '~/helpers/tiptap'
 
 const props = defineProps<{
   modelValue?: string | number
@@ -39,10 +38,6 @@ const formFieldAutocomplete = inject(FormFieldAutocompleteInj, ref(undefined))
 
 const isGrid = inject(IsGridInj, ref(false))
 
-const isGallery = inject(IsGalleryInj, ref(false))
-
-const isKanban = inject(IsKanbanInj, ref(false))
-
 const readOnlyInj = inject(ReadonlyInj, ref(false))
 
 const isUnderFormula = inject(IsUnderFormulaInj, ref(false))
@@ -59,8 +54,6 @@ const reloadRowHook = inject(ReloadRowDataHookInj, undefined)
 
 const active = inject(ActiveCellInj, null)
 
-const extensionConfig = inject(ExtensionConfigInj, ref({ isPageDesignerPreviewPanel: false }))
-
 const readOnly = computed(() => readOnlyInj.value || column.value.readonly)
 
 const canvasCellEventData = inject(CanvasCellEventDataInj, reactive<CanvasCellEventDataInjType>({}))
@@ -70,7 +63,7 @@ const isUnderLookup = inject(IsUnderLookupInj, ref(false))
 const isUnderLTAR = inject(IsUnderLTARInj, ref(false))
 const canvasSelectCell = inject(CanvasSelectCellInj, null)
 
-const { showNull, user } = useGlobal()
+const { user } = useGlobal()
 
 const { currentRow } = useSmartsheetRowStoreOrThrow()
 
@@ -79,12 +72,6 @@ const { aiLoading, aiIntegrations, generatingRows, generatingColumnRows } = useN
 const baseStore = useBase()
 
 const { idUserMap } = storeToRefs(baseStore)
-
-const basesStore = useBases()
-
-const { basesUser } = storeToRefs(basesStore)
-
-const baseUsers = computed(() => (meta.value?.base_id ? basesUser.value.get(meta.value.base_id) || [] : []))
 
 const vModel = useVModel(props, 'modelValue', emits, {
   shouldEmit: () => !readOnly.value,
@@ -140,27 +127,7 @@ const mousePosition = ref<
 
 const isDragging = ref(false)
 
-const height = computed(() => {
-  if (isExpandedFormOpen.value) return 36 * 4
-
-  if (!rowHeight.value || rowHeight.value === 1 || isEditColumn.value) return 36
-
-  return rowHeight.value * 36
-})
-
-const localRowHeight = computed(() => {
-  if (readOnly.value && !isExpandedFormOpen.value && (isGallery.value || isKanban.value)) return 4
-
-  return rowHeight.value
-})
-
-const isPageDesignerPreviewPanel = computed(() => {
-  return extensionConfig.value.isPageDesignerPreviewPanel
-})
-
-const isFullHeight = computed(() => {
-  return isForm.value || isPageDesignerPreviewPanel.value
-})
+const { height, isPageDesignerPreviewPanel, isFullHeight } = useLongTextLayout()
 
 const isVisible = ref(false)
 
@@ -289,26 +256,6 @@ const startInterfaceSmartEdit = async () => {
 const onInterfaceSmartPreviewFocus = (e: FocusEvent) => {
   if ((e.target as HTMLElement | null)?.matches(':focus-visible')) startInterfaceSmartEdit()
 }
-
-const richTextContent = computedAsync(async () => {
-  if (isRichPreview.value && vModel.value) {
-    return Promise.resolve(
-      NcMarkdownParser.parse(
-        unref(vModel.value),
-        {
-          enableMention: true,
-          users: unref(baseUsers.value),
-          currentUser: unref(user.value),
-          ...(isExpandedFormOpen.value || isPageDesignerPreviewPanel.value || isInterfaceSmartPreview.value
-            ? { maxBlockTokens: undefined }
-            : { maxBlockTokens: rowHeight.value }),
-        },
-        true,
-      ),
-    )
-  }
-  return Promise.resolve('')
-})
 
 const isSmartTextModalOpen = ref(false)
 
@@ -794,48 +741,17 @@ useResizeObserver(inputWrapperRef, () => {
         </div>
       </div>
 
-      <div
+      <CellTextAreaPreview
         v-else-if="isRichPreview"
-        class="w-full cursor-pointer nc-readonly-rich-text-wrapper"
-        :class="[
-          isExpandedFormOpen ? 'nc-scrollbar-thin' : 'overflow-hidden',
-          {
-            'nc-readonly-rich-text-grid ': !isExpandedFormOpen && !isForm,
-            'nc-readonly-rich-text-sort-height':
-              localRowHeight === 1 && !isExpandedFormOpen && !isForm && !isPageDesignerPreviewPanel,
-          },
-        ]"
-        :style="{
-          maxHeight: isFullHeight
-            ? undefined
-            : isExpandedFormOpen
-            ? `${height}px`
-            : `${16.6 * rowHeightTruncateLines(localRowHeight)}px`,
-          minHeight: isFullHeight
-            ? undefined
-            : isExpandedFormOpen
-            ? `${height}px`
-            : `${16.5 * rowHeightTruncateLines(localRowHeight)}px`,
-        }"
+        rich
+        :value="vModel"
+        :interface-smart-preview="isInterfaceSmartPreview"
         :tabindex="isInterfaceSmartPreview && !readOnly ? 0 : undefined"
         @focus="isInterfaceSmartPreview ? onInterfaceSmartPreviewFocus($event) : undefined"
         @click.stop="onRichPreviewClick"
         @dblclick="isInterfaceSmartPreview ? undefined : onExpand()"
         @keydown.enter="onRichPreviewEnter"
-      >
-        <div
-          v-dompurify-html="richTextContent"
-          class="nc-cell-field nc-rich-text-content nc-rich-text-content-grid"
-          :class="
-            isInterfaceSmartPreview
-              ? 'py-1'
-              : !isExpandedFormOpen && !isPageDesignerPreviewPanel
-              ? `line-clamp-${rowHeightTruncateLines(localRowHeight, true)}`
-              : 'py-2'
-          "
-          @click="handleDompurifyLinkClick"
-        ></div>
-      </div>
+      />
       <!-- eslint-disable vue/use-v-on-exact -->
       <div
         v-else-if="
@@ -948,22 +864,7 @@ useResizeObserver(inputWrapperRef, () => {
         </div>
       </div>
 
-      <span v-else-if="vModel === null && showNull" class="nc-null uppercase">{{ $t('general.null') }}</span>
-
-      <CellClampedText
-        v-else-if="rowHeight"
-        :value="vModel"
-        :lines="isUnderLookup && (isGallery || isKanban) && !isExpandedFormOpen ? 1 : rowHeightTruncateLines(localRowHeight)"
-        class="nc-text-area-clamped-text"
-        :style="{
-          'word-break': 'break-word',
-          'max-height': `${25 * rowHeightTruncateLines(localRowHeight)}px`,
-          'my-auto': rowHeightTruncateLines(localRowHeight) === 1,
-        }"
-        @click="onTextClick"
-      />
-
-      <span v-else>{{ vModel }}</span>
+      <CellTextAreaPreview v-else :value="vModel" @text-click="onTextClick" />
 
       <div
         v-if="!isPageDesignerPreviewPanel"
@@ -1242,17 +1143,6 @@ textarea:focus {
 }
 .nc-longtext-scrollbar {
   @apply nc-scrollbar-thin;
-}
-
-.nc-readonly-rich-text-wrapper {
-  &.nc-readonly-rich-text-grid {
-    :deep(.ProseMirror) {
-      @apply !pt-0;
-    }
-    // &.nc-readonly-rich-text-sort-height {
-    //   @apply mt-1;
-    // }
-  }
 }
 </style>
 

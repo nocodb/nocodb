@@ -4,6 +4,7 @@ import debug from 'debug';
 import {
   getFirstNonPersonalView,
   isAllowedLmtTrackedField,
+  isCreatedOrLastModifiedTimeCol,
   isCrossBaseLink,
   isLinksOrLTAR,
   isMMOrMMLike,
@@ -1103,6 +1104,15 @@ export class ExportService {
       : model.columns
           .filter((c) => !isLinksOrLTAR(c) && !isVirtualCol(c))
           .map((c) => c.title);
+
+    // Copies keep the rows' original created/modified times.
+    if (!param._fieldIds && !dataExportMode) {
+      fields.push(
+        ...model.columns
+          .filter((c) => c.system && isCreatedOrLastModifiedTimeCol(c))
+          .map((c) => c.title),
+      );
+    }
 
     const refView =
       view ?? (await View.getFirstCollaborativeView(context, model.id));

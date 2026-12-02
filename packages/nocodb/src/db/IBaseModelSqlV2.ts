@@ -85,6 +85,8 @@ export interface IBaseModelSqlV2 {
       skipPermissionCheck?: boolean;
       // Skip the attachment ownership check on those same trusted paths.
       skipAttachmentOwnershipCheck?: boolean;
+      // Keep incoming system CreatedTime/LastModifiedTime on those paths.
+      keepSystemTimestamps?: boolean;
     },
   ): Promise<void>;
 

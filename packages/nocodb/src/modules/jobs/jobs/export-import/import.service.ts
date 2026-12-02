@@ -2721,6 +2721,8 @@ export class ImportService {
                     // general) the acting user — the ownership check can never
                     // pass here; dropAttachments checks them against the holder
                     skipAttachmentOwnershipCheck: true,
+                    // rows keep their original created/modified times
+                    keepSystemTimestamps: true,
                     skipPayloadLimit: true,
                   });
                 } catch (e) {
@@ -2757,6 +2759,7 @@ export class ImportService {
                 skipPermissionCheck: true,
                 // see the chunked insert above
                 skipAttachmentOwnershipCheck: true,
+                keepSystemTimestamps: true,
                 skipPayloadLimit: true,
               });
             } catch (e) {

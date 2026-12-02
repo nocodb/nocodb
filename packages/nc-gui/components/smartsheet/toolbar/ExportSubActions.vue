@@ -24,7 +24,7 @@ const isCalendarView = computed(() => selectedView.value?.type === ViewTypes.CAL
     </div>
   </NcMenuItem>
 
-  <NcMenuItem v-e="['a:download:json']" @click.stop="exportFile(ExportTypes.JSON)">
+  <NcMenuItem v-e="['a:download:json', { fieldDateFormat: useFieldDateFormat }]" @click.stop="exportFile(ExportTypes.JSON)">
     <div class="flex flex-row items-center nc-base-menu-item !py-0 children:flex-none">
       <GeneralLoader v-if="activeExportType === ExportTypes.JSON" size="regular" />
       <GeneralIcon v-else icon="ncFileTypeJson" class="w-4" />
@@ -58,14 +58,21 @@ const isCalendarView = computed(() => selectedView.value?.type === ViewTypes.CAL
 
   <NcDivider />
 
-  <!-- Opt-in: dates as the field displays them (CSV/Excel) -->
-  <NcMenuItem data-testid="nc-export-field-date-format" @click.stop="useFieldDateFormat = !useFieldDateFormat">
-    <NcTooltip placement="right" class="w-full">
-      <template #title>{{ $t('tooltip.keepFieldDateFormat') }}</template>
-      <div class="flex items-center justify-between gap-3 nc-base-menu-item !py-0 w-full">
-        {{ $t('labels.keepFieldDateFormat') }}
-        <NcSwitch :checked="useFieldDateFormat" size="xsmall" class="pointer-events-none" />
-      </div>
-    </NcTooltip>
+  <!-- Opt-in: dates as the field displays them (not ICS) -->
+  <NcMenuItem
+    inner-class="w-full"
+    data-testid="nc-export-field-date-format"
+    @click.stop="useFieldDateFormat = !useFieldDateFormat"
+  >
+    <div class="w-full flex items-center justify-between gap-3">
+      <NcTooltip placement="right">
+        <template #title>{{ $t('tooltip.keepFieldDateFormat') }}</template>
+        <div class="flex flex-row items-center nc-base-menu-item !py-0 children:flex-none">
+          <GeneralIcon icon="calendar" class="w-4 opacity-80" />
+          {{ $t('labels.keepFieldDateFormat') }}
+        </div>
+      </NcTooltip>
+      <NcSwitch :checked="useFieldDateFormat" size="xsmall" class="pointer-events-none" />
+    </div>
   </NcMenuItem>
 </template>

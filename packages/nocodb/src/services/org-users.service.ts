@@ -387,7 +387,7 @@ export class OrgUsersService {
 
     if (!pluginData) {
       NcError.badRequest(
-        `No Email Plugin is found. Please go to App Store to configure first or copy the invitation URL to users instead.`,
+        `No email plugin set up. Copy the invite URL, or add one from the App Store.`,
       );
     }
 

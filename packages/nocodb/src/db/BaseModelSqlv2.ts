@@ -11308,8 +11308,10 @@ class BaseModelSqlv2 implements IBaseModelSqlV2 {
         dayjs(data[column.column_name]).isValid();
 
       if (keepTimestamp) {
-        data[column.column_name] = this.formatTimestamp(
-          data[column.column_name],
+        // Same write as a DateTime: pg/mysql store these in the db timezone.
+        data[column.column_name] = this.formatDate(
+          dayjs(data[column.column_name]).toISOString(),
+          column,
         );
       } else if (column.system) {
         if (isInsertData) {
@@ -11834,11 +11836,6 @@ class BaseModelSqlv2 implements IBaseModelSqlV2 {
   }
 
   public now() {
-    return this.formatTimestamp();
-  }
-
-  /** `value` (default: now) in the format system timestamps are stored in. */
-  public formatTimestamp(value?: string | Date) {
     // T-SQL `datetime`/`datetime2` reject the `+00:00` offset suffix that
     // dayjs's `Z` token produces; mysql also stores in local-zone wall
     // clock so it drops the offset. Oracle DATE/TIMESTAMP implicitly
@@ -11852,7 +11849,7 @@ class BaseModelSqlv2 implements IBaseModelSqlV2 {
         : this.isPg || this.isSqlite
         ? 'YYYY-MM-DD HH:mm:ss.SSSZ'
         : 'YYYY-MM-DD HH:mm:ssZ';
-    return dayjs(value).utc().format(fmt);
+    return dayjs().utc().format(fmt);
   }
 
   async getCustomConditionsAndApply(params: {

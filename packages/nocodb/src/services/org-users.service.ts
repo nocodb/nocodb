@@ -403,7 +403,7 @@ export class OrgUsersService {
     // sendMail reports SMTP failures as false rather than throwing
     if (!sent) {
       NcError.badRequest(
-        `Failed to send invite email. Check the email plugin and site URL configuration, or copy the invitation URL instead.`,
+        `Invite email not sent. Copy the invite URL and check the email plugin and site URL.`,
       );
     }
 

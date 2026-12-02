@@ -304,6 +304,7 @@ export class DuplicateProcessor {
           baseId: targetBase.id,
           data: exportedDocuments,
           req: req,
+          sourceContext: context,
         });
       }
 

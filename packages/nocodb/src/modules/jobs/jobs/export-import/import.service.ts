@@ -148,6 +148,8 @@ export class ImportService {
       req: NcRequest;
       // filled with source doc id -> new doc id
       idMap?: Map<string, string>;
+      // set when copying from a base on this instance, to copy the docs' file refs
+      sourceContext?: NcContext;
     },
   ) {
     // Not Implemented in CE

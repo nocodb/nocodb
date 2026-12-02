@@ -386,7 +386,7 @@ export class OrgUsersService {
       );
     }
 
-    await this.mailService.sendMail({
+    const sent = await this.mailService.sendMail({
       mailEvent: MailEvent.ORGANIZATION_INVITE,
       payload: {
         user,
@@ -394,6 +394,13 @@ export class OrgUsersService {
         token: invite_token,
       },
     });
+
+    // sendMail reports SMTP failures as false rather than throwing
+    if (!sent) {
+      NcError.badRequest(
+        `Failed to send invite email. Please check the email plugin configuration or copy the invitation URL to users instead.`,
+      );
+    }
 
     this.appHooksService.emit(AppEvents.ORG_USER_RESEND_INVITE, {
       user: user as UserType,

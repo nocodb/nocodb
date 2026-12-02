@@ -559,6 +559,11 @@ export const timezoneAliases = _timezoneAliases;
 export const getCanonicalTimezone = (timezone: string) =>
   _legacyToCanonical[timezone] ?? timezone;
 
+// A zone getNodejsTimezone can resolve, directly or through an alias
+export const isKnownTimezone = (timezone: unknown): timezone is string =>
+  typeof timezone === 'string' &&
+  (nodejsTimezones.has(timezone) || !!_timezoneAliases[timezone]);
+
 export const getNodejsTimezone = (...timezones: string[]) => {
   for (const timezone of timezones ?? []) {
     if (nodejsTimezones.has(timezone)) {

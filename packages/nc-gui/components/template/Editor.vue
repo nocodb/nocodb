@@ -811,6 +811,7 @@ async function importViaJob() {
       shouldImportData: options?.shouldImportData ?? true,
       importDataOnly,
       typecast: isEeUI && autoInsertOption.value,
+      timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
     }
 
     // Group editor tables by the file they came from.

@@ -213,8 +213,15 @@ export const serializeCheckboxValue = (
  *
  * Link/LTAR columns are intentionally NOT handled here: importers resolve those
  * by display value in a separate link phase.
+ *
+ * `options.timezone`: the importing client's IANA zone, used to read a
+ * DateTime written in the field's format when the field has no zone of its own.
  */
-export const serializeImportValue = (raw: any, col: ColumnType) => {
+export const serializeImportValue = (
+  raw: any,
+  col: ColumnType,
+  options?: { timezone?: string }
+) => {
   const value = raw === '' || raw === undefined || raw === null ? null : raw;
 
   switch (col?.uidt as UITypes) {
@@ -237,7 +244,7 @@ export const serializeImportValue = (raw: any, col: ColumnType) => {
       return serializeAttachmentImportValue(value);
     case UITypes.Date:
     case UITypes.DateTime:
-      return serializeImportDateValue(value, col);
+      return serializeImportDateValue(value, col, options?.timezone);
     default:
       return value;
   }

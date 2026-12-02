@@ -131,6 +131,7 @@ export function coerceValue(
   raw: any,
   mapping: ColumnMapEntry,
   importType: FileImportType,
+  timezone?: string,
 ): any {
   const isDateColumn =
     mapping.uidt === UITypes.Date || mapping.uidt === UITypes.DateTime;
@@ -147,7 +148,7 @@ export function coerceValue(
   if (importType === 'excel' && typeof raw === 'number' && isDateColumn) {
     return serializeExcelDateValue(raw, mapping.col);
   }
-  return serializeImportValue(raw, mapping.col);
+  return serializeImportValue(raw, mapping.col, { timezone });
 }
 
 interface SheetResult {
@@ -1036,6 +1037,7 @@ export class DataImportProcessor {
             sourceRow[srcCol],
             mapping,
             importType,
+            options.timezone,
           );
         }
 

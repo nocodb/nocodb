@@ -11,9 +11,11 @@ const logger = new Logger('SMTP');
 // nodemailer waits up to 2 min to connect and 10 min on an idle socket, so a
 // test outlives a 60s reverse proxy and the user sees a bare timeout.
 // socketTimeout must exceed Microsoft's ~35s delay before a `535 5.7.3`.
+// greetingTimeout keeps nodemailer's 30s: some relays delay their banner on
+// purpose, and this transport sends every email, not just the test.
 const SMTP_TIMEOUTS = {
   connectionTimeout: 10_000,
-  greetingTimeout: 10_000,
+  greetingTimeout: 30_000,
   socketTimeout: 45_000,
 };
 

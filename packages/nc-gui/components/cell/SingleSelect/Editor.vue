@@ -490,4 +490,8 @@ onMounted(() => {
 .ant-select-item-option-content {
   @apply !flex !items-center;
 }
+
+.ant-select-selection-item .nc-select-option-description {
+  @apply hidden;
+}
 </style>

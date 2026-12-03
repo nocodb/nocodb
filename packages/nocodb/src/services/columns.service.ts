@@ -325,12 +325,21 @@ const carrySelectOptionDescriptions = (
   stored: Pick<SelectOption, 'id' | 'title' | 'description'>[] = [],
 ): void => {
   if (!Array.isArray(incoming)) return;
+  const storedIds = new Set(stored.map((s) => s.id));
+  // A stored option kept by id cannot also lend its description by title
+  const claimed = new Set(
+    incoming.filter((op) => op?.id && storedIds.has(op.id)).map((op) => op.id),
+  );
   for (const op of incoming) {
     if (!op) continue;
     if (op.description === undefined) {
-      const match =
-        (op.id && stored.find((s) => s.id === op.id)) ||
-        stored.find((s) => s.title === op.title);
+      let match: Pick<SelectOption, 'id' | 'description'> | undefined;
+      if (op.id && storedIds.has(op.id)) {
+        match = stored.find((s) => s.id === op.id);
+      } else {
+        match = stored.find((s) => !claimed.has(s.id) && s.title === op.title);
+        if (match) claimed.add(match.id);
+      }
       if (match?.description) op.description = match.description;
     }
     const description = normalizeSelectOptionDescription(op.description);

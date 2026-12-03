@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import Draggable from 'vuedraggable'
 import {
+  PlanFeatureTypes,
   PlanTitles,
   type ProgressColorCondition,
   type ProgressColorOperator,
@@ -21,7 +22,7 @@ const emit = defineEmits<{
 
 const { t } = useI18n()
 
-const { blockPercentProgressColor, getPlanTitle } = useEeConfig()
+const { blockPercentProgressColor, getFeaturePlanTitle } = useEeConfig()
 
 const isOpen = ref(false)
 
@@ -119,7 +120,11 @@ const triggerLabel = computed(() => {
 })
 
 const lockedTooltip = computed(() =>
-  blockPercentProgressColor.value ? t('upgrade.progressBarColorUpgrade', { plan: getPlanTitle(PlanTitles.PLUS) }) : '',
+  blockPercentProgressColor.value
+    ? t('upgrade.progressBarColorUpgrade', {
+        plan: getFeaturePlanTitle(PlanFeatureTypes.FEATURE_PERCENT_PROGRESS_COLOR, PlanTitles.PLUS),
+      })
+    : '',
 )
 
 // Text of the threshold being edited, rendered as typed so a re-render can't rewrite "10." to "10".

@@ -70,30 +70,35 @@ const handleUpdateSelectedOptions = (val: string[]) => {
             },
           ]"
         >
-          <a-tag class="rounded-tag max-w-full" :color="op.bgColor">
-            <span
-              :style="{
-                color: op.textColor,
-              }"
-              class="text-small"
-            >
-              <NcTooltip class="truncate max-w-full" show-on-truncate-only>
-                <template #title>
-                  {{ op.title }}
-                </template>
-                <span
-                  class="text-ellipsis overflow-hidden"
-                  :style="{
-                    wordBreak: 'keep-all',
-                    whiteSpace: 'nowrap',
-                    display: 'inline',
-                  }"
-                >
-                  {{ op.title }}
-                </span>
-              </NcTooltip>
-            </span>
-          </a-tag>
+          <div class="nc-select-option-body flex flex-col items-start justify-center min-w-0 max-w-full">
+            <a-tag class="rounded-tag max-w-full" :color="op.bgColor">
+              <span
+                :style="{
+                  color: op.textColor,
+                }"
+                class="text-small"
+              >
+                <NcTooltip class="truncate max-w-full" show-on-truncate-only>
+                  <template #title>
+                    {{ op.title }}
+                  </template>
+                  <span
+                    class="text-ellipsis overflow-hidden"
+                    :style="{
+                      wordBreak: 'keep-all',
+                      whiteSpace: 'nowrap',
+                      display: 'inline',
+                    }"
+                  >
+                    {{ op.title }}
+                  </span>
+                </NcTooltip>
+              </span>
+            </a-tag>
+            <div v-if="op.description" class="nc-select-option-description break-words">
+              {{ op.description }}
+            </div>
+          </div>
         </a-checkbox>
       </a-checkbox-group>
 

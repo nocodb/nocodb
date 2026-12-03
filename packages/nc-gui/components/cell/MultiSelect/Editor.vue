@@ -432,30 +432,36 @@ onMounted(() => {
         :class="`nc-select-option-${column.title}-${op.title}`"
         @click.stop
       >
-        <a-tag class="rounded-tag max-w-full" :color="op.bgColor">
-          <span
-            :style="{
-              color: op.textColor,
-            }"
-            :class="{ 'text-sm': isKanban, 'text-small': !isKanban }"
-          >
-            <NcTooltip class="truncate max-w-full" show-on-truncate-only>
-              <template #title>
-                {{ op.title }}
-              </template>
-              <span
-                class="text-ellipsis overflow-hidden"
-                :style="{
-                  wordBreak: 'keep-all',
-                  whiteSpace: 'nowrap',
-                  display: 'inline',
-                }"
-              >
-                {{ op.title }}
-              </span>
-            </NcTooltip>
-          </span>
-        </a-tag>
+        <div class="nc-select-option-body flex flex-col items-start justify-center min-w-0 max-w-full">
+          <a-tag class="rounded-tag max-w-full" :color="op.bgColor">
+            <span
+              :style="{
+                color: op.textColor,
+              }"
+              :class="{ 'text-sm': isKanban, 'text-small': !isKanban }"
+            >
+              <NcTooltip class="truncate max-w-full" show-on-truncate-only>
+                <template #title>
+                  {{ op.title }}
+                </template>
+                <span
+                  class="text-ellipsis overflow-hidden"
+                  :style="{
+                    wordBreak: 'keep-all',
+                    whiteSpace: 'nowrap',
+                    display: 'inline',
+                  }"
+                >
+                  {{ op.title }}
+                </span>
+              </NcTooltip>
+            </span>
+          </a-tag>
+          <NcTooltip v-if="op.description" class="nc-select-option-description truncate" show-on-truncate-only>
+            <template #title>{{ op.description }}</template>
+            {{ op.description }}
+          </NcTooltip>
+        </div>
       </a-select-option>
 
       <a-select-option

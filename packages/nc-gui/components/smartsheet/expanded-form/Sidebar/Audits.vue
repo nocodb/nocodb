@@ -350,7 +350,7 @@ function linkChanges(audit: AuditType) {
                 <button
                   v-e="['c:audit:initial-values:toggle']"
                   type="button"
-                  class="nc-audit-link-btn ml-8 mt-1 text-xs font-weight-600 text-nc-content-brand hover:text-nc-content-brand-hover"
+                  class="nc-audit-link-btn ml-8 mt-1 text-xs font-weight-600 text-nc-content-brand hover:text-nc-content-brand-disabled"
                   @click="expandedInserts[item.key] = !expandedInserts[item.key]"
                 >
                   {{

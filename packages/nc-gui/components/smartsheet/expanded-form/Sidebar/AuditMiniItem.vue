@@ -239,7 +239,7 @@ function checkboxLabel(value: any) {
       </span>
     </div>
 
-    <div class="mt-1 text-small1 text-nc-content-gray">
+    <div class="mt-1 text-small1 text-nc-content-gray-subtle2">
       <!-- Attachments: one row per file added or removed -->
       <div v-if="changes[columnKey].mode === 'files'" class="flex flex-col gap-1">
         <div v-for="(file, i) of changes[columnKey].renamed" :key="`renamed-${i}`" class="flex items-center gap-2 min-w-0">
@@ -343,7 +343,7 @@ function checkboxLabel(value: any) {
           v-if="changes[columnKey].canExpand"
           v-e="['c:audit:full-text:toggle']"
           type="button"
-          class="nc-audit-long-text-toggle mt-1 text-xs font-weight-600 text-nc-content-brand hover:text-nc-content-brand-hover"
+          class="nc-audit-long-text-toggle mt-1 text-xs font-weight-600 text-nc-content-brand hover:text-nc-content-brand-disabled"
           @click="toggleExpanded(columnKey)"
         >
           {{ expanded[columnKey] ? $t('general.showLess') : $t('labels.audit.showFullText') }}
@@ -450,12 +450,6 @@ function checkboxLabel(value: any) {
 .nc-audit-line {
   @apply leading-5;
 }
-.nc-audit-line-unchanged {
-  @apply text-nc-content-gray-subtle;
-}
-.nc-audit-initial .nc-audit-line-unchanged {
-  @apply text-nc-content-gray;
-}
 .nc-audit-line-added,
 .nc-audit-line-removed {
   .nc-audit-seg-added,
@@ -490,6 +484,19 @@ function checkboxLabel(value: any) {
   line-height: 1.2;
 }
 
+// Cell-rendered values match the plain-text ones; select and user chips keep their own style.
+.nc-audit-mini-item-cell :deep(.nc-cell:not(.nc-cell-singleselect, .nc-cell-multiselect, .nc-cell-user)) {
+  &,
+  .nc-cell-field,
+  .nc-date-picker,
+  .nc-date-picker div,
+  .duration-cell-wrapper {
+    @apply !text-inherit !font-weight-400;
+  }
+}
+.nc-audit-mini-item-cell :deep(.nc-cell-datetime .nc-date-picker .px-1:first-child) {
+  @apply !pl-0;
+}
 .nc-audit-mini-item-cell :deep(.nc-cell-checkbox > div:first-child) {
   @apply pl-0;
 }

@@ -8023,6 +8023,7 @@
     "interfaceGroupTitle": "Group title",
     "interfaceGroupDescription": "Add a description…",
     "interfaceBookmarkDescription": "Add a description…",
+    "selectOptionDescription": "Add a description (optional)",
     "interfaceLinkTitle": "Link title",
     "interfaceLinkUrl": "https://…",
     "interfaceButtonConfirmTitle": "Are you sure?",

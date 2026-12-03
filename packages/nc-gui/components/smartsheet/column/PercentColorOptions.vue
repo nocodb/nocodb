@@ -122,10 +122,15 @@ const lockedTooltip = computed(() =>
   blockPercentProgressColor.value ? t('upgrade.progressBarColorUpgrade', { plan: getPlanTitle(PlanTitles.PLUS) }) : '',
 )
 
+// Text of the threshold being edited, rendered as typed so a re-render can't rewrite "10." to "10".
+const valueDraft = ref<{ id: string; raw: string } | null>(null)
+
+const displayValue = (c: ProgressColorCondition) => (valueDraft.value?.id === c.id ? valueDraft.value.raw : c.value ?? '')
+
 const onValueInput = (rule: ProgressColorRule, conditionId: string, raw: string) => {
+  valueDraft.value = { id: conditionId, raw }
   const parsed = raw.trim() === '' ? null : Number(raw)
   const value = parsed === null || Number.isNaN(parsed) ? null : parsed
-  // Re-rendering on an unchanged number would rewrite "0.0" to "0" mid-typing.
   if (rule.conditions.find((c) => c.id === conditionId)?.value === value) return
   patchCondition(rule, conditionId, { value })
 }
@@ -274,10 +279,11 @@ const onOperatorChange = (rule: ProgressColorRule, conditionId: string, op: Prog
                       <label class="nc-percent-color-value">
                         <input
                           type="number"
-                          :value="condition.value ?? ''"
+                          :value="displayValue(condition)"
                           :placeholder="$t('placeholder.enterAValue')"
                           data-testid="nc-percent-color-value"
                           @input="(e) => onValueInput(rule, condition.id, (e.target as HTMLInputElement).value)"
+                          @blur="valueDraft = null"
                         />
                         <span class="text-nc-content-gray-subtle">%</span>
                       </label>

@@ -81,34 +81,12 @@ const columnById = computed(() => {
   return map
 })
 
-/** Cell popover: the user picked "New thread" over replying to the cell's only open thread. */
-const isNewThreadMode = ref(false)
-
-const openFieldRoots = computed(() =>
-  props.fieldId
-    ? threads.value
-        .filter((t) => t.root.fk_column_id === props.fieldId && !t.root.resolved_by && !t.root.id?.startsWith('temp-'))
-        .map((t) => t.root)
-    : [],
-)
-
-const hasOpenFieldThreads = computed(() => openFieldRoots.value.length > 0)
-
-/** With one open thread, the cell popover's bottom box answers it. */
-const singleOpenRoot = computed(() => (openFieldRoots.value.length === 1 ? openFieldRoots.value[0] : null))
-
-const replyTarget = computed(() => (isNewThreadMode.value ? null : singleOpenRoot.value))
-
 /** The record panel is narrowed to one field's threads (not the cell popover, which is always one field). */
 const isFieldFiltered = computed(() => !!fieldFilterId.value && !props.fieldId)
 
 // The composer names the field a new comment goes to.
 const composerPlaceholder = computed(() => {
   const column = activeFieldId.value ? columnById.value[activeFieldId.value] : undefined
-  if (replyTarget.value) return t('activity.commentThread.replyPlaceholder')
-  if (props.fieldId && column?.title && hasOpenFieldThreads.value) {
-    return t('activity.cellComments.newThreadPlaceholder', { field: column.title })
-  }
   return column?.title
     ? t('activity.cellComments.commentOnFieldPlaceholder', { field: column.title })
     : `${t('general.comment')}...`
@@ -163,13 +141,6 @@ const commentList = useProvideCommentThreadList({
   hideCopyUrl: () => !!props.hideCopyUrl,
   hideRoleInfo: () => !!props.hideRoleInfo,
   isSearching: () => isSearching.value,
-  // A cell's only open thread is answered from the bottom box, so there's one box, not two.
-  onStartReply: (rootId) => {
-    if (!props.fieldId || singleOpenRoot.value?.id !== rootId) return false
-    isNewThreadMode.value = false
-    focusComposer()
-    return true
-  },
 })
 
 const {
@@ -183,13 +154,7 @@ const {
   handleResetHoverEffect,
   firstName,
   handleKeyPress,
-  createdBy,
 } = commentList
-
-/** The reply/new-thread strip shows while the cell has exactly one open thread. */
-const showReplyStrip = computed(() => !!singleOpenRoot.value && hasEditPermission.value)
-
-const isComposerAttached = computed(() => isFieldFiltered.value || showReplyStrip.value)
 
 function mentionsMe(commentItem: CommentTypeExtended) {
   return !!user.value?.id && !!commentItem.comment?.includes(`@(${user.value.id}|`)
@@ -336,15 +301,12 @@ const saveComment = async () => {
 
   const tempAttachments = [...pendingAttachments.value]
 
-  const parentCommentId = replyTarget.value?.id
-
   // Optimistic Insert
   comments.value = [
     ...comments.value,
     {
       id: `temp-${new Date().getTime()}`,
       comment: comment.value,
-      ...(parentCommentId ? { parent_comment_id: parentCommentId } : {}),
       attachments: tempAttachments,
       created_at: new Date().toISOString(),
       created_by: user.value?.id,
@@ -369,9 +331,7 @@ const saveComment = async () => {
       tempCom,
       tempAttachments,
       viewerCommentAnchor.value ? { annotation: { attachment: viewerCommentAnchor.value } } : undefined,
-      parentCommentId,
     )
-    isNewThreadMode.value = false
     await nextTick(() => {
       isExpandedFormCommentMode.value = true
     })
@@ -598,7 +558,6 @@ onBeforeUnmount(() => {
               :show-new-divider="entry.thread.root.id === firstUnreadRootId"
               :show-field="!activeFieldId"
               :column-by-id="columnById"
-              :class="{ 'nc-comment-thread-reply-target': replyTarget && replyTarget.id === entry.thread.root.id }"
               @filter-field="filterByField"
             />
           </template>
@@ -640,44 +599,10 @@ onBeforeUnmount(() => {
           </button>
         </div>
       </div>
-      <!-- Cell popover with one open thread: the box replies to it, or starts a new thread -->
-      <div
-        v-if="showReplyStrip && singleOpenRoot"
-        class="nc-comment-reply-strip flex-none px-3 pt-1 bg-nc-bg-elevated relative z-10"
-        data-testid="nc-comment-reply-strip"
-      >
-        <div
-          class="flex items-center gap-1.5 h-8 pl-2.5 pr-1 border-1 border-b-0 rounded-t-lg border-nc-border-brand-medium bg-nc-bg-brand text-captionSm"
-        >
-          <template v-if="replyTarget">
-            <span class="flex-none text-nc-content-gray-subtle">{{ $t('activity.cellComments.replyingTo') }}</span>
-            <span class="flex-none font-medium text-nc-content-gray">{{ createdBy(singleOpenRoot) }}</span>
-            <span class="truncate text-nc-content-gray-muted">“{{ commentPlainText(singleOpenRoot) }}”</span>
-          </template>
-          <template v-else>
-            <span class="flex-none text-nc-content-gray-subtle">{{ $t('activity.cellComments.newThreadOn') }}</span>
-            <span class="truncate font-medium text-nc-content-gray">{{ columnById[fieldId!]?.title }}</span>
-          </template>
-          <div class="flex-1" />
-          <button
-            type="button"
-            class="flex-none h-6 px-1.5 rounded-md text-captionSm font-medium text-nc-content-brand hover:bg-nc-brand-100 cursor-pointer"
-            data-testid="nc-comment-reply-strip-toggle"
-            @click="
-              () => {
-                isNewThreadMode = !isNewThreadMode
-                focusComposer()
-              }
-            "
-          >
-            {{ replyTarget ? $t('activity.cellComments.newThread') : $t('activity.cellComments.replyInstead') }}
-          </button>
-        </div>
-      </div>
       <div
         v-if="hasEditPermission"
         class="px-3 pb-3 nc-comment-input !rounded-br-2xl gap-2 flex relative z-10 bg-nc-bg-elevated"
-        :class="isComposerAttached ? 'pt-0' : 'pt-1'"
+        :class="isFieldFiltered ? 'pt-0' : 'pt-1'"
         @paste="isCommentAttachmentsEnabled ? handleAttachmentPaste($event) : undefined"
         @dragover.prevent
         @drop="isCommentAttachmentsEnabled ? handleAttachmentDrop($event) : undefined"
@@ -689,7 +614,7 @@ onBeforeUnmount(() => {
           :extra-save-enabled="pendingAttachments.length > 0"
           :placeholder="composerPlaceholder"
           class="expanded-form-comment-input !py-2 !px-2 cursor-text border-1 rounded-lg w-full bg-transparent !text-nc-content-gray !text-small !leading-18px !max-h-[240px]"
-          :class="{ '!rounded-t-none': isComposerAttached }"
+          :class="{ '!rounded-t-none': isFieldFiltered }"
           :autofocus="isExpandedFormCommentMode"
           data-testid="expanded-form-comment-input"
           @focus="isExpandedFormCommentMode = false"
@@ -748,11 +673,6 @@ onBeforeUnmount(() => {
 </style>
 
 <style lang="scss">
-// The thread the cell popover's bottom box is replying to
-.nc-comment-thread-reply-target {
-  box-shadow: inset 2px 0 0 var(--color-brand-200);
-}
-
 .nc-rich-link-tooltip-popup {
   @apply text-xs bg-nc-content-gray text-nc-content-inverted-primary px-2 py-1 rounded-lg;
 }

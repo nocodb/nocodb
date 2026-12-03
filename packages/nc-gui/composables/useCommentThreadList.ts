@@ -71,8 +71,6 @@ interface CommentThreadListOptions {
   source?: CommentThreadSource
   canComment?: () => boolean
   canResolve?: () => boolean
-  /** Return true to answer the thread somewhere else than its inline reply box. */
-  onStartReply?: (rootId: string) => boolean
 }
 
 /**
@@ -419,8 +417,6 @@ const [useProvideCommentThreadList, useCommentThreadList] = useInjectionState((o
   function startReply(commentItem: CommentTypeExtended) {
     const thread = findThread(commentItem.id!)
     if (!thread?.root.id || thread.root.id.startsWith('temp-')) return
-
-    if (options.onStartReply?.(thread.root.id)) return
 
     if (replyThreadId.value !== thread.root.id) {
       reply.value = ''

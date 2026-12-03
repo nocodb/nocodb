@@ -7346,12 +7346,7 @@
       "deletedField": "Deleted field",
       "openThreads": "{count} open comment | {count} open comments",
       "noOpenComments": "No open comments",
-      "showResolvedCount": "Show {count} resolved comment | Show {count} resolved comments",
-      "replyingTo": "Replying to",
-      "newThreadOn": "New thread on",
-      "newThread": "New thread",
-      "replyInstead": "Reply instead",
-      "newThreadPlaceholder": "Start a new thread on {field}..."
+      "showResolvedCount": "Show {count} resolved comment | Show {count} resolved comments"
     },
     "commentThread": {
       "replyCount": "{count} reply | {count} replies",

@@ -117,6 +117,8 @@ const isAlphabetized = computed({
 
 const isKanban = inject(IsKanbanInj, ref(false))
 
+const canDescribeOptions = computed(() => !isDisplayFormat.value && !isKanbanStack.value)
+
 const { t } = useI18n()
 
 const isLoadingPredictOptions = ref<boolean>(false)
@@ -828,7 +830,7 @@ defineExpose({
                     @keydown.enter.prevent="element.title?.trim() && addNewOption()"
                     @change="optionChanged(element)"
                   />
-                  <template v-if="!isDisplayFormat && element.status !== 'remove' && isDescriptionShown(element)">
+                  <template v-if="canDescribeOptions && element.status !== 'remove' && isDescriptionShown(element)">
                     <a-textarea
                       v-model:value="element.description"
                       class="nc-select-col-option-description !rounded-lg !bg-transparent"
@@ -853,7 +855,7 @@ defineExpose({
               </div>
 
               <NcTooltip
-                v-if="!isDisplayFormat && element.status !== 'remove' && !isDescriptionShown(element)"
+                v-if="canDescribeOptions && element.status !== 'remove' && !isDescriptionShown(element)"
                 :title="$t('labels.addDescription')"
                 placement="top"
                 class="flex mt-0.5"

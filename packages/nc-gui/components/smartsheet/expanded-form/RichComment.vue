@@ -176,11 +176,11 @@ function onFocusWrapper() {
   }
 }
 
-function focusEditor() {
+function focusEditor(position?: 'end') {
   if (!editor.value) return
 
   nextTick(() => {
-    editor.value?.chain().focus().run()
+    editor.value?.chain().focus(position).run()
   })
 }
 

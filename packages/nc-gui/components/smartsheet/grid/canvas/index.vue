@@ -4411,6 +4411,18 @@ watch(
           </Transition>
         </Teleport>
         <Teleport to="body">
+          <!-- Marks the popover's cell; the popover closes on scroll, so the rect stays put -->
+          <div
+            v-if="cellCommentsState"
+            class="nc-cell-comments-anchor"
+            :style="{
+              left: `${cellCommentsState.rect.x}px`,
+              top: `${cellCommentsState.rect.y}px`,
+              width: `${cellCommentsState.rect.width}px`,
+              height: `${cellCommentsState.rect.height}px`,
+            }"
+            data-testid="nc-cell-comments-anchor"
+          />
           <div
             v-if="cellCommentsState"
             ref="cellCommentsPopoverRef"
@@ -4977,6 +4989,15 @@ watch(
 </style>
 
 <style lang="scss">
+.nc-cell-comments-anchor {
+  position: fixed;
+  z-index: 999;
+  pointer-events: none;
+  border: 2px solid var(--nc-fill-primary);
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--nc-fill-primary) 8%, transparent);
+}
+
 .nc-field-description-popover {
   @apply bg-gray-800 text-white rounded-lg text-xs shadow-lg;
   max-width: 320px;

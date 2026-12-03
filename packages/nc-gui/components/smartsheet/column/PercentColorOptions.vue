@@ -123,8 +123,11 @@ const lockedTooltip = computed(() =>
 )
 
 const onValueInput = (rule: ProgressColorRule, conditionId: string, raw: string) => {
-  const value = raw.trim() === '' ? null : Number(raw)
-  patchCondition(rule, conditionId, { value: value === null || Number.isNaN(value) ? null : value })
+  const parsed = raw.trim() === '' ? null : Number(raw)
+  const value = parsed === null || Number.isNaN(parsed) ? null : parsed
+  // Re-rendering on an unchanged number would rewrite "0.0" to "0" mid-typing.
+  if (rule.conditions.find((c) => c.id === conditionId)?.value === value) return
+  patchCondition(rule, conditionId, { value })
 }
 
 const onOperatorChange = (rule: ProgressColorRule, conditionId: string, op: ProgressColorOperator) =>

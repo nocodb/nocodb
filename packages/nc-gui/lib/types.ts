@@ -810,7 +810,7 @@ interface CellRendererOptions {
   getColor: GetColorType
   isDark?: boolean
   /** False when the plan doesn't include progress bar colours: Percent bars then use the default colour. */
-  progressColorEnabled?: boolean
+  progressColorEnabled: boolean
   cellRenderStore: CellRenderStore
   baseUsers?: (Partial<UserType> | Partial<User>)[]
   user?: Partial<UserType> | Partial<User>

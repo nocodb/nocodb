@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import Draggable from 'vuedraggable'
 import {
-  PlanFeatureTypes,
   PlanTitles,
   type ProgressColorCondition,
   type ProgressColorOperator,
@@ -348,12 +347,6 @@ const onOperatorChange = (rule: ProgressColorRule, conditionId: string, op: Prog
         </template>
       </NcDropdown>
     </NcTooltip>
-
-    <LazyPaymentUpgradeBadge
-      v-if="blockPercentProgressColor"
-      :feature="PlanFeatureTypes.FEATURE_PERCENT_PROGRESS_COLOR"
-      :content="lockedTooltip"
-    />
   </div>
 </template>
 

@@ -10776,18 +10776,35 @@ class BaseModelSqlv2 implements IBaseModelSqlV2 {
     // Trashed rows keep their LMT: record trash entries are keyed by it.
     const deletedColumn = columns.find((c) => isDeletedCol(c));
 
+    const tn = baseModel.getTnPath(model.table_name);
+    const pkColumnNames = model.primaryKeys.map((pk) => pk.column_name);
     // One OR term per row, and SQLite caps expression depth at 1000.
     for (const chunk of chunkArray(
       Array.isArray(rowIds) ? rowIds : [rowIds],
       UPDATE_BY_PK_CHUNK_SIZE,
     )) {
-      const qb = knex(baseModel.getTnPath(model.table_name))
-        .update(updateObject)
-        .where((pkQb) => {
-          for (const rowId of chunk) {
-            pkQb.orWhere(_wherePk(model.primaryKeys, rowId));
-          }
-        });
+      const wherePks = (pkQb: Knex.QueryBuilder) => {
+        for (const rowId of chunk) {
+          pkQb.orWhere(_wherePk(model.primaryKeys, rowId));
+        }
+      };
+      const qb = knex(tn).update(updateObject);
+      if (this.isPg && pkColumnNames.length) {
+        // Lock in pk order: a plain UPDATE locks in scan order, so concurrent
+        // updates of overlapping rows (link writes) can deadlock.
+        const lockedPks = knex(tn)
+          .select(pkColumnNames)
+          .where(wherePks)
+          .orderBy(pkColumnNames)
+          .forNoKeyUpdate();
+        if (pkColumnNames.length === 1) {
+          qb.whereIn(pkColumnNames[0], lockedPks);
+        } else {
+          qb.whereIn(pkColumnNames, lockedPks);
+        }
+      } else {
+        qb.where(wherePks);
+      }
       if (deletedColumn) {
         qb.where((delQb) =>
           delQb

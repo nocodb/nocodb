@@ -93,6 +93,8 @@ const options = computed(() => {
   return selectOptions ?? getOptions(column.value, isEditColumn.value, isForm.value, isDark.value, getColor)
 })
 
+const hasOptionDescriptions = computed(() => options.value.some((op) => op.description))
+
 // Filter value inputs are narrow; matching their width cuts option titles to one prefix.
 const dropdownMatchSelectWidth = computed<boolean | number>(() =>
   location === 'filter'
@@ -410,9 +412,9 @@ onMounted(() => {
       :open="isOpen && editAllowed"
       :disabled="readOnly || !editAllowed"
       :class="{ 'caret-transparent': !hasEditRoles }"
-      :dropdown-class-name="`nc-dropdown-multi-select-cell ${location === 'filter' ? '' : '!min-w-156px'} ${
-        isOpen ? 'active' : ''
-      }`"
+      :dropdown-class-name="`nc-dropdown-multi-select-cell ${
+        location === 'filter' ? '' : hasOptionDescriptions ? '!min-w-260px' : '!min-w-156px'
+      } ${isOpen ? 'active' : ''}`"
       :dropdown-match-select-width="dropdownMatchSelectWidth"
       :search-value="searchVal ?? ''"
       @search="search"
@@ -457,7 +459,12 @@ onMounted(() => {
               </NcTooltip>
             </span>
           </a-tag>
-          <NcTooltip v-if="op.description" class="nc-select-option-description truncate" show-on-truncate-only>
+          <NcTooltip
+            v-if="op.description"
+            class="nc-select-option-description line-clamp-2 whitespace-normal break-words"
+            show-on-truncate-only
+            :line-clamp="2"
+          >
             <template #title>{{ op.description }}</template>
             {{ op.description }}
           </NcTooltip>

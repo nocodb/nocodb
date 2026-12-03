@@ -2,7 +2,15 @@
 import type { VNodeRef } from '@vue/runtime-core'
 import Draggable from 'vuedraggable'
 import tinycolor from 'tinycolor2'
-import { type ColumnType, type InterfaceKanbanVizTheme, PermissionEntity, PermissionKey, UITypes, isVirtualCol } from 'nocodb-sdk'
+import {
+  type ColumnType,
+  type InterfaceKanbanVizTheme,
+  PermissionEntity,
+  PermissionKey,
+  type SelectOptionsType,
+  UITypes,
+  isVirtualCol,
+} from 'nocodb-sdk'
 import type { Row as RowType } from '#imports'
 import { NcTooltip } from '#components'
 
@@ -161,6 +169,16 @@ const fields = inject(FieldsInj, ref([]))
 
 // a drop released outside a list is reverted only when a read-only stack could have taken it
 const hasReadonlyStack = computed(() => groupingFieldColOptions.value.some((s) => s.readonly))
+
+// Read from the field, not the stored stack meta, which can hold a stale copy
+const stackDescriptionById = computed(() => {
+  const map = new Map<string, string>()
+  if (!isSelectStack.value) return map
+  for (const option of (groupingFieldColumn.value?.colOptions as SelectOptionsType)?.options ?? []) {
+    if (option.id && option.description) map.set(option.id, option.description)
+  }
+  return map
+})
 
 const fieldsWithoutDisplay = computed(() => fields.value.filter((f) => !isPrimary(f)))
 
@@ -2242,6 +2260,18 @@ const { onCardEnter, onCardLeave } = useCardCommands({
                                 </NcTooltip>
                               </span>
                             </a-tag>
+                            <NcTooltip
+                              v-if="!compareStack(stack, isRenameOrNewStack) && stackDescriptionById.get(stack.id)"
+                              placement="bottom"
+                              class="nc-kanban-stack-description flex self-center flex-none ml-1.5"
+                            >
+                              <template #title>{{ stackDescriptionById.get(stack.id) }}</template>
+                              <GeneralIcon
+                                icon="ncInfo"
+                                class="w-3.5 h-3.5 text-nc-content-gray-muted hover:text-nc-content-gray"
+                                data-testid="nc-kanban-stack-description"
+                              />
+                            </NcTooltip>
                             <!-- Interface: the stack footer is removed, so the total count rides the header -->
                             <span
                               v-if="interfacePageDataApi && !compareStack(stack, isRenameOrNewStack)"

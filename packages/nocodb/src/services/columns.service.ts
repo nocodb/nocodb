@@ -319,7 +319,8 @@ const getSelectStyleOnlyUpdates = (
 };
 
 // Option updates delete and re-insert every option, so a description the
-// payload leaves out is taken from the stored option (by id, else by title).
+// payload leaves out is taken from the stored option (by id; by title only
+// when the payload carries no ids).
 const carrySelectOptionDescriptions = (
   incoming: { id?: string; title?: any; description?: string | null }[],
   stored: Pick<SelectOption, 'id' | 'title' | 'description'>[] = [],
@@ -330,13 +331,16 @@ const carrySelectOptionDescriptions = (
   const claimed = new Set(
     incoming.filter((op) => op?.id && storedIds.has(op.id)).map((op) => op.id),
   );
+  // Title matching is only for payloads without ids (older API clients); with
+  // ids, an option without one is new, even if it reuses a deleted title
+  const matchByTitle = !claimed.size;
   for (const op of incoming) {
     if (!op) continue;
     if (op.description === undefined) {
       let match: Pick<SelectOption, 'id' | 'description'> | undefined;
       if (op.id && storedIds.has(op.id)) {
         match = stored.find((s) => s.id === op.id);
-      } else {
+      } else if (matchByTitle) {
         match = stored.find((s) => !claimed.has(s.id) && s.title === op.title);
         if (match) claimed.add(match.id);
       }

@@ -1090,7 +1090,13 @@ export const filterAndMapAliasToColProps = (
           [UITypes.MultiSelect, UITypes.SingleSelect].includes(payload.uidt)
         ) {
           formattedVal = (val as any[]).map((opt) => {
-            return extractProps(opt, ['id', 'title', 'color', 'order']);
+            return extractProps(opt, [
+              'id',
+              'title',
+              'color',
+              'order',
+              'description',
+            ]);
           });
         }
 

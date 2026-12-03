@@ -4779,7 +4779,14 @@
         "twoMonths": "2 months",
         "sixMonths": "6 months",
         "oneYear": "1 year"
-      }
+      },
+      "showFullText": "Show full text",
+      "filesReordered": "Order changed",
+      "showInitialValues": "Show {count} initial value | Show {count} initial values",
+      "hideInitialValues": "Hide initial values",
+      "createdThisRecord": "created this record",
+      "trashedThisRecord": "moved this record to trash",
+      "restoredThisRecord": "restored this record"
     },
     "hasRoleInBase": "Has {role} role in project",
     "systemUser": "System user",
@@ -7690,6 +7697,7 @@
     "changed": "changed",
     "createdARecord": "created a record.",
     "updatedFields": "updated {fieldsChanged} fields",
+    "updatedFieldCount": "updated {fieldsChanged} field | updated {fieldsChanged} fields",
     "updatedOneField": "updated 1 field",
     "recordWasCreated": "Record was created.",
     "edited": "(edited)",

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ColumnHelper, UITypes, ncIsNaN, resolveProgressColor } from 'nocodb-sdk'
+import { ColumnHelper, UITypes, ncIsNaN } from 'nocodb-sdk'
 interface Props {
   modelValue?: number | string | null
   localEditEnabled?: boolean
@@ -37,7 +37,7 @@ const percentMeta = computed(() => {
   }
 })
 
-const progressColor = computed(() => resolveProgressColor(percentMeta.value, props.modelValue))
+const progressColor = useProgressBarColor(percentMeta, () => props.modelValue)
 
 const percentValue = computed(() => {
   return !ncIsNull(props.modelValue) && !ncIsUndefined(props.modelValue) && !ncIsNaN(props.modelValue)

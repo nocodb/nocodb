@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { VNodeRef } from '@vue/runtime-core'
-import { ColumnHelper, UITypes, ncIsNaN, resolveProgressColor, roundUpToPrecision } from 'nocodb-sdk'
+import { ColumnHelper, UITypes, ncIsNaN, roundUpToPrecision } from 'nocodb-sdk'
 
 interface Props {
   modelValue?: number | string | null
@@ -89,7 +89,7 @@ const vModelNumber = computed<number>(() => {
   return 0
 })
 
-const progressColor = computed(() => resolveProgressColor(percentMeta.value, vModelNumber.value))
+const progressColor = useProgressBarColor(percentMeta, vModelNumber)
 
 const inputType = computed(() => (isForm.value && !isEditColumn.value && props.location !== 'filter' ? 'text' : 'number'))
 

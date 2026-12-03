@@ -112,7 +112,8 @@ const triggerSwatches = computed(() =>
 )
 
 const triggerLabel = computed(() => {
-  if (blockPercentProgressColor.value && !rules.value.length && !props.meta.progress_color) return t('general.none')
+  // Matches the cells, which ignore stored colours on a plan without the feature.
+  if (blockPercentProgressColor.value) return t('general.none')
   if (rules.value.length) return t('labels.colorConditionsCount', { n: rules.value.length }, rules.value.length)
   return props.meta.progress_color ? t('labels.custom') : t('general.default')
 })

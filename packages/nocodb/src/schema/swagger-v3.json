@@ -14269,14 +14269,14 @@
             "minimum": 0,
             "maximum": 8
           },
-          "color": {
+          "progress_color": {
             "type": "string",
-            "description": "Progress bar fill colour as a hex code (e.g. `#36BFFF`), used when no `color_conditions` rule matches. Only applies when `show_as_progress` is enabled.",
+            "description": "Progress bar fill colour as a hex code (e.g. `#36BFFF`), used when no `progress_color_conditions` rule matches. Only applies when `show_as_progress` is enabled.",
             "pattern": "^#([0-9A-Fa-f]{3}|[0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})$"
           },
-          "color_conditions": {
+          "progress_color_conditions": {
             "type": "array",
-            "description": "Ordered colour rules for the progress bar. The first rule whose conditions match sets the colour; otherwise `color` is used. Only applies when `show_as_progress` is enabled.",
+            "description": "Ordered colour rules for the progress bar. The first rule whose conditions match sets the colour; otherwise `progress_color` is used. Only applies when `show_as_progress` is enabled.",
             "items": {
               "type": "object",
               "properties": {

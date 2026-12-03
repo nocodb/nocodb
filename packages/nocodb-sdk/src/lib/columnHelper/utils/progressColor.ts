@@ -38,8 +38,8 @@ export interface ProgressColorRule {
 }
 
 export interface ProgressColorMeta {
-  color?: string | null;
-  color_conditions?: ProgressColorRule[] | null;
+  progress_color?: string | null;
+  progress_color_conditions?: ProgressColorRule[] | null;
 }
 
 const isComplete = (c: ProgressColorCondition) =>
@@ -71,32 +71,32 @@ function conditionMatches(c: ProgressColorCondition, value: number) {
 
 export function hasProgressColorConfig(meta: unknown): boolean {
   const m = parseProp(meta) as ProgressColorMeta;
-  return !!m?.color || !!m?.color_conditions?.length;
+  return !!m?.progress_color || !!m?.progress_color_conditions?.length;
 }
 
 /**
  * Fill colour for a progress bar/ring: the first rule whose complete conditions
- * match wins, else `meta.color`. Null means the caller's default colour.
+ * match wins, else `meta.progress_color`. Null means the caller's default colour.
  */
 export function resolveProgressColor(
   meta: unknown,
   rawValue: unknown
 ): string | null {
   const m = parseProp(meta) as ProgressColorMeta;
-  const fallback = m?.color || null;
+  const fallback = m?.progress_color || null;
 
   if (
     rawValue === null ||
     rawValue === undefined ||
     rawValue === '' ||
-    !m?.color_conditions?.length
+    !m?.progress_color_conditions?.length
   )
     return fallback;
 
   const value = Number(rawValue);
   if (Number.isNaN(value)) return fallback;
 
-  for (const rule of m.color_conditions) {
+  for (const rule of m.progress_color_conditions) {
     if (!rule?.color) continue;
     const complete = (rule.conditions ?? []).filter(isComplete);
     if (!complete.length) continue;

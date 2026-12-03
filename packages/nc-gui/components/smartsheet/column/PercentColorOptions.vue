@@ -33,14 +33,14 @@ const isLocked = computed(() => blockPercentProgressColor.value || !!props.disab
 
 const DEFAULT_RULE_COLOR = themeV3Colors.green['500']
 
-const rules = computed<ProgressColorRule[]>(() => props.meta.color_conditions ?? [])
+const rules = computed<ProgressColorRule[]>(() => props.meta.progress_color_conditions ?? [])
 
 function setRules(next: ProgressColorRule[]) {
-  emit('update:meta', { ...props.meta, color_conditions: next.length ? next : undefined })
+  emit('update:meta', { ...props.meta, progress_color_conditions: next.length ? next : undefined })
 }
 
 function setDefaultColor(color?: string) {
-  emit('update:meta', { ...props.meta, color: color || undefined })
+  emit('update:meta', { ...props.meta, progress_color: color || undefined })
 }
 
 const newCondition = (): ProgressColorCondition => ({ id: generateRandomUuid(), comparison_op: 'gt', value: null })
@@ -100,12 +100,12 @@ const ruleSummary = (rule: ProgressColorRule) =>
 
 const operatorOptions = progressColorOperators.map((op) => ({ value: op, label: progressColorOperatorLabels[op] }))
 
-const triggerSwatch = computed(() => props.meta.color || rules.value[0]?.color || null)
+const triggerSwatch = computed(() => props.meta.progress_color || rules.value[0]?.color || null)
 
 const triggerLabel = computed(() => {
-  if (blockPercentProgressColor.value && !rules.value.length && !props.meta.color) return t('general.none')
+  if (blockPercentProgressColor.value && !rules.value.length && !props.meta.progress_color) return t('general.none')
   if (rules.value.length) return t('labels.colorConditionsCount', { n: rules.value.length }, rules.value.length)
-  return props.meta.color ? t('labels.custom') : t('general.default')
+  return props.meta.progress_color ? t('labels.custom') : t('general.default')
 })
 
 const lockedTooltip = computed(() =>
@@ -287,7 +287,7 @@ const onOperatorChange = (rule: ProgressColorRule, conditionId: string, op: Prog
               </Draggable>
 
               <div
-                v-if="meta.color"
+                v-if="meta.progress_color"
                 class="rounded-lg border-1 border-nc-border-gray-medium p-2 flex items-center gap-2"
                 data-testid="nc-percent-color-default"
               >
@@ -296,13 +296,13 @@ const onOperatorChange = (rule: ProgressColorRule, conditionId: string, op: Prog
                   placement="bottomLeft"
                   @update:visible="(v: boolean) => (openColorPanelId = v ? 'default' : null)"
                 >
-                  <button type="button" class="nc-percent-color-swatch" :style="{ backgroundColor: meta.color }">
+                  <button type="button" class="nc-percent-color-swatch" :style="{ backgroundColor: meta.progress_color }">
                     <GeneralIcon icon="chevronDown" class="w-3 h-3 text-white" />
                   </button>
                   <template #overlay>
                     <div @click.stop>
                       <NcColorPanel
-                        :model-value="meta.color"
+                        :model-value="meta.progress_color"
                         @update:model-value="setDefaultColor"
                         @escape="openColorPanelId = null"
                       />
@@ -332,7 +332,7 @@ const onOperatorChange = (rule: ProgressColorRule, conditionId: string, op: Prog
                 </div>
               </NcButton>
               <NcButton
-                v-if="!meta.color"
+                v-if="!meta.progress_color"
                 size="small"
                 type="text"
                 data-testid="nc-percent-color-set-default"

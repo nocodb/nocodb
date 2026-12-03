@@ -1,8 +1,8 @@
 import { resolveProgressColor } from './progressColor';
 
 const meta = {
-  color: '#000001',
-  color_conditions: [
+  progress_color: '#000001',
+  progress_color_conditions: [
     {
       id: 'r1',
       color: '#000002',
@@ -36,14 +36,14 @@ describe('resolveProgressColor', () => {
     [75, '#000003'], // or: first condition
     [130, '#000003'], // or: second condition, above the 100 clamp
     [60, '#000004'], // and: both hold
-    [101, '#000001'], // nothing matches → meta.color
+    [101, '#000001'], // nothing matches → progress_color
   ])('%s → %s', (value, expected) => {
     expect(resolveProgressColor(meta, value)).toBe(expected);
   });
 
   it('skips incomplete conditions and rules', () => {
     const m = {
-      color_conditions: [
+      progress_color_conditions: [
         {
           id: 'r',
           color: '#000005',
@@ -54,7 +54,7 @@ describe('resolveProgressColor', () => {
     expect(resolveProgressColor(m, 90)).toBeNull();
   });
 
-  it('returns meta.color for empty values and null without any setting', () => {
+  it('returns progress_color for empty values and null without any setting', () => {
     expect(resolveProgressColor(meta, null)).toBe('#000001');
     expect(resolveProgressColor({}, 50)).toBeNull();
   });

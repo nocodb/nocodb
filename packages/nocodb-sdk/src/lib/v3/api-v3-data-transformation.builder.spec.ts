@@ -197,7 +197,7 @@ describe('lookup_limit', () => {
 });
 
 describe('columnV3ToV2Builder Percent progress colours', () => {
-  it('keeps color_conditions snake_case in v2 meta', () => {
+  it('keeps progress colour keys snake_case in v2 meta', () => {
     const rules = [
       {
         id: 'r1',
@@ -211,16 +211,17 @@ describe('columnV3ToV2Builder Percent progress colours', () => {
       type: UITypes.Percent,
       options: {
         show_as_progress: true,
-        color: '#2563EB',
-        color_conditions: rules,
+        progress_color: '#2563EB',
+        progress_color_conditions: rules,
       } as any,
     });
 
     expect(meta).toMatchObject({
       is_progress: true,
-      color: '#2563EB',
-      color_conditions: rules,
+      progress_color: '#2563EB',
+      progress_color_conditions: rules,
     });
-    expect(meta.colorConditions).toBeUndefined();
+    expect(meta.progressColor).toBeUndefined();
+    expect(meta.progressColorConditions).toBeUndefined();
   });
 });

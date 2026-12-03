@@ -221,6 +221,7 @@ const onOperatorChange = (rule: ProgressColorRule, conditionId: string, op: Prog
                       <NcTooltip :title="$t('general.duplicate')">
                         <NcButton
                           size="xsmall"
+                          icon-only
                           type="text"
                           data-testid="nc-percent-color-rule-duplicate"
                           @click="duplicateRule(rule)"
@@ -231,6 +232,7 @@ const onOperatorChange = (rule: ProgressColorRule, conditionId: string, op: Prog
                       <NcTooltip :title="$t('general.delete')">
                         <NcButton
                           size="xsmall"
+                          icon-only
                           type="text"
                           data-testid="nc-percent-color-rule-delete"
                           @click="removeRule(rule.id)"
@@ -250,9 +252,11 @@ const onOperatorChange = (rule: ProgressColorRule, conditionId: string, op: Prog
                         <span v-if="index === 0" class="text-bodyDefaultSm text-nc-content-gray pl-1">{{
                           $t('labels.where')
                         }}</span>
+                        <!-- One operator per rule: only the second row edits it, later rows mirror it. -->
                         <NcSelect
-                          v-else-if="index === 1"
+                          v-else
                           :value="rule.logical_op ?? 'and'"
+                          :disabled="index > 1"
                           class="w-full nc-select-shadow"
                           data-testid="nc-percent-color-logical-op"
                           @change="(v: 'and' | 'or') => patchRule(rule.id, { logical_op: v })"
@@ -260,9 +264,6 @@ const onOperatorChange = (rule: ProgressColorRule, conditionId: string, op: Prog
                           <a-select-option value="and">{{ $t('general.and').toLowerCase() }}</a-select-option>
                           <a-select-option value="or">{{ $t('general.or').toLowerCase() }}</a-select-option>
                         </NcSelect>
-                        <span v-else class="text-bodyDefaultSm text-nc-content-gray-subtle pl-1">
-                          {{ $t(rule.logical_op === 'or' ? 'general.or' : 'general.and').toLowerCase() }}
-                        </span>
                       </div>
 
                       <NcSelect
@@ -290,6 +291,7 @@ const onOperatorChange = (rule: ProgressColorRule, conditionId: string, op: Prog
 
                       <NcButton
                         size="xsmall"
+                        icon-only
                         type="text"
                         data-testid="nc-percent-color-condition-delete"
                         @click="removeCondition(rule, condition.id)"
@@ -341,10 +343,15 @@ const onOperatorChange = (rule: ProgressColorRule, conditionId: string, op: Prog
                 <span class="flex-1 text-bodyDefaultSm text-nc-content-gray">
                   {{ rules.length ? $t('labels.otherwise') : $t('labels.defaultColor') }}
                 </span>
-                <NcButton size="xsmall" type="text" data-testid="nc-percent-color-default-delete" @click="setDefaultColor()">
+                <NcButton
+                  size="xsmall"
+                  type="text"
+                  icon-only
+                  data-testid="nc-percent-color-default-delete"
+                  @click="setDefaultColor()"
+                >
                   <template #icon><GeneralIcon icon="delete" class="w-3.5 h-3.5" /></template>
                 </NcButton>
-                <span class="w-4 flex-none" />
               </div>
             </div>
 

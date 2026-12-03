@@ -14373,6 +14373,11 @@
                   "type": "string",
                   "description": "Specifies the tile color for the choice using a hexadecimal color code (e.g., `#36BFFF`).",
                   "pattern": "^#([0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})$"
+                },
+                "description": {
+                  "type": ["string", "null"],
+                  "maxLength": 255,
+                  "description": "Optional help text shown under the choice when picking a value. Omit to keep the current text; `null` or an empty string clears it."
                 }
               },
               "required": [
@@ -15398,6 +15403,11 @@
             "type": "string",
             "description": "Tile color for the choice as a hex code (e.g. `#36BFFF`). Defaults to a palette color when omitted.",
             "pattern": "^#([0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})$"
+          },
+          "description": {
+            "type": ["string", "null"],
+            "maxLength": 255,
+            "description": "Optional help text shown under the choice when picking a value."
           }
         },
         "required": [

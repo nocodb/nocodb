@@ -30,7 +30,9 @@ const openColorPanelId = ref<string | null>(null)
 
 const isLocked = computed(() => blockPercentProgressColor.value || !!props.disabled)
 
-const DEFAULT_RULE_COLOR = themeV3Colors.green['500']
+const RULE_COLORS = (['green', 'orange', 'red', 'purple', 'blue', 'yellow', 'pink', 'teal', 'maroon'] as const).map(
+  (c) => themeV3Colors[c]['500'],
+)
 
 const rules = computed<ProgressColorRule[]>(() => props.meta.progress_color_conditions ?? [])
 
@@ -48,10 +50,16 @@ const patchRule = (id: string, patch: Partial<ProgressColorRule>) => {
   setRules(rules.value.map((r) => (r.id === id ? { ...r, ...patch } : r)))
 }
 
+// First palette colour no rule uses yet, so a new rule stands apart.
+const nextRuleColor = () => {
+  const used = new Set(rules.value.map((r) => r.color?.toLowerCase()))
+  return RULE_COLORS.find((c) => !used.has(c.toLowerCase())) ?? RULE_COLORS[0]
+}
+
 const addRule = () => {
   setRules([
     ...rules.value,
-    { id: generateRandomUuid(), color: DEFAULT_RULE_COLOR, logical_op: 'and', conditions: [newCondition()] },
+    { id: generateRandomUuid(), color: nextRuleColor(), logical_op: 'and', conditions: [newCondition()] },
   ])
 }
 
@@ -99,7 +107,9 @@ const ruleSummary = (rule: ProgressColorRule) =>
 
 const operatorOptions = progressColorOperators.map((op) => ({ value: op, label: progressColorOperatorLabels[op] }))
 
-const triggerSwatch = computed(() => props.meta.progress_color || rules.value[0]?.color || null)
+const triggerSwatches = computed(() =>
+  [...rules.value.map((r) => r.color), props.meta.progress_color].filter(Boolean).slice(0, 4),
+)
 
 const triggerLabel = computed(() => {
   if (blockPercentProgressColor.value && !rules.value.length && !props.meta.progress_color) return t('general.none')
@@ -110,6 +120,11 @@ const triggerLabel = computed(() => {
 const lockedTooltip = computed(() =>
   blockPercentProgressColor.value ? t('upgrade.progressBarColorUpgrade', { plan: getPlanTitle(PlanTitles.PLUS) }) : '',
 )
+
+const onValueInput = (rule: ProgressColorRule, conditionId: string, raw: string) => {
+  const value = raw.trim() === '' ? null : Number(raw)
+  patchCondition(rule, conditionId, { value: value === null || Number.isNaN(value) ? null : value })
+}
 
 const onOperatorChange = (rule: ProgressColorRule, conditionId: string, op: ProgressColorOperator) =>
   patchCondition(rule, conditionId, { comparison_op: op })
@@ -133,11 +148,14 @@ const onOperatorChange = (rule: ProgressColorRule, conditionId: string, op: Prog
           :aria-disabled="isLocked"
           data-testid="nc-percent-progress-color"
         >
-          <span
-            v-if="triggerSwatch && !blockPercentProgressColor"
-            class="w-4 h-4 rounded flex-none"
-            :style="{ backgroundColor: triggerSwatch }"
-          />
+          <span v-if="triggerSwatches.length && !blockPercentProgressColor" class="flex flex-none -space-x-1">
+            <span
+              v-for="(color, i) of triggerSwatches"
+              :key="i"
+              class="w-4 h-4 rounded-full ring-2 ring-nc-bg-default"
+              :style="{ backgroundColor: color }"
+            />
+          </span>
           <span class="flex-1 truncate text-left" :class="isLocked ? 'text-nc-content-gray-muted' : 'text-nc-content-gray'">
             {{ triggerLabel }}
           </span>
@@ -214,7 +232,11 @@ const onOperatorChange = (rule: ProgressColorRule, conditionId: string, op: Prog
                       <GeneralIcon icon="ncDrag" class="nc-percent-color-drag w-4 h-4 text-nc-content-gray-muted cursor-grab" />
                     </div>
 
-                    <div v-for="(condition, index) in rule.conditions" :key="condition.id" class="flex items-center gap-2 pl-8">
+                    <div
+                      v-for="(condition, index) in rule.conditions"
+                      :key="condition.id"
+                      class="flex items-center gap-2 pl-8 pr-6"
+                    >
                       <div class="w-16 flex-none">
                         <span v-if="index === 0" class="text-bodyDefaultSm text-nc-content-gray pl-1">{{
                           $t('labels.where')
@@ -222,7 +244,6 @@ const onOperatorChange = (rule: ProgressColorRule, conditionId: string, op: Prog
                         <NcSelect
                           v-else-if="index === 1"
                           :value="rule.logical_op ?? 'and'"
-                          size="small"
                           class="w-full nc-select-shadow"
                           data-testid="nc-percent-color-logical-op"
                           @change="(v: 'and' | 'or') => patchRule(rule.id, { logical_op: v })"
@@ -237,7 +258,6 @@ const onOperatorChange = (rule: ProgressColorRule, conditionId: string, op: Prog
 
                       <NcSelect
                         :value="condition.comparison_op"
-                        size="small"
                         class="w-16 flex-none nc-select-shadow"
                         data-testid="nc-percent-color-op"
                         @change="(op: ProgressColorOperator) => onOperatorChange(rule, condition.id, op)"
@@ -247,16 +267,16 @@ const onOperatorChange = (rule: ProgressColorRule, conditionId: string, op: Prog
                         </a-select-option>
                       </NcSelect>
 
-                      <a-input-number
-                        :value="condition.value"
-                        class="nc-input-sm nc-input-shadow flex-1 min-w-0 !rounded-lg"
-                        :controls="false"
-                        :placeholder="$t('placeholder.enterAValue')"
-                        data-testid="nc-percent-color-value"
-                        @update:value="(v: number | null) => patchCondition(rule, condition.id, { value: v ?? null })"
-                      >
-                        <template #addonAfter>%</template>
-                      </a-input-number>
+                      <label class="nc-percent-color-value">
+                        <input
+                          type="number"
+                          :value="condition.value ?? ''"
+                          :placeholder="$t('placeholder.enterAValue')"
+                          data-testid="nc-percent-color-value"
+                          @input="(e) => onValueInput(rule, condition.id, (e.target as HTMLInputElement).value)"
+                        />
+                        <span class="text-nc-content-gray-subtle">%</span>
+                      </label>
 
                       <NcButton
                         size="xsmall"
@@ -314,6 +334,7 @@ const onOperatorChange = (rule: ProgressColorRule, conditionId: string, op: Prog
                 <NcButton size="xsmall" type="text" data-testid="nc-percent-color-default-delete" @click="setDefaultColor()">
                   <template #icon><GeneralIcon icon="delete" class="w-3.5 h-3.5" /></template>
                 </NcButton>
+                <span class="w-4 flex-none" />
               </div>
             </div>
 
@@ -360,6 +381,28 @@ const onOperatorChange = (rule: ProgressColorRule, conditionId: string, op: Prog
 
   &.is-disabled {
     @apply bg-nc-bg-gray-extralight cursor-not-allowed;
+  }
+}
+
+.nc-percent-color-value {
+  @apply h-8 flex-1 min-w-0 px-3 flex items-center gap-1 rounded-lg border-1 border-nc-border-gray-medium bg-nc-bg-default shadow-default text-sm cursor-text transition-shadow;
+
+  &:hover {
+    @apply shadow-hover;
+  }
+
+  &:focus-within {
+    @apply border-nc-border-brand shadow-selected;
+  }
+
+  input {
+    @apply flex-1 min-w-0 h-full !p-0 !border-0 !rounded-none !shadow-none !ring-0 bg-transparent outline-none text-sm text-nc-content-gray;
+    -moz-appearance: textfield;
+
+    &::-webkit-outer-spin-button,
+    &::-webkit-inner-spin-button {
+      @apply appearance-none m-0;
+    }
   }
 }
 

@@ -136,7 +136,7 @@ const EVENT_ICONS: Record<TimelineEventKind, IconMapKey> = {
   restored: 'ncRotateCcw',
 }
 
-// One person's edits within this many minutes share a header.
+// One person's edits within this many minutes of the group's first edit share a header.
 const GROUP_GAP_MINUTES = 10
 
 // On synced tables, an update that touched ONLY sync bookkeeping fields
@@ -210,13 +210,14 @@ const timeline = computed(() => {
       continue
     }
 
-    const last = group?.audits[group.audits.length - 1]
+    // Measured from the first edit, so the header's time stays within GROUP_GAP_MINUTES of every edit under it.
+    const first = group?.audits[0]
     if (
       group &&
-      last &&
-      last.user === audit.user &&
-      agentId(last) === agentId(audit) &&
-      at.diff(auditTime(last.created_at), 'minute') <= GROUP_GAP_MINUTES
+      first &&
+      first.user === audit.user &&
+      agentId(first) === agentId(audit) &&
+      at.diff(auditTime(first.created_at), 'minute') <= GROUP_GAP_MINUTES
     ) {
       group.audits.push(audit)
     } else {

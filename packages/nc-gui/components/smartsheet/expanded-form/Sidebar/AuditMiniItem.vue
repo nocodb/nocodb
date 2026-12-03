@@ -180,7 +180,8 @@ const changes = computed(() => {
           ? auditLineDiff(newVal, newVal, lineMode(key))
           : auditLineDiff(oldVal, newVal, lineMode(key))
         const collapsed = lines.length <= 6 ? lines : isInitial.value ? lines.slice(0, 6) : collapseAuditLines(lines)
-        return [key, { mode: 'lines' as ChangeMode, lines, collapsed, canExpand: collapsed.length < lines.length }]
+        const canExpand = collapsed.length < lines.length || collapsed.some((row) => row.op === 'gap')
+        return [key, { mode: 'lines' as ChangeMode, lines, collapsed, canExpand }]
       }
       if (isInitial.value) {
         if (RAW_TYPES.includes(type ?? '')) return [key, { mode: 'raw' as ChangeMode }]

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { AuditType } from 'nocodb-sdk'
+import type { AuditType, TableType } from 'nocodb-sdk'
 
 /* interface */
 
@@ -22,9 +22,15 @@ const { t } = useI18n()
 
 /* fields */
 
+const tableMeta = inject(MetaInj, ref())
+
+// Same fields AuditMiniItem lists: sync bookkeeping columns are hidden on synced tables.
 const fieldsChanged = computed(() => {
   try {
-    return Object.keys(JSON.parse(props.auditGroup.audit.details || '').data).length
+    const keys = Object.keys(JSON.parse(props.auditGroup.audit.details || '').data)
+    return (tableMeta.value as TableType | undefined)?.synced
+      ? keys.filter((key) => !isSyncSystemColumnTitle(key)).length
+      : keys.length
   } catch {
     return '-'
   }

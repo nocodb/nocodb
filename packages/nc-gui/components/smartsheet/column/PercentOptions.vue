@@ -113,4 +113,12 @@ const disableConfiguration = computed(
       </a-select-option>
     </a-select>
   </a-form-item>
+
+  <a-form-item v-if="isEeUI && vModel.meta?.is_progress" :label="$t('general.color')">
+    <SmartsheetColumnPercentColorOptions
+      :meta="vModel.meta"
+      :disabled="disableConfiguration"
+      @update:meta="(meta) => (vModel.meta = meta)"
+    />
+  </a-form-item>
 </template>

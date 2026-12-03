@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ColumnHelper, UITypes, ncIsNaN } from 'nocodb-sdk'
+import { ColumnHelper, UITypes, ncIsNaN, resolveProgressColor } from 'nocodb-sdk'
 interface Props {
   modelValue?: number | string | null
   localEditEnabled?: boolean
@@ -36,6 +36,8 @@ const percentMeta = computed(() => {
     is_progress: isUnderLookup.value && !isLinkRecordDropdown.value ? false : parseProp(column?.value?.meta).is_progress ?? false,
   }
 })
+
+const progressColor = computed(() => resolveProgressColor(percentMeta.value, props.modelValue))
 
 const percentValue = computed(() => {
   return !ncIsNull(props.modelValue) && !ncIsUndefined(props.modelValue) && !ncIsNaN(props.modelValue)
@@ -107,6 +109,7 @@ const showInput = computed(() => !readOnly.value && (!isGrid.value || isExpanded
         :is-show-number="isExpandedFormOpen"
         :precision="percentMeta.precision"
         :shape="percentMeta.shape"
+        :color="progressColor"
       >
         <template v-if="showInput" #default>
           <input
@@ -138,7 +141,7 @@ const showInput = computed(() => !readOnly.value && (!isGrid.value || isExpanded
         :width="18"
         :stroke-width="12"
         status="normal"
-        stroke-color="var(--nc-content-brand)"
+        :stroke-color="progressColor ?? 'var(--nc-content-brand)'"
         trail-color="var(--nc-bg-brand-inverted)"
         :show-info="false"
       />
@@ -147,7 +150,7 @@ const showInput = computed(() => !readOnly.value && (!isGrid.value || isExpanded
         :percent="progressPercent"
         size="small"
         status="normal"
-        stroke-color="var(--nc-content-brand)"
+        :stroke-color="progressColor ?? 'var(--nc-content-brand)'"
         trail-color="var(--nc-bg-brand-inverted)"
         :show-info="false"
       />

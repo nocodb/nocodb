@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { VNodeRef } from '@vue/runtime-core'
-import { ColumnHelper, UITypes } from 'nocodb-sdk'
+import { ColumnHelper, UITypes, resolveProgressColor } from 'nocodb-sdk'
 
 interface Props {
   modelValue?: number | string | null
@@ -74,6 +74,8 @@ const vModel = computed({
     }
   },
 })
+
+const progressColor = computed(() => resolveProgressColor(percentMeta.value, vModel.value))
 
 const inputType = computed(() => (isForm.value && !isEditColumn.value && props.location !== 'filter' ? 'text' : 'number'))
 
@@ -186,7 +188,7 @@ const onTabPress = (e: KeyboardEvent) => {
         :percent="Number(parseFloat(vModel.toString()).toFixed(2))"
         size="small"
         status="normal"
-        stroke-color="var(--nc-content-brand)"
+        :stroke-color="progressColor ?? 'var(--nc-content-brand)'"
         trail-color="var(--nc-bg-brand-inverted)"
         :show-info="false"
       />

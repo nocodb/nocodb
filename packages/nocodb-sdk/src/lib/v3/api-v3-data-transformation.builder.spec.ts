@@ -195,3 +195,32 @@ describe('lookup_limit', () => {
     expect(meta.lookup_limit).toEqual(stored);
   });
 });
+
+describe('columnV3ToV2Builder Percent progress colours', () => {
+  it('keeps color_conditions snake_case in v2 meta', () => {
+    const rules = [
+      {
+        id: 'r1',
+        color: '#DC2626',
+        logical_op: 'or',
+        conditions: [{ id: 'c1', comparison_op: 'lt', value: 50 }],
+      },
+    ];
+    const meta = buildMeta({
+      title: 'P',
+      type: UITypes.Percent,
+      options: {
+        show_as_progress: true,
+        color: '#2563EB',
+        color_conditions: rules,
+      } as any,
+    });
+
+    expect(meta).toMatchObject({
+      is_progress: true,
+      color: '#2563EB',
+      color_conditions: rules,
+    });
+    expect(meta.colorConditions).toBeUndefined();
+  });
+});

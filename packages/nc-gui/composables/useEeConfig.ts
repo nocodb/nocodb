@@ -105,6 +105,7 @@ export const useEeConfig = createSharedComposable(() => {
 
   const blockCoEditing = computed(() => true)
   const blockInterfaceMetricColorConditions = computed(() => true)
+  const blockPercentProgressColor = computed(() => true)
   const blockInterfacePivotWidget = computed(() => true)
   const blockInterfaceViewWidget = computed(() => true)
   const blockInterfaceIframeWidget = computed(() => true)
@@ -660,6 +661,7 @@ export const useEeConfig = createSharedComposable(() => {
     showUpgradeToUseSkillsGovernance,
     showUpgradeToUseSkillsOrg,
     blockInterfaceMetricColorConditions,
+    blockPercentProgressColor,
     blockInterfacePivotWidget,
     blockInterfaceViewWidget,
     blockInterfaceIframeWidget,

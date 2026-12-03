@@ -1,4 +1,4 @@
-import { ColumnHelper, UITypes, ncIsNaN } from 'nocodb-sdk'
+import { ColumnHelper, UITypes, ncIsNaN, resolveProgressColor } from 'nocodb-sdk'
 import { renderSingleLineText, roundedRect } from '../utils/canvas'
 
 export const PercentCellRenderer: CellRenderer = {
@@ -14,6 +14,7 @@ export const PercentCellRenderer: CellRenderer = {
 
     if (meta.is_progress && value !== null && value !== undefined) {
       const percent = Math.min(100, Math.max(0, value))
+      const fillColor = resolveProgressColor(meta, value) ?? getColor(themeV4Colors.brand['500'])
 
       if (meta.shape === 'circle') {
         const radius = Math.max(4, Math.min(8, Math.floor((height - 12) / 2)))
@@ -35,7 +36,7 @@ export const PercentCellRenderer: CellRenderer = {
           ctx.beginPath()
           ctx.lineWidth = 2
           ctx.lineCap = 'round'
-          ctx.strokeStyle = getColor(themeV4Colors.brand['500'])
+          ctx.strokeStyle = fillColor
           ctx.arc(cx, cy, radius, startAngle, startAngle + (2 * Math.PI * percent) / 100)
           ctx.stroke()
           ctx.lineCap = 'butt'
@@ -80,7 +81,7 @@ export const PercentCellRenderer: CellRenderer = {
 
       if (percent !== 0) {
         roundedRect(ctx, x + padding, barY, barWidth, barHeight, barHeight / 2, {
-          backgroundColor: getColor(themeV4Colors.brand['500']),
+          backgroundColor: fillColor,
         })
       }
 

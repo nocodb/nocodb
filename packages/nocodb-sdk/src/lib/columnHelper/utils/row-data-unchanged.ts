@@ -18,6 +18,7 @@ const DISPLAY_ONLY_META_KEYS = new Set([
   'icon',
   'iconIdx',
   'color',
+  'color_conditions',
   'max',
   'duration',
   'is_progress',

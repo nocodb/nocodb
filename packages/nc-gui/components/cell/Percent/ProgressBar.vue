@@ -7,6 +7,8 @@ interface Props {
   precision?: number
   shape?: ProgressBarShape
   circleSize?: number
+  /** Fill colour; brand when unset. */
+  color?: string | null
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -74,6 +76,7 @@ const slotHasChildren = (name?: string) => {
               :stroke-width="CIRCLE_STROKE_WIDTH"
               :stroke-dasharray="circleCircumference"
               :stroke-dashoffset="circleDashOffset"
+              :style="color ? { stroke: color } : undefined"
               fill="transparent"
               stroke-linecap="round"
             />
@@ -85,7 +88,11 @@ const slotHasChildren = (name?: string) => {
       </template>
       <template v-else>
         <div class="relative flex-1 flex rounded-full overflow-hidden self-center" :class="isShowNumber ? 'h-full' : 'h-[6px]'">
-          <div class="bg-nc-brand-500" style="align-self: stretch" :style="{ width: `${cPercentage}%` }"></div>
+          <div
+            class="bg-nc-brand-500"
+            style="align-self: stretch"
+            :style="{ width: `${cPercentage}%`, ...(color && { backgroundColor: color }) }"
+          ></div>
           <div
             class="bg-[#e5e5e5] dark:bg-nc-bg-brand-inverted"
             style="align-self: stretch"

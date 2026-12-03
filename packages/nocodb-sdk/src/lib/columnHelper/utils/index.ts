@@ -16,3 +16,4 @@ export * from './colour';
 export * from './separator';
 export * from './abbreviation';
 export * from './row-data-unchanged';
+export * from './progressColor';

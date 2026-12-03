@@ -14268,6 +14268,75 @@
             "description": "Number of decimal places. Defaults to 2.",
             "minimum": 0,
             "maximum": 8
+          },
+          "color": {
+            "type": "string",
+            "description": "Progress bar fill colour as a hex code (e.g. `#36BFFF`), used when no `color_conditions` rule matches. Only applies when `show_as_progress` is enabled.",
+            "pattern": "^#([0-9A-Fa-f]{3}|[0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})$"
+          },
+          "color_conditions": {
+            "type": "array",
+            "description": "Ordered colour rules for the progress bar. The first rule whose conditions match sets the colour; otherwise `color` is used. Only applies when `show_as_progress` is enabled.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "color": {
+                  "type": "string",
+                  "description": "Hex colour applied when the rule matches.",
+                  "pattern": "^#([0-9A-Fa-f]{3}|[0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})$"
+                },
+                "logical_op": {
+                  "type": "string",
+                  "enum": [
+                    "and",
+                    "or"
+                  ],
+                  "description": "How the rule's conditions combine. Defaults to `and`."
+                },
+                "conditions": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "comparison_op": {
+                        "type": "string",
+                        "enum": [
+                          "eq",
+                          "neq",
+                          "lt",
+                          "gt",
+                          "lte",
+                          "gte"
+                        ]
+                      },
+                      "value": {
+                        "type": [
+                          "number",
+                          "null"
+                        ],
+                        "description": "Compared with the stored value in percent units (50 means 50%)."
+                      }
+                    },
+                    "required": [
+                      "comparison_op",
+                      "value"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "color",
+                "conditions"
+              ],
+              "additionalProperties": false
+            }
           }
         },
         "additionalProperties": false

@@ -80,7 +80,7 @@ const savedDefaultOption = ref<Option[]>([])
 
 const colorMenus = ref<any>({})
 
-// Rows whose description box is open while it is still empty
+// Rows whose description box was opened; an empty one closes once another option takes focus
 const openDescriptions = ref(new Set<Option>())
 
 const focusedDescription = ref<Option | null>(null)
@@ -335,7 +335,14 @@ function isDescriptionShown(option: Option) {
   return !!option.description || openDescriptions.value.has(option)
 }
 
+function collapseOtherEmptyDescriptions(option: Option) {
+  for (const open of openDescriptions.value) {
+    if (open !== option && !open.description) openDescriptions.value.delete(open)
+  }
+}
+
 function openDescription(option: Option, index: number) {
+  collapseOtherEmptyDescriptions(option)
   openDescriptions.value.add(option)
 
   nextTick(() => {
@@ -346,7 +353,6 @@ function openDescription(option: Option, index: number) {
 
 function onDescriptionBlur(option: Option) {
   focusedDescription.value = null
-  openDescriptions.value.delete(option)
 
   const text = option.description?.trim() || null
   if ((option.description ?? null) !== text) {
@@ -827,6 +833,7 @@ defineExpose({
                     class="caption !rounded-lg nc-select-col-option-select-option !bg-transparent"
                     :data-testid="`select-column-option-input-${index}`"
                     :disabled="element.status === 'remove' || isTitleLocked"
+                    @focus="collapseOtherEmptyDescriptions(element)"
                     @keydown.enter.prevent="element.title?.trim() && addNewOption()"
                     @change="optionChanged(element)"
                   />
@@ -838,7 +845,12 @@ defineExpose({
                       :auto-size="{ minRows: 1, maxRows: 4 }"
                       :maxlength="SELECT_OPTION_DESCRIPTION_MAX_LENGTH"
                       :placeholder="$t('placeholder.selectOptionDescription')"
-                      @focus="focusedDescription = element"
+                      @focus="
+                        () => {
+                          focusedDescription = element
+                          collapseOtherEmptyDescriptions(element)
+                        }
+                      "
                       @blur="onDescriptionBlur(element)"
                       @keydown.enter.exact.prevent="(e: KeyboardEvent) => (e.target as HTMLTextAreaElement).blur()"
                       @keydown.esc.stop="(e: KeyboardEvent) => (e.target as HTMLTextAreaElement).blur()"
@@ -868,7 +880,6 @@ defineExpose({
                   <GeneralIcon icon="ncAlignLeft" class="w-4 h-4" />
                 </div>
               </NcTooltip>
-              <div v-else-if="canDescribeOptions" class="ml-1 w-7 flex-none" />
 
               <div
                 v-if="element.status !== 'remove' && !isTitleLocked"
@@ -1032,6 +1043,7 @@ defineExpose({
 
 :deep(.nc-select-col-option-description) {
   @apply !text-small !leading-5 !text-nc-content-gray-muted !py-0.5 !resize-none;
+  transition-duration: 0.1s !important;
 
   &:not(:focus) {
     @apply !border-transparent !shadow-none;
@@ -1040,6 +1052,7 @@ defineExpose({
   &:focus,
   &:focus-visible {
     @apply !text-nc-content-gray !bg-nc-bg-default !border-[var(--ant-primary-color-hover)];
+    min-height: 46px !important;
   }
 }
 

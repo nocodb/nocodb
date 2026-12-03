@@ -464,6 +464,7 @@ onMounted(() => {
             class="nc-select-option-description line-clamp-2 whitespace-normal break-words"
             show-on-truncate-only
             :line-clamp="2"
+            placement="right"
           >
             <template #title>{{ op.description }}</template>
             {{ op.description }}

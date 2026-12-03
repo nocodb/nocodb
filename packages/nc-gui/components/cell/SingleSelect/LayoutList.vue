@@ -75,7 +75,7 @@ const handleKeyDownList = (e: KeyboardEvent) => {
             },
           ]"
         >
-          <div class="nc-select-option-body flex flex-col items-start justify-center min-w-0 max-w-full">
+          <div class="nc-select-option-body flex flex-col items-start justify-center min-w-0 w-full">
             <a-tag class="rounded-tag max-w-full" :color="op.bgColor">
               <span
                 :style="{
@@ -100,9 +100,15 @@ const handleKeyDownList = (e: KeyboardEvent) => {
                 </NcTooltip>
               </span>
             </a-tag>
-            <div v-if="op.description" class="nc-select-option-description break-words">
+            <NcTooltip
+              v-if="op.description"
+              class="nc-select-option-description line-clamp-2 whitespace-normal break-words"
+              show-on-truncate-only
+              :line-clamp="2"
+            >
+              <template #title>{{ op.description }}</template>
               {{ op.description }}
-            </div>
+            </NcTooltip>
           </div>
         </a-radio>
       </a-radio-group>

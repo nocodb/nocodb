@@ -840,7 +840,7 @@ defineExpose({
                   <template v-if="canDescribeOptions && element.status !== 'remove' && isDescriptionShown(element)">
                     <a-textarea
                       v-model:value="element.description"
-                      class="nc-select-col-option-description !rounded-lg !bg-transparent -mt-1"
+                      class="nc-select-col-option-description nc-scrollbar-thin !rounded-lg !bg-transparent -mt-1"
                       :data-testid="`select-column-option-description-${index}`"
                       :auto-size="{ minRows: 1, maxRows: 4 }"
                       :maxlength="SELECT_OPTION_DESCRIPTION_MAX_LENGTH"

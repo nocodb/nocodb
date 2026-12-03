@@ -468,6 +468,7 @@ export const columnBuilder = builderGenerator<ColumnType, FieldV3Type>({
                 color: opt.color,
               };
               if (opt.id) res.id = opt.id;
+              if (opt.description) res.description = opt.description;
               return res;
             });
             options.choices = choices;
@@ -829,6 +830,8 @@ export const columnV3ToV2Builder = builderGenerator<FieldV3Type, ColumnType>({
                   color: opt.color,
                 };
                 if (opt.id) res.id = opt.id;
+                if (opt.description !== undefined)
+                  res.description = opt.description;
                 return res;
               }) ?? [];
             colOptions = { options: choices };

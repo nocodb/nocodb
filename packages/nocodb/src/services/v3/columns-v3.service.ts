@@ -66,7 +66,12 @@ type ColumnReqWithMeta = ColumnReqType & {
   dtxp?: string;
 };
 
-type SelectChoiceV3 = { id?: string; title: string; color?: string };
+type SelectChoiceV3 = {
+  id?: string;
+  title: string;
+  color?: string;
+  description?: string | null;
+};
 
 type RecordId = string | number;
 
@@ -130,8 +135,8 @@ function optionsBranchFor(schema: any, optionsType: unknown): any {
 }
 
 /**
- * A choice sent without an `id` takes the id and colour of the stored choice
- * with its title, so a rewrite keeps the cell values and colours it leaves alone.
+ * A choice sent without an `id` takes the id, colour and description of the
+ * stored choice with its title, so a rewrite keeps what it leaves alone.
  */
 export function carrySelectChoiceIdentity(
   incoming: SelectChoiceV3[],
@@ -144,10 +149,16 @@ export function carrySelectChoiceIdentity(
       (choice.id && stored.find((s) => s.id === choice.id)) ||
       stored.find((s) => s.title === choice.title && !claimed.has(s.id));
 
+    const description =
+      choice.description !== undefined
+        ? choice.description
+        : match?.description;
+
     return {
       ...(match?.id ? { id: match.id } : {}),
       title: choice.title,
       color: choice.color || match?.color || enumColors.get('light', index),
+      ...(description !== undefined ? { description } : {}),
     };
   });
 }
@@ -1340,6 +1351,9 @@ export class ColumnsV3Service {
       .map((choice) => ({
         title: choice.title.trim(),
         ...(choice.color ? { color: choice.color } : {}),
+        ...(choice.description !== undefined
+          ? { description: choice.description }
+          : {}),
       }));
 
     // Every incoming title already exists — idempotent no-op, return as-is

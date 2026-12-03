@@ -33,6 +33,7 @@ export default defineConfig({
         /components\/smartsheet\/grid\/canvas\/cells\/.+\.ts($|\?)/,
         /components\/cell\/DateTime\/utils\.ts($|\?)/,
         /utils\/cssUtils\.ts($|\?)/,
+        /utils\/cellRenderUtils\.ts($|\?)/,
         /utils\/workflowUtils\.ts($|\?)/,
         /utils\/roadmapUtils\.ts($|\?)/,
       ],

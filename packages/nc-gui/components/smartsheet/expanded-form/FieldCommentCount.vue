@@ -52,11 +52,11 @@ function toggleFieldComments(source: 'field-label' | 'field-label-add') {
 </script>
 
 <template>
-  <NcTooltip v-if="count" :title="countLabel" placement="top">
+  <NcTooltip v-if="count" :title="countLabel" placement="top" class="flex flex-none">
     <component
       :is="canFilter ? 'button' : 'span'"
       :type="canFilter ? 'button' : undefined"
-      class="nc-field-comment-count ml-1 flex-none inline-flex items-center gap-0.5 h-5 px-1.5 rounded-md text-captionSm font-semibold"
+      class="nc-field-comment-count ml-1 mr-1 flex-none inline-flex items-center gap-0.5 h-5 px-1.5 rounded-md text-captionSm font-semibold"
       :class="
         isActive
           ? 'bg-nc-fill-primary text-white hover:bg-nc-fill-primary-hover cursor-pointer'
@@ -72,7 +72,7 @@ function toggleFieldComments(source: 'field-label' | 'field-label-add') {
     </component>
   </NcTooltip>
   <!-- Overlays the label's end so it takes no room from the field name -->
-  <NcTooltip v-else-if="canAdd" :title="addLabel" placement="top" class="absolute right-0 top-1/2 -translate-y-1/2">
+  <NcTooltip v-else-if="canAdd" :title="addLabel" placement="top" class="absolute right-1 top-1/2 -translate-y-1/2 flex">
     <button
       type="button"
       class="nc-field-comment-add flex-none inline-flex items-center justify-center h-5 w-5 rounded-md cursor-pointer"

@@ -94,6 +94,9 @@ export function buildCommentThreads(comments: CommentTypeExtended[]): CommentThr
   return threads
 }
 
+/** Unsent comments by key, kept for the session: a cell's thread popover unmounts on every close. */
+export const commentDrafts = new Map<string, string>()
+
 export interface CommentCountsEvent {
   modelId: string
   rowId: string

@@ -3,6 +3,7 @@ import dayjs from 'dayjs'
 import tippy from 'tippy.js'
 import type { ColumnType } from 'nocodb-sdk'
 import type { CommentThread, CommentTypeExtended } from '~/composables/useRowComments'
+import { commentDrafts } from '~/composables/useRowComments'
 import { threadComments } from '~/composables/useCommentThreadList'
 
 /**
@@ -30,10 +31,13 @@ const props = defineProps<{
   showRevisions?: boolean
   /** Cell comments: show only this field's threads; new threads are about it. */
   fieldId?: string | null
+  /** Keeps an unsent comment under this key, so closing and reopening restores it. */
+  draftKey?: string
 }>()
 
 const emits = defineEmits<{
   (e: 'update:showSearch', value: boolean): void
+  (e: 'update:showResolved', value: boolean): void
 }>()
 
 const { user } = useGlobal()
@@ -184,6 +188,12 @@ const visibleThreads = computed(() => {
   return list
 })
 
+/** A cell thread with only resolved threads says so, instead of inviting a first comment. */
+const hiddenResolvedCount = computed(() => {
+  if (!props.fieldId || props.showResolved) return 0
+  return threads.value.filter((t) => t.root.fk_column_id === props.fieldId && t.root.resolved_by).length
+})
+
 const { unreadComments, firstUnreadRootId, isJumpToUnreadDismissed, isFirstUnreadBelow, jumpToUnread, shouldHoldScroll } =
   useCommentListUnread(
     commentList,
@@ -222,7 +232,8 @@ const pinnedComment = computed(() =>
 const commentInputRef = ref<any>()
 
 function focusComposer() {
-  nextTick(() => commentInputRef.value?.focusEditor?.())
+  // At the end, so typing continues a restored draft
+  nextTick(() => commentInputRef.value?.focusEditor?.('end'))
 }
 
 // A cell thread opens focused. The composer renders only once comments have loaded.
@@ -248,7 +259,13 @@ watch(
   { immediate: true },
 )
 
-const comment = ref('')
+const comment = ref(props.draftKey ? commentDrafts.get(props.draftKey) ?? '' : '')
+
+watch(comment, (value) => {
+  if (!props.draftKey) return
+  if (value.trim()) commentDrafts.set(props.draftKey, value)
+  else commentDrafts.delete(props.draftKey)
+})
 
 const debouncedLoadCommentEditedTooltip = useDebounceFn(loadCommentEditedTooltip, 1000)
 
@@ -472,10 +489,22 @@ onBeforeUnmount(() => {
         :class="fieldId ? 'py-4' : 'h-full'"
       >
         <div class="text-center text-nc-content-gray-subtle opacity-40" :class="fieldId ? 'text-xl' : 'text-3xl'">
-          <GeneralIcon icon="commentHere" />
+          <GeneralIcon v-if="hiddenResolvedCount" icon="ncCheckCircle" class="h-8 w-8" />
+          <GeneralIcon v-else icon="commentHere" />
         </div>
         <div class="text-center px-6" :class="fieldId ? 'mt-2' : 'my-4'">
-          <div class="font-medium text-nc-content-gray-muted">
+          <template v-if="hiddenResolvedCount">
+            <div class="font-medium text-nc-content-gray-muted">{{ $t('activity.cellComments.noOpenComments') }}</div>
+            <button
+              type="button"
+              class="mt-1 h-6 px-1.5 rounded-md text-captionSm font-medium text-nc-content-brand hover:bg-nc-brand-100 cursor-pointer"
+              data-testid="nc-cell-comments-show-resolved-link"
+              @click="emits('update:showResolved', true)"
+            >
+              {{ $t('activity.cellComments.showResolvedCount', { count: hiddenResolvedCount }, hiddenResolvedCount) }}
+            </button>
+          </template>
+          <div v-else class="font-medium text-nc-content-gray-muted">
             {{ hasEditPermission ? $t('activity.startCommenting') : $t('activity.noCommentsYet') }}
           </div>
           <div v-if="hasEditPermission && !fieldId" class="text-xs text-nc-content-gray-subtle2 mt-2">

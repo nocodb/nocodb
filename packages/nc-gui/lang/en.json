@@ -7344,7 +7344,9 @@
       "commentOnRecord": "Comment on record",
       "openRecord": "Open in expanded record",
       "deletedField": "Deleted field",
-      "openThreads": "{count} open comment | {count} open comments"
+      "openThreads": "{count} open comment | {count} open comments",
+      "noOpenComments": "No open comments",
+      "showResolvedCount": "Show {count} resolved comment | Show {count} resolved comments"
     },
     "commentThread": {
       "replyCount": "{count} reply | {count} replies",

@@ -76,7 +76,7 @@ const { fieldsToGroupBy, groupByLimit, groupBy, localGroupBy } = useViewGroupByO
 
 const { isUIAllowed, isMetaReadOnly, isDataReadOnly, environmentRestrictionReason } = useRoles()
 
-const { showEEFeatures } = useEeConfig()
+const { showEEFeatures, blockPercentProgressColor } = useEeConfig()
 
 const isLoading = ref<'' | 'hideOrShow' | 'setDisplay'>('')
 
@@ -124,6 +124,9 @@ const duplicateVirtualColumn = async () => {
         }
       : {}),
   }
+
+  // The backend rejects progress colours on a plan without them.
+  if (blockPercentProgressColor.value) columnCreatePayload = withoutProgressColor(columnCreatePayload)
 
   try {
     const gridViewColumnList = (

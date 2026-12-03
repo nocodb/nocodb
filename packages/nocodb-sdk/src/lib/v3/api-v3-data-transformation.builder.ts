@@ -787,6 +787,8 @@ export const columnV3ToV2Builder = builderGenerator<FieldV3Type, ColumnType>({
       'time_format',
       'is_multi',
       'is_progress',
+      'progress_color',
+      'progress_color_conditions',
       'max',
     ],
   },

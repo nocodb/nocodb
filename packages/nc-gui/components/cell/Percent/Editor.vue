@@ -89,6 +89,8 @@ const vModelNumber = computed<number>(() => {
   return 0
 })
 
+const progressColor = useProgressBarColor(percentMeta, vModelNumber)
+
 const inputType = computed(() => (isForm.value && !isEditColumn.value && props.location !== 'filter' ? 'text' : 'number'))
 
 const onBlur = () => {
@@ -139,6 +141,7 @@ onMounted(() => {
     :percentage="vModelNumber"
     :precision="percentMeta.precision"
     :shape="percentMeta.shape"
+    :color="progressColor"
   >
     <template v-if="showInput" #default>
       <!-- eslint-disable vue/use-v-on-exact -->

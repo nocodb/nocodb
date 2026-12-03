@@ -98,6 +98,8 @@ export function useGridCellHandler(params: {
 
   const { getColor, isDark } = useTheme()
 
+  const { blockPercentProgressColor } = useEeConfig()
+
   const baseStore = useBase()
   const { showNull, appInfo } = useGlobal()
   const { isMysql, isXcdbBase, isPg } = baseStore
@@ -456,6 +458,7 @@ export function useGridCellHandler(params: {
         setCursor,
         getColor,
         isDark: isDark.value,
+        progressColorEnabled: !blockPercentProgressColor.value,
         cellRenderStore,
         baseUsers: baseUsers.value,
         user: user.value,

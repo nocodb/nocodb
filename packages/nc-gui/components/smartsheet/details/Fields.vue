@@ -330,6 +330,8 @@ const setFieldMoveHook = (field: TableExplorerColumn, before = false) => {
 
 const { isMetaReadOnly } = useRoles()
 
+const { blockPercentProgressColor } = useEeConfig()
+
 const isColumnUpdateAllowed = (column: ColumnType) => {
   if (isSqlView.value) return false
   if (
@@ -449,6 +451,9 @@ const duplicateField = async (field: TableExplorerColumn) => {
       }
       break
   }
+
+  // The backend rejects progress colours on a plan without them.
+  if (blockPercentProgressColor.value) fieldPayload = withoutProgressColor(fieldPayload)
 
   addField(field)
 

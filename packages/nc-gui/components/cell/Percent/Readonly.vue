@@ -37,6 +37,8 @@ const percentMeta = computed(() => {
   }
 })
 
+const progressColor = useProgressBarColor(percentMeta, () => props.modelValue)
+
 const percentValue = computed(() => {
   return !ncIsNull(props.modelValue) && !ncIsUndefined(props.modelValue) && !ncIsNaN(props.modelValue)
     ? `${formatPercentage(Number(props.modelValue), percentMeta.value.precision ?? 2)}`
@@ -107,6 +109,7 @@ const showInput = computed(() => !readOnly.value && (!isGrid.value || isExpanded
         :is-show-number="isExpandedFormOpen"
         :precision="percentMeta.precision"
         :shape="percentMeta.shape"
+        :color="progressColor"
       >
         <template v-if="showInput" #default>
           <input
@@ -138,7 +141,7 @@ const showInput = computed(() => !readOnly.value && (!isGrid.value || isExpanded
         :width="18"
         :stroke-width="12"
         status="normal"
-        stroke-color="var(--nc-content-brand)"
+        :stroke-color="progressColor ?? 'var(--nc-content-brand)'"
         trail-color="var(--nc-bg-brand-inverted)"
         :show-info="false"
       />
@@ -147,7 +150,7 @@ const showInput = computed(() => !readOnly.value && (!isGrid.value || isExpanded
         :percent="progressPercent"
         size="small"
         status="normal"
-        stroke-color="var(--nc-content-brand)"
+        :stroke-color="progressColor ?? 'var(--nc-content-brand)'"
         trail-color="var(--nc-bg-brand-inverted)"
         :show-info="false"
       />

@@ -105,6 +105,7 @@ export const useEeConfig = createSharedComposable(() => {
 
   const blockCoEditing = computed(() => true)
   const blockInterfaceMetricColorConditions = computed(() => true)
+  const blockPercentProgressColor = computed(() => true)
   const blockInterfacePivotWidget = computed(() => true)
   const blockInterfaceViewWidget = computed(() => true)
   const blockInterfaceIframeWidget = computed(() => true)
@@ -231,6 +232,8 @@ export const useEeConfig = createSharedComposable(() => {
   const getHigherPlan = (..._args: any[]) => {}
 
   const getPlanTitle = (..._args: any[]) => {}
+
+  const getFeaturePlanTitle = (..._args: any[]) => ''
 
   const navigateToBilling = (..._args: any[]) => {}
 
@@ -547,6 +550,7 @@ export const useEeConfig = createSharedComposable(() => {
     activeSubscription,
     getHigherPlan,
     getPlanTitle,
+    getFeaturePlanTitle,
     handleUpgradePlan,
     handleRequestUpgrade,
     isPaymentEnabled,
@@ -660,6 +664,7 @@ export const useEeConfig = createSharedComposable(() => {
     showUpgradeToUseSkillsGovernance,
     showUpgradeToUseSkillsOrg,
     blockInterfaceMetricColorConditions,
+    blockPercentProgressColor,
     blockInterfacePivotWidget,
     blockInterfaceViewWidget,
     blockInterfaceIframeWidget,

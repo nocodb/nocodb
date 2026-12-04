@@ -49,7 +49,10 @@ export const LookupCellRenderer: CellRenderer = {
     if (cellRenderStore) {
       cellRenderStore.links = []
       // A nested Lookup re-enters with the same store; only the top-level call owns the chips.
-      if (!props.isUnderLookup) cellRenderStore.lookupLinks = []
+      if (!props.isUnderLookup) {
+        cellRenderStore.lookupLinks = []
+        cellRenderStore.lookupExpandBox = undefined
+      }
     }
 
     if (parseProp(column.colOptions)?.error || value === NC_ERROR_SENTINEL) {
@@ -535,6 +538,10 @@ export const LookupCellRenderer: CellRenderer = {
           ...renderProps,
           tag: { ...renderProps.tag, renderAsTag: false, onLinkChips: isLinkLookup ? onLinkChips : undefined },
         })
+        // The hm/mm renderer draws its expand button on a selected cell; record it so a click opens the dropdown.
+        if (selected && !props.isUnderLookup && cellRenderStore) {
+          cellRenderStore.lookupExpandBox = { x: _x + _width - 30, y: _y + 6, width: 20, height: 20 }
+        }
       }
     } else {
       if (isAttachment(lookupColumn) && ncIsObject(arrValue[0])) {
@@ -573,7 +580,23 @@ export const LookupCellRenderer: CellRenderer = {
     return renderResult
   },
   async handleClick(ctx) {
-    const { selected, isDoubleClick, mousePosition, cellRenderStore, column, isPublic, openDetachedExpandedForm } = ctx
+    const {
+      row,
+      selected,
+      isDoubleClick,
+      mousePosition,
+      cellRenderStore,
+      column,
+      isPublic,
+      openDetachedExpandedForm,
+      makeCellEditable,
+    } = ctx
+
+    const expandBox = cellRenderStore?.lookupExpandBox
+    if (selected && mousePosition && expandBox && isBoxHovered(expandBox, mousePosition)) {
+      makeCellEditable(row, column)
+      return true
+    }
 
     // Open a lookup URL value when the (selected) cell's link is clicked. Anything
     // else returns false so the default handling (e.g. double-click opens the

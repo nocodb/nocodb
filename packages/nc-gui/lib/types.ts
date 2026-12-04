@@ -853,6 +853,8 @@ interface CellRenderStore {
   lookupLinks?: { x: number; y: number; width: number; height: number; value: Record<string, any> }[]
   lookupLinkMeta?: TableType
   lookupLinkColumn?: ColumnType
+  /** Expand button the hm/mm renderer draws on a selected Lookup cell */
+  lookupExpandBox?: { x: number; y: number; width: number; height: number }
   [key: string]: any
 }
 

@@ -249,7 +249,7 @@ onUnmounted(() => {
             @unlink="unlinkRef(cell.item)"
           />
 
-          <span v-if="cellValue?.length === 10" class="caption pointer ml-1 grey--text" @click="openChildList">
+          <span v-if="!isUnderLookup && cellValue?.length === 10" class="caption pointer ml-1 grey--text" @click="openChildList">
             {{ $t('labels.moreEllipsis') }}
           </span>
         </template>

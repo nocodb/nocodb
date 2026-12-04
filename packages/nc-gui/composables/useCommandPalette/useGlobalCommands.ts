@@ -579,6 +579,7 @@ export function useGlobalCommands(edition?: (ctx: CmdGlobalCommandsContext) => C
             details,
             role: role as WorkspaceUserRoles | ProjectRoles,
             workspaceId: scope.id === 'workspace' ? activeWorkspaceId.value : undefined,
+            errorMessage: errorInfo.message,
           })
         } else {
           showOnPremLimitExceeded(details, 'invite-seat-limit')

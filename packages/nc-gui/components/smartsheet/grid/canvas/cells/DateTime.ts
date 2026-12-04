@@ -3,7 +3,7 @@ import utc from 'dayjs/plugin/utc'
 import { type TimeZone } from '@vvo/tzdb'
 import { isCreatedOrLastModifiedTimeCol } from 'nocodb-sdk'
 import { defaultOffscreen2DContext, isBoxHovered, truncateText } from '../utils/canvas'
-import { timeCellMaxWidthMap, timeFormatsObj } from '../utils/cell'
+import { DATE_SLOT_MAX_WIDTH, DATE_SLOT_RATIO, timeCellMaxWidthMap, timeFormatsObj } from '../utils/cell'
 
 dayjs.extend(utc)
 
@@ -26,7 +26,7 @@ export const DateTimeCellRenderer: CellRenderer = {
 
     const totalAvailableWidth = width - padding * 3
     const dateTimeWidth = totalAvailableWidth - timezoneWidth
-    const dateWidth = Math.min(dateTimeWidth * 0.6, 110)
+    const dateWidth = Math.min(dateTimeWidth * DATE_SLOT_RATIO, DATE_SLOT_MAX_WIDTH)
     const timeWidth = Math.min(timeCellMaxWidthMap[timeFormat]?.[is12hrFormat ? 12 : 24] ?? 80, dateTimeWidth - dateWidth)
     const textY = y + 16
 
@@ -89,7 +89,7 @@ export const DateTimeCellRenderer: CellRenderer = {
     const timeFormat = columnMeta?.time_format ?? 'HH:mm'
     const is12hrFormat = columnMeta?.is12hrFormat
 
-    const dateWidth = Math.min(bound.width * 0.6, 110)
+    const dateWidth = Math.min(bound.width * DATE_SLOT_RATIO, DATE_SLOT_MAX_WIDTH)
     const timeMaxWidth = timeCellMaxWidthMap[timeFormat]?.[is12hrFormat ? 12 : 24] ?? 80
 
     let dateText, timeText

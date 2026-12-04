@@ -79,6 +79,12 @@
   "upgrade": {
     "UpgradeToInviteMore": "Invite more members",
     "UpgradeToInviteMoreSubtitle": "Your {activePlan} plan includes {editors} workspace seats and {commenters} read-only users. Upgrade to {plan} for more.",
+    "FreeWorkspaceLimitReached": "Free workspace limit reached",
+    "FreeWorkspaceLimitReachedSubtitle": "You can own up to {limit} workspaces on the Free plan. Upgrade this workspace or delete one you no longer need to create another.",
+    "FreeWorkspaceLimitReachedInfo": "You can own up to {limit} workspaces on the Free plan. Upgrade or delete one you own to create another.",
+    "FreeWorkspaceMembershipLimitReachedInfo": "You can be a member of up to {limit} Free workspaces. Leave one to create another.",
+    "FreeWorkspaceMembershipLimitInvitee": "This person is already in {limit} Free workspaces, the most allowed.",
+    "FreeWorkspaceCreateLimitReachedInfo": "You can create up to {limit} Free workspaces in 30 days. Try again once some of them are older than 30 days.",
     "UpgradeToCreateAdditionalSnapshots": "Upgrade to create additional snapshots",
     "UpgradeToCreateAdditionalSnapshotsSubtitle": "The {activePlan} plan allows up to {n} snapshots. Upgrade to the {plan} plan and get access to additional snapshots.",
     "UpgradeToCreateSnapshots": "Upgrade to create snapshots",
@@ -3767,7 +3773,10 @@
         "title": "Opt-in tools",
         "description": "Tools that delete for good or act outside NocoDB, such as running an automation or firing a webhook. They stay off unless you switch them on here.",
         "unavailable": "Needs {scope}, which this app didn’t ask for, so every call would be refused.",
-        "unavailableAlways": "This app’s permissions can’t reach this tool, so every call would be refused."
+        "unavailableAlways": "This app’s permissions can’t reach this tool, so every call would be refused.",
+        "runButtonFieldNeeds": "Webhook buttons also need testHook, and automation buttons need executeWorkflow, which can run any automation in scope, not only the one a button starts.",
+        "runButtonFieldNeedsTestHook": "Webhook buttons also need testHook.",
+        "runButtonFieldNeedsExecuteWorkflow": "Automation buttons also need executeWorkflow, which can run any automation in scope, not only the one a button starts."
       },
       "sections": {
         "account": "Account & workspaces",
@@ -9000,7 +9009,7 @@
       "mcpConnectionNeedsTools": "Allow at least one tool.",
       "mcpConnectionNeedsAccess": "Add at least one project, or all resources.",
       "mcpLegacyConnection": "Created before scopes existed, so it carries your own access to that one project. Delete it and create a new one to bound it.",
-      "mcpLegacyOptInTools": "Opt-in tools (deleteBase, executeWorkflow, testHook) can’t be switched on for this connection here. Create a new connection, or connect an AI app and switch them on under Your AI apps → Manage.",
+      "mcpLegacyOptInTools": "Opt-in tools, such as deleteBase and executeWorkflow, can’t be switched on for this connection here. Create a new connection, or connect an AI app and switch them on under Your AI apps → Manage.",
       "useOptInTools": "Use {count} opt-in tool: {tools} | Use {count} opt-in tools: {tools}",
       "tokenIpAllowlistDescription": "Only allow requests from these IPv4/IPv6 addresses or CIDR ranges. Leave empty to allow requests from any IP.",
       "tokenIpAllowlistPlaceholder": "e.g. 203.0.113.4, 10.0.0.0/8, 2001:db8::/32",

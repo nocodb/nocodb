@@ -229,13 +229,15 @@ const parseExactFormat = (value: string, format: string) => {
  * Anything else, ISO included, is returned as is.
  *
  * A DateTime is read in the zone the field displays in: the column's
- * meta.timezone, else `clientTimezone` (the importing browser's), else UTC,
+ * meta.timezone (unless `applyFieldTimezone` is false, as on editions whose
+ * grid ignores it), else `clientTimezone` (the importing browser's), else UTC,
  * and returned in UTC with an explicit offset, as paste stores it.
  */
 export const serializeImportDateValue = (
   value: any,
   col: ColumnType,
-  clientTimezone?: string
+  clientTimezone?: string,
+  applyFieldTimezone = true
 ) => {
   if (!ncIsString(value)) return value;
 
@@ -263,9 +265,10 @@ export const serializeImportDateValue = (
       return parsed.format('YYYY-MM-DD');
     }
     const wallClock = parsed.format('YYYY-MM-DD HH:mm:ss.SSS');
-    const zone = [getColumnDisplayTimezone(col), clientTimezone].find(
-      isKnownTimezone
-    );
+    const zone = [
+      applyFieldTimezone ? getColumnDisplayTimezone(col) : undefined,
+      clientTimezone,
+    ].find(isKnownTimezone);
     return (
       zone ? dayjs.tz(wallClock, getNodejsTimezone(zone)) : dayjs.utc(wallClock)
     )

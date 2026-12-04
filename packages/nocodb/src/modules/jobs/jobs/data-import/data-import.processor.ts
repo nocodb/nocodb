@@ -153,7 +153,7 @@ export function coerceValue(
   raw: any,
   mapping: ColumnMapEntry,
   importType: FileImportType,
-  timezone?: string,
+  dateOptions?: { timezone?: string; applyFieldTimezone?: boolean },
 ): any {
   const isDateColumn =
     mapping.uidt === UITypes.Date || mapping.uidt === UITypes.DateTime;
@@ -170,7 +170,7 @@ export function coerceValue(
   if (importType === 'excel' && typeof raw === 'number' && isDateColumn) {
     return serializeExcelDateValue(raw, mapping.col);
   }
-  return serializeImportValue(raw, mapping.col, { timezone });
+  return serializeImportValue(raw, mapping.col, dateOptions);
 }
 
 interface SheetResult {
@@ -750,6 +750,11 @@ export class DataImportProcessor {
       parserConfig.encoding,
     );
     const handler = getImportHandler(importType);
+    // The grid shows a field's own timezone only when EE is active (appInfo.ee)
+    const dateOptions = {
+      timezone: options.timezone,
+      applyFieldTimezone: Noco.isEE(),
+    };
 
     // Imports skip hooks for speed, so nothing listening for inserts ever fired
     // on CSV upload — not "record matches condition", not after-insert webhooks.
@@ -1058,7 +1063,7 @@ export class DataImportProcessor {
             sourceRow[srcCol],
             mapping,
             importType,
-            options.timezone,
+            dateOptions,
           );
         }
 

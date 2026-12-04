@@ -216,11 +216,13 @@ export const serializeCheckboxValue = (
  *
  * `options.timezone`: the importing client's IANA zone, used to read a
  * DateTime written in the field's format when the field has no zone of its own.
+ * `options.applyFieldTimezone`: false ignores the field's zone, matching an
+ * edition whose grid ignores it (defaults to true).
  */
 export const serializeImportValue = (
   raw: any,
   col: ColumnType,
-  options?: { timezone?: string }
+  options?: { timezone?: string; applyFieldTimezone?: boolean }
 ) => {
   const value = raw === '' || raw === undefined || raw === null ? null : raw;
 
@@ -244,7 +246,12 @@ export const serializeImportValue = (
       return serializeAttachmentImportValue(value);
     case UITypes.Date:
     case UITypes.DateTime:
-      return serializeImportDateValue(value, col, options?.timezone);
+      return serializeImportDateValue(
+        value,
+        col,
+        options?.timezone,
+        options?.applyFieldTimezone ?? true
+      );
     default:
       return value;
   }

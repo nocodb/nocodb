@@ -515,6 +515,20 @@ describe('serializeImportValue — Date/DateTime in the field format', () => {
       ).toBe('2011-12-31 08:31:00+00:00');
     });
 
+    it("ignores the column's timezone when applyFieldTimezone is false", () => {
+      expect(
+        serializeImportValue('31.12.2011 14:01:00', kolkataCol, {
+          timezone: 'America/New_York',
+          applyFieldTimezone: false,
+        })
+      ).toBe('2011-12-31 19:01:00+00:00');
+      expect(
+        serializeImportValue('31.12.2011 14:01:00', kolkataCol, {
+          applyFieldTimezone: false,
+        })
+      ).toBe('2011-12-31 14:01:00+00:00');
+    });
+
     it("falls back to the client's timezone", () => {
       expect(
         serializeImportValue('31.12.2011 14:01:00', dateTimeCol('DD.MM.YYYY'), {

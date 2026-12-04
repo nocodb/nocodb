@@ -1439,7 +1439,6 @@ class BaseModelSqlv2 implements IBaseModelSqlV2 {
     filterArr?: Filter[];
     sortArr?: Sort[];
     sort?: string | string[];
-    customConditions?: Filter[];
   }): Promise<number | null> {
     if (!(this.isPg || this.isSqlite || this.isMySQL)) return null;
 
@@ -1464,9 +1463,6 @@ class BaseModelSqlv2 implements IBaseModelSqlV2 {
       [
         ...(rlsConditions.length
           ? [new Filter({ children: rlsConditions, is_group: true })]
-          : []),
-        ...(args.customConditions
-          ? [new Filter({ children: args.customConditions, is_group: true })]
           : []),
         ...(this.viewId
           ? [

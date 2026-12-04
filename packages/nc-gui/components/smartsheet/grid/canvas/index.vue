@@ -3981,7 +3981,10 @@ async function returnToRowAfterSearchClear(refreshed: boolean) {
   rowToReturnTo = null
   if (!refreshed || !target || !getRowPosition || isGroupBy.value || fieldSearch.value.query?.trim()) return
 
+  // A user who scrolls while the position loads has moved on; don't jump back.
+  const startTop = scrollTop.value
   const position = await getRowPosition(target.rowId)
+  if (scrollTop.value !== startTop) return
   if (position === null || position >= totalRows.value || fieldSearch.value.query?.trim()) return
 
   // Centred, so the record doesn't land at the bottom edge under the add-record bar

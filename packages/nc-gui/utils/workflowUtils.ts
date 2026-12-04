@@ -9,7 +9,14 @@ import type {
   WorkflowNodeDefinition,
   WorkflowType,
 } from 'nocodb-sdk'
-import { GeneralNodeID, INIT_WORKFLOW_NODES, TRIGGER_MAX_CHAIN_DEPTH, WorkflowNodeCategory, WorkflowSkipReason } from 'nocodb-sdk'
+import {
+  GeneralNodeID,
+  INIT_WORKFLOW_NODES,
+  TRIGGER_MAX_CHAIN_DEPTH,
+  TriggerTestMode,
+  WorkflowNodeCategory,
+  WorkflowSkipReason,
+} from 'nocodb-sdk'
 import { generateRandomUUID } from '~/utils/generateName'
 import type { IconMapKey } from '~/utils/iconUtils'
 import { getI18n } from '~/plugins/a.i18n'
@@ -137,6 +144,61 @@ const getStepTestIssue = (testResult: any): 'notTested' | 'outOfDate' | 'testFai
   if (testResult.isStale) return 'outOfDate'
   if (testResult.status === 'error') return 'testFailed'
   return null
+}
+
+type StepTestStatus = 'notTested' | 'outOfDate' | 'success' | 'error'
+
+type StepTestControl = 'sample' | 'webhook' | 'triggerEvent'
+
+/**
+ * The status badge of a step's Test section. A result from this session wins over the saved one:
+ * a request that fails before the server answers leaves nothing saved.
+ */
+const getStepTestStatus = (testResult: any, localResult?: 'success' | 'error' | null): StepTestStatus => {
+  if (localResult) return localResult
+  const issue = getStepTestIssue(testResult)
+  if (issue === 'testFailed') return 'error'
+  return issue ?? 'success'
+}
+
+const getStepTestStatusLabel = (status: StepTestStatus, testMode?: TriggerTestMode): string => {
+  if (status === 'success') {
+    if (testMode === TriggerTestMode.TRIGGER_EVENT) return 'labels.workflow.test.eventReceived'
+    if (testMode === TriggerTestMode.LISTEN_WEBHOOK) return 'labels.workflow.test.webhookReceived'
+    return 'labels.testSuccessful'
+  }
+  if (status === 'error') return 'labels.workflow.overview.testFailed'
+  return `labels.workflow.overview.${status}`
+}
+
+/**
+ * A test button's label, as an i18n key. It always names the action; the badge carries the outcome.
+ * "Test again" only on the button that produced the last result.
+ */
+const getStepTestActionLabel = ({
+  control,
+  status,
+  testMode,
+  pending = false,
+  isTriggerNode = false,
+  isRecordTrigger = false,
+}: {
+  control: StepTestControl
+  status: StepTestStatus
+  testMode?: TriggerTestMode
+  pending?: boolean
+  isTriggerNode?: boolean
+  isRecordTrigger?: boolean
+}): string => {
+  if (control === 'webhook') return pending ? 'labels.workflow.test.listening' : 'labels.workflow.test.listenForWebhook'
+  if (control === 'triggerEvent') return pending ? 'labels.workflow.test.listening' : 'labels.workflow.test.listenForEvent'
+  if (pending) return 'labels.workflow.validating'
+  const testedHere =
+    status !== 'notTested' && testMode !== TriggerTestMode.TRIGGER_EVENT && testMode !== TriggerTestMode.LISTEN_WEBHOOK
+  if (testedHere) return 'labels.workflow.test.testAgain'
+  if (isRecordTrigger) return 'labels.workflow.test.useSuggestedRecord'
+  if (isTriggerNode) return 'labels.workflow.test.testTrigger'
+  return 'labels.workflow.validateStep'
 }
 
 /**
@@ -714,6 +776,9 @@ export {
   findAllParentNodes,
   findBlockingParentNodes,
   getStepTestIssue,
+  getStepTestStatus,
+  getStepTestStatusLabel,
+  getStepTestActionLabel,
   prefixVariableKeysRecursive,
   generateUniqueNodeTitle,
   findAllChildNodes,
@@ -723,4 +788,4 @@ export {
   withRepairedNodeTitles,
 }
 
-export type { UIWorkflowNodeDefinition, WorkflowLoop }
+export type { StepTestControl, StepTestStatus, UIWorkflowNodeDefinition, WorkflowLoop }

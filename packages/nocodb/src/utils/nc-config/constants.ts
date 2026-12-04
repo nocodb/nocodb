@@ -110,6 +110,9 @@ export const NC_DISABLE_GROUP_BY_AGG =
 export const NC_DISABLE_BULK_AGG_CONSOLIDATION =
   process.env.NC_DISABLE_BULK_AGG_CONSOLIDATION === 'true' || false;
 
+// Cap (ms) on the row-position lookup, which numbers every matching row; past it the lookup returns null
+export const ROW_POSITION_TIMEOUT_MS = 2000;
+
 // Cap (ms) on aggregation reads over customer data (count / groupBy /
 // aggregate). A runaway GROUP BY otherwise holds a pooled connection for its
 // whole runtime, and a fan-out of them drains the pool for every tenant.

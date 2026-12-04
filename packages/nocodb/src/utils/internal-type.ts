@@ -83,6 +83,7 @@ export type InternalGETResponseType = Promise<
   | { workspaces: any[] }
   | { totalRows: number; counts: Record<string, number> }
   | { count: number }
+  | { position: number | null }
   | {
       tables: {
         id: string;

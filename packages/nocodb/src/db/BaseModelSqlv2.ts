@@ -193,7 +193,12 @@ import {
 import { extractDisplayNameFromEmail } from '~/utils/emailUtils';
 import getAst from '~/helpers/getAst';
 import { setModelContext } from '~/helpers/modelContext';
-import { rawFromBuilder, sanitize, unsanitize } from '~/helpers/sqlSanitize';
+import {
+  escapeBindingPlaceholders,
+  rawFromBuilder,
+  sanitize,
+  unsanitize,
+} from '~/helpers/sqlSanitize';
 import {
   Agent,
   Audit,
@@ -224,7 +229,10 @@ import {
   removeBlankPropsAndMask,
 } from '~/utils';
 import { MetaTable } from '~/utils/globals';
-import { getDataQueryTimeout } from '~/utils/nc-config';
+import {
+  getDataQueryTimeout,
+  ROW_POSITION_TIMEOUT_MS,
+} from '~/utils/nc-config';
 import { chunkArray } from '~/utils/tsUtils';
 import {
   NC_BULK_UPDATE_UNDO_LIMIT,
@@ -1421,6 +1429,143 @@ class BaseModelSqlv2 implements IBaseModelSqlV2 {
         queryTimeout: getDataQueryTimeout(),
       })
     )?.count;
+  }
+
+  /**
+   * 0-based index of the row `pk` in this view's list order (view filters,
+   * sorts, order column and pk tie-break, as `list()` applies them), or null
+   * when the row is not in the view or the dialect can't number rows.
+   */
+  async rowPosition(args: {
+    pk: unknown;
+    where?: string;
+    filterArr?: Filter[];
+    sortArr?: Sort[];
+    sort?: string | string[];
+  }): Promise<number | null> {
+    if (!(this.isPg || this.isSqlite || this.isMySQL)) return null;
+
+    const columns = await this.model.getColumns();
+    if (!this.model.primaryKeys?.length) return null;
+    const { where, ...rest } = this._getListArgs(args);
+    const aliasColObjMap = await this.model.getAliasColObjMap(columns);
+
+    const qb = this.dbDriver(this.tnPath);
+
+    const softDeleteFilter = await this.getSoftDeleteFilter();
+    if (softDeleteFilter) qb.where(softDeleteFilter);
+
+    const { filters: filterObj } = extractFilterFromXwhere(
+      this.context,
+      where,
+      aliasColObjMap,
+    );
+    const rlsConditions = await this.getRlsConditions();
+    await conditionV2(
+      this,
+      [
+        ...(rlsConditions.length
+          ? [new Filter({ children: rlsConditions, is_group: true })]
+          : []),
+        ...(this.viewId
+          ? [
+              new Filter({
+                children:
+                  (await Filter.rootFilterList(this.context, {
+                    viewId: this.viewId,
+                  })) || [],
+                is_group: true,
+              }),
+            ]
+          : []),
+        new Filter({
+          children: args.filterArr || [],
+          is_group: true,
+          logical_op: 'and',
+        }),
+        new Filter({ children: filterObj, is_group: true, logical_op: 'and' }),
+      ],
+      qb,
+    );
+
+    let sorts = extractSortsObject(this.context, rest?.sort, aliasColObjMap);
+    if (!sorts)
+      sorts = args.sortArr?.length
+        ? args.sortArr
+        : this.viewId
+        ? await Sort.list(this.context, { viewId: this.viewId })
+        : [];
+
+    // Same ORDER BY as list(), rendered on a placeholder table and moved into the window
+    const sortQb = this.dbDriver('dummy_table');
+    await sortV2(this, sorts, sortQb);
+    const orderColumn = columns.find((c) => isOrderCol(c));
+    if (orderColumn) sortQb.orderBy(orderColumn.column_name);
+    if (this.model.primaryKey?.ai) {
+      sortQb.orderBy(this.model.primaryKey.column_name);
+    } else {
+      for (const pk of this.model.primaryKeys) sortQb.orderBy(pk.column_name);
+    }
+    const sortPrefix = this.dbDriver('dummy_table').toQuery();
+    const sortSql = sortQb.toQuery();
+    // A sort that adds anything besides ORDER BY (e.g. a join) can't be moved
+    if (!sortSql.startsWith(`${sortPrefix} order by `)) return null;
+    const orderBySql = sortSql.slice(sortPrefix.length + 1);
+
+    qb.select(this.model.primaryKeys.map((pk) => pk.column_name));
+    qb.select(
+      this.dbDriver.raw(
+        `ROW_NUMBER() OVER (${escapeBindingPlaceholders(
+          orderBySql,
+        )}) AS __nc_pos`,
+      ),
+    );
+
+    const posQb = this.dbDriver
+      .from(qb.as('__nc_pos_qb'))
+      .select('__nc_pos')
+      .where(_wherePk(this.model.primaryKeys, args.pk))
+      .first();
+
+    const dataTimeout = getDataQueryTimeout();
+    const timeout =
+      dataTimeout > 0
+        ? Math.min(dataTimeout, ROW_POSITION_TIMEOUT_MS)
+        : ROW_POSITION_TIMEOUT_MS;
+
+    let row: { __nc_pos?: number | string } | undefined;
+    try {
+      if (this.isMySQL && !this.dbDriver.isExternal) {
+        // The hint only applies to a top-level SELECT, so skip execAndGetRows' derived-table wrap
+        posQb.hintComment(`MAX_EXECUTION_TIME(${timeout})`);
+        this.knex.applyCte(posQb);
+        const [rows] = await this.dbDriver.raw(
+          this.sanitizeQuery(posQb.toQuery()),
+        );
+        row = rows?.[0];
+      } else {
+        // statement_timeout on internal pg; external sources keep the executor's own limit
+        row = await this.execAndParse(posQb, null, {
+          raw: true,
+          first: true,
+          queryTimeout: timeout,
+        });
+      }
+    } catch (e) {
+      if (
+        (this.isPg && e?.code === '57014') ||
+        (this.isMySQL && e?.code === 'ER_QUERY_TIMEOUT')
+      ) {
+        logger.warn(`rowPosition gave up after ${timeout}ms`);
+        return null;
+      }
+      // MySQL before 8.0 has no window functions: OVER is a syntax error there
+      if (!this.isMySQL || e?.code !== 'ER_PARSE_ERROR') throw e;
+      logger.warn(`rowPosition unavailable: ${e?.message}`);
+      return null;
+    }
+
+    return row?.__nc_pos != null ? Number(row.__nc_pos) - 1 : null;
   }
 
   async groupByAndAggregate(

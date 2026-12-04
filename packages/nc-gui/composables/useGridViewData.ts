@@ -117,6 +117,7 @@ export function useGridViewData(
     groupDataCache,
     refreshLoadedRows,
     replayOfflineEdits,
+    getRowPosition,
   } = useInfiniteData({
     meta,
     viewMeta,
@@ -1038,6 +1039,7 @@ export function useGridViewData(
   return {
     cachedRows,
     loadData,
+    getRowPosition,
     refreshInPlace,
     refreshPartInPlace,
     insertRow,

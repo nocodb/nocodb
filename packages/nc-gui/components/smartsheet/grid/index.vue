@@ -103,6 +103,7 @@ const {
   groupDataCache,
   refreshInPlace,
   refreshPartInPlace,
+  getRowPosition,
 } = useGridViewData(meta, view, xWhere, reloadVisibleDataHook)
 
 // SmartText panel row navigation contract.
@@ -1000,6 +1001,7 @@ watch([() => view.value?.id, () => meta.value?.columns], async () => {
         :toggle-expand-all="toggleExpandAll"
         :refresh-in-place="refreshInPlace"
         :refresh-part-in-place="refreshPartInPlace"
+        :get-row-position="getRowPosition"
         @bulk-update-dlg="bulkUpdateTrigger"
       />
 

@@ -70,6 +70,8 @@ const selectColors = enumColors.light;
 
 const logger = new Logger('Column');
 
+const COLUMN_ID_PATTERN = /^[A-Za-z0-9_-]+$/;
+
 const requiredColumnsToRecreate = {
   [UITypes.LinkToAnotherRecord]: [
     'type',
@@ -215,6 +217,16 @@ export default class Column<T = any> implements ColumnType {
       'description',
       'readonly',
     ]);
+
+    // Column ids become SQL aliases and JSON keys; only accept the generated charset.
+    if (
+      insertObj.id &&
+      !(
+        typeof insertObj.id === 'string' && COLUMN_ID_PATTERN.test(insertObj.id)
+      )
+    ) {
+      NcError.get(context).invalidRequestBody('Invalid column id');
+    }
 
     if (!insertObj.column_name) {
       insertObj.column_name = column.cn;

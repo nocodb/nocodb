@@ -1480,8 +1480,10 @@ export class MetaDiffsService {
                   });
                 }
 
-                // after the link insert, so a belongs-to link can be picked
-                if (childCol.pv) {
+                // after the belongs-to link insert, so it can be picked. The
+                // has-many pass runs in a parallel group and may have cleared
+                // pv first, so a no-op repick (a pv still set) is the guard.
+                if (change.relationType === RelationTypes.BELONGS_TO) {
                   const picked = await repickDisplayValue(
                     context,
                     childModel.id,

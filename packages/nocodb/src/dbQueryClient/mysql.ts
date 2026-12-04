@@ -4,6 +4,7 @@ import type { Knex } from 'knex';
 import type { IBaseModelSqlV2 } from '~/db/IBaseModelSqlV2';
 import type { XKnex } from '~/db/CustomKnex';
 import { GenericDBQueryClient } from '~/dbQueryClient/generic';
+import { escapeBindingPlaceholders } from '~/helpers/sqlSanitize';
 
 export class MySqlDBQueryClient
   extends GenericDBQueryClient
@@ -62,7 +63,12 @@ export class MySqlDBQueryClient
     const knex = baseModel.dbDriver;
     const jsonBuildObject = knex.raw(`JSON_UNQUOTE(JSON_OBJECT(
       ${Object.keys(expressions)
-        .map((k) => `'${k}', ${expressions[k]}`)
+        .map(
+          (k) =>
+            `${escapeBindingPlaceholders(knex.raw('?', [k]).toQuery())}, ${
+              expressions[k]
+            }`,
+        )
         .join(', ')}))`);
     // Run the aggregates over the FILTERED `tQb` as a scalar subquery so the
     // per-bucket / selection `where` (carried on tQb) is honored — mirrors the

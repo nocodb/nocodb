@@ -120,7 +120,22 @@ const renderSingleSelect = (op: string) => {
 }
 
 const renderDateFilterInput = (sub_op: string) => {
-  if (['daysAgo', 'daysFromNow', 'pastNumberOfDays', 'nextNumberOfDays'].includes(sub_op)) {
+  if (
+    [
+      'daysAgo',
+      'daysFromNow',
+      'pastNumberOfDays',
+      'nextNumberOfDays',
+      'hoursAgo',
+      'hoursFromNow',
+      'minutesAgo',
+      'minutesFromNow',
+      'pastNumberOfHours',
+      'nextNumberOfHours',
+      'pastNumberOfMinutes',
+      'nextNumberOfMinutes',
+    ].includes(sub_op)
+  ) {
     return Decimal
   }
   return DatePicker

@@ -35,7 +35,10 @@ export interface NcContext {
    */
   tab_id?: string;
   nc_site_url?: string;
+  /** Zone date filters resolve in: `whereTz` ?? `xcTimezone` ?? `xc-timezone`. */
   timezone?: string;
+  /** Zone formula output is read in: `xcTimezone` ?? `xc-timezone`. */
+  readTimezone?: string;
   /**
    * Active environment id (development / staging / production …). Determines
    * which integration config is resolved at runtime (see Environment /

@@ -9,16 +9,21 @@ import {
   DAY_COUNT_COMPARISON_SUB_OPS,
   getCalendarPeriodRange,
   getNodejsTimezone,
+  getTimeCountAnchor,
+  getTimeCountRange,
+  IS_WITHIN_COMPARISON_SUB_OPS,
   isCalendarPeriodSubOp,
   isDateTimeStringHasTimezone,
   isFieldTrackingLmtCol,
+  isTimeCountSubOp,
   parseDateInTimezone,
   parseDateRangeValue,
   parseDateTimeValue,
   parseProp,
+  UITypes,
 } from 'nocodb-sdk';
 import debug from 'debug';
-import type { NcContext } from 'nocodb-sdk';
+import type { NcContext, TimeCountSubOp } from 'nocodb-sdk';
 import type { IBaseModelSqlV2 } from '~/db/IBaseModelSqlV2';
 import type { MetaService } from '~/meta/meta.service';
 import type {
@@ -80,6 +85,9 @@ export const dateTimeFromFormat = (
   const parsed = dayjs.utc(value, format, true);
   return parsed.isValid() ? parsed.format('YYYY-MM-DD HH:mm:ssZ') : null;
 };
+
+const isWithinSubOp = (subOp: string) =>
+  (IS_WITHIN_COMPARISON_SUB_OPS as readonly string[]).includes(subOp);
 
 // Calendar periods and date ranges: bounds, not an anchor day for eq/lt/...
 const isIsWithinOnlyPeriod = (filter: Filter) =>
@@ -149,6 +157,19 @@ export const dateFilterSubOpProblem = (
   ) {
     return `Value '${value}' for '${subOp}' must be a number of days`;
   }
+  if (
+    hasValue &&
+    isTimeCountSubOp(subOp) &&
+    !(
+      (typeof value === 'number' || typeof value === 'string') &&
+      `${value}`.trim() !== '' &&
+      Number.isFinite(Number(value))
+    )
+  ) {
+    return `Value '${value}' for '${subOp}' must be a number of ${
+      /hour/i.test(subOp) ? 'hours' : 'minutes'
+    }`;
+  }
   // the v3 where parser leaves an unrecognised sub-op in an array value
   if (Array.isArray(value)) {
     return `Value '${value.join(',')}' is not a date`;
@@ -188,6 +209,28 @@ export class DateTimeGeneralHandler extends GenericFieldHandler {
         isValid: false,
         errors: [`${subOpProblem} on column ${column.title}`],
       } as FilterVerificationResult;
+    }
+
+    if (isTimeCountSubOp(filter.comparison_sub_op)) {
+      if (column.uidt === UITypes.Date) {
+        return {
+          isValid: false,
+          errors: [
+            `Sub-operation ${filter.comparison_sub_op} is not supported for type ${column.uidt} on column ${column.title}`,
+          ],
+        } as FilterVerificationResult;
+      }
+      if (
+        (filter.comparison_op === 'isWithin') !==
+        isWithinSubOp(filter.comparison_sub_op)
+      ) {
+        return {
+          isValid: false,
+          errors: [
+            `Sub-operation ${filter.comparison_sub_op} is not supported with ${filter.comparison_op} on column ${column.title}`,
+          ],
+        } as FilterVerificationResult;
+      }
     }
 
     // older mismatched pairs (eq + pastWeek) may be saved: reject only these
@@ -375,6 +418,11 @@ export class DateTimeGeneralHandler extends GenericFieldHandler {
         result.format(this.dateValueFormat),
     );
     return result;
+  }
+
+  // tests stub this to pin "now"
+  dateNow(): Date {
+    return new Date();
   }
 
   protected getNow(
@@ -581,6 +629,15 @@ export class DateTimeGeneralHandler extends GenericFieldHandler {
       );
     }
 
+    if (isTimeCountSubOp(filter.comparison_sub_op)) {
+      return this.filterTimeCount(
+        field,
+        filter.comparison_sub_op,
+        { knex, filter, column },
+        options,
+      );
+    }
+
     const now = this.getNow(knex, filter, column, options);
     let anchorDate: dayjs.Dayjs;
     const emptyResult = { clause: () => {} } as FilterOperationResult;
@@ -749,6 +806,92 @@ export class DateTimeGeneralHandler extends GenericFieldHandler {
       { knex, filter, column },
       options,
     );
+  }
+
+  // hoursAgo, pastNumberOfMinutes, ...: from the exact instant, not whole days
+  protected filterTimeCount(
+    sourceField: string | Knex.QueryBuilder | Knex.RawBuilder,
+    subOp: TimeCountSubOp,
+    rootArgs: { knex: CustomKnex; filter: Filter; column: Column },
+    options: FilterOptions,
+  ): FilterOperationResult {
+    const { knex, filter, column } = rootArgs;
+    const op = filter.comparison_op as string;
+    const now = dayjs
+      .tz(this.dateNow(), this.getTimezone(knex, filter, column, options))
+      .startOf('second');
+    const anchor = getTimeCountAnchor(subOp, filter.value, now);
+    // no number yet: the filter is still being filled in
+    if (!anchor) return { clause: () => {} };
+
+    // nested filters skip verifyFilter: reject a request's, a saved one
+    // matches no rows
+    const invalid = () => {
+      if (!filter.id) {
+        NcError.get(options.context).invalidFilter(
+          `${column.title} ${op} ${subOp}`,
+        );
+      }
+      return { clause: (qb: Knex.QueryBuilder) => qb.whereRaw('1 = 0') };
+    };
+    if ((op === 'isWithin') !== isWithinSubOp(subOp)) return invalid();
+
+    const [from, to] = getTimeCountRange(subOp, op, anchor, now);
+    const compare = (
+      qb: Knex.QueryBuilder,
+      comparisonOp: '<' | '<=' | '>' | '>=',
+      val: dayjs.Dayjs,
+    ) =>
+      this.comparisonOp(
+        { sourceField, val, qb, comparisonOp },
+        rootArgs,
+        options,
+      );
+    const where =
+      (apply: (qb: Knex.QueryBuilder) => void) => (qb: Knex.QueryBuilder) =>
+        qb.where((nestedQb) => apply(nestedQb));
+
+    switch (op) {
+      case 'isWithin':
+      case 'eq':
+      case 'gb_eq':
+        return {
+          clause: where((qb) =>
+            this.comparisonBetween(
+              {
+                sourceField,
+                val: undefined,
+                anchorDate: from,
+                rangeDate: to,
+                qb,
+              },
+              rootArgs,
+              options,
+            ),
+          ),
+        };
+      case 'neq':
+      case 'not':
+        return {
+          clause: where((qb) => {
+            compare(qb, '<', from);
+            qb.orWhere((nestedQb) => compare(nestedQb, '>', to));
+            qb.orWhereNull(sourceField as any);
+          }),
+        };
+      case 'gt':
+        return { clause: where((qb) => compare(qb, '>', anchor)) };
+      case 'gte':
+      case 'ge':
+        return { clause: where((qb) => compare(qb, '>=', anchor)) };
+      case 'lt':
+        return { clause: where((qb) => compare(qb, '<', anchor)) };
+      case 'lte':
+      case 'le':
+        return { clause: where((qb) => compare(qb, '<=', anchor)) };
+      default:
+        return invalid();
+    }
   }
 
   override async filterEq(

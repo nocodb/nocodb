@@ -452,6 +452,8 @@ export interface SeatPricingNotice {
   variant: 'increase' | 'info' | 'discount';
   // Set for a discounted move: what they pay per month after the discount.
   discounted_monthly_cents?: number;
+  // How long the discount lasts from the switch.
+  discount_months?: number;
   docs_url: string;
 }
 export const APP_SEAT_BUNDLE_SIZE = 3;

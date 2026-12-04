@@ -7,6 +7,7 @@ import {
   type LookupType,
   type TableType,
   UITypes,
+  getTimeCountAnchor,
   isBtLikeV2Junction,
   isCalendarPeriodSubOp,
   isDateMonthFormat,
@@ -14,7 +15,9 @@ import {
   isLTAR,
   isLink,
   isSingleRecordLinkColumn,
+  isTimeCountSubOp,
   isUnratedRating,
+  matchTimeCount,
 } from 'nocodb-sdk'
 import type { GetMetaParams } from '~/composables/useMetas'
 import { resolveDisplayLeafColumn, resolveLinkedRecordDisplay } from '~/utils/linkedRecordDisplay'
@@ -395,6 +398,12 @@ export class FormFilters {
             }
             if (filterVal) res = dayjs(filterVal).isSame(dataVal, 'day')
 
+            // hours/minutes compare against the exact instant, not whole days
+            const timeSubOp = filter.comparison_sub_op
+            const exactNow = dayjs().startOf('second')
+            const timeAnchor = isTimeCountSubOp(timeSubOp) ? getTimeCountAnchor(timeSubOp, filter.value, exactNow) : undefined
+            if (timeAnchor === null) return
+
             // handle sub operation
             switch (filter.comparison_sub_op) {
               case 'today':
@@ -458,7 +467,11 @@ export class FormFilters {
                 break
             }
 
-            if (dataVal) {
+            if (timeAnchor && isTimeCountSubOp(timeSubOp)) {
+              res = dataVal
+                ? matchTimeCount(timeSubOp, filter.comparison_op!, dayjs(dataVal), timeAnchor, exactNow)
+                : filter.comparison_op === 'neq' || filter.comparison_op === 'not'
+            } else if (dataVal) {
               switch (filter.comparison_op) {
                 case 'eq':
                   res = dayjs(dataVal).isSame(filterVal, 'day')

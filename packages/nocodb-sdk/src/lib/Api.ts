@@ -6333,6 +6333,14 @@ export interface FilterType {
   comparison_sub_op?:
     | 'daysAgo'
     | 'daysFromNow'
+    | 'hoursAgo'
+    | 'hoursFromNow'
+    | 'minutesAgo'
+    | 'minutesFromNow'
+    | 'nextNumberOfHours'
+    | 'nextNumberOfMinutes'
+    | 'pastNumberOfHours'
+    | 'pastNumberOfMinutes'
     | 'exactDate'
     | 'nextMonth'
     | 'nextNumberOfDays'
@@ -6363,6 +6371,14 @@ export interface FilterType {
     | (
         | 'daysAgo'
         | 'daysFromNow'
+        | 'hoursAgo'
+        | 'hoursFromNow'
+        | 'minutesAgo'
+        | 'minutesFromNow'
+        | 'nextNumberOfHours'
+        | 'nextNumberOfMinutes'
+        | 'pastNumberOfHours'
+        | 'pastNumberOfMinutes'
         | 'exactDate'
         | 'nextMonth'
         | 'nextNumberOfDays'
@@ -6526,6 +6542,14 @@ export interface FilterReqType {
   comparison_sub_op?:
     | 'daysAgo'
     | 'daysFromNow'
+    | 'hoursAgo'
+    | 'hoursFromNow'
+    | 'minutesAgo'
+    | 'minutesFromNow'
+    | 'nextNumberOfHours'
+    | 'nextNumberOfMinutes'
+    | 'pastNumberOfHours'
+    | 'pastNumberOfMinutes'
     | 'exactDate'
     | 'nextMonth'
     | 'nextNumberOfDays'
@@ -6556,6 +6580,14 @@ export interface FilterReqType {
     | (
         | 'daysAgo'
         | 'daysFromNow'
+        | 'hoursAgo'
+        | 'hoursFromNow'
+        | 'minutesAgo'
+        | 'minutesFromNow'
+        | 'nextNumberOfHours'
+        | 'nextNumberOfMinutes'
+        | 'pastNumberOfHours'
+        | 'pastNumberOfMinutes'
         | 'exactDate'
         | 'nextMonth'
         | 'nextNumberOfDays'
@@ -10947,6 +10979,8 @@ export class Api<
    * @example user@example.com
    *\
   email?: string,
+  \** True when an email plugin is configured but sending the invite failed; false when no email plugin is set up. Present only when invite_token is returned. *\
+  mail_failed?: boolean,
 
 }` OK
  * @response `400` `{
@@ -10965,6 +10999,8 @@ export class Api<
            * @example user@example.com
            */
           email?: string;
+          /** True when an email plugin is configured but sending the invite failed; false when no email plugin is set up. Present only when invite_token is returned. */
+          mail_failed?: boolean;
         },
         {
           /** @example BadRequest [Error]: <ERROR MESSAGE> */
@@ -12025,6 +12061,10 @@ export class Api<
           excludeViews?: boolean;
         };
         base?: object;
+        /** Origin of the instance hosting the shared base (e.g. https://app.nocodb.com). Provided when copying a template across domains/instances; the server pulls the shared base from this host. */
+        sourceUrl?: string;
+        /** When copying a template across instances, request the richer payload (documents, dashboards, workflows, interfaces) in addition to schema/views/data. */
+        full?: boolean;
       },
       params: RequestParams = {}
     ) =>
@@ -16882,6 +16922,8 @@ export class Api<
  * @response `200` `{
   \** Base ID *\
   base_id?: string,
+  \** Base Title *\
+  base_title?: string,
 
 }` OK
  * @response `400` `{
@@ -16895,6 +16937,8 @@ export class Api<
         {
           /** Base ID */
           base_id?: string;
+          /** Base Title */
+          base_title?: string;
         },
         {
           /** @example BadRequest [Error]: <ERROR MESSAGE> */

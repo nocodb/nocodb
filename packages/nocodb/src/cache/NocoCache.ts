@@ -375,6 +375,26 @@ export default class NocoCache {
     );
   }
 
+  /** Caches new entries and adds them to their list in one atomic step. */
+  public static async appendManyToList(
+    context: CacheContext,
+    scope: string,
+    subListKeys: string[],
+    entries: { key: string; value: any }[],
+    expectedSize?: number,
+  ): Promise<boolean> {
+    if (this.cacheDisabled || isCacheBypassed()) return Promise.resolve(true);
+    return this.client.appendManyToList(
+      `${this.prefix}:${cacheContext(context)}:${scope}`,
+      subListKeys,
+      entries.map(({ key, value }) => ({
+        key: `${this.prefix}:${cacheContext(context)}:${key}`,
+        value,
+      })),
+      expectedSize,
+    );
+  }
+
   public static async update(
     context: CacheContext,
     key: string,

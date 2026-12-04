@@ -199,6 +199,8 @@ export default abstract class CacheMgr {
         });
       }
 
+      // Siblings in the key's lists keep their TTL: rewriting them here made
+      // each write O(list size). Stale reads realign a list (refreshTTL).
       return this.client
         .set(
           key,
@@ -206,10 +208,7 @@ export default abstract class CacheMgr {
           'EX',
           NC_REDIS_TTL,
         )
-        .then(async () => {
-          await this.execRefreshTTL(key, timestamp);
-          return true;
-        });
+        .then(() => true);
     } else {
       log(`${this.context}::set: value is empty for ${key}. Skipping ...`);
       return Promise.resolve(true);
@@ -523,32 +522,29 @@ export default abstract class CacheMgr {
       });
     }
 
-    if (values.length) {
-      try {
-        const o = JSON.parse(values[0]);
-        if (typeof o === 'object') {
-          const diff = Date.now() - o.timestamp;
-          if (diff > NC_REDIS_GRACE_TTL * 1000) {
-            await this.execRefreshTTL(key);
-          }
-        }
-      } catch (e) {
-        logger.error(
-          `${this.context}::getList: Bad value stored for key ${arr[0]} : ${values[0]}`,
-        );
-      }
-    }
-    const list = values.map((res) => {
+    // Members are written one at a time, so any of them can be the stale one.
+    let stale = false;
+    const list = values.map((res, i) => {
       try {
         const o = JSON.parse(res);
         if (typeof o === 'object') {
+          if (o && Date.now() - o.timestamp > NC_REDIS_GRACE_TTL * 1000) {
+            stale = true;
+          }
           return o.value;
         }
       } catch (e) {
+        logger.error(
+          `${this.context}::getList: Bad value stored for key ${arr[i]} : ${res}`,
+        );
         return res;
       }
       return res;
     });
+
+    if (stale) {
+      await this.execRefreshTTL(key);
+    }
 
     if (orderBy?.key) {
       list.sort(compareByKey(orderBy.key, orderBy));
@@ -634,21 +630,10 @@ export default abstract class CacheMgr {
       // given a child key, delete all keys in corresponding parent lists
       const scopeList = this.getParents(childKey);
       for (const listKey of scopeList) {
-        // get target list
-        let list = (await this.get(listKey, CacheGetType.TYPE_ARRAY)) || [];
-        if (!list.length) {
-          continue;
-        }
-        // remove target Key
-        list = list.filter((k) => k !== key);
-        // delete list
-        log(`${this.context}::deepDel: remove listKey ${listKey}`);
-        await this.del(listKey);
-        if (list.length) {
-          // set target list
-          log(`${this.context}::deepDel: set key ${listKey}`);
-          await this.set(listKey, list);
-        }
+        // SREM, not read + delete + re-add: that dropped keys a concurrent
+        // append added in between, leaving them pointing at a list without them.
+        log(`${this.context}::deepDel: remove ${key} from ${listKey}`);
+        await this.client.srem(listKey, key);
       }
       log(`${this.context}::deepDel: remove key ${key}`);
       return await this.del(key);
@@ -679,17 +664,10 @@ export default abstract class CacheMgr {
         ? `${scope}:list`
         : `${scope}:${subListKeys.join(':')}:list`;
     log(`${this.context}::appendToList: append key ${key} to ${listKey}`);
-    let list = await this.get(listKey, CacheGetType.TYPE_ARRAY);
-
-    if (!list || !list.length) {
+    // SCARD, not SMEMBERS: reading the whole list on each append made n
+    // appends O(n^2).
+    if (!(await this.client.scard(listKey))) {
       return false;
-    }
-
-    if (list.includes('NONE')) {
-      list = [];
-      // Remove only the sentinel: concurrent appenders can all read NONE, and
-      // deleting the whole set here would drop keys they already added.
-      await this.srem(listKey, ['NONE']);
     }
 
     log(`${this.context}::appendToList: get key ${key}`);
@@ -714,6 +692,8 @@ export default abstract class CacheMgr {
           await this.deepDel(p, CacheDelDirection.PARENT_TO_CHILD);
         }),
       );
+      // The list can't take the key, so drop it (NONE included) for a DB refetch.
+      await this.del(listKey);
       return false;
     }
     // prepare Get Key
@@ -728,8 +708,134 @@ export default abstract class CacheMgr {
       skipPrepare: true,
     });
 
-    list.push(key);
-    return this.set(listKey, list);
+    // Add only the new key; re-sending the whole list made n appends O(n^2).
+    // Atomic so a list invalidated since the check above isn't recreated
+    // holding only this key, which getList would serve as complete.
+    try {
+      const added = await this.client.eval(
+        `if redis.call('SCARD', KEYS[1]) == 0 then
+           return 0
+         end
+         redis.call('SREM', KEYS[1], 'NONE')
+         redis.call('SADD', KEYS[1], ARGV[1])
+         if redis.call('TTL', KEYS[1]) < 0 then
+           redis.call('EXPIRE', KEYS[1], ARGV[2])
+         end
+         return 1`,
+        1,
+        listKey,
+        key,
+        // Only a list re-created by clearing NONE gets a TTL here; an existing
+        // list keeps its own, so it never outlives its older members.
+        String(NC_REDIS_TTL - 60),
+      );
+      return Number(added) === 1;
+    } catch (e) {
+      logger.error(
+        `${this.context}::appendToList: error adding ${key} to ${listKey}`,
+      );
+      return false;
+    }
+  }
+
+  /**
+   * Caches newly created entries and adds them all to their list, guarded like
+   * {@link appendToList}: a list that is gone stays gone, and the entries are
+   * then not cached either — the next getList miss reloads them. The entries
+   * get the list as their only parent, so use it only for keys not cached
+   * before.
+   *
+   * `expectedSize` is how many members the list should hold before the add;
+   * a list of any other size is stale or changed concurrently, and is dropped.
+   */
+  async appendManyToList(
+    scope: string,
+    subListKeys: string[],
+    entries: { key: string; value: any }[],
+    expectedSize?: number,
+  ): Promise<boolean> {
+    if (!entries.length) return false;
+    subListKeys = subListKeys.filter((k) => k);
+    const listKey =
+      subListKeys.length === 0
+        ? `${scope}:list`
+        : `${scope}:${subListKeys.join(':')}:list`;
+    log(
+      `${this.context}::appendManyToList: append ${entries.length} keys to ${listKey}`,
+    );
+
+    if (!(await this.client.scard(listKey))) {
+      return false;
+    }
+
+    const timestamp = Date.now();
+    for (let i = 0; i < entries.length; i += 1000) {
+      const pipeline = this.client.pipeline();
+      for (const { key, value } of entries.slice(i, i + 1000)) {
+        pipeline.set(
+          key,
+          JSON.stringify(
+            this.prepareValue({ value, parentKeys: [listKey], timestamp }),
+            getCircularReplacer(),
+          ),
+          'EX',
+          NC_REDIS_TTL,
+        );
+      }
+      const results = await pipeline.exec();
+      if (results?.some(([err]) => err)) {
+        logger.error(
+          `${this.context}::appendManyToList: error setting keys for ${listKey}`,
+        );
+      }
+    }
+
+    // One script, so the whole batch lands in the list or none of it does;
+    // a refused batch deletes its entries in the same step.
+    try {
+      const added = await this.client.eval(
+        `local unpack = unpack or table.unpack
+         local function chunk(i)
+           return unpack(ARGV, i, math.min(i + 999, #ARGV))
+         end
+         local size = redis.call('SCARD', KEYS[1])
+         local stale = size > 0 and ARGV[2] ~= '' and
+           size - redis.call('SISMEMBER', KEYS[1], 'NONE') ~= tonumber(ARGV[2])
+         if size == 0 or stale then
+           if stale then
+             redis.call('DEL', KEYS[1])
+           end
+           for i = 3, #ARGV, 1000 do
+             redis.call('DEL', chunk(i))
+           end
+           return 0
+         end
+         redis.call('SREM', KEYS[1], 'NONE')
+         for i = 3, #ARGV, 1000 do
+           redis.call('SADD', KEYS[1], chunk(i))
+         end
+         if redis.call('TTL', KEYS[1]) < 0 then
+           redis.call('EXPIRE', KEYS[1], ARGV[1])
+         end
+         return 1`,
+        1,
+        listKey,
+        // Only a list re-created by clearing NONE gets a TTL here; an existing
+        // list keeps its own, so it never outlives its older members.
+        String(NC_REDIS_TTL - 60),
+        expectedSize === undefined ? '' : String(expectedSize),
+        ...entries.map(({ key }) => key),
+      );
+      return Number(added) === 1;
+    } catch (e) {
+      logger.error(
+        `${this.context}::appendManyToList: error adding keys to ${listKey}`,
+      );
+      for (let i = 0; i < entries.length; i += 1000) {
+        await this.del(entries.slice(i, i + 1000).map(({ key }) => key));
+      }
+      return false;
+    }
   }
 
   async update(key: string, value: any): Promise<boolean> {
@@ -789,6 +895,8 @@ export default abstract class CacheMgr {
     pipeline: ChainableCommander,
     key: string,
     timestamp?: number,
+    // members rewritten by the parent lists walked so far
+    refreshed = new Set<string>(),
   ): Promise<ChainableCommander> {
     log(`${this.context}::refreshTTL: refreshing TTL for ${key}`);
     const isParent = /:list$/.test(key);
@@ -801,6 +909,7 @@ export default abstract class CacheMgr {
         for (const [i, v] of listValues.entries()) {
           const key = list[i];
           if (v) {
+            refreshed.add(key);
             try {
               const o = JSON.parse(v);
               if (typeof o === 'object') {
@@ -832,9 +941,17 @@ export default abstract class CacheMgr {
       if (rawValue) {
         if (rawValue.parentKeys && rawValue.parentKeys.length) {
           for (const parent of rawValue.parentKeys) {
-            pipeline = await this.refreshTTL(pipeline, parent, timestamp);
+            pipeline = await this.refreshTTL(
+              pipeline,
+              parent,
+              timestamp,
+              refreshed,
+            );
           }
-        } else {
+        }
+        // No parent list holds the key (none named, or a list lost it): left
+        // stale, every read of it would rewrite those lists again.
+        if (!refreshed.has(key)) {
           if (rawValue.timestamp !== timestamp) {
             rawValue.timestamp = timestamp;
             pipeline.set(

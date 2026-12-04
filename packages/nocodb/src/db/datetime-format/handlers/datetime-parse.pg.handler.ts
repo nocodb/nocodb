@@ -1,5 +1,5 @@
 import type { DatetimeParseHandler } from '~/db/datetime-format/datetime-format.interface';
-import { getDatetimeFormatTimezone } from '~/db/functionMappings/commonFns';
+import { getFormulaTimezone } from '~/db/functionMappings/commonFns';
 import {
   GeneralDatetimeFormatHandler,
   sqlString,
@@ -194,10 +194,7 @@ export class PgDatetimeParseHandler
     }
 
     // a missing year/month/day is today's, in the zone TODAY() uses
-    const todayZone = (getDatetimeFormatTimezone() ?? 'UTC').replace(
-      /'/g,
-      "''",
-    );
+    const todayZone = (getFormulaTimezone() ?? 'UTC').replace(/'/g, "''");
     const todayPart = (field: string) =>
       `EXTRACT(${field} FROM (NOW() AT TIME ZONE '${todayZone}'))::int`;
     const part = (role: Role) => `_dp.r[${roles[role]}]`;

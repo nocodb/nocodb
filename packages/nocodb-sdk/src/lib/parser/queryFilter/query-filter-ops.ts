@@ -74,6 +74,10 @@ export const IS_WITHIN_COMPARISON_SUB_OPS = <const>[
   'nextYear',
   'pastNumberOfDays',
   'nextNumberOfDays',
+  'pastNumberOfHours',
+  'nextNumberOfHours',
+  'pastNumberOfMinutes',
+  'nextNumberOfMinutes',
   ...CALENDAR_PERIOD_SUB_OPS,
   DATE_RANGE_SUB_OP,
 ];
@@ -86,6 +90,19 @@ export const DAY_COUNT_COMPARISON_SUB_OPS = <const>[
   'nextNumberOfDays',
 ];
 
+// Sub-ops whose value is a number of hours or minutes. They compare against
+// the exact instant rather than whole days, so DateTime fields only.
+export const TIME_COUNT_COMPARISON_SUB_OPS = <const>[
+  'hoursAgo',
+  'hoursFromNow',
+  'minutesAgo',
+  'minutesFromNow',
+  'pastNumberOfHours',
+  'nextNumberOfHours',
+  'pastNumberOfMinutes',
+  'nextNumberOfMinutes',
+];
+
 export const COMPARISON_SUB_OPS = <const>[
   'today',
   'tomorrow',
@@ -96,6 +113,10 @@ export const COMPARISON_SUB_OPS = <const>[
   'oneMonthFromNow',
   'daysAgo',
   'daysFromNow',
+  'hoursAgo',
+  'hoursFromNow',
+  'minutesAgo',
+  'minutesFromNow',
   'exactDate',
   ...IS_WITHIN_COMPARISON_SUB_OPS,
 ];

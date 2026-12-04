@@ -12,6 +12,7 @@ import type {
   DataInsertRequest,
   DataUpdateRequest,
 } from '~/services/v3/data-v3.types';
+import type { Column, LinkToAnotherRecordColumn } from '~/models';
 import { NcError } from '~/helpers/catchError';
 import PresignedUrl from '~/models/PresignedUrl';
 import { resolveReadableAttachmentPath } from '~/mcp/attachment-read';
@@ -44,6 +45,12 @@ import {
 } from '~/mcp/tools/record-fields';
 import { strictRegistrar } from '~/mcp/tools/strict-schema';
 import {
+  confirmWithUser,
+  DELETE_RECORDS_CONFIRM_ABOVE,
+  notDoneMessage,
+  yesNo,
+} from '~/mcp/tools/elicitation';
+import {
   callScopedRegistrar,
   scopeAuditFieldsPerCall,
 } from '~/mcp/tools/call-scope';
@@ -68,7 +75,6 @@ import {
   resolveWhere,
 } from '~/mcp/tools/filter-input';
 import { Model } from '~/models';
-import type { Column, LinkToAnotherRecordColumn } from '~/models';
 
 // Image types MCP clients render inline. Anything else binary is linked, not sent.
 const INLINE_IMAGE_MIME_TYPES = [
@@ -233,7 +239,7 @@ export class McpService {
       'getBaseInfo',
       {
         title: 'Get Base Info',
-        description: 'Fetch information about current base',
+        description: 'Get information about the current base (database).',
         annotations: {
           title: 'Get Base Info',
           readOnlyHint: true,
@@ -267,8 +273,7 @@ export class McpService {
           idempotentHint: true,
           openWorldHint: false,
         },
-        description:
-          'List tables accessible by user. Returns {list: [tables...]}',
+        description: 'List the tables in the base that the user can access.',
         inputSchema: { ...inBase },
       },
       async ({ baseId }) =>
@@ -295,8 +300,7 @@ export class McpService {
       'getTableSchema',
       {
         title: 'Get the table schema',
-        description:
-          'Get the table schema including fields and views information',
+        description: "Get a table's schema: its fields (columns) and views.",
         inputSchema: {
           ...inBase,
           tableId: z.string().describe('Table Id'),
@@ -339,7 +343,8 @@ export class McpService {
       'queryRecords',
       {
         title: 'Query Records',
-        description: 'Query Records from a Table',
+        description:
+          'Query records (rows) from a table: filter, sort, pick fields and paginate.',
         inputSchema: {
           ...inBase,
           tableId: z.string().describe('Table ID'),
@@ -458,7 +463,7 @@ export class McpService {
       {
         title: 'Get Record',
         description:
-          'Fetch a record by ID. Returns the same `{ id, fields }` shape as ' +
+          'Fetch a record (row) by ID. Returns the same `{ id, fields }` shape as ' +
           'queryRecords, so a record can be passed back to updateRecords as-is.',
         inputSchema: {
           ...inBase,
@@ -494,7 +499,7 @@ export class McpService {
       'countRecords',
       {
         title: 'Count Records',
-        description: 'Count Records in a Table',
+        description: 'Count records (rows) in a table, optionally filtered.',
         inputSchema: {
           ...inBase,
           tableId: z.string().describe('Table ID'),
@@ -807,7 +812,7 @@ export class McpService {
         {
           title: 'Aggregate',
           description:
-            'Perform aggregations on a table with a filter condition',
+            'Aggregate fields of a table (sum, avg, min, max, count, …), optionally filtered.',
           annotations: {
             title: 'Aggregate',
             readOnlyHint: true,
@@ -893,7 +898,7 @@ export class McpService {
       {
         title: 'Create Records',
         description:
-          `Create records in a table. Up to ${MCP_DATA_PAYLOAD_LIMIT} per call. ` +
+          `Create records (rows) in a table. Up to ${MCP_DATA_PAYLOAD_LIMIT} per call. ` +
           'A link field takes primary keys (bare or `{ id }`), never titles. ' +
           'A one-to-one or has-many target already linked elsewhere is moved, ' +
           'and its previous link is removed without a warning.',
@@ -984,7 +989,7 @@ export class McpService {
       {
         title: 'Update Records',
         description:
-          `Update records in a table. Up to ${MCP_DATA_PAYLOAD_LIMIT} per call. ` +
+          `Update records (rows) in a table. Up to ${MCP_DATA_PAYLOAD_LIMIT} per call. ` +
           'A link field is replaced, not appended to: pass the complete list of ' +
           'linked records you want, and `[]` to clear it. `null` is not a link ' +
           'value and is ignored. Link entries are primary keys (bare or ' +
@@ -1078,7 +1083,7 @@ export class McpService {
       'deleteRecords',
       {
         title: 'Delete Records',
-        description: `Delete records in a table. Up to ${MCP_DATA_PAYLOAD_LIMIT} per call`,
+        description: `Delete records (rows) from a table. Up to ${MCP_DATA_PAYLOAD_LIMIT} per call`,
         annotations: {
           title: 'Delete Records',
           readOnlyHint: false,
@@ -1100,7 +1105,7 @@ export class McpService {
             ),
         },
       },
-      async ({ baseId, tableId, records }) =>
+      async ({ baseId, tableId, records }, extra) =>
         runBaseTool(
           ctx,
           { op: 'dataDelete', scope: 'base' },
@@ -1115,8 +1120,30 @@ export class McpService {
               V3_DATA_PAYLOAD_LIMIT,
             ),
           },
-          (target) =>
-            this.datasV3Service.dataDelete(target.context, {
+          async (target) => {
+            const count = Array.isArray(records) ? records.length : 1;
+            if (count > DELETE_RECORDS_CONFIRM_ABOVE) {
+              const outcome = await confirmWithUser(
+                extra,
+                yesNo(
+                  'confirm_delete_records',
+                  `Delete ${count} records from this table? They go to the trash and can be restored with restoreRecords.`,
+                ),
+              );
+              if (!outcome.ok) {
+                if ('pause' in outcome) return outcome.pause;
+                return {
+                  deleted: false,
+                  resource: 'records',
+                  id: tableId,
+                  count,
+                  reason: outcome.reason,
+                  message: notDoneMessage('deleted', outcome.reason),
+                };
+              }
+            }
+
+            return this.datasV3Service.dataDelete(target.context, {
               modelId: tableId,
               baseId: target.context.base_id,
               body: (Array.isArray(records)
@@ -1124,7 +1151,8 @@ export class McpService {
                 : [records]) as DataDeleteRequest[],
               cookie: target.req,
               maxPayloadOverride: MCP_DATA_PAYLOAD_LIMIT,
-            }),
+            });
+          },
         ),
     );
 

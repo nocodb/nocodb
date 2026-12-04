@@ -27,6 +27,11 @@ import {
   isDateWithinPeriod,
   parseDateInTimezone,
 } from '~/lib/filter/calendarDateRange';
+import {
+  getTimeCountAnchor,
+  isTimeCountSubOp,
+  matchTimeCount,
+} from '~/lib/filter/relativeTime';
 import { formulaDateUidt } from '~/lib/formula/dateOnlyFormula';
 
 extend(utc);
@@ -547,6 +552,22 @@ export class RowFilterValidator {
         if (val) val = toTz(val).date(1);
       }
       if (filterVal) res = toTz(filterVal).isSame(dataVal, 'day');
+
+      // hours/minutes compare against the exact instant, not whole days
+      const timeSubOp = filter.comparison_sub_op;
+      if (isTimeCountSubOp(timeSubOp)) {
+        const exactNow = dayjs
+          .tz(this.dateNow(), getTimezone())
+          .startOf('second');
+        const anchor = getTimeCountAnchor(timeSubOp, filter.value, exactNow);
+        if (!anchor) return null;
+        if (!dataVal) return op === 'neq' || op === 'not';
+        const dataDayjs =
+          effectiveUidt === UITypes.Date
+            ? toTz(dataVal)
+            : dayjs.utc(dataVal).tz(getTimezone());
+        return matchTimeCount(timeSubOp, op, dataDayjs, anchor, exactNow);
+      }
 
       // handle sub operation
       switch (filter.comparison_sub_op) {

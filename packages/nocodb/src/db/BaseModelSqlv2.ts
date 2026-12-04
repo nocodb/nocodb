@@ -1536,8 +1536,8 @@ class BaseModelSqlv2 implements IBaseModelSqlV2 {
         queryTimeout: getDataQueryTimeout(),
       });
     } catch (e) {
-      // MySQL before 8.0 has no window functions
-      if (!this.isMySQL) throw e;
+      // MySQL before 8.0 has no window functions: OVER is a syntax error there
+      if (!this.isMySQL || e?.code !== 'ER_PARSE_ERROR') throw e;
       logger.warn(`rowPosition unavailable: ${e?.message}`);
       return null;
     }

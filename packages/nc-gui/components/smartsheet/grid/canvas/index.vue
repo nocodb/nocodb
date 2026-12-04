@@ -3079,7 +3079,7 @@ async function onReloadViewData(params?: { inPlace?: boolean; reportRefreshFailu
     const callerReports = !!params.reportRefreshFailure
     const { refreshed } = await refreshInPlace({ callerReports })
     if (!refreshed && callerReports) throw new Error('The grid could not refresh its rows')
-    if (refreshed) await returnToRowAfterSearchClear()
+    await returnToRowAfterSearchClear(refreshed)
     return
   }
   return reloadViewDataHookHandler(params)
@@ -3976,10 +3976,10 @@ watch(
   },
 )
 
-async function returnToRowAfterSearchClear() {
+async function returnToRowAfterSearchClear(refreshed: boolean) {
   const target = rowToReturnTo
   rowToReturnTo = null
-  if (!target || !getRowPosition || isGroupBy.value || fieldSearch.value.query?.trim()) return
+  if (!refreshed || !target || !getRowPosition || isGroupBy.value || fieldSearch.value.query?.trim()) return
 
   const position = await getRowPosition(target.rowId)
   if (position === null || position >= totalRows.value || fieldSearch.value.query?.trim()) return

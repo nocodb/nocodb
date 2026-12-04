@@ -25,6 +25,7 @@ import type { DataImportJobData } from '~/interface/Jobs';
 import type { NcContext } from '~/interface/config';
 import type { IBaseModelSqlV2 } from '~/db/IBaseModelSqlV2';
 import type { BaseModelSqlv2 } from '~/db/BaseModelSqlv2';
+import { isDataConversionError } from '~/helpers/db-error/utils';
 import { describeRowError } from '~/modules/jobs/jobs/data-import/error-formatter';
 import {
   deleteImportAttachment,
@@ -89,7 +90,10 @@ const LINK_FLUSH_THRESHOLD_DEFAULT = 50_000;
 const getLinkFlushThreshold = () =>
   +process.env.NC_DATA_IMPORT_LINK_FLUSH_THRESHOLD ||
   LINK_FLUSH_THRESHOLD_DEFAULT;
-/** Row-level errors are retried one-by-one; everything else fails the batch. */
+/**
+ * Row-level errors are retried one-by-one; everything else fails the batch.
+ * A DB data error (bad date, value too long, ...) is row-level too.
+ */
 const ROW_LEVEL_ERRORS = new Set<NcErrorType>([
   NcErrorType.ERR_DUPLICATE_RECORD,
   NcErrorType.FIELD_UNIQUE_CONSTRAINT_VIOLATION,
@@ -957,7 +961,8 @@ export class DataImportProcessor {
         );
 
         const isRowLevel =
-          err instanceof NcBaseErrorv2 && ROW_LEVEL_ERRORS.has(err.error);
+          (err instanceof NcBaseErrorv2 && ROW_LEVEL_ERRORS.has(err.error)) ||
+          isDataConversionError(err);
         const batchStartRow = processedRows - pending.length + 1;
         if (!isRowLevel) {
           stats.rowsFailed += pending.length;

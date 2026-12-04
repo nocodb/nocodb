@@ -698,6 +698,7 @@ const attachmentUrl = computed(() => getPossibleAttachmentSrc(arrValue.value[0])
           </div>
           <VirtualCellComponentsLookupChipScope
             v-else-if="isVirtualCol(lookupColumn) && !isBadgedVirtualColumn && !hasDisplayOverride"
+            :unclamp-row-height="lookupColumn.uidt === UITypes.LinkToAnotherRecord && !isSingleRecordLinkLookup"
           >
             <!-- If non-belongs-to and non-one-to-one LTAR column then pass the array value, else iterate and render -->
             <template v-if="lookupColumn.uidt !== UITypes.LinkToAnotherRecord || isSingleRecordLinkLookup">

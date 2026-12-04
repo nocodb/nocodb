@@ -26,6 +26,12 @@ For the production-shaped examples (`managed-postgres` and friends), edit `docke
 
 Alternatively, run `./setup.sh` (one directory up) for an interactive wizard that generates the right configuration based on your answers.
 
+## Community one-click deployment
+
+[![Deploy on Weeny Cloud](https://weeny.cloud/deploy-on-weeny-cloud.svg)](https://weeny.cloud/deploy/nocodb)
+
+This template runs a private, single-container NocoDB instance backed by SQLite for personal or small-team use.
+
 ## Activating a license
 
 After your stack is running, open NocoDB, sign up as the first user, then activate a license at **Admin Panel → License**. PostgreSQL is required for license activation; every example here satisfies that.

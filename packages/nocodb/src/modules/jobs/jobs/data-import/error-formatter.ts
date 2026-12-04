@@ -1,4 +1,5 @@
 import { DBErrorExtractor } from '~/helpers/db-error/extractor';
+import { isDataConversionError } from '~/helpers/db-error/utils';
 
 /**
  * Translate a thrown DB-driver error into a short, user-facing reason that
@@ -53,6 +54,10 @@ export function describeRowError(
   row?: Record<string, unknown>,
 ): string {
   if (!err || typeof err !== 'object') return 'Database rejected the row';
+
+  // A mux source wraps the driver error in an external NcError, kept as `cause`.
+  const cause = (err as { cause?: unknown }).cause;
+  if (isDataConversionError(cause)) err = cause;
 
   const extracted = DBErrorExtractor.get().extractDbError(err, {
     ignoreDefault: true,

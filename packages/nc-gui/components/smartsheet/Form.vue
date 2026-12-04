@@ -14,7 +14,6 @@ import {
   PermissionKey,
   PlanFeatureTypes,
   PlanLimitTypes,
-  PlanTitles,
   ProjectRoles,
   RelationTypes,
   UITypes,
@@ -178,6 +177,7 @@ const {
   isWsOwner,
   showEEFeatures,
   blockFormGridLayout,
+  getMinPlanTitleForFeature,
 } = useEeConfig()
 
 const columns = computed(() => meta?.value?.columns || [])
@@ -1590,7 +1590,7 @@ useFormCommands({
                                     :feature="PlanFeatureTypes.FEATURE_FORM_CUSTOM_LOGO"
                                     :content="
                                       $t('upgrade.upgradeToAddCustomBannerSubtitle', {
-                                        plan: getPlanTitle(PlanTitles.PLUS),
+                                        plan: getMinPlanTitleForFeature(PlanFeatureTypes.FEATURE_FORM_CUSTOM_LOGO),
                                       })
                                     "
                                   />
@@ -1716,7 +1716,7 @@ useFormCommands({
                                           :feature="PlanFeatureTypes.FEATURE_FORM_CUSTOM_LOGO"
                                           :content="
                                             $t('upgrade.upgradeToAddCustomLogoSubtitle', {
-                                              plan: getPlanTitle(PlanTitles.PLUS),
+                                              plan: getMinPlanTitleForFeature(PlanFeatureTypes.FEATURE_FORM_CUSTOM_LOGO),
                                             })
                                           "
                                           class="-my-1"
@@ -2454,7 +2454,7 @@ useFormCommands({
                                     :feature="PlanFeatureTypes.FEATURE_HIDE_BRANDING"
                                     :content="
                                       $t('upgrade.upgradeToHideFormBrandingSubtitle', {
-                                        plan: getPlanTitle(PlanTitles.PLUS),
+                                        plan: getMinPlanTitleForFeature(PlanFeatureTypes.FEATURE_HIDE_BRANDING),
                                       })
                                     "
                                   />
@@ -2517,7 +2517,7 @@ useFormCommands({
                                       :feature="PlanFeatureTypes.FEATURE_FORM_CUSTOM_SUBMIT_LABEL"
                                       :content="
                                         $t('upgrade.upgradeToCustomizeSubmitButtonSubtitle', {
-                                          plan: getPlanTitle(PlanTitles.PLUS),
+                                          plan: getMinPlanTitleForFeature(PlanFeatureTypes.FEATURE_FORM_CUSTOM_SUBMIT_LABEL),
                                         })
                                       "
                                     />
@@ -2614,7 +2614,7 @@ useFormCommands({
                                       :feature="PlanFeatureTypes.FEATURE_FORM_URL_REDIRECTION"
                                       :content="
                                         $t('upgrade.upgradeToAddRedirectUrlSubtitle', {
-                                          plan: getPlanTitle(PlanTitles.PLUS),
+                                          plan: getMinPlanTitleForFeature(PlanFeatureTypes.FEATURE_FORM_URL_REDIRECTION),
                                         })
                                       "
                                     />

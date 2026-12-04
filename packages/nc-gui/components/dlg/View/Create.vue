@@ -20,7 +20,7 @@ import {
   stringToViewTypeMap,
   viewTypeToStringMap,
 } from 'nocodb-sdk'
-import { PlanTitles, UITypes, ViewLockType, ViewTypes, isLinksOrLTAR } from 'nocodb-sdk'
+import { UITypes, ViewLockType, ViewTypes, isLinksOrLTAR } from 'nocodb-sdk'
 import { AiWizardTabsType } from '#imports'
 
 const props = withDefaults(defineProps<Props>(), {
@@ -132,7 +132,7 @@ const hasLaneInstances = computed(() => !!basesStore.bases.get(props.baseId)?.ha
 
 const isLaneInstance = computed(() => !!basesStore.bases.get(props.baseId)?.is_lane_instance)
 
-const { blockCalendarRange, getPlanTitle, showEEFeatures, getFeature } = useEeConfig()
+const { blockCalendarRange, showEEFeatures, getFeature, getMinPlanTitleForFeature } = useEeConfig()
 
 const isPersonalViewFeatureEnabled = computed(() => getFeature(PlanFeatureTypes.FEATURE_PERSONAL_VIEWS))
 
@@ -1286,7 +1286,7 @@ watch(activeBaseId, () => {
                             :feature="PlanFeatureTypes.FEATURE_PERSONAL_VIEWS"
                             :content="
                               $t('upgrade.upgradeToAccessPersonalViewSubtitle', {
-                                plan: getPlanTitle(PlanTitles.PLUS),
+                                plan: getMinPlanTitleForFeature(PlanFeatureTypes.FEATURE_PERSONAL_VIEWS),
                               })
                             "
                             show-as-lock
@@ -1479,7 +1479,7 @@ watch(activeBaseId, () => {
                         :limit-or-feature="PlanFeatureTypes.FEATURE_CALENDAR_RANGE"
                         :content="
                           $t('upgrade.upgradeToUseCalendarRangeSubtitle', {
-                            plan: getPlanTitle(PlanTitles.PLUS),
+                            plan: getMinPlanTitleForFeature(PlanFeatureTypes.FEATURE_CALENDAR_RANGE),
                           })
                         "
                         :feature="PlanFeatureTypes.FEATURE_CALENDAR_RANGE"
@@ -1493,7 +1493,7 @@ watch(activeBaseId, () => {
                           :limit-or-feature="PlanFeatureTypes.FEATURE_CALENDAR_RANGE"
                           :content="
                             $t('upgrade.upgradeToUseCalendarRangeSubtitle', {
-                              plan: getPlanTitle(PlanTitles.PLUS),
+                              plan: getMinPlanTitleForFeature(PlanFeatureTypes.FEATURE_CALENDAR_RANGE),
                             })
                           "
                           :feature="PlanFeatureTypes.FEATURE_CALENDAR_RANGE"

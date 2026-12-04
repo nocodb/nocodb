@@ -4,7 +4,6 @@ import {
   LinksVersion,
   ModelTypes,
   PlanFeatureTypes,
-  PlanTitles,
   RelationTypes,
   SqliteUi,
   type TableType,
@@ -70,7 +69,7 @@ const { viewsByTable } = storeToRefs(viewsStore)
 
 const { t } = useI18n()
 
-const { getPlanTitle, showEEFeatures, isEEFeatureBlocked, showUpgradeForEEFeature } = useEeConfig()
+const { showEEFeatures, isEEFeatureBlocked, showUpgradeForEEFeature, getMinPlanTitleForFeature } = useEeConfig()
 
 const { getMeta, getMetaByKey } = useMetas()
 
@@ -808,7 +807,6 @@ const handleScrollIntoView = () => {
         <LazyPaymentUpgradeBadge
           v-if="!useCustomDisplayField"
           :feature-enabled-callback="() => !isEEFeatureBlocked"
-          :plan-title="PlanTitles.ENTERPRISE"
           class="ml-1"
         />
       </div>
@@ -969,7 +967,7 @@ const handleScrollIntoView = () => {
                   :feature="PlanFeatureTypes.FEATURE_LTAR_LIMIT_SELECTION_BY_FILTER"
                   :content="
                     $t('upgrade.upgradeToAddLimitRecordSelection', {
-                      plan: getPlanTitle(PlanTitles.PLUS),
+                      plan: getMinPlanTitleForFeature(PlanFeatureTypes.FEATURE_LTAR_LIMIT_SELECTION_BY_FILTER),
                     })
                   "
                 />

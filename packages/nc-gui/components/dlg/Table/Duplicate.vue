@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { PlanFeatureTypes, PlanTitles } from 'nocodb-sdk'
+import { PlanFeatureTypes } from 'nocodb-sdk'
 import {
   type BaseType,
   type LinkToAnotherRecordType,
@@ -376,7 +376,6 @@ onMounted(() => {
             <LazyPaymentUpgradeBadge
               class="mt-2"
               :feature="PlanFeatureTypes.FEATURE_DUPLICATE_TABLE_TO_OTHER_WS"
-              :plan-title="PlanTitles.ENTERPRISE"
               :content="$t('upgrade.upgradeToDuplicateTableToOtherWs')"
               :on-click-callback="() => (dialogShow = false)"
             />

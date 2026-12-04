@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { ColumnType, LinkToAnotherRecordType, LookupType, TableType } from 'nocodb-sdk'
-import { PlanFeatureTypes, PlanTitles, UITypes, getLookupResultType, getUITypesForLookupResultType } from 'nocodb-sdk'
+import { PlanFeatureTypes, UITypes, getLookupResultType, getUITypesForLookupResultType } from 'nocodb-sdk'
 
 const props = defineProps<{
   value: any
@@ -16,7 +16,7 @@ const { t } = useI18n()
 
 const { $e } = useNuxtApp()
 
-const { getPlanTitle, showEEFeatures } = useEeConfig()
+const { showEEFeatures, getMinPlanTitleForFeature } = useEeConfig()
 
 const {
   setAdditionalValidations,
@@ -512,7 +512,7 @@ const handleScrollIntoView = () => {
                       :feature="PlanFeatureTypes.FEATURE_LOOKUP_LIMIT_RECORDS_BY_FILTER"
                       :content="
                         $t('upgrade.upgradeToIncludeLinkedRecordsThatMeetSpecificConditions', {
-                          plan: getPlanTitle(PlanTitles.PLUS),
+                          plan: getMinPlanTitleForFeature(PlanFeatureTypes.FEATURE_LOOKUP_LIMIT_RECORDS_BY_FILTER),
                         })
                       "
                       class="ml-1"
@@ -568,7 +568,7 @@ const handleScrollIntoView = () => {
                       :feature="PlanFeatureTypes.FEATURE_LOOKUP_SORT_LIMIT"
                       :content="
                         $t('upgrade.upgradeToSortAndLimitLookupValues', {
-                          plan: getPlanTitle(PlanTitles.PLUS),
+                          plan: getMinPlanTitleForFeature(PlanFeatureTypes.FEATURE_LOOKUP_SORT_LIMIT),
                         })
                       "
                       class="ml-1"
@@ -606,7 +606,7 @@ const handleScrollIntoView = () => {
                       :feature="PlanFeatureTypes.FEATURE_LOOKUP_SORT_LIMIT"
                       :content="
                         $t('upgrade.upgradeToSortAndLimitLookupValues', {
-                          plan: getPlanTitle(PlanTitles.PLUS),
+                          plan: getMinPlanTitleForFeature(PlanFeatureTypes.FEATURE_LOOKUP_SORT_LIMIT),
                         })
                       "
                       class="ml-1"

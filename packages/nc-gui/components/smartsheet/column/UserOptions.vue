@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ColumnHelper, PlanFeatureTypes, PlanTitles, UITypes } from 'nocodb-sdk'
+import { ColumnHelper, PlanFeatureTypes, UITypes } from 'nocodb-sdk'
 
 const props = defineProps<{
   value: any
@@ -10,7 +10,7 @@ const emit = defineEmits(['update:value'])
 
 const vModel = useVModel(props, 'value', emit)
 
-const { getPlanTitle } = useEeConfig()
+const { getMinPlanTitleForFeature } = useEeConfig()
 
 const initialIsMulti = ref()
 
@@ -74,7 +74,11 @@ const updateIsMulti = (isChecked: boolean) => {
               v-if="!vModel.meta.notify"
               class="flex-none"
               :feature="PlanFeatureTypes.FEATURE_USER_FIELD_NOTIFY"
-              :content="$t('upgrade.upgradeToNotifyUserFieldAssignees', { plan: getPlanTitle(PlanTitles.PLUS) })"
+              :content="
+                $t('upgrade.upgradeToNotifyUserFieldAssignees', {
+                  plan: getMinPlanTitleForFeature(PlanFeatureTypes.FEATURE_USER_FIELD_NOTIFY),
+                })
+              "
             />
           </div>
         </template>

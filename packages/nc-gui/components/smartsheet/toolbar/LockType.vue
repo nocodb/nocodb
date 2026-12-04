@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { PlanFeatureTypes, PlanTitles } from 'nocodb-sdk'
+import { PlanFeatureTypes } from 'nocodb-sdk'
 import { LockType } from '#imports'
 
 const { type, hideTick } = defineProps<{
@@ -14,7 +14,7 @@ const types = viewLockIcons
 
 const selectedView = inject(ActiveViewInj)
 
-const { getPlanTitle } = useEeConfig()
+const { getMinPlanTitleForFeature } = useEeConfig()
 </script>
 
 <template>
@@ -59,7 +59,7 @@ const { getPlanTitle } = useEeConfig()
               :feature="PlanFeatureTypes.FEATURE_PERSONAL_VIEWS"
               :content="
                 $t('upgrade.upgradeToAccessPersonalViewSubtitle', {
-                  plan: getPlanTitle(PlanTitles.PLUS),
+                  plan: getMinPlanTitleForFeature(PlanFeatureTypes.FEATURE_PERSONAL_VIEWS),
                 })
               "
               :on-click-callback="() => emit('cancel')"

@@ -7,7 +7,6 @@ import {
   FormulaDataTypes,
   FormulaError,
   PlanFeatureTypes,
-  PlanTitles,
   ROLLUP_FORMULA_FUNCTION,
   UITypes,
   getAvailableRollupForColumn,
@@ -57,7 +56,7 @@ const { t } = useI18n()
 
 const { $e } = useNuxtApp()
 
-const { getPlanTitle, showEEFeatures } = useEeConfig()
+const { showEEFeatures, getMinPlanTitleForFeature } = useEeConfig()
 
 const filterRef = ref()
 
@@ -829,7 +828,7 @@ const handleScrollIntoView = () => {
                 :feature="PlanFeatureTypes.FEATURE_ROLLUP_LIMIT_RECORDS_BY_FILTER"
                 :content="
                   $t('upgrade.upgradeToIncludeLinkedRecordsThatMeetSpecificConditions', {
-                    plan: getPlanTitle(PlanTitles.PLUS),
+                    plan: getMinPlanTitleForFeature(PlanFeatureTypes.FEATURE_ROLLUP_LIMIT_RECORDS_BY_FILTER),
                   })
                 "
                 class="ml-1"

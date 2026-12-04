@@ -1,12 +1,5 @@
 <script lang="ts" setup>
-import {
-  type BaseType,
-  PlanFeatureTypes,
-  PlanTitles,
-  PresencePageType,
-  TABLE_META_HIDE_NEW_FIELDS,
-  type TableType,
-} from 'nocodb-sdk'
+import { type BaseType, PlanFeatureTypes, PresencePageType, TABLE_META_HIDE_NEW_FIELDS, type TableType } from 'nocodb-sdk'
 import type { SidebarTableNode, ViewPageType } from '~/lib/types'
 
 const props = withDefaults(
@@ -71,7 +64,7 @@ const { loadViews: _loadViews, onViewsTabChange } = useViewsStore()
 const { activeView } = storeToRefs(useViewsStore())
 const { isLeftSidebarOpen } = storeToRefs(useSidebarStore())
 
-const { showEEFeatures, showRecordPlanLimitExceededModal } = useEeConfig()
+const { showEEFeatures, showRecordPlanLimitExceededModal, getMinPlanTitleForFeature } = useEeConfig()
 
 // todo: temp
 const { baseTables } = storeToRefs(useTablesStore())
@@ -868,7 +861,7 @@ const isMmTable = computed(() => !!table.value?.mm)
                                 :title="$t('upgrade.upgradeToUseTableAndFieldPermissions')"
                                 :content="
                                   $t('upgrade.upgradeToUseTableAndFieldPermissionsSubtitle', {
-                                    plan: PlanTitles.PLUS,
+                                    plan: getMinPlanTitleForFeature(PlanFeatureTypes.FEATURE_TABLE_AND_FIELD_PERMISSIONS),
                                   })
                                 "
                                 :on-click-callback="() => (isOptionsOpen = false)"
@@ -903,7 +896,7 @@ const isMmTable = computed(() => !!table.value?.mm)
                                 :title="$t('upgrade.upgradeToUseRls')"
                                 :content="
                                   $t('upgrade.upgradeToUseRlsSubtitle', {
-                                    plan: PlanTitles.ENTERPRISE,
+                                    plan: getMinPlanTitleForFeature(PlanFeatureTypes.FEATURE_RLS),
                                   })
                                 "
                                 :on-click-callback="() => (isOptionsOpen = false)"

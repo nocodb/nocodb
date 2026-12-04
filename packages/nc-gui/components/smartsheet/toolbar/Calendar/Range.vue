@@ -1,13 +1,5 @@
 <script lang="ts" setup>
-import {
-  type CalendarRangeType,
-  FormulaDataTypes,
-  MAX_CALENDAR_RANGES,
-  PlanFeatureTypes,
-  PlanTitles,
-  UITypes,
-  ViewTypes,
-} from 'nocodb-sdk'
+import { type CalendarRangeType, FormulaDataTypes, MAX_CALENDAR_RANGES, PlanFeatureTypes, UITypes, ViewTypes } from 'nocodb-sdk'
 import type { SelectProps } from 'ant-design-vue'
 
 // Option value of "No end date" in the end-date picker
@@ -15,7 +7,7 @@ const NO_END_DATE = '__nc_no_end_date__'
 
 const meta = inject(MetaInj, ref())
 
-const { blockCalendarRange, getPlanTitle, showEEFeatures } = useEeConfig()
+const { blockCalendarRange, showEEFeatures, getMinPlanTitleForFeature } = useEeConfig()
 
 const { t } = useI18n()
 
@@ -353,7 +345,11 @@ function onEndDateChange(index: number, value?: string) {
                       {{ $t('activity.endDate') }}
                       <PaymentUpgradeBadge
                         :limit-or-feature="PlanFeatureTypes.FEATURE_CALENDAR_RANGE"
-                        :content="$t('upgrade.upgradeToUseCalendarRangeSubtitle', { plan: getPlanTitle(PlanTitles.PLUS) })"
+                        :content="
+                          $t('upgrade.upgradeToUseCalendarRangeSubtitle', {
+                            plan: getMinPlanTitleForFeature(PlanFeatureTypes.FEATURE_CALENDAR_RANGE),
+                          })
+                        "
                         :feature="PlanFeatureTypes.FEATURE_CALENDAR_RANGE"
                       />
                     </div>
@@ -473,7 +469,11 @@ function onEndDateChange(index: number, value?: string) {
                   <PaymentUpgradeBadge
                     :limit-or-feature="PlanFeatureTypes.FEATURE_CALENDAR_RANGE"
                     :title="$t('upgrade.upgradeToUseMultipleCalendarRanges')"
-                    :content="$t('upgrade.upgradeToUseMultipleCalendarRangesSubtitle', { plan: getPlanTitle(PlanTitles.PLUS) })"
+                    :content="
+                      $t('upgrade.upgradeToUseMultipleCalendarRangesSubtitle', {
+                        plan: getMinPlanTitleForFeature(PlanFeatureTypes.FEATURE_CALENDAR_RANGE),
+                      })
+                    "
                     :feature="PlanFeatureTypes.FEATURE_CALENDAR_RANGE"
                   />
                 </div>

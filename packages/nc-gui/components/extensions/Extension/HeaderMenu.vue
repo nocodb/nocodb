@@ -24,6 +24,7 @@ const onDuplicate = () => {
     handleUpgradePlan({
       content: t('upgrade.upgradeToAddMoreExtensions'),
       limitOrFeature: PlanLimitTypes.LIMIT_EXTENSION_PER_WORKSPACE,
+      // A limit: Plus is the first plan without the extension cap.
       newPlanTitle: PlanTitles.PLUS,
       triggerSource: 'extensions-duplicate',
     })
@@ -70,6 +71,7 @@ const onDuplicate = () => {
 
               <div class="flex-1">{{ $t('general.duplicate') }}</div>
 
+              <!-- A limit: Plus is the first plan without the extension cap. -->
               <LazyPaymentUpgradeBadge
                 :plan-title="PlanTitles.PLUS"
                 :limit-or-feature="PlanLimitTypes.LIMIT_EXTENSION_PER_WORKSPACE"

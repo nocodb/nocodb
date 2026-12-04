@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import { PlanFeatureTypes, PlanTitles, type TableType, type ViewType, ViewTypes, viewTypeAlias } from 'nocodb-sdk'
+import { PlanFeatureTypes, type TableType, type ViewType, ViewTypes, viewTypeAlias } from 'nocodb-sdk'
 
 const { $e } = useNuxtApp()
 
@@ -278,7 +278,6 @@ async function onOpenModal({
                       <PaymentUpgradeBadge
                         v-if="blockListView"
                         :feature="PlanFeatureTypes.FEATURE_LIST_VIEW"
-                        :plan-title="PlanTitles.BUSINESS"
                         remove-click
                         show-as-lock
                       />
@@ -303,7 +302,6 @@ async function onOpenModal({
                     <PaymentUpgradeBadge
                       v-if="blockTimelineView"
                       :feature="PlanFeatureTypes.FEATURE_TIMELINE_VIEW"
-                      :plan-title="PlanTitles.BUSINESS"
                       remove-click
                       show-as-lock
                     />
@@ -327,7 +325,6 @@ async function onOpenModal({
                     <PaymentUpgradeBadge
                       v-if="blockGanttView"
                       :feature="PlanFeatureTypes.FEATURE_GANTT_VIEW"
-                      :plan-title="PlanTitles.BUSINESS"
                       remove-click
                       show-as-lock
                     />

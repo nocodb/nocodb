@@ -1,10 +1,10 @@
 <script lang="ts" setup>
 import type { ColumnType } from 'nocodb-sdk'
-import { PlanFeatureTypes, PlanTitles } from 'nocodb-sdk'
+import { PlanFeatureTypes } from 'nocodb-sdk'
 
 const { visibleColumns, activeField, allViewFilters, localColumns, localColumnsMapByFkColumnId } = useFormViewStoreOrThrow()
 
-const { getPlanTitle } = useEeConfig()
+const { getMinPlanTitleForFeature } = useEeConfig()
 
 const isOpen = ref<boolean>(false)
 
@@ -71,7 +71,7 @@ const filterOption = (column: ColumnType) => {
                 :feature="PlanFeatureTypes.FEATURE_FORM_FIELD_ON_CONDITION"
                 :content="
                   $t('upgrade.upgradeToShowFieldOnConditionsSubtitle', {
-                    plan: getPlanTitle(PlanTitles.PLUS),
+                    plan: getMinPlanTitleForFeature(PlanFeatureTypes.FEATURE_FORM_FIELD_ON_CONDITION),
                   })
                 "
               />

@@ -3,7 +3,6 @@ import type { ColumnReqType, ColumnType } from 'nocodb-sdk'
 import {
   PlanFeatureTypes,
   PlanLimitTypes,
-  PlanTitles,
   RelationTypes,
   UITypes,
   ViewTypes,
@@ -76,7 +75,7 @@ const { fieldsToGroupBy, groupByLimit, groupBy, localGroupBy } = useViewGroupByO
 
 const { isUIAllowed, isMetaReadOnly, isDataReadOnly, environmentRestrictionReason } = useRoles()
 
-const { showEEFeatures, blockPercentProgressColor } = useEeConfig()
+const { showEEFeatures, blockPercentProgressColor, getMinPlanTitleForFeature } = useEeConfig()
 
 const isLoading = ref<'' | 'hideOrShow' | 'setDisplay'>('')
 
@@ -785,7 +784,7 @@ if (props.headless) {
                 :title="$t('upgrade.upgradeToUseTableAndFieldPermissions')"
                 :content="
                   $t('upgrade.upgradeToUseTableAndFieldPermissionsSubtitle', {
-                    plan: PlanTitles.PLUS,
+                    plan: getMinPlanTitleForFeature(PlanFeatureTypes.FEATURE_TABLE_AND_FIELD_PERMISSIONS),
                   })
                 "
                 :on-click-callback="() => (isOpen = false)"

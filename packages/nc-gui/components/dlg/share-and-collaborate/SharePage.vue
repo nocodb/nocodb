@@ -5,7 +5,7 @@
  * to the long-standing "Enable Public Viewing" label.
  */
 import type { ColumnType, KanbanType, ViewType } from 'nocodb-sdk'
-import { NC_VIEW_PASSWORD_PROTECTED_SENTINEL, PlanFeatureTypes, PlanTitles, ViewTypes } from 'nocodb-sdk'
+import { NC_VIEW_PASSWORD_PROTECTED_SENTINEL, PlanFeatureTypes, ViewTypes } from 'nocodb-sdk'
 import { PreFilledMode } from '#imports'
 
 defineProps<{
@@ -19,7 +19,7 @@ const { appInfo } = useGlobal()
 
 const { dashboardUrl } = useDashboard()
 
-const { showEEFeatures, getPlanTitle } = useEeConfig()
+const { showEEFeatures, getMinPlanTitleForFeature } = useEeConfig()
 
 const viewStore = useViewsStore()
 
@@ -760,7 +760,7 @@ const copyCustomUrl = async (custUrl = '') => {
                     :feature="PlanFeatureTypes.FEATURE_TABLE_SYNC"
                     :content="
                       $t('upgrade.upgradeToUseTableSyncSubtitle', {
-                        plan: getPlanTitle(PlanTitles.PLUS),
+                        plan: getMinPlanTitleForFeature(PlanFeatureTypes.FEATURE_TABLE_SYNC),
                       })
                     "
                   />

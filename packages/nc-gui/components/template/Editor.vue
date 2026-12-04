@@ -795,6 +795,22 @@ function surfaceImportResult(stats: ImportFinalStats | undefined) {
   warnLinkIssues()
 }
 
+// A data-only import can create new fields on the target table in the backend
+// job, so the open view's meta is stale: refresh it when a create-field mapping ran.
+async function reloadAfterDataImport() {
+  const createdNewField = Object.values(srcDestMapping.value).some((rows) =>
+    (rows as Record<string, any>[]).some((r) => r.enabled && r.createColumn),
+  )
+  try {
+    if (createdNewField && meta.value?.base_id && meta.value?.id) {
+      await getMeta({ baseId: meta.value.base_id, tableIdOrTitle: meta.value.id, force: true })
+      reloadMetaHook.trigger()
+    }
+  } finally {
+    reloadHook.trigger()
+  }
+}
+
 // One import job per uploaded file. Each job carries all the sheets that
 // came from that file, so the file is opened and deleted exactly once.
 async function importViaJob() {
@@ -944,18 +960,7 @@ async function importViaJob() {
     }
 
     if (importDataOnly) {
-      // A data-only import can now create new fields on the target table. Those
-      // are added by the backend job, so the open view's meta is stale — force a
-      // meta refresh (and notify view listeners) so the new columns appear
-      // without a manual page reload. Only when a create-field mapping ran.
-      const createdNewField = Object.values(srcDestMapping.value).some((rows) =>
-        (rows as Record<string, any>[]).some((r) => r.enabled && r.createColumn),
-      )
-      if (createdNewField && meta.value?.base_id && meta.value?.id) {
-        await getMeta({ baseId: meta.value.base_id, tableIdOrTitle: meta.value.id, force: true })
-        reloadMetaHook.trigger()
-      }
-      reloadHook.trigger()
+      await reloadAfterDataImport()
       surfaceImportResult(importFinalStats)
     } else {
       await loadProjectTables(base.value.id, true)
@@ -966,8 +971,8 @@ async function importViaJob() {
       }
     }
   } catch (e) {
-    // A stopped import keeps the rows it inserted before the stop.
-    if (importDataOnly) reloadHook.trigger()
+    // A stopped import keeps the fields it created and the rows it inserted before the stop.
+    if (importDataOnly) await reloadAfterDataImport().catch(() => {})
     throw e
   } finally {
     isImporting.value = false

@@ -233,7 +233,6 @@ export const useEeConfig = createSharedComposable(() => {
 
   const getPlanTitle = (..._args: any[]) => {}
 
-  const getFeaturePlanTitle = (..._args: any[]) => ''
   const getMinPlanTitleForFeature = (..._args: any[]) => ''
 
   const navigateToBilling = (..._args: any[]) => {}
@@ -551,7 +550,6 @@ export const useEeConfig = createSharedComposable(() => {
     activeSubscription,
     getHigherPlan,
     getPlanTitle,
-    getFeaturePlanTitle,
     getMinPlanTitleForFeature,
     handleUpgradePlan,
     handleRequestUpgrade,

@@ -2,7 +2,6 @@
 import Draggable from 'vuedraggable'
 import {
   PlanFeatureTypes,
-  PlanTitles,
   type ProgressColorCondition,
   type ProgressColorOperator,
   type ProgressColorRule,
@@ -22,7 +21,7 @@ const emit = defineEmits<{
 
 const { t } = useI18n()
 
-const { blockPercentProgressColor, getFeaturePlanTitle } = useEeConfig()
+const { blockPercentProgressColor, getMinPlanTitleForFeature } = useEeConfig()
 
 const isOpen = ref(false)
 
@@ -122,7 +121,7 @@ const triggerLabel = computed(() => {
 const lockedTooltip = computed(() =>
   blockPercentProgressColor.value
     ? t('upgrade.progressBarColorUpgrade', {
-        plan: getFeaturePlanTitle(PlanFeatureTypes.FEATURE_PERCENT_PROGRESS_COLOR, PlanTitles.PLUS),
+        plan: getMinPlanTitleForFeature(PlanFeatureTypes.FEATURE_PERCENT_PROGRESS_COLOR),
       })
     : '',
 )

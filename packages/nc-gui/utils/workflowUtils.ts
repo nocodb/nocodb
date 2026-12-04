@@ -157,8 +157,9 @@ type StepTestControl = 'sample' | 'webhook' | 'triggerEvent'
 const getStepTestStatus = (testResult: any, localResult?: 'success' | 'error' | null): StepTestStatus => {
   if (localResult) return localResult
   const issue = getStepTestIssue(testResult)
-  if (issue === 'testFailed') return 'error'
-  return issue ?? 'success'
+  if (issue === 'notTested' || issue === 'outOfDate') return issue
+  // Only a pass reads as one; like findBlockingParentNodes, anything else still needs attention.
+  return testResult.status === 'success' ? 'success' : 'error'
 }
 
 const getStepTestStatusLabel = (status: StepTestStatus, testMode?: TriggerTestMode): string => {

@@ -686,6 +686,7 @@ const inviteCollaborator = async () => {
         },
         workspaceId: errorWsId,
         isAdminPanel: props.type === 'organization',
+        errorMessage: errorInfo.message,
       })
     } else if (isOnPrem.value && errorInfo.error === NcErrorType.ERR_PLAN_LIMIT_EXCEEDED) {
       showOnPremLimitExceeded(errorInfo.details as PlanLimitExceededDetailsType, 'invite-seat-limit')

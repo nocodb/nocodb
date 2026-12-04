@@ -1,5 +1,9 @@
 export enum PlanLimitTypes {
   LIMIT_FREE_WORKSPACE = 'limit_free_workspace',
+  // Per user, Cloud Free workspaces only: active memberships, and workspaces
+  // created in the last 30 days (deleted ones included).
+  LIMIT_FREE_WORKSPACE_MEMBERSHIP = 'limit_free_workspace_membership',
+  LIMIT_FREE_WORKSPACE_CREATE_30D = 'limit_free_workspace_create_30d',
   LIMIT_EDITOR = 'limit_editor',
   LIMIT_COMMENTER = 'limit_commenter',
   LIMIT_APP_SEAT = 'limit_app_seat',
@@ -535,6 +539,10 @@ export interface SeatCountResponse {
 
 export const PlanLimitUpgradeMessages: Record<PlanLimitTypes, string> = {
   [PlanLimitTypes.LIMIT_FREE_WORKSPACE]: 'to add more workspaces.',
+  [PlanLimitTypes.LIMIT_FREE_WORKSPACE_MEMBERSHIP]:
+    'to join more Free workspaces.',
+  [PlanLimitTypes.LIMIT_FREE_WORKSPACE_CREATE_30D]:
+    'to create more Free workspaces this month.',
   [PlanLimitTypes.LIMIT_EDITOR]: 'to add more workspace seats.',
   [PlanLimitTypes.LIMIT_COMMENTER]: 'to add more read-only users.',
   [PlanLimitTypes.LIMIT_APP_SEAT]: 'to add more app seats.',

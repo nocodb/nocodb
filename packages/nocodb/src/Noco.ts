@@ -31,6 +31,11 @@ import { RedisIoAdapter } from '~/gateways/RedisIoAdapter';
 import { getDefaultAppSettings } from '~/interface/AppSettings';
 import { NC_APP_SETTINGS } from '~/constants';
 import { toAppUrl } from '~/helpers/basePath';
+import {
+  isPerfEnabled,
+  perfRequestMiddleware,
+  startPerfTripwires,
+} from '~/helpers/perf/perfTripwires';
 
 dotenv.config();
 declare const module: any;
@@ -164,6 +169,8 @@ export default class Noco {
   }
 
   static async init(param: any, httpServer: http.Server, server: Express) {
+    startPerfTripwires();
+
     const nestApp = await NestFactory.create(AppModule, {
       bufferLogs: true,
       bodyParser: false,
@@ -226,6 +233,9 @@ export default class Noco {
     const expressInstance: Express = nestApp.getHttpAdapter().getInstance();
     expressInstance.set('trust proxy', trustProxy);
     server.set('trust proxy', trustProxy);
+
+    // First, so it times the whole request.
+    if (isPerfEnabled()) nestApp.use(perfRequestMiddleware);
 
     // Derive the audited client IP from Express's trust-proxy-aware `req.ip`
     // instead of re-parsing forwarding headers (which ignores the trust

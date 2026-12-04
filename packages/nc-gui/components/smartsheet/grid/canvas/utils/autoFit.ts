@@ -2,7 +2,7 @@ import { type ColumnType, UITypes, parseProp } from 'nocodb-sdk'
 import dayjs from 'dayjs'
 import type { TimeZone } from '@vvo/tzdb'
 import { getSelectedUsers } from '../../../../cell/User/utils'
-import { timeCellMaxWidthMap, timeFormatsObj } from './cell'
+import { DATE_SLOT_MAX_WIDTH, DATE_SLOT_RATIO, timeCellMaxWidthMap, timeFormatsObj } from './cell'
 
 // Types drawn as plain text, so measuring their display text gives the width they need
 const TEXT_TYPES = new Set<string>([
@@ -129,7 +129,7 @@ export function measureAutoFitCell(
   }
 }
 
-// Inverts the DateTime renderer's layout: the date gets 60% of the text area (capped at 110px), the time the rest
+// Inverts the DateTime renderer's layout: the date gets DATE_SLOT_RATIO of the text area (up to DATE_SLOT_MAX_WIDTH), the time the rest
 function measureDateTimeCell(textWidth: (text: string) => number, column: AutoFitColumn, value: unknown): number {
   const padding = CELL_PADDING / 2
   if (!dayjs(value as string).isValid()) return CELL_PADDING
@@ -153,8 +153,9 @@ function measureDateTimeCell(textWidth: (text: string) => number, column: AutoFi
   const timezoneWidth = column.extra?.isDisplayTimezone && timezone?.abbreviation ? textWidth(timezone.abbreviation) + 8 : 0
 
   // smallest date+time area where the date isn't truncated and the remainder holds the time
-  const forDate = Math.min(dateNeeded, 110) / 0.6
-  const forTime = timeNeeded / 0.4 <= 110 / 0.6 ? timeNeeded / 0.4 : 110 + timeNeeded
+  const forDate = Math.min(dateNeeded, DATE_SLOT_MAX_WIDTH) / DATE_SLOT_RATIO
+  const timeOnlyArea = timeNeeded / (1 - DATE_SLOT_RATIO)
+  const forTime = timeOnlyArea <= DATE_SLOT_MAX_WIDTH / DATE_SLOT_RATIO ? timeOnlyArea : DATE_SLOT_MAX_WIDTH + timeNeeded
 
   return Math.max(forDate, forTime) + timezoneWidth + padding * 3
 }

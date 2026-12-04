@@ -108,6 +108,7 @@ export const FAN_OUT_OPS = [
   'dataExport',
   'dataUpsert',
   'exportExcel',
+  'bulkDataDeleteAll',
 ] as const;
 
 export type FanOutOp = (typeof FAN_OUT_OPS)[number];

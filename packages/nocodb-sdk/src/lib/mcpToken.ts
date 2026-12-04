@@ -54,6 +54,10 @@ export const MCP_OPT_IN_TOOLS = [
   'deleteBase',
   'executeWorkflow',
   'testHook',
+  'retryExecution',
+  'resumeExecution',
+  'deleteRecordsByCondition',
+  'runButtonField',
 ] as const;
 
 export type McpOptInTool = (typeof MCP_OPT_IN_TOOLS)[number];

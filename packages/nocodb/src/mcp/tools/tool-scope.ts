@@ -1,5 +1,10 @@
 import { z } from 'zod';
-import type { NcContext, NcRequest, PlanFeatureTypes } from 'nocodb-sdk';
+import type {
+  McpOptInTool,
+  NcContext,
+  NcRequest,
+  PlanFeatureTypes,
+} from 'nocodb-sdk';
 import type { McpToolUser } from '~/mcp/tools/tool-helpers';
 
 /** The ACL scope an operation is declared under, as in `@Acl(op, { scope })`. */
@@ -68,6 +73,17 @@ export interface McpToolScope {
     target: McpToolTarget,
     feature: PlanFeatureTypes,
   ): Promise<void>;
+  /**
+   * Refuse an op the credential's grant does not cover, without the role
+   * check: for an action one op sets off, which the caller's role need not
+   * hold — a button fires its webhook for an editor. `optInTool` is the tool
+   * that runs the op directly; a per-tool grant must have it switched on.
+   */
+  assertGrantCovers(
+    target: McpToolTarget,
+    op: string,
+    optInTool: McpOptInTool,
+  ): void;
 }
 
 /** `{ baseId }` on the account surface, nothing on a base session. */
@@ -106,5 +122,9 @@ export class McpFixedBaseScope implements McpToolScope {
 
   async assertFeature() {
     // Already gated at registration on this surface.
+  }
+
+  assertGrantCovers() {
+    // A base session carries the user's own authority; there is no grant to subtract.
   }
 }

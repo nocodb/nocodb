@@ -32,6 +32,10 @@ export const timeCellMaxWidthMap = {
   },
 }
 
+// DateTime cells give the date this share of the text area, up to the cap; the time gets the rest
+export const DATE_SLOT_RATIO = 0.6
+export const DATE_SLOT_MAX_WIDTH = 110
+
 export const EDIT_CELL_REDUCTION = {
   1: 0,
   2: 28,

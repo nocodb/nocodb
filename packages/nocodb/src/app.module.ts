@@ -22,6 +22,8 @@ import { RawBodyMiddleware } from '~/middlewares/raw-body.middleware';
 import { JsonBodyMiddleware } from '~/middlewares/json-body.middleware';
 
 import { UrlEncodeMiddleware } from '~/middlewares/url-encode.middleware';
+import { PerfScopeMiddleware } from '~/middlewares/perf-scope.middleware';
+import { isPerfEnabled } from '~/helpers/perf/perfTripwires';
 import { OAuthModule } from '~/modules/oauth/oauth.module';
 import { backendRouteExcludePatterns } from '~/utils/backend-route-prefixes';
 
@@ -90,6 +92,8 @@ export class AppModule {
     consumer.apply(JsonBodyMiddleware).forRoutes('*');
 
     consumer.apply(UrlEncodeMiddleware).forRoutes('*');
+
+    if (isPerfEnabled()) consumer.apply(PerfScopeMiddleware).forRoutes('*');
 
     consumer
       .apply(GlobalMiddleware)

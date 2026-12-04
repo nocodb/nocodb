@@ -46,6 +46,8 @@ import {
   Workflow,
 } from '~/models';
 import { NcError } from '~/helpers/catchError';
+import { extractNotNullColumnName } from '~/helpers/notNullConstraintErrorHandler';
+import { unwrapDriverError } from '~/helpers/db-error/constraint';
 import { elapsedTime, initTime } from '~/modules/jobs/helpers';
 import Noco from '~/Noco';
 import { MetaTable } from '~/utils/globals';
@@ -96,7 +98,15 @@ const ROW_LEVEL_ERRORS = new Set<NcErrorType>([
   NcErrorType.ERR_INVALID_VALUE_FOR_FIELD,
   NcErrorType.ERR_INVALID_JSON,
   NcErrorType.ERR_INVALID_ATTACHMENT_JSON,
+  // NOT NULL violation mapped to the field
+  NcErrorType.ERR_REQUIRED_FIELD_MISSING,
 ]);
+
+export function isRowLevelImportError(err: unknown): boolean {
+  if (err instanceof NcBaseErrorv2) return ROW_LEVEL_ERRORS.has(err.error);
+  // NOT NULL violation the model could not map to a field
+  return !!extractNotNullColumnName(unwrapDriverError(err));
+}
 
 export interface ColumnMapEntry {
   destCn: string;
@@ -955,8 +965,7 @@ export class DataImportProcessor {
           err.stack,
         );
 
-        const isRowLevel =
-          err instanceof NcBaseErrorv2 && ROW_LEVEL_ERRORS.has(err.error);
+        const isRowLevel = isRowLevelImportError(err);
         const batchStartRow = processedRows - pending.length + 1;
         if (!isRowLevel) {
           stats.rowsFailed += pending.length;

@@ -2,15 +2,21 @@ import dayjs from 'dayjs';
 import { ColumnType } from '~/lib/Api';
 import { SerializerOrParserFnProps } from '~/lib/columnHelper/column.interface';
 import {
+  constructDateFormat,
   constructDateTimeFormat,
+  constructTimeFormat,
   getDateFormat,
   getDateTimeFormat,
+  getUnpaddedDateFormat,
+  hasDateOverflow,
   parseDateWithFormat,
   restoreEarlyYear,
+  timeFormats,
 } from '~/lib/dateTimeHelper';
 import { parseProp } from '~/lib/helperFunctions';
 import UITypes from '~/lib/UITypes';
 import { isJalaliFormat, parseJalaliToGregorian } from '~/lib/jalali';
+import { ncIsString } from '~/lib/is';
 
 export const DATE_SCALE_LABEL_TO_DIFF_MAP = {
   Y: 'year',
@@ -196,4 +202,61 @@ export const serializeDateOrDateTimeValue = (
   return params.col.uidt === UITypes.Date
     ? parsedDateOrDateTime.format('YYYY-MM-DD')
     : parsedDateOrDateTime.utc().format('YYYY-MM-DD HH:mm:ssZ');
+};
+
+// Digits stand in for any number, so "5.6.2011" and "05.06.2011" share a shape.
+const valueShape = (value: string) => value.replace(/\d+/g, '#');
+
+// Parse `value` as exactly `format`, tolerating unpadded numbers; null otherwise.
+const parseExactFormat = (value: string, format: string) => {
+  const unpadded = getUnpaddedDateFormat(format);
+  const parsed = restoreEarlyYear(dayjs(value, unpadded), value, unpadded);
+  if (
+    !parsed.isValid() ||
+    valueShape(parsed.format(format)) !== valueShape(value) ||
+    hasDateOverflow(value, format, parsed)
+  ) {
+    return null;
+  }
+  return parsed;
+};
+
+/**
+ * Convert an imported Date/DateTime string written in the column's own display
+ * format (meta.date_format / time_format) into the ISO form the DB takes.
+ * Anything else, ISO included, is returned as is. The result carries no offset,
+ * so it is stored like an ISO value without one.
+ */
+export const serializeImportDateValue = (value: any, col: ColumnType) => {
+  if (!ncIsString(value)) return value;
+
+  const text = value.trim();
+  if (!text || /^\d{4}-\d{2}-\d{2}/.test(text)) return value;
+
+  const dateFormat = constructDateFormat(col);
+  if (isJalaliFormat(dateFormat)) return value;
+
+  const formats = [dateFormat];
+  if ((col?.uidt as UITypes) === UITypes.DateTime) {
+    const colTimeFormat = constructTimeFormat(col);
+    const timeFormatsToTry = new Set([
+      colTimeFormat,
+      ...timeFormats,
+      ...timeFormats.map((f) => f.replace('HH', 'hh') + ' A'),
+    ]);
+    formats.unshift(...[...timeFormatsToTry].map((t) => `${dateFormat} ${t}`));
+  }
+
+  for (const format of formats) {
+    const parsed = parseExactFormat(text, format);
+    if (!parsed) continue;
+    if ((col?.uidt as UITypes) === UITypes.Date) {
+      return parsed.format('YYYY-MM-DD');
+    }
+    return parsed.format(
+      parsed.millisecond() ? 'YYYY-MM-DD HH:mm:ss.SSS' : 'YYYY-MM-DD HH:mm:ss'
+    );
+  }
+
+  return value;
 };

@@ -24,6 +24,7 @@ import {
   normalizeLocaleNumericString,
 } from '~/lib/currencyHelpers';
 import { getSeparatorChars, resolveColumnSeparator } from './separator';
+import { serializeImportDateValue } from './date-time';
 import {
   applyNumberAbbreviation,
   extractNumberAbbreviation,
@@ -234,6 +235,9 @@ export const serializeImportValue = (raw: any, col: ColumnType) => {
         : serializeDurationValue(value as string, col);
     case UITypes.Attachment:
       return serializeAttachmentImportValue(value);
+    case UITypes.Date:
+    case UITypes.DateTime:
+      return serializeImportDateValue(value, col);
     default:
       return value;
   }

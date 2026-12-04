@@ -94,5 +94,7 @@ export async function handleNotNullConstraintError({
     );
   if (!column?.title) return;
 
-  NcError.get(baseModel.context).requiredFieldMissing(column.title);
+  NcError.get(baseModel.context).requiredFieldMissing(column.title, {
+    details: { fields: [column.title] },
+  });
 }

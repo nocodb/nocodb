@@ -133,6 +133,7 @@ import { pickDefaultDisplayValue } from '~/helpers/displayValueRepick';
 import { clearSingleQueryCacheForReferencingModels } from '~/helpers/singleQueryCacheInvalidator';
 import validateParams from '~/helpers/validateParams';
 import { MetaService } from '~/meta/meta.service';
+import { normalizeSelectOptionDescription } from '~/models/SelectOption';
 import {
   Base,
   BaseUser,
@@ -258,15 +259,21 @@ const hasDuplicateOptionTitles = (
   );
 };
 
-// Read-only/synced selects may only change option color and order: titles map
+// Read-only/synced selects may only change option color, order and description: titles map
 // to the data source (enum labels, stored cell values). Returns the styles to
 // write, or null when the payload carries no options.
 const getSelectStyleOnlyUpdates = (
   context: NcContext,
   column: Pick<Column, 'title'>,
   stored: SelectOption[],
-  incoming?: { id?: string; title?: any; color?: string; status?: string }[],
-): Pick<SelectOption, 'id' | 'color' | 'order'>[] | null => {
+  incoming?: {
+    id?: string;
+    title?: any;
+    color?: string;
+    description?: string | null;
+    status?: string;
+  }[],
+): Pick<SelectOption, 'id' | 'color' | 'order' | 'description'>[] | null => {
   if (!Array.isArray(incoming)) return null;
 
   const active = incoming.filter((o) => o && o.status !== 'remove');
@@ -275,7 +282,7 @@ const getSelectStyleOnlyUpdates = (
   const matched = new Set<string>();
   const reject = () =>
     NcError.get(context).badRequest(
-      `Options of field '${column.title}' can only be recoloured or reordered: the field is read-only or synced`,
+      `Options of field '${column.title}' can only be recoloured, reordered or described: the field is read-only or synced`,
     );
 
   const updates = active.map((o, i) => {
@@ -287,7 +294,14 @@ const getSelectStyleOnlyUpdates = (
       reject();
     }
     matched.add(match.id);
-    return { id: match.id, color: o.color || match.color, order: i + 1 };
+    const description = normalizeSelectOptionDescription(o.description);
+    return {
+      id: match.id,
+      color: o.color || match.color,
+      order: i + 1,
+      description:
+        description === undefined ? match.description ?? null : description,
+    };
   });
 
   if (matched.size !== stored.length) {
@@ -296,8 +310,45 @@ const getSelectStyleOnlyUpdates = (
 
   return updates.filter((u) => {
     const prev = storedById.get(u.id);
-    return prev.color !== u.color || prev.order !== u.order;
+    return (
+      prev.color !== u.color ||
+      prev.order !== u.order ||
+      (prev.description ?? null) !== u.description
+    );
   });
+};
+
+// Option updates delete and re-insert every option, so a description the
+// payload leaves out is taken from the stored option (by id; by title only
+// when the payload carries no ids).
+const carrySelectOptionDescriptions = (
+  incoming: { id?: string; title?: any; description?: string | null }[],
+  stored: Pick<SelectOption, 'id' | 'title' | 'description'>[] = [],
+): void => {
+  if (!Array.isArray(incoming)) return;
+  const storedIds = new Set(stored.map((s) => s.id));
+  // A stored option kept by id cannot also lend its description by title
+  const claimed = new Set(
+    incoming.filter((op) => op?.id && storedIds.has(op.id)).map((op) => op.id),
+  );
+  // Title matching is only for payloads without ids (older API clients); with
+  // ids, an option without one is new, even if it reuses a deleted title
+  const matchByTitle = !claimed.size;
+  for (const op of incoming) {
+    if (!op) continue;
+    if (op.description === undefined) {
+      let match: Pick<SelectOption, 'id' | 'description'> | undefined;
+      if (op.id && storedIds.has(op.id)) {
+        match = stored.find((s) => s.id === op.id);
+      } else if (matchByTitle) {
+        match = stored.find((s) => !claimed.has(s.id) && s.title === op.title);
+        if (match) claimed.add(match.id);
+      }
+      if (match?.description) op.description = match.description;
+    }
+    const description = normalizeSelectOptionDescription(op.description);
+    if (description !== undefined) op.description = description;
+  }
 };
 
 // Select option titles must be strings — the SQL-building below relies on
@@ -1483,8 +1534,10 @@ export class ColumnsService implements IColumnsService {
       partialUpdateAllowedTypes.includes(column.uidt);
 
     // Checked before anything below can issue DDL (e.g. native PG enum casts).
-    let selectStyleUpdates: Pick<SelectOption, 'id' | 'color' | 'order'>[] =
-      null;
+    let selectStyleUpdates: Pick<
+      SelectOption,
+      'id' | 'color' | 'order' | 'description'
+    >[] = null;
     if (
       isMetaOnlyUpdateAllowed &&
       [UITypes.SingleSelect, UITypes.MultiSelect].includes(column.uidt)
@@ -2584,6 +2637,10 @@ export class ColumnsService implements IColumnsService {
 
       if (colBody.colOptions?.options) {
         normalizeSelectOptionTitles(colBody.colOptions.options);
+        carrySelectOptionDescriptions(
+          colBody.colOptions.options,
+          (column.colOptions as { options?: SelectOption[] })?.options,
+        );
 
         const supportedDrivers = [
           'mysql',
@@ -5440,6 +5497,7 @@ export class ColumnsService implements IColumnsService {
             }
 
             normalizeSelectOptionTitles(colBody.colOptions.options);
+            carrySelectOptionDescriptions(colBody.colOptions.options);
 
             const dbDriver = await NcConnectionMgrv2.get(source);
             const driverType = dbDriver.clientType();

@@ -316,11 +316,17 @@ export const columnBuilder = builderGenerator<Column | ColumnType, unknown>({
         case UITypes.MultiSelect:
           {
             const choices = (data.colOptions.options || []).map((opt) => {
-              const res: { title: string; color?: string; id?: string } = {
+              const res: {
+                title: string;
+                color?: string;
+                id?: string;
+                description?: string | null;
+              } = {
                 title: opt.title,
                 color: opt.color,
               };
               if (opt.id) res.id = opt.id;
+              if (opt.description) res.description = opt.description;
               return res;
             });
             options.choices = choices;
@@ -469,11 +475,18 @@ export const columnV3ToV2Builder = builderGenerator({
       case UITypes.MultiSelect:
         {
           const choices = data.meta.choices.map((opt) => {
-            const res: { title: string; color?: string; id?: string } = {
+            const res: {
+              title: string;
+              color?: string;
+              id?: string;
+              description?: string | null;
+            } = {
               title: opt.title,
               color: opt.color,
             };
             if (opt.id) res.id = opt.id;
+            if (opt.description !== undefined)
+              res.description = opt.description;
             return res;
           });
           colOptions = { options: choices };

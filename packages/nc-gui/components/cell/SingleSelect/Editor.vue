@@ -89,6 +89,8 @@ const options = computed(() => {
   return selectOptions ?? getOptions(column.value, isEditColumn.value, isForm.value, isDark.value, getColor)
 })
 
+const hasOptionDescriptions = computed(() => options.value.some((op) => op.description))
+
 // Filter value inputs are narrow; matching their width cuts option titles to one prefix.
 const dropdownMatchSelectWidth = computed<boolean | number>(() =>
   location === 'filter' ? getFilterSelectDropdownWidth(options.value.map((op) => op.title)) : true,
@@ -373,9 +375,9 @@ onMounted(() => {
       :disabled="readOnly || !editAllowed"
       :show-search="!isMobileMode && isOpen && active"
       :show-arrow="hasEditRoles && !readOnly && active && (vModel === null || vModel === undefined) && !searchVal"
-      :dropdown-class-name="`nc-dropdown-single-select-cell ${location === 'filter' ? '' : '!min-w-156px'} ${
-        isOpen && active ? 'active' : ''
-      }`"
+      :dropdown-class-name="`nc-dropdown-single-select-cell ${
+        location === 'filter' ? '' : hasOptionDescriptions ? '!min-w-260px' : '!min-w-156px'
+      } ${isOpen && active ? 'active' : ''}`"
       :dropdown-match-select-width="dropdownMatchSelectWidth"
       :search-value="searchVal ?? ''"
       @select="onSelect"
@@ -393,36 +395,48 @@ onMounted(() => {
         :class="`nc-select-option-${column.title}-${op.title}`"
         @click.stop
       >
-        <a-tag
-          class="rounded-tag max-w-full"
-          :color="op.bgColor"
-          :class="{
-            '!h-[22px]': isGrid && !isExpandedForm,
-          }"
-        >
-          <span
-            :style="{
-              color: op.textColor,
+        <div class="nc-select-option-body flex flex-col items-start justify-center min-w-0 max-w-full">
+          <a-tag
+            class="rounded-tag max-w-full"
+            :color="op.bgColor"
+            :class="{
+              '!h-[22px]': isGrid && !isExpandedForm,
             }"
-            :class="{ 'text-sm': isKanban, 'text-small': !isKanban }"
           >
-            <NcTooltip class="truncate max-w-full" show-on-truncate-only>
-              <template #title>
-                {{ op.title }}
-              </template>
-              <span
-                class="text-ellipsis overflow-hidden"
-                :style="{
-                  wordBreak: 'keep-all',
-                  whiteSpace: 'nowrap',
-                  display: 'inline',
-                }"
-              >
-                {{ op.title }}
-              </span>
-            </NcTooltip>
-          </span>
-        </a-tag>
+            <span
+              :style="{
+                color: op.textColor,
+              }"
+              :class="{ 'text-sm': isKanban, 'text-small': !isKanban }"
+            >
+              <NcTooltip class="truncate max-w-full" show-on-truncate-only>
+                <template #title>
+                  {{ op.title }}
+                </template>
+                <span
+                  class="text-ellipsis overflow-hidden"
+                  :style="{
+                    wordBreak: 'keep-all',
+                    whiteSpace: 'nowrap',
+                    display: 'inline',
+                  }"
+                >
+                  {{ op.title }}
+                </span>
+              </NcTooltip>
+            </span>
+          </a-tag>
+          <NcTooltip
+            v-if="op.description"
+            class="nc-select-option-description line-clamp-2 whitespace-normal break-words"
+            show-on-truncate-only
+            :line-clamp="2"
+            placement="right"
+          >
+            <template #title>{{ op.description }}</template>
+            {{ op.description }}
+          </NcTooltip>
+        </div>
       </a-select-option>
       <a-select-option v-if="searchVal && isOptionMissing && isNewOptionCreateEnabled" :key="searchVal" :value="searchVal">
         <div class="flex gap-2 text-nc-content-gray-muted dark:text-nc-content-gray-subtle2 items-center h-full">
@@ -483,5 +497,9 @@ onMounted(() => {
 <style lang="scss">
 .ant-select-item-option-content {
   @apply !flex !items-center;
+}
+
+.ant-select-selection-item .nc-select-option-description {
+  @apply hidden;
 }
 </style>

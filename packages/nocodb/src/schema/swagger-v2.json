@@ -19340,6 +19340,12 @@
             "type": "number",
             "description": "The order among the options",
             "example": 1
+          },
+          "description": {
+            "type": ["string", "null"],
+            "maxLength": 255,
+            "description": "Optional help text shown under the option when picking a value",
+            "example": "Production is down"
           }
         },
         "x-stoplight": {

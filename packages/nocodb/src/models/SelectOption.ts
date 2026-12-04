@@ -13,6 +13,29 @@ import {
 import { Column, View } from '~/models';
 import { NcError } from '~/helpers/catchError';
 
+export const SELECT_OPTION_DESCRIPTION_MAX_LENGTH = 255;
+
+/** Trims; blank means no description. Omitted (undefined) stays omitted. */
+export function normalizeSelectOptionDescription(
+  value: unknown,
+): string | null | undefined {
+  if (value === undefined) return undefined;
+  if (value === null) return null;
+  const text = String(value).trim();
+  if (!text) return null;
+  if (text.length > SELECT_OPTION_DESCRIPTION_MAX_LENGTH) {
+    NcError.badRequest(
+      `Option description must be ${SELECT_OPTION_DESCRIPTION_MAX_LENGTH} characters or fewer`,
+    );
+  }
+  return text;
+}
+
+type InsertedOption = SelectOption & {
+  created_at?: string;
+  updated_at?: string;
+};
+
 export default class SelectOption implements SelectOptionType {
   id: string;
   title: string;
@@ -21,6 +44,7 @@ export default class SelectOption implements SelectOptionType {
   fk_column_id: string;
   color: string;
   order: number;
+  description?: string | null;
 
   constructor(data: Partial<SelectOption>) {
     Object.assign(this, data);
@@ -37,7 +61,13 @@ export default class SelectOption implements SelectOptionType {
       'fk_column_id',
       'color',
       'order',
+      'description',
     ]);
+    if (insertObj.description !== undefined) {
+      insertObj.description = normalizeSelectOptionDescription(
+        insertObj.description,
+      );
+    }
 
     const column = await Column.get(
       context,
@@ -83,7 +113,13 @@ export default class SelectOption implements SelectOptionType {
         'fk_column_id',
         'color',
         'order',
+        'description',
       ]);
+      if (tempObj.description !== undefined) {
+        tempObj.description = normalizeSelectOptionDescription(
+          tempObj.description,
+        );
+      }
       insertObj.push(tempObj);
     }
 
@@ -260,20 +296,20 @@ export default class SelectOption implements SelectOptionType {
     return options;
   }
 
-  /** Updates only color/order, which live in meta and never reach the data source. */
+  /** Updates only color/order/description, which live in meta and never reach the data source. */
   public static async updateStyles(
     context: NcContext,
     column: Pick<Column, 'id' | 'fk_model_id'>,
-    styles: Pick<SelectOption, 'id' | 'color' | 'order'>[],
+    styles: Pick<SelectOption, 'id' | 'color' | 'order' | 'description'>[],
     ncMeta = Noco.ncMeta,
   ) {
     try {
-      for (const { id, color, order } of styles) {
+      for (const { id, color, order, description } of styles) {
         await ncMeta.metaUpdate(
           context.workspace_id,
           context.base_id,
           MetaTable.COL_SELECT_OPTIONS,
-          { color, order },
+          { color, order, description },
           id,
         );
       }

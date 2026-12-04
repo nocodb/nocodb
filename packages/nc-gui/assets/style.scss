@@ -1131,6 +1131,22 @@ svg.nc-virtual-cell-icon {
       @apply !flex !pl-4 max-w-[calc(100%_-_16px)];
     }
   }
+
+  .ant-checkbox-wrapper,
+  .ant-radio-wrapper {
+    &:has(.nc-select-option-description) {
+      @apply !h-auto min-h-9 !items-start !py-1.5;
+
+      .ant-checkbox,
+      .ant-radio {
+        @apply !top-[3px];
+      }
+    }
+  }
+}
+
+.nc-select-option-description {
+  @apply text-xs leading-4 text-nc-content-gray-muted pl-2 mt-1 max-w-full;
 }
 
 .nc-dropdown-search-unified-input {

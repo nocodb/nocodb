@@ -70,30 +70,41 @@ const handleUpdateSelectedOptions = (val: string[]) => {
             },
           ]"
         >
-          <a-tag class="rounded-tag max-w-full" :color="op.bgColor">
-            <span
-              :style="{
-                color: op.textColor,
-              }"
-              class="text-small"
+          <div class="nc-select-option-body flex flex-col items-start justify-center min-w-0 w-full">
+            <a-tag class="rounded-tag max-w-full" :color="op.bgColor">
+              <span
+                :style="{
+                  color: op.textColor,
+                }"
+                class="text-small"
+              >
+                <NcTooltip class="truncate max-w-full" show-on-truncate-only>
+                  <template #title>
+                    {{ op.title }}
+                  </template>
+                  <span
+                    class="text-ellipsis overflow-hidden"
+                    :style="{
+                      wordBreak: 'keep-all',
+                      whiteSpace: 'nowrap',
+                      display: 'inline',
+                    }"
+                  >
+                    {{ op.title }}
+                  </span>
+                </NcTooltip>
+              </span>
+            </a-tag>
+            <NcTooltip
+              v-if="op.description"
+              class="nc-select-option-description line-clamp-2 whitespace-normal break-words"
+              show-on-truncate-only
+              :line-clamp="2"
             >
-              <NcTooltip class="truncate max-w-full" show-on-truncate-only>
-                <template #title>
-                  {{ op.title }}
-                </template>
-                <span
-                  class="text-ellipsis overflow-hidden"
-                  :style="{
-                    wordBreak: 'keep-all',
-                    whiteSpace: 'nowrap',
-                    display: 'inline',
-                  }"
-                >
-                  {{ op.title }}
-                </span>
-              </NcTooltip>
-            </span>
-          </a-tag>
+              <template #title>{{ op.description }}</template>
+              {{ op.description }}
+            </NcTooltip>
+          </div>
         </a-checkbox>
       </a-checkbox-group>
 

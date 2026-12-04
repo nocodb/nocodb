@@ -32,6 +32,7 @@ import type {
 import type { MetaService } from '~/meta/meta.service';
 import type { LinkToAnotherRecordColumn, Source, User } from '~/models';
 import type { NcRequest } from '~/interface/config';
+import { normalizeSelectOptionDescription } from '~/models/SelectOption';
 import { getDOMPurify } from '~/helpers/domPurify';
 import { NcContext } from '~/interface/config';
 import { ColumnsService } from '~/services/columns.service';
@@ -1409,6 +1410,22 @@ export class TablesService {
           },
           cdfValue as unknown as string,
         );
+      }
+    }
+
+    // Option rows are written after the DDL, so reject bad descriptions first
+    for (const column of tableCreatePayLoad.columns) {
+      if (
+        ![UITypes.SingleSelect, UITypes.MultiSelect].includes(
+          column.uidt as UITypes,
+        )
+      )
+        continue;
+      const options = (
+        column.colOptions as { options?: { description?: unknown }[] }
+      )?.options;
+      for (const option of Array.isArray(options) ? options : []) {
+        normalizeSelectOptionDescription(option?.description);
       }
     }
 

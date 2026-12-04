@@ -6,6 +6,7 @@ import { type SelectOptionsType, UITypes } from 'nocodb-sdk'
 interface Option {
   color: string
   title: string
+  description?: string | null
   id?: string
   fk_colum_id?: string
   order?: number
@@ -24,6 +25,8 @@ const props = defineProps<{
 }>()
 
 const emit = defineEmits(['update:value', 'saveChanges'])
+
+const SELECT_OPTION_DESCRIPTION_MAX_LENGTH = 255
 
 const vModel = useVModel(props, 'value', emit)
 
@@ -77,6 +80,11 @@ const savedDefaultOption = ref<Option[]>([])
 
 const colorMenus = ref<any>({})
 
+// Rows whose description box was opened; an empty one closes once another option takes focus
+const openDescriptions = ref(new Set<Option>())
+
+const focusedDescription = ref<Option | null>(null)
+
 const colors = ref(enumColor.light)
 
 const defaultOption = ref<Option[]>([])
@@ -108,6 +116,8 @@ const isAlphabetized = computed({
 })
 
 const isKanban = inject(IsKanbanInj, ref(false))
+
+const canDescribeOptions = computed(() => !isDisplayFormat.value && !isKanbanStack.value)
 
 const { t } = useI18n()
 
@@ -319,6 +329,36 @@ const optionChanged = (changedElement: Option, saveChanges = false) => {
     }
   }
   syncOptions(saveChanges)
+}
+
+function isDescriptionShown(option: Option) {
+  return !!option.description || openDescriptions.value.has(option)
+}
+
+function collapseOtherEmptyDescriptions(option: Option) {
+  for (const open of openDescriptions.value) {
+    if (open !== option && !open.description) openDescriptions.value.delete(open)
+  }
+}
+
+function openDescription(option: Option, index: number) {
+  collapseOtherEmptyDescriptions(option)
+  openDescriptions.value.add(option)
+
+  nextTick(() => {
+    const textarea = document.querySelector<HTMLTextAreaElement>(`[data-testid="select-column-option-description-${index}"]`)
+    textarea?.focus()
+  })
+}
+
+function onDescriptionBlur(option: Option) {
+  focusedDescription.value = null
+
+  const text = option.description?.trim() || null
+  if ((option.description ?? null) !== text) {
+    option.description = text
+    optionChanged(option)
+  }
 }
 
 const undoRemoveRenderedOption = (index: number) => {
@@ -730,9 +770,9 @@ defineExpose({
           @change="onDragReorder"
         >
           <template #item="{ element, index }">
-            <div class="flex py-1 items-center nc-select-option hover:bg-nc-bg-gray-light group">
+            <div class="flex py-1 items-start nc-select-option hover:bg-nc-bg-gray-light group">
               <div
-                class="flex items-center w-full"
+                class="flex items-start w-full"
                 :data-testid="`select-column-option-${index}`"
                 :class="{ removed: element.status === 'remove' }"
               >
@@ -746,7 +786,7 @@ defineExpose({
                 </div>
 
                 <NcDropdown v-if="isColorCodeEnabled" v-model:visible="colorMenus[index]" :auto-close="false" use-backdrop>
-                  <div class="flex-none h-6 w-6 flex cursor-pointer mx-1">
+                  <div class="flex-none h-6 w-6 flex cursor-pointer mx-1 mt-1">
                     <div
                       class="h-6 w-6 rounded flex items-center"
                       :style="{
@@ -787,20 +827,64 @@ defineExpose({
                   </template>
                 </NcDropdown>
 
-                <a-input
-                  v-model:value="element.title"
-                  class="caption !rounded-lg nc-select-col-option-select-option !bg-transparent"
-                  :data-testid="`select-column-option-input-${index}`"
-                  :disabled="element.status === 'remove' || isTitleLocked"
-                  @keydown.enter.prevent="element.title?.trim() && addNewOption()"
-                  @change="optionChanged(element)"
-                />
+                <div class="flex-1 min-w-0 flex flex-col">
+                  <a-input
+                    v-model:value="element.title"
+                    class="caption !rounded-lg nc-select-col-option-select-option !bg-transparent"
+                    :data-testid="`select-column-option-input-${index}`"
+                    :disabled="element.status === 'remove' || isTitleLocked"
+                    @focus="collapseOtherEmptyDescriptions(element)"
+                    @keydown.enter.prevent="element.title?.trim() && addNewOption()"
+                    @change="optionChanged(element)"
+                  />
+                  <template v-if="canDescribeOptions && element.status !== 'remove' && isDescriptionShown(element)">
+                    <a-textarea
+                      v-model:value="element.description"
+                      class="nc-select-col-option-description nc-scrollbar-thin !rounded-lg !bg-transparent -mt-1"
+                      :data-testid="`select-column-option-description-${index}`"
+                      :auto-size="{ minRows: 1, maxRows: 4 }"
+                      :maxlength="SELECT_OPTION_DESCRIPTION_MAX_LENGTH"
+                      :placeholder="$t('placeholder.selectOptionDescription')"
+                      @focus="
+                        () => {
+                          focusedDescription = element
+                          collapseOtherEmptyDescriptions(element)
+                        }
+                      "
+                      @blur="onDescriptionBlur(element)"
+                      @keydown.enter.exact.prevent="(e: KeyboardEvent) => (e.target as HTMLTextAreaElement).blur()"
+                      @keydown.esc.stop="(e: KeyboardEvent) => (e.target as HTMLTextAreaElement).blur()"
+                      @change="optionChanged(element)"
+                    />
+                    <div
+                      v-if="focusedDescription === element"
+                      class="text-[11px] leading-4 text-nc-content-gray-muted text-right pr-1"
+                    >
+                      {{ element.description?.length ?? 0 }} / {{ SELECT_OPTION_DESCRIPTION_MAX_LENGTH }}
+                    </div>
+                  </template>
+                </div>
               </div>
+
+              <NcTooltip
+                v-if="canDescribeOptions && element.status !== 'remove' && !isDescriptionShown(element)"
+                :title="$t('labels.addDescription')"
+                placement="top"
+                class="flex mt-0.5"
+              >
+                <div
+                  :data-testid="`select-column-option-description-btn-${index}`"
+                  class="ml-1 hover:!text-nc-content-gray-extreme-500 text-nc-content-gray-muted cursor-pointer hover:bg-nc-bg-gray-medium py-1 px-1.5 rounded-md h-7 flex items-center invisible group-hover:visible"
+                  @click="openDescription(element, index)"
+                >
+                  <GeneralIcon icon="ncAlignLeft" class="w-4 h-4" />
+                </div>
+              </NcTooltip>
 
               <div
                 v-if="element.status !== 'remove' && !isTitleLocked"
                 :data-testid="`select-column-option-remove-${index}`"
-                class="mx-1 hover:!text-nc-content-gray-extreme-500 text-nc-content-gray-muted cursor-pointer hover:bg-nc-bg-gray-medium py-1 px-1.5 rounded-md h-7 flex items-center invisible group-hover:visible"
+                class="mx-1 mt-0.5 hover:!text-nc-content-gray-extreme-500 text-nc-content-gray-muted cursor-pointer hover:bg-nc-bg-gray-medium py-1 px-1.5 rounded-md h-7 flex items-center invisible group-hover:visible"
                 @click="removeRenderedOption(index)"
               >
                 <component :is="iconMap.close" class="-mt-0.25 w-4 h-4" />
@@ -808,7 +892,7 @@ defineExpose({
               <div
                 v-else-if="element.status === 'remove' && !isTitleLocked"
                 :data-testid="`select-column-option-remove-undo-${index}`"
-                class="mx-1 hover:!text-nc-content-gray-extreme-500 text-nc-content-gray-muted cursor-pointer hover:bg-nc-bg-gray-medium py-1 px-1.5 rounded-md h-7 flex items-center invisible group-hover:visible"
+                class="mx-1 mt-0.5 hover:!text-nc-content-gray-extreme-500 text-nc-content-gray-muted cursor-pointer hover:bg-nc-bg-gray-medium py-1 px-1.5 rounded-md h-7 flex items-center invisible group-hover:visible"
                 @click="undoRemoveRenderedOption(index)"
               >
                 <MdiArrowULeftBottom
@@ -954,6 +1038,21 @@ defineExpose({
   &:focus,
   &:focus-visible {
     @apply !border-[var(--ant-primary-color-hover)];
+  }
+}
+
+:deep(.nc-select-col-option-description) {
+  @apply !text-small !leading-5 !text-nc-content-gray-muted !py-0.5 !resize-none;
+  transition-duration: 0.1s !important;
+
+  &:not(:focus) {
+    @apply !border-transparent !shadow-none;
+  }
+
+  &:focus,
+  &:focus-visible {
+    @apply !text-nc-content-gray !bg-nc-bg-default !border-[var(--ant-primary-color-hover)];
+    min-height: 46px !important;
   }
 }
 

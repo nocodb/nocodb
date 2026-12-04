@@ -19,7 +19,9 @@ import FormulaColumn from '~/models/FormulaColumn';
 import LinkToAnotherRecordColumn from '~/models/LinkToAnotherRecordColumn';
 import LookupColumn from '~/models/LookupColumn';
 import RollupColumn from '~/models/RollupColumn';
-import SelectOption from '~/models/SelectOption';
+import SelectOption, {
+  normalizeSelectOptionDescription,
+} from '~/models/SelectOption';
 import Model from '~/models/Model';
 import View from '~/models/View';
 import Filter from '~/models/Filter';
@@ -2688,6 +2690,11 @@ export default class Column<T = any> implements ColumnType {
               insertArr.push({
                 color: selectColors[i % selectColors.length], // in case color is not provided
                 ...extractProps(option, ['title', 'fk_column_id', 'color']),
+                ...(option.description !== undefined && {
+                  description: normalizeSelectOptionDescription(
+                    option.description,
+                  ),
+                }),
                 fk_column_id: column.id,
                 order: i + 1,
               });
@@ -2716,6 +2723,11 @@ export default class Column<T = any> implements ColumnType {
               insertArr.push({
                 color: selectColors[i % selectColors.length], // in case color is not provided
                 ...extractProps(option, ['title', 'fk_column_id', 'color']),
+                ...(option.description !== undefined && {
+                  description: normalizeSelectOptionDescription(
+                    option.description,
+                  ),
+                }),
                 fk_column_id: column.id,
                 order: i + 1,
               });

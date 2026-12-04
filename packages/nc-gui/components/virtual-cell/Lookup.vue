@@ -359,6 +359,11 @@ const dropdownVisible = ref(false)
 
 const triggerRef = ref<HTMLDivElement | null>(null)
 
+const { width: triggerWidth } = useElementSize(triggerRef)
+
+// Dropdown matches the cell (column or form field) width, never narrower than 300px.
+const dropdownWidth = computed(() => Math.max(300, Math.round(triggerWidth.value)))
+
 const randomClass = `lookup-${Math.floor(Math.random() * 99999)}`
 
 const cell = computed(() => triggerRef.value?.closest('td, .nc-data-cell'))
@@ -666,9 +671,10 @@ const attachmentUrl = computed(() => getPossibleAttachmentSrc(arrValue.value[0])
       <div
         v-if="lookupColumn"
         ref="dropdownOverlayRef"
-        class="w-[300px] max-h-[320px] flex flex-col rounded-sm lookup-dropdown outline-none"
+        class="max-w-[90vw] max-h-[320px] flex flex-col rounded-sm lookup-dropdown outline-none"
         :class="[randomClass]"
         :style="{
+          width: `${dropdownWidth}px`,
           minHeight: dropdownInitialHeight ? `${dropdownInitialHeight}px` : undefined,
         }"
         tabindex="0"

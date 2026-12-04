@@ -229,7 +229,10 @@ import {
   removeBlankPropsAndMask,
 } from '~/utils';
 import { MetaTable } from '~/utils/globals';
-import { getDataQueryTimeout } from '~/utils/nc-config';
+import {
+  getDataQueryTimeout,
+  ROW_POSITION_TIMEOUT_MS,
+} from '~/utils/nc-config';
 import { chunkArray } from '~/utils/tsUtils';
 import {
   NC_BULK_UPDATE_UNDO_LIMIT,
@@ -1524,14 +1527,38 @@ class BaseModelSqlv2 implements IBaseModelSqlV2 {
       .where(_wherePk(this.model.primaryKeys, args.pk))
       .first();
 
+    const dataTimeout = getDataQueryTimeout();
+    const timeout =
+      dataTimeout > 0
+        ? Math.min(dataTimeout, ROW_POSITION_TIMEOUT_MS)
+        : ROW_POSITION_TIMEOUT_MS;
+
     let row: { __nc_pos?: number | string } | undefined;
     try {
-      row = await this.execAndParse(posQb, null, {
-        raw: true,
-        first: true,
-        queryTimeout: getDataQueryTimeout(),
-      });
+      if (this.isMySQL && !this.dbDriver.isExternal) {
+        // The hint only applies to a top-level SELECT, so skip execAndGetRows' derived-table wrap
+        posQb.hintComment(`MAX_EXECUTION_TIME(${timeout})`);
+        this.knex.applyCte(posQb);
+        const [rows] = await this.dbDriver.raw(
+          this.sanitizeQuery(posQb.toQuery()),
+        );
+        row = rows?.[0];
+      } else {
+        // statement_timeout on internal pg; external sources keep the executor's own limit
+        row = await this.execAndParse(posQb, null, {
+          raw: true,
+          first: true,
+          queryTimeout: timeout,
+        });
+      }
     } catch (e) {
+      if (
+        (this.isPg && e?.code === '57014') ||
+        (this.isMySQL && e?.code === 'ER_QUERY_TIMEOUT')
+      ) {
+        logger.warn(`rowPosition gave up after ${timeout}ms`);
+        return null;
+      }
       // MySQL before 8.0 has no window functions: OVER is a syntax error there
       if (!this.isMySQL || e?.code !== 'ER_PARSE_ERROR') throw e;
       logger.warn(`rowPosition unavailable: ${e?.message}`);

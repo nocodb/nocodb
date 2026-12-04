@@ -40,6 +40,7 @@ import {
   GROUP_MENU_BUTTON_SIZE,
   GROUP_PADDING,
   MAX_SELECTED_ROWS,
+  shouldLookupRowPosition,
 } from './utils/constants'
 import {
   calculateGroupRowTop,
@@ -3980,6 +3981,7 @@ async function returnToRowAfterSearchClear(refreshed: boolean) {
   const target = rowToReturnTo
   rowToReturnTo = null
   if (!refreshed || !target || !getRowPosition || isGroupBy.value || fieldSearch.value.query?.trim()) return
+  if (!shouldLookupRowPosition(totalRows.value)) return
 
   // A user who scrolls while the position loads has moved on; don't jump back.
   const startTop = scrollTop.value

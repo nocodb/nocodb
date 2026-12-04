@@ -13,6 +13,11 @@ export const ROW_COLOR_BORDER_WIDTH = 4
 
 export const CHUNK_SIZE = 50
 
+// Above this many rows, clearing a search doesn't look up the row's position: numbering every row costs too much
+export const MAX_ROW_POSITION_LOOKUP_ROWS = 200_000
+
+export const shouldLookupRowPosition = (totalRows: number) => totalRows <= MAX_ROW_POSITION_LOOKUP_ROWS
+
 // Groups fetched per group-by request.
 export const GROUP_CHUNK_SIZE = 100
 export const GROUP_HEADER_HEIGHT = 48

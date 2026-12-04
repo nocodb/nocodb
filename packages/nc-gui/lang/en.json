@@ -293,6 +293,7 @@
     "upgradeToEnterpriseSubtitle": "This feature is available on the Self-hosted Enterprise plan. Upgrade your license to unlock it.",
     "upgradeToOnPremPlanTitle": "Upgrade to {plan}",
     "upgradeToOnPremPlan": "Upgrade your license {detail}",
+    "upgradeToOnPremPlanSubtitle": "This feature is available on the {plan} plan. Upgrade your license to unlock it.",
     "addonFeatureTitle": "Available as the {addon} add-on",
     "enterpriseAddonFeatureTitle": "Available as an Enterprise add-on",
     "addonFeatureSubtitle": "{addon} is available as a paid add-on on the {plan} plan or higher. Contact us to enable it.",

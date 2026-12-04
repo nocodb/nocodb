@@ -3983,12 +3983,15 @@ async function returnToRowAfterSearchClear(refreshed: boolean) {
   if (!refreshed || !target || !getRowPosition || isGroupBy.value || fieldSearch.value.query?.trim()) return
   if (!shouldLookupRowPosition(totalRows.value)) return
 
-  // A user who scrolls or picks a cell while the position loads has moved on; don't jump back.
+  // A user who scrolls, picks a cell or switches view while the position loads has moved on; don't jump back.
+  // The canvas is reused across grid views of the same table, so the view is checked too.
   const startTop = scrollTop.value
+  const startViewId = view.value?.id
   const startCell = { row: activeCell.value.row, column: activeCell.value.column }
-  const hasPickedCell = () => activeCell.value.row !== startCell.row || activeCell.value.column !== startCell.column
+  const hasMovedOn = () =>
+    view.value?.id !== startViewId || activeCell.value.row !== startCell.row || activeCell.value.column !== startCell.column
   const position = await getRowPosition(target.rowId)
-  if (scrollTop.value !== startTop || hasPickedCell()) return
+  if (scrollTop.value !== startTop || hasMovedOn()) return
   if (position === null || position >= totalRows.value || fieldSearch.value.query?.trim()) return
 
   // Centred, so the record doesn't land at the bottom edge under the add-record bar
@@ -3996,8 +3999,8 @@ async function returnToRowAfterSearchClear(refreshed: boolean) {
   // The slice updates on the scroll event, which can land after a row already in the cache.
   const isRendered = () => position >= rowSlice.value.start && position < rowSlice.value.end
   await until(() => cachedRows.value.has(position) && isRendered()).toBe(true, { timeout: 5000 })
-  // Scrolled away or picked a cell while the rows loaded.
-  if (hasPickedCell() || !isRendered()) return
+  // Scrolled away, picked a cell or switched view while the rows loaded.
+  if (hasMovedOn() || !isRendered()) return
   const row = cachedRows.value.get(position)
   if (!row || String(extractPkFromRow(row.row, meta.value?.columns as ColumnType[])) !== target.rowId) return
 

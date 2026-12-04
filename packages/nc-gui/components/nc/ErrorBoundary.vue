@@ -40,6 +40,7 @@ export default {
   },
   setup(_props, { emit }) {
     const nuxtApp = useNuxtApp()
+    const { t } = useI18n()
     const error = ref()
     const prevError = ref()
     const errModal = computed(() => !!error.value)
@@ -102,8 +103,8 @@ export default {
         ncMessage.error(
           {
             key: MESSAGE_KEY,
-            title: 'Page Loading Error',
-            content: 'Something went wrong while loading page!',
+            title: t('msg.error.pageLoadingErrorTitle'),
+            content: t('msg.error.pageLoadingErrorBody'),
             action:
               repeated[err.message] > 2
                 ? h(
@@ -114,7 +115,7 @@ export default {
                       size: 'xsmall',
                       class: '!text-sm !px-2 !text-nc-content-brand',
                     },
-                    () => 'Home',
+                    () => t('general.home'),
                   )
                 : h(
                     resolveComponent('NcButton'),
@@ -124,7 +125,7 @@ export default {
                       size: 'xsmall',
                       class: '!text-sm !px-2 !text-nc-content-brand',
                     },
-                    () => 'Reload',
+                    () => t('general.reload'),
                   ),
             onClose: close,
             class: '!w-auto !max-w-[fit-content]',
@@ -141,9 +142,9 @@ export default {
     const copyError = async () => {
       try {
         if (error.value) await copy(`message: ${error.value.message}\n\n${error.value.stack}`)
-        message.info('Error message copied to clipboard.')
+        message.info(t('msg.success.errorMessageCopied'))
       } catch (e) {
-        message.error('Something went wrong while copying to clipboard, please copy from browser console.')
+        message.error(t('msg.error.copyFromBrowserConsole'))
       }
     }
 

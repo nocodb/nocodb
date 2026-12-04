@@ -1,4 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
+import { isKnownTimezone } from 'nocodb-sdk';
 import type {
   AttachmentReqType,
   FileImportOptions,
@@ -121,7 +122,13 @@ export class DataImportService {
       attachment: body.attachment,
       sheets: body.sheets,
       parserConfig: body.parserConfig,
-      options: body.options,
+      options: {
+        ...body.options,
+        // a zone the client sent that we can't resolve reads as UTC
+        timezone: isKnownTimezone(body.options?.timezone)
+          ? body.options.timezone
+          : undefined,
+      },
       user: req.user,
       req: {
         user: req.user,

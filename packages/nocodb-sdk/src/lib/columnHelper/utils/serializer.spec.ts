@@ -447,7 +447,7 @@ describe('serializeImportValue — Date/DateTime in the field format', () => {
   it('parses DD.MM.YYYY HH:mm:ss', () => {
     expect(
       serializeImportValue('31.12.2011 14:01:00', dateTimeCol('DD.MM.YYYY'))
-    ).toBe('2011-12-31 14:01:00');
+    ).toBe('2011-12-31 14:01:00+00:00');
   });
 
   it('parses a value with a different time precision than the field', () => {
@@ -456,16 +456,16 @@ describe('serializeImportValue — Date/DateTime in the field format', () => {
         '31.12.2011 14:01',
         dateTimeCol('DD.MM.YYYY', 'HH:mm:ss')
       )
-    ).toBe('2011-12-31 14:01:00');
+    ).toBe('2011-12-31 14:01:00+00:00');
   });
 
   it('parses MM/DD/YYYY, padded or not', () => {
     const col = dateTimeCol('MM/DD/YYYY', 'HH:mm');
     expect(serializeImportValue('12/31/2011 09:05', col)).toBe(
-      '2011-12-31 09:05:00'
+      '2011-12-31 09:05:00+00:00'
     );
     expect(serializeImportValue('5/6/2011 9:05', col)).toBe(
-      '2011-05-06 09:05:00'
+      '2011-05-06 09:05:00+00:00'
     );
   });
 
@@ -491,6 +491,61 @@ describe('serializeImportValue — Date/DateTime in the field format', () => {
     expect(serializeImportValue('2011-12-31', dateCol('DD.MM.YYYY'))).toBe(
       '2011-12-31'
     );
+  });
+
+  describe('DateTime timezone', () => {
+    const kolkataCol = {
+      uidt: UITypes.DateTime,
+      meta: {
+        date_format: 'DD.MM.YYYY',
+        time_format: 'HH:mm:ss',
+        timezone: 'Asia/Kolkata',
+      },
+    } as any;
+
+    it("reads the value in the column's display timezone", () => {
+      expect(serializeImportValue('31.12.2011 14:01:00', kolkataCol)).toBe(
+        '2011-12-31 08:31:00+00:00'
+      );
+      // the column's zone wins over the client's
+      expect(
+        serializeImportValue('31.12.2011 14:01:00', kolkataCol, {
+          timezone: 'America/New_York',
+        })
+      ).toBe('2011-12-31 08:31:00+00:00');
+    });
+
+    it("falls back to the client's timezone", () => {
+      expect(
+        serializeImportValue('31.12.2011 14:01:00', dateTimeCol('DD.MM.YYYY'), {
+          timezone: 'Asia/Kolkata',
+        })
+      ).toBe('2011-12-31 08:31:00+00:00');
+    });
+
+    it('reads it as UTC with neither, or with an unknown zone', () => {
+      expect(
+        serializeImportValue('31.12.2011 14:01:00', dateTimeCol('DD.MM.YYYY'))
+      ).toBe('2011-12-31 14:01:00+00:00');
+      expect(
+        serializeImportValue('31.12.2011 14:01:00', dateTimeCol('DD.MM.YYYY'), {
+          timezone: 'Not/AZone',
+        })
+      ).toBe('2011-12-31 14:01:00+00:00');
+    });
+
+    it('leaves Date-only and ISO values alone', () => {
+      const opts = { timezone: 'Asia/Kolkata' };
+      expect(
+        serializeImportValue('31.12.2011', dateCol('DD.MM.YYYY'), opts)
+      ).toBe('2011-12-31');
+      expect(
+        serializeImportValue('2011-12-31 14:01:00', kolkataCol, opts)
+      ).toBe('2011-12-31 14:01:00');
+      expect(
+        serializeImportValue('2011-12-31T14:01:00.000Z', kolkataCol, opts)
+      ).toBe('2011-12-31T14:01:00.000Z');
+    });
   });
 
   it('passes through values that do not fit the field format', () => {

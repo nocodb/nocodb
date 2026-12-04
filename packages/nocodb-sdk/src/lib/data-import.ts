@@ -30,6 +30,8 @@ export interface FileImportOptions {
   /** Import into an existing table instead of creating a new one. */
   importDataOnly: boolean;
   typecast?: boolean;
+  /** Importing client's IANA zone: reads DateTime values written in the field's format when the field has no zone. */
+  timezone?: string;
 }
 
 /** Per-column settings used when the destination is a link (LTAR) field. */

@@ -5,6 +5,7 @@ import {
   constructDateFormat,
   constructDateTimeFormat,
   constructTimeFormat,
+  getColumnDisplayTimezone,
   getDateFormat,
   getDateTimeFormat,
   getUnpaddedDateFormat,
@@ -17,6 +18,7 @@ import { parseProp } from '~/lib/helperFunctions';
 import UITypes from '~/lib/UITypes';
 import { isJalaliFormat, parseJalaliToGregorian } from '~/lib/jalali';
 import { ncIsString } from '~/lib/is';
+import { getNodejsTimezone, isKnownTimezone } from '~/lib/timezoneUtils';
 
 export const DATE_SCALE_LABEL_TO_DIFF_MAP = {
   Y: 'year',
@@ -224,10 +226,17 @@ const parseExactFormat = (value: string, format: string) => {
 /**
  * Convert an imported Date/DateTime string written in the column's own display
  * format (meta.date_format / time_format) into the ISO form the DB takes.
- * Anything else, ISO included, is returned as is. The result carries no offset,
- * so it is stored like an ISO value without one.
+ * Anything else, ISO included, is returned as is.
+ *
+ * A DateTime is read in the zone the field displays in: the column's
+ * meta.timezone, else `clientTimezone` (the importing browser's), else UTC,
+ * and returned in UTC with an explicit offset, as paste stores it.
  */
-export const serializeImportDateValue = (value: any, col: ColumnType) => {
+export const serializeImportDateValue = (
+  value: any,
+  col: ColumnType,
+  clientTimezone?: string
+) => {
   if (!ncIsString(value)) return value;
 
   const text = value.trim();
@@ -253,9 +262,19 @@ export const serializeImportDateValue = (value: any, col: ColumnType) => {
     if ((col?.uidt as UITypes) === UITypes.Date) {
       return parsed.format('YYYY-MM-DD');
     }
-    return parsed.format(
-      parsed.millisecond() ? 'YYYY-MM-DD HH:mm:ss.SSS' : 'YYYY-MM-DD HH:mm:ss'
+    const wallClock = parsed.format('YYYY-MM-DD HH:mm:ss.SSS');
+    const zone = [getColumnDisplayTimezone(col), clientTimezone].find(
+      isKnownTimezone
     );
+    return (
+      zone ? dayjs.tz(wallClock, getNodejsTimezone(zone)) : dayjs.utc(wallClock)
+    )
+      .utc()
+      .format(
+        parsed.millisecond()
+          ? 'YYYY-MM-DD HH:mm:ss.SSSZ'
+          : 'YYYY-MM-DD HH:mm:ssZ'
+      );
   }
 
   return value;

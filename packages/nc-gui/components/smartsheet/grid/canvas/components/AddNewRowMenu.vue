@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { ColumnType } from 'nocodb-sdk'
-import { PlanFeatureTypes, PlanTitles, ViewTypes } from 'nocodb-sdk'
+import { PlanFeatureTypes, ViewTypes } from 'nocodb-sdk'
 
 const props = withDefaults(
   defineProps<{
@@ -25,7 +25,7 @@ const { meta } = useSmartsheetStoreOrThrow()
 
 const { templates: allTemplates, selectedTemplate, setSelectedTemplate } = useRecordTemplate()
 
-const { blockRecordTemplates, showUpgradeToUseRecordTemplates, showEEFeatures } = useEeConfig()
+const { blockRecordTemplates, showUpgradeToUseRecordTemplates, showEEFeatures, getMinPlanTitleForFeature } = useEeConfig()
 
 // Interface pages surface record creation only — template management is
 // builder/data-tab chrome.
@@ -132,7 +132,7 @@ const templatesList = computed(() => {
           :feature="PlanFeatureTypes.FEATURE_RECORD_TEMPLATES"
           :content="
             $t('upgrade.upgradeToUseRecordTemplatesSubtitle', {
-              plan: PlanTitles.PLUS,
+              plan: getMinPlanTitleForFeature(PlanFeatureTypes.FEATURE_RECORD_TEMPLATES),
             })
           "
           remove-click

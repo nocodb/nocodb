@@ -1682,6 +1682,7 @@ export function useCanvasRender({
       x: width.value / 2,
       y: yOffset,
       text: t('upgrade.upgradeToSeeMoreRecordInlineSubtitle', {
+        // External-source row cap is a hand-written Free/Plus rule, not a plan feature.
         plan: PlanTitles.BUSINESS,
         limit: 100,
         total: totalRecords,

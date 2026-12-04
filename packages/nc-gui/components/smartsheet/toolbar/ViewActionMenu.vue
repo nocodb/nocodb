@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { GalleryType, KanbanType, TableType, ViewType } from 'nocodb-sdk'
-import { PermissionEntity, PermissionKey, PlanFeatureTypes, PlanTitles, ViewTypes, viewTypeAlias } from 'nocodb-sdk'
+import { PermissionEntity, PermissionKey, PlanFeatureTypes, ViewTypes, viewTypeAlias } from 'nocodb-sdk'
 import { LockType } from '#imports'
 
 const props = withDefaults(
@@ -43,7 +43,7 @@ const { base } = storeToRefs(useBase())
 
 const { refreshCommandPalette } = useCommandPalette()
 
-const { showEEFeatures, showRecordPlanLimitExceededModal, getPlanTitle } = useEeConfig()
+const { showEEFeatures, showRecordPlanLimitExceededModal, getMinPlanTitleForFeature } = useEeConfig()
 
 const lockType = computed(() => (view.value?.lock_type as LockType) || LockType.Collaborative)
 
@@ -435,7 +435,7 @@ defineOptions({
                   :limit-or-feature="$t('upgrade.toAccessCopyViewConfigFromAnotherView') as PlanFeatureTypes"
                   :content="
                     $t('upgrade.upgradeToAccessCopyViewConfigFromAnotherViewSubtitle', {
-                      plan: getPlanTitle(PlanTitles.PLUS),
+                      plan: getMinPlanTitleForFeature(PlanFeatureTypes.FEATURE_COPY_VIEW_SETTING_FROM_OTHER),
                     })
                   "
                   show-as-lock
@@ -657,7 +657,7 @@ defineOptions({
                       :limit-or-feature="$t('upgrade.toAccessReassignPersonalView') as PlanFeatureTypes"
                       :content="
                         $t('upgrade.upgradeToAccessReassignViewSubtitle', {
-                          plan: getPlanTitle(PlanTitles.PLUS),
+                          plan: getMinPlanTitleForFeature(PlanFeatureTypes.FEATURE_PERSONAL_VIEWS),
                         })
                       "
                       :on-click-callback="() => emits('closeModal')"
@@ -704,7 +704,7 @@ defineOptions({
                       :limit-or-feature="$t('upgrade.toAccessAssignAsPersonalView') as PlanFeatureTypes"
                       :content="
                         $t('upgrade.upgradeToAccessAssignAsPersonalViewSubtitle', {
-                          plan: getPlanTitle(PlanTitles.PLUS),
+                          plan: getMinPlanTitleForFeature(PlanFeatureTypes.FEATURE_PERSONAL_VIEWS),
                         })
                       "
                       show-as-lock
@@ -735,7 +735,7 @@ defineOptions({
                 :limit-or-feature="$t('upgrade.toAccessCardFieldHeaderVisibility') as PlanFeatureTypes"
                 :content="
                   $t('upgrade.upgradeToAccessCardFieldHeaderVisibilitySubtitle', {
-                    plan: getPlanTitle(PlanTitles.PLUS),
+                    plan: getMinPlanTitleForFeature(PlanFeatureTypes.FEATURE_CARD_FIELD_HEADER_VISIBILITY),
                   })
                 "
                 :on-click-callback="() => emits('closeModal')"

@@ -3231,6 +3231,7 @@ const headerFilteredOrSortedClass = (colId: string) => {
         </template>
       </NcDropdown>
       <div v-if="removeInlineAddRecord" class="sticky left-0 py-[120px]">
+        <!-- External-source row cap is a hand-written Free/Plus rule, not a plan feature: plan stays explicit. -->
         <div class="flex flex-col gap-5 p-6 max-w-[520px] text-center mx-auto">
           <div class="flex flex-col gap-2">
             <div class="text-base font-700 text-nc-content-gray">{{ $t('upgrade.upgradeToSeeMoreRecordInline') }}</div>

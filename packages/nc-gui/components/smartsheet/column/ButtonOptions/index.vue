@@ -4,7 +4,6 @@ import {
   ButtonActionsType,
   FormulaError,
   PlanFeatureTypes,
-  PlanTitles,
   UITypes,
   isHiddenCol,
   substituteColumnIdWithAliasInFormula,
@@ -37,7 +36,6 @@ const { getColor } = useTheme()
 const { isAiBetaFeaturesEnabled } = useNocoAi()
 
 const {
-  getPlanTitle,
   showEEFeatures,
   isEEFeatureBlocked,
   blockAiButtonField,
@@ -47,6 +45,7 @@ const {
   blockWorkflows,
   showUpgradeToUseWorkflows,
   showUpgradeForEEFeature,
+  getMinPlanTitleForFeature,
 } = useEeConfig()
 
 const { isEdit, setAdditionalValidations, validateInfos, sqlUi, column, isAiMode, updateFieldName } =
@@ -627,12 +626,11 @@ if (isEdit.value) {
             <!-- Matches the "Add description" toggle below (small NcButton: 14px, medium). -->
             <span class="text-sm font-medium select-none">{{ $t('labels.visibilityCondition') }}</span>
             <PaymentUpgradeBadge
-              :plan-title="PlanTitles.BUSINESS"
               :feature="PlanFeatureTypes.FEATURE_BUTTON_VISIBILITY"
               :title="$t('upgrade.upgradeToUseButtonVisibility')"
               :content="
                 $t('upgrade.upgradeToUseButtonVisibilitySubtitle', {
-                  plan: getPlanTitle(PlanTitles.BUSINESS),
+                  plan: getMinPlanTitleForFeature(PlanFeatureTypes.FEATURE_BUTTON_VISIBILITY),
                 })
               "
             />

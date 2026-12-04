@@ -3,7 +3,6 @@ import {
   type ColumnReqType,
   type ColumnType,
   PlanFeatureTypes,
-  PlanTitles,
   UITypesSearchTerms,
   isAIPromptCol,
   isRowDataUnchanged,
@@ -1488,7 +1487,6 @@ const unique = computed({
                     <PaymentUpgradeBadge
                       v-if="blockUnique && !unique"
                       :feature="PlanFeatureTypes.FEATURE_UNIQUE"
-                      :plan-title="PlanTitles.BUSINESS"
                       size="sm"
                       remove-click
                       class="!font-normal !text-bodyDefaultSm"

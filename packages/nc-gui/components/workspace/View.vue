@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import { useTitle } from '@vueuse/core'
-import { PlanFeatureTypes, PlanTitles } from 'nocodb-sdk'
+import { PlanFeatureTypes } from 'nocodb-sdk'
 
 // The org admin panel's view of one workspace. On the workspace itself these
 // panes live on the settings page (`WorkspaceSettingsShell`).
@@ -29,8 +29,14 @@ const { loadCollaborators, loadWorkspace } = workspaceStore
 const orgStore = useOrg()
 const { orgId, org } = storeToRefs(orgStore)
 
-const { isWsAuditEnabled, handleUpgradePlan, blockTeamsManagement, blockWorkspaceSso, showUpgradeToUseWorkspaceSso } =
-  useEeConfig()
+const {
+  isWsAuditEnabled,
+  handleUpgradePlan,
+  blockTeamsManagement,
+  blockWorkspaceSso,
+  showUpgradeToUseWorkspaceSso,
+  getMinPlanTitleForFeature,
+} = useEeConfig()
 
 const currentWorkspace = computedAsync(async () => {
   if (deletingWorkspace.value) return
@@ -59,7 +65,7 @@ const tab = computed({
       return handleUpgradePlan({
         title: t('upgrade.upgradeToAccessWsAudit'),
         content: t('upgrade.upgradeToAccessWsAuditSubtitle', {
-          plan: PlanTitles.ENTERPRISE,
+          plan: getMinPlanTitleForFeature(PlanFeatureTypes.FEATURE_AUDIT_WORKSPACE),
         }),
         limitOrFeature: PlanFeatureTypes.FEATURE_AUDIT_WORKSPACE,
         triggerSource: 'ws-home-audit',

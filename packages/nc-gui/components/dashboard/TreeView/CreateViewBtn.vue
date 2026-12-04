@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import { PlanFeatureTypes, PlanTitles, type TableType, ViewTypes, viewTypeAlias } from 'nocodb-sdk'
+import { PlanFeatureTypes, type TableType, ViewTypes, viewTypeAlias } from 'nocodb-sdk'
 import type { NcDropdownPlacement } from '#imports'
 
 const props = defineProps<{
@@ -264,12 +264,7 @@ watch(isOpen, (val) => {
               </div>
 
               <template v-if="blockListView">
-                <PaymentUpgradeBadge
-                  :feature="PlanFeatureTypes.FEATURE_LIST_VIEW"
-                  :plan-title="PlanTitles.BUSINESS"
-                  remove-click
-                  show-as-lock
-                />
+                <PaymentUpgradeBadge :feature="PlanFeatureTypes.FEATURE_LIST_VIEW" remove-click show-as-lock />
               </template>
               <template v-else>
                 <GeneralLoader v-if="toBeCreateType === ViewTypes.LIST && isViewListLoading" />
@@ -300,12 +295,7 @@ watch(isOpen, (val) => {
             </div>
 
             <template v-if="blockTimelineView">
-              <PaymentUpgradeBadge
-                :feature="PlanFeatureTypes.FEATURE_TIMELINE_VIEW"
-                :plan-title="PlanTitles.BUSINESS"
-                show-as-lock
-                remove-click
-              />
+              <PaymentUpgradeBadge :feature="PlanFeatureTypes.FEATURE_TIMELINE_VIEW" show-as-lock remove-click />
             </template>
             <template v-else>
               <GeneralLoader v-if="toBeCreateType === ViewTypes.TIMELINE && isViewListLoading" />
@@ -335,12 +325,7 @@ watch(isOpen, (val) => {
             </div>
 
             <template v-if="blockGanttView">
-              <PaymentUpgradeBadge
-                :feature="PlanFeatureTypes.FEATURE_GANTT_VIEW"
-                :plan-title="PlanTitles.BUSINESS"
-                show-as-lock
-                remove-click
-              />
+              <PaymentUpgradeBadge :feature="PlanFeatureTypes.FEATURE_GANTT_VIEW" show-as-lock remove-click />
             </template>
             <template v-else>
               <GeneralLoader v-if="toBeCreateType === ViewTypes.GANTT && isViewListLoading" />

@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { ColumnType } from 'nocodb-sdk'
-import { PlanFeatureTypes, PlanLimitTypes, PlanTitles, UITypes } from 'nocodb-sdk'
+import { PlanFeatureTypes, PlanLimitTypes, UITypes } from 'nocodb-sdk'
 import { SmartsheetStoreEvents } from '#imports'
 
 // Bulk-action menu shown when the user has 2+ column headers selected on the
@@ -38,7 +38,7 @@ const { fieldsToGroupBy, groupByLimit, groupBy } = useViewGroupByOrThrow()
 
 const { isUIAllowed, environmentRestrictionReason } = useRoles()
 
-const { showEEFeatures } = useEeConfig()
+const { showEEFeatures, getMinPlanTitleForFeature } = useEeConfig()
 
 const { getPlanLimit } = useWorkspace()
 
@@ -246,7 +246,11 @@ const onPermissionsSaved = () => {
             <LazyPaymentUpgradeBadge
               :feature="PlanFeatureTypes.FEATURE_TABLE_AND_FIELD_PERMISSIONS"
               :title="t('upgrade.upgradeToUseTableAndFieldPermissions')"
-              :content="t('upgrade.upgradeToUseTableAndFieldPermissionsSubtitle', { plan: PlanTitles.PLUS })"
+              :content="
+                t('upgrade.upgradeToUseTableAndFieldPermissionsSubtitle', {
+                  plan: getMinPlanTitleForFeature(PlanFeatureTypes.FEATURE_TABLE_AND_FIELD_PERMISSIONS),
+                })
+              "
               :on-click-callback="() => (isOpen = false)"
               size="xs"
             />

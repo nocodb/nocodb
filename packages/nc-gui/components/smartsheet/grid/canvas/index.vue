@@ -149,6 +149,7 @@ const props = defineProps<{
   refreshPartInPlace: (
     refresh: (refreshRows: (paths: number[][]) => Promise<void>) => Promise<void>,
   ) => Promise<RefreshInPlaceResult>
+  getRowPosition?: (rowId: string) => Promise<number | null>
 }>()
 
 const emits = defineEmits(['bulkUpdateDlg', 'update:selectedAllRecords', 'update:selectedAllRecordsSkipPks'])
@@ -183,6 +184,7 @@ const {
   toggleExpandAll,
   refreshInPlace,
   refreshPartInPlace,
+  getRowPosition,
 } = props
 
 // Every grid save goes through here. A failed insert has already been toasted and marked on its row;
@@ -3077,6 +3079,7 @@ async function onReloadViewData(params?: { inPlace?: boolean; reportRefreshFailu
     const callerReports = !!params.reportRefreshFailure
     const { refreshed } = await refreshInPlace({ callerReports })
     if (!refreshed && callerReports) throw new Error('The grid could not refresh its rows')
+    if (refreshed) await returnToRowAfterSearchClear()
     return
   }
   return reloadViewDataHookHandler(params)
@@ -3929,6 +3932,66 @@ function selectSearchMatch(row: number, column: number) {
 }
 
 eventBus.on(smartsheetEvents)
+
+const { search: fieldSearch } = useFieldQuery()
+
+const hasSearchQuery = computed(() => !!fieldSearch.value.query?.trim())
+
+interface SearchRowTarget {
+  rowId: string
+  column: number
+}
+
+function activeRowTarget(): SearchRowTarget | null {
+  const { row, column, path } = activeCell.value
+  if (row == null || row < 0 || path?.length) return null
+  const cachedRow = cachedRows.value.get(row)
+  if (!cachedRow || cachedRow.rowMeta?.new) return null
+  const rowId = extractPkFromRow(cachedRow.row, meta.value?.columns as ColumnType[])
+  return rowId ? { rowId: String(rowId), column } : null
+}
+
+// The record last selected among the search results: clicking into the search box deselects the cell.
+let selectedSearchRow: SearchRowTarget | null = null
+
+// The record to scroll back to once the search is cleared and the unfiltered rows have loaded.
+let rowToReturnTo: SearchRowTarget | null = null
+
+watch([() => activeCell.value.row, () => activeCell.value.column], () => {
+  if (hasSearchQuery.value) selectedSearchRow = activeRowTarget() ?? selectedSearchRow
+})
+
+watch(hasSearchQuery, (hasQuery) => {
+  rowToReturnTo = null
+  if (hasQuery) return
+  if (!isGroupBy.value && getRowPosition) rowToReturnTo = selectedSearchRow ?? activeRowTarget()
+  selectedSearchRow = null
+})
+
+watch(
+  () => view.value?.id,
+  () => {
+    selectedSearchRow = null
+    rowToReturnTo = null
+  },
+)
+
+async function returnToRowAfterSearchClear() {
+  const target = rowToReturnTo
+  rowToReturnTo = null
+  if (!target || !getRowPosition || isGroupBy.value || fieldSearch.value.query?.trim()) return
+
+  const position = await getRowPosition(target.rowId)
+  if (position === null || position >= totalRows.value || fieldSearch.value.query?.trim()) return
+
+  // Centred, so the record doesn't land at the bottom edge under the add-record bar
+  scroller.value?.scrollTo({ top: Math.max(0, position * rowHeight.value - (height.value - rowHeight.value) / 2) })
+  await until(() => cachedRows.value.has(position)).toBe(true, { timeout: 5000 })
+  const row = cachedRows.value.get(position)
+  if (!row || String(extractPkFromRow(row.row, meta.value?.columns as ColumnType[])) !== target.rowId) return
+
+  selectSearchMatch(position, target.column)
+}
 
 // The toolbar's "row n of m" follows the selected row, however it was selected.
 watch(

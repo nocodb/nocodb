@@ -172,6 +172,7 @@ export const permissionScopes = {
     'dataFindOne',
     'dataGroupBy',
     'dataGroupByCount',
+    'dataRowPosition',
     'dataExport',
     'exportCsv',
     'exportExcel',
@@ -523,6 +524,7 @@ const rolePermissions:
       dataFindOne: true,
       dataGroupBy: true,
       dataGroupByCount: true,
+      dataRowPosition: true,
 
       dataExport: true,
       exportCsv: true,
@@ -1033,6 +1035,7 @@ const permissionDescriptions: Record<string, string> = {
   dataFindOne: 'find a single data record',
   dataGroupBy: 'group data by a specific field',
   dataGroupByCount: 'count groups of data by a specific field',
+  dataRowPosition: 'find the position of a record in a view',
   exportCsv: 'export data to CSV',
   exportExcel: 'export data to Excel',
   sortList: 'view list of sorts',

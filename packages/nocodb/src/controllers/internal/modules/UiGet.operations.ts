@@ -75,6 +75,7 @@ export class UiGetOperations
     'dataList' as const,
     'dataGroupBy' as const,
     'dataGroupByCount' as const,
+    'dataRowPosition' as const,
     'linkDataList' as const,
     'syncSourceList' as const,
     'extensionList' as const,
@@ -283,6 +284,14 @@ export class UiGetOperations
           modelId: req.query.tableId as string,
           viewId: req.query.viewId as string,
           baseId: req.query.baseId as string,
+        });
+      case 'dataRowPosition':
+        return await this.dataTableService.dataRowPosition(context, {
+          query: req.query,
+          modelId: req.query.tableId as string,
+          viewId: req.query.viewId as string,
+          rowId: req.query.rowId as string,
+          user: req.user,
         });
       case 'linkDataList':
         context.cache = true;

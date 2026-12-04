@@ -162,6 +162,7 @@ export const OPERATION_SCOPES = {
   dataList: 'base',
   dataGroupBy: 'base',
   dataGroupByCount: 'base',
+  dataRowPosition: 'base',
   linkDataList: 'base',
   dataInsert: 'base',
   dataUpdate: 'base',

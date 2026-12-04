@@ -1045,6 +1045,37 @@ export function useInfiniteData(args: {
     )
   }
 
+  /** 0-based index of a record in the ungrouped view, under the same filters and sorts the rows load with; null when unknown. */
+  async function getRowPosition(rowId: string): Promise<number | null> {
+    if (isPublic?.value || interfaceDataApi || disableSmartsheet || isGroupBy.value) return null
+    if (!base?.value?.id || !meta.value?.id || !viewMeta.value?.id) return null
+
+    try {
+      const whereFilter = await callbacks?.getWhereFilter?.([])
+      const jsonWhereFilterArr = (await callbacks?.getWhereFilterArr?.([])) ?? []
+      const { position } = await $api.internal.getOperation(meta.value.fk_workspace_id!, meta.value.base_id!, {
+        operation: 'dataRowPosition',
+        tableId: meta.value.id,
+        viewId: viewMeta.value.id,
+        rowId,
+        ...(isUIAllowed('sortSync') ? {} : { sortArrJson: stringifyFilterOrSortArr(sorts.value?.filter((s) => !s.id)) }),
+        ...(isUIAllowed('filterSync')
+          ? { filterArrJson: stringifyFilterOrSortArr(jsonWhereFilterArr) }
+          : {
+              filterArrJson: stringifyFilterOrSortArr([
+                ...(nestedFilters.value || []).filter((f) => !f.id),
+                ...jsonWhereFilterArr,
+              ]),
+            }),
+        ...(whereFilter ? { where: whereFilter } : {}),
+      })
+      return typeof position === 'number' ? position : null
+    } catch (e) {
+      console.error('Failed to locate the row in the view', e)
+      return null
+    }
+  }
+
   async function loadData(
     params: Parameters<Api<any>['dbViewRow']['list']>[4] & {
       limit?: number
@@ -3348,6 +3379,7 @@ export function useInfiniteData(args: {
 
   return {
     getDataCache,
+    getRowPosition,
     refreshLoadedRows,
     replayOfflineEdits,
     insertRow,

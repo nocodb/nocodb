@@ -456,6 +456,50 @@ export class DataTableService {
     return { count };
   }
 
+  /** 0-based position of a row in the view's list order, or null when it isn't in the view. */
+  async dataRowPosition(
+    context: NcContext,
+    param: {
+      baseId?: string;
+      viewId?: string;
+      modelId: string;
+      rowId: string;
+      query: any;
+      user?: any;
+    },
+  ): Promise<{ position: number | null }> {
+    if (param.rowId == null || param.rowId === '')
+      NcError.get(context).badRequest('rowId is required');
+
+    const { model, view } = await this.getModelAndView(context, param);
+
+    const source = await Source.get(context, model.source_id);
+
+    const baseModel = await Model.getBaseModelSQL(context, {
+      id: model.id,
+      viewId: view?.id,
+      dbDriver: await NcConnectionMgrv2.get(source),
+    });
+
+    const { where, sort, filterArrJson, sortArrJson } = param.query ?? {};
+    let sortArr;
+    try {
+      sortArr = sortArrJson ? JSON.parse(sortArrJson) : undefined;
+    } catch {
+      NcError.get(context).badRequest('Invalid sortArrJson');
+    }
+
+    const position = await baseModel.rowPosition({
+      pk: param.rowId,
+      where,
+      sort,
+      filterArr: parseFilterArrJson(context, filterArrJson),
+      sortArr,
+    });
+
+    return { position };
+  }
+
   async getModelAndView(
     context: NcContext,
     param: {

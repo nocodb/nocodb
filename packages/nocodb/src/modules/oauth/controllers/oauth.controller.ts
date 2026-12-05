@@ -179,6 +179,11 @@ export class OAuthController {
     @Headers('content-type') contentType: string,
     @Res() res: Response,
   ) {
+    // RFC 6749 §5.1: responses carrying tokens must not be stored by any cache.
+    // Set up front so error responses are covered too.
+    res.setHeader('Cache-Control', 'no-store');
+    res.setHeader('Pragma', 'no-cache');
+
     if (
       !contentType ||
       !contentType.includes('application/x-www-form-urlencoded')

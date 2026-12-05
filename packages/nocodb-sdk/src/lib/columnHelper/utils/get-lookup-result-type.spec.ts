@@ -4,6 +4,10 @@ import {
   getLookupResultType,
   getUITypesForLookupResultType,
 } from './get-lookup-result-type';
+import {
+  getLinkRecordDisplayValue,
+  resolveLookupLinkDisplayColumn,
+} from './get-lookup-column-type';
 import UITypes from '~/lib/UITypes';
 import { FormulaDataTypes } from '~/lib/formula/enums';
 import {
@@ -313,5 +317,164 @@ describe('getEffectiveLookupColumn (stale-override guard)', () => {
       const eff = getEffectiveLookupColumn(lookupMeta(UITypes.Currency), child);
       expect(eff.uidt).toBe(UITypes.Currency);
     }
+  });
+});
+
+describe('Lookup chain ending at a Link', () => {
+  // table1 --rel1--> table2 (has link2) --link2--> table3 (Title pv, EventDate)
+  const titleCol = {
+    id: 'title',
+    title: 'Title',
+    uidt: UITypes.SingleLineText,
+    pv: true,
+  } as ColumnType;
+  const dateCol = {
+    id: 'date',
+    title: 'EventDate',
+    uidt: UITypes.Date,
+  } as ColumnType;
+
+  const build = ({
+    displayValueColumnId,
+    pvIsDate = false,
+    nested = false,
+  }: {
+    displayValueColumnId?: string;
+    pvIsDate?: boolean;
+    nested?: boolean;
+  } = {}) => {
+    const link2 = {
+      id: 'link2',
+      uidt: UITypes.LinkToAnotherRecord,
+      colOptions: {
+        fk_related_model_id: 'table3',
+        fk_display_value_column_id: displayValueColumnId,
+      } as LinkToAnotherRecordType,
+    } as ColumnType;
+    const table3 = {
+      id: 'table3',
+      base_id: 'base1',
+      columns: pvIsDate
+        ? [
+            { ...titleCol, pv: false },
+            { ...dateCol, pv: true },
+          ]
+        : [titleCol, dateCol],
+    } as TableType;
+    const rel1 = {
+      id: 'rel1',
+      uidt: UITypes.LinkToAnotherRecord,
+      colOptions: { fk_related_model_id: 'table2' } as LinkToAnotherRecordType,
+    } as ColumnType;
+    const lookupOfLink = {
+      id: 'lk1',
+      uidt: UITypes.Lookup,
+      colOptions: {
+        fk_relation_column_id: 'rel1',
+        fk_lookup_column_id: 'link2',
+      } as LookupType,
+    } as ColumnType;
+    const table2 = {
+      id: 'table2',
+      base_id: 'base1',
+      columns: [link2, rel1],
+    } as TableType;
+    const metas = { 'base1:table2': table2, 'base1:table3': table3 };
+
+    if (!nested) {
+      return {
+        col: lookupOfLink,
+        meta: { id: 'table1', base_id: 'base1', columns: [rel1, lookupOfLink] },
+        metas,
+      };
+    }
+
+    // table0 --rel0--> table1, looking up table1's Lookup of the Link
+    const table1 = {
+      id: 'table1',
+      base_id: 'base1',
+      columns: [rel1, lookupOfLink],
+    } as TableType;
+    const rel0 = {
+      id: 'rel0',
+      uidt: UITypes.LinkToAnotherRecord,
+      colOptions: { fk_related_model_id: 'table1' } as LinkToAnotherRecordType,
+    } as ColumnType;
+    const outer = {
+      id: 'lk0',
+      uidt: UITypes.Lookup,
+      colOptions: {
+        fk_relation_column_id: 'rel0',
+        fk_lookup_column_id: 'lk1',
+      } as LookupType,
+    } as ColumnType;
+    return {
+      col: outer,
+      meta: { id: 'table0', base_id: 'base1', columns: [rel0, outer] },
+      metas: { ...metas, 'base1:table1': table1 },
+    };
+  };
+
+  it("resolves to the Link's custom display value column", () => {
+    const params = build({ displayValueColumnId: 'date' });
+    expect(getLookupResultType(params)).toBe(UITypes.Date);
+    expect(resolveLookupLinkDisplayColumn(params)?.id).toBe('date');
+  });
+
+  it("resolves to the related table's display value", () => {
+    expect(getLookupResultType(build({ pvIsDate: true }))).toBe(UITypes.Date);
+    expect(getLookupResultType(build())).toBe(UITypes.SingleLineText);
+  });
+
+  it('resolves through nested Lookups', () => {
+    expect(
+      getLookupResultType(build({ displayValueColumnId: 'date', nested: true }))
+    ).toBe(UITypes.Date);
+  });
+
+  it('formats the display column, checked against its type', () => {
+    const displayColumn = resolveLookupLinkDisplayColumn(
+      build({ displayValueColumnId: 'date' })
+    )!;
+    const link = {
+      id: 'link2',
+      uidt: UITypes.LinkToAnotherRecord,
+    } as ColumnType;
+
+    const eff = getEffectiveLookupColumn(
+      {
+        display_type: UITypes.Date,
+        display_column_meta: { meta: { date_format: 'DD/MM/YYYY' } },
+      },
+      link,
+      displayColumn
+    );
+    expect(eff).toMatchObject({
+      title: 'EventDate',
+      uidt: UITypes.Date,
+      meta: { date_format: 'DD/MM/YYYY' },
+    });
+
+    // a Date can't be formatted as Currency
+    expect(
+      getEffectiveLookupColumn(
+        { display_type: UITypes.Currency },
+        link,
+        displayColumn
+      )
+    ).toBe(link);
+  });
+
+  it('reads the display value out of a linked record', () => {
+    expect(
+      getLinkRecordDisplayValue(
+        { Id: 1, Title: 'Ev1', EventDate: '2026-01-15' },
+        dateCol
+      )
+    ).toBe('2026-01-15');
+    expect(getLinkRecordDisplayValue({ date: '2026-01-15' }, dateCol)).toBe(
+      '2026-01-15'
+    );
+    expect(getLinkRecordDisplayValue('2026-01-15', dateCol)).toBe('2026-01-15');
   });
 });

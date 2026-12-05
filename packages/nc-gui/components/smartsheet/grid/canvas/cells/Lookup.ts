@@ -4,10 +4,12 @@ import {
   RelationTypes,
   UITypes,
   getEffectiveLookupColumn,
+  getLinkRecordDisplayValue,
   getMetaWithCompositeKey,
   isBtLikeV2Junction,
   isLinksOrLTAR,
   isVirtualCol,
+  resolveLookupLinkDisplayColumn,
 } from 'nocodb-sdk'
 import type { ColumnType, FormulaType, LinkToAnotherRecordType, LookupType, TableType } from 'nocodb-sdk'
 import { getRelatedBaseId, getSingleMultiselectColOptions, getUserColOptions, renderAsCellLookupOrLtarValue } from '../utils/cell'
@@ -97,12 +99,6 @@ export const LookupCellRenderer: CellRenderer = {
 
     if (!lookupColumn || lookupColumn?.uidt === UITypes.Button) return
 
-    // Apply the lookup column's own formatting override (meta.display_type +
-    // meta.display_column_meta) on top of the resolved child column. For number/date
-    // result types this swaps in the chosen display type + format meta; otherwise the
-    // child column is returned unchanged so its native formatting is inherited.
-    const effectiveLookupColumn = getEffectiveLookupColumn(parseProp(column.meta), lookupColumn)
-
     y =
       y +
       (renderOnly1Row.includes(lookupColumn.uidt) && lookupColumn.uidt !== UITypes.Attachment
@@ -158,6 +154,34 @@ export const LookupCellRenderer: CellRenderer = {
         attachmentLeafColumn = nextCol
       }
     }
+
+    // A chain ending at a Link formats the Link's display column instead
+    const lookupOwnerMeta = getMetaWithCompositeKey(metas, meta?.base_id, column.fk_model_id)
+    const leafLinkColumn = isLinksOrLTAR(lookupColumn) ? lookupColumn : nestedLeafColumn
+    if (leafLinkColumn && isLinksOrLTAR(leafLinkColumn) && tableMetaLoader) {
+      const leafLinkOptions = leafLinkColumn.colOptions as LinkToAnotherRecordType
+      const leafLinkBaseId = leafLinkOptions?.fk_related_base_id || relatedBaseId
+      if (
+        leafLinkOptions?.fk_related_model_id &&
+        !getMetaWithCompositeKey(metas, leafLinkBaseId, leafLinkOptions.fk_related_model_id) &&
+        !tableMetaLoader.isLoading(leafLinkOptions.fk_related_model_id, leafLinkBaseId)
+      ) {
+        tableMetaLoader.getTableMeta(leafLinkOptions.fk_related_model_id, leafLinkBaseId)
+      }
+    }
+    const linkDisplayColumn =
+      lookupOwnerMeta && (isLinksOrLTAR(lookupColumn) || lookupColumn.uidt === UITypes.Lookup)
+        ? resolveLookupLinkDisplayColumn({ col: column, meta: lookupOwnerMeta, metas })
+        : undefined
+
+    // Apply the lookup column's own formatting override (meta.display_type +
+    // meta.display_column_meta) on top of the resolved child column. For number/date
+    // result types this swaps in the chosen display type + format meta; otherwise the
+    // child column is returned unchanged so its native formatting is inherited.
+    const effectiveLookupColumn = getEffectiveLookupColumn(parseProp(column.meta), lookupColumn, linkDisplayColumn)
+
+    // getEffectiveDisplayColumn returns a new object only when an override is active.
+    const hasDisplayOverride = effectiveLookupColumn !== lookupColumn
 
     const formulaLeafColumn: ColumnType | undefined =
       lookupColumn.uidt === UITypes.Formula
@@ -316,15 +340,15 @@ export const LookupCellRenderer: CellRenderer = {
       textColor: getColor(themeV4Colors.gray['700']),
     }
 
-    // getEffectiveDisplayColumn returns a new object only when an override is active.
-    const hasDisplayOverride = effectiveLookupColumn !== lookupColumn
-
     const lookupRenderer = (options: CellRendererOptions) => {
       // With a formatting override the result is always a scalar number/date type
       // (even for computed Formula/Rollup children), so render it as a plain value
       // using the effective column carried in options.column.
       if (hasDisplayOverride) {
-        return PlainCellRenderer.render(ctx, options)
+        return PlainCellRenderer.render(
+          ctx,
+          linkDisplayColumn ? { ...options, value: getLinkRecordDisplayValue(options.value, linkDisplayColumn) } : options,
+        )
       }
 
       // Render a URL value (direct or resolved from a nested lookup chain) as a

@@ -3,10 +3,12 @@ import AbstractColumnHelper, {
   SerializerOrParserFnProps,
 } from '../column.interface';
 import { ncIsArray } from '~/lib/is';
+import UITypes from '~/lib/UITypes';
 import { ColumnHelper } from '../column-helper';
 import { ComputedTypePasteError } from '~/lib/error';
 import { getMetaWithCompositeKey } from '~/lib/helpers/metaHelpers';
 import { getEffectiveLookupColumn } from '../utils/get-lookup-result-type';
+import { resolveLookupLinkDisplayColumn } from '../utils/get-lookup-column-type';
 import { parseProp } from '~/lib/helperFunctions';
 import rfdc from 'rfdc';
 
@@ -134,7 +136,17 @@ export class LookupHelper extends AbstractColumnHelper {
     // result type; otherwise the resolved child column is returned unchanged so its
     // native formatting is inherited (guards against a stale override after the
     // looked-up field's type changes).
-    childColumn = getEffectiveLookupColumn(parseProp(col?.meta), childColumn);
+    // A chain ending at a Link formats the Link's display column, read from each
+    // linked record by resolveRecordValue below.
+    const linkDisplayColumn =
+      col.uidt === UITypes.Lookup && meta
+        ? resolveLookupLinkDisplayColumn({ col, meta, metas, baseId })
+        : undefined;
+    childColumn = getEffectiveLookupColumn(
+      parseProp(col?.meta),
+      childColumn,
+      linkDisplayColumn
+    );
 
     // A linked-record value arrives as a record object keyed by the related
     // table's column titles/ids — extract the display column's field before

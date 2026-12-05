@@ -309,9 +309,10 @@ export const getColumnUidtByID = (key?: string, columns?: ColumnType[] | Record<
       }) || uidt
   }
 
-  // a rollup sorts as its result type
+  // a rollup sorts as its result type; every function but min/max returns a number
   if (column.uidt === UITypes.Rollup) {
-    uidt = getRollupResultUidt(column) ?? uidt
+    const rollupFunction = (column.colOptions as { rollup_function?: string } | undefined)?.rollup_function
+    uidt = getRollupResultUidt(column) ?? (rollupFunction && !['min', 'max'].includes(rollupFunction) ? UITypes.Decimal : uidt)
   }
 
   return uidt || ''

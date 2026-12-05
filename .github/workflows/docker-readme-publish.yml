@@ -4,6 +4,9 @@ on: workflow_dispatch
 #  push:
 #    branches: [ master ]
 
+permissions:
+  contents: read
+
 jobs:
   docker-description:
     runs-on: ubuntu-22.04

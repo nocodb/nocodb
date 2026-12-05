@@ -74,7 +74,7 @@ export function extractLimitAndOffset(
     obj.offset = Math.max((+args.page - 1) * obj.limit, 0);
   } else {
     // skip any invalid offset, ignore negative and non-integer values
-    const offset = +(args.offset || args.o) || 0;
+    const offset = +(args.offset ?? args.o ?? 0);
     obj.offset = Math.max(Number.isInteger(offset) ? offset : 0, 0);
   }
   // override limit if provided

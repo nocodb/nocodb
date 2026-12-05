@@ -25,6 +25,7 @@ import type { DataImportJobData } from '~/interface/Jobs';
 import type { NcContext } from '~/interface/config';
 import type { IBaseModelSqlV2 } from '~/db/IBaseModelSqlV2';
 import type { BaseModelSqlv2 } from '~/db/BaseModelSqlv2';
+import { isDataConversionError } from '~/helpers/db-error/utils';
 import { describeRowError } from '~/modules/jobs/jobs/data-import/error-formatter';
 import {
   deleteImportAttachment,
@@ -89,7 +90,10 @@ const LINK_FLUSH_THRESHOLD_DEFAULT = 50_000;
 const getLinkFlushThreshold = () =>
   +process.env.NC_DATA_IMPORT_LINK_FLUSH_THRESHOLD ||
   LINK_FLUSH_THRESHOLD_DEFAULT;
-/** Row-level errors are retried one-by-one; everything else fails the batch. */
+/**
+ * Row-level errors are retried one-by-one; everything else fails the batch.
+ * A DB data error (bad date, value too long, ...) is row-level too.
+ */
 const ROW_LEVEL_ERRORS = new Set<NcErrorType>([
   NcErrorType.ERR_DUPLICATE_RECORD,
   NcErrorType.FIELD_UNIQUE_CONSTRAINT_VIOLATION,
@@ -97,6 +101,20 @@ const ROW_LEVEL_ERRORS = new Set<NcErrorType>([
   NcErrorType.ERR_INVALID_JSON,
   NcErrorType.ERR_INVALID_ATTACHMENT_JSON,
 ]);
+
+/**
+ * A batch error the per-row retry can isolate. On mux sources the driver error
+ * is wrapped in an external NcError and kept as its `cause`.
+ */
+export function isRowLevelImportError(err: unknown): boolean {
+  if (err instanceof NcBaseErrorv2 && ROW_LEVEL_ERRORS.has(err.error)) {
+    return true;
+  }
+  return (
+    isDataConversionError(err) ||
+    isDataConversionError((err as { cause?: unknown })?.cause)
+  );
+}
 
 export interface ColumnMapEntry {
   destCn: string;
@@ -135,6 +153,7 @@ export function coerceValue(
   raw: any,
   mapping: ColumnMapEntry,
   importType: FileImportType,
+  dateOptions?: { timezone?: string; applyFieldTimezone?: boolean },
 ): any {
   const isDateColumn =
     mapping.uidt === UITypes.Date || mapping.uidt === UITypes.DateTime;
@@ -151,7 +170,7 @@ export function coerceValue(
   if (importType === 'excel' && typeof raw === 'number' && isDateColumn) {
     return serializeExcelDateValue(raw, mapping.col);
   }
-  return serializeImportValue(raw, mapping.col);
+  return serializeImportValue(raw, mapping.col, dateOptions);
 }
 
 interface SheetResult {
@@ -731,6 +750,11 @@ export class DataImportProcessor {
       parserConfig.encoding,
     );
     const handler = getImportHandler(importType);
+    // The grid shows a field's own timezone only when EE is active (appInfo.ee)
+    const dateOptions = {
+      timezone: options.timezone,
+      applyFieldTimezone: Noco.isEE(),
+    };
 
     // Imports skip hooks for speed, so nothing listening for inserts ever fired
     // on CSV upload — not "record matches condition", not after-insert webhooks.
@@ -955,8 +979,7 @@ export class DataImportProcessor {
           err.stack,
         );
 
-        const isRowLevel =
-          err instanceof NcBaseErrorv2 && ROW_LEVEL_ERRORS.has(err.error);
+        const isRowLevel = isRowLevelImportError(err);
         const batchStartRow = processedRows - pending.length + 1;
         if (!isRowLevel) {
           stats.rowsFailed += pending.length;
@@ -1040,6 +1063,7 @@ export class DataImportProcessor {
             sourceRow[srcCol],
             mapping,
             importType,
+            dateOptions,
           );
         }
 

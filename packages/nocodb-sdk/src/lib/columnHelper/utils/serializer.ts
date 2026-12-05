@@ -24,6 +24,7 @@ import {
   normalizeLocaleNumericString,
 } from '~/lib/currencyHelpers';
 import { getSeparatorChars, resolveColumnSeparator } from './separator';
+import { serializeImportDateValue } from './date-time';
 import {
   applyNumberAbbreviation,
   extractNumberAbbreviation,
@@ -212,8 +213,17 @@ export const serializeCheckboxValue = (
  *
  * Link/LTAR columns are intentionally NOT handled here: importers resolve those
  * by display value in a separate link phase.
+ *
+ * `options.timezone`: the importing client's IANA zone, used to read a
+ * DateTime written in the field's format when the field has no zone of its own.
+ * `options.applyFieldTimezone`: false ignores the field's zone, matching an
+ * edition whose grid ignores it (defaults to true).
  */
-export const serializeImportValue = (raw: any, col: ColumnType) => {
+export const serializeImportValue = (
+  raw: any,
+  col: ColumnType,
+  options?: { timezone?: string; applyFieldTimezone?: boolean }
+) => {
   const value = raw === '' || raw === undefined || raw === null ? null : raw;
 
   switch (col?.uidt as UITypes) {
@@ -234,6 +244,14 @@ export const serializeImportValue = (raw: any, col: ColumnType) => {
         : serializeDurationValue(value as string, col);
     case UITypes.Attachment:
       return serializeAttachmentImportValue(value);
+    case UITypes.Date:
+    case UITypes.DateTime:
+      return serializeImportDateValue(
+        value,
+        col,
+        options?.timezone,
+        options?.applyFieldTimezone ?? true
+      );
     default:
       return value;
   }

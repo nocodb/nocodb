@@ -367,23 +367,23 @@ const MYSQL_CONVERSION_ERRORS = new Set([
   'WARN_DATA_TRUNCATED',
 ]);
 
+/** A value the column cannot take: pg data exception class 22, or the MySQL equivalents. */
+export function isDataConversionError(error: unknown): boolean {
+  if (!error || typeof error !== 'object') return false;
+  const code = String((error as { code?: unknown }).code);
+  return /^22[0-9A-Z]{3}$/.test(code) || MYSQL_CONVERSION_ERRORS.has(code);
+}
+
 /**
  * The driver's own reason when a stored value cannot take a column's new type
  * (pg data exception class 22, or the MySQL equivalents); undefined otherwise.
  */
 export function dataConversionErrorReason(error: unknown): string | undefined {
-  if (!error || typeof error !== 'object') return;
-  const { code, message, sqlMessage } = error as {
-    code?: unknown;
+  if (!isDataConversionError(error)) return;
+  const { message, sqlMessage } = error as {
     message?: unknown;
     sqlMessage?: unknown;
   };
-  if (
-    !/^22[0-9A-Z]{3}$/.test(String(code)) &&
-    !MYSQL_CONVERSION_ERRORS.has(String(code))
-  ) {
-    return;
-  }
   if (typeof sqlMessage === 'string') return sqlMessage.slice(0, 300);
   if (typeof message !== 'string') return;
   // Knex prefixes the SQL: `<query> - <driver message>`. The first ` - `

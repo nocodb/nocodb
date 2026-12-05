@@ -2,6 +2,7 @@
 import type { CloudFeaturesType } from '~/lib/types'
 
 const { $api } = useNuxtApp()
+const { t } = useI18n()
 
 const { isDark } = useTheme()
 
@@ -43,6 +44,20 @@ const cloudFeatures = computed(() => {
 
   return _cloudFeatures.value
 })
+
+const cloudFeatureKeys = new Map([
+  ['SAML based Single Sign-On', 'labels.cloudFeature.samlSingleSignOn'],
+  ['Form view branding', 'labels.cloudFeature.formViewBranding'],
+  ['Personal views', 'labels.cloudFeature.personalViews'],
+  ['Extensions', 'general.extensions'],
+  ['Scripts', 'general.scripts'],
+  ['AI Integrations', 'labels.cloudFeature.aiIntegrations'],
+])
+
+function cloudFeatureLabel(title: string) {
+  const key = cloudFeatureKeys.get(title)
+  return key ? t(key) : title
+}
 
 const onMouseover = async () => {
   if (isLoading.value) return
@@ -106,7 +121,7 @@ const onMouseover = async () => {
                   </span>
                 </span>
                 <span class="relative">
-                  {{ feature.Title }}
+                  {{ cloudFeatureLabel(feature.Title) }}
 
                   <div v-if="feature.Highlight" class="nc-plan-description-gradient" :class="{ 'nc-dark': isDark }"></div>
                 </span>

@@ -3,6 +3,7 @@ import {
   getEffectiveLookupColumn,
   getLookupResultType,
   getUITypesForLookupResultType,
+  resolveLookupDisplay,
 } from './get-lookup-result-type';
 import {
   getLinkRecordDisplayValue,
@@ -463,6 +464,34 @@ describe('Lookup chain ending at a Link', () => {
         displayColumn
       )
     ).toBe(link);
+  });
+
+  it('falls back to the display value when the custom column is unsupported', () => {
+    const params = build({ displayValueColumnId: 'date', pvIsDate: false });
+    const table3 = params.metas['base1:table3'];
+    table3.columns = [
+      titleCol,
+      { ...dateCol, uidt: UITypes.Attachment } as ColumnType,
+    ];
+    expect(resolveLookupLinkDisplayColumn(params)?.id).toBe('title');
+  });
+
+  it("skips the format until the Link's related table is loaded", () => {
+    const params = build({ displayValueColumnId: 'date', nested: true });
+    const innerLookup = params.metas['base1:table1'].columns[1];
+    const config = { display_type: UITypes.Date };
+
+    expect(
+      resolveLookupDisplay(config, innerLookup, params).linkDisplayColumn?.id
+    ).toBe('date');
+
+    const { 'base1:table3': _table3, ...withoutLinkTable } = params.metas;
+    const unresolved = resolveLookupDisplay(config, innerLookup, {
+      ...params,
+      metas: withoutLinkTable,
+    });
+    expect(unresolved.column).toBe(innerLookup);
+    expect(unresolved.linkDisplayColumn).toBeUndefined();
   });
 
   it('reads the display value out of a linked record', () => {

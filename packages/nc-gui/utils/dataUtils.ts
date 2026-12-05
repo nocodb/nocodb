@@ -6,7 +6,6 @@ import {
   dateFormats,
   encodeQueryFilterClause,
   getEffectiveDisplayColumn,
-  getEffectiveLookupColumn,
   getLinkRecordDisplayValue,
   getRenderAsTextFunForUiType,
   getRollupColumnMeta,
@@ -30,7 +29,7 @@ import {
   parseIntValue,
   parseProp,
   resolveCurrentUserToken,
-  resolveLookupLinkDisplayColumn,
+  resolveLookupDisplay,
   restoreEarlyYear,
   getLookupColumnType as sdkGetLookupColumnType,
   validateRowFilters as sdkValidateRowFilters,
@@ -1036,15 +1035,14 @@ export const getLookupValue = (modelValue: string | null | number | Array<any>, 
   // the resolved child column so number/date lookups honour the configured format.
   // A chain ending at a Link formats the Link's display column, read from each linked record
   const ownerMeta = meta?.value ?? meta
-  const linkDisplayColumn =
-    childColumn && col.uidt === UITypes.Lookup && ownerMeta && metas
-      ? resolveLookupLinkDisplayColumn({ col, meta: ownerMeta, metas })
-      : undefined
-  const effectiveChildColumn = childColumn ? getEffectiveLookupColumn(col?.meta, childColumn, linkDisplayColumn) : childColumn
-  const readValue = (v: any) =>
-    linkDisplayColumn && effectiveChildColumn !== childColumn
-      ? getLinkRecordDisplayValue(v, linkDisplayColumn)
-      : resolveRecordValue(v)
+  const { column: effectiveChildColumn, linkDisplayColumn } = childColumn
+    ? resolveLookupDisplay(
+        col?.meta,
+        childColumn,
+        col.uidt === UITypes.Lookup && ownerMeta && metas ? { col, meta: ownerMeta, metas } : null,
+      )
+    : { column: childColumn, linkDisplayColumn: undefined }
+  const readValue = (v: any) => (linkDisplayColumn ? getLinkRecordDisplayValue(v, linkDisplayColumn) : resolveRecordValue(v))
 
   if (Array.isArray(modelValue)) {
     return modelValue

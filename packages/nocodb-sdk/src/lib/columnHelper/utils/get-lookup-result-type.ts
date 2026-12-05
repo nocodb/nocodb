@@ -4,8 +4,10 @@ import { FormulaDataTypes } from '~/lib/formula/enums';
 import { getRollupResultUidt } from '~/lib/formula/rollupFormula';
 import { parseProp } from '~/lib/helperFunctions';
 import {
+  LookupLeafParams,
   resolveLookupLeafColumn,
   resolveLookupLinkDisplayColumn,
+  resolveLookupLinkTarget,
 } from './get-lookup-column-type';
 import {
   DisplayFormatConfig,
@@ -174,4 +176,38 @@ export function getEffectiveLookupColumn(
   return stillApplicable
     ? getEffectiveDisplayColumn(config, childColumn)
     : childColumn;
+}
+
+/**
+ * The column a Lookup's values render with, its format applied. A chain ending
+ * at a Link formats the Link's display column (values are its linked records,
+ * read with `getLinkRecordDisplayValue`); until that column resolves, the
+ * format is not applied.
+ */
+export function resolveLookupDisplay(
+  config: DisplayFormatConfig | null | undefined,
+  childColumn: ColumnType,
+  params: LookupLeafParams | null | undefined
+): { column: ColumnType; linkDisplayColumn?: ColumnType } {
+  if (!config?.display_type || !params) {
+    return { column: getEffectiveLookupColumn(config, childColumn) };
+  }
+
+  const leafParams = { ...params, visitedIds: new Set(params.visitedIds) };
+  if (!resolveLookupLinkTarget(leafParams)) {
+    return { column: getEffectiveLookupColumn(config, childColumn) };
+  }
+
+  const linkDisplayColumn = resolveLookupLinkDisplayColumn({
+    ...params,
+    visitedIds: new Set(params.visitedIds),
+  });
+  if (!linkDisplayColumn) return { column: childColumn };
+
+  const column = getEffectiveLookupColumn(
+    config,
+    childColumn,
+    linkDisplayColumn
+  );
+  return column === childColumn ? { column } : { column, linkDisplayColumn };
 }

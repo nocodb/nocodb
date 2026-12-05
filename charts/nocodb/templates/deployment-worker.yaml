@@ -26,7 +26,12 @@ spec:
         {{- include "nocodb.selectorLabels" . | nindent 8 }}
         app.kubernetes.io/component: worker
       annotations:
-        checksum/config: {{ toYaml (dict "nocodb" .Values.nocodb "smtp" .Values.smtp "sso" .Values.sso "ingress" .Values.ingress "externalDatabase" .Values.externalDatabase "externalRedis" .Values.externalRedis "auth" .Values.auth) | sha256sum }}
+        {{- $config := dict "nocodb" .Values.nocodb "smtp" .Values.smtp "sso" .Values.sso "ingress" .Values.ingress "externalDatabase" .Values.externalDatabase "externalRedis" .Values.externalRedis "auth" .Values.auth }}
+        {{- if .Values.httproute.enabled }}
+        {{- /* NC_SITE_URL can come from the first HTTPRoute hostname */}}
+        {{- $_ := set $config "httprouteHostnames" .Values.httproute.hostnames }}
+        {{- end }}
+        checksum/config: {{ toYaml $config | sha256sum }}
         {{- with .Values.worker.podAnnotations }}
         {{- toYaml . | nindent 8 }}
         {{- end }}

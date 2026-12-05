@@ -66,7 +66,7 @@ type ColumnReqWithMeta = ColumnReqType & {
   dtxp?: string;
 };
 
-type SelectChoiceV3 = { id?: string; title: string; color?: string };
+type SelectChoiceV3 = { id?: string; title: string; color?: string | null };
 
 type RecordId = string | number;
 
@@ -147,7 +147,10 @@ export function carrySelectChoiceIdentity(
     return {
       ...(match?.id ? { id: match.id } : {}),
       title: choice.title,
-      color: choice.color || match?.color || enumColors.get('light', index),
+      // a stored colourless choice stays colourless
+      color:
+        choice.color ||
+        (match ? match.color ?? null : enumColors.get('light', index)),
     };
   });
 }

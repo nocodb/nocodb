@@ -314,6 +314,21 @@ const normalizeSelectOptionTitles = (options?: { title?: any }[]): void => {
   }
 };
 
+// An existing option sent without `color` keeps its stored colour, null included.
+// Otherwise the re-insert fills in the palette colour for its position.
+const keepStoredSelectOptionColors = (
+  options?: { id?: string; color?: string | null }[],
+  stored?: { id?: string; color?: string | null }[],
+): void => {
+  if (!Array.isArray(options) || !Array.isArray(stored)) return;
+  const storedById = new Map(stored.map((o) => [o.id, o]));
+  for (const op of options) {
+    if (!op?.id || op.color !== undefined) continue;
+    const match = storedById.get(op.id);
+    if (match) op.color = match.color ?? null;
+  }
+};
+
 // True when this column is a SingleSelect backed by a native PostgreSQL enum
 // type (introspected from an external source, with the type name remembered
 // in internal_meta.pg_enum_type_name). For these columns option add/rename
@@ -2584,6 +2599,10 @@ export class ColumnsService implements IColumnsService {
 
       if (colBody.colOptions?.options) {
         normalizeSelectOptionTitles(colBody.colOptions.options);
+        keepStoredSelectOptionColors(
+          colBody.colOptions.options,
+          column.colOptions?.options,
+        );
 
         const supportedDrivers = [
           'mysql',

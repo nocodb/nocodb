@@ -1,6 +1,5 @@
 import {
   getCurrencySymbol,
-  getEffectiveLookupColumn,
   getSeparatorChars,
   isArrayShapeLtar,
   parseProp,
@@ -11,6 +10,7 @@ import type { ColumnType } from 'nocodb-sdk';
 import type Column from '~/models/Column';
 import type LinkToAnotherRecordColumn from '~/models/LinkToAnotherRecordColumn';
 import type LookupColumn from '~/models/LookupColumn';
+import { resolveLookupExportColumn } from '~/helpers/dataHelpers';
 
 // Excel format codes always spell grouping and decimals as `,` and `.`; Excel
 // renders them with the viewer's own regional separators.
@@ -134,10 +134,8 @@ async function singleRecordLookupTarget(column: Column) {
 
   // With an override this is a plain object whose uidt is never Lookup, so
   // `getColOptions` is only ever reached on the real Column instance.
-  return getEffectiveLookupColumn(
-    parseProp(column.meta),
-    lookupColumn,
-  ) as Column;
+  // A chain ending at a Link formats the Link's display column.
+  return (await resolveLookupExportColumn(column, lookupColumn)).column;
 }
 
 /**

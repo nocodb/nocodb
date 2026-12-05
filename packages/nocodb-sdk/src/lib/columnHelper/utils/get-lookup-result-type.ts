@@ -3,7 +3,12 @@ import UITypes from '~/lib/UITypes';
 import { FormulaDataTypes } from '~/lib/formula/enums';
 import { getRollupResultUidt } from '~/lib/formula/rollupFormula';
 import { parseProp } from '~/lib/helperFunctions';
-import { resolveLookupLeafColumn } from './get-lookup-column-type';
+import {
+  LookupLeafParams,
+  resolveLookupLeafColumn,
+  resolveLookupLinkDisplayColumn,
+  resolveLookupLinkTarget,
+} from './get-lookup-column-type';
 import {
   DisplayFormatConfig,
   getEffectiveDisplayColumn,
@@ -104,7 +109,8 @@ export function getColumnResultType(
 
 /**
  * Resolve the result type of a Lookup column for the Formatting tab — follows the
- * relation + nested-lookup chain to the leaf column, then unwraps Formula/Rollup.
+ * relation + nested-lookup chain to the leaf column (through a terminal Link to the
+ * column it displays), then unwraps Formula/Rollup.
  */
 export function getLookupResultType(params: {
   col: ColumnType;
@@ -113,7 +119,12 @@ export function getLookupResultType(params: {
   baseId?: string;
   visitedIds?: Set<string>;
 }): UITypes | null {
-  return getColumnResultType(resolveLookupLeafColumn(params));
+  return getColumnResultType(
+    resolveLookupLinkDisplayColumn({
+      ...params,
+      visitedIds: new Set(params.visitedIds),
+    }) ?? resolveLookupLeafColumn(params)
+  );
 }
 
 /**
@@ -129,12 +140,26 @@ export function getLookupResultType(params: {
  * result type can't always be resolved from the child column alone (e.g. unloaded
  * colOptions on the backend, or a nested lookup), so the override is applied for them
  * as before rather than risk dropping a valid override.
+ *
+ * When the chain ends at a Link, pass its display column (from
+ * `resolveLookupLinkDisplayColumn`): the override is checked against it and the
+ * formatted display column is returned, so callers must read each value out of its
+ * linked record (`getLinkRecordDisplayValue`).
  */
 export function getEffectiveLookupColumn(
   config: DisplayFormatConfig | null | undefined,
-  childColumn: ColumnType
+  childColumn: ColumnType,
+  linkDisplayColumn?: ColumnType
 ): ColumnType {
   if (!childColumn || !config?.display_type) return childColumn;
+
+  if (linkDisplayColumn) {
+    return getUITypesForLookupResultType(
+      getColumnResultType(linkDisplayColumn)
+    ).includes(config.display_type as UITypes)
+      ? getEffectiveDisplayColumn(config, linkDisplayColumn)
+      : childColumn;
+  }
 
   const isComputedChild = [
     UITypes.Lookup,
@@ -151,4 +176,38 @@ export function getEffectiveLookupColumn(
   return stillApplicable
     ? getEffectiveDisplayColumn(config, childColumn)
     : childColumn;
+}
+
+/**
+ * The column a Lookup's values render with, its format applied. A chain ending
+ * at a Link formats the Link's display column (values are its linked records,
+ * read with `getLinkRecordDisplayValue`); until that column resolves, the
+ * format is not applied.
+ */
+export function resolveLookupDisplay(
+  config: DisplayFormatConfig | null | undefined,
+  childColumn: ColumnType,
+  params: LookupLeafParams | null | undefined
+): { column: ColumnType; linkDisplayColumn?: ColumnType } {
+  if (!config?.display_type || !params) {
+    return { column: getEffectiveLookupColumn(config, childColumn) };
+  }
+
+  const leafParams = { ...params, visitedIds: new Set(params.visitedIds) };
+  if (!resolveLookupLinkTarget(leafParams)) {
+    return { column: getEffectiveLookupColumn(config, childColumn) };
+  }
+
+  const linkDisplayColumn = resolveLookupLinkDisplayColumn({
+    ...params,
+    visitedIds: new Set(params.visitedIds),
+  });
+  if (!linkDisplayColumn) return { column: childColumn };
+
+  const column = getEffectiveLookupColumn(
+    config,
+    childColumn,
+    linkDisplayColumn
+  );
+  return column === childColumn ? { column } : { column, linkDisplayColumn };
 }

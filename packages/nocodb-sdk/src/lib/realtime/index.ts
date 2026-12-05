@@ -419,6 +419,14 @@ export interface RealtimeUser {
   email?: string;
   display_name?: string;
   meta?: Record<string, any> | null;
+  /** A signed-out visitor on a shared view; `id` is a per-connection id, not a user id. */
+  anonymous?: boolean;
+}
+
+/** Handshake args for a signed-out visitor on a shared view — presence-only connection. */
+export interface PublicViewHandshakeArgs {
+  sharedViewUuid: string;
+  password?: string;
 }
 
 /**

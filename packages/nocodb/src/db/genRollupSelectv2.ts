@@ -130,7 +130,23 @@ export default async function genRollupSelectv2(param: {
   profiler.log('cloneAndAdd done');
 
   if (column && (await readsHiddenTable(context, column))) {
-    const qb = knex.select(knex.raw('NULL'));
+    const numericRollupFns = new Set([
+      'count',
+      'countDistinct',
+      'countEmpty',
+      'countNotEmpty',
+      'countAll',
+      'sum',
+      'sumDistinct',
+      'avg',
+      'avgDistinct',
+    ]);
+    const nullExpr =
+      baseModelSqlv2.isPg &&
+      numericRollupFns.has(columnOptions.rollup_function as string)
+        ? 'CAST(NULL AS numeric)'
+        : 'NULL';
+    const qb = knex.select(knex.raw(nullExpr));
     return {
       builder: baseModelSqlv2.isOracle ? qb.from(knex.raw('dual')) : qb,
     };

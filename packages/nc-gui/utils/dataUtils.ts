@@ -7,6 +7,7 @@ import {
   encodeQueryFilterClause,
   getEffectiveDisplayColumn,
   getEffectiveLookupColumn,
+  getLinkRecordDisplayValue,
   getRenderAsTextFunForUiType,
   getRollupColumnMeta,
   getRollupFormulaDisplayColumn,
@@ -29,6 +30,7 @@ import {
   parseIntValue,
   parseProp,
   resolveCurrentUserToken,
+  resolveLookupLinkDisplayColumn,
   restoreEarlyYear,
   getLookupColumnType as sdkGetLookupColumnType,
   validateRowFilters as sdkValidateRowFilters,
@@ -1032,13 +1034,23 @@ export const getLookupValue = (modelValue: string | null | number | Array<any>, 
 
   // Apply the lookup column's own formatting override (meta.display_type) on top of
   // the resolved child column so number/date lookups honour the configured format.
-  const effectiveChildColumn = childColumn ? getEffectiveLookupColumn(col?.meta, childColumn) : childColumn
+  // A chain ending at a Link formats the Link's display column, read from each linked record
+  const ownerMeta = meta?.value ?? meta
+  const linkDisplayColumn =
+    childColumn && col.uidt === UITypes.Lookup && ownerMeta && metas
+      ? resolveLookupLinkDisplayColumn({ col, meta: ownerMeta, metas })
+      : undefined
+  const effectiveChildColumn = childColumn ? getEffectiveLookupColumn(col?.meta, childColumn, linkDisplayColumn) : childColumn
+  const readValue = (v: any) =>
+    linkDisplayColumn && effectiveChildColumn !== childColumn
+      ? getLinkRecordDisplayValue(v, linkDisplayColumn)
+      : resolveRecordValue(v)
 
   if (Array.isArray(modelValue)) {
     return modelValue
       .map((v) => {
         // eslint-disable-next-line @typescript-eslint/no-use-before-define
-        return parsePlainCellValue(resolveRecordValue(v), { ...params, col: effectiveChildColumn!, meta: childMeta })
+        return parsePlainCellValue(readValue(v), { ...params, col: effectiveChildColumn!, meta: childMeta })
       })
       .join(', ')
   }
@@ -1055,7 +1067,7 @@ export const getLookupValue = (modelValue: string | null | number | Array<any>, 
   }
 
   // eslint-disable-next-line @typescript-eslint/no-use-before-define
-  return parsePlainCellValue(resolveRecordValue(modelValue), { ...params, col: effectiveChildColumn, meta: childMeta })
+  return parsePlainCellValue(readValue(modelValue), { ...params, col: effectiveChildColumn, meta: childMeta })
 }
 
 export function getLookupColumnType(

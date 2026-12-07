@@ -1,6 +1,7 @@
 import {
   convertMS2Duration,
   getEffectiveLookupColumn,
+  getLinkRecordDisplayValue,
   getRollupFormulaDisplayColumn,
   isLinksOrLTAR,
   isRollupFormula,
@@ -244,15 +245,22 @@ export async function serializeCellValue(
         // number/date format — but only when the override is still valid for the
         // child's current result type; falls back to the child column otherwise (no
         // override set, or a stale override after the looked-up field changed type).
+        // A chain ending at a Link formats the Link's display column instead.
+        const linkDisplayColumn = await getLookupLinkDisplayColumn(column);
         const effectiveColumn = getEffectiveLookupColumn(
           parseProp(column.meta),
           lookupColumn as unknown as ColumnType,
+          linkDisplayColumn,
         ) as unknown as Column;
+        const readsLinkRecord =
+          !!linkDisplayColumn && effectiveColumn !== lookupColumn;
 
         const items = await Promise.all(
           [...(Array.isArray(value) ? value : [value])].map(async (v) =>
             serializeCellValue(refContext, {
-              value: v,
+              value: readsLinkRecord
+                ? getLinkRecordDisplayValue(v, linkDisplayColumn)
+                : v,
               column: effectiveColumn,
               siteUrl,
               locale,
@@ -363,7 +371,8 @@ export async function serializeCellValue(
   }
 }
 
-async function linkDisplayValue(column: Column, value: any) {
+// The column a Link shows per linked record.
+async function getLinkDisplayColumn(column: Column) {
   const colOptions = await column.getColOptions<LinkToAnotherRecordColumn>();
   const relatedModel = await colOptions.getRelatedTable();
   await relatedModel.getColumns();
@@ -376,7 +385,32 @@ async function linkDisplayValue(column: Column, value: any) {
           isSupportedDisplayValueColumn(c),
       )
     : undefined;
-  const displayCol = overrideCol ?? relatedModel.displayValue;
+  return overrideCol ?? relatedModel.displayValue;
+}
+
+/**
+ * For a Lookup whose chain (through nested Lookups) ends at a Link, the
+ * Link's display column; its values are that table's record objects.
+ */
+export async function getLookupLinkDisplayColumn(
+  column: Column,
+): Promise<Column | undefined> {
+  let leaf: Column | undefined = column;
+  const visited = new Set<string>();
+  while (leaf?.uidt === UITypes.Lookup && !visited.has(leaf.id)) {
+    visited.add(leaf.id);
+    const colOptions: LookupColumn = await leaf.getColOptions<LookupColumn>();
+    if (!colOptions || colOptions.error) return undefined;
+    leaf = await colOptions.getLookupColumn();
+  }
+  if (!leaf || !isLinksOrLTAR(leaf)) return undefined;
+
+  const displayCol = await getLinkDisplayColumn(leaf);
+  return displayCol && !isLinksOrLTAR(displayCol) ? displayCol : undefined;
+}
+
+async function linkDisplayValue(column: Column, value: any) {
+  const displayCol = await getLinkDisplayColumn(column);
   return joinCellItems(
     await Promise.all(
       [...(Array.isArray(value) ? value : [value])].map((v) =>

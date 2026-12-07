@@ -1,26 +1,29 @@
-import { ColumnType, LookupType } from '~/lib/Api';
-import UITypes from '~/lib/UITypes';
+import { ColumnType, LinkToAnotherRecordType, LookupType } from '~/lib/Api';
+import UITypes, { isLinksOrLTAR } from '~/lib/UITypes';
 import { getMetaWithCompositeKey } from '~/lib/helpers/metaHelpers';
 
-/**
- * Resolve the leaf column a Lookup ultimately points at, following nested Lookup
- * chains (Lookup -> Lookup -> … -> X). Returns the first non-Lookup target column
- * (which may itself be a Formula/Rollup/etc.), or null when it cannot be resolved
- * (e.g. external base, missing meta, circular chain).
- */
-export function resolveLookupLeafColumn({
-  col,
-  meta,
-  metas,
-  baseId,
-  visitedIds = new Set<string>(),
-}: {
+interface LookupLeafParams {
   col: ColumnType;
   meta: { columns?: ColumnType[]; base_id?: string };
   metas: Record<string, any>;
   baseId?: string;
   visitedIds?: Set<string>;
-}): ColumnType | null | undefined {
+}
+
+interface LookupLeaf {
+  column: ColumnType;
+  // table the leaf column belongs to
+  meta: { columns?: ColumnType[]; base_id?: string };
+  baseId?: string;
+}
+
+function resolveLookupLeaf({
+  col,
+  meta,
+  metas,
+  baseId,
+  visitedIds = new Set<string>(),
+}: LookupLeafParams): LookupLeaf | null {
   const currentBaseId = baseId || meta?.base_id;
 
   const colOptions = col.colOptions as LookupType;
@@ -28,12 +31,14 @@ export function resolveLookupLeafColumn({
     ? meta?.columns?.find((c) => c.id === colOptions.fk_relation_column_id)
         ?.colOptions
     : null;
+  const relatedBaseId =
+    // A cross-base link's related table lives under its own base.
+    relationColumnOptions?.fk_related_base_id || currentBaseId;
   const relatedTableMeta =
     relationColumnOptions?.fk_related_model_id &&
     getMetaWithCompositeKey(
       metas,
-      // A cross-base link's related table lives under its own base.
-      relationColumnOptions.fk_related_base_id || currentBaseId,
+      relatedBaseId,
       relationColumnOptions.fk_related_model_id as string
     );
 
@@ -41,33 +46,107 @@ export function resolveLookupLeafColumn({
     (c: ColumnType) => c.id === colOptions.fk_lookup_column_id
   ) as ColumnType | undefined;
 
+  if (!childColumn) return null;
+
   // if child column is a lookup column, recurse to find the leaf column while
   // guarding against circular dependencies
   if (
-    childColumn &&
     childColumn.uidt === UITypes.Lookup &&
     !visitedIds.has(childColumn.id) &&
     relatedTableMeta?.columns
   ) {
     visitedIds.add(childColumn.id);
-    return resolveLookupLeafColumn({
+    return resolveLookupLeaf({
       col: childColumn,
       meta: relatedTableMeta as { columns: ColumnType[]; base_id?: string },
       metas,
-      baseId: relatedTableMeta?.base_id || baseId,
+      baseId: relatedTableMeta?.base_id || relatedBaseId,
       visitedIds,
     });
   }
 
-  return childColumn ?? null;
+  return {
+    column: childColumn,
+    meta: relatedTableMeta,
+    baseId: relatedTableMeta?.base_id || relatedBaseId,
+  };
 }
 
-export function getLookupColumnType(params: {
-  col: ColumnType;
-  meta: { columns?: ColumnType[]; base_id?: string };
-  metas: Record<string, any>;
-  baseId?: string;
-  visitedIds?: Set<string>;
-}): UITypes | null | undefined {
+/**
+ * Resolve the leaf column a Lookup ultimately points at, following nested Lookup
+ * chains (Lookup -> Lookup -> … -> X). Returns the first non-Lookup target column
+ * (which may itself be a Formula/Rollup/etc.), or null when it cannot be resolved
+ * (e.g. external base, missing meta, circular chain).
+ */
+export function resolveLookupLeafColumn(
+  params: LookupLeafParams
+): ColumnType | null | undefined {
+  return resolveLookupLeaf(params)?.column ?? null;
+}
+
+/**
+ * The column a Link shows for each linked record: its custom display value
+ * column, else the related table's display value.
+ */
+export function getLinkDisplayColumn(
+  linkColumn: ColumnType,
+  relatedTableMeta: { columns?: ColumnType[] } | null | undefined
+): ColumnType | undefined {
+  const columns = relatedTableMeta?.columns;
+  if (!columns) return undefined;
+
+  const customId = (linkColumn.colOptions as LinkToAnotherRecordType)
+    ?.fk_display_value_column_id;
+
+  return (
+    (customId && columns.find((c) => c.id === customId)) ||
+    columns.find((c) => c.pv)
+  );
+}
+
+/**
+ * For a Lookup whose chain ends at a Link, the related table's display column.
+ * Values of such a Lookup are that table's record objects. Undefined when the
+ * chain ends elsewhere, or the display column is itself a link.
+ */
+export function resolveLookupLinkDisplayColumn(
+  params: LookupLeafParams
+): ColumnType | undefined {
+  const leaf = resolveLookupLeaf(params);
+  if (!leaf || !isLinksOrLTAR(leaf.column)) return undefined;
+
+  const linkOptions = leaf.column.colOptions as LinkToAnotherRecordType;
+  if (!linkOptions?.fk_related_model_id) return undefined;
+
+  const relatedTableMeta = getMetaWithCompositeKey(
+    params.metas,
+    linkOptions.fk_related_base_id || leaf.baseId,
+    linkOptions.fk_related_model_id
+  );
+
+  const displayColumn = getLinkDisplayColumn(leaf.column, relatedTableMeta);
+  if (!displayColumn || isLinksOrLTAR(displayColumn)) return undefined;
+
+  return displayColumn;
+}
+
+/** Value of `displayColumn` in a linked record object. */
+export function getLinkRecordDisplayValue(
+  record: unknown,
+  displayColumn: ColumnType
+): unknown {
+  if (!record || typeof record !== 'object' || Array.isArray(record))
+    return record;
+
+  const value = record as Record<string, unknown>;
+  if (displayColumn.title && displayColumn.title in value)
+    return value[displayColumn.title];
+
+  return displayColumn.id ? value[displayColumn.id] : undefined;
+}
+
+export function getLookupColumnType(
+  params: LookupLeafParams
+): UITypes | null | undefined {
   return (resolveLookupLeafColumn(params)?.uidt as UITypes) || null;
 }

@@ -461,6 +461,7 @@ const updateCollaborator = async (collab: any, roles: ProjectRoles) => {
         details,
         role: roles,
         triggerSource: 'project-members',
+        errorMessage: errorInfo.message,
       })
     } else {
       message.error(errorInfo.message)

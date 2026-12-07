@@ -16,6 +16,7 @@ import { JobsMap } from '~/modules/jobs/jobs-map.service';
 import { JobsEventService } from '~/modules/jobs/jobs-event.service';
 import { JobStatus } from '~/interface/Jobs';
 import { TelemetryService } from '~/services/telemetry.service';
+import { runInPerfScope } from '~/helpers/perf/perfTripwires';
 
 const NC_WORKER_CONCURRENCY = parseWorkerConcurrency(
   process.env.NC_WORKER_CONCURRENCY,
@@ -109,7 +110,16 @@ export class JobsProcessor {
         incremented = true;
       }
 
-      const result = await processor[fn](job);
+      const result = await runInPerfScope(
+        {
+          kind: 'job',
+          label: jobName,
+          ref: job.id?.toString(),
+          workspaceId: job.data?.context?.workspace_id,
+          baseId: job.data?.context?.base_id,
+        },
+        () => processor[fn](job),
+      );
       return result;
     } catch (e) {
       this.logger.error(`Error processing job ${jobName}`, e);

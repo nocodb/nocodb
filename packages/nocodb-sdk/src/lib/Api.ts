@@ -3523,6 +3523,28 @@ export interface FieldOptionsPercentV3Type {
    * @max 8
    */
   precision?: number;
+  /**
+   * Progress bar fill colour as a hex code (e.g. `#36BFFF`), used when no `progress_color_conditions` rule matches. Only applies when `show_as_progress` is enabled.
+   * @pattern ^#([0-9A-Fa-f]{3}|[0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})$
+   */
+  progress_color?: string;
+  /** Ordered colour rules for the progress bar. The first rule whose conditions match sets the colour; otherwise `progress_color` is used. Only applies when `show_as_progress` is enabled. */
+  progress_color_conditions?: {
+    id?: string;
+    /**
+     * Hex colour applied when the rule matches.
+     * @pattern ^#([0-9A-Fa-f]{3}|[0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})$
+     */
+    color: string;
+    /** How the rule's conditions combine. Defaults to `and`. */
+    logical_op?: 'and' | 'or';
+    conditions: {
+      id?: string;
+      comparison_op: 'eq' | 'neq' | 'lt' | 'gt' | 'lte' | 'gte';
+      /** Compared with the stored value in percent units (50 means 50%). */
+      value: number | null;
+    }[];
+  }[];
 }
 
 /**

@@ -1,12 +1,13 @@
 import { Logger } from '@nestjs/common';
+import { isProfilerEnabled } from '~/helpers/profiler';
 
 const perfLogger = new Logger('Perf');
 
 /**
  * Per-stage wall-clock timer for hot read/write paths.
  *
- * Enable with `NC_PERF_LOG=true` (also honoured: any `ENABLE_PROFILER` value,
- * for parity with {@link Profiler}). When disabled, {@link StageTimer.start}
+ * Enable with `NC_PERF_LOG=true`, or `ENABLE_PROFILER` matching `stage-timer`
+ * (`*` included). When disabled, {@link StageTimer.start}
  * returns `null` so every `timer?.mark()` / `timer?.end()` collapses to a cheap
  * null check — effectively zero overhead in production.
  *
@@ -18,8 +19,10 @@ const perfLogger = new Logger('Perf');
  * `toJSON()` exposes the same breakdown for surfacing in a response `stats`
  * block so the split is visible client-side without trawling server logs.
  */
-export const PERF_LOG_ENABLED =
-  process.env.NC_PERF_LOG === 'true' || !!process.env.ENABLE_PROFILER;
+export const perfLogEnabled = () =>
+  process.env.NC_PERF_LOG === 'true' || isProfilerEnabled('stage-timer');
+
+export const PERF_LOG_ENABLED = perfLogEnabled();
 
 export class StageTimer {
   private readonly t0 = process.hrtime.bigint();

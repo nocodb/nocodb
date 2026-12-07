@@ -1,5 +1,18 @@
 import { nanoid } from 'nanoid';
 import { match } from 'minimatch';
+
+// ENABLE_PROFILER: comma-separated globs of profiler ids; `*` is every id but `DEBUG:*`.
+export function isProfilerEnabled(id: string) {
+  const keys = process.env.ENABLE_PROFILER;
+  if (!keys) return false;
+  return keys
+    .split(',')
+    .map((k) => k.trim())
+    .some((k) =>
+      k === '*' ? !id.startsWith('DEBUG:') : match([id], k).length > 0,
+    );
+}
+
 export class Profiler {
   protected constructor(
     protected info: {
@@ -7,17 +20,7 @@ export class Profiler {
       suffix?: string;
     },
   ) {
-    if (process.env.ENABLE_PROFILER) {
-      for (const enableKey of process.env.ENABLE_PROFILER.split(',')) {
-        if (enableKey === '*' && !info.id.startsWith('DEBUG:')) {
-          this.isEnabled = true;
-          break;
-        } else if (match([info.id], process.env.ENABLE_PROFILER).length > 0) {
-          this.isEnabled = true;
-          break;
-        }
-      }
-    }
+    this.isEnabled = isProfilerEnabled(info.id);
 
     if (this.isEnabled) {
       console.time(this.getInfoId());

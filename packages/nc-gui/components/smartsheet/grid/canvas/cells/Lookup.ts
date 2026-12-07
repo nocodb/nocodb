@@ -3,13 +3,13 @@ import {
   NC_ERROR_SENTINEL,
   RelationTypes,
   UITypes,
-  getEffectiveLookupColumn,
   getLinkRecordDisplayValue,
   getMetaWithCompositeKey,
   isBtLikeV2Junction,
   isLinksOrLTAR,
   isVirtualCol,
-  resolveLookupLinkDisplayColumn,
+  resolveLookupDisplay,
+  resolveLookupLinkTarget,
 } from 'nocodb-sdk'
 import type { ColumnType, FormulaType, LinkToAnotherRecordType, LookupType, TableType } from 'nocodb-sdk'
 import { getRelatedBaseId, getSingleMultiselectColOptions, getUserColOptions, renderAsCellLookupOrLtarValue } from '../utils/cell'
@@ -157,28 +157,26 @@ export const LookupCellRenderer: CellRenderer = {
 
     // A chain ending at a Link formats the Link's display column instead
     const lookupOwnerMeta = getMetaWithCompositeKey(metas, meta?.base_id, column.fk_model_id)
-    const leafLinkColumn = isLinksOrLTAR(lookupColumn) ? lookupColumn : nestedLeafColumn
-    if (leafLinkColumn && isLinksOrLTAR(leafLinkColumn) && tableMetaLoader) {
-      const leafLinkOptions = leafLinkColumn.colOptions as LinkToAnotherRecordType
-      const leafLinkBaseId = leafLinkOptions?.fk_related_base_id || relatedBaseId
-      if (
-        leafLinkOptions?.fk_related_model_id &&
-        !getMetaWithCompositeKey(metas, leafLinkBaseId, leafLinkOptions.fk_related_model_id) &&
-        !tableMetaLoader.isLoading(leafLinkOptions.fk_related_model_id, leafLinkBaseId)
-      ) {
-        tableMetaLoader.getTableMeta(leafLinkOptions.fk_related_model_id, leafLinkBaseId)
-      }
+    const lookupParams = lookupOwnerMeta ? { col: column, meta: lookupOwnerMeta, metas } : null
+    const linkTarget = lookupParams && parseProp(column.meta)?.display_type ? resolveLookupLinkTarget(lookupParams) : undefined
+    if (
+      linkTarget &&
+      tableMetaLoader &&
+      !getMetaWithCompositeKey(metas, linkTarget.relatedBaseId, linkTarget.relatedModelId) &&
+      !tableMetaLoader.isLoading(linkTarget.relatedModelId, linkTarget.relatedBaseId)
+    ) {
+      tableMetaLoader.getTableMeta(linkTarget.relatedModelId, linkTarget.relatedBaseId)
     }
-    const linkDisplayColumn =
-      lookupOwnerMeta && (isLinksOrLTAR(lookupColumn) || lookupColumn.uidt === UITypes.Lookup)
-        ? resolveLookupLinkDisplayColumn({ col: column, meta: lookupOwnerMeta, metas })
-        : undefined
 
     // Apply the lookup column's own formatting override (meta.display_type +
     // meta.display_column_meta) on top of the resolved child column. For number/date
     // result types this swaps in the chosen display type + format meta; otherwise the
     // child column is returned unchanged so its native formatting is inherited.
-    const effectiveLookupColumn = getEffectiveLookupColumn(parseProp(column.meta), lookupColumn, linkDisplayColumn)
+    const { column: effectiveLookupColumn, linkDisplayColumn } = resolveLookupDisplay(
+      parseProp(column.meta),
+      lookupColumn,
+      lookupParams,
+    )
 
     // getEffectiveDisplayColumn returns a new object only when an override is active.
     const hasDisplayOverride = effectiveLookupColumn !== lookupColumn

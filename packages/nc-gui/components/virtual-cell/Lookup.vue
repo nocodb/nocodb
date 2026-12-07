@@ -4,11 +4,10 @@ import {
   FormulaDataTypes,
   RelationTypes,
   UITypes,
-  getEffectiveLookupColumn,
   getLinkRecordDisplayValue,
-  isLinksOrLTAR,
   isVirtualCol,
-  resolveLookupLinkDisplayColumn,
+  resolveLookupDisplay,
+  resolveLookupLinkTarget,
 } from 'nocodb-sdk'
 
 const { getMeta, getMetaByKey, metas } = useMetas()
@@ -116,22 +115,21 @@ const lookupColumn = computed<ColumnType | undefined>(() => {
 })
 
 // A chain ending at a Link formats the Link's display column; values are its linked records
-const linkDisplayColumn = computed(() => {
+const lookupParams = computed(() => {
   const ownerMeta = column.value?.fk_model_id ? getMetaByKey(parentMeta.value?.base_id, column.value.fk_model_id) : undefined
-  if (!ownerMeta || !lookupColumn.value) return undefined
-  if (!isLinksOrLTAR(lookupColumn.value) && lookupColumn.value.uidt !== UITypes.Lookup) return undefined
-
-  return resolveLookupLinkDisplayColumn({ col: column.value, meta: ownerMeta, metas: metas.value })
+  return ownerMeta ? { col: column.value, meta: ownerMeta, metas: metas.value } : null
 })
+
+const lookupDisplay = computed(() =>
+  lookupColumn.value ? resolveLookupDisplay(column.value?.meta, lookupColumn.value, lookupParams.value) : undefined,
+)
+
+const linkDisplayColumn = computed(() => lookupDisplay.value?.linkDisplayColumn)
 
 // Apply the lookup column's own formatting override (meta.display_type +
 // meta.display_column_meta) on top of the resolved child column. Returns the same
 // child column reference when no override is configured (inherit-by-default).
-const effectiveLookupColumn = computed(() =>
-  lookupColumn.value
-    ? getEffectiveLookupColumn(column.value?.meta, lookupColumn.value, linkDisplayColumn.value)
-    : lookupColumn.value,
-)
+const effectiveLookupColumn = computed(() => lookupDisplay.value?.column ?? lookupColumn.value)
 
 // True when a number/date formatting override is active — the value then renders as
 // a plain scalar cell of the chosen display type, even for computed Formula/Rollup
@@ -225,15 +223,14 @@ watch(
 
 // A chain ending at a Link needs the Link's related table to resolve linkDisplayColumn
 watch(
-  lookupLeafColumn,
-  async (leaf) => {
-    if (!leaf || !isLinksOrLTAR(leaf) || !parseProp(column.value?.meta)?.display_type) return
+  lookupParams,
+  async (params) => {
+    if (!params || !parseProp(column.value?.meta)?.display_type) return
 
-    const linkOptions = leaf.colOptions as LinkToAnotherRecordType
-    const baseId = linkOptions?.fk_related_base_id || lookupTableMeta.value?.base_id || parentMeta.value?.base_id
-    if (!baseId || !linkOptions?.fk_related_model_id || getMetaByKey(baseId, linkOptions.fk_related_model_id)) return
+    const target = resolveLookupLinkTarget(params)
+    if (!target?.relatedBaseId || getMetaByKey(target.relatedBaseId, target.relatedModelId)) return
 
-    await getMeta({ baseId, tableIdOrTitle: linkOptions.fk_related_model_id, disableError: true })
+    await getMeta({ baseId: target.relatedBaseId, tableIdOrTitle: target.relatedModelId, disableError: true })
   },
   { immediate: true },
 )

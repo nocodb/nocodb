@@ -1,8 +1,11 @@
 import { ColumnType, LinkToAnotherRecordType, LookupType } from '~/lib/Api';
-import UITypes, { isLinksOrLTAR } from '~/lib/UITypes';
+import UITypes, {
+  isLinksOrLTAR,
+  isSupportedDisplayValueColumn,
+} from '~/lib/UITypes';
 import { getMetaWithCompositeKey } from '~/lib/helpers/metaHelpers';
 
-interface LookupLeafParams {
+export interface LookupLeafParams {
   col: ColumnType;
   meta: { columns?: ColumnType[]; base_id?: string };
   metas: Record<string, any>;
@@ -98,33 +101,62 @@ export function getLinkDisplayColumn(
   const customId = (linkColumn.colOptions as LinkToAnotherRecordType)
     ?.fk_display_value_column_id;
 
+  // An unsupported custom column falls back to the display value, as the backend does
   return (
-    (customId && columns.find((c) => c.id === customId)) ||
+    (customId &&
+      columns.find(
+        (c) => c.id === customId && isSupportedDisplayValueColumn(c)
+      )) ||
     columns.find((c) => c.pv)
   );
 }
 
 /**
- * For a Lookup whose chain ends at a Link, the related table's display column.
- * Values of such a Lookup are that table's record objects. Undefined when the
- * chain ends elsewhere, or the display column is itself a link.
+ * For a Lookup whose chain ends at a Link: that Link and where its related
+ * table's meta lives. Undefined when the chain ends elsewhere.
  */
-export function resolveLookupLinkDisplayColumn(
-  params: LookupLeafParams
-): ColumnType | undefined {
+export function resolveLookupLinkTarget(params: LookupLeafParams):
+  | {
+      linkColumn: ColumnType;
+      relatedModelId: string;
+      relatedBaseId?: string;
+    }
+  | undefined {
   const leaf = resolveLookupLeaf(params);
   if (!leaf || !isLinksOrLTAR(leaf.column)) return undefined;
 
   const linkOptions = leaf.column.colOptions as LinkToAnotherRecordType;
   if (!linkOptions?.fk_related_model_id) return undefined;
 
+  return {
+    linkColumn: leaf.column,
+    relatedModelId: linkOptions.fk_related_model_id,
+    relatedBaseId: linkOptions.fk_related_base_id || leaf.baseId,
+  };
+}
+
+/**
+ * For a Lookup whose chain ends at a Link, the related table's display column.
+ * Values of such a Lookup are that table's record objects. Undefined when the
+ * chain ends elsewhere, the related meta is not loaded, or the display column
+ * is itself a link.
+ */
+export function resolveLookupLinkDisplayColumn(
+  params: LookupLeafParams
+): ColumnType | undefined {
+  const target = resolveLookupLinkTarget(params);
+  if (!target) return undefined;
+
   const relatedTableMeta = getMetaWithCompositeKey(
     params.metas,
-    linkOptions.fk_related_base_id || leaf.baseId,
-    linkOptions.fk_related_model_id
+    target.relatedBaseId,
+    target.relatedModelId
   );
 
-  const displayColumn = getLinkDisplayColumn(leaf.column, relatedTableMeta);
+  const displayColumn = getLinkDisplayColumn(
+    target.linkColumn,
+    relatedTableMeta
+  );
   if (!displayColumn || isLinksOrLTAR(displayColumn)) return undefined;
 
   return displayColumn;

@@ -1,10 +1,28 @@
 import { ColumnType, LinkToAnotherRecordType, LookupType } from '~/lib/Api';
 import UITypes, {
+  isBtLikeV2Junction,
   isLinksOrLTAR,
-  isSingleRecordLinkColumn,
   isSupportedDisplayValueColumn,
 } from '~/lib/UITypes';
+import { LinksVersion, RelationTypes } from '~/lib/globals';
 import { getMetaWithCompositeKey } from '~/lib/helpers/metaHelpers';
+
+/**
+ * A link whose Lookup yields one record per row: V2 bt/oo/mo, V1 bt and either
+ * side of a V1 one-to-one. hm/mm look up as counts or nested arrays.
+ */
+export function isLinkToOneRecord(col: ColumnType | null | undefined) {
+  if (!col || !isLinksOrLTAR(col) || !col.colOptions) return false;
+
+  const opts = col.colOptions as LinkToAnotherRecordType;
+  if (opts.version == LinksVersion.V2) return isBtLikeV2Junction(col);
+
+  return (
+    col.uidt === UITypes.LinkToAnotherRecord &&
+    (opts.type === RelationTypes.BELONGS_TO ||
+      opts.type === RelationTypes.ONE_TO_ONE)
+  );
+}
 
 export interface LookupLeafParams {
   col: ColumnType;
@@ -124,8 +142,7 @@ export function resolveLookupLinkTarget(params: LookupLeafParams):
     }
   | undefined {
   const leaf = resolveLookupLeaf(params);
-  // hm/mm links look up as counts or nested arrays, not records
-  if (!leaf || !isSingleRecordLinkColumn(leaf.column)) return undefined;
+  if (!leaf || !isLinkToOneRecord(leaf.column)) return undefined;
 
   const linkOptions = leaf.column.colOptions as LinkToAnotherRecordType;
   if (!linkOptions?.fk_related_model_id) return undefined;
@@ -208,7 +225,7 @@ export function getLookupChainMissingMeta(
     baseId = relatedMeta.base_id || relatedBaseId;
   }
 
-  if (!isSingleRecordLinkColumn(col)) return undefined;
+  if (!isLinkToOneRecord(col)) return undefined;
 
   const linkOptions = col.colOptions as LinkToAnotherRecordType;
   const relatedBaseId = linkOptions.fk_related_base_id || baseId;

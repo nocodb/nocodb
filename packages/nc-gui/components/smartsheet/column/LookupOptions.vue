@@ -142,10 +142,12 @@ const missingLookupMeta = computed(() => {
   })
 })
 
+// keyed by table, so a table that fails to load isn't requested again on every edit
 watch(
-  missingLookupMeta,
-  async (missing) => {
-    if (!missing?.baseId) return
+  () => (missingLookupMeta.value?.baseId ? `${missingLookupMeta.value.baseId}:${missingLookupMeta.value.modelId}` : undefined),
+  async (key) => {
+    const missing = missingLookupMeta.value
+    if (!key || !missing?.baseId) return
 
     await getMeta({ baseId: missing.baseId, tableIdOrTitle: missing.modelId, disableError: true })
   },

@@ -4,8 +4,8 @@ import {
   getLinkRecordDisplayValue,
   getRollupFormulaDisplayColumn,
   isLinksOrLTAR,
+  isLinkToOneRecord,
   isRollupFormula,
-  isSingleRecordLinkColumn,
   isSupportedDisplayValueColumn,
   LongTextAiMetaProp,
   NC_ERROR_SENTINEL,
@@ -405,9 +405,8 @@ export async function getLookupLinkDisplayColumn(
     leaf = await colOptions.getLookupColumn();
   }
   if (!leaf || !isLinksOrLTAR(leaf)) return undefined;
-  // hm/mm links look up as counts or nested arrays, not records
   if (!leaf.colOptions) await leaf.getColOptions();
-  if (!isSingleRecordLinkColumn(leaf)) return undefined;
+  if (!isLinkToOneRecord(leaf)) return undefined;
 
   const displayCol = await getLinkDisplayColumn(leaf);
   return {

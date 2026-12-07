@@ -521,6 +521,14 @@ describe('Lookup chain ending at a Link', () => {
     expect(resolveLookupLinkDisplayColumn(params)).toBeUndefined();
   });
 
+  it('formats a one-to-one Link from either side', () => {
+    const params = build({
+      displayValueColumnId: 'date',
+      linkType: RelationTypes.ONE_TO_ONE,
+    });
+    expect(getLookupResultType(params)).toBe(UITypes.Date);
+  });
+
   it('names the first table of the chain that is not loaded', () => {
     const params = build({ displayValueColumnId: 'date', nested: true });
     expect(getLookupChainMissingMeta(params)).toBeUndefined();

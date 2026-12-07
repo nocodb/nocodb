@@ -7,9 +7,11 @@ import {
 } from './get-lookup-result-type';
 import {
   getLinkRecordDisplayValue,
+  getLookupChainMissingMeta,
   resolveLookupLinkDisplayColumn,
 } from './get-lookup-column-type';
 import UITypes from '~/lib/UITypes';
+import { RelationTypes } from '~/lib/globals';
 import { FormulaDataTypes } from '~/lib/formula/enums';
 import {
   ColumnType,
@@ -339,15 +341,18 @@ describe('Lookup chain ending at a Link', () => {
     displayValueColumnId,
     pvIsDate = false,
     nested = false,
+    linkType = RelationTypes.BELONGS_TO,
   }: {
     displayValueColumnId?: string;
     pvIsDate?: boolean;
     nested?: boolean;
+    linkType?: RelationTypes;
   } = {}) => {
     const link2 = {
       id: 'link2',
       uidt: UITypes.LinkToAnotherRecord,
       colOptions: {
+        type: linkType,
         fk_related_model_id: 'table3',
         fk_display_value_column_id: displayValueColumnId,
       } as LinkToAnotherRecordType,
@@ -492,6 +497,49 @@ describe('Lookup chain ending at a Link', () => {
     });
     expect(unresolved.column).toBe(innerLookup);
     expect(unresolved.linkDisplayColumn).toBeUndefined();
+  });
+
+  it('skips the format while a middle table of the chain is not loaded', () => {
+    const params = build({ displayValueColumnId: 'date', nested: true });
+    const innerLookup = params.metas['base1:table1'].columns[1];
+    const { 'base1:table2': _table2, ...withoutMiddle } = params.metas;
+
+    expect(
+      resolveLookupDisplay({ display_type: UITypes.Date }, innerLookup, {
+        ...params,
+        metas: withoutMiddle,
+      }).column
+    ).toBe(innerLookup);
+  });
+
+  it('keeps a has-many Link unformatted: its lookup holds no records', () => {
+    const params = build({
+      displayValueColumnId: 'date',
+      linkType: RelationTypes.HAS_MANY,
+    });
+    expect(getLookupResultType(params)).toBe(UITypes.LinkToAnotherRecord);
+    expect(resolveLookupLinkDisplayColumn(params)).toBeUndefined();
+  });
+
+  it('names the first table of the chain that is not loaded', () => {
+    const params = build({ displayValueColumnId: 'date', nested: true });
+    expect(getLookupChainMissingMeta(params)).toBeUndefined();
+
+    const { 'base1:table2': _t2, ...withoutMiddle } = params.metas;
+    expect(
+      getLookupChainMissingMeta({ ...params, metas: withoutMiddle })
+    ).toEqual({ baseId: 'base1', modelId: 'table2' });
+
+    const { 'base1:table3': _t3, ...withoutLinkTable } = params.metas;
+    expect(
+      getLookupChainMissingMeta({ ...params, metas: withoutLinkTable })
+    ).toEqual({ baseId: 'base1', modelId: 'table3' });
+
+    const hasMany = build({ linkType: RelationTypes.HAS_MANY });
+    const { 'base1:table3': _t3hm, ...hmWithoutLinkTable } = hasMany.metas;
+    expect(
+      getLookupChainMissingMeta({ ...hasMany, metas: hmWithoutLinkTable })
+    ).toBeUndefined();
   });
 
   it('reads the display value out of a linked record', () => {

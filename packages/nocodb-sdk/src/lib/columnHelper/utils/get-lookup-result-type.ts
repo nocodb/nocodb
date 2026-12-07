@@ -195,6 +195,16 @@ export function resolveLookupDisplay(
 
   const leafParams = { ...params, visitedIds: new Set(params.visitedIds) };
   if (!resolveLookupLinkTarget(leafParams)) {
+    // a nested chain whose metas aren't all loaded may still end at a Link
+    if (
+      childColumn.uidt === UITypes.Lookup &&
+      !resolveLookupLeafColumn({
+        ...params,
+        visitedIds: new Set(params.visitedIds),
+      })
+    ) {
+      return { column: childColumn };
+    }
     return { column: getEffectiveLookupColumn(config, childColumn) };
   }
 

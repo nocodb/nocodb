@@ -3,6 +3,7 @@ import { ColumnHelper } from '../column-helper';
 import { SeparatorType } from '../utils';
 import { ComputedTypePasteError } from '~/lib/error';
 import UITypes from '~/lib/UITypes';
+import { RelationTypes } from '~/lib/globals';
 import {
   ColumnType,
   LinkToAnotherRecordType,
@@ -408,6 +409,7 @@ describe('LookupHelper', () => {
         title: 'Event',
         uidt: UITypes.LinkToAnotherRecord,
         colOptions: {
+          type: RelationTypes.BELONGS_TO,
           fk_related_model_id: 'events',
           fk_display_value_column_id: 'date',
         } as LinkToAnotherRecordType,

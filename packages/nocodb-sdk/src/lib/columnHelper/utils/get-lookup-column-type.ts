@@ -1,6 +1,7 @@
 import { ColumnType, LinkToAnotherRecordType, LookupType } from '~/lib/Api';
 import UITypes, {
   isLinksOrLTAR,
+  isSingleRecordLinkColumn,
   isSupportedDisplayValueColumn,
 } from '~/lib/UITypes';
 import { getMetaWithCompositeKey } from '~/lib/helpers/metaHelpers';
@@ -123,7 +124,8 @@ export function resolveLookupLinkTarget(params: LookupLeafParams):
     }
   | undefined {
   const leaf = resolveLookupLeaf(params);
-  if (!leaf || !isLinksOrLTAR(leaf.column)) return undefined;
+  // hm/mm links look up as counts or nested arrays, not records
+  if (!leaf || !isSingleRecordLinkColumn(leaf.column)) return undefined;
 
   const linkOptions = leaf.column.colOptions as LinkToAnotherRecordType;
   if (!linkOptions?.fk_related_model_id) return undefined;
@@ -160,6 +162,68 @@ export function resolveLookupLinkDisplayColumn(
   if (!displayColumn || isLinksOrLTAR(displayColumn)) return undefined;
 
   return displayColumn;
+}
+
+/**
+ * The first table a Lookup's chain needs that is not in `metas`: a table along
+ * the chain, else the related table of the single-record Link it ends at.
+ * Undefined when nothing is missing or the chain cannot be followed.
+ */
+export function getLookupChainMissingMeta(
+  params: LookupLeafParams
+): { baseId?: string; modelId: string } | undefined {
+  const { metas, visitedIds = new Set<string>() } = params;
+  let col = params.col;
+  let meta = params.meta;
+  let baseId = params.baseId || meta?.base_id;
+
+  while (col?.uidt === UITypes.Lookup) {
+    const colOptions = col.colOptions as LookupType;
+    const relationOptions = meta?.columns?.find(
+      (c) => c.id === colOptions?.fk_relation_column_id
+    )?.colOptions as LinkToAnotherRecordType | undefined;
+    if (!relationOptions?.fk_related_model_id) return undefined;
+
+    const relatedBaseId = relationOptions.fk_related_base_id || baseId;
+    const relatedMeta = getMetaWithCompositeKey(
+      metas,
+      relatedBaseId,
+      relationOptions.fk_related_model_id
+    );
+    if (!relatedMeta) {
+      return {
+        baseId: relatedBaseId,
+        modelId: relationOptions.fk_related_model_id,
+      };
+    }
+
+    const child = relatedMeta.columns?.find(
+      (c: ColumnType) => c.id === colOptions.fk_lookup_column_id
+    );
+    if (!child || visitedIds.has(child.id)) return undefined;
+    visitedIds.add(child.id);
+
+    col = child;
+    meta = relatedMeta;
+    baseId = relatedMeta.base_id || relatedBaseId;
+  }
+
+  if (!isSingleRecordLinkColumn(col)) return undefined;
+
+  const linkOptions = col.colOptions as LinkToAnotherRecordType;
+  const relatedBaseId = linkOptions.fk_related_base_id || baseId;
+  if (
+    !linkOptions.fk_related_model_id ||
+    getMetaWithCompositeKey(
+      metas,
+      relatedBaseId,
+      linkOptions.fk_related_model_id
+    )
+  ) {
+    return undefined;
+  }
+
+  return { baseId: relatedBaseId, modelId: linkOptions.fk_related_model_id };
 }
 
 /** Value of `displayColumn` in a linked record object. */

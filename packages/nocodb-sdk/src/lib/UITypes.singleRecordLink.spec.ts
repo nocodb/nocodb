@@ -1,6 +1,7 @@
 import type { ColumnType } from './Api';
 import { LinksVersion, RelationTypes } from './globals';
 import UITypes, {
+  isLinkToOneRecord,
   isSingleRecordLinkColumn,
   isSupportedDisplayValueColumn,
 } from './UITypes';
@@ -100,6 +101,58 @@ describe('isSingleRecordLinkColumn', () => {
       isSingleRecordLinkColumn({ uidt: UITypes.SingleLineText } as ColumnType)
     ).toBe(false);
     expect(isSingleRecordLinkColumn(undefined)).toBe(false);
+  });
+});
+
+describe('isLinkToOneRecord', () => {
+  it('accepts both sides of a V1 one-to-one', () => {
+    const fkSide = link(
+      UITypes.LinkToAnotherRecord,
+      RelationTypes.ONE_TO_ONE,
+      undefined,
+      { bt: true }
+    );
+    const otherSide = link(
+      UITypes.LinkToAnotherRecord,
+      RelationTypes.ONE_TO_ONE
+    );
+    expect(isLinkToOneRecord(fkSide)).toBe(true);
+    expect(isLinkToOneRecord(otherSide)).toBe(true);
+    // the FK-only helper differs on the side without the FK
+    expect(isSingleRecordLinkColumn(otherSide)).toBe(false);
+  });
+
+  it('accepts V1 belongs-to and V2 single-record links', () => {
+    expect(
+      isLinkToOneRecord(
+        link(UITypes.LinkToAnotherRecord, RelationTypes.BELONGS_TO)
+      )
+    ).toBe(true);
+    expect(
+      isLinkToOneRecord(
+        link(UITypes.Links, RelationTypes.MANY_TO_ONE, LinksVersion.V2)
+      )
+    ).toBe(true);
+  });
+
+  it('rejects has-many, many-to-many and V1 Links', () => {
+    for (const version of [undefined, LinksVersion.V2]) {
+      for (const type of [RelationTypes.HAS_MANY, RelationTypes.MANY_TO_MANY]) {
+        expect(
+          isLinkToOneRecord(link(UITypes.LinkToAnotherRecord, type, version))
+        ).toBe(false);
+      }
+    }
+    expect(
+      isLinkToOneRecord(link(UITypes.Links, RelationTypes.ONE_TO_ONE))
+    ).toBe(false);
+  });
+
+  it('rejects columns without colOptions', () => {
+    expect(
+      isLinkToOneRecord({ uidt: UITypes.LinkToAnotherRecord } as ColumnType)
+    ).toBe(false);
+    expect(isLinkToOneRecord(undefined)).toBe(false);
   });
 });
 

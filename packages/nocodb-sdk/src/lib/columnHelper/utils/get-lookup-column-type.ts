@@ -1,28 +1,10 @@
 import { ColumnType, LinkToAnotherRecordType, LookupType } from '~/lib/Api';
 import UITypes, {
-  isBtLikeV2Junction,
   isLinksOrLTAR,
+  isLinkToOneRecord,
   isSupportedDisplayValueColumn,
 } from '~/lib/UITypes';
-import { LinksVersion, RelationTypes } from '~/lib/globals';
 import { getMetaWithCompositeKey } from '~/lib/helpers/metaHelpers';
-
-/**
- * A link whose Lookup yields one record per row: V2 bt/oo/mo, V1 bt and either
- * side of a V1 one-to-one. hm/mm look up as counts or nested arrays.
- */
-export function isLinkToOneRecord(col: ColumnType | null | undefined) {
-  if (!col || !isLinksOrLTAR(col) || !col.colOptions) return false;
-
-  const opts = col.colOptions as LinkToAnotherRecordType;
-  if (opts.version == LinksVersion.V2) return isBtLikeV2Junction(col);
-
-  return (
-    col.uidt === UITypes.LinkToAnotherRecord &&
-    (opts.type === RelationTypes.BELONGS_TO ||
-      opts.type === RelationTypes.ONE_TO_ONE)
-  );
-}
 
 export interface LookupLeafParams {
   col: ColumnType;

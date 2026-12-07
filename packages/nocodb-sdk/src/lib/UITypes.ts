@@ -688,6 +688,7 @@ export function isBtLikeV2Junction(
  * side: Belongs-To (bt), One-to-One (oo, the side with the FK) and Many-to-One (mo), for
  * LinkToAnotherRecord and Links V2. Needs `colOptions`; returns false when they are not loaded.
  * V1 `Links` render as a count, so they never qualify.
+ * Unlike `isLinkToOneRecord`, it rejects the side of a V1 one-to-one without the FK.
  */
 export function isSingleRecordLinkColumn(
   col:
@@ -714,6 +715,24 @@ export function isSingleRecordLinkColumn(
   return (
     opts.type === RelationTypes.ONE_TO_ONE &&
     !!parseProp((col as { meta?: any }).meta)?.bt
+  );
+}
+
+/**
+ * True for a link whose Lookup yields one record per row: V2 bt/oo/mo, V1 bt and either side
+ * of a V1 one-to-one. hm/mm look up as counts or nested arrays.
+ * Unlike `isSingleRecordLinkColumn`, it accepts the side of a V1 one-to-one without the FK.
+ */
+export function isLinkToOneRecord(col: ColumnType | null | undefined): boolean {
+  if (!col || !isLinksOrLTAR(col) || !col.colOptions) return false;
+
+  const opts = col.colOptions as LinkToAnotherRecordType;
+  if (opts.version == LinksVersion.V2) return isBtLikeV2Junction(col);
+
+  return (
+    col.uidt === UITypes.LinkToAnotherRecord &&
+    (opts.type === RelationTypes.BELONGS_TO ||
+      opts.type === RelationTypes.ONE_TO_ONE)
   );
 }
 

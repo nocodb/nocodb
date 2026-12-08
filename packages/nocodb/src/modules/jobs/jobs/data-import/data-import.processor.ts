@@ -47,6 +47,8 @@ import {
   Workflow,
 } from '~/models';
 import { NcError } from '~/helpers/catchError';
+import { extractNotNullColumnName } from '~/helpers/notNullConstraintErrorHandler';
+import { unwrapDriverError } from '~/helpers/db-error/constraint';
 import { elapsedTime, initTime } from '~/modules/jobs/helpers';
 import Noco from '~/Noco';
 import { MetaTable } from '~/utils/globals';
@@ -100,6 +102,8 @@ const ROW_LEVEL_ERRORS = new Set<NcErrorType>([
   NcErrorType.ERR_INVALID_VALUE_FOR_FIELD,
   NcErrorType.ERR_INVALID_JSON,
   NcErrorType.ERR_INVALID_ATTACHMENT_JSON,
+  // NOT NULL violation mapped to the field
+  NcErrorType.ERR_REQUIRED_FIELD_MISSING,
 ]);
 
 /**
@@ -112,7 +116,9 @@ export function isRowLevelImportError(err: unknown): boolean {
   }
   return (
     isDataConversionError(err) ||
-    isDataConversionError((err as { cause?: unknown })?.cause)
+    isDataConversionError((err as { cause?: unknown })?.cause) ||
+    // NOT NULL violation the model could not map to a field
+    !!extractNotNullColumnName(unwrapDriverError(err))
   );
 }
 

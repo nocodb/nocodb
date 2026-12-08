@@ -3,11 +3,13 @@ import {
   NC_ERROR_SENTINEL,
   RelationTypes,
   UITypes,
-  getEffectiveLookupColumn,
+  getLinkRecordDisplayValue,
   getMetaWithCompositeKey,
   isBtLikeV2Junction,
   isLinksOrLTAR,
   isVirtualCol,
+  resolveLookupDisplay,
+  resolveLookupLinkTarget,
 } from 'nocodb-sdk'
 import type { ColumnType, FormulaType, LinkToAnotherRecordType, LookupType, TableType } from 'nocodb-sdk'
 import { getRelatedBaseId, getSingleMultiselectColOptions, getUserColOptions, renderAsCellLookupOrLtarValue } from '../utils/cell'
@@ -97,12 +99,6 @@ export const LookupCellRenderer: CellRenderer = {
 
     if (!lookupColumn || lookupColumn?.uidt === UITypes.Button) return
 
-    // Apply the lookup column's own formatting override (meta.display_type +
-    // meta.display_column_meta) on top of the resolved child column. For number/date
-    // result types this swaps in the chosen display type + format meta; otherwise the
-    // child column is returned unchanged so its native formatting is inherited.
-    const effectiveLookupColumn = getEffectiveLookupColumn(parseProp(column.meta), lookupColumn)
-
     y =
       y +
       (renderOnly1Row.includes(lookupColumn.uidt) && lookupColumn.uidt !== UITypes.Attachment
@@ -158,6 +154,32 @@ export const LookupCellRenderer: CellRenderer = {
         attachmentLeafColumn = nextCol
       }
     }
+
+    // A chain ending at a Link formats the Link's display column instead
+    const lookupOwnerMeta = getMetaWithCompositeKey(metas, meta?.base_id, column.fk_model_id)
+    const lookupParams = lookupOwnerMeta ? { col: column, meta: lookupOwnerMeta, metas } : null
+    const linkTarget = lookupParams && parseProp(column.meta)?.display_type ? resolveLookupLinkTarget(lookupParams) : undefined
+    if (
+      linkTarget &&
+      tableMetaLoader &&
+      !getMetaWithCompositeKey(metas, linkTarget.relatedBaseId, linkTarget.relatedModelId) &&
+      !tableMetaLoader.isLoading(linkTarget.relatedModelId, linkTarget.relatedBaseId)
+    ) {
+      tableMetaLoader.getTableMeta(linkTarget.relatedModelId, linkTarget.relatedBaseId)
+    }
+
+    // Apply the lookup column's own formatting override (meta.display_type +
+    // meta.display_column_meta) on top of the resolved child column. For number/date
+    // result types this swaps in the chosen display type + format meta; otherwise the
+    // child column is returned unchanged so its native formatting is inherited.
+    const { column: effectiveLookupColumn, linkDisplayColumn } = resolveLookupDisplay(
+      parseProp(column.meta),
+      lookupColumn,
+      lookupParams,
+    )
+
+    // getEffectiveDisplayColumn returns a new object only when an override is active.
+    const hasDisplayOverride = effectiveLookupColumn !== lookupColumn
 
     const formulaLeafColumn: ColumnType | undefined =
       lookupColumn.uidt === UITypes.Formula
@@ -316,15 +338,15 @@ export const LookupCellRenderer: CellRenderer = {
       textColor: getColor(themeV4Colors.gray['700']),
     }
 
-    // getEffectiveDisplayColumn returns a new object only when an override is active.
-    const hasDisplayOverride = effectiveLookupColumn !== lookupColumn
-
     const lookupRenderer = (options: CellRendererOptions) => {
       // With a formatting override the result is always a scalar number/date type
       // (even for computed Formula/Rollup children), so render it as a plain value
       // using the effective column carried in options.column.
       if (hasDisplayOverride) {
-        return PlainCellRenderer.render(ctx, options)
+        return PlainCellRenderer.render(
+          ctx,
+          linkDisplayColumn ? { ...options, value: getLinkRecordDisplayValue(options.value, linkDisplayColumn) } : options,
+        )
       }
 
       // Render a URL value (direct or resolved from a nested lookup chain) as a

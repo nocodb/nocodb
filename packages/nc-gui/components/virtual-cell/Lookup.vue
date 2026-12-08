@@ -1,8 +1,16 @@
 <script lang="ts" setup>
 import { type ColumnType, type LinkToAnotherRecordType, type LookupType, isBtLikeV2Junction, isMMOrMMLike } from 'nocodb-sdk'
-import { FormulaDataTypes, RelationTypes, UITypes, getEffectiveLookupColumn, isVirtualCol } from 'nocodb-sdk'
+import {
+  FormulaDataTypes,
+  RelationTypes,
+  UITypes,
+  getLinkRecordDisplayValue,
+  isVirtualCol,
+  resolveLookupDisplay,
+  resolveLookupLinkTarget,
+} from 'nocodb-sdk'
 
-const { getMeta, getMetaByKey } = useMetas()
+const { getMeta, getMetaByKey, metas } = useMetas()
 
 const { isMobileMode } = useGlobal()
 
@@ -106,12 +114,22 @@ const lookupColumn = computed<ColumnType | undefined>(() => {
   return getFallbackLookupColumn(column.value, cellValue.value)
 })
 
+// A chain ending at a Link formats the Link's display column; values are its linked records
+const lookupParams = computed(() => {
+  const ownerMeta = column.value?.fk_model_id ? getMetaByKey(parentMeta.value?.base_id, column.value.fk_model_id) : undefined
+  return ownerMeta ? { col: column.value, meta: ownerMeta, metas: metas.value } : null
+})
+
+const lookupDisplay = computed(() =>
+  lookupColumn.value ? resolveLookupDisplay(column.value?.meta, lookupColumn.value, lookupParams.value) : undefined,
+)
+
+const linkDisplayColumn = computed(() => lookupDisplay.value?.linkDisplayColumn)
+
 // Apply the lookup column's own formatting override (meta.display_type +
 // meta.display_column_meta) on top of the resolved child column. Returns the same
 // child column reference when no override is configured (inherit-by-default).
-const effectiveLookupColumn = computed(() =>
-  lookupColumn.value ? getEffectiveLookupColumn(column.value?.meta, lookupColumn.value) : lookupColumn.value,
-)
+const effectiveLookupColumn = computed(() => lookupDisplay.value?.column ?? lookupColumn.value)
 
 // True when a number/date formatting override is active — the value then renders as
 // a plain scalar cell of the chosen display type, even for computed Formula/Rollup
@@ -199,6 +217,20 @@ watch(
       ownMeta = relMeta
       nextCol = relMeta.columns?.find((c: ColumnType) => c.id === lkOpt.fk_lookup_column_id)
     }
+  },
+  { immediate: true },
+)
+
+// A chain ending at a Link needs the Link's related table to resolve linkDisplayColumn
+watch(
+  lookupParams,
+  async (params) => {
+    if (!params || !parseProp(column.value?.meta)?.display_type) return
+
+    const target = resolveLookupLinkTarget(params)
+    if (!target?.relatedBaseId || getMetaByKey(target.relatedBaseId, target.relatedModelId)) return
+
+    await getMeta({ baseId: target.relatedBaseId, tableIdOrTitle: target.relatedModelId, disableError: true })
   },
   { immediate: true },
 )
@@ -629,7 +661,7 @@ const attachmentUrl = computed(() => getPossibleAttachmentSrc(arrValue.value[0])
                   >
                     <LazySmartsheetCell
                       v-if="hasDisplayOverride"
-                      :model-value="v"
+                      :model-value="linkDisplayColumn ? getLinkRecordDisplayValue(v, linkDisplayColumn) : v"
                       :column="effectiveLookupColumn"
                       :edit-enabled="false"
                       :virtual="true"
@@ -756,7 +788,7 @@ const attachmentUrl = computed(() => getPossibleAttachmentSrc(arrValue.value[0])
               >
                 <LazySmartsheetCell
                   v-if="hasDisplayOverride"
-                  :model-value="v"
+                  :model-value="linkDisplayColumn ? getLinkRecordDisplayValue(v, linkDisplayColumn) : v"
                   :column="effectiveLookupColumn"
                   :edit-enabled="false"
                   :virtual="true"

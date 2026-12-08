@@ -3,6 +3,7 @@ import { ColumnHelper } from '../column-helper';
 import { SeparatorType } from '../utils';
 import { ComputedTypePasteError } from '~/lib/error';
 import UITypes from '~/lib/UITypes';
+import { RelationTypes } from '~/lib/globals';
 import {
   ColumnType,
   LinkToAnotherRecordType,
@@ -402,6 +403,70 @@ describe('LookupHelper', () => {
   });
 
   describe('parseValue', () => {
+    it("formats a Lookup of a Link through the Link's display column", () => {
+      const link2 = {
+        id: 'link2',
+        title: 'Event',
+        uidt: UITypes.LinkToAnotherRecord,
+        colOptions: {
+          type: RelationTypes.BELONGS_TO,
+          fk_related_model_id: 'events',
+          fk_display_value_column_id: 'date',
+        } as LinkToAnotherRecordType,
+      } as ColumnType;
+      const rel1 = {
+        id: 'rel1',
+        uidt: UITypes.LinkToAnotherRecord,
+        colOptions: { fk_related_model_id: 'tasks' } as LinkToAnotherRecordType,
+      } as ColumnType;
+      const lookup = {
+        id: 'lk1',
+        uidt: UITypes.Lookup,
+        meta: {
+          display_type: UITypes.Date,
+          display_column_meta: { meta: { date_format: 'DD/MM/YYYY' } },
+        },
+        colOptions: {
+          fk_relation_column_id: 'rel1',
+          fk_lookup_column_id: 'link2',
+        } as LookupType,
+      } as ColumnType;
+      const params = {
+        col: lookup,
+        meta: {
+          id: 'projects',
+          base_id: 'b',
+          columns: [rel1, lookup],
+        } as TableType,
+        metas: {
+          'b:tasks': { id: 'tasks', base_id: 'b', columns: [link2] },
+          'b:events': {
+            id: 'events',
+            base_id: 'b',
+            columns: [
+              {
+                id: 'title',
+                title: 'Title',
+                uidt: UITypes.SingleLineText,
+                pv: true,
+              },
+              { id: 'date', title: 'EventDate', uidt: UITypes.Date },
+            ],
+          },
+        },
+      } as any;
+
+      expect(
+        helper.parseValue(
+          [
+            { Id: 1, Title: 'Ev1', EventDate: '2026-01-15' },
+            { Id: 2, Title: 'Ev2', EventDate: '2026-03-02' },
+          ],
+          params
+        )
+      ).toBe('15/01/2026, 02/03/2026');
+    });
+
     it('returns null for null value', () => {
       const params = {
         col: {} as ColumnType,

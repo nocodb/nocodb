@@ -57,6 +57,7 @@ export {
   isMMOrMMLike,
   isBtLikeV2Junction,
   isSingleRecordLinkColumn,
+  isLinkToOneRecord,
   isSelfLinkCol,
   isCreatedOrLastModifiedTimeCol,
   isCreatedOrLastModifiedByCol,

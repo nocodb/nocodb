@@ -1,6 +1,12 @@
 <script setup lang="ts">
 import type { ColumnType, LinkToAnotherRecordType, LookupType, TableType } from 'nocodb-sdk'
-import { PlanFeatureTypes, UITypes, getLookupResultType, getUITypesForLookupResultType } from 'nocodb-sdk'
+import {
+  PlanFeatureTypes,
+  UITypes,
+  getLookupChainMissingMeta,
+  getLookupResultType,
+  getUITypesForLookupResultType,
+} from 'nocodb-sdk'
 
 const props = defineProps<{
   value: any
@@ -124,6 +130,29 @@ const lookupResultType = computed(() => {
     metas: metasWithIdAsKey.value,
   })
 })
+
+// Tables the result type depends on (nested hops, a Link's related table) that aren't loaded yet
+const missingLookupMeta = computed(() => {
+  if (!vModel.value.fk_relation_column_id || !vModel.value.fk_lookup_column_id || !meta.value?.columns) return undefined
+
+  return getLookupChainMissingMeta({
+    col: lookupColForResolution.value,
+    meta: meta.value,
+    metas: metasWithIdAsKey.value,
+  })
+})
+
+// keyed by table, so a table that fails to load isn't requested again on every edit
+watch(
+  () => (missingLookupMeta.value?.baseId ? `${missingLookupMeta.value.baseId}:${missingLookupMeta.value.modelId}` : undefined),
+  async (key) => {
+    const missing = missingLookupMeta.value
+    if (!key || !missing?.baseId) return
+
+    await getMeta({ baseId: missing.baseId, tableIdOrTitle: missing.modelId, disableError: true })
+  },
+  { immediate: true },
+)
 
 const displayTypeOptions = computed(() =>
   getUITypesForLookupResultType(lookupResultType.value).map((uidt) => ({
@@ -362,6 +391,9 @@ watch(
 // Drop a stale display type when the resolved result type no longer supports it
 // (e.g. the looked-up field was changed from a number to a text column).
 watch(lookupResultType, () => {
+  // until every table is loaded, the result type is a partial one
+  if (missingLookupMeta.value) return
+
   const allowed = getUITypesForLookupResultType(lookupResultType.value)
   if (vModel.value.meta?.display_type && !allowed.includes(vModel.value.meta.display_type)) {
     vModel.value.meta.display_type = null

@@ -55,12 +55,12 @@ export function describeRowError(
   row?: Record<string, unknown>,
 ): string {
   if (!err || typeof err !== 'object') return 'Database rejected the row';
-  // NcError messages are user-safe and already name the field.
-  if (err instanceof NcBaseErrorv2) return err.message;
 
   // A mux source wraps the driver error in an external NcError, kept as `cause`.
   const cause = (err as { cause?: unknown }).cause;
   if (isDataConversionError(cause)) err = cause;
+  // Other NcError messages are user-safe and already name the field.
+  else if (err instanceof NcBaseErrorv2) return err.message;
 
   const extracted = DBErrorExtractor.get().extractDbError(err, {
     ignoreDefault: true,

@@ -1024,6 +1024,7 @@ export class ExportService {
        */
       crossBaseLinkMmModelIds?: string[];
       filterArrJson?: any;
+      where?: string;
       sortArrJson?: any;
       locale?: string;
       customConditions?: Filter[];
@@ -1391,6 +1392,7 @@ export class ExportService {
         dataExportMode,
         {
           filterArrJson: param.filterArrJson,
+          where: param.where,
           sortArrJson: param.sortArrJson,
           customConditions: param.customConditions,
           waitForReader: param.waitForReader,
@@ -1508,6 +1510,7 @@ export class ExportService {
       excludeUsers?: boolean;
       includeCrossBaseColumns?: boolean;
       filterArrJson?: any;
+      where?: string;
       sortArrJson?: any;
       locale?: string;
     },
@@ -1626,6 +1629,7 @@ export class ExportService {
         true,
         {
           filterArrJson: param.filterArrJson,
+          where: param.where,
           sortArrJson: param.sortArrJson,
         },
       );
@@ -1644,6 +1648,7 @@ export class ExportService {
       viewId?: string;
       ncSiteUrl?: string;
       filterArrJson?: any;
+      where?: string;
       sortArrJson?: any;
       locale?: string;
       restrictToViewVisibleColumns?: boolean;
@@ -1770,6 +1775,7 @@ export class ExportService {
             limit,
             offset,
             filterArrJson: param.filterArrJson,
+            where: param.where,
             sortArrJson: param.sortArrJson,
           },
           baseModel,
@@ -1881,6 +1887,7 @@ export class ExportService {
       ncSiteUrl?: string;
       includeCrossBaseColumns?: boolean;
       filterArrJson?: any;
+      where?: string;
       sortArrJson?: any;
       locale?: string;
       // Stop after this many data rows. Unset exports the whole view.
@@ -2052,6 +2059,7 @@ export class ExportService {
             fields,
             nested: this.buildNestedLinkLimitQuery(model),
             filterArrJson: param.filterArrJson,
+            where: param.where,
             sortArrJson: param.sortArrJson,
           },
           baseModel,
@@ -2133,6 +2141,7 @@ export class ExportService {
     isFirst = false,
     param?: {
       filterArrJson: any;
+      where?: string;
       sortArrJson: any;
     },
   ): Promise<void> {
@@ -2145,6 +2154,7 @@ export class ExportService {
         fields,
         nested: this.buildNestedLinkLimitQuery(model),
         filterArrJson: param?.filterArrJson,
+        where: param?.where,
         sortArrJson: param?.sortArrJson,
       },
       baseModel,
@@ -2358,6 +2368,7 @@ export class ExportService {
     dataExportMode = false,
     param?: {
       filterArrJson: any;
+      where?: string;
       sortArrJson: any;
       customConditions?: Filter[];
       waitForReader?: () => Promise<void>;
@@ -2381,6 +2392,7 @@ export class ExportService {
             fields,
             nested: this.buildNestedLinkLimitQuery(model),
             filterArrJson: param?.filterArrJson,
+            where: param?.where,
             sortArrJson: param?.sortArrJson,
           },
           baseModel,

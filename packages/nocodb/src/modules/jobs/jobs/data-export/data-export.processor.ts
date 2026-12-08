@@ -143,6 +143,7 @@ export class DataExportProcessor {
             ncSiteUrl: ncSiteUrl,
             includeCrossBaseColumns: true,
             filterArrJson: options.filterArrJson,
+            where: options.where,
             sortArrJson: options.sortArrJson,
             locale,
           })
@@ -161,6 +162,7 @@ export class DataExportProcessor {
             ncSiteUrl: ncSiteUrl,
             includeCrossBaseColumns: true,
             filterArrJson: options.filterArrJson,
+            where: options.where,
             sortArrJson: options.sortArrJson,
             locale,
             maxRows: options?.maxRows,
@@ -182,6 +184,7 @@ export class DataExportProcessor {
             viewId: view.id,
             ncSiteUrl: ncSiteUrl,
             filterArrJson: options.filterArrJson,
+            where: options.where,
             sortArrJson: options.sortArrJson,
             locale,
             // Public export path: restrict the ICS description to view-visible
@@ -205,6 +208,7 @@ export class DataExportProcessor {
             delimiter: options?.delimiter,
             includeCrossBaseColumns: true,
             filterArrJson: options.filterArrJson,
+            where: options.where,
             sortArrJson: options.sortArrJson,
             locale,
           })

@@ -1,3 +1,4 @@
+import { NcBaseErrorv2 } from 'nocodb-sdk';
 import { DBErrorExtractor } from '~/helpers/db-error/extractor';
 import { isDataConversionError } from '~/helpers/db-error/utils';
 
@@ -54,6 +55,8 @@ export function describeRowError(
   row?: Record<string, unknown>,
 ): string {
   if (!err || typeof err !== 'object') return 'Database rejected the row';
+  // NcError messages are user-safe and already name the field.
+  if (err instanceof NcBaseErrorv2) return err.message;
 
   // A mux source wraps the driver error in an external NcError, kept as `cause`.
   const cause = (err as { cause?: unknown }).cause;

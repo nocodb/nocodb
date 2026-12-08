@@ -1029,6 +1029,8 @@ export class ExportService {
       customConditions?: Filter[];
       // MCP's exportCsv asks for stored numerics; every other caller rounds.
       rawNumeric?: boolean;
+      // data export only: Date/DateTime in the field's display format
+      fieldDateFormat?: { timezone?: string };
       // awaited before each page so a slow reader holds the producer back
       waitForReader?: () => Promise<void>;
       // Also export system CreatedTime/LastModifiedTime (snapshots only).
@@ -1342,6 +1344,7 @@ export class ExportService {
               siteUrl: param.ncSiteUrl,
               locale: param.locale,
               rawNumeric: param.rawNumeric,
+              fieldDateFormat: param.fieldDateFormat,
             });
             includedColumns.push({
               col,
@@ -1885,6 +1888,8 @@ export class ExportService {
       locale?: string;
       // Stop after this many data rows. Unset exports the whole view.
       maxRows?: number;
+      // Date/DateTime in the field's display format
+      fieldDateFormat?: { timezone?: string };
     },
   ): Promise<{ rows: number; truncated: boolean }> {
     context = { ...context, cache: true };
@@ -1955,6 +1960,7 @@ export class ExportService {
               siteUrl: param.ncSiteUrl,
               locale: param.locale,
               rawNumeric: numericFormats.has(col.title),
+              fieldDateFormat: param.fieldDateFormat,
             });
             includedColumns.push({
               col,

@@ -86,6 +86,7 @@ const exportPayload = ref<{
   viewId?: string
   delimiter?: string
   encoding?: SupportedExportCharset
+  useFieldDateFormat?: boolean
 }>({
   delimiter: ',',
   encoding: SupportedExportCharset['utf-8'],
@@ -177,6 +178,9 @@ async function exportDataAsync() {
           extension_id: extension.value.id,
           delimiter: exportPayload.value.delimiter,
           encoding: exportPayload.value.encoding,
+          ...(exportPayload.value.useFieldDateFormat
+            ? { useFieldDateFormat: true, filenameTimeZone: Intl.DateTimeFormat().resolvedOptions().timeZone }
+            : {}),
         },
         exportAs: 'csv',
       },
@@ -599,6 +603,18 @@ onMounted(async () => {
               </NcSelect>
             </a-form-item>
           </div>
+          <NcTooltip placement="right">
+            <template #title>{{ $t('tooltip.keepFieldDateFormat') }}</template>
+            <NcSwitch
+              v-model:checked="exportPayload.useFieldDateFormat"
+              size="small"
+              class="nc-data-exporter-field-date-format"
+              :disabled="isExporting"
+              @change="saveChanges"
+            >
+              <span class="text-nc-content-gray">{{ $t('labels.keepFieldDateFormat') }}</span>
+            </NcSwitch>
+          </NcTooltip>
         </div>
         <div class="flex flex-col flex-1 nc-scrollbar-thin">
           <div v-if="fullscreen" class="data-exporter-header sticky top-0 z-100">Recent Exports</div>

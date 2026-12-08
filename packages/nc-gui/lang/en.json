@@ -4087,6 +4087,7 @@
     "jsonFile": "JSON File",
     "excel": "Excel",
     "icsCalendar": "iCalendar (.ics)",
+    "keepFieldDateFormat": "Keep field date format",
     "microsoftExcel": "Microsoft Excel",
     "email": "E-mail",
     "storage": "Storage",
@@ -7725,6 +7726,7 @@
     "createAgent": "Create agent"
   },
   "tooltip": {
+    "keepFieldDateFormat": "CSV and Excel: write dates in each field's own format and timezone, as the grid shows them, instead of YYYY-MM-DD HH:mm:ss+00:00",
     "hideNewFields": "New fields start hidden, except in the view they're added from.",
     "doubleClickToFitAllColumns": "Double-click to fit all columns",
     "filterEqCaseSensitive": "Matches exact letter case. Use “is equal (ignore case)” to ignore it.",

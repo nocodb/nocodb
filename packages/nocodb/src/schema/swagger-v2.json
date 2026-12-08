@@ -12473,7 +12473,19 @@
           "content": {
             "application/json": {
               "schema": {
-                "type": "object"
+                "type": "object",
+                "properties": {
+                  "filenameTimeZone": {
+                    "type": "string",
+                    "description": "IANA timezone of the client, e.g. Europe/Berlin. Used for the file name and, with useFieldDateFormat, for DateTime fields without their own timezone."
+                  },
+                  "useFieldDateFormat": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "CSV and Excel only. Write Date and DateTime values in each field's display format (e.g. 31.12.2011 14:01:00) and timezone (the field's, else filenameTimeZone, else UTC) instead of the default YYYY-MM-DD HH:mm:ss+00:00."
+                  }
+                },
+                "additionalProperties": true
               }
             }
           }
@@ -12520,7 +12532,19 @@
           "content": {
             "application/json": {
               "schema": {
-                "type": "object"
+                "type": "object",
+                "properties": {
+                  "filenameTimeZone": {
+                    "type": "string",
+                    "description": "IANA timezone of the client, e.g. Europe/Berlin. Used for the file name and, with useFieldDateFormat, for DateTime fields without their own timezone."
+                  },
+                  "useFieldDateFormat": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "CSV and Excel only. Write Date and DateTime values in each field's display format (e.g. 31.12.2011 14:01:00) and timezone (the field's, else filenameTimeZone, else UTC) instead of the default YYYY-MM-DD HH:mm:ss+00:00."
+                  }
+                },
+                "additionalProperties": true
               }
             }
           }

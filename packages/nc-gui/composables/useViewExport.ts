@@ -1,5 +1,7 @@
-import { PermissionEntity, PermissionKey } from 'nocodb-sdk'
-import type { ExportTypes } from 'nocodb-sdk'
+import { ExportTypes, PermissionEntity, PermissionKey } from 'nocodb-sdk'
+
+/** Per-browser choice to export CSV/Excel dates in each field's display format; off by default. */
+export const useExportFieldDateFormat = () => useStorage('nc-export-field-date-format', false)
 
 /** Exports the injected view's data; call inside the smartsheet (or shared view) tree. */
 export function useViewExport() {
@@ -49,6 +51,8 @@ export function useViewExport() {
   )
 
   const activeExportType = ref<ExportTypes | null>(null)
+
+  const useFieldDateFormat = useExportFieldDateFormat()
 
   const urlHelper = (url: string) => {
     if (url.startsWith('http')) {
@@ -105,7 +109,13 @@ export function useViewExport() {
           : {}),
       }
 
-      const options = { filenameTimeZone, ...extraParams }
+      const options = {
+        filenameTimeZone,
+        ...extraParams,
+        ...(useFieldDateFormat.value && [ExportTypes.CSV, ExportTypes.EXCEL].includes(exportType)
+          ? { useFieldDateFormat: true }
+          : {}),
+      }
 
       let jobData: { id: string }
 
@@ -173,5 +183,5 @@ export function useViewExport() {
     }
   }
 
-  return { exportFile, activeExportType, canDownload }
+  return { exportFile, activeExportType, canDownload, useFieldDateFormat }
 }

@@ -23,6 +23,17 @@ export interface WorkflowNodePort {
   order?: number;
 }
 
+/**
+ * Output ports read from the node's own config instead of being fixed per type,
+ * e.g. one port per Router branch. Static output ports in `ports` follow them.
+ */
+export interface WorkflowNodeDynamicPorts {
+  /** Config key of an ordered array whose `{ id, title? }` items each become an output port. */
+  configKey: string;
+  /** Items to use while the config has none yet, e.g. on a freshly added node. */
+  defaultItems?: Array<{ id: string; title?: string }>;
+}
+
 export interface WorkflowNodeDefinition {
   id: string;
 
@@ -35,6 +46,8 @@ export interface WorkflowNodeDefinition {
   category: WorkflowNodeCategoryType;
 
   ports: WorkflowNodePort[];
+
+  dynamicPorts?: WorkflowNodeDynamicPorts;
 
   form?: FormDefinition;
 
@@ -105,4 +118,49 @@ export interface WorkflowNodeRetryPolicy {
   maxDelaySeconds?: number;
   /** temporary = timeouts, rate limits and server errors only. */
   retryOn: 'temporary' | 'any';
+}
+
+/**
+ * A node's ports for its current config: `definition.ports` for most nodes; for
+ * a node with `dynamicPorts`, one output per config item, then the static outputs.
+ */
+export function resolveWorkflowNodePorts(
+  definition: Pick<WorkflowNodeDefinition, 'ports' | 'dynamicPorts'>,
+  config?: Record<string, any> | null
+): WorkflowNodePort[] {
+  const ports = definition.ports || [];
+  const dynamic = definition.dynamicPorts;
+  if (!dynamic) return ports;
+
+  const configured = config?.[dynamic.configKey];
+  const items: Array<{ id?: unknown; title?: unknown }> = Array.isArray(
+    configured
+  )
+    ? configured
+    : dynamic.defaultItems || [];
+
+  const seen = new Set<string>();
+  const itemPorts: WorkflowNodePort[] = [];
+  items.forEach((item, index) => {
+    const id = typeof item?.id === 'string' ? item.id.trim() : '';
+    if (!id || seen.has(id.toLowerCase())) return;
+    seen.add(id.toLowerCase());
+    const title = typeof item.title === 'string' ? item.title.trim() : '';
+    itemPorts.push({
+      id,
+      label: title || `Branch ${index + 1}`,
+      direction: 'output',
+      order: itemPorts.length,
+    });
+  });
+
+  const staticOutputs = ports
+    .filter((p) => p.direction === 'output' && !seen.has(p.id.toLowerCase()))
+    .map((p) => ({ ...p, order: itemPorts.length + (p.order ?? 0) }));
+
+  return [
+    ...ports.filter((p) => p.direction !== 'output'),
+    ...itemPorts,
+    ...staticOutputs,
+  ];
 }

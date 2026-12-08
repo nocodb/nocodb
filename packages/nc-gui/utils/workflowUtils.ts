@@ -173,6 +173,41 @@ const getStepTestStatusLabel = (status: StepTestStatus, testMode?: TriggerTestMo
 }
 
 /**
+ * The test mode a test button asks for. The saved result keeps it, so the badge can name what came in.
+ */
+const getStepTestModeForControl = (control: StepTestControl): TriggerTestMode | undefined => {
+  if (control === 'webhook') return TriggerTestMode.LISTEN_WEBHOOK
+  if (control === 'triggerEvent') return TriggerTestMode.TRIGGER_EVENT
+  return undefined
+}
+
+/**
+ * The time and error shown beside the badge. A request can fail without replacing the saved result:
+ * that result's time is not this test's, and its error under Results is not this failure.
+ * `startTimeBeforeTest` is the saved result's startTime when this session's request began.
+ */
+const getStepTestResultDetails = ({
+  testResult,
+  localResult,
+  localErrorMessage,
+  startTimeBeforeTest,
+}: {
+  testResult: any
+  localResult?: 'success' | 'error' | null
+  localErrorMessage?: string | null
+  startTimeBeforeTest?: number | string | null
+}): { testedAt: number | string | null; localError: string | null } => {
+  const status = getStepTestStatus(testResult, localResult)
+  const savedIsThisTest =
+    !localResult ||
+    ((testResult?.startTime ?? null) !== (startTimeBeforeTest ?? null) && status === getStepTestStatus(testResult))
+  const testedAt = status !== 'notTested' && savedIsThisTest ? testResult?.endTime || testResult?.startTime || null : null
+  // Results already shows the saved error.
+  const localError = status === 'error' && localErrorMessage && testResult?.error !== localErrorMessage ? localErrorMessage : null
+  return { testedAt, localError }
+}
+
+/**
  * A test button's label, as an i18n key. It always names the action; the badge carries the outcome.
  * "Test again" only on the button that produced the last result.
  */
@@ -780,6 +815,8 @@ export {
   getStepTestStatus,
   getStepTestStatusLabel,
   getStepTestActionLabel,
+  getStepTestModeForControl,
+  getStepTestResultDetails,
   prefixVariableKeysRecursive,
   generateUniqueNodeTitle,
   findAllChildNodes,

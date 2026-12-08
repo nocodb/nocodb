@@ -956,6 +956,7 @@ export class DataImportProcessor {
     };
 
     const onRequiredEmpty = options.onRequiredFieldEmpty ?? 'skip';
+    let stoppedOnRequired = false;
     const mappingByColId = new Map(
       Object.values(colMap).map((m) => [m.col.id, m]),
     );
@@ -1100,6 +1101,7 @@ export class DataImportProcessor {
             const requiredFields =
               onRequiredEmpty === 'stop' ? requiredFieldsOfError(rowErr) : null;
             if (requiredFields) {
+              stoppedOnRequired = true;
               await fireInsertHooks(fireNow);
               const titles = requiredFields.map(fieldTitle);
               const reason = titles.length
@@ -1203,6 +1205,17 @@ export class DataImportProcessor {
 
       // Process any links accumulated since the last flush.
       await flushLinks();
+    } catch (e) {
+      // 'stop' keeps the rows inserted before it, so their links too.
+      if (stoppedOnRequired) {
+        await flushLinks().catch((linkErr) =>
+          this.logger.error(
+            `Failed to link rows kept by a stopped import: ${linkErr?.message}`,
+            linkErr?.stack,
+          ),
+        );
+      }
+      throw e;
     } finally {
       await fireDeferredInsertHooks();
     }

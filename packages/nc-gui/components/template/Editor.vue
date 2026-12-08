@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { ColumnType, TableType } from 'nocodb-sdk'
+import type { ColumnType, FileImportRequiredEmptyAction, TableType } from 'nocodb-sdk'
 import {
   PermissionEntity,
   PermissionKey,
@@ -186,6 +186,14 @@ const hasSelectColumn = ref<boolean[]>([])
 const expansionPanel = ref<number[]>([])
 
 const autoInsertOption = ref<boolean>(false)
+
+const requiredEmptyAction = ref<FileImportRequiredEmptyAction>('skip')
+
+const requiredEmptyOptions = computed<{ value: FileImportRequiredEmptyAction; label: string; description: string }[]>(() => [
+  { value: 'skip', label: t('labels.requiredEmptySkip'), description: t('labels.requiredEmptySkipDesc') },
+  { value: 'useDefault', label: t('labels.requiredEmptyUseDefault'), description: t('labels.requiredEmptyUseDefaultDesc') },
+  { value: 'stop', label: t('labels.requiredEmptyStop'), description: t('labels.requiredEmptyStopDesc') },
+])
 
 const inputRefs = ref<HTMLInputElement[]>([])
 
@@ -812,6 +820,7 @@ async function importViaJob() {
       importDataOnly,
       typecast: isEeUI && autoInsertOption.value,
       timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+      ...(importDataOnly ? { onRequiredFieldEmpty: requiredEmptyAction.value } : {}),
     }
 
     // Group editor tables by the file they came from.
@@ -957,6 +966,10 @@ async function importViaJob() {
         message.toast(t(`msg.success.${data.tables.length > 1 ? 'tableImportedPlural' : 'tableImported'}`))
       }
     }
+  } catch (e) {
+    // A stopped import keeps the rows it inserted before the stop.
+    if (importDataOnly) reloadHook.trigger()
+    throw e
   } finally {
     isImporting.value = false
   }
@@ -1420,6 +1433,29 @@ function getErrorByTableName(tableName: string) {
           <NcCheckbox v-model:checked="autoInsertOption" :disabled="isImporting" />
           <span class="ml-2">{{ $t('labels.autoCreateMissingSelectionOptions') }}</span>
         </label>
+      </div>
+
+      <div v-if="!interfaceImport" class="pt-3 pr-2 flex items-center gap-3">
+        <span class="flex-none">{{ $t('labels.whenRequiredFieldIsEmpty') }}</span>
+        <NcSelect
+          v-model:value="requiredEmptyAction"
+          class="nc-import-required-empty-select flex-1 max-w-[260px]"
+          option-label-prop="label"
+          :dropdown-match-select-width="false"
+          :disabled="isImporting"
+          dropdown-class-name="nc-import-required-empty-dropdown"
+          data-testid="nc-import-required-empty-select"
+        >
+          <a-select-option v-for="option of requiredEmptyOptions" :key="option.value" :value="option.value" :label="option.label">
+            <div class="flex items-center gap-2 py-0.5">
+              <div class="flex flex-col gap-0.5 flex-1">
+                <span>{{ option.label }}</span>
+                <span class="text-bodySm text-nc-content-gray-subtle2">{{ option.description }}</span>
+              </div>
+              <GeneralIcon v-if="requiredEmptyAction === option.value" icon="check" class="flex-none text-primary w-4 h-4" />
+            </div>
+          </a-select-option>
+        </NcSelect>
       </div>
     </div>
 

@@ -4,10 +4,13 @@ defineProps<{
 }>()
 
 const { canDownload } = useViewExport()
+
+// controlled, so toggling the date-format switch doesn't close the menu
+const isOpen = ref(false)
 </script>
 
 <template>
-  <NcDropdown v-if="canDownload" :trigger="['click']" overlay-class-name="nc-dropdown-actions-menu">
+  <NcDropdown v-if="canDownload" v-model:visible="isOpen" :trigger="['click']" overlay-class-name="nc-dropdown-actions-menu">
     <NcButton
       v-e="['c:actions']"
       class="nc-download-actions-menu-btn nc-toolbar-btn"

@@ -351,6 +351,13 @@ export function stripQueryFromDbMessage(
   return reason ? reason.slice(0, 300) : fallback;
 }
 
+/** Adding a field to a table that is at the database's column limit. */
+export function tooManyColumnsMessage(limit?: number): string {
+  return `This table has reached the maximum number of fields the database allows${
+    limit ? ` (${limit})` : ''
+  }. Remove unused fields or split the data into another table.`;
+}
+
 /** A db error whose response is already worked out, e.g. to name the field. */
 export class ExtractedDbError extends Error {
   constructor(readonly result: NonNullable<DBErrorExtractResult>) {

@@ -12482,7 +12482,7 @@
                   "useFieldDateFormat": {
                     "type": "boolean",
                     "default": false,
-                    "description": "CSV and Excel only. Write Date and DateTime values in each field's display format (e.g. 31.12.2011 14:01:00) and timezone (the field's, else filenameTimeZone, else UTC) instead of the default YYYY-MM-DD HH:mm:ss+00:00."
+                    "description": "CSV, Excel and JSON. Write Date and DateTime values in each field's display format (e.g. 31.12.2011 14:01:00) and timezone (the field's, else filenameTimeZone, else UTC) instead of the stored UTC value."
                   }
                 },
                 "additionalProperties": true
@@ -12541,7 +12541,7 @@
                   "useFieldDateFormat": {
                     "type": "boolean",
                     "default": false,
-                    "description": "CSV and Excel only. Write Date and DateTime values in each field's display format (e.g. 31.12.2011 14:01:00) and timezone (the field's, else filenameTimeZone, else UTC) instead of the default YYYY-MM-DD HH:mm:ss+00:00."
+                    "description": "CSV, Excel and JSON. Write Date and DateTime values in each field's display format (e.g. 31.12.2011 14:01:00) and timezone (the field's, else filenameTimeZone, else UTC) instead of the stored UTC value."
                   }
                 },
                 "additionalProperties": true

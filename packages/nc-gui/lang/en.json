@@ -5875,7 +5875,8 @@
         "testTrigger": "Test this trigger",
         "eventReceived": "Event received",
         "listenForEvent": "Listen for event",
-        "testAgain": "Test again"
+        "testAgain": "Test again",
+        "testedAt": "Tested {time}"
       },
       "summary": {
         "units": {

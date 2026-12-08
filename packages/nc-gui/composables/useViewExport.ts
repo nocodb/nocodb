@@ -22,10 +22,11 @@ export function useViewExport() {
    * The export menu is lazy loaded and might be initialized after the view is effectively unmounted.
    * In that case, the store is not available anymore, so we need to provide a fallback to avoid a crash.
    */
-  const { sorts, nestedFilters, isLocked } = useSmartsheetStore() || {
+  const { sorts, nestedFilters, isLocked, whereQueryFromUrl } = useSmartsheetStore() || {
     sorts: ref([]),
     nestedFilters: ref([]),
     isLocked: ref(false),
+    whereQueryFromUrl: computed(() => undefined),
   }
 
   // A shared view's Download button sits outside the grid's store tree, so `nestedFilters`/`sorts` stay
@@ -105,7 +106,12 @@ export function useViewExport() {
           : {}),
       }
 
-      const options = { filenameTimeZone, ...extraParams }
+      const options = {
+        filenameTimeZone,
+        ...extraParams,
+        // The grid filters by the URL's `?where=` (e.g. an embedded shared view); export the same rows.
+        ...(whereQueryFromUrl.value ? { where: whereQueryFromUrl.value } : {}),
+      }
 
       let jobData: { id: string }
 

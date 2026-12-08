@@ -496,6 +496,8 @@ export interface DataExportJobData extends JobData {
     filenameTimeZone?: string;
     filterArrJson?: string;
     sortArrJson?: string;
+    // The view URL's `?where=`, so the export matches the rows on screen.
+    where?: string;
     // Set on the anonymous public export route to restrict the ICS description
     // to view-visible columns.
     isPublicExport?: boolean;

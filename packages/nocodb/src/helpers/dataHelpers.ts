@@ -17,7 +17,7 @@ import {
   UITypes,
   unwrapFormulaUrls,
 } from 'nocodb-sdk';
-import type { ColumnType } from 'nocodb-sdk';
+import type { ColumnType, FieldDateFormatOptions } from 'nocodb-sdk';
 import type LinkToAnotherRecordColumn from '~/models/LinkToAnotherRecordColumn';
 import type LookupColumn from '~/models/LookupColumn';
 import type RollupColumn from '~/models/RollupColumn';
@@ -148,8 +148,8 @@ export async function serializeCellValue(
     // precision. Off by default: every existing export rounds.
     rawNumeric?: boolean;
     // Emit Date/DateTime in the field's display format instead of as stored.
-    // `timezone` is the client's, used when the field has none.
-    fieldDateFormat?: { timezone?: string };
+    // `timezone` is the client's, used when the field has none (or is ignored).
+    fieldDateFormat?: FieldDateFormatOptions;
   },
 ) {
   if (!column) {
@@ -160,7 +160,12 @@ export async function serializeCellValue(
   if (value === null || value === undefined || value === '') return value;
 
   if (fieldDateFormat && isFieldDateFormatColumn(column)) {
-    return formatExportDateValue(value, column, fieldDateFormat.timezone);
+    return formatExportDateValue(
+      value,
+      column,
+      fieldDateFormat.timezone,
+      fieldDateFormat.applyFieldTimezone ?? true,
+    );
   }
 
   switch (column?.uidt) {

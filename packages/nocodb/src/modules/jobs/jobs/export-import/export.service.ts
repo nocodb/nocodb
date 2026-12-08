@@ -23,7 +23,12 @@ import {
 import { unparse } from 'papaparse';
 import ExcelJS from 'exceljs';
 import { elapsedTime, initTime } from '../../helpers';
-import type { LookupType, NcRequest, RollupType } from 'nocodb-sdk';
+import type {
+  FieldDateFormatOptions,
+  LookupType,
+  NcRequest,
+  RollupType,
+} from 'nocodb-sdk';
 import type { BaseModelSqlv2 } from '~/db/BaseModelSqlv2';
 import type { NcContext } from '~/interface/config';
 import type { Column, LinkToAnotherRecordColumn } from '~/models';
@@ -1030,7 +1035,7 @@ export class ExportService {
       // MCP's exportCsv asks for stored numerics; every other caller rounds.
       rawNumeric?: boolean;
       // data export only: Date/DateTime in the field's display format
-      fieldDateFormat?: { timezone?: string };
+      fieldDateFormat?: FieldDateFormatOptions;
       // awaited before each page so a slow reader holds the producer back
       waitForReader?: () => Promise<void>;
       // Also export system CreatedTime/LastModifiedTime (snapshots only).
@@ -1514,7 +1519,7 @@ export class ExportService {
       sortArrJson?: any;
       locale?: string;
       // Date/DateTime in the field's display format
-      fieldDateFormat?: { timezone?: string };
+      fieldDateFormat?: FieldDateFormatOptions;
     },
   ) {
     context = { ...context, cache: true };
@@ -1892,7 +1897,7 @@ export class ExportService {
       // Stop after this many data rows. Unset exports the whole view.
       maxRows?: number;
       // Date/DateTime in the field's display format
-      fieldDateFormat?: { timezone?: string };
+      fieldDateFormat?: FieldDateFormatOptions;
     },
   ): Promise<{ rows: number; truncated: boolean }> {
     context = { ...context, cache: true };

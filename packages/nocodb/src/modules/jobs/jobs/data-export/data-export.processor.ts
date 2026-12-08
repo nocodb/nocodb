@@ -17,6 +17,7 @@ import { createCharsetEncodeStream } from '~/modules/jobs/jobs/data-export/csv-e
 import { Base, Model, PresignedUrl, View } from '~/models';
 import { NcError } from '~/helpers/catchError';
 import NcPluginMgrv2 from '~/helpers/NcPluginMgrv2';
+import Noco from '~/Noco';
 
 function getViewTitle(view: View) {
   return view?.title;
@@ -50,10 +51,14 @@ export class DataExportProcessor {
 
     const hrTime = initTime();
 
-    // opt-in; the timezone is the client's, for fields without their own
+    // opt-in; the timezone is the client's, for fields without their own.
+    // A field's own timezone applies only where the grid shows it (appInfo.ee).
     const fieldDateFormat =
       options?.useFieldDateFormat === true
-        ? { timezone: options.filenameTimeZone }
+        ? {
+            timezone: options.filenameTimeZone,
+            applyFieldTimezone: Noco.isEE(),
+          }
         : undefined;
 
     const model = await Model.get(context, modelId);

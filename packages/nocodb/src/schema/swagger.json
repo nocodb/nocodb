@@ -19784,7 +19784,7 @@
                   "useFieldDateFormat": {
                     "type": "boolean",
                     "default": false,
-                    "description": "CSV, Excel and JSON. Write Date and DateTime values in each field's display format (e.g. 31.12.2011 14:01:00) and timezone (the field's, else filenameTimeZone, else UTC) instead of the stored UTC value."
+                    "description": "CSV, Excel and JSON. Write Date and DateTime values in each field's display format (e.g. 31.12.2011 14:01:00) and timezone (the field's own where EE is active, else filenameTimeZone, else UTC) instead of the stored UTC value."
                   }
                 },
                 "additionalProperties": true
@@ -19843,7 +19843,7 @@
                   "useFieldDateFormat": {
                     "type": "boolean",
                     "default": false,
-                    "description": "CSV, Excel and JSON. Write Date and DateTime values in each field's display format (e.g. 31.12.2011 14:01:00) and timezone (the field's, else filenameTimeZone, else UTC) instead of the stored UTC value."
+                    "description": "CSV, Excel and JSON. Write Date and DateTime values in each field's display format (e.g. 31.12.2011 14:01:00) and timezone (the field's own where EE is active, else filenameTimeZone, else UTC) instead of the stored UTC value."
                   }
                 },
                 "additionalProperties": true

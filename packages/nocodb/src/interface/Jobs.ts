@@ -502,7 +502,8 @@ export interface DataExportJobData extends JobData {
     // Excel only: stop after this many data rows.
     maxRows?: number;
     // CSV/Excel/JSON: Date/DateTime in each field's display format and timezone
-    // (else filenameTimeZone, else UTC) instead of ISO. Off by default.
+    // (the field's own only when EE is active, else filenameTimeZone, else UTC)
+    // instead of ISO. Off by default.
     useFieldDateFormat?: boolean;
   };
   modelId: string;

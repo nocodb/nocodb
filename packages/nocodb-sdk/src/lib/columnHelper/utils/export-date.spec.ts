@@ -69,6 +69,16 @@ describe('formatExportDateValue', () => {
       );
     });
 
+    it("ignores the field's timezone when applyFieldTimezone is false", () => {
+      const col = dateTimeCol({ ...fmt, timezone: 'Asia/Kolkata' });
+      expect(
+        formatExportDateValue(stored, col, 'America/New_York', false)
+      ).toBe('31.12.2011 09:01:00');
+      expect(formatExportDateValue(stored, col, undefined, false)).toBe(
+        '31.12.2011 14:01:00'
+      );
+    });
+
     it("falls back to the client's timezone", () => {
       expect(
         formatExportDateValue(stored, dateTimeCol(fmt), 'America/New_York')

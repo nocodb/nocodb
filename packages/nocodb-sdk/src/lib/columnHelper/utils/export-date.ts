@@ -16,6 +16,16 @@ const DATE_TIME_TYPES = [
   UITypes.LastModifiedTime,
 ] as string[];
 
+/**
+ * `timezone`: the exporting client's IANA zone, for fields without their own.
+ * `applyFieldTimezone`: false ignores the field's meta.timezone, matching an
+ * edition whose grid ignores it (defaults to true).
+ */
+export interface FieldDateFormatOptions {
+  timezone?: string;
+  applyFieldTimezone?: boolean;
+}
+
 export const isFieldDateFormatColumn = (col: Pick<ColumnType, 'uidt'>) =>
   col?.uidt === UITypes.Date || DATE_TIME_TYPES.includes(col?.uidt as string);
 
@@ -23,14 +33,16 @@ export const isFieldDateFormatColumn = (col: Pick<ColumnType, 'uidt'>) =>
  * Render a stored Date/DateTime the way the field displays it
  * (meta.date_format / time format), for exports that opt in.
  *
- * A DateTime is shown in the field's meta.timezone, else `clientTimezone`
- * (the exporting browser's), else UTC — the same zone the import reads a
- * field-format value in. A value that doesn't parse is returned as is.
+ * A DateTime is shown in the field's meta.timezone (unless
+ * `applyFieldTimezone` is false), else `clientTimezone` (the exporting
+ * browser's), else UTC — the same zone the import reads a field-format value
+ * in. A value that doesn't parse is returned as is.
  */
 export const formatExportDateValue = (
   value: any,
   col: Pick<ColumnType, 'uidt' | 'meta'>,
-  clientTimezone?: string
+  clientTimezone?: string,
+  applyFieldTimezone = true
 ) => {
   if (value === null || value === undefined || value === '') return value;
   if (!isFieldDateFormatColumn(col)) return value;
@@ -56,9 +68,10 @@ export const formatExportDateValue = (
       : dayjs.utc(text);
   if (!parsed.isValid()) return value;
 
-  const zone = [getColumnDisplayTimezone(col), clientTimezone].find(
-    isKnownTimezone
-  );
+  const zone = [
+    applyFieldTimezone ? getColumnDisplayTimezone(col) : undefined,
+    clientTimezone,
+  ].find(isKnownTimezone);
   return (zone ? parsed.tz(getNodejsTimezone(zone)) : parsed).format(
     constructDateTimeFormat(col)
   );

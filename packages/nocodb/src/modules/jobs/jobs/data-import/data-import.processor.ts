@@ -122,6 +122,31 @@ export function isRowLevelImportError(err: unknown): boolean {
   );
 }
 
+/**
+ * Names of the required fields a failed insert reports as empty: titles from a
+ * required-field NcError, or the physical column from a raw NOT NULL violation.
+ * Null when the error is something else.
+ */
+export function requiredFieldsOfError(err: unknown): string[] | null {
+  if (err instanceof NcBaseErrorv2) {
+    if (err.error !== NcErrorType.ERR_REQUIRED_FIELD_MISSING) return null;
+    const fields = err.details?.fields;
+    return Array.isArray(fields) ? fields.map(String) : [];
+  }
+  const columnName = extractNotNullColumnName(unwrapDriverError(err));
+  return columnName ? [columnName] : null;
+}
+
+function requiredFieldsMessage(titles: string[], suffix = '') {
+  const list = titles.map((t) => `'${t}'`).join(', ');
+  return titles.length > 1
+    ? `Fields ${list} are required${suffix ? ` and have ${suffix}` : ''}`
+    : `Field ${list} is required${suffix ? ` and has ${suffix}` : ''}`;
+}
+
+const isEmptyImportValue = (v: unknown) =>
+  v === null || v === undefined || v === '';
+
 export interface ColumnMapEntry {
   destCn: string;
   uidt: string;
@@ -359,7 +384,12 @@ export class DataImportProcessor {
         `${importType.toUpperCase()} import failed: ${e.message}`,
         e.stack,
       );
-      log('Import failed due to an internal error.', true);
+      log(
+        e instanceof NcBaseErrorv2
+          ? `Import failed: ${e.message}`
+          : 'Import failed due to an internal error.',
+        true,
+      );
 
       // NcError messages are user-safe; other errors (knex, etc.) may leak
       // schema details — fall back to a generic message.
@@ -925,6 +955,17 @@ export class DataImportProcessor {
       }
     };
 
+    const onRequiredEmpty = options.onRequiredFieldEmpty ?? 'skip';
+    const mappingByColId = new Map(
+      Object.values(colMap).map((m) => [m.col.id, m]),
+    );
+    const columnOfField = (name: string) =>
+      (model.columns as ColumnType[]).find((c) => c.title === name) ??
+      (model.columns as ColumnType[]).find(
+        (c) => c.column_name?.toLowerCase() === name.toLowerCase(),
+      );
+    const fieldTitle = (name: string) => columnOfField(name)?.title ?? name;
+
     const insert = (
       rows: Record<string, any>[],
       onInsertedPks?: (pks: (string | number)[]) => void,
@@ -940,6 +981,46 @@ export class DataImportProcessor {
         ...(options.typecast ? { typecast: 'true' } : {}),
         ...(onInsertedPks ? { onInsertedPks } : {}),
       });
+
+    // 'useDefault': an empty required field is left out of the row so the
+    // database fills its default. A field with no default fails the row.
+    const insertRow = async (
+      row: Record<string, any>,
+      onInsertedPks?: (pks: (string | number)[]) => void,
+    ) => {
+      if (onRequiredEmpty !== 'useDefault') return insert([row], onInsertedPks);
+      let attempt = row;
+      for (;;) {
+        try {
+          return await insert([attempt], onInsertedPks);
+        } catch (err) {
+          const names = requiredFieldsOfError(err);
+          if (!names?.length) throw err;
+          const fill: string[] = [];
+          const noDefault: string[] = [];
+          for (const name of names) {
+            const column = columnOfField(name);
+            const mapping = column && mappingByColId.get(column.id);
+            // Left out already (or never mapped): the database has no default.
+            if (!mapping || !(mapping.destCn in attempt)) {
+              noDefault.push(fieldTitle(name));
+            } else if (isEmptyImportValue(attempt[mapping.destCn])) {
+              fill.push(mapping.destCn);
+            } else {
+              throw err;
+            }
+          }
+          if (noDefault.length) {
+            NcError.get(context).requiredFieldMissing(noDefault.join("', '"), {
+              customMessage: requiredFieldsMessage(noDefault, 'no default'),
+              details: { fields: noDefault },
+            });
+          }
+          attempt = { ...attempt };
+          for (const cn of fill) delete attempt[cn];
+        }
+      }
+    };
 
     const progressKey = spec.tableName || tableName;
 
@@ -1007,8 +1088,8 @@ export class DataImportProcessor {
         for (let i = 0; i < pending.length; i++) {
           try {
             let rowPk: string | number | undefined;
-            await insert(
-              [pending[i]],
+            await insertRow(
+              pending[i],
               hasLtar ? (pks) => (rowPk = pks[0]) : undefined,
             );
             stats.rowsInserted += 1;
@@ -1016,6 +1097,21 @@ export class DataImportProcessor {
               accumulateRow(rowPk, pendingLtar[i], fireNow);
             }
           } catch (rowErr) {
+            const requiredFields =
+              onRequiredEmpty === 'stop' ? requiredFieldsOfError(rowErr) : null;
+            if (requiredFields) {
+              await fireInsertHooks(fireNow);
+              const titles = requiredFields.map(fieldTitle);
+              const reason = titles.length
+                ? requiredFieldsMessage(titles)
+                : describeRowError(rowErr, pending[i]);
+              NcError.get(context).requiredFieldMissing(titles.join("', '"), {
+                customMessage: `Import stopped at row ${
+                  batchStartRow + i
+                }: ${reason}. Rows before it stay imported.`,
+                details: { fields: titles, row: batchStartRow + i },
+              });
+            }
             stats.rowsFailed += 1;
             if (stats.errors.length < MAX_ERROR_SAMPLES) {
               // Pass the row so the formatter can match an embedded value

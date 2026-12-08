@@ -1,5 +1,8 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { isKnownTimezone } from 'nocodb-sdk';
+import {
+  FILE_IMPORT_REQUIRED_EMPTY_ACTIONS,
+  isKnownTimezone,
+} from 'nocodb-sdk';
 import type {
   AttachmentReqType,
   FileImportOptions,
@@ -73,6 +76,18 @@ export class DataImportService {
     },
   ) {
     const { baseId, body, req } = param;
+
+    const onRequiredFieldEmpty = body.options?.onRequiredFieldEmpty;
+    if (
+      onRequiredFieldEmpty !== undefined &&
+      !FILE_IMPORT_REQUIRED_EMPTY_ACTIONS.includes(onRequiredFieldEmpty)
+    ) {
+      NcError.badRequest(
+        `options.onRequiredFieldEmpty must be one of: ${FILE_IMPORT_REQUIRED_EMPTY_ACTIONS.join(
+          ', ',
+        )}`,
+      );
+    }
 
     const source = await Source.get(context, body.sourceId);
     if (!source) NcError.sourceNotFound(body.sourceId);

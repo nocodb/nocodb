@@ -23,6 +23,19 @@ export interface FileImportParserConfig {
   normalizeNested?: boolean;
 }
 
+/**
+ * What to do with a row whose required (NOT NULL) field is empty:
+ * skip the row, fill the field's default value, or stop the import.
+ */
+export const FILE_IMPORT_REQUIRED_EMPTY_ACTIONS = [
+  'skip',
+  'useDefault',
+  'stop',
+] as const;
+
+export type FileImportRequiredEmptyAction =
+  (typeof FILE_IMPORT_REQUIRED_EMPTY_ACTIONS)[number];
+
 /** What to do with the parsed rows. No parser settings here. */
 export interface FileImportOptions {
   /** Insert rows. When false, only the schema is created. */
@@ -32,6 +45,8 @@ export interface FileImportOptions {
   typecast?: boolean;
   /** Importing client's IANA zone: reads DateTime values written in the field's format when the field has no zone. */
   timezone?: string;
+  /** Defaults to 'skip'. */
+  onRequiredFieldEmpty?: FileImportRequiredEmptyAction;
 }
 
 /** Per-column settings used when the destination is a link (LTAR) field. */

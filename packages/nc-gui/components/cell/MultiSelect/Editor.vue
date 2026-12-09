@@ -156,8 +156,29 @@ const vModelListLayout = computed(() => {
   return (vModel.value || []).map((item) => item.value)
 })
 
+// Titles selected when the dropdown opened. Taken once per opening, so options
+// don't jump to the top while the user is still ticking them.
+const selectedTitlesOnOpen = ref<string[]>([])
+
+// Forms keep the option order their creator configured; filters have no row selection.
+const pinSelectedOptions = computed(() => !isForm.value && location !== 'filter')
+
+// With hundreds of options the selected ones are otherwise scattered through the list.
+const dropdownOptions = computed(() => {
+  if (!pinSelectedOptions.value || !selectedTitlesOnOpen.value.length) return options.value
+
+  const selected = selectedTitlesOnOpen.value
+    .map((title) => optionsMap.value[title])
+    .filter((op): op is (typeof options.value)[number] => !!op)
+  const selectedSet = new Set(selected)
+
+  return [...selected, ...options.value.filter((op) => !selectedSet.has(op))]
+})
+
 watch(isOpen, (n, _o) => {
   if (!n) searchVal.value = ''
+
+  selectedTitlesOnOpen.value = n ? vModel.value.map((op) => `${op.title}`.trim()) : []
 
   if (editAllowed.value) {
     if (!n) {
@@ -383,7 +404,7 @@ onMounted(() => {
 <template>
   <div
     class="nc-cell-field nc-multi-select h-full w-full flex items-center"
-    :class="{ 'read-only': readOnly, 'max-w-full': isForm }"
+    :class="{ 'read-only': readOnly, 'max-w-full': isForm, 'nc-multi-select-wrap': isExpandedForm }"
     @click="toggleMenu"
   >
     <div v-if="!isEditColumn && isForm && parseProp(column.meta)?.isList" class="w-full max-w-full">
@@ -424,7 +445,7 @@ onMounted(() => {
         <GeneralIcon icon="arrowDown" class="text-gray-700 nc-select-expand-btn" />
       </template>
       <a-select-option
-        v-for="op of options"
+        v-for="op of dropdownOptions"
         :key="op.id || op.title"
         :value="op.title"
         class="gap-2"
@@ -564,6 +585,18 @@ onMounted(() => {
 
 :deep(.ant-select-selection-search-input) {
   @apply !text-small;
+}
+
+// The expanded form has room to grow, so show every selected option instead of one clipped row.
+.nc-multi-select-wrap {
+  :deep(.ant-select-selector),
+  :deep(.ant-select-selection-overflow) {
+    @apply flex-wrap max-w-full;
+  }
+
+  :deep(.ant-select-selection-overflow) {
+    @apply gap-y-1 py-1;
+  }
 }
 </style>
 

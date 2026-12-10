@@ -165,7 +165,7 @@ if (!localValue.value && allowEmpty !== true) {
         <div class="h-full flex items-center w-full justify-between gap-2">
           <div
             class="flex gap-1.5 flex-1 items-center truncate h-full"
-            :class="{ 'text-nc-content-gray-disabled cursor-not-allowed': option.ncItemDisabled }"
+            :class="{ 'text-nc-content-gray-disabled': option.ncItemDisabled }"
           >
             <component
               :is="option.icon"

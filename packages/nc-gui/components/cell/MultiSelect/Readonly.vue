@@ -65,7 +65,10 @@ const selectedOptsListLayout = computed(() => selectedOpts.value.map((item) => i
 </script>
 
 <template>
-  <div class="nc-cell-field nc-multi-select h-full w-full flex items-center read-only" :class="{ 'max-w-full': isForm }">
+  <div
+    class="nc-cell-field nc-multi-select h-full w-full flex items-center read-only"
+    :class="{ 'max-w-full': isForm, 'nc-multi-select-wrap': showAllSelected }"
+  >
     <div v-if="isForm && parseProp(column.meta)?.isList" class="w-full max-w-full">
       <CellMultiSelectLayoutList
         :options="options"

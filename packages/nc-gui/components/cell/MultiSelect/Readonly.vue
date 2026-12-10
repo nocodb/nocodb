@@ -22,6 +22,8 @@ const isKanban = inject(IsKanbanInj, ref(false))
 
 const isInterfaceRecordDetail = inject(IsInterfaceRecordDetailInj, ref(false))
 
+const isUnderLookup = inject(IsUnderLookupInj, ref(false))
+
 const isEditColumn = inject(EditModeInj, ref(false))
 
 const extensionConfig = inject(ExtensionConfigInj, ref({ isPageDesignerPreviewPanel: false }))
@@ -57,7 +59,7 @@ const selectedOpts = computed(() => {
 const isInFilter = computed(() => location === 'filter')
 
 // The interface record detail has no row height either: show every tag, capped like the editor.
-const showAllSelected = computed(() => isInterfaceRecordDetail.value && !isInFilter.value)
+const showAllSelected = computed(() => isInterfaceRecordDetail.value && !isUnderLookup.value && !isInFilter.value)
 
 const selectedOptsListLayout = computed(() => selectedOpts.value.map((item) => item.title!))
 </script>

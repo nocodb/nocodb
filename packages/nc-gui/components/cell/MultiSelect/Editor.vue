@@ -30,6 +30,8 @@ const activeCell = inject(ActiveCellInj, ref(false))
 
 const isForm = inject(IsFormInj, ref(false))
 
+const isInterfaceRecordDetail = inject(IsInterfaceRecordDetailInj, ref(false))
+
 const { isDark, getColor } = useTheme()
 
 // use both ActiveCellInj or EditModeInj to determine the active state
@@ -161,7 +163,7 @@ const vModelListLayout = computed(() => {
 const selectedTitlesOnOpen = ref<string[]>([])
 
 // Forms keep the option order their creator configured; filters have no row selection.
-const pinSelectedOptions = computed(() => !isForm.value && location !== 'filter')
+const pinSelectedOptions = computed(() => (!isForm.value || isInterfaceRecordDetail.value) && location !== 'filter')
 
 // With hundreds of options the selected ones are otherwise scattered through the list.
 const dropdownOptions = computed(() => {
@@ -386,6 +388,8 @@ const canvasCellEventData = inject(CanvasCellEventDataInj, reactive<CanvasCellEv
 const isUnderLookup = inject(IsUnderLookupInj, ref(false))
 const isCanvasInjected = inject(IsCanvasInjectionInj, false)
 const isExpandedForm = inject(IsExpandedFormOpenInj, ref(false))
+
+const showAllSelected = computed(() => isExpandedForm.value || isInterfaceRecordDetail.value)
 const isGrid = inject(IsGridInj, ref(false))
 onMounted(() => {
   if (!isUnderLookup.value && isCanvasInjected && !isExpandedForm.value && isGrid.value && !isEditColumn.value) {
@@ -404,7 +408,7 @@ onMounted(() => {
 <template>
   <div
     class="nc-cell-field nc-multi-select h-full w-full flex items-center"
-    :class="{ 'read-only': readOnly, 'max-w-full': isForm, 'nc-multi-select-wrap': isExpandedForm }"
+    :class="{ 'read-only': readOnly, 'max-w-full': isForm, 'nc-multi-select-wrap': showAllSelected }"
     @click="toggleMenu"
   >
     <div v-if="!isEditColumn && isForm && parseProp(column.meta)?.isList" class="w-full max-w-full">

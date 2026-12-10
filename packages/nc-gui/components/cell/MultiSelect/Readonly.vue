@@ -20,6 +20,8 @@ const rowHeight = inject(RowHeightInj, ref(undefined))
 
 const isKanban = inject(IsKanbanInj, ref(false))
 
+const isInterfaceRecordDetail = inject(IsInterfaceRecordDetailInj, ref(false))
+
 const isEditColumn = inject(EditModeInj, ref(false))
 
 const extensionConfig = inject(ExtensionConfigInj, ref({ isPageDesignerPreviewPanel: false }))
@@ -54,6 +56,9 @@ const selectedOpts = computed(() => {
 // A filter value has no row height to truncate to: one row that scrolls sideways.
 const isInFilter = computed(() => location === 'filter')
 
+// The interface record detail has no row height either: show every tag, capped like the editor.
+const showAllSelected = computed(() => isInterfaceRecordDetail.value && !isInFilter.value)
+
 const selectedOptsListLayout = computed(() => selectedOpts.value.map((item) => item.title!))
 </script>
 
@@ -77,9 +82,10 @@ const selectedOptsListLayout = computed(() => selectedOpts.value.map((item) => i
         'flex-col items-start gap-2': extensionConfig?.widget?.displayAs === 'List',
         // pointer-events-auto: a disabled (locked-view) filter sets pointer-events-none on the cell, which would block scrolling.
         'flex-nowrap max-w-full overflow-x-auto overflow-y-hidden nc-scrollbar-x-md pointer-events-auto': isInFilter,
+        'gap-y-1 py-1 max-h-[252px] nc-scrollbar-thin': showAllSelected,
       }"
       :style="
-        extensionConfig?.widget?.displayAs !== 'List' && !isInFilter
+        extensionConfig?.widget?.displayAs !== 'List' && !isInFilter && !showAllSelected
           ? {
               'display': '-webkit-box',
               'max-width': '100%',

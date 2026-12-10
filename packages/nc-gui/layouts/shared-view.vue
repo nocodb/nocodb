@@ -11,6 +11,11 @@ const { sharedView, sharedPageTitle, allowCSVDownload } = useSharedView()
 
 const abuseReportTarget = useAbuseReportTarget()
 
+usePublicViewPresence(
+  computed(() => sharedView.value?.uuid),
+  useState<string | undefined>('password'),
+)
+
 const { productName, logoUrl, logoDarkUrl, isWhiteLabelled, config } = useBranding()
 
 const { isFullScreen } = storeToRefs(useSidebarStore())

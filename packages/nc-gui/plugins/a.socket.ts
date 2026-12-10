@@ -14,6 +14,8 @@ export default defineNuxtPlugin(async (nuxtApp) => {
       on:
         (..._args: any[]) =>
         () => {},
+      connectPublicView: (..._args: any[]) => undefined,
+      disconnectPublicView: () => undefined,
     }
     nuxtApp.provide('ncSocket', ncSocket)
   }

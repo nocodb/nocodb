@@ -1358,7 +1358,7 @@ const addRecordWithRange = (range: any, date: dayjs.Dayjs) => {
                     @click="emit('expandRecord', record)"
                   >
                     <template v-if="!isRowEmpty(record, displayField)">
-                      <LazySmartsheetPlainCell v-model="record.row[displayField!.title!]" :column="displayField" />
+                      <LazySmartsheetPlainCell v-model="record.row[displayField?.title!]" :column="displayField" />
                     </template>
                     <template v-else-if="fields?.length">
                       <template v-for="field in fields" :key="field.id">
@@ -1392,7 +1392,7 @@ const addRecordWithRange = (range: any, date: dayjs.Dayjs) => {
         <div
           v-if="record.rowMeta.style?.display !== 'none'"
           :key="record.rowMeta.id"
-          :data-testid="`nc-calendar-month-record-${record.row[displayField!.title!]}`"
+          :data-testid="`nc-calendar-month-record-${record.row[displayField?.title!]}`"
           :data-unique-id="`${record.rowMeta.id}`"
           :style="{
             ...record.rowMeta.style,

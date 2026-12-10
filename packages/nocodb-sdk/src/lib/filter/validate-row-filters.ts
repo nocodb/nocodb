@@ -532,13 +532,16 @@ export class RowFilterValidator {
         );
       };
 
-      // dayjs.tz() resolves the zone offset via Intl.DateTimeFormat#formatToParts,
-      // which throws ("date value is not finite" on Safari, "Invalid time value" in
-      // V8) for a non-finite date. Build the tz value only for inputs that parse to a
-      // valid date; otherwise return the (safe) Invalid dayjs so date comparisons
-      // evaluate to no-match instead of crashing filter validation.
-      const toTz = (value: any) =>
-        dayjs(value).isValid() ? dayjs.tz(value, getTimezone()) : dayjs(value);
+      // dayjs.tz() throws on a non-finite date, and Safari can't parse some dates dayjs accepts
+      // (3-digit years); an invalid dayjs makes the comparison a no-match instead.
+      const toTz = (value: any) => {
+        if (!dayjs(value).isValid()) return dayjs(value);
+        try {
+          return dayjs.tz(value, getTimezone());
+        } catch {
+          return dayjs(NaN);
+        }
+      };
       const dateFormat =
         client === 'mysql2' ? 'YYYY-MM-DD HH:mm:ss' : 'YYYY-MM-DD HH:mm:ssZ';
 

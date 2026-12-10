@@ -1075,7 +1075,7 @@ function onRecordContextMenu(event: MouseEvent, record: Row) {
           <template v-for="record in visibleRecords" :key="record.rowMeta.id">
             <div
               v-if="record.rowMeta.style?.display !== 'none'"
-              :data-testid="`nc-calendar-day-record-${record.row[displayField!.title!]}`"
+              :data-testid="`nc-calendar-day-record-${record.row[displayField?.title!]}`"
               :data-unique-id="record.rowMeta.id"
               :style="{
                 ...record.rowMeta.style,

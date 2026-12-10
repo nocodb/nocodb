@@ -598,9 +598,14 @@ onMounted(() => {
     @apply flex-wrap max-w-full;
   }
 
-  // Same always-visible bar as `nc-scrollbar-visible` (a class can't reach this Ant node).
   :deep(.ant-select-selection-overflow) {
-    @apply gap-y-1 py-1 max-h-[252px] overflow-y-auto;
+    @apply gap-y-1 py-1 overflow-visible;
+  }
+
+  // Scroll the selector, not the tag list, so the bar sits at the field's edge after the chevron.
+  // Same always-visible bar as `nc-scrollbar-visible` (a class can't reach this Ant node).
+  :deep(.ant-select-selector) {
+    @apply max-h-[252px] overflow-y-auto;
     scrollbar-gutter: stable;
 
     &::-webkit-scrollbar {

@@ -462,6 +462,31 @@ function onCellValueChange(colTitle: string | undefined) {
   @apply px-0;
 }
 
+// Selects pad inside their selector instead, so the dropdown (sized to the select) spans the whole field.
+.nc-data-cell:not(.nc-data-cell-compact):has(.nc-cell .ant-select) {
+  @apply !px-0;
+
+  :deep(.nc-cell .nc-cell-field) {
+    @apply !px-0;
+  }
+
+  :deep(.ant-select-selector) {
+    @apply !border-x-0 !pl-3;
+  }
+
+  :deep(.ant-select-single .ant-select-selector) {
+    @apply !pr-7;
+  }
+
+  :deep(.ant-select-multiple .ant-select-selector) {
+    @apply !pr-9;
+  }
+
+  :deep(:is(.ant-select-arrow, .ant-select-clear)) {
+    @apply !right-[23px];
+  }
+}
+
 // a formula rendered as its referenced field already pads its wrapper
 :deep(.nc-data-cell .nc-cell-field.nc-cell-formula-wrapper .nc-cell-field) {
   @apply px-0;

@@ -80,7 +80,7 @@ function parseTypedDate(str: string): dayjs.Dayjs | null {
     return dayjsTz(`${g.y}-${String(g.m).padStart(2, '0')}-${String(g.d).padStart(2, '0')}`)
   }
   const parsed = parseDateWithFormat(str, dateFormat.value)
-  return parsed.isValid() ? dayjsTz(str, dateFormat.value) : null
+  return parsed.isValid() ? dayjsTz(parsed.format('YYYY-MM-DD')) : null
 }
 
 let localModelValue = modelValue ? timezonizeDayjs(dayjs(modelValue)) : undefined

@@ -748,7 +748,7 @@ useCalendarNewRecordCommands({ fromDate: newRecordFromDate, newRecord: () => new
                 @dragover.prevent
               >
                 <template v-if="!isRowEmpty(record, displayField)">
-                  <LazySmartsheetPlainCell v-model="record.row[displayField!.title!]" :column="displayField" />
+                  <LazySmartsheetPlainCell v-model="record.row[displayField?.title!]" :column="displayField" />
                 </template>
                 <template v-else-if="fields?.length">
                   <template v-for="field in fields" :key="field.id">

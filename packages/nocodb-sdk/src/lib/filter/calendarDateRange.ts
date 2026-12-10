@@ -18,9 +18,14 @@ dayjs.extend(timezone);
 export const parseDateInTimezone = (value: string, tz: string): Dayjs => {
   const parsed = dayjs(value);
   if (!parsed.isValid()) return parsed;
-  return isDateTimeStringHasTimezone(value)
-    ? parsed.tz(tz)
-    : dayjs.tz(value, tz);
+  try {
+    return isDateTimeStringHasTimezone(value)
+      ? parsed.tz(tz)
+      : dayjs.tz(value, tz);
+  } catch {
+    // Safari can't re-parse some dates dayjs accepts (3-digit years)
+    return dayjs(NaN);
+  }
 };
 
 export { CALENDAR_PERIOD_SUB_OPS, DATE_RANGE_SUB_OP };

@@ -771,7 +771,7 @@ const addRecord = (date: dayjs.Dayjs) => {
       <template v-for="(record, id) in visibleRecords" :key="id">
         <div
           v-if="record.rowMeta.style?.display !== 'none'"
-          :data-testid="`nc-calendar-week-record-${record.row[displayField!.title!]}`"
+          :data-testid="`nc-calendar-week-record-${record.row[displayField?.title!]}`"
           :data-unique-id="record.rowMeta.id"
           :style="{
             ...record.rowMeta.style,

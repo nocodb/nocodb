@@ -595,7 +595,7 @@ onMounted(() => {
   }
 
   :deep(.ant-select-selection-overflow) {
-    @apply gap-y-1 py-1;
+    @apply gap-y-1 py-1 max-h-[252px] nc-scrollbar-thin;
   }
 }
 </style>

@@ -84,7 +84,7 @@ const selectedOptsListLayout = computed(() => selectedOpts.value.map((item) => i
         'flex-col items-start gap-2': extensionConfig?.widget?.displayAs === 'List',
         // pointer-events-auto: a disabled (locked-view) filter sets pointer-events-none on the cell, which would block scrolling.
         'flex-nowrap max-w-full overflow-x-auto overflow-y-hidden nc-scrollbar-x-md pointer-events-auto': isInFilter,
-        'gap-y-1 py-1 max-h-[252px] nc-scrollbar-thin': showAllSelected,
+        'gap-y-1 py-1 max-h-[252px] overflow-y-auto nc-scrollbar-visible': showAllSelected,
       }"
       :style="
         extensionConfig?.widget?.displayAs !== 'List' && !isInFilter && !showAllSelected

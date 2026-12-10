@@ -598,8 +598,27 @@ onMounted(() => {
     @apply flex-wrap max-w-full;
   }
 
+  // Same always-visible bar as `nc-scrollbar-visible` (a class can't reach this Ant node).
   :deep(.ant-select-selection-overflow) {
-    @apply gap-y-1 py-1 max-h-[252px] nc-scrollbar-thin;
+    @apply gap-y-1 py-1 max-h-[252px] overflow-y-auto;
+    scrollbar-gutter: stable;
+
+    &::-webkit-scrollbar {
+      @apply w-[6px];
+    }
+
+    &::-webkit-scrollbar-track {
+      @apply bg-transparent;
+    }
+
+    &::-webkit-scrollbar-thumb {
+      @apply rounded-full;
+      background-color: rgba(156, 163, 175, 0.7);
+    }
+
+    &::-webkit-scrollbar-thumb:hover {
+      background-color: rgba(107, 114, 128, 0.9);
+    }
   }
 }
 </style>

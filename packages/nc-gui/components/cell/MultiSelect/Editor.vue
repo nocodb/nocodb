@@ -30,7 +30,7 @@ const activeCell = inject(ActiveCellInj, ref(false))
 
 const isForm = inject(IsFormInj, ref(false))
 
-const isInterfaceRecordDetail = inject(IsInterfaceRecordDetailInj, ref(false))
+const isInterfaceExistingRecord = inject(IsInterfaceExistingRecordInj, ref(false))
 
 const { isDark, getColor } = useTheme()
 
@@ -163,7 +163,7 @@ const vModelListLayout = computed(() => {
 const selectedTitlesOnOpen = ref<string[]>([])
 
 // Forms keep the option order their creator configured; filters have no row selection.
-const pinSelectedOptions = computed(() => (!isForm.value || isInterfaceRecordDetail.value) && location !== 'filter')
+const pinSelectedOptions = computed(() => (!isForm.value || isInterfaceExistingRecord.value) && location !== 'filter')
 
 // With hundreds of options the selected ones are otherwise scattered through the list.
 const dropdownOptions = computed(() => {
@@ -389,7 +389,7 @@ const isUnderLookup = inject(IsUnderLookupInj, ref(false))
 const isCanvasInjected = inject(IsCanvasInjectionInj, false)
 const isExpandedForm = inject(IsExpandedFormOpenInj, ref(false))
 
-const showAllSelected = computed(() => isExpandedForm.value || isInterfaceRecordDetail.value)
+const showAllSelected = computed(() => isExpandedForm.value || isInterfaceExistingRecord.value)
 const isGrid = inject(IsGridInj, ref(false))
 onMounted(() => {
   if (!isUnderLookup.value && isCanvasInjected && !isExpandedForm.value && isGrid.value && !isEditColumn.value) {

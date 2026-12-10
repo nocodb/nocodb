@@ -20,7 +20,7 @@ const rowHeight = inject(RowHeightInj, ref(undefined))
 
 const isKanban = inject(IsKanbanInj, ref(false))
 
-const isInterfaceRecordDetail = inject(IsInterfaceRecordDetailInj, ref(false))
+const isInterfaceExistingRecord = inject(IsInterfaceExistingRecordInj, ref(false))
 
 const isUnderLookup = inject(IsUnderLookupInj, ref(false))
 
@@ -58,8 +58,8 @@ const selectedOpts = computed(() => {
 // A filter value has no row height to truncate to: one row that scrolls sideways.
 const isInFilter = computed(() => location === 'filter')
 
-// The interface record detail has no row height either: show every tag, capped like the editor.
-const showAllSelected = computed(() => isInterfaceRecordDetail.value && !isUnderLookup.value && !isInFilter.value)
+// Interface record fields have no row height either: show every tag, capped like the editor.
+const showAllSelected = computed(() => isInterfaceExistingRecord.value && !isUnderLookup.value && !isInFilter.value)
 
 const selectedOptsListLayout = computed(() => selectedOpts.value.map((item) => item.title!))
 </script>

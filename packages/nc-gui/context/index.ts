@@ -420,6 +420,9 @@ export const IsInterfaceRecordSurfaceInj: InjectionKey<boolean> = Symbol('is-int
 /** Interface record DETAIL sheet (read-only or inline edit), not a submit form. */
 export const IsInterfaceRecordDetailInj: InjectionKey<Ref<boolean>> = Symbol('is-interface-record-detail')
 
+/** Interface fields of an existing record: the detail sheet, the "Edit record" form and update forms. */
+export const IsInterfaceExistingRecordInj: InjectionKey<Ref<boolean>> = Symbol('is-interface-existing-record')
+
 /**
  * Kanban surface theme for interface-mounted kanbans. Provided by the interface
  * hosts (EE) from the kanban viz config; undefined outside interface pages —

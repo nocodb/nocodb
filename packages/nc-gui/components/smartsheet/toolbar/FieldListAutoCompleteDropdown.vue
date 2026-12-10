@@ -163,12 +163,15 @@ if (!localValue.value && allowEmpty !== true) {
         </template>
 
         <div class="h-full flex items-center w-full justify-between gap-2">
-          <div class="flex gap-1.5 flex-1 items-center truncate h-full">
+          <div
+            class="flex gap-1.5 flex-1 items-center truncate h-full"
+            :class="{ 'text-nc-content-gray-disabled cursor-not-allowed': option.ncItemDisabled }"
+          >
             <component
               :is="option.icon"
               class="!mx-0"
               :class="isCompact ? 'nc-field-list-icon-compact' : '!w-3.5 !h-3.5'"
-              color="text-nc-content-gray-muted"
+              :color="option.ncItemDisabled ? 'text-nc-content-gray-disabled' : 'text-nc-content-gray-muted'"
             />
             <NcTooltip
               :style="{ wordBreak: 'keep-all', whiteSpace: 'nowrap', display: 'inline' }"

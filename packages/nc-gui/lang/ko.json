@@ -356,7 +356,7 @@
     "featurePreview": "기능 미리보기",
     "scripts": "스크립트",
     "workflows": "워크플로",
-    "version": "Version",
+    "version": "버전",
     "versions": "Versions",
     "configure": "구성",
     "switch": "전환",
@@ -1626,6 +1626,12 @@
     "loyaltyBadgeTitle": "장기 이용 할인 적용! 최대 55% 절약하세요!"
   },
   "labels": {
+    "cloudFeature": {
+      "samlSingleSignOn": "SAML 기반 단일 로그인",
+      "formViewBranding": "폼 뷰 브랜딩",
+      "personalViews": "개인 뷰",
+      "aiIntegrations": "AI 통합"
+    },
     "syncing": "Syncing",
     "paused": "Paused",
     "tableSync": "Table sync",
@@ -1734,7 +1740,7 @@
     "deleteFolder": "Delete folder",
     "useOriginalName": "Use original name",
     "createGroup": "Create Group",
-    "history": "History",
+    "history": "변경 기록",
     "hideBlankFields": "Hide blank fields",
     "compactView": "Compact view",
     "filePreview": "File Preview",
@@ -2152,7 +2158,7 @@
     "currentDate": "현재 날짜",
     "workspace": "작업공간",
     "txt": "TXT 항목 값",
-    "activity": "Activity",
+    "activity": "활동",
     "goToMembers": "사용자로 이동",
     "addMember": "사용자 추가",
     "addTeam": "팀 추가",
@@ -3168,7 +3174,7 @@
       "groupInvite": "초대",
       "groupData": "관리",
       "groupCreate": "만들기",
-      "groupAdmin": "Admin",
+      "groupAdmin": "관리",
       "members": "구성원",
       "dataPermissions": "테이블 및 필드",
       "docsPermissions": "Docs",
@@ -5893,7 +5899,7 @@
     "workingDays": "근무일",
     "wsNav": {
       "groupBilling": "Plan",
-      "groupAdmin": "Admin",
+      "groupAdmin": "관리",
       "membersPage": "작업공간 멤버",
       "iconHint": "사이드바와 작업공간 전환기에 표시됩니다.",
       "nameHint": "이 작업공간이 NocoDB 전체에서 불리는 이름입니다.",
@@ -6530,7 +6536,9 @@
     "chatTargetApp": "이 앱",
     "chatTargetBase": "베이스 {base}",
     "chatTargetHint": "요청이 전달되는 곳",
-    "clearFinished": "완료된 항목 지우기"
+    "clearFinished": "완료된 항목 지우기",
+    "railWorkflows": "워크플로",
+    "newRecordOptions": "새 항목 옵션"
   },
   "activity": {
     "useTemplate": "Use template",
@@ -8332,6 +8340,9 @@
       "webhookEmptyStateSubtitle": "레코드가 생성, 업데이트 또는 삭제될 때마다 HTTP 요청을 보냅니다."
     },
     "error": {
+      "pageLoadingErrorTitle": "페이지 로딩 오류",
+      "pageLoadingErrorBody": "페이지를 불러오는 중 문제가 발생했습니다.",
+      "copyFromBrowserConsole": "오류 메시지를 복사하지 못했습니다. 브라우저 콘솔에서 복사해 주세요.",
       "failedToCreateSync": "Failed to create sync",
       "failedToResolveLink": "Failed to resolve shared view link",
       "sourceViewNotFound": "Source view not found",
@@ -8601,6 +8612,7 @@
       "changesSaved": "변경 사항이 저장되었습니다"
     },
     "success": {
+      "errorMessageCopied": "오류 메시지를 클립보드에 복사했습니다.",
       "restored": "Item restored successfully",
       "partiallyRestored": "충돌이 없는 항목을 복원했습니다. 충돌한 항목은 휴지통에 남습니다",
       "trashEmptied": "Trash emptied successfully",

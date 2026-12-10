@@ -1651,6 +1651,12 @@
     "agentMachines": "Machines"
   },
   "labels": {
+    "cloudFeature": {
+      "samlSingleSignOn": "SAML based Single Sign-On",
+      "formViewBranding": "Form view branding",
+      "personalViews": "Personal views",
+      "aiIntegrations": "AI Integrations"
+    },
     "richTextEditorMode": "Editor mode",
     "filesTotalSize": "{count} file, total size: {size} | {count} files, total size: {size}",
     "uploadNFiles": "Upload {count} file | Upload {count} files",
@@ -9465,6 +9471,9 @@
       "richTextMarkdownReadOnlyWhileCoEditing": "Others are editing this field. Markdown is read-only until they leave; switch to Rich text to edit."
     },
     "error": {
+      "pageLoadingErrorTitle": "Page Loading Error",
+      "pageLoadingErrorBody": "Something went wrong while loading the page.",
+      "copyFromBrowserConsole": "Could not copy the error message. Copy it from the browser console instead.",
       "linkedRecordsNotCreated": "The record was saved, but these linked records could not be created: {details}. Those still shown in the link field are kept; Save again to retry them.",
       "fileExceedsSizeLimit": "Exceeds {size}",
       "attachmentInvalidUrl": "Enter a URL starting with http:// or https://, or a template using variables",
@@ -9755,6 +9764,7 @@
       "nRecordsCreated": "{n} records created"
     },
     "success": {
+      "errorMessageCopied": "Error message copied to clipboard.",
       "offlineEditsSaved": "Back online. Your edits were saved.",
       "abuseReportUpdated": "Report updated",
       "publicLinkDisabled": "Public link disabled",

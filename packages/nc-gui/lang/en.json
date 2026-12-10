@@ -4626,6 +4626,7 @@
     "userIsInThisBase": "{name} is in this project",
     "andCountMore": "and {count} more",
     "moreCollaborators": "{count} more collaborator | {count} more collaborators",
+    "publicLinkVisitors": "{count} viewing via public link | {count} viewing via public link",
     "moreAgents": "{count} more agent | {count} more agents",
     "isViewingThisRecord": "{names} is viewing this record | {names} are viewing this record",
     "userIsTyping": "{name} is typing…",

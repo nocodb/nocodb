@@ -56,6 +56,7 @@ import { getSafe2DContext } from '../utils/safeCanvas'
 import type { MarkdownLoader } from '../loaders/markdownLoader'
 import type { RowDropTarget } from './useRowReOrder'
 import { RESIZE_HANDLE_WIDTH } from './useColumnResize'
+import { ncPerfEnd, ncPerfStart } from '~/lib/ncPerf'
 import type { GridRemoteFieldMap, GridRemoteFocus, GridRemoteFocusMap, GridRemoteRecordMap } from '~/lib/types'
 
 /** Searchable fields whose drawn text isn't the matched value (stars, thumbnails, a button label); they keep only the tint. */
@@ -4615,6 +4616,12 @@ export function useCanvasRender({
   let lastDpr = 0
 
   function renderCanvas() {
+    const perfT0 = ncPerfStart()
+    renderCanvasFrame()
+    ncPerfEnd('canvas', 'render', perfT0)
+  }
+
+  function renderCanvasFrame() {
     // Update shared frame timestamp (avoids per-cell Date.now() calls in getCellRenderStore)
     updateFrameTimestamp()
 

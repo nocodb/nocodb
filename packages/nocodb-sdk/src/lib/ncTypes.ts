@@ -5,6 +5,20 @@ import { NcAccessSource, NcApiVersion, ProjectRoles } from './enums';
 
 export type NcContextTriggeredVia = 'undo' | 'redo' | 'environment-promote';
 
+/**
+ * Stamped on a workflow run's execution user, so every write the run makes
+ * says which run made it. Explicit rather than read off the identity: a
+ * `run_as: user` run writes as a real person.
+ */
+export interface WorkflowOrigin {
+  workflow_id: string;
+  execution_id?: string;
+  /** Set on an editor test run. */
+  is_test?: boolean;
+  /** The depth a run triggered by this write starts at. */
+  depth: number;
+}
+
 export interface NcContext {
   org_id?: string;
   workspace_id: string;
@@ -23,8 +37,13 @@ export interface NcContext {
     is_app_effective_role?: boolean;
     real_base_role?: ProjectRoles;
     is_agent?: boolean;
-    acting_agent?: { id: string; title: string; role_cap?: AgentRoleCap | null };
+    acting_agent?: {
+      id: string;
+      title: string;
+      role_cap?: AgentRoleCap | null;
+    };
     agent_chain_depth?: number;
+    workflow_origin?: WorkflowOrigin;
   };
   fk_model_id?: string;
   socket_id?: string;
@@ -107,6 +126,38 @@ export interface NcAdditionalContext {
   [key: string]: unknown;
 }
 
+/** Which app a sign-in session belongs to; single-session applies per kind. */
+export type SessionClient = 'web' | 'mobile';
+
+/** One signed-in device of the user, as the session list shows it. */
+export interface SessionInfoType {
+  id: string;
+  client: SessionClient;
+  /** e.g. "Chrome on macOS"; null for a session from before it was recorded. */
+  device: string | null;
+  created_at: string;
+  last_active_at: string;
+  /** The session making the request. */
+  current: boolean;
+}
+
+/** Why the server ended a session, told to the device that held it. */
+export type SessionEndReason =
+  | 'signed_in_elsewhere'
+  | 'password_changed'
+  | 'signed_out_others'
+  | 'mfa_changed';
+
+/** The per-session identity a JWT carries: SSO org/client, Cognito flavour. */
+export interface SessionExtra {
+  org_id?: string;
+  workspace_id?: string;
+  sso_client_id?: string;
+  sso_client_type?: string;
+  cognito_identity_type?: string;
+  cognito_federation_provider?: string;
+}
+
 export interface NcRequest extends Partial<Request> {
   context: NcContext;
   ncSocketId?: string;
@@ -140,10 +191,20 @@ export interface NcRequest extends Partial<Request> {
     org_roles?: Record<string, boolean>;
     provider?: string;
     is_api_token?: boolean;
+    is_oauth_token?: boolean;
     direct_teams?: { team_id: string; path: string }[];
     is_agent?: boolean;
-    acting_agent?: { id: string; title: string; role_cap?: AgentRoleCap | null };
+    acting_agent?: {
+      id: string;
+      title: string;
+      role_cap?: AgentRoleCap | null;
+    };
     agent_chain_depth?: number;
+    workflow_origin?: WorkflowOrigin;
+    /** The session this JWT belongs to; absent on API tokens and older JWTs. */
+    sid?: string;
+    client?: SessionClient;
+    extra?: SessionExtra;
   };
   ncSiteUrl: string;
   dashboardUrl: string;

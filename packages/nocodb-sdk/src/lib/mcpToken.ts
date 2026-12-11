@@ -38,6 +38,11 @@ export interface McpTokenStoredPermissions {
    */
   created_bases?: string[];
   /**
+   * Workspaces this credential created. Grants no reach: it only marks which
+   * workspaces `deleteWorkspace` may remove.
+   */
+  created_workspaces?: string[];
+  /**
    * Destructive or side-effecting tools the owner switched on for this
    * credential. Never implied by `tools`, nor by a missing `tools`: a tool in
    * `MCP_OPT_IN_TOOLS` registers only when named here.
@@ -58,6 +63,8 @@ export const MCP_OPT_IN_TOOLS = [
   'resumeExecution',
   'deleteRecordsByCondition',
   'runButtonField',
+  'deleteWorkspace',
+  'restoreSnapshot',
 ] as const;
 
 export type McpOptInTool = (typeof MCP_OPT_IN_TOOLS)[number];

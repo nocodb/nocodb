@@ -97,6 +97,20 @@ export interface AppInfo {
   hqRoadmapRewardAmount?: number
   /** Cloud NC_SEAT_PRICING_V2: Free counts on the v2 seat model. */
   seatPricingV2?: boolean
+  /** EE Cognito client config; fields are empty when Cognito isn't set up. */
+  cognito?: {
+    aws_project_region?: string
+    aws_cognito_identity_pool_id?: string
+    aws_cognito_region?: string
+    aws_user_pools_id?: string
+    aws_user_pools_web_client_id?: string
+    oauth: {
+      domain?: string
+      redirectSignIn?: string
+      redirectSignOut?: string
+    }
+    apple_enabled?: boolean
+  }
 }
 
 export interface StoredState {
@@ -121,7 +135,7 @@ export interface StoredState {
   syncDataUpvotes: string[]
   giftBannerDismissedCount: number
   isLeftSidebarOpen: boolean
-  lastUsedAuthMethod: 'google' | 'oidc' | 'sso' | 'email' | null
+  lastUsedAuthMethod: 'google' | 'apple' | 'oidc' | 'sso' | 'email' | null
 }
 
 export type State = ToRefs<Omit<StoredState, 'token'>> & {

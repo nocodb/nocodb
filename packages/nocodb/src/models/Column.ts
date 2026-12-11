@@ -2492,13 +2492,20 @@ export default class Column<T = any> implements ColumnType {
     const sandboxColumnIds = inReplay
       ? getReplay('sandboxColumnIds')
       : undefined;
-    for (const column of param.columns) {
-      // pre-populate column meta to use while inserting colOptions
-      const id =
+    const presetIds = param.columns.map(
+      (column) =>
         (inReplay && column.id) ||
         sandboxColumnIds?.[column.column_name] ||
-        sandboxColumnIds?.[column.title] ||
-        (await ncMeta.genNanoid(MetaTable.COLUMNS));
+        sandboxColumnIds?.[column.title],
+    );
+    const newIds = await ncMeta.genNanoids(
+      MetaTable.COLUMNS,
+      presetIds.filter((id) => !id).length,
+    );
+    let nextId = 0;
+    for (const [i, column] of param.columns.entries()) {
+      // pre-populate column meta to use while inserting colOptions
+      const id = presetIds[i] || newIds[nextId++];
       const colWithId = {
         ...column,
         id,

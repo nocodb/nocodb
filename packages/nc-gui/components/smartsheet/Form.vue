@@ -50,7 +50,7 @@ const enum NcForm {
 
 const { isMobileMode, user, appInfo } = useGlobal()
 
-const { $api, $e } = useNuxtApp()
+const { $api, $e, $eventBus } = useNuxtApp()
 
 const { isUIAllowed } = useRoles()
 
@@ -1389,6 +1389,52 @@ const handleOnClick = (e: MouseEvent) => {
     isSidebarVisible.value = true
   }
 }
+// Another client edited this form. The field being edited here keeps its local
+// values, and a layout mid-drag isn't reloaded under the pointer.
+const isFormBusy = computed(() => !!activeRow.value || drag.value || gridUpdatePending.value)
+
+let isPeerReloadPending = false
+
+function peerFormReload() {
+  if (isFormBusy.value) isPeerReloadPending = true
+  else reloadEventHook.trigger()
+}
+
+watch(isFormBusy, (busy) => {
+  if (busy || !isPeerReloadPending) return
+  isPeerReloadPending = false
+  reloadEventHook.trigger()
+})
+
+const formColumnEventListener = (evt: string, payload: Record<string, any> | undefined) => {
+  if (payload?.fk_view_id !== view.value?.id) return
+
+  if (evt === 'view_column_refresh') {
+    peerFormReload()
+    return
+  }
+  if (evt !== 'view_column_update' || !payload?.fk_column_id) return
+
+  const col = localColumns.value.find((c) => c.fk_column_id === payload.fk_column_id)
+  if (!col || col.id === activeRow.value || drag.value) return
+
+  const columnMeta = columns.value.find((c) => c.id === payload.fk_column_id)?.meta
+  Object.assign(col, {
+    label: payload.label,
+    description: payload.description,
+    required: !!payload.required,
+    show: payload.show,
+    order: payload.order,
+    row_id: payload.row_id,
+    meta: { ...parseProp(col.meta), ...parseProp(payload.meta), ...parseProp(columnMeta) },
+  })
+  localColumns.value = [...localColumns.value].sort((a, b) => a.order - b.order)
+  checkFieldVisibilityDebounced()
+}
+
+$eventBus.realtimeViewMetaEventBus.on(formColumnEventListener)
+onBeforeUnmount(() => $eventBus.realtimeViewMetaEventBus.off(formColumnEventListener))
+
 const { message: templatedMessage } = useTemplatedMessage(
   computed(() => formViewData?.value?.success_msg),
   computed(() => formState.value),

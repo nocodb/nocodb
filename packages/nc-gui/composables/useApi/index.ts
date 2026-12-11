@@ -3,16 +3,19 @@ import { Api, type Api as BaseAPI } from 'nocodb-sdk'
 import type { Ref } from 'vue'
 import type { CreateApiOptions, UseApiProps, UseApiReturn } from './types'
 import { addAxiosInterceptors } from './interceptors'
+import { attachNcPerfInterceptors } from '~/lib/ncPerf'
 
 export function createApiInstance<SecurityDataType = any>({
   baseURL: _baseUrl = BASE_FALLBACK_URL,
 }: CreateApiOptions = {}): Api<SecurityDataType> {
   const config = useRuntimeConfig()
   const baseURL = config.public.ncBackendUrl || _baseUrl
-  return addAxiosInterceptors(
-    new Api<SecurityDataType>({
-      baseURL,
-    }),
+  return attachNcPerfInterceptors(
+    addAxiosInterceptors(
+      new Api<SecurityDataType>({
+        baseURL,
+      }),
+    ),
   )
 }
 

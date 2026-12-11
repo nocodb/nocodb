@@ -7,6 +7,32 @@ const logger = new Logger('MysqlConnectionDefaults');
 export const MYSQL_SESSION_DEFAULTS_SQL =
   'SET SESSION group_concat_max_len = 4294967295';
 
+// Strip NO_BACKSLASH_ESCAPES from the session sql_mode. knex renders string
+// literals with backslash escaping (`'` → `\'`), and the read path re-runs
+// that rendered text with no bindings, so under NO_BACKSLASH_ESCAPES the `\`
+// is not an escape and a quote in a filter value breaks out of the literal —
+// an unauthenticated SQL injection reachable through shared-view filters
+// (GHSA-5932-mx67-8276). The REPLACE/TRIM keeps the rest of the mode intact at
+// any position. Kept as its own statement so a server that rejects it (Vitess,
+// PlanetScale, TiDB — none of which run NO_BACKSLASH_ESCAPES) still gets the
+// group_concat default above.
+export const MYSQL_SQL_MODE_HARDENING_SQL =
+  "SET SESSION sql_mode = TRIM(BOTH ',' FROM " +
+  "REPLACE(REPLACE(CONCAT(',', @@sql_mode, ','), " +
+  "',NO_BACKSLASH_ESCAPES,', ','), ',,', ','))";
+
+// Run in order on every new MySQL connection; each is independent and non-fatal.
+const MYSQL_SESSION_STATEMENTS: { sql: string; warn: string }[] = [
+  {
+    sql: MYSQL_SESSION_DEFAULTS_SQL,
+    warn: 'Could not raise group_concat_max_len, joined text may truncate at 1024 bytes',
+  },
+  {
+    sql: MYSQL_SQL_MODE_HARDENING_SQL,
+    warn: 'Could not clear NO_BACKSLASH_ESCAPES from sql_mode',
+  },
+];
+
 /**
  * The typeCast external MySQL sources and the sql-executor already use: BIT as
  * a number, other buffers as hex, DECIMAL (SUM, AVG, decimal fields) as a
@@ -88,15 +114,19 @@ export function applyMysqlConnectionDefaults(
       conn: MysqlCallbackConnection,
       done: (err: Error | null, conn: MysqlCallbackConnection) => void,
     ) {
-      conn.query(MYSQL_SESSION_DEFAULTS_SQL, (err) => {
-        if (err) {
-          logger.warn(
-            `Could not raise group_concat_max_len, joined text may truncate at 1024 bytes: ${err.message}`,
-          );
+      let i = 0;
+      const next = () => {
+        if (i >= MYSQL_SESSION_STATEMENTS.length) {
+          if (prevAfterCreate) return prevAfterCreate(conn, done);
+          return done(null, conn);
         }
-        if (prevAfterCreate) return prevAfterCreate(conn, done);
-        done(null, conn);
-      });
+        const { sql, warn } = MYSQL_SESSION_STATEMENTS[i++];
+        conn.query(sql, (err) => {
+          if (err) logger.warn(`${warn}: ${err.message}`);
+          next();
+        });
+      };
+      next();
     },
   };
 }

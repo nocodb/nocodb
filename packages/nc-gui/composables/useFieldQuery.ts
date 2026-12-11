@@ -223,6 +223,12 @@ export function useFieldQuery() {
         else upper = Math.min(upper, -unitFloor)
       }
 
+      // An integer column rejects a decimal bound; ceil keeps ge/lt exact for integers.
+      if (!isVirtualCol(col) && sqlUi?.getAbstractType(col) === 'integer') {
+        lower = Math.ceil(lower)
+        upper = Math.ceil(upper)
+      }
+
       if (params.getWhereQueryAs === 'object') {
         return [
           { fk_column_id: col.id!, comparison_op: 'ge', value: lower },

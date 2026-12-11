@@ -73,6 +73,7 @@ import { JwtStrategy } from '~/strategies/jwt.strategy';
 import { RootScopes } from '~/utils/globals';
 import MCPToken from '~/models/MCPToken';
 import Noco from '~/Noco';
+import { ncTrace } from '~/helpers/ncTrace';
 // Re-export VIEW_KEY for external consumers (previously defined here)
 export { VIEW_KEY };
 
@@ -528,7 +529,9 @@ export class ExtractIdsMiddleware implements NestMiddleware, CanActivate {
     const req = context.switchToHttp().getRequest();
     // @Acl scope gates the default-workspace fallback in use() (undefined = no @Acl)
     req.ncAclScope = this.reflector.get<string>('scope', context.getHandler());
-    await this.use(req, context.switchToHttp().getResponse(), () => {});
+    await ncTrace.span('acl.extract-ids', null, () =>
+      this.use(req, context.switchToHttp().getResponse(), () => {}),
+    );
     return true;
   }
 

@@ -15,6 +15,8 @@ const { isPg } = useBase()
 
 const { showNull } = useGlobal()
 
+const { getMeta, getMetaByKey } = useMetas()
+
 const result = computed(() =>
   isPg(column.value.source_id) ? renderValue(handleTZ(cellValue?.value)) : renderValue(cellValue?.value),
 )
@@ -68,6 +70,12 @@ const rowHeight = inject(RowHeightInj, ref(undefined))
 
 const isGrid = inject(IsGridInj, ref(false))
 
+// The referenced field, from the linked table for a `{Link}.{Field}` path, carries the format
+const referencedResolution = computed(() => {
+  if (column.value.meta?.display_type || !column.value.colOptions?.parsed_tree?.referencedColumn) return undefined
+  return resolveFormulaReferencedColumn(column.value, getMetaByKey(column.value.base_id, column.value.fk_model_id), getMetaByKey)
+})
+
 const hasLineBreak = computed(() => ncIsString(result.value) && result.value.includes('\n'))
 
 // The expanded form has no row height, so a multi-line result shows every line there
@@ -80,9 +88,11 @@ const updatedColumn = computed(() => {
   if (column.value.meta?.display_type) {
     return getEffectiveDisplayColumn(column.value.meta, column.value)
   } else if (column.value.colOptions?.parsed_tree?.referencedColumn) {
+    const referenced = referencedResolution.value?.column
     return {
       ...column.value,
       uidt: column.value.colOptions?.parsed_tree?.referencedColumn.uidt,
+      ...(referenced ? { meta: parseProp(referenced.meta) } : {}),
       ...column.value.meta?.display_column_meta,
     }
   }
@@ -96,10 +106,26 @@ const renderAsCell = computed(() => {
   // A text reference renders as plain text anyway; take the branch below so line breaks show
   return !!refUidt && !(hasLineBreak.value && refUidt === UITypes.SingleLineText)
 })
+
+// `{Tasks}.{Amount}` lists one value per linked record, joined by the server
+const listItems = computed(() => {
+  if (column.value.meta?.display_type || !isFormulaListResult(column.value)) return null
+  return getFormulaListItems(cellValue?.value, updatedColumn.value?.uidt)
+})
+
+watch(
+  () => referencedResolution.value?.missing.map((m) => `${m.baseId}:${m.tableId}`).join(),
+  () => {
+    referencedResolution.value?.missing.forEach((m) =>
+      getMeta({ baseId: m.baseId, tableIdOrTitle: m.tableId, disableError: true }).catch(() => {}),
+    )
+  },
+  { immediate: true },
+)
 </script>
 
 <template>
-  <LazySmartsheetFormulaWrapperCell v-if="renderAsCell" :column="updatedColumn" />
+  <LazySmartsheetFormulaWrapperCell v-if="renderAsCell" :column="updatedColumn" :list-items="listItems" />
   <template v-else-if="showNull && (ncIsNull(cellValue) || ncIsUndefined(cellValue))">
     <div
       class="nc-cell w-full h-full relative nc-display-value-cell"

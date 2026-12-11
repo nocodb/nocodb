@@ -17,5 +17,9 @@ export default class NocoSocket {
 
   public static broadcastEventToUser(..._args: unknown[]) {}
 
+  public static async resubscribeUsers(..._args: unknown[]) {}
+
   public static async disconnectUsers(_userIds: string[]) {}
+
+  public static async disconnectSession(_userId: string, _sid: string) {}
 }

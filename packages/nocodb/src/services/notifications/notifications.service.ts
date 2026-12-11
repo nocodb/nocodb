@@ -120,6 +120,7 @@ export class NotificationsService implements OnModuleInit, OnModuleDestroy {
 
       const count = await Notification.count({
         fk_user_id: param.user.id,
+        is_read,
         is_deleted: false,
       });
 

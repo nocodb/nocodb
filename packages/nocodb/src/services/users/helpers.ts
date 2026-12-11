@@ -7,7 +7,7 @@ import { NC_REFRESH_TOKEN_EXP_IN_DAYS } from '~/constants';
 import { ncSiteUrl } from '~/utils/envs';
 
 export function genJwt(
-  user: User & { extra?: Record<string, any> },
+  user: User & { extra?: Record<string, any>; sid?: string },
   config: NcConfig,
   jwtOptions: {
     expiresIn?: string;
@@ -20,6 +20,7 @@ export function genJwt(
       id: user.id,
       roles: user.roles,
       token_version: user.token_version,
+      sid: user.sid ?? undefined,
     },
     config.auth.jwt.secret,
     // todo: better typing

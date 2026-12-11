@@ -72,6 +72,7 @@ import { SourcesController } from '~/controllers/sources.controller';
 import { SyncController } from '~/controllers/sync.controller';
 import { TablesController } from '~/controllers/tables.controller';
 import { UtilsController } from '~/controllers/utils.controller';
+import { AppSiteAssociationController } from '~/controllers/app-site-association.controller';
 import { ViewColumnsController } from '~/controllers/view-columns.controller';
 import { ViewsController } from '~/controllers/views.controller';
 import { MetaService } from '~/meta/meta.service';
@@ -243,6 +244,7 @@ export const nocoModuleMetadata = {
           ViewsController,
           ViewColumnsController,
           UtilsController,
+          AppSiteAssociationController,
           TablesController,
           SyncController,
           SortsController,

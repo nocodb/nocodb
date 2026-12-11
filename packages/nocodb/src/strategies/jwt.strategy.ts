@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { PassportStrategy } from '@nestjs/passport';
 import { Strategy } from 'passport-jwt';
-import { User } from '~/models';
+import { User, UserRefreshToken } from '~/models';
 import { UsersService } from '~/services/users/users.service';
 import { NcError } from '~/helpers/ncError';
 import Noco from '~/Noco';
@@ -60,12 +60,22 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
     ) {
       NcError.get().unauthorized('Token Expired. Please login again.');
     }
+    const sid = typeof jwtPayload.sid === 'string' ? jwtPayload.sid : undefined;
+    const client = sid
+      ? await UserRefreshToken.activeSessionClient(sid, user.id)
+      : undefined;
+    if (sid && !client) {
+      NcError.get().unauthorized('Token Expired. Please login again.');
+    }
     const userWithRoles = await User.getWithRoles(req.context, user.id, {
       user,
       baseId: req.ncBaseId,
       workspaceId: req.ncWorkspaceId || Noco.ncDefaultWorkspaceId || undefined,
     });
 
-    return userWithRoles && { ...userWithRoles, isAuthorized: true };
+    // `sid` lets sign-out end this session only; `client` is its kind.
+    return (
+      userWithRoles && { ...userWithRoles, sid, client, isAuthorized: true }
+    );
   }
 }

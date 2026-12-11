@@ -128,20 +128,22 @@ const [useProvideViewColumns, useViewColumns] = useInjectionState(
 
     const gridViewCols = ref<Record<string, GridColumnType>>({})
 
-    const loadViewColumns = async () => {
+    // `rows`: the view's `viewColumnList` rows when a realtime frame carries them.
+    const loadViewColumns = async (rows?: GridColumnType[]) => {
       if (!meta.value || !view.value?.id) return
 
       let order = 1
 
       const data =
-        ((isPublic
-          ? meta.value?.columns
-          : (
-              await internalGet(meta.value!.fk_workspace_id!, meta.value!.base_id!, {
-                operation: 'viewColumnList',
-                viewId: view.value.id,
-              })
-            ).list) as any[]) ?? []
+        ((rows ??
+          (isPublic
+            ? meta.value?.columns
+            : (
+                await internalGet(meta.value!.fk_workspace_id!, meta.value!.base_id!, {
+                  operation: 'viewColumnList',
+                  viewId: view.value.id,
+                })
+              ).list)) as any[]) ?? []
 
       const fieldById = data.reduce<Record<string, any>>((acc, curr) => {
         // If hide column api is in progress and we try to load columns before that then we need to assign local visibility state
@@ -919,6 +921,7 @@ const [useProvideViewColumns, useViewColumns] = useInjectionState(
         ]),
       )
 
+    // A form follows these itself (Form.vue), guarding the edit in progress.
     const evtListener = (evt: string, payload: any) => {
       if (payload.fk_view_id !== view.value?.id) return
 
@@ -943,7 +946,7 @@ const [useProvideViewColumns, useViewColumns] = useInjectionState(
             fields.value?.sort((a: Field, b: Field) => a.order - b.order)
           }
 
-          if (reloadKind !== 'none') {
+          if (reloadKind !== 'none' && view.value?.type !== ViewTypes.FORM) {
             nextTick(() => reloadData?.({ shouldShowLoading: false, inPlace: reloadKind === 'refresh' }))
           }
 
@@ -955,9 +958,12 @@ const [useProvideViewColumns, useViewColumns] = useInjectionState(
         }
       } else if (evt === 'view_column_refresh') {
         const before = snapshotViewColumns()
-        loadViewColumns().then(() => {
+        // A list level's frame carries no `columns`: read them.
+        loadViewColumns(ncIsArray(payload.columns) ? payload.columns : undefined).then(() => {
           const reloadKind = viewColumnsReloadKind(before, snapshotViewColumns())
-          if (reloadKind !== 'none') reloadData?.({ shouldShowLoading: false, inPlace: reloadKind === 'refresh' })
+          if (reloadKind !== 'none' && view.value?.type !== ViewTypes.FORM) {
+            reloadData?.({ shouldShowLoading: false, inPlace: reloadKind === 'refresh' })
+          }
         })
       }
     }

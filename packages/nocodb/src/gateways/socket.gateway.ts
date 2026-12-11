@@ -11,6 +11,7 @@ import { T } from '~/utils';
 import { JwtStrategy } from '~/strategies/jwt.strategy';
 import { TelemetryService } from '~/services/telemetry.service';
 import { ncSiteUrl } from '~/utils/envs';
+import { traceSocketEvents } from '~/helpers/perf/traceSocket';
 
 function getHash(str) {
   return crypto.createHash('md5').update(str).digest('hex');
@@ -65,6 +66,7 @@ export class SocketGateway implements OnModuleInit {
         next();
       })
       .on('connection', (socket) => {
+        traceSocketEvents(socket);
         this.clients[socket.id] = socket;
         const id = getHash(
           (process.env.NC_SERVER_UUID || T.id) +

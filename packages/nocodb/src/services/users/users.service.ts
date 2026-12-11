@@ -1,4 +1,7 @@
+import { createHash, randomBytes, timingSafeEqual } from 'crypto';
 import { promisify } from 'util';
+import dayjs from 'dayjs';
+import * as jwt from 'jsonwebtoken';
 import { Injectable, Logger } from '@nestjs/common';
 import {
   AppEvents,
@@ -11,12 +14,18 @@ import isEmail from 'validator/lib/isEmail';
 import bcrypt from 'bcryptjs';
 import type {
   MetaType,
+  NcContext,
   PasswordChangeReqType,
   PasswordForgotReqType,
   PasswordResetReqType,
+  SessionClient,
+  SessionEndReason,
+  SessionExtra,
+  SessionInfoType,
   SignUpReqType,
   UserType,
 } from 'nocodb-sdk';
+import type { Response } from 'express';
 import type { NcRequest } from '~/interface/config';
 import {
   ensureUserInDefaultWorkspace,
@@ -45,6 +54,7 @@ import {
 } from '~/models';
 import { randomTokenString, safeEqual } from '~/helpers/stringHelpers';
 import { NcError } from '~/helpers/catchError';
+import { deviceLabel } from '~/helpers/deviceLabel';
 import { assertMetaIconOwned } from '~/helpers/attachmentHelpers';
 import { isTokenExpired } from '~/helpers/isTokenExpired';
 import { withSignupClaim } from '~/helpers/signupClaim';
@@ -60,11 +70,37 @@ import { cleanDisplayName, displayNameError } from '~/helpers/displayName';
 import deepClone from '~/helpers/deepClone';
 import { MailService } from '~/services/mail/mail.service';
 import { MailEvent } from '~/interface/Mail';
+import { isAllowedMobileRedirect } from '~/modules/auth/helpers/mobileRedirect';
 import {
   emailAliasNotAllowedMessage,
   isEmailAlias,
   sanitizeEmail,
 } from '~/utils/emailUtils';
+
+/** The `purpose` claim of a mobile sign-in code. */
+const MOBILE_HANDOFF_PURPOSE = 'mobile-handoff';
+const MOBILE_HANDOFF_TTL_SECONDS = 120;
+
+export interface MobileHandoffRequest {
+  challenge: unknown;
+  /** Where the browser sends the code; absent when the code is the response itself. */
+  redirectUri?: unknown;
+  /** The page's hint that a `Macintosh` user agent is an iPad. */
+  touch?: boolean;
+}
+
+/** What a sign-in asks for in its headers; undefined: no hand-off. */
+export function mobileHandoffFromHeaders(
+  headers: NcRequest['headers'] | undefined,
+): MobileHandoffRequest | undefined {
+  const challenge = headers?.['xc-mobile-challenge'];
+  if (challenge === undefined) return undefined;
+  return {
+    challenge,
+    redirectUri: headers?.['xc-mobile-redirect-uri'],
+    touch: headers?.['xc-mobile-touch'] === '1',
+  };
+}
 
 @Injectable()
 export class UsersService {
@@ -368,7 +404,10 @@ export class UsersService {
     // before the controller re-issues the current device's session.
     let sessionsRevoked = true;
     try {
-      await this.revokeAllSessions(user, { revokeOAuthTokens: false });
+      await this.revokeAllSessions(user, {
+        revokeOAuthTokens: false,
+        reason: 'password_changed',
+      });
       if (param.body.disconnectApps) await this.disconnectApps(user.id);
     } catch (e) {
       this.logger.error(
@@ -518,8 +557,8 @@ export class UsersService {
       NcError.badRequest('Invalid reset url');
     }
 
-    // delete all refresh tokens to invalidate existing sessions
-    await UserRefreshToken.deleteAllUserToken(user.id);
+    // end every session, leaving tombstones so those devices are told
+    await UserRefreshToken.supersedeAllUserTokens(user.id, 'password_changed');
     await NocoSocket.disconnectUsers([user.id]);
 
     // The reset is committed and the link used up, so this must not fail it.
@@ -588,15 +627,28 @@ export class UsersService {
         NcError.badRequest(`Missing refresh token`);
       }
 
-      const oldRefreshToken = param.req.cookies.refresh_token;
+      const presentedToken = param.req.cookies.refresh_token;
+      const ncError = NcError.get(param.req.context);
 
-      const userRefreshToken = await UserRefreshToken.getByToken(
-        oldRefreshToken,
-      );
+      let userRefreshToken = await UserRefreshToken.getByToken(presentedToken);
+      let grace: Awaited<
+        ReturnType<typeof UserRefreshToken.getByRotatedToken>
+      > = null;
 
       if (!userRefreshToken) {
-        NcError.unauthorized(`Invalid refresh token`);
+        // A mobile token rotated in the last minute, whose response was lost.
+        grace = await UserRefreshToken.getByRotatedToken(presentedToken);
+        userRefreshToken = grace?.row;
       }
+
+      if (!userRefreshToken) {
+        const endReason = await UserRefreshToken.endReasonOf(presentedToken);
+        if (endReason) ncError.sessionSuperseded(endReason);
+        ncError.invalidRefreshToken('Invalid refresh token');
+      }
+
+      // Not `row.token`: a row may hold only the hash.
+      const oldRefreshToken = grace?.token ?? presentedToken;
 
       // check if refresh token expired and delete it if expired
       if (
@@ -604,52 +656,82 @@ export class UsersService {
         new Date(userRefreshToken.expires_at) < new Date()
       ) {
         await UserRefreshToken.deleteToken(oldRefreshToken);
-        NcError.unauthorized(`Refresh token expired`);
+        ncError.invalidRefreshToken('Refresh token expired');
       }
 
       const user = await User.get(userRefreshToken.fk_user_id);
 
       if (!user) {
-        NcError.unauthorized(`Invalid refresh token`);
+        ncError.invalidRefreshToken('Invalid refresh token');
       }
 
       User.assertNotBlocked(user);
 
-      const refreshToken = randomTokenString();
+      let refreshToken: string;
+      if (grace) {
+        // A replayed lost response: the same successor, no second rotation.
+        refreshToken = grace.token;
+      } else {
+        refreshToken = randomTokenString();
 
-      // Rotation is a compare-and-swap: 0 rows means this token was already
-      // rotated (concurrent presentation / replay of a single-use token).
-      let rotatedRows: number;
-      try {
-        rotatedRows = await UserRefreshToken.updateOldToken(
-          oldRefreshToken,
-          refreshToken,
-        );
-      } catch (error) {
-        console.error('Failed to update old refresh token:', error);
-        NcError.internalServerError('Failed to update refresh token');
+        // Rotation is a compare-and-swap: 0 rows means this token was already
+        // rotated (concurrent presentation / replay of a single-use token).
+        let rotatedRows: number;
+        try {
+          rotatedRows = await UserRefreshToken.updateOldToken(
+            oldRefreshToken,
+            refreshToken,
+          );
+        } catch (error) {
+          console.error('Failed to update old refresh token:', error);
+          NcError.internalServerError('Failed to update refresh token');
+        }
+
+        if (!rotatedRows) {
+          // Ended by a sign-in between reading the row and rotating it.
+          const endReason = await UserRefreshToken.endReasonOf(oldRefreshToken);
+          if (endReason) ncError.sessionSuperseded(endReason);
+          // Reject without minting a second token. Deliberately not invalidating
+          // the user's whole token set: rows are per-login with no lineage column,
+          // so that would sign them out on every device for what is usually a
+          // benign double-submit.
+          NcError.unauthorized('Invalid refresh token');
+        }
+
+        // Best effort: without it a lost response costs a sign-in, not this refresh.
+        try {
+          await UserRefreshToken.rememberRotation(
+            oldRefreshToken,
+            refreshToken,
+            userRefreshToken,
+          );
+        } catch (e) {
+          this.logger.error(e.message, e.stack);
+        }
       }
 
-      if (!rotatedRows) {
-        // Reject without minting a second token. Deliberately not invalidating
-        // the user's whole token set: rows are per-login with no lineage column,
-        // so that would sign them out on every device for what is usually a
-        // benign double-submit.
-        NcError.unauthorized('Invalid refresh token');
+      let sid = userRefreshToken.session_id;
+      if (!sid) {
+        sid = await UserRefreshToken.ensureSessionId({
+          token: refreshToken,
+          session_id: sid,
+        });
+        // The row's earlier JWTs carry no sid, so only token_version ends
+        // them; the JWT minted below carries the new one.
+        user.token_version = randomTokenString();
+        await User.update(user.id, { token_version: user.token_version });
       }
 
       setTokenCookie(param.res, refreshToken, param.req);
 
       return {
         token: genJwt(
-          {
-            ...user,
-            extra: userRefreshToken.meta,
-          },
+          { ...user, extra: userRefreshToken.meta, sid },
           Noco.getConfig(),
         ),
       } as any;
     } catch (e) {
+      if (e?.details?.reason === 'invalid_refresh_token') throw e;
       NcError.badRequest(e.message);
     }
   }
@@ -784,11 +866,16 @@ export class UsersService {
       );
     }
 */
+    const handoff = await this.mobileHandoff(user, param.req);
+    if (handoff) return { ...handoff, createdProject };
+
     const refreshToken = randomTokenString();
 
-    await UserRefreshToken.insert({
+    const sid = await UserRefreshToken.startSession({
       token: refreshToken,
       fk_user_id: user.id,
+      client: 'web',
+      device: deviceLabel(param.req.headers?.['user-agent'], 'web'),
     });
 
     setTokenCookie(param.res, refreshToken);
@@ -811,10 +898,16 @@ export class UsersService {
       req: param.req,
     });
 
-    return { ...(await this.login(user, param.req)), createdProject };
+    return {
+      ...(await this.login({ ...user, sid }, param.req)),
+      createdProject,
+    };
   }
 
-  async login(user: UserType & { provider?: string }, req: any) {
+  async login(
+    user: UserType & { provider?: string; sid?: string },
+    req: NcRequest,
+  ) {
     // Reject at signin so a blocked user gets a clear failure instead of a
     // successful login followed by 401s on every subsequent request.
     User.assertNotBlocked(user);
@@ -841,11 +934,25 @@ export class UsersService {
       this.clearCookie(param);
       const user = (param.req as any).user;
       if (user?.id) {
-        await User.update(user.id, {
-          token_version: randomTokenString(),
-        });
-        // todo: clear only token present in cookie to avoid invalidating all refresh token
-        await UserRefreshToken.deleteAllUserToken(user.id);
+        if (user.sid) {
+          // This session only; its JWTs die with its row.
+          await UserRefreshToken.deleteSession(user.id, user.sid);
+        } else {
+          // A JWT from before session ids ends only with token_version; the
+          // user's other sessions survive it by refreshing.
+          const presented = param.req.cookies?.refresh_token;
+          const row = presented
+            ? await UserRefreshToken.getByToken(presented)
+            : null;
+          if (row?.fk_user_id === user.id) {
+            await UserRefreshToken.deleteToken(presented);
+          }
+          await User.update(user.id, {
+            token_version: randomTokenString(),
+          });
+        }
+        // The handshake checks only at connect; the user's other sessions
+        // reconnect and re-handshake, the ended one can't.
         await NocoSocket.disconnectUsers([user.id]);
         // OAuth tokens are not revoked on sign-out: sign-out ends the user's
         // own session, not third-party OAuth client grants. They are revoked
@@ -886,7 +993,165 @@ export class UsersService {
     return process.env.PLAYWRIGHT_TEST !== 'true';
   }
 
-  async setRefreshToken({ res, req }) {
+  /**
+   * A PKCE challenge swaps the session for a one-time code bound to it, which
+   * the app trades with the verifier in `redeemMobileHandoff`: the only way
+   * to a mobile session. Single use through its pending row in the meta DB.
+   * Bound to the redirect_uri it may be sent to, which the exchange must name.
+   * No challenge (undefined): no hand-off.
+   */
+  async mobileHandoff(
+    user: Pick<NcRequest['user'], 'id' | 'extra' | 'provider' | 'sid'>,
+    req: Pick<NcRequest, 'headers' | 'ncSiteUrl'>,
+    request: MobileHandoffRequest | undefined = mobileHandoffFromHeaders(
+      req.headers,
+    ),
+  ): Promise<{ code: string } | null> {
+    if (!request) return null;
+    const { challenge, redirectUri } = request;
+    // RFC 7636: base64url(sha256(verifier)) is always 43 characters.
+    if (
+      typeof challenge !== 'string' ||
+      !/^[A-Za-z0-9_-]{43}$/.test(challenge)
+    ) {
+      NcError.badRequest('Invalid code_challenge');
+    }
+    if (
+      redirectUri !== undefined &&
+      !isAllowedMobileRedirect(redirectUri, {
+        userAgent: req.headers?.['user-agent'],
+        siteUrl: req.ncSiteUrl,
+        touch: request.touch,
+      })
+    ) {
+      NcError.badRequest('Invalid redirect_uri');
+    }
+    const code = jwt.sign(
+      {
+        purpose: MOBILE_HANDOFF_PURPOSE,
+        id: user.id,
+        challenge,
+        ...(redirectUri !== undefined && { redirect_uri: redirectUri }),
+        // The session's identity (SSO org/client, Cognito flavour): MFA gating
+        // and org scoping read it, so the mobile session must keep it.
+        extra: user.extra,
+        provider: user.provider,
+        // The approving session; the code dies with it.
+        sid: user.sid,
+        // Two codes minted in one second must not share a row.
+        jti: randomBytes(16).toString('hex'),
+      },
+      Noco.getConfig().auth.jwt.secret,
+      { expiresIn: MOBILE_HANDOFF_TTL_SECONDS, algorithm: 'HS256' },
+    );
+    await UserRefreshToken.insertHandoff(
+      user.id,
+      code,
+      dayjs().add(MOBILE_HANDOFF_TTL_SECONDS, 'second').toDate(),
+    );
+    return { code };
+  }
+
+  /**
+   * Trades a hand-off code and its PKCE verifier for the user it signs in,
+   * with the session identity the code carried. Works once.
+   */
+  async redeemMobileHandoff(
+    context: NcContext,
+    code: unknown,
+    verifier: unknown,
+    redirectUri: unknown,
+  ): Promise<NcRequest['user']> {
+    const ncError = NcError.get(context);
+    // RFC 7636: verifiers are 43-128 characters.
+    if (
+      typeof code !== 'string' ||
+      typeof verifier !== 'string' ||
+      !/^[A-Za-z0-9._~-]{43,128}$/.test(verifier) ||
+      (redirectUri !== undefined && typeof redirectUri !== 'string')
+    ) {
+      return ncError.badRequest('Invalid code or code_verifier');
+    }
+
+    let payload: {
+      purpose?: string;
+      id?: string;
+      challenge?: string;
+      redirect_uri?: string;
+      extra?: SessionExtra;
+      provider?: string;
+      sid?: string;
+    };
+    try {
+      payload = jwt.verify(code, Noco.getConfig().auth.jwt.secret, {
+        algorithms: ['HS256'],
+      }) as typeof payload;
+    } catch {
+      return ncError.unauthorized('Invalid or expired code');
+    }
+    if (payload?.purpose !== MOBILE_HANDOFF_PURPOSE || !payload.id) {
+      ncError.unauthorized('Invalid or expired code');
+    }
+
+    const computed = Buffer.from(
+      createHash('sha256').update(verifier).digest('base64url'),
+    );
+    const expected = Buffer.from(String(payload.challenge));
+    if (
+      computed.length !== expected.length ||
+      !timingSafeEqual(computed, expected) ||
+      payload.redirect_uri !== redirectUri
+    ) {
+      ncError.unauthorized('Invalid or expired code');
+    }
+
+    if (
+      payload.sid &&
+      !(await UserRefreshToken.isSessionActive(payload.sid, payload.id))
+    ) {
+      ncError.unauthorized('Invalid or expired code');
+    }
+
+    // After PKCE, so a stranger holding the code can't burn it.
+    if (!(await UserRefreshToken.claimHandoff(code))) {
+      ncError.unauthorized('Code already used');
+    }
+
+    const user = await User.get(payload.id);
+    if (!user) return ncError.unauthorized('Invalid or expired code');
+    User.assertNotBlocked(user);
+
+    return {
+      ...(await User.getWithRoles(context, user.id, { user })),
+      ...(payload.extra ? { extra: payload.extra } : {}),
+      ...(payload.provider ? { provider: payload.provider } : {}),
+    } as NcRequest['user'];
+  }
+
+  /** Tells the account owner a phone signed in. Not awaited by sign-in. */
+  notifyMobileSignIn(req: NcRequest) {
+    this.mailService
+      .sendMail({
+        mailEvent: MailEvent.MOBILE_SIGN_IN,
+        payload: { req, user: req.user },
+      })
+      .catch((e) => this.logger.warn(`Mobile sign-in mail: ${e?.message}`));
+  }
+
+  /**
+   * Starts a session. `client` defaults to the caller's own session kind, which
+   * the JWT strategy read from its session row, so a re-issue keeps it; only
+   * the mobile token exchange asks for 'mobile'.
+   */
+  async setRefreshToken({
+    res,
+    req,
+    client,
+  }: {
+    res: Response;
+    req: NcRequest;
+    client?: SessionClient;
+  }) {
     const userId = req.user?.id;
 
     if (!userId) return;
@@ -895,67 +1160,90 @@ export class UsersService {
 
     if (!user) return;
 
+    client ??= req.user?.client ?? 'web';
     const refreshToken = randomTokenString();
 
-    // Single-session enforcement: rotate token_version and clear any existing
-    // refresh tokens so previously logged-in sessions for this user are
-    // invalidated as soon as this login completes.
-    // API tokens are unaffected — the JWT strategy short-circuits before the
-    // token_version check when `is_api_token` is set on the payload.
-    //
-    // The bypass conditions live in `shouldEnforceSingleSession`, which EE
-    // overrides to support deployment-specific opt-outs.
-    if (this.shouldEnforceSingleSession(req)) {
-      const newTokenVersion = randomTokenString();
+    // Single-session enforcement, per client kind: a sign-in ends the user's
+    // other sessions of its kind, whose JWTs die with their rows. API tokens
+    // are not sessions and are unaffected. The bypass conditions live in
+    // `shouldEnforceSingleSession`, which EE overrides.
+    const swept = this.shouldEnforceSingleSession(req)
+      ? await UserRefreshToken.deleteAllUserTokenOfClient(user.id, client)
+      : undefined;
 
+    // Rotated for users that pre-date the column, and to end a JWT without a
+    // `sid`; the other kind's sessions recover by refreshing.
+    if (!user.token_version || swept?.legacy) {
+      user.token_version = randomTokenString();
       await User.update(user.id, {
-        token_version: newTokenVersion,
+        token_version: user.token_version,
       });
-
-      user.token_version = newTokenVersion;
-      // Mirror onto req.user so the genJwt() call that follows (in login())
-      // signs the access token with the rotated version.
-      if (req.user) {
-        req.user.token_version = newTokenVersion;
-      }
-
-      await UserRefreshToken.deleteAllUserToken(user.id);
-    } else {
-      if (!user.token_version) {
-        // Preserve legacy behavior: ensure token_version exists for users that
-        // pre-date the column or had it cleared.
-        user.token_version = randomTokenString();
-        await User.update(user.id, {
-          token_version: user.token_version,
-        });
-      }
-      // req.user can predate a rotation earlier in this request (password
-      // change, sign-out of other sessions).
-      if (req.user) {
-        req.user.token_version = user.token_version;
-      }
+    }
+    // The handshake checks only at connect.
+    if (swept?.ended) {
+      await NocoSocket.disconnectUsers([user.id]);
+    }
+    // req.user can predate a rotation earlier in this request (password
+    // change, sign-out of other sessions).
+    if (req.user) {
+      req.user.token_version = user.token_version;
     }
 
-    await UserRefreshToken.insert({
+    const sid = await UserRefreshToken.startSession({
       token: refreshToken,
       fk_user_id: user.id,
+      client,
       meta: req.user?.extra,
+      device: deviceLabel(req.headers?.['user-agent'], client),
     });
 
+    // The JWT minted next (login/genJwt) belongs to this session.
+    if (req.user) {
+      req.user.sid = sid;
+    }
+
     setTokenCookie(res, refreshToken, req);
+  }
+
+  /** The user's signed-in devices; `current` is the one asking. */
+  async listSessions(
+    user: Pick<UserType, 'id'> & { sid?: string },
+  ): Promise<SessionInfoType[]> {
+    const sessions = await UserRefreshToken.listSessions(user.id);
+    return sessions.map((session) => ({
+      ...session,
+      created_at: new Date(session.created_at).toISOString(),
+      last_active_at: new Date(session.last_active_at).toISOString(),
+      current: session.id === user.sid,
+    }));
+  }
+
+  /** Ends one of the user's other sessions; false when it isn't a live one of theirs. */
+  async signOutSession(userId: string, sid: string): Promise<boolean> {
+    const ended = await UserRefreshToken.endSession(
+      userId,
+      sid,
+      'signed_out_others',
+    );
+    // The socket handshake checks the session only once, at connect.
+    if (ended) await NocoSocket.disconnectSession(userId, sid);
+    return ended;
   }
 
   // Invalidates every session of the user, including the caller's; the caller
   // re-issues one for the current device. API tokens are left alone.
   async revokeAllSessions(
     user: Pick<UserType, 'id' | 'email'>,
-    { revokeOAuthTokens = true }: { revokeOAuthTokens?: boolean } = {},
+    {
+      revokeOAuthTokens = true,
+      reason = 'signed_out_others',
+    }: { revokeOAuthTokens?: boolean; reason?: SessionEndReason } = {},
   ) {
     await User.update(user.id, {
       email: user.email,
       token_version: randomTokenString(),
     });
-    await UserRefreshToken.deleteAllUserToken(user.id);
+    await UserRefreshToken.supersedeAllUserTokens(user.id, reason);
     // The socket handshake checks token_version only once, at connect.
     await NocoSocket.disconnectUsers([user.id]);
     if (revokeOAuthTokens) {

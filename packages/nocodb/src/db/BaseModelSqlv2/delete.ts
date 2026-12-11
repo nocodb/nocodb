@@ -596,6 +596,8 @@ export class BaseModelDelete {
     execQueries: ExecQueryType[];
     chunks: BulkAllChunk[];
     qb: any;
+    /** No after-delete hooks will run for these chunks. */
+    skipHooks?: boolean;
   }): Promise<BulkAllResult> {
     const trx = await this.baseModel.dbDriver.transaction();
     try {
@@ -747,6 +749,7 @@ export class BaseModelDelete {
       execQueries,
       chunks,
       qb,
+      skipHooks: skip_hooks,
     });
 
     const response = [];

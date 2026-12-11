@@ -1657,7 +1657,8 @@ export class ImportService {
                 colOptions.fk_relation_column_id,
               ),
               rollup_function: colOptions.rollup_function,
-              rollup_formula: colOptions.rollup_formula,
+              // stored as null on non-formula rollups; ColumnReq wants a string
+              rollup_formula: colOptions.rollup_formula ?? undefined,
             },
             req: param.req,
             user: param.user,
@@ -2120,43 +2121,75 @@ export class ImportService {
     await vieProcessQueue.onIdle();
     if (viewProcessError) throw viewProcessError;
 
-    // create row color info
+    // create row color info. These rows skip the models' guards and the
+    // payload can come from a request body, so a condition must belong to a
+    // view created here, and a filter to one of those conditions (its parent
+    // too) with no other owner, e.g. an RLS policy.
     for (const data of param.data) {
       if (param.existingModel) break;
-      // Conditions of a view that wasn't created have no view to attach to.
-      const rowColorConditions = (
-        data.rowColorConditions?.rowColorConditions ?? []
-      ).filter((rc) => getIdOrExternalId(rc.fk_view_id));
-      const rowColorConditionIds = new Set(
-        rowColorConditions.map((rc) => rc.id),
+      const viewIds = new Set(
+        (data.views ?? []).map((v) => idMap.get(v.id)).filter(Boolean),
       );
-      const rowColorFilters = (data.rowColorConditions?.filters ?? []).filter(
-        (flt) => rowColorConditionIds.has(flt.fk_row_color_condition_id),
-      );
-      if (rowColorConditions.length > 0) {
+      const conditions = (data.rowColorConditions?.rowColorConditions ?? [])
+        .map((rc) => ({
+          ...rc,
+          fk_view_id: getIdOrExternalId(rc.fk_view_id),
+        }))
+        .filter((rc) => viewIds.has(rc.fk_view_id));
+      if (conditions.length > 0) {
         await ncMeta.bulkMetaInsert(
           targetContext.workspace_id,
           targetContext.base_id,
           MetaTable.ROW_COLOR_CONDITIONS,
-          rowColorConditions.map((rc) => {
-            return {
-              ...rc,
-              fk_view_id: getIdOrExternalId(rc.fk_view_id),
-            };
-          }),
+          conditions,
         );
       }
-      if (rowColorFilters.length > 0) {
+
+      const conditionIds = new Set(
+        conditions.map((rc) => rc.id).filter(Boolean),
+      );
+      const candidates = (data.rowColorConditions?.filters ?? []).filter(
+        (flt) => flt?.id && conditionIds.has(flt.fk_row_color_condition_id),
+      );
+      const accepted = new Map<string, any>();
+      for (let grew = true; grew; ) {
+        grew = false;
+        for (const flt of candidates) {
+          if (accepted.has(flt.id)) continue;
+          if (
+            flt.fk_parent_id &&
+            accepted.get(flt.fk_parent_id)?.fk_row_color_condition_id !==
+              flt.fk_row_color_condition_id
+          ) {
+            continue;
+          }
+          accepted.set(flt.id, flt);
+          grew = true;
+        }
+      }
+      if (accepted.size > 0) {
         await ncMeta.bulkMetaInsert(
           targetContext.workspace_id,
           targetContext.base_id,
           MetaTable.FILTER_EXP,
-          rowColorFilters.map((flt) => {
-            return {
-              ...flt,
-              fk_column_id: getIdOrExternalId(flt.fk_column_id),
-            };
-          }),
+          [...accepted.values()].map((flt) => ({
+            ...extractProps(flt, [
+              'id',
+              'fk_row_color_condition_id',
+              'fk_parent_id',
+              'fk_value_col_id',
+              'comparison_op',
+              'comparison_sub_op',
+              'value',
+              'is_group',
+              'logical_op',
+              'source_id',
+              'order',
+              'meta',
+              'enabled',
+            ]),
+            fk_column_id: getIdOrExternalId(flt.fk_column_id),
+          })),
         );
       }
     }

@@ -112,6 +112,21 @@ function looksBinary(text: string) {
   return replacements > 0 && replacements / text.length > 0.01;
 }
 
+const idempotencyKeySchema = z
+  .string()
+  .max(255)
+  .optional()
+  .describe(
+    'Retry key: the same key and records within 24h return the first result.',
+  );
+
+const expectedSchema = z
+  .record(z.string(), z.any())
+  .optional()
+  .describe(
+    'Act only if the record still holds these values, as a read returns them (null = empty). A field also takes {"blank":true} or {"notblank":true}; a link field only those. Not for formulas, lookups or rollups.',
+  );
+
 @Injectable()
 export class McpService {
   protected readonly logger = new Logger(McpService.name);
@@ -923,16 +938,17 @@ export class McpService {
             )
             .max(MCP_DATA_PAYLOAD_LIMIT)
             .describe(
-              `Array of records with fields as key-value pairs. At most ${MCP_DATA_PAYLOAD_LIMIT} per call — a longer array is rejected outright, so split larger writes into batches.`,
+              `Records with fields as key-value pairs. A longer array than ${MCP_DATA_PAYLOAD_LIMIT} is rejected; batch larger writes.`,
             ),
           returnFields: fieldsSchema
             .optional()
             .describe(
-              'Fields to return for each record — an array of field names or ids, or a comma-separated list. Omit to get every field; pass only what you need to keep large writes readable.',
+              'Field names or ids to return per record (array or comma-separated); omit for all.',
             ),
+          idempotency_key: idempotencyKeySchema,
         },
       },
-      async ({ baseId, tableId, records, returnFields }) =>
+      async ({ baseId, tableId, records, returnFields, idempotency_key }) =>
         runBaseTool(
           ctx,
           { op: 'dataInsert', scope: 'base' },
@@ -968,6 +984,7 @@ export class McpService {
                 cookie: target.req,
                 maxPayloadOverride: MCP_DATA_PAYLOAD_LIMIT,
                 tolerateReadbackFailure: true,
+                idempotencyKey: idempotency_key,
               },
             );
             const result = pickReturnFields(inserted, returnTitles);
@@ -990,15 +1007,14 @@ export class McpService {
         title: 'Update Records',
         description:
           `Update records (rows) in a table. Up to ${MCP_DATA_PAYLOAD_LIMIT} per call. ` +
-          'A link field is replaced, not appended to: pass the complete list of ' +
-          'linked records you want, and `[]` to clear it. `null` is not a link ' +
-          'value and is ignored. Link entries are primary keys (bare or ' +
-          '`{ id }`), never titles. A one-to-one or has-many target already ' +
-          'linked elsewhere is moved, and its previous link is removed without ' +
-          'a warning. To add or remove individual links without ' +
-          'restating the set, use linkRecords / unlinkRecords. Computed fields ' +
-          'and the primary key are not written; they are listed in ' +
-          '`ignored_fields`.',
+          'A link field is replaced, not appended to: pass primary keys (bare or ' +
+          '`{ id }`), never titles; `[]` clears it; `null` is not a link value and ' +
+          'is ignored. To add or remove single links, use linkRecords / ' +
+          'unlinkRecords. A one-to-one or ' +
+          'has-many target linked elsewhere is moved without a warning. Computed ' +
+          'fields and the primary key are skipped and listed in `ignored_fields`. ' +
+          'With `expected`, nothing in the call is written unless every record ' +
+          'still matches; the error lists the current values.',
         inputSchema: {
           ...inBase,
           tableId: z.string().describe('Table ID'),
@@ -1010,17 +1026,19 @@ export class McpService {
                   z.string().describe('Field name/title'),
                   z.any().describe('Field value'),
                 ),
+                expected: expectedSchema,
               }),
             )
             .max(MCP_DATA_PAYLOAD_LIMIT)
             .describe(
-              `Array of records with ID and fields to update. At most ${MCP_DATA_PAYLOAD_LIMIT} per call — a longer array is rejected outright, so split larger writes into batches.`,
+              `Records with ID and fields to update. A longer array than ${MCP_DATA_PAYLOAD_LIMIT} is rejected; batch larger writes.`,
             ),
           returnFields: fieldsSchema
             .optional()
             .describe(
-              'Fields to return for each record — an array of field names or ids, or a comma-separated list. Omit to get every field; pass only what you need to keep large writes readable.',
+              'Field names or ids to return per record (array or comma-separated); omit for all.',
             ),
+          idempotency_key: idempotencyKeySchema,
         },
         annotations: {
           title: 'Update Records',
@@ -1029,7 +1047,7 @@ export class McpService {
           openWorldHint: false,
         },
       },
-      async ({ baseId, tableId, records, returnFields }) =>
+      async ({ baseId, tableId, records, returnFields, idempotency_key }) =>
         runBaseTool(
           ctx,
           { op: 'dataUpdate', scope: 'base' },
@@ -1063,6 +1081,7 @@ export class McpService {
                 body: body as DataUpdateRequest[],
                 cookie: target.req,
                 maxPayloadOverride: MCP_DATA_PAYLOAD_LIMIT,
+                idempotencyKey: idempotency_key,
               }),
               returnTitles,
             );
@@ -1083,7 +1102,7 @@ export class McpService {
       'deleteRecords',
       {
         title: 'Delete Records',
-        description: `Delete records (rows) from a table. Up to ${MCP_DATA_PAYLOAD_LIMIT} per call`,
+        description: `Delete records (rows) from a table. Up to ${MCP_DATA_PAYLOAD_LIMIT} per call. With \`expected\`, nothing is deleted unless every record still matches; the error lists the current values.`,
         annotations: {
           title: 'Delete Records',
           readOnlyHint: false,
@@ -1097,15 +1116,19 @@ export class McpService {
             .array(
               z.object({
                 id: z.union([z.string(), z.number()]).describe('Record ID'),
+                expected: expectedSchema.describe(
+                  'Delete only if the record still holds these values; same form as updateRecords `expected`.',
+                ),
               }),
             )
             .max(MCP_DATA_PAYLOAD_LIMIT)
             .describe(
-              `Array of records with IDs to delete. At most ${MCP_DATA_PAYLOAD_LIMIT} per call — a longer array is rejected outright, so split larger writes into batches.`,
+              `Records with IDs to delete. A longer array than ${MCP_DATA_PAYLOAD_LIMIT} is rejected; batch larger writes.`,
             ),
+          idempotency_key: idempotencyKeySchema,
         },
       },
-      async ({ baseId, tableId, records }, extra) =>
+      async ({ baseId, tableId, records, idempotency_key }, extra) =>
         runBaseTool(
           ctx,
           { op: 'dataDelete', scope: 'base' },
@@ -1151,6 +1174,7 @@ export class McpService {
                 : [records]) as DataDeleteRequest[],
               cookie: target.req,
               maxPayloadOverride: MCP_DATA_PAYLOAD_LIMIT,
+              idempotencyKey: idempotency_key,
             });
           },
         ),

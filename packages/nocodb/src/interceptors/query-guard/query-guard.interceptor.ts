@@ -95,6 +95,60 @@ function withSearchState(body: unknown, guard: QueryGuard) {
   return body;
 }
 
+/** The guard every all-fields search runs under. */
+export function searchGuard(
+  signal: AbortSignal | undefined,
+  planSettings: boolean,
+): QueryGuard {
+  return {
+    signal,
+    search: true,
+    planSettings,
+    statementTimeoutMs: NC_SEARCH_STATEMENT_TIMEOUT_MS,
+    timeoutMessage:
+      'Search took too long. Try a more specific term or fewer fields.',
+  };
+}
+
+/** Takes a search slot for `key`, or refuses: aborted, or the base is busy. */
+async function acquireSearchSlot(
+  key: string,
+  signal: AbortSignal | undefined,
+): Promise<() => void> {
+  const release = await searchSlots.acquire(
+    key,
+    NC_SEARCH_QUEUE_WAIT_MS,
+    signal,
+  );
+  if (signal?.aborted) {
+    release?.();
+    throw new QueryAbortedError();
+  }
+  if (!release) {
+    NcError.get().tooManyRequests(
+      'Too many searches are running on this base. Try again in a moment.',
+    );
+  }
+  return release;
+}
+
+/**
+ * The limits the interceptor puts on an HTTP base record search, for a caller
+ * with no HTTP request of its own (an MCP tool).
+ */
+export async function runBaseRecordSearch<T>(
+  baseId: string,
+  signal: AbortSignal | undefined,
+  fn: () => Promise<T>,
+): Promise<T> {
+  const release = await acquireSearchSlot(baseId, signal);
+  try {
+    return await runWithQueryGuard(searchGuard(signal, false), fn);
+  } finally {
+    release();
+  }
+}
+
 /**
  * Searches share slots per base; a route without one falls back to its table
  * or shared view, a workspace-wide search to its workspace.
@@ -131,30 +185,19 @@ export class QueryGuardInterceptor implements NestInterceptor {
 
     const res = context.switchToHttp().getResponse<Response>();
     const signal = responseAbortSignal(res);
-    const guard: QueryGuard = {
+    const guard = searchGuard(
       signal,
-      search: true,
-      planSettings: req.query?.operation !== 'baseRecordSearch',
-      statementTimeoutMs: NC_SEARCH_STATEMENT_TIMEOUT_MS,
-      timeoutMessage:
-        'Search took too long. Try a more specific term or fewer fields.',
-    };
+      req.query?.operation !== 'baseRecordSearch',
+    );
 
     return new Observable((subscriber) => {
       let release: (() => void) | null = null;
       let subscription: Subscription | undefined;
       let closed = false;
 
-      searchSlots
-        .acquire(searchSlotKey(req), NC_SEARCH_QUEUE_WAIT_MS, signal)
+      acquireSearchSlot(searchSlotKey(req), signal)
         .then((granted) => {
-          if (closed) return granted?.();
-          if (signal.aborted) throw new QueryAbortedError();
-          if (!granted) {
-            NcError.get().tooManyRequests(
-              'Too many searches are running on this base. Try again in a moment.',
-            );
-          }
+          if (closed) return granted();
           release = granted;
           // handle() binds the async context it is called in, so call it inside the scope.
           subscription = runWithQueryGuard(guard, () =>

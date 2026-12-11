@@ -39,11 +39,31 @@ import {
   viewMembership,
 } from '~/utils/realtimeUtils'
 import type { ViewMembership } from '~/utils/realtimeUtils'
+import { invalidateChunksWithHoles, locateRow, shiftCachedRows } from '~/utils/infiniteCacheUtils'
+import { compareManualOrder, comparePrimaryKey } from '~/utils/sortUtils'
 import type { Row } from '#imports'
 import { validateRowFilters } from '~/utils/dataUtils'
 import { NavigateDir } from '~/lib/enums'
 import { isUniqueConstraintViolationError, markErrorReported } from '~/utils/errorUtils'
 import { type OfflineEdit, type OfflineEditReplayResult, createOfflineEditQueue, isNetworkError } from '~/utils/offlineEditQueue'
+
+// Sorts the server orders by but the comparator can't reproduce.
+const UNPLACEABLE_SORT_TYPES = new Set<UITypes>([
+  UITypes.LinkToAnotherRecord,
+  UITypes.Lookup,
+  UITypes.Button,
+  UITypes.Attachment,
+  UITypes.JSON,
+  UITypes.GeoData,
+  UITypes.Geometry,
+  UITypes.SpecificDBType,
+  UITypes.QrCode,
+  UITypes.Barcode,
+  // Their null placement and value types vary by dialect (raw ORDER BY, numeric strings).
+  UITypes.Formula,
+  UITypes.CreatedBy,
+  UITypes.LastModifiedBy,
+])
 
 // Value-equality check for group-by cells. A naive `!==` reports a false change
 // for non-primitive values (Link-to-record, JSON, …) since the socket payload and
@@ -2807,18 +2827,109 @@ export function useInfiniteData(args: {
   }
 
   // Interface rooms only deliver in-scope updates, so a synthetic view's row is in it.
-  const currentMembership = (data: DataPayload): ViewMembership => {
+  const payloadMembership = (data: DataPayload, matchedViewIds: DataPayload['matchedViewIds']): ViewMembership => {
     if (!rowMatchesSearchAndUrl(data.payload)) return 'out'
     if (isInterfaceSyntheticViewId(viewMeta.value?.id)) return 'in'
     if (isViewerScopedView.value) return rowMatchesViewerScopedFilters(data.payload) ? 'in' : 'out'
-    return viewMembership(data.matchedViewIds, viewMeta.value?.id)
+    return viewMembership(matchedViewIds, viewMeta.value?.id)
   }
+
+  const currentMembership = (data: DataPayload) => payloadMembership(data, data.matchedViewIds)
 
   // An `@me` view's previous membership would need the row's old values, which the event omits.
   const previousMembership = (data: DataPayload): ViewMembership => {
     if (isViewerScopedView.value) return 'unknown'
     const membership = viewMembership(data.prevMatchedViewIds, viewMeta.value?.id)
     return membership === 'in' && hasClientSideRowFilters.value ? 'unknown' : membership
+  }
+
+  // A delete's payload is the row before deletion, so its old membership reads like a current one.
+  const deletedMembership = (data: DataPayload): ViewMembership =>
+    data.payload ? payloadMembership(data, data.prevMatchedViewIds) : previousMembership(data)
+
+  const orderColumn = () => meta.value?.columns?.find((c) => isOrderCol(c))
+
+  const invalidateCacheHoles = (dataCache: ReturnType<typeof getDataCache>) =>
+    invalidateChunksWithHoles(dataCache.chunkStates.value, dataCache.cachedRows.value, dataCache.totalRows.value, CHUNK_SIZE)
+
+  /**
+   * Compares `row` to a cached row as the server orders them: the view's sorts, then the manual
+   * order, then the primary key. Null when `row` lacks a field that needs or a sort can't be
+   * reproduced; the returned function gives null for a cached row lacking one.
+   */
+  function rowComparator(row: Record<string, any>) {
+    const columns = meta.value?.columns ?? []
+    const orderTitle = orderColumn()?.title
+    const pkColumns = columns.filter((c) => c.pk)
+    const pkTitles = pkColumns.map((c) => c.title!)
+    const orderedSorts = [...activeSorts.value].sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
+    const sortColumns = orderedSorts.map((sort) => columnsById.value[sort.fk_column_id!])
+
+    if (!pkTitles.length || sortColumns.some((c) => !c || UNPLACEABLE_SORT_TYPES.has(c.uidt as UITypes))) return null
+    const titles = [...sortColumns.map((c) => c!.title!), ...(orderTitle ? [orderTitle] : []), ...pkTitles]
+    if (titles.some((title) => !(title in row))) return null
+
+    return (cached: Row): number | null => {
+      if (titles.some((title) => !(title in cached.row))) return null
+      for (const [i, sort] of orderedSorts.entries()) {
+        const column = sortColumns[i]!
+        const result = sortByUIType({
+          uidt: column.uidt as UITypes,
+          a: row[column.title!],
+          b: cached.row[column.title!],
+          options: { direction: sort.direction || 'asc', orderBy: sort.order_by, column },
+        })
+        if (result) return result
+      }
+      if (orderTitle) {
+        const result = compareManualOrder(row[orderTitle], cached.row[orderTitle])
+        if (result) return result
+      }
+      for (const pk of pkColumns) {
+        const result = comparePrimaryKey(pk, row[pk.title!], cached.row[pk.title!])
+        if (result) return result
+      }
+      return 0
+    }
+  }
+
+  // A reorder from a server that sends both order values. False: use the `before` hint instead.
+  function moveRowByOrder(data: DataPayload): boolean {
+    const dataCache = getDataCache()
+    const orderTitle = orderColumn()?.title
+    if (!orderTitle || !data.payload) return false
+
+    const found = findCachedRowByPk([dataCache], data.id)
+    const isIn = currentMembership(data)
+    if (!found && isIn === 'out') return true
+
+    const placeNew = rowComparator(data.payload)
+    const placeOld = rowComparator({ ...data.payload, [orderTitle]: data.prevOrder })
+    if (!placeNew || !placeOld) return false
+
+    if (found) {
+      dataCache.cachedRows.value.delete(found.rowIndex)
+      shiftCachedRows(dataCache.cachedRows.value, found.rowIndex + 1, -1)
+    } else {
+      const from = isIn === 'in' ? locateRow(placeOld, dataCache.cachedRows.value, dataCache.totalRows.value) : null
+      // Between rows known to be adjacent or above row 0, it can't have been where it says.
+      if (!from || from.inside || (from.exact && from.at < dataCache.totalRows.value)) return false
+      shiftCachedRows(dataCache.cachedRows.value, from.at, -1)
+    }
+
+    const to = locateRow(placeNew, dataCache.cachedRows.value, dataCache.totalRows.value - 1)
+    const at = to?.at ?? 0
+    shiftCachedRows(dataCache.cachedRows.value, at, 1)
+    if (to?.exact) {
+      const row: Row = found?.cachedRow ?? { row: {}, oldRow: {}, rowMeta: { new: false, path: [] } }
+      Object.assign(row.row, data.payload)
+      Object.assign(row.oldRow, data.payload)
+      Object.assign(row.rowMeta, evaluateRowMeta(row.row), { rowIndex: at, changed: false })
+      dataCache.cachedRows.value.set(at, row)
+    }
+    invalidateCacheHoles(dataCache)
+    callbacks?.syncVisibleData?.()
+    return !!to
   }
 
   // Coalesces the per-row refreshes a bulk event would fire into one. Only the grid that owns
@@ -2841,9 +2952,12 @@ export function useInfiniteData(args: {
       return
     }
 
+    const wasIn = action === 'delete' ? deletedMembership(data) : undefined
     // The footer's totals aren't in the rows: it decides from what changed, and debounces a burst
     const aggregateChange =
-      action === 'reorder' || action === 'delete'
+      wasIn === 'out'
+        ? null
+        : action === 'reorder' || action === 'delete'
         ? peerAggregateChange(action, 'unknown', 'unknown')
         : peerAggregateChange(action, previousMembership(data), currentMembership(data), data.changedFields)
     if (aggregateChange) {
@@ -2918,23 +3032,37 @@ export function useInfiniteData(args: {
         // shifting without filling it leaves a permanent placeholder.
         if (!recordPassesViewFilter(data)) return
 
+        // A chunk fetch can return the new row before its frame lands.
+        if (data.id != null && findCachedRowByPk([dataCache], data.id)) return
+
+        // Its values or order place it, even with a partial cache.
+        const orderTitle = orderColumn()?.title
+        const placeRow = activeSorts.value.length || (orderTitle && payload[orderTitle] != null) ? rowComparator(payload) : null
+        const spot = placeRow ? locateRow(placeRow, dataCache.cachedRows.value, dataCache.totalRows.value) : null
+        if (spot) {
+          shiftCachedRows(dataCache.cachedRows.value, spot.at, 1)
+          if (spot.exact) {
+            dataCache.cachedRows.value.set(spot.at, {
+              row: payload,
+              oldRow: {},
+              rowMeta: { new: false, rowIndex: spot.at, path: [], ...evaluateRowMeta(payload) },
+            })
+          }
+          dataCache.totalRows.value++
+          dataCache.actualTotalRows.value = Math.max(dataCache.actualTotalRows.value || 0, dataCache.totalRows.value)
+          invalidateCacheHoles(dataCache)
+          callbacks?.syncVisibleData?.()
+          return
+        }
+
         // find index to insert the new row
-        if (before) {
+        if (before && !activeSorts.value.length) {
           for (const [rowIndex, cachedRow] of dataCache.cachedRows.value.entries()) {
             const pk = extractPkFromRow(cachedRow.row, meta.value?.columns as ColumnType[])
             if (pk && `${pk}` === `${before}`) {
               // Insert before the found row
               const newRowIndex = rowIndex
-              // Use descending order so that we first open the position then place the new record
-              const rowsToShift = Array.from(dataCache.cachedRows.value.entries())
-                .filter(([index]) => index >= newRowIndex)
-                .sort((a, b) => b[0] - a[0])
-
-              for (const [index, rowData] of rowsToShift) {
-                rowData.rowMeta.rowIndex = index + 1
-                dataCache.cachedRows.value.delete(index)
-                dataCache.cachedRows.value.set(index + 1, rowData)
-              }
+              shiftCachedRows(dataCache.cachedRows.value, newRowIndex, 1)
 
               dataCache.cachedRows.value.set(newRowIndex, {
                 row: payload,
@@ -2952,7 +3080,7 @@ export function useInfiniteData(args: {
         }
 
         // No `before` hint — find correct sorted position locally
-        const orderCol = meta.value?.columns?.find((c) => isOrderCol(c))
+        const orderCol = orderColumn()
         const orderField = orderCol?.title || orderCol?.column_name
         let insertAtIndex = dataCache.totalRows.value
 
@@ -2971,14 +3099,7 @@ export function useInfiniteData(args: {
 
         // Shift rows down to make room at insertAtIndex
         if (insertAtIndex < dataCache.totalRows.value) {
-          const rowsToShift = Array.from(dataCache.cachedRows.value.entries())
-            .filter(([index]) => index >= insertAtIndex)
-            .sort((a, b) => b[0] - a[0])
-          for (const [index, rowData] of rowsToShift) {
-            rowData.rowMeta.rowIndex = index + 1
-            dataCache.cachedRows.value.delete(index)
-            dataCache.cachedRows.value.set(index + 1, rowData)
-          }
+          shiftCachedRows(dataCache.cachedRows.value, insertAtIndex, 1)
         }
 
         const newRow: Row = {
@@ -3093,28 +3214,32 @@ export function useInfiniteData(args: {
           }
           dataCache.cachedRows.value.delete(rowIndex)
 
-          const rows = Array.from(dataCache.cachedRows.value.entries())
-          const rowsToShift = rows.filter(([index]) => index > rowIndex)
-          rowsToShift.sort((a, b) => a[0] - b[0])
-
-          for (const [index, row] of rowsToShift) {
-            const newIndex = index - 1
-            row.rowMeta.rowIndex = newIndex
-            dataCache.cachedRows.value.delete(index)
-            dataCache.cachedRows.value.set(newIndex, row)
-          }
-
-          if (rowsToShift.length) {
-            dataCache.chunkStates.value[getChunkIndex(rowsToShift[rowsToShift.length - 1][0])] = undefined
-          }
+          shiftCachedRows(dataCache.cachedRows.value, rowIndex + 1, -1)
 
           dataCache.totalRows.value = (dataCache.totalRows.value || 0) - 1
           dataCache.actualTotalRows.value = Math.max(0, (dataCache.actualTotalRows.value || 0) - 1)
+          invalidateCacheHoles(dataCache)
           // The group lost a row, so its header totals changed.
           if (isGroupBy.value && groupBy.value.length) callbacks?.refreshGroupAggregations?.()
+        } else if (wasIn === 'out') {
+          return
         } else if (isGroupBy.value && groupBy.value.length) {
           // Unloaded row — its group's count would otherwise keep a trailing placeholder.
           requestInPlaceRefresh()
+        } else if (payload && wasIn === 'in') {
+          // Unloaded row in this view: everything after where it sat moves up one.
+          const dataCache = getDataCache()
+          const placeRow = rowComparator(payload)
+          const spot = placeRow ? locateRow(placeRow, dataCache.cachedRows.value, dataCache.totalRows.value) : null
+          // Between rows known to be adjacent or above row 0, the cache disagrees: refetch.
+          if (!spot || spot.inside || (spot.exact && spot.at < dataCache.totalRows.value)) {
+            requestInPlaceRefresh()
+          } else {
+            shiftCachedRows(dataCache.cachedRows.value, spot.at, -1)
+            dataCache.totalRows.value = Math.max(0, dataCache.totalRows.value - 1)
+            dataCache.actualTotalRows.value = Math.max(0, (dataCache.actualTotalRows.value || 0) - 1)
+            invalidateCacheHoles(dataCache)
+          }
         }
 
         callbacks?.syncVisibleData?.()
@@ -3125,6 +3250,21 @@ export function useInfiniteData(args: {
       // Reorder/move the row in the local cache (cachedRows)
       try {
         const dataCache = getDataCache()
+
+        if (data.prevOrder !== undefined && !(isGroupBy.value && groupBy.value.length)) {
+          // A manual move means nothing to a sorted view's order.
+          if (activeSorts.value.length) {
+            const cached = findCachedRowByPk([dataCache], id)
+            if (cached) {
+              Object.assign(cached.cachedRow.row, payload)
+              Object.assign(cached.cachedRow.oldRow, payload)
+              callbacks?.syncVisibleData?.()
+            }
+            return
+          }
+          if (!moveRowByOrder(data)) requestInPlaceRefresh()
+          return
+        }
 
         // Find the row to be moved by its primary key
         let rowToMove: Row | null = null

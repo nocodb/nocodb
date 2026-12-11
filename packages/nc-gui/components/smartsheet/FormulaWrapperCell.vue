@@ -5,15 +5,19 @@ import { defaultOffscreen2DContext } from './grid/canvas/utils/canvas'
 
 interface Props {
   column?: any
+  // a `{Link}.{Field}` list result, split into one value per linked record
+  listItems?: unknown[] | null
 }
 
 const props = defineProps<Props>()
 
-const { column } = toRefs(props)
+const { column, listItems } = toRefs(props)
 
 const cellValue = inject(CellValueInj)
 
 const isGrid = inject(IsGridInj, ref(false))
+
+const rowHeight = inject(RowHeightInj, ref(undefined))
 
 const isExpandedFormOpen = inject(IsExpandedFormOpenInj, ref(false))
 
@@ -24,6 +28,8 @@ const currentCellRef = inject(CurrentCellInj, ref())
 const { width } = useElementSize(wapperRef)
 
 const { showNull } = useGlobal()
+
+const isMultiLine = computed(() => !isGrid.value || isExpandedFormOpen.value || (!!rowHeight.value && rowHeight.value !== 1))
 
 const isNumericField = computed(() => {
   return isNumericFieldType(column.value, null)
@@ -104,6 +110,27 @@ provide(ColumnInj, column)
     <template v-else-if="showNull && (ncIsNull(cellValue) || ncIsUndefined(cellValue))">
       <CellText model-value="NULL" />
     </template>
+    <!-- one chip per linked record's value, styled like a lookup cell -->
+    <div
+      v-else-if="listItems"
+      class="nc-formula-list-cell flex gap-1.5 w-full py-[3px]"
+      :class="isMultiLine ? 'flex-wrap items-start' : 'items-center overflow-hidden'"
+    >
+      <div
+        v-for="(v, i) of listItems"
+        :key="i"
+        class="flex-none bg-nc-bg-default rounded-full border-nc-border-gray-medium rounded border-1 max-w-full"
+      >
+        <LazySmartsheetCell
+          :model-value="v"
+          :column="column"
+          :edit-enabled="false"
+          :virtual="true"
+          :read-only="true"
+          class="px-1 !w-auto"
+        />
+      </div>
+    </div>
     <CellCheckbox v-else-if="isBoolean(column)" :model-value="cellValue" />
     <CellCurrency v-else-if="isCurrency(column)" :model-value="cellValue" />
     <CellDecimal v-else-if="isDecimal(column)" :model-value="cellValue" />

@@ -20,6 +20,7 @@ import type {
   DataRecord,
   DataUpdateRequest,
 } from '~/services/v3/data-v3.types';
+import { idempotencyKeyOf } from '~/helpers/idempotency';
 import { DataUpsertRequest } from '~/services/v3/data-v3.types';
 import { Acl } from '~/middlewares/extract-ids/extract-ids.middleware';
 import { normalizeArrayQueryParam, parseHrtimeToMilliSeconds } from '~/helpers';
@@ -119,6 +120,7 @@ export class Datav3Controller {
       modelId: modelId,
       body: body,
       cookie: req,
+      idempotencyKey: idempotencyKeyOf(req),
     });
   }
 
@@ -139,6 +141,7 @@ export class Datav3Controller {
       body: body,
       viewId,
       cookie: req,
+      idempotencyKey: idempotencyKeyOf(req),
     });
   }
 
@@ -192,6 +195,7 @@ export class Datav3Controller {
       // single id — collapsing 25 records into one bogus delete that also slips
       // under the payload limit.
       queryRecords: normalizeArrayQueryParam(records),
+      idempotencyKey: idempotencyKeyOf(req),
     });
   }
 
@@ -211,6 +215,7 @@ export class Datav3Controller {
       body: body,
       cookie: req,
       viewId,
+      idempotencyKey: idempotencyKeyOf(req),
     });
   }
 

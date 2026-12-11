@@ -1,6 +1,25 @@
 import debug from 'debug';
 import { JOBS_QUEUE } from '~/interface/Jobs';
 
+const MAX_SAVED_ERROR = 1000;
+
+/**
+ * The failure's message lives in the row next to `error.data`, so a poll that
+ * outlives the in-memory messages can still report it.
+ */
+export function failedJobResult(error: Error & { data?: any }) {
+  const data = error?.data;
+  if (data !== undefined && (typeof data !== 'object' || Array.isArray(data))) {
+    return data;
+  }
+  const message =
+    typeof error?.message === 'string'
+      ? error.message.slice(0, MAX_SAVED_ERROR)
+      : undefined;
+  if (!message) return data;
+  return { ...(data ?? {}), error: { message } };
+}
+
 const debugLog = debug('nc:jobs:timings');
 
 export type NocoHrTime = {

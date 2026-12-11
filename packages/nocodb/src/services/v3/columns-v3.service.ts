@@ -144,13 +144,15 @@ export function carrySelectChoiceIdentity(
       (choice.id && stored.find((s) => s.id === choice.id)) ||
       stored.find((s) => s.title === choice.title && !claimed.has(s.id));
 
+    const color =
+      choice.color || (match ? match.color : enumColors.get('light', index));
+
     return {
       ...(match?.id ? { id: match.id } : {}),
       title: choice.title,
-      // a stored colourless choice stays colourless
-      color:
-        choice.color ||
-        (match ? match.color ?? null : enumColors.get('light', index)),
+      // A stored colourless choice leaves `color` out: the schema rejects null,
+      // and the v2 update restores the stored null by id.
+      ...(color ? { color } : {}),
     };
   });
 }

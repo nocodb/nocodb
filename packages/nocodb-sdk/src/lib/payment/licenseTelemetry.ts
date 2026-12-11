@@ -135,6 +135,7 @@ type LicenseTelemetryPropKey =
   | 'total_events'
   | 'frontend_events'
   | 'backend_events'
+  | 'mobile_events'
   | 'date'
   | 'active_users_1d'
   | 'active_users_7d'
@@ -170,6 +171,7 @@ const ALLOWED_PROPS: Record<
     'total_events',
     'frontend_events',
     'backend_events',
+    'mobile_events',
     'active_users_1d',
     'active_users_7d',
     'active_users_30d',
@@ -265,6 +267,7 @@ const PROP_VALIDATORS: Record<
   total_events: isCount,
   frontend_events: isCount,
   backend_events: isCount,
+  mobile_events: isCount,
   date: isUtcDate,
   active_users_1d: isCount,
   active_users_7d: isCount,

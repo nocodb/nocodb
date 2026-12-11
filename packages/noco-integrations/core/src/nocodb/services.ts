@@ -33,10 +33,14 @@ export interface DataInsertRequest {
 export interface DataUpdateRequest {
   id: string | number;
   fields: RecordField;
+  /** Write only if the record still holds these values; 409 otherwise. */
+  expected?: RecordField;
 }
 
 export interface DataDeleteRequest {
   id: string | number;
+  /** Delete only if the record still holds these values; 409 otherwise. */
+  expected?: RecordField;
 }
 
 export interface DataListParams {
@@ -57,6 +61,8 @@ export interface DataInsertParams {
   modelId: string;
   body: DataInsertRequest | DataInsertRequest[];
   cookie: any;
+  /** A retry with the same key returns the saved result instead of writing again. */
+  idempotencyKey?: string;
 }
 
 export interface DataUpdateParams {
@@ -65,6 +71,8 @@ export interface DataUpdateParams {
   viewId?: string;
   body: DataUpdateRequest | DataUpdateRequest[];
   cookie: any;
+  /** A retry with the same key returns the saved result instead of writing again. */
+  idempotencyKey?: string;
 }
 
 export interface DataDeleteParams {
@@ -74,6 +82,8 @@ export interface DataDeleteParams {
   cookie: any;
   body?: DataDeleteRequest | DataDeleteRequest[];
   queryRecords?: string | string[];
+  /** A retry with the same key returns the saved result instead of writing again. */
+  idempotencyKey?: string;
 }
 
 export interface NestedDataListParams {

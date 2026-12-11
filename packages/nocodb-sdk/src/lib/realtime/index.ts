@@ -272,10 +272,22 @@ export interface ConnectionErrorPayload extends BaseSocketPayload {
 export interface DataPayload extends BaseSocketPayload {
   id: string;
   action: 'add' | 'update' | 'delete' | 'reorder' | 'bulk';
+  /**
+   * add/update: the row (add includes the manual-order field when the table has one).
+   * reorder: the row with its new order value.
+   * delete: the row as it was before deletion, or null (older servers, or a client
+   * whose row-level policy hides the row).
+   */
   payload: Record<string, any>;
+  /** add/reorder: id of the row it was placed before. */
   before?: string;
+  /**
+   * reorder only: the row's order value before the move. Its presence says the
+   * payload holds the new one; older servers sent the old value there.
+   */
+  prevOrder?: number | string | null;
   matchedViewIds?: string[];
-  /** update only: views the row matched before the write (absent = unknown). */
+  /** update/delete: views the row matched before the write (absent = unknown). */
   prevMatchedViewIds?: string[];
   /** update only: titles of the fields whose value changed (absent = unknown). */
   changedFields?: string[];
@@ -647,8 +659,9 @@ export interface ChatEventPayload extends BaseSocketPayload {
   details?: Record<string, unknown>;
   // action: 'session-create' | 'session-update' | 'session-delete'
   session?: ChatSessionType | Partial<FactorySessionSummary>;
-  /** App Factory session events: the project, and a renamed session's title. */
+  /** The chat's base, on every frame of a base-scoped chat: the user room carries all bases. */
   base_id?: string;
+  /** App Factory session events: a renamed session's title. */
   title?: string;
   // action: 'user-message'
   message?: ChatMessageType;

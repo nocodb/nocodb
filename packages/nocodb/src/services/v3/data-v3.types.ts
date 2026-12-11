@@ -34,10 +34,14 @@ export interface DataInsertRequest {
 export interface DataUpdateRequest {
   id: string | number;
   fields: RecordField;
+  /** Write only if the record still holds these values; 409 otherwise. */
+  expected?: RecordField;
 }
 
 export interface DataDeleteRequest {
   id: string | number;
+  /** Delete only if the record still holds these values; 409 otherwise. */
+  expected?: RecordField;
 }
 
 export interface DataListParams {
@@ -61,6 +65,8 @@ export interface DataInsertParams {
   maxPayloadOverride?: number;
   /** Report the inserted ids with a warning instead of failing when the read-back fails. */
   tolerateReadbackFailure?: boolean;
+  /** A retry with the same key returns the saved result instead of writing again. */
+  idempotencyKey?: string;
 }
 
 export interface DataUpdateParams {
@@ -70,6 +76,8 @@ export interface DataUpdateParams {
   body: DataUpdateRequest | DataUpdateRequest[];
   cookie: any;
   maxPayloadOverride?: number;
+  /** A retry with the same key returns the saved result instead of writing again. */
+  idempotencyKey?: string;
 }
 
 export interface DataDeleteParams {
@@ -80,6 +88,8 @@ export interface DataDeleteParams {
   body?: DataDeleteRequest | DataDeleteRequest[];
   queryRecords?: string | string[];
   maxPayloadOverride?: number;
+  /** A retry with the same key returns the saved result instead of writing again. */
+  idempotencyKey?: string;
 }
 
 export interface NestedDataListParams {
@@ -118,4 +128,6 @@ export interface DataUpsertParams {
   body: DataUpsertRequest;
   cookie: any;
   maxPayloadOverride?: number;
+  /** A retry with the same key returns the saved result instead of writing again. */
+  idempotencyKey?: string;
 }

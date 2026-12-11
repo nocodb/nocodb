@@ -195,7 +195,7 @@ export interface HandleUniqueConstraintErrorParams {
   /** BaseModel instance to extract context, columns, dbDriver, tableName, viewId from */
   baseModel: IBaseModelSqlV2;
   /** Optional insert/update data to help identify which column caused the violation */
-  insertData?: Record<string, any>;
+  insertData?: Record<string, any> | Record<string, any>[];
 }
 
 /**
@@ -205,8 +205,15 @@ export interface HandleUniqueConstraintErrorParams {
 export async function handleUniqueConstraintError({
   error,
   baseModel,
-  insertData,
+  insertData: rawInsertData,
 }: HandleUniqueConstraintErrorParams): Promise<void> {
+  // A bulk insert passes its rows; with one row it is that row's data. Dialects
+  // whose message omits the value (MSSQL, Oracle < 23ai) need it from here.
+  const insertData = Array.isArray(rawInsertData)
+    ? rawInsertData.length === 1
+      ? rawInsertData[0]
+      : undefined
+    : rawInsertData;
   // Extract data from baseModel
   const context = baseModel.context;
   const modelColumns = await baseModel.model.getColumns();
@@ -847,6 +854,16 @@ export async function handleUniqueConstraintError({
     );
     if (oracleValueMatch) {
       value = oracleValueMatch[1];
+    }
+  }
+
+  // MSSQL (2601 / 2627): "... The duplicate key value is (value)."
+  if (!value && isMssqlUniqueViolation) {
+    const mssqlValueMatch = errorMessage.match(
+      /duplicate key value is \((.*?)\)\.(?:\s|$)/i,
+    );
+    if (mssqlValueMatch) {
+      value = mssqlValueMatch[1];
     }
   }
 

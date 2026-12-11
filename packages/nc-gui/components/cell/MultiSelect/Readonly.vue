@@ -20,6 +20,10 @@ const rowHeight = inject(RowHeightInj, ref(undefined))
 
 const isKanban = inject(IsKanbanInj, ref(false))
 
+const isInterfaceExistingRecord = inject(IsInterfaceExistingRecordInj, ref(false))
+
+const isUnderLookup = inject(IsUnderLookupInj, ref(false))
+
 const isEditColumn = inject(EditModeInj, ref(false))
 
 const extensionConfig = inject(ExtensionConfigInj, ref({ isPageDesignerPreviewPanel: false }))
@@ -54,11 +58,17 @@ const selectedOpts = computed(() => {
 // A filter value has no row height to truncate to: one row that scrolls sideways.
 const isInFilter = computed(() => location === 'filter')
 
+// Interface record fields have no row height either: show every tag, capped like the editor.
+const showAllSelected = computed(() => isInterfaceExistingRecord.value && !isUnderLookup.value && !isInFilter.value)
+
 const selectedOptsListLayout = computed(() => selectedOpts.value.map((item) => item.title!))
 </script>
 
 <template>
-  <div class="nc-cell-field nc-multi-select h-full w-full flex items-center read-only" :class="{ 'max-w-full': isForm }">
+  <div
+    class="nc-cell-field nc-multi-select h-full w-full flex items-center read-only"
+    :class="{ 'max-w-full': isForm, 'nc-multi-select-wrap': showAllSelected }"
+  >
     <div v-if="isForm && parseProp(column.meta)?.isList" class="w-full max-w-full">
       <CellMultiSelectLayoutList
         :options="options"
@@ -77,9 +87,10 @@ const selectedOptsListLayout = computed(() => selectedOpts.value.map((item) => i
         'flex-col items-start gap-2': extensionConfig?.widget?.displayAs === 'List',
         // pointer-events-auto: a disabled (locked-view) filter sets pointer-events-none on the cell, which would block scrolling.
         'flex-nowrap max-w-full overflow-x-auto overflow-y-hidden nc-scrollbar-x-md pointer-events-auto': isInFilter,
+        'gap-y-1 py-1 max-h-[252px] overflow-y-auto nc-scrollbar-visible': showAllSelected,
       }"
       :style="
-        extensionConfig?.widget?.displayAs !== 'List' && !isInFilter
+        extensionConfig?.widget?.displayAs !== 'List' && !isInFilter && !showAllSelected
           ? {
               'display': '-webkit-box',
               'max-width': '100%',

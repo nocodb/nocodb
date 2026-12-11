@@ -1,4 +1,4 @@
-import { ProjectTypes } from 'nocodb-sdk'
+import { NcErrorType, ProjectTypes } from 'nocodb-sdk'
 
 export const useCopySharedBase = createSharedComposable(() => {
   const workspaceStore = useWorkspace()
@@ -93,6 +93,7 @@ export const useCopySharedBase = createSharedComposable(() => {
           data?: {
             error?: {
               message: string
+              error?: NcErrorType
             }
             message?: string
             result?: any
@@ -112,7 +113,11 @@ export const useCopySharedBase = createSharedComposable(() => {
               isLoading.value = false
               onComplete?.('success')
             } else if (data.status === JobStatus.FAILED) {
-              message.error(failedToastMessage)
+              const jobError = data.data?.error
+              const isPlanError =
+                jobError?.error === NcErrorType.ERR_PLAN_LIMIT_EXCEEDED ||
+                jobError?.error === NcErrorType.ERR_FEATURE_NOT_SUPPORTED
+              message.error((isPlanError && jobError?.message) || failedToastMessage)
               await populateWorkspace().catch(() => {
                 // ignore
               })

@@ -1,25 +1,38 @@
+import { useStorage } from '@vueuse/core'
+
 const EDGE_MARGIN = 16
 
 /**
  * Drag a fixed floating button anywhere on screen. `position.edge` is the distance
  * from the side it docks to (right, or left under RTL), so a dropped button keeps that edge.
  * Until it is dragged `position` stays at -1 and the button keeps its CSS placement.
+ * With `storageKey` the drop is kept in localStorage, so the button stays there after a reload.
  */
-export function useDraggableFab(options: { onDragEnd?: () => void } = {}) {
+export function useDraggableFab(options: { onDragEnd?: () => void; storageKey?: string } = {}) {
   const { isRtl } = useRtl()
+
+  const { width: windowWidth, height: windowHeight } = useWindowSize()
 
   const isDragging = ref(false)
 
-  const position = ref({ edge: -1, y: -1 })
+  const defaultPosition = { edge: -1, y: -1, width: 0, height: 0 }
+
+  const position = options.storageKey
+    ? useStorage(options.storageKey, defaultPosition, localStorage, { mergeDefaults: true })
+    : ref({ ...defaultPosition })
 
   const style = computed(() => {
     if (position.value.edge < 0 || position.value.y < 0) return {}
 
-    const edge = `${position.value.edge}px`
+    // A drop made in a larger window must stay on screen in this one.
+    const maxEdge = windowWidth.value - position.value.width - EDGE_MARGIN
+    const maxY = windowHeight.value - position.value.height - EDGE_MARGIN
+
+    const edge = `${Math.max(EDGE_MARGIN, Math.min(position.value.edge, maxEdge))}px`
 
     return {
       bottom: 'auto',
-      top: `${position.value.y}px`,
+      top: `${Math.max(EDGE_MARGIN, Math.min(position.value.y, maxY))}px`,
       ...(isRtl.value ? { left: edge, right: 'auto' } : { right: edge, left: 'auto' }),
     }
   })
@@ -58,6 +71,8 @@ export function useDraggableFab(options: { onDragEnd?: () => void } = {}) {
       position.value = {
         edge: isRtl.value ? clamped.x : window.innerWidth - clamped.x - rect.width,
         y: clamped.y,
+        width: rect.width,
+        height: rect.height,
       }
     }
 

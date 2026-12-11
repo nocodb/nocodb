@@ -9,6 +9,7 @@ import {
 import { Job as BullJob } from 'bull';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Logger } from '@nestjs/common';
+import type { NcErrorType } from 'nocodb-sdk';
 import type { JobTypes } from '~/interface/Jobs';
 import {
   JobEvents,
@@ -87,7 +88,7 @@ export class JobsEventService {
   }
 
   @OnQueueFailed()
-  onFailed(job: BullJob, error: Error & { data: any }) {
+  onFailed(job: BullJob, error: Error & { data: any; error?: NcErrorType }) {
     PubSubRedis.publish(`worker:job:${job.id}`, {
       success: false,
       error,
@@ -109,6 +110,7 @@ export class JobsEventService {
         data: {
           error: {
             message: error?.message,
+            error: error?.error,
           },
           result: error?.data,
         },

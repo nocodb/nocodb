@@ -302,7 +302,8 @@ const triggerAction = async () => {
     } finally {
       isLoading.value = false
       // A click changes no field, so nothing else reloads the record's history.
-      expandedFormStore?.loadAudits(undefined, false)
+      // `loadAudits` pages older rows; the click is the newest, so start over.
+      if (expandedFormStore?.audits.value.length) expandedFormStore.resetAuditPages()
     }
   } else if (colOptions.type === ButtonActionsType.Ai) {
     await generate()

@@ -227,6 +227,10 @@ export class ButtonsService {
             req,
           },
         ),
+        undefined,
+        // The UI reads the click straight back after the response; outside
+        // tests insert() wouldn't wait for the row.
+        { forceAwait: true },
       );
     } catch (e) {
       this.logger.error(e?.message, e?.stack);

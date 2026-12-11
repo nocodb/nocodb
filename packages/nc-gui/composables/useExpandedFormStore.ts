@@ -30,6 +30,7 @@ import { ltarCellCount, ltarCellShapeOf, resolveDeferredCellValue } from '~/util
 import { createLtarBlueprints, foldFkOnRowLtarOps, splitLtarBlueprints, validateLtarBlueprints } from '~/utils/dataUtils'
 
 interface AuditTypeExtended extends AuditType {
+  fk_user_id?: string
   created_display_name?: string
   created_display_name_short?: string
   created_by_email?: string
@@ -309,6 +310,32 @@ const [useProvideExpandedFormStore, useExpandedFormStore] = useInjectionState(
 
     const currentAuditCursor = ref('')
     const hasMoreAudits = ref(false)
+    // The record whose history `audits` holds; set once a page has loaded, even an empty one.
+    const loadedAuditsRowId = ref<string | null>(null)
+
+    const requestAudits = (rowId: string, cursor: string) =>
+      ifaceSidebar
+        ? ifaceSidebar.recordAuditList(rowId, cursor)
+        : internalGet(base.value.fk_workspace_id ?? NO_SCOPE, (meta.value.base_id as string) ?? (base.value.id as string), {
+            operation: 'recordAuditList',
+            fk_model_id: meta.value.id as string,
+            row_id: rowId,
+            cursor,
+          })
+
+    const withAuditUser = (audit: AuditTypeExtended): AuditTypeExtended => {
+      const user =
+        baseUsers.value.find((u) => u.id === audit.fk_user_id || u.email === audit.user) ??
+        findServiceUser(audit.fk_user_id) ??
+        findServiceUser(audit.user)
+      return {
+        ...audit,
+        created_display_name: user?.display_name,
+        created_display_name_short: extractUserDisplayNameOrEmail(user),
+        created_by_email: user?.email,
+        created_by_meta: user?.meta,
+      }
+    }
 
     const fetchAudits = async (_rowId?: string, showLoading = true) => {
       // No audit in public/shared bases — the backend 403s recordAuditList
@@ -326,18 +353,7 @@ const [useProvideExpandedFormStore, useExpandedFormStore] = useInjectionState(
           isAuditLoading.value = true
         }
 
-        const response = ifaceSidebar
-          ? await ifaceSidebar.recordAuditList(rowId, currentAuditCursor.value)
-          : await internalGet(
-              base.value.fk_workspace_id ?? NO_SCOPE,
-              (meta.value.base_id as string) ?? (base.value.id as string),
-              {
-                operation: 'recordAuditList',
-                fk_model_id: meta.value.id as string,
-                row_id: rowId,
-                cursor: currentAuditCursor.value,
-              },
-            )
+        const response = await requestAudits(rowId, currentAuditCursor.value)
 
         const lastRecord = response.list?.[response.list.length - 1]
 
@@ -349,21 +365,8 @@ const [useProvideExpandedFormStore, useExpandedFormStore] = useInjectionState(
 
         const res = response.list?.reverse?.() || []
 
-        audits.value.unshift(
-          ...res.map((audit) => {
-            const user =
-              baseUsers.value.find((u) => u.id === audit.fk_user_id || u.email === audit.user) ??
-              findServiceUser(audit.fk_user_id) ??
-              findServiceUser(audit.user)
-            return {
-              ...audit,
-              created_display_name: user?.display_name,
-              created_display_name_short: extractUserDisplayNameOrEmail(user),
-              created_by_email: user?.email,
-              created_by_meta: user?.meta,
-            }
-          }),
-        )
+        audits.value.unshift(...res.map(withAuditUser))
+        loadedAuditsRowId.value = String(rowId)
       } catch (e: any) {
         console.error(e)
         const errorInfo = await extractSdkResponseErrorMsgv2(e)
@@ -434,7 +437,28 @@ const [useProvideExpandedFormStore, useExpandedFormStore] = useInjectionState(
       currentAuditCursor.value = ''
       audits.value = []
       hasMoreAudits.value = false
+      loadedAuditsRowId.value = null
       await loadAudits()
+    }
+
+    /**
+     * Appends history newer than what's shown (a button click changes no field, so nothing
+     * else reloads it). Keeps older pages and shows no spinner; only when this record's
+     * history has loaded.
+     */
+    const loadNewerAudits = async () => {
+      const rowId = row.value ? extractPkFromRow(row.value.row, meta.value.columns as ColumnType[]) : undefined
+      if (!rowId || loadedAuditsRowId.value !== String(rowId)) return
+
+      try {
+        const response = await requestAudits(String(rowId), '')
+        const shown = new Set(audits.value.map((audit) => audit.id))
+        // Newest first from the API; the list is oldest first.
+        const newer = (response.list ?? []).filter((audit) => !shown.has(audit.id)).reverse()
+        if (newer.length) audits.value.push(...newer.map(withAuditUser))
+      } catch (e) {
+        console.error(e)
+      }
     }
 
     const isYou = (email: string) => {
@@ -1243,6 +1267,7 @@ const [useProvideExpandedFormStore, useExpandedFormStore] = useInjectionState(
       hasMoreAudits,
       loadMoreAudits,
       resetAuditPages,
+      loadNewerAudits,
       resolveComment,
       isCommentsLoading,
       saveComment,

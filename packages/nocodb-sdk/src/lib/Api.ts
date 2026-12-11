@@ -2538,11 +2538,29 @@ export interface DataInsertResponseV3V3Type {
 }
 
 /**
+ * A conditional write's `expected` values no longer match.
+ */
+export interface RecordConflictErrorV3V3Type {
+  error?: 'ERR_RECORD_CONFLICT';
+  message?: string;
+  details?: {
+    records?: {
+      id: string | number;
+      /** The record's current values; absent when the caller can no longer read the record. */
+      fields?: Record<string, any>;
+      mismatched: string[];
+    }[];
+  };
+}
+
+/**
  * Single record delete request
  */
 export interface DataDeleteRequestV3V3Type {
   /** Record identifier */
   id: string | number;
+  /** Delete only if the record still holds these values, checked by the server under a row lock in the same transaction; otherwise nothing is written and the call answers 409. Keys are field names or ids, values are compared for equality as a read returns them (`null` or `[]` means empty). Fields stored on the record can be named (text, number, select, checkbox, date, JSON and user fields, plus `CreatedAt`/`UpdatedAt` — the record's `UpdatedAt` serves as its version, `null` until its first update; MySQL, SQL Server and Oracle store it to the second, so it is refused there); any of them also takes `{ "blank": true }` or `{ "notblank": true }`, named like the filter operators. A link field takes only `{ "blank": true }` (no linked records, e.g. link a many-to-one field only while it is empty) or `{ "notblank": true }`. A link condition holds against other conditional writes to the record; a plain link write (the links endpoint) to a has-many or many-to-many field doesn't wait for it. In a bulk call every condition must hold, or no record is written. */
+  expected?: Record<string, any>;
 }
 
 /**
@@ -2553,6 +2571,8 @@ export interface DataUpdateRequestV3V3Type {
   id: string | number;
   /** Record fields data to update */
   fields: Record<string, any>;
+  /** Update only if the record still holds these values, checked by the server under a row lock in the same transaction; otherwise nothing is written and the call answers 409. Keys are field names or ids, values are compared for equality as a read returns them (`null` or `[]` means empty). Fields stored on the record can be named (text, number, select, checkbox, date, JSON and user fields, plus `CreatedAt`/`UpdatedAt` — the record's `UpdatedAt` serves as its version, `null` until its first update; MySQL, SQL Server and Oracle store it to the second, so it is refused there); any of them also takes `{ "blank": true }` or `{ "notblank": true }`, named like the filter operators. A link field takes only `{ "blank": true }` (no linked records, e.g. link a many-to-one field only while it is empty) or `{ "notblank": true }`. To link records only while no other record has them (has-many, one-to-one), update them from the other table: set their link field back to this record with `{ "blank": true }` on it in `expected`. A link condition holds against other conditional writes to the record; a plain link write (the links endpoint) to a has-many or many-to-many field doesn't wait for it. Link conditions are refused on an update to a SQLite database, where links are written after the check. In a bulk call every condition must hold, or no record is written. */
+  expected?: Record<string, any>;
 }
 
 /**
@@ -5559,8 +5579,13 @@ export interface ApiTokenType {
 }
 
 export interface AbuseReportReqType {
-  resource_type: 'shared_view' | 'interface' | 'dashboard' | 'artifact';
-  /** Public share id of the resource */
+  resource_type:
+    | 'shared_view'
+    | 'interface'
+    | 'dashboard'
+    | 'artifact'
+    | 'automation_email';
+  /** Public share id of the resource, or an email report token */
   identifier: string;
   reason:
     | 'phishing'

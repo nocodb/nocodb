@@ -112,7 +112,7 @@ export const useCopySharedBase = createSharedComposable(() => {
               isLoading.value = false
               onComplete?.('success')
             } else if (data.status === JobStatus.FAILED) {
-              message.error(failedToastMessage)
+              message.error(data.data?.error?.message || failedToastMessage)
               await populateWorkspace().catch(() => {
                 // ignore
               })

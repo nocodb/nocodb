@@ -9,6 +9,7 @@ import Filter from '~/models/Filter';
 import { NcError } from '~/helpers/catchError';
 import { isMuxEnabled } from '~/utils/envs';
 import { instrumentKnex } from '~/helpers/perf/perfTripwires';
+import { noteTransactionEnd } from '~/helpers/writeOutcome';
 
 // refer : https://github.com/brianc/node-pg-types/blob/master/lib/builtins.js
 const pgTypes = {
@@ -1169,11 +1170,28 @@ function CustomKnex(
       value: async (...args: any[]) => {
         // if transaction using callback, return directly without decorating
         // TODO: handle nested callback transactions
+        // A callback transaction counts as a commit for write tracking, reads included;
+        // wrap a read-only one in untrackedWriteOutcome.
         if (typeof args[0] === 'function') {
-          return knexTransaction(...args);
+          return knexTransaction(...args).then(
+            (r) => {
+              noteTransactionEnd('committed');
+              return r;
+            },
+            (e) => {
+              noteTransactionEnd('unknown');
+              throw e;
+            },
+          );
         }
 
-        const trx: CustomTransaction = await knexTransaction(...args);
+        let trx: CustomTransaction;
+        try {
+          trx = await knexTransaction(...args);
+        } catch (e) {
+          noteTransactionEnd('discarded');
+          throw e;
+        }
 
         const trxRaw = trx.raw.bind(trx);
         const trxCommit = trx.commit.bind(trx);
@@ -1283,7 +1301,14 @@ function CustomKnex(
                 return;
               }
 
-              const result = await trxCommit(...cArgs);
+              let result;
+              try {
+                result = await trxCommit(...cArgs);
+              } catch (e) {
+                noteTransactionEnd('unknown');
+                throw e;
+              }
+              noteTransactionEnd('committed');
 
               try {
                 for (const op of trx.ops || []) {
@@ -1307,6 +1332,7 @@ function CustomKnex(
               trx.ops = [];
 
               const result = await trxRollback(...rArgs);
+              noteTransactionEnd('discarded');
 
               // Mark aborted so future commits from outer scopes no-op
               trx._aborted = true;

@@ -8,6 +8,7 @@ import {
   ViewTypes,
 } from 'nocodb-sdk';
 import { validatePayload } from 'src/helpers';
+import type { RecordWriteConditionInput } from '~/db/BaseModelSqlv2/record-write-condition';
 import type { NcApiVersion } from 'nocodb-sdk';
 import type { NcRequest } from 'nocodb-sdk';
 import type { LtarDisplayValueContext } from '~/helpers/ltarDisplayValueResolver';
@@ -333,6 +334,8 @@ export class DataTableService {
       user?: any;
       /** Form-scoped write — see `BaseModelSqlv2.nestedInsert`. */
       formColumns?: Column[];
+      /** Per-record `expected` values — see `BaseModelSqlv2.bulkUpdate`. */
+      conditions?: RecordWriteConditionInput[];
     },
   ) {
     validateV1V2DataPayloadLimit(context, param);
@@ -368,6 +371,7 @@ export class DataTableService {
         skip_hooks: param.internalFlags?.skipHooks,
         triggerLinkUpdateHooks: true,
         formColumns: param.formColumns,
+        conditions: param.conditions,
       },
     );
     profiler.log('extractIdObj');
@@ -394,6 +398,8 @@ export class DataTableService {
       internalFlags?: {
         allowSystemColumn?: boolean;
       };
+      /** Per-record `expected` values — see `BaseModelSqlv2.bulkDelete`. */
+      conditions?: RecordWriteConditionInput[];
     },
   ) {
     validateV1V2DataPayloadLimit(context, param);
@@ -421,6 +427,7 @@ export class DataTableService {
         throwExceptionIfNotExist: true,
         isSingleRecordDeletion: !Array.isArray(param.body),
         allowSystemColumn: param.internalFlags?.allowSystemColumn,
+        conditions: param.conditions,
       },
     );
 
@@ -894,7 +901,19 @@ export class DataTableService {
       user?: any;
     },
   ) {
-    this.validateIds(context, param.refRowIds);
+    // Unlink is documented to ignore repeated ids, so drop them rather than reject.
+    // Keyed as strings: `1` and `"1"` name the same record.
+    const seen = new Set<string>();
+    const refRowIds = Array.isArray(param.refRowIds)
+      ? (param.refRowIds as (string | number)[]).filter((id) => {
+          const key =
+            typeof id === 'object' && id ? JSON.stringify(id) : String(id);
+          if (seen.has(key)) return false;
+          seen.add(key);
+          return true;
+        })
+      : param.refRowIds;
+    this.validateIds(context, refRowIds);
 
     const { model, view } = await this.getModelAndView(context, param);
     if (!model) NcError.get(context).tableNotFound(param.modelId);
@@ -911,9 +930,7 @@ export class DataTableService {
 
     await baseModel.removeLinks({
       colId: column.id,
-      childIds: Array.isArray(param.refRowIds)
-        ? param.refRowIds
-        : [param.refRowIds],
+      childIds: Array.isArray(refRowIds) ? refRowIds : [refRowIds],
       rowId: param.rowId,
       cookie: param.cookie,
       triggerUpdateHooks: true,

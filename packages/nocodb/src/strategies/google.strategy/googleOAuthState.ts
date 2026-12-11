@@ -5,7 +5,7 @@ import type { StrategyOptionsWithRequest } from 'passport-google-oauth20';
 
 export const GOOGLE_OAUTH_STATE_COOKIE = 'nc_google_oauth_state';
 
-const STATE_TTL_MS = 10 * 60 * 1000;
+export const STATE_TTL_MS = 10 * 60 * 1000;
 // Attempt cookies kept per flow: two open sign-in tabs plus a retry. Abandoned
 // ones would otherwise ride on every request until they expire.
 const MAX_ATTEMPT_COOKIES = 3;

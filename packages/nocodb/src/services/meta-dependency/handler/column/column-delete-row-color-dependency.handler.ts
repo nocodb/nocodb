@@ -138,6 +138,16 @@ export class ColumnDeleteRowColorDependencyHandler implements MetaEventHandler {
           payload: { ...viewForBroadcast(view), from_row_color: true },
         },
       });
+      NocoSocket.broadcastEvent(context, {
+        event: EventType.META_EVENT,
+        payload: {
+          action: 'row_color_update',
+          viewId: view.id,
+          payload: await this.viewRowColorService.getByViewId(context, {
+            fk_view_id: view.id,
+          }),
+        },
+      });
     }
   }
 }

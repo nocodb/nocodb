@@ -1,5 +1,6 @@
 import { Logger } from '@nestjs/common';
 import { isProfilerEnabled } from '~/helpers/profiler';
+import { ncTrace } from '~/helpers/ncTrace';
 
 const perfLogger = new Logger('Perf');
 
@@ -35,9 +36,9 @@ export class StageTimer {
 
   private constructor(private readonly label: string) {}
 
-  /** Returns a timer only when perf logging is enabled, else `null`. */
+  /** Returns a timer only when perf logging or tracing is on, else `null`. */
   static start(label: string): StageTimer | null {
-    return PERF_LOG_ENABLED ? new StageTimer(label) : null;
+    return PERF_LOG_ENABLED || ncTrace.enabled ? new StageTimer(label) : null;
   }
 
   /** Record the elapsed ms since the previous mark (or start) under `stage`. */
@@ -57,8 +58,12 @@ export class StageTimer {
     return Number(process.hrtime.bigint() - this.t0) / 1e6;
   }
 
-  /** Structured breakdown — for embedding in a response `stats` block. */
-  toJSON(): Record<string, any> {
+  /**
+   * Structured breakdown for a response `stats` block. Only with NC_PERF_LOG:
+   * a timer that exists for tracing alone must not change the response.
+   */
+  toJSON(): Record<string, any> | undefined {
+    if (!PERF_LOG_ENABLED) return undefined;
     return {
       label: this.label,
       totalMs: +this.totalMs().toFixed(2),
@@ -69,8 +74,19 @@ export class StageTimer {
     };
   }
 
-  /** Emit the breakdown line. */
+  /** Emit the breakdown line, and the stages as spans when tracing. */
   end(logger: Logger = perfLogger): void {
+    if (ncTrace.enabled) {
+      ncTrace.recordStages(this.label, this.totalMs(), this.stages, {
+        'db.rows':
+          typeof this.meta.rows === 'number' ? this.meta.rows : undefined,
+        'nc.cache_hit':
+          typeof this.meta.cacheHit === 'boolean'
+            ? this.meta.cacheHit
+            : undefined,
+      });
+    }
+    if (!PERF_LOG_ENABLED) return;
     const total = this.totalMs().toFixed(1);
     const stages = this.stages
       .map(([s, ms]) => `${s}=${ms.toFixed(1)}`)

@@ -28,13 +28,19 @@ import type {
 import type { NcContext } from '~/interface/config';
 import type { LinkToAnotherRecordColumn } from '~/models';
 import type { ReusableParams } from '~/utils';
+import type { RecordWriteConditionInput } from '~/db/BaseModelSqlv2/record-write-condition';
 import { captureLinkHookRowsForColumn } from '~/db/BaseModelSqlv2/add-remove-links';
+import { runIdempotent } from '~/helpers/idempotency';
+import {
+  conflictSummary,
+  RecordWriteConflict,
+} from '~/db/BaseModelSqlv2/record-write-condition';
 import { dataWrapper } from '~/helpers/dbHelpers';
 import {
   getLtarDisplayValueContext,
   resolveLtarDisplayValuesToPks,
 } from '~/helpers/ltarDisplayValueResolver';
-import { NcError } from '~/helpers/catchError';
+import { NcError, UniqueConstraintViolationError } from '~/helpers/catchError';
 import { markErrorSentinels } from '~/helpers/errorSentinel';
 import { Column, Filter, Model, Source } from '~/models';
 import { FieldHandler } from '~/db/field-handler';
@@ -904,6 +910,18 @@ export class DataV3Service {
     warnings?: string[];
     ignored_fields?: string[];
   }> {
+    if (param.idempotencyKey) {
+      const { idempotencyKey, ...rest } = param;
+      return runIdempotent(
+        context,
+        {
+          key: idempotencyKey,
+          operation: 'insert',
+          request: writeFingerprint(rest),
+        },
+        () => this.dataInsert(context, rest),
+      );
+    }
     // validate insert
     this.validateRequestFormat(context, {
       body: param.body,
@@ -942,11 +960,17 @@ export class DataV3Service {
       NcError.get(context).maxPayloadLimitExceeded(insertPayloadLimit);
     }
 
-    const result = await this.dataTableService.dataInsert(context, {
-      ...param,
-      body: transformedBody,
-      apiVersion: NcApiVersion.V3,
-    });
+    const result = await this.withWriteConflicts(
+      context,
+      { model, primaryKey, primaryKeys, columns },
+      param.cookie,
+      () =>
+        this.dataTableService.dataInsert(context, {
+          ...param,
+          body: transformedBody,
+          apiVersion: NcApiVersion.V3,
+        }),
+    );
 
     // Transform the response to match the new format
     if (!result || typeof result !== 'object') {
@@ -1087,6 +1111,18 @@ export class DataV3Service {
     warnings?: string[];
     ignored_fields?: string[];
   }> {
+    if (param.idempotencyKey) {
+      const { idempotencyKey, ...rest } = param;
+      return runIdempotent(
+        context,
+        {
+          key: idempotencyKey,
+          operation: 'upsert',
+          request: writeFingerprint(rest),
+        },
+        () => this.dataUpsert(context, rest),
+      );
+    }
     const { body } = param;
 
     // 1. Validate top-level request structure
@@ -1238,16 +1274,38 @@ export class DataV3Service {
     // lookup here — and no risk of the two disagreeing.
     let updatedPkSet = new Set<string>();
 
-    const allRecords = await baseModel.bulkUpsert(transformedBody, {
-      cookie: param.cookie,
-      mergeColumns,
-      throwOnDuplicate: true,
-      apiVersion: NcApiVersion.V3,
-      triggerLinkUpdateHooks: true,
-      onUpsertSplit: ({ updatedPks }) => {
-        updatedPkSet = new Set(updatedPks);
+    const upsert = () =>
+      baseModel.bulkUpsert(structuredClone(transformedBody), {
+        cookie: param.cookie,
+        mergeColumns,
+        throwOnDuplicate: true,
+        apiVersion: NcApiVersion.V3,
+        triggerLinkUpdateHooks: true,
+        onUpsertSplit: ({ updatedPks }) => {
+          updatedPkSet = new Set(updatedPks);
+        },
+      });
+    const modelInfo = { model, primaryKey, primaryKeys, columns };
+    const allRecords = await this.withWriteConflicts(
+      context,
+      modelInfo,
+      param.cookie,
+      async () => {
+        try {
+          return await upsert();
+        } catch (e) {
+          // A concurrent upsert inserted the same key between our lookup and
+          // insert; the rerun's lookup finds that row and updates it.
+          if (
+            e instanceof UniqueConstraintViolationError &&
+            mergeColumns.some((c) => c.title === e.fieldName)
+          ) {
+            return upsert();
+          }
+          throw e;
+        }
       },
-    });
+    );
 
     // 7. Build ID-to-status mapping
     const statusMap = new Map<string, 'inserted' | 'updated'>();
@@ -1326,10 +1384,23 @@ export class DataV3Service {
     context: NcContext,
     param: DataDeleteParams,
   ): Promise<{ records: DataRecordWithDeleted[] }> {
+    if (param.idempotencyKey) {
+      const { idempotencyKey, ...rest } = param;
+      return runIdempotent(
+        context,
+        {
+          key: idempotencyKey,
+          operation: 'delete',
+          request: writeFingerprint(rest),
+        },
+        () => this.dataDelete(context, rest),
+      );
+    }
     // validate update
     this.validateRequestFormat(context, {
       body: param.body,
       validateId: true,
+      allowExpected: true,
     });
 
     // Merge the request body with the records in query params
@@ -1346,7 +1417,8 @@ export class DataV3Service {
         : []),
     ];
 
-    const { primaryKeys } = await this.getModelInfo(context, param.modelId);
+    const modelInfo = await this.getModelInfo(context, param.modelId);
+    const { primaryKeys } = modelInfo;
 
     // Transform the request body to match internal format
     const recordIds = param.body.map((record) =>
@@ -1358,10 +1430,18 @@ export class DataV3Service {
     if (recordIds.length > deletePayloadLimit) {
       NcError.get(context).maxPayloadLimitExceeded(deletePayloadLimit);
     }
-    await this.dataTableService.dataDelete(context, {
-      ...param,
-      body: recordIds,
-    });
+    const conditions = this.buildWriteConditions(
+      context,
+      param.body,
+      modelInfo,
+    );
+    await this.withWriteConflicts(context, modelInfo, param.cookie, () =>
+      this.dataTableService.dataDelete(context, {
+        ...param,
+        body: recordIds,
+        conditions,
+      }),
+    );
 
     // Transform the response to match the new format
     return {
@@ -1380,18 +1460,29 @@ export class DataV3Service {
     warnings?: string[];
     ignored_fields?: string[];
   }> {
+    if (param.idempotencyKey) {
+      const { idempotencyKey, ...rest } = param;
+      return runIdempotent(
+        context,
+        {
+          key: idempotencyKey,
+          operation: 'update',
+          request: writeFingerprint(rest),
+        },
+        () => this.dataUpdate(context, rest),
+      );
+    }
     // validate update
     this.validateRequestFormat(context, {
       body: param.body,
       validateAdditionalProp: true,
       validateId: true,
+      allowExpected: true,
     });
 
     const profiler = Profiler.start(`data-v3/dataUpdate`);
-    const { model, primaryKey, primaryKeys, columns } = await this.getModelInfo(
-      context,
-      param.modelId,
-    );
+    const modelInfo = await this.getModelInfo(context, param.modelId);
+    const { primaryKeys, columns } = modelInfo;
     profiler.log(`getModelInfo done`);
     const ltarColumns = columns.filter((col) => isLinksOrLTAR(col));
 
@@ -1425,11 +1516,19 @@ export class DataV3Service {
       NcError.get(context).maxPayloadLimitExceeded(updatePayloadLimit);
     }
 
-    await this.dataTableService.dataUpdate(context, {
-      ...param,
-      body: transformedBody,
-      apiVersion: NcApiVersion.V3,
-    });
+    const conditions = this.buildWriteConditions(
+      context,
+      Array.isArray(param.body) ? param.body : [param.body],
+      modelInfo,
+    );
+    await this.withWriteConflicts(context, modelInfo, param.cookie, () =>
+      this.dataTableService.dataUpdate(context, {
+        ...param,
+        body: transformedBody,
+        apiVersion: NcApiVersion.V3,
+        conditions,
+      }),
+    );
     profiler.log(`dataTableService.dataUpdate done`);
 
     // Extract updated record IDs
@@ -1442,7 +1541,31 @@ export class DataV3Service {
       return { records: [] };
     }
 
-    // Fetch full records using baseModel.chunkList() for better performance
+    const resultRecords = await this.readRecordsV3(
+      context,
+      modelInfo,
+      updatedIds,
+      param.cookie,
+    );
+    profiler.end();
+
+    // Transform and return full records in V3 format
+    return withIgnoredFields(
+      { records: markErrorSentinels(resultRecords) },
+      computedFieldsIn(param.body, columns),
+    );
+  }
+
+  /**
+   * Reads records as the caller would through v3 (RLS applied), in the order
+   * of `ids`; ids the caller can't see are left out.
+   */
+  private async readRecordsV3(
+    context: NcContext,
+    { model, primaryKey, primaryKeys, columns }: ModelInfo,
+    ids: (string | number)[],
+    cookie: any,
+  ): Promise<DataRecord[]> {
     const source = await Source.get(context, model.source_id);
     const baseModel = await Model.getBaseModelSQL(context, {
       id: model.id,
@@ -1450,21 +1573,13 @@ export class DataV3Service {
       source,
     });
 
-    // Convert IDs to strings for chunkList
-    const idsAsStrings = updatedIds.map((id) => String(id));
+    const linksAsLtar = cookie?.query?.[QUERY_STRING_LINKS_AS_LTAR] === 'true';
 
-    const linksAsLtar =
-      param.cookie.query?.[QUERY_STRING_LINKS_AS_LTAR] === 'true';
-
-    // Fetch all records in bulk.
-    // NOTE: deliberately RLS-applied here (unlike the insert read-back). updatedIds
-    // are the client-supplied ids, not the post-RLS actually-updated set, so an
-    // ignoreRls read-back could echo back a row the caller referenced but cannot
-    // see. Keeping RLS on means a row edited out of the caller's own policy is
-    // omitted from the response, but that is the safe trade-off for an endpoint
-    // whose whole purpose here is not to leak RLS-restricted rows.
+    // NOTE: deliberately RLS-applied (unlike the insert read-back): the ids are
+    // client-supplied, so an ignoreRls read could echo back a row the caller
+    // referenced but cannot see.
     const fullRecords = await baseModel.chunkList({
-      pks: idsAsStrings,
+      pks: ids.map((id) => String(id)),
       // Default to V3 like the insert read-back: it is what drops system
       // columns (the `_nc_m2m_*` junction link). Only fills in for callers that
       // reach this service directly with no version on the context (MCP); the
@@ -1477,45 +1592,144 @@ export class DataV3Service {
         ...(linksAsLtar ? { linksAsLtar: 'true' } : {}),
       },
     });
-    profiler.log(`baseModel.chunkList done`);
 
-    // Create a map for quick lookup by ID
     const recordMap = new Map();
     for (const record of fullRecords) {
-      const recordId = baseModel.extractPksValues(record, true);
-      recordMap.set(String(recordId), record);
+      recordMap.set(String(baseModel.extractPksValues(record, true)), record);
     }
+    const orderedRecords = ids
+      .map((id) => recordMap.get(String(id)))
+      .filter(Boolean);
 
-    // Maintain the original order of updatedIds
-    const orderedRecords = [];
-    for (const id of updatedIds) {
-      const record = recordMap.get(String(id));
-      if (record) {
-        orderedRecords.push(record);
-      }
-    }
-
-    const resultRecords = await this.transformRecordsToV3Format({
-      context: context,
+    return this.transformRecordsToV3Format({
+      context,
       records: orderedRecords,
-      primaryKey: primaryKey,
-      primaryKeys: primaryKeys,
+      primaryKey,
+      primaryKeys,
       requestedFields: undefined,
-      columns: columns,
+      columns,
       nestedLimit: undefined,
       skipSubstitutingColumnIds:
-        param.cookie.query?.[QUERY_STRING_FIELD_ID_ON_RESULT] === 'true',
-      reuse: {}, // Create reuse cache for this data update operation
-      depth: 0, // Start at depth 0 for main records
+        cookie?.query?.[QUERY_STRING_FIELD_ID_ON_RESULT] === 'true',
+      reuse: {},
+      depth: 0,
       linksAsLtar,
     });
-    profiler.end();
+  }
 
-    // Transform and return full records in V3 format
-    return withIgnoredFields(
-      { records: markErrorSentinels(resultRecords) },
-      computedFieldsIn(param.body, columns),
-    );
+  /** Per-record `expected` conditions, or undefined when no record has one. */
+  private buildWriteConditions(
+    context: NcContext,
+    records: { id?: string | number; expected?: Record<string, unknown> }[],
+    { primaryKeys, columns }: ModelInfo,
+  ): RecordWriteConditionInput[] | undefined {
+    const conditions = records
+      .filter((record) => record?.expected !== undefined)
+      .map((record) => ({
+        pk: this.buildPkLookup(context, primaryKeys, record.id),
+        expected: rekeyAmbiguousFields(record.expected, columns),
+      }));
+    return conditions.length ? conditions : undefined;
+  }
+
+  /**
+   * A failed `expected` or a unique field's existing value becomes a 409 that
+   * carries the records involved, as far as the caller can read them.
+   */
+  private async withWriteConflicts<T>(
+    context: NcContext,
+    modelInfo: ModelInfo,
+    cookie: any,
+    write: () => Promise<T>,
+  ): Promise<T> {
+    try {
+      return await write();
+    } catch (e) {
+      if (e instanceof UniqueConstraintViolationError) {
+        await this.attachExistingRecord(context, modelInfo, cookie, e);
+        throw e;
+      }
+      if (!(e instanceof RecordWriteConflict)) throw e;
+
+      const current = await this.readRecordsV3(
+        context,
+        modelInfo,
+        e.conflicts.map((c) => c.id),
+        cookie,
+      );
+      const byId = new Map(
+        current.map((record) => [
+          String(
+            modelInfo.primaryKeys.length > 1
+              ? dataWrapper(record.id_fields).extractPksValue(
+                  modelInfo.model,
+                  true,
+                )
+              : record.id,
+          ),
+          record,
+        ]),
+      );
+      const records = e.conflicts.map(({ id, mismatched }) => {
+        const record = byId.get(id);
+        return record
+          ? { id: record.id, fields: record.fields, mismatched }
+          : { id, mismatched };
+      });
+      NcError.get(context).recordConflict(conflictSummary(records), {
+        details: { records },
+      });
+    }
+  }
+
+  /** Adds the record that already holds the unique value, if the caller can read it. */
+  private async attachExistingRecord(
+    context: NcContext,
+    modelInfo: ModelInfo,
+    cookie: any,
+    e: UniqueConstraintViolationError,
+  ) {
+    try {
+      const column = modelInfo.columns.find(
+        (c) =>
+          c.unique &&
+          (c.title === e.fieldName || c.column_name === e.fieldName),
+      );
+      if (!column || e.value === undefined || e.value === 'unknown') return;
+
+      const source = await Source.get(context, modelInfo.model.source_id);
+      const baseModel = await Model.getBaseModelSQL(context, {
+        id: modelInfo.model.id,
+        dbDriver: await NcConnectionMgrv2.get(source),
+        source,
+      });
+      const qb = baseModel
+        .dbDriver(baseModel.getTnPath(baseModel.model))
+        .select(modelInfo.primaryKeys.map((pk) => pk.column_name))
+        .where(column.column_name, e.value)
+        .limit(1);
+      const softDeleteFilter = await baseModel.getSoftDeleteFilter();
+      if (softDeleteFilter) qb.where(softDeleteFilter);
+      const rows = (await baseModel.execAndParse(qb, null, {
+        raw: true,
+      })) as Record<string, any>[];
+      if (!rows?.length) return;
+
+      const records = await this.readRecordsV3(
+        context,
+        modelInfo,
+        [String(baseModel.extractPksValues(rows[0], true))],
+        cookie,
+      );
+      e.details = {
+        records: records.map((r) => ({ id: r.id, fields: r.fields })),
+      };
+    } catch (lookupError) {
+      // The 409 stands without the record.
+      this.logger.warn(
+        `Could not read the record holding a unique value: ${lookupError?.message}`,
+      );
+    }
   }
 
   validateRequestFormat(
@@ -1524,6 +1738,8 @@ export class DataV3Service {
       body: any;
       validateAdditionalProp?: boolean;
       validateId?: boolean;
+      /** Accept a per-record `expected` condition (update, delete). */
+      allowExpected?: boolean;
     },
   ) {
     for (const [index, row] of (Array.isArray(param.body)
@@ -1552,6 +1768,18 @@ export class DataV3Service {
           );
         }
       }
+      if (
+        param.allowExpected &&
+        row.expected !== undefined &&
+        (!row.expected ||
+          typeof row.expected !== 'object' ||
+          Array.isArray(row.expected) ||
+          !Object.keys(row.expected).length)
+      ) {
+        NcError.get(context).invalidRequestBody(
+          `Property 'expected' on index ${index} must be a JSON object naming at least one field`,
+        );
+      }
       if (param.validateAdditionalProp) {
         // `fields` must be an object — a string here would be returned as-is
         // by transformLTARFieldsToInternal and reach bulkInsert as a primitive,
@@ -1572,8 +1800,11 @@ export class DataV3Service {
             }`,
           );
         }
+        const allowedProps = param.allowExpected
+          ? ['id', 'fields', 'expected']
+          : ['id', 'fields'];
         const otherProps = Object.keys(row).filter(
-          (prop) => !['id', 'fields'].includes(prop),
+          (prop) => !allowedProps.includes(prop),
         );
         if (otherProps.length) {
           NcError.get(context).invalidRequestBody(
@@ -2062,4 +2293,24 @@ function dropDisabledFilters(filters: Filter[]): Filter[] {
           } as Filter)
         : filter,
     );
+}
+
+/** What makes two keyed writes the same request: table, view, body, result-shaping flags. */
+function writeFingerprint(param: {
+  modelId: string;
+  viewId?: string;
+  body?: unknown;
+  queryRecords?: unknown;
+  cookie?: { query?: Record<string, unknown> };
+}) {
+  const query = param.cookie?.query ?? {};
+  return {
+    modelId: param.modelId,
+    viewId: param.viewId,
+    body: param.body,
+    queryRecords: param.queryRecords,
+    typecast: query.typecast,
+    linksAsLtar: query[QUERY_STRING_LINKS_AS_LTAR],
+    fieldIdOnResult: query[QUERY_STRING_FIELD_ID_ON_RESULT],
+  };
 }

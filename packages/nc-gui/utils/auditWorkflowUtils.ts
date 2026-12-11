@@ -1,0 +1,48 @@
+import type { AuditType, AuditWorkflowProvenance, DataButtonInvokePayload, WorkflowType } from 'nocodb-sdk'
+
+function auditDetails(audit: Pick<AuditType, 'details'> | null | undefined): Record<string, unknown> | undefined {
+  try {
+    const details = typeof audit?.details === 'string' ? JSON.parse(audit.details) : audit?.details
+    return details && typeof details === 'object' ? details : undefined
+  } catch {
+    return undefined
+  }
+}
+
+/**
+ * The workflow run that wrote this audit row, if one did. Only ids are stored; the
+ * title comes from the workflows the viewer has loaded, so viewers who can't list
+ * workflows see none.
+ */
+export const auditWorkflow = (
+  audit: Pick<AuditType, 'details'> | null | undefined,
+  workflows?: Map<string, WorkflowType[]>,
+): { id: string; executionId?: string; title?: string } | undefined => {
+  const workflow = auditDetails(audit)?.workflow as Partial<AuditWorkflowProvenance> | undefined
+  if (typeof workflow?.id !== 'string' || !workflow.id) return undefined
+
+  const executionId = typeof workflow.execution_id === 'string' && workflow.execution_id ? workflow.execution_id : undefined
+
+  for (const list of workflows?.values() ?? []) {
+    const title = list.find((wf) => wf.id === workflow.id)?.title
+    if (title) return { id: workflow.id, executionId, title }
+  }
+  return { id: workflow.id, executionId }
+}
+
+/** Edits made through a different agent or workflow run never share a group with each other or with direct ones. */
+export const auditOriginKey = (audit: Pick<AuditType, 'details'> | null | undefined): string => {
+  const details = auditDetails(audit) as
+    | { agent?: { id?: unknown }; workflow?: { id?: unknown; execution_id?: unknown } }
+    | undefined
+  return `${details?.agent?.id ?? ''}|${details?.workflow?.execution_id ?? details?.workflow?.id ?? ''}`
+}
+
+/** The button click a DATA_BUTTON_INVOKE row records. */
+export const auditButtonInvoke = (
+  // `AuditType.op_type` still lists the v0 types only.
+  audit: (Pick<AuditType, 'details'> & { op_type?: string }) | null | undefined,
+): Partial<DataButtonInvokePayload> | undefined => {
+  if (audit?.op_type !== 'DATA_BUTTON_INVOKE') return undefined
+  return (auditDetails(audit) as Partial<DataButtonInvokePayload> | undefined) ?? {}
+}

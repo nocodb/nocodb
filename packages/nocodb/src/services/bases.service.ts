@@ -224,6 +224,18 @@ export class BasesService {
       NcError.baseNotFound(param.baseId);
     }
 
+    // Read before the delete: the base's members can't be listed afterwards.
+    let baseUsers: { id?: string }[] = [];
+    try {
+      baseUsers = await BaseUser.getUsersList(
+        context,
+        { base_id: base.id },
+        ncMeta,
+      );
+    } catch (e) {
+      this.logger.error(e.message, e.stack);
+    }
+
     const transaction = await ncMeta.startTransaction();
 
     try {
@@ -245,6 +257,22 @@ export class BasesService {
       req: param.req,
       context,
     });
+
+    for (const user of baseUsers) {
+      NocoSocket.broadcastEventToUser(
+        user.id,
+        {
+          event: EventType.USER_EVENT,
+          payload: {
+            action: 'base_user_remove',
+            payload: { base_id: base.id, fk_user_id: user.id },
+            baseId: base.id,
+            workspaceId: context.workspace_id,
+          },
+        },
+        context.socket_id,
+      );
+    }
 
     return true;
   }
@@ -496,6 +524,18 @@ export class BasesService {
       req: param.req,
       context,
     });
+
+    NocoSocket.broadcastEventToBaseUsers(
+      context,
+      {
+        event: EventType.USER_EVENT,
+        payload: {
+          action: 'base_user_add',
+          payload: { base: sanitizeBase(base) },
+        },
+      },
+      param.req?.ncSocketId,
+    );
 
     return base;
   }

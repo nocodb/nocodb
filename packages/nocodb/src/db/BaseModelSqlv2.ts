@@ -53,6 +53,7 @@ import {
 } from 'nocodb-sdk';
 import { v4 as uuidv4 } from 'uuid';
 import debug from 'debug';
+import type { RecordWriteConditionInput } from '~/db/BaseModelSqlv2/record-write-condition';
 import type {
   BulkAuditV1OperationTypes,
   DataBulkDeletePayload,
@@ -143,9 +144,12 @@ import formulaQueryBuilderv2, {
 import { RelationManager } from '~/db/relation-manager';
 import sortV2 from '~/db/sortV2';
 import { customValidators } from '~/db/util/customValidators';
+import { RecordWriteConditionChecker } from '~/db/BaseModelSqlv2/record-write-condition';
+import { handleUniqueConstraintError } from '~/helpers/uniqueConstraintErrorHandler';
 import { NcError, OptionsNotExistsError } from '~/helpers/catchError';
 import { handleConstraintError } from '~/helpers/constraintErrorHandler';
 import { readsHiddenTable } from '~/helpers/tableHelpers';
+import { untrackedWriteOutcome } from '~/helpers/writeOutcome';
 import {
   formatPgDateTime,
   padShortFraction,
@@ -2336,11 +2340,30 @@ class BaseModelSqlv2 implements IBaseModelSqlV2 {
         );
 
         const self: BaseModelSqlv2 = this;
+        // Resolved here: the resolver must reach `load` without awaiting, or batching breaks.
+        const relatedModel = await (
+          await colOptions.getParentColumn()
+        )?.getModel();
+        await relatedModel?.getColumns();
+        const relatedPkTitles = (relatedModel?.primaryKeys ?? []).map(
+          (pk) => pk.title,
+        );
         proto[titleKey] = async function (args?: RelationLoaderArgs) {
           const pk = getCompositePkValue(self.model.primaryKeys, this);
           if (isMissingPk(pk, column)) return null;
+          // A lookup through this link narrows fieldsSet to its target; the
+          // record's own relation resolvers still load by its pk.
           readLoader.args = withLinkFilter(
-            withLookupFields(args, column, colOptions),
+            withLookupFields(
+              args && {
+                ...args,
+                fieldsSet: args.fieldsSet?.size
+                  ? new Set([...args.fieldsSet, ...relatedPkTitles])
+                  : undefined,
+              },
+              column,
+              colOptions,
+            ),
           );
           return await readLoader.load(pk);
         };
@@ -3381,7 +3404,11 @@ class BaseModelSqlv2 implements IBaseModelSqlV2 {
         Object.keys(updateObj),
       );
 
-      const fkOnlyUpdate = btColumn && Object.keys(data || {}).length === 1;
+      // Clearing the FK goes through the general path: addChild needs a parent to link.
+      const fkOnlyUpdate =
+        btColumn &&
+        Object.keys(data || {}).length === 1 &&
+        ![null, ''].includes(data[btForeignKeyColumn.column_name]);
       const fireFkLinkHooks = fkOnlyUpdate
         ? null
         : await this.captureFkLinkHooks(prevData, updateObj, cookie);
@@ -4769,6 +4796,7 @@ class BaseModelSqlv2 implements IBaseModelSqlV2 {
       return [...updatedDataList, ...insertedDataList];
     } catch (e) {
       await trx?.rollback();
+      await handleUniqueConstraintError({ error: e, baseModel: this });
       await handleConstraintError({ error: e, baseModel: this });
       throw e;
     }
@@ -5058,6 +5086,7 @@ class BaseModelSqlv2 implements IBaseModelSqlV2 {
       skip_hooks = false,
       skipPermissionCheck = false,
       formColumns,
+      conditions,
     }: {
       cookie?: any;
       raw?: boolean;
@@ -5078,6 +5107,8 @@ class BaseModelSqlv2 implements IBaseModelSqlV2 {
       skipPermissionCheck?: boolean;
       /** Map only these columns (and the pks), by title or id — see `nestedInsert`. */
       formColumns?: Column[];
+      /** Per-record `expected` values, checked under a row lock in the write's trx. */
+      conditions?: RecordWriteConditionInput[];
     } = {},
   ) {
     let transaction;
@@ -5086,6 +5117,19 @@ class BaseModelSqlv2 implements IBaseModelSqlV2 {
 
     try {
       const columns = await this.model.getColumns();
+
+      const writeCondition = conditions?.length
+        ? await RecordWriteConditionChecker.prepare(
+            this,
+            this.context,
+            conditions,
+            {
+              linksAfterCommit:
+                this.isSqlite &&
+                (apiVersion === NcApiVersion.V3 || inlineLinkWrites),
+            },
+          )
+        : undefined;
 
       // validate update data
       if (!raw) {
@@ -5238,6 +5282,8 @@ class BaseModelSqlv2 implements IBaseModelSqlV2 {
 
       transaction = await this.dbDriver.transaction();
       try {
+        await writeCondition?.check(transaction);
+
         if (
           this.model.primaryKeys.length === 1 &&
           (this.isPg || this.isMySQL || this.isSqlite || this.isMssql)
@@ -5869,14 +5915,24 @@ class BaseModelSqlv2 implements IBaseModelSqlV2 {
       throwExceptionIfNotExist = false,
       isSingleRecordDeletion = false,
       allowSystemColumn = false,
+      conditions,
     }: {
       cookie?: any;
       throwExceptionIfNotExist?: boolean;
       isSingleRecordDeletion?: boolean;
       allowSystemColumn?: boolean;
+      /** Per-record `expected` values, checked under a row lock in the delete's trx. */
+      conditions?: RecordWriteConditionInput[];
     } = {},
   ) {
     const columns = await this.model.getColumns();
+    const writeCondition = conditions?.length
+      ? await RecordWriteConditionChecker.prepare(
+          this,
+          this.context,
+          conditions,
+        )
+      : undefined;
 
     // Each record to delete must be an object carrying its primary key(s)
     // (e.g. `{ Id: 123 }`). A bare primitive blows up in `mapAliasToColumn`'s
@@ -5976,6 +6032,7 @@ class BaseModelSqlv2 implements IBaseModelSqlV2 {
 
       if (isSoftDelete) {
         transaction = await this.dbDriver.transaction();
+        await writeCondition?.check(transaction);
         // Soft-delete: flag records instead of removing them, skip link cleanup
         const operationNow = this.now();
         const softDeletePayload: Record<string, any> = {
@@ -6326,6 +6383,8 @@ class BaseModelSqlv2 implements IBaseModelSqlV2 {
         }
 
         transaction = await this.dbDriver.transaction();
+        // Before the link cleanup and the delete, which run in this trx.
+        await writeCondition?.check(transaction);
 
         // execQueries are pre-filtered above: pushed only when NocoDB must
         // cascade itself (meta source, or external FK with dr === 'NO ACTION').
@@ -8754,6 +8813,8 @@ class BaseModelSqlv2 implements IBaseModelSqlV2 {
     args: {
       groupColumnId: string;
       ignoreViewFilterAndSort?: boolean;
+      includeRowColorColumns?: boolean;
+      includeButtonFilterColumns?: boolean;
       options?: (string | number | null | boolean)[];
     } & Partial<XcFilter>,
   ): Promise<
@@ -9170,10 +9231,12 @@ class BaseModelSqlv2 implements IBaseModelSqlV2 {
     // reverts at commit so the pooled connection stays clean; skipped inside a
     // caller's transaction, where it would outlive this read.
     if (timeout > 0 && this.isPg && !(trx as Knex.Transaction).isTransaction) {
-      return await trx.transaction(async (tx) => {
-        await tx.raw(`SET LOCAL statement_timeout = ${Math.floor(timeout)}`);
-        return (await tx.raw(query))?.rows;
-      });
+      return await untrackedWriteOutcome(() =>
+        trx.transaction(async (tx) => {
+          await tx.raw(`SET LOCAL statement_timeout = ${Math.floor(timeout)}`);
+          return (await tx.raw(query))?.rows;
+        }),
+      );
     }
 
     if (this.isPg || this.isSnowflake) {

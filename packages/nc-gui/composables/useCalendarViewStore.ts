@@ -1735,6 +1735,12 @@ const [useProvideCalendarViewStore, useCalendarViewStore] = useInjectionState(
     // Collapses a bulk peer edit into one refetch.
     const fetchActiveDatesDebounced = useDebounceFn(() => fetchActiveDates(), 500, { maxWait: 2000 })
 
+    const reloadForPeers = useDebounceFn(
+      () => Promise.all([loadCalendarData(false), loadSidebarData(false), fetchActiveDates()]),
+      500,
+      { maxWait: 2000 },
+    )
+
     // Saved view filters → trust the server's matchedViewIds. Ad-hoc URL `where` + toolbar
     // search → server can't know them, so AND them in client-side via rowMatchesSearchAndUrl.
     const recordPassesViewFilter = (data: DataPayload) => {
@@ -1760,6 +1766,8 @@ const [useProvideCalendarViewStore, useCalendarViewStore] = useInjectionState(
     // `fromUpdate`: an update to an unloaded row, which has already settled the active dates.
     const handleDataEvent = (data: DataPayload, fromUpdate = false) => {
       const { id, action, payload } = data
+
+      if (isUnlistedRowsChange(data)) return afterUnlistedChangeJitter(reloadForPeers)
 
       if (action === 'bulk') {
         if (Array.isArray(data.rows)) {

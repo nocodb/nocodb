@@ -130,11 +130,11 @@ export default class SMTP implements IEmailAdapter {
     const from = fromName
       ? { name: fromName, address: emailAddressOnly(this.input.from) }
       : this.input.from;
-    await transporter.sendMail({ ...rest, from });
+    return transporter.sendMail({ ...rest, from });
   }
 
   public async mailSend(mail: XcEmail): Promise<any> {
-    if (this.transporter) await this.send(this.transporter, mail);
+    if (this.transporter) return this.send(this.transporter, mail);
   }
 
   public async test(): Promise<boolean> {

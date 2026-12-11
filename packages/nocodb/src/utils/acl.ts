@@ -46,6 +46,8 @@ export const permissionScopes = {
     'userDelete',
     'passwordChange',
     'signOutOtherSessions',
+    'listSessions',
+    'signOutSession',
     'mfaSetup',
     'mfaVerifySetup',
     'mfaDisable',
@@ -391,6 +393,8 @@ const rolePermissions:
       apiTokenDelete: true,
       passwordChange: true,
       signOutOtherSessions: true,
+      listSessions: true,
+      signOutSession: true,
       mfaSetup: true,
       mfaVerifySetup: true,
       mfaDisable: true,
@@ -534,6 +538,8 @@ const rolePermissions:
       sortList: true,
       lookupSortList: true,
       filterList: true,
+      filterGet: true,
+      filterChildrenList: true,
       baseInfoGet: true,
       baseUserMetaUpdate: true,
 
@@ -611,8 +617,6 @@ const rolePermissions:
       nestedDataListCopyPasteOrDeleteAll: true,
       nestedDataBulkCopyPasteOrDeleteAll: true,
       nestedDataBulkLinkByDisplayValue: true,
-      filterGet: true,
-      filterChildrenList: true,
       mmExcludedList: true,
       hmExcludedList: true,
       btExcludedList: true,
@@ -955,6 +959,8 @@ const permissionDescriptions: Record<string, string> = {
 
   passwordChange: 'change your password',
   signOutOtherSessions: 'sign out of your other devices',
+  listSessions: 'see your signed-in devices',
+  signOutSession: 'sign out one of your devices',
   mfaSetup: 'set up two-factor authentication',
   mfaVerifySetup: 'verify two-factor authentication setup',
   mfaDisable: 'disable two-factor authentication',
@@ -1155,6 +1161,12 @@ const permissionDescriptions: Record<string, string> = {
   userInvite: 'invite a user',
 
   jobList: 'view list of jobs',
+
+  extensionList: 'view extensions in a base',
+  extensionRead: 'view an extension',
+  extensionCreate: 'add an extension',
+  extensionUpdate: 'update an extension or its saved data',
+  extensionDelete: 'delete an extension',
 
   hookTrigger: 'trigger a webhook',
   buttonRun: 'run a button field action',

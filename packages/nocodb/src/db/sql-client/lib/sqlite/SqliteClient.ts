@@ -5,6 +5,7 @@ import isEmpty from 'lodash/isEmpty';
 import mapKeys from 'lodash/mapKeys';
 import find from 'lodash/find';
 import { customAlphabet } from 'nanoid';
+import { UITypes } from 'nocodb-sdk';
 import KnexClient from '../KnexClient';
 import Debug from '../../../util/Debug';
 import Result from '../../../util/Result';
@@ -1446,6 +1447,19 @@ class SqliteClient extends KnexClient {
       const upQuery = this.querySeparator() + this.createTable(args.tn, args);
       await this.sqlClient.raw(upQuery);
 
+      // `raw` runs one statement, so each index goes on its own.
+      const softDeleteColumnName = this.softDeleteColumnName(args.columns);
+      for (const column of args.columns) {
+        if (!column.unique || column.pk) continue;
+        for (const statement of this.uniqueIndexStatements(
+          args.tn,
+          column,
+          softDeleteColumnName,
+        )) {
+          await this.sqlClient.raw(statement);
+        }
+      }
+
       //const downStatement = this.sqlClient.schema.dropTable(args.table).toSQL();
       const downStatement = [{ sql: ';' }];
 
@@ -1642,6 +1656,39 @@ class SqliteClient extends KnexClient {
           //   downQuery,
           //             this.sqlClient
           // );
+        }
+      }
+
+      // A rebuilt column loses its index along with the old column.
+      const softDeleteColumnName = this.softDeleteColumnName(args.columns);
+      for (const column of args.columns) {
+        if (column.pk || column.altered & 4) continue;
+        const oldColumn = find(originalColumns, { cn: column.cno });
+        const rebuilt = column.altered & 2 || column.altered & 8;
+        const added = column.altered & 1 && !rebuilt;
+        if (
+          (column.unique && (rebuilt || added)) ||
+          (!column.unique && oldColumn?.unique && rebuilt)
+        ) {
+          // Tables from before these indexes may already hold duplicates;
+          // those keep going without the index rather than failing the edit.
+          const skipCreate =
+            column.unique &&
+            rebuilt &&
+            oldColumn?.unique &&
+            (await this.hasDuplicateValues(
+              args.table,
+              oldColumn.cn,
+              softDeleteColumnName,
+            ));
+          upQuery += this.uniqueIndexStatements(
+            args.table,
+            column,
+            softDeleteColumnName,
+          )
+            .slice(0, skipCreate ? 1 : undefined)
+            .join(';');
+          upQuery += ';';
         }
       }
 
@@ -2156,6 +2203,79 @@ class SqliteClient extends KnexClient {
 
   alterTableChangeColumn(t, n, o, existingQuery) {
     return this.alterTableColumn(t, n, o, existingQuery, 2);
+  }
+
+  private async hasDuplicateValues(
+    t: string,
+    cn: string,
+    softDeleteColumnName?: string,
+  ): Promise<boolean> {
+    const qb = this.sqlClient(t)
+      .select(cn)
+      .whereNotNull(cn)
+      .groupBy(cn)
+      .havingRaw('count(*) > 1')
+      .limit(1);
+    if (softDeleteColumnName) {
+      qb.where((w) =>
+        w.whereNull(softDeleteColumnName).orWhere(softDeleteColumnName, 0),
+      );
+    }
+    return (await qb).length > 0;
+  }
+
+  private softDeleteColumnName(columns: any[]): string | undefined {
+    const deletedCol = columns?.find((c) => c.uidt === UITypes.Deleted);
+    return deletedCol?.cn || deletedCol?.column_name;
+  }
+
+  /**
+   * SQLite can't add a constraint to an existing table, so a unique field is a
+   * unique index: partial on a table with a trash column, so trashed rows don't
+   * hold values. A column that is no longer unique only gets the DROP.
+   */
+  private uniqueIndexStatements(
+    t: string,
+    n: any,
+    softDeleteColumnName?: string,
+  ): string[] {
+    let internalMeta = n.internal_meta;
+    if (typeof internalMeta === 'string') {
+      try {
+        internalMeta = JSON.parse(internalMeta);
+      } catch {
+        internalMeta = {};
+      }
+    }
+    const name =
+      internalMeta?.unique_constraint_name ||
+      (n.base_id && n.fk_model_id && n.id
+        ? `uk_${n.base_id}_${n.fk_model_id}_${n.id}`
+        : `uk_${t}_${n.cn}`.replace(/[^a-zA-Z0-9_]/g, '_'));
+    if (n.unique) {
+      n.internal_meta = {
+        ...(internalMeta || {}),
+        unique_constraint_name: name,
+      };
+    }
+
+    const statements = [this.genQuery(`DROP INDEX IF EXISTS ??`, [name], true)];
+    if (!n.unique) return statements;
+
+    statements.push(
+      softDeleteColumnName
+        ? this.genQuery(
+            `CREATE UNIQUE INDEX ?? ON ?? (??) WHERE (?? IS NULL OR ?? = 0)`,
+            [name, t, n.cn, softDeleteColumnName, softDeleteColumnName],
+            true,
+          )
+        : this.genQuery(
+            `CREATE UNIQUE INDEX ?? ON ?? (??)`,
+            [name, t, n.cn],
+            true,
+          ),
+    );
+    return statements;
   }
 
   createTable(table, args) {

@@ -312,6 +312,8 @@ export interface CaptureBag {
    *  inner filter tree).
    */
   rowColorFilterIds: ReadonlyArray<string>;
+  /** Filter ids copied onto the widget `duplicateWidget` creates, DFS pre-order. */
+  widgetDuplicateFilterIds: ReadonlyArray<string>;
   /** Link diff computed by a single-cell LTAR copy/paste/deleteAll — the
    *  page-scoped interface swap contract builds its inverse from it. */
   linkSwapEntry: {

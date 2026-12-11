@@ -2,7 +2,17 @@ import {
   extractRolesObj,
   NC_VIEW_PASSWORD_PROTECTED_SENTINEL,
   ProjectRoles,
+  ViewTypes,
 } from 'nocodb-sdk';
+
+// A form's `email` map names who is mailed on submission: only for those who
+// can edit the form. Returns a copy.
+export function formWithoutRecipients<T>(form: T): T {
+  if (!form) return form;
+  return Object.assign(Object.create(Object.getPrototypeOf(form)), form, {
+    email: undefined,
+  });
+}
 
 // `Model.getWithInfo` hydrates `views` with the stored view rows, so a
 // password-protected sibling share's uuid + bcrypt hash rides along to whoever
@@ -15,6 +25,9 @@ export function withoutViewSecrets<T extends { views?: any[] }>(model: T): T {
       Object.assign(Object.create(Object.getPrototypeOf(view)), view, {
         password: undefined,
         uuid: undefined,
+        ...(view.type === ViewTypes.FORM
+          ? { view: formWithoutRecipients(view.view) }
+          : {}),
       }),
     ),
   });
@@ -60,6 +73,11 @@ export function viewForBroadcast<T extends object>(view: T): T {
   const copy = Object.assign(Object.create(Object.getPrototypeOf(view)), view);
   delete copy.uuid;
   delete copy.password;
+  // Form recipients are for those who can edit the form, not the whole room.
+  if (copy.type === ViewTypes.FORM) {
+    delete copy.email;
+    if (copy.view) copy.view = formWithoutRecipients(copy.view);
+  }
   return copy;
 }
 

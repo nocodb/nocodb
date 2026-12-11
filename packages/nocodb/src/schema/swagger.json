@@ -21597,14 +21597,15 @@
               "shared_view",
               "interface",
               "dashboard",
-              "artifact"
+              "artifact",
+              "automation_email"
             ]
           },
           "identifier": {
             "type": "string",
             "minLength": 1,
-            "maxLength": 255,
-            "description": "Public share id of the resource"
+            "maxLength": 1024,
+            "description": "Public share id of the resource, or an email report token"
           },
           "reason": {
             "type": "string",

@@ -9,6 +9,7 @@ import type { Knex } from 'knex';
 import type { NcContext } from '~/interface/config';
 import type { BulkAggregateCtx, DBQueryClient } from '~/dbQueryClient/types';
 import { applyAggregation } from '~/dbQueryClient/cross-db-utils/applyAggregation';
+import { buildConsolidatedPivotSelectors } from '~/dbQueryClient/cross-db-utils/bulk-aggregate-pivot';
 import conditionV2 from '~/db/conditionV2';
 import { getSearchFilters } from '~/db/search';
 import { Filter, Model } from '~/models';
@@ -501,16 +502,13 @@ export const bulkAggregate =
             ),
           );
 
-          // Pivot the bucket rows back into the legacy one-row shape.
+          // Pivot the bucket rows back into the legacy one-row shape. The
+          // caller's alias is rendered only as a bound value, never as a SQL
+          // identifier — see buildConsolidatedPivotSelectors.
+          const { selectors: pivotSelectors, callerAliasBySafe } =
+            buildConsolidatedPivotSelectors(knex, buckets, emptyAggs);
           const outerQb = knex
-            .select(
-              ...buckets.map((b) =>
-                knex.raw(
-                  `COALESCE(MAX(CASE WHEN ?? = ? THEN ?? END), ?) as ??`,
-                  ['__nc_bucket__', b.alias, '__nc_aggs__', emptyAggs, b.alias],
-                ),
-              ),
-            )
+            .select(...pivotSelectors)
             .from(innerQb.as('__nc_bulk_agg__'));
 
           // a cancelled scan falls back to the per-bucket path, capped too
@@ -530,7 +528,13 @@ export const bulkAggregate =
             } aggregates`,
           );
 
-          return result;
+          // Restore each caller's alias on its bucket (selected under a safe
+          // identifier above). COALESCE guarantees every key is present.
+          return Object.fromEntries(
+            Object.entries(
+              result as Record<string, Record<string, unknown>>,
+            ).map(([key, value]) => [callerAliasBySafe.get(key) ?? key, value]),
+          );
         } catch (err) {
           logger.warn(
             `${

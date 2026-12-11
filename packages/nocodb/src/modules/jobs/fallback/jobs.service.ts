@@ -12,6 +12,7 @@ import {
 import { Job } from '~/models';
 import { MetaTable, RootScopes } from '~/utils/globals';
 import Noco from '~/Noco';
+import { ncTrace } from '~/helpers/ncTrace';
 
 @Injectable()
 export class JobsService implements OnModuleInit {
@@ -48,6 +49,12 @@ export class JobsService implements OnModuleInit {
     };
 
     data = JSON.parse(JSON.stringify(data, getTrueCircularReplacer()));
+
+    // Links the job span back to the request that queued it.
+    const traceparent = ncTrace.traceparent();
+    if (traceparent && data && typeof data === 'object') {
+      data.ncTraceParent = traceparent;
+    }
 
     let jobData;
 

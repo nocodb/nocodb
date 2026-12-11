@@ -16,6 +16,29 @@ import {
 } from '~/lib/columnHelper/utils/virtualCell';
 import { isButton } from '~/lib/columnHelper/utils/cell';
 
+/** Initial grid dimensions for a new widget of this type. */
+export function getDefaultWidgetDimensions(widgetType: WidgetTypes): {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+} {
+  // A switch, not a module-scope map: `WidgetTypes` comes from a circular
+  // import and is undefined while this module evaluates.
+  switch (widgetType) {
+    case WidgetTypes.METRIC:
+      return { x: 0, y: 0, w: 1, h: 2 };
+    case WidgetTypes.IFRAME:
+      return { x: 0, y: 0, w: 2, h: 4 };
+    case WidgetTypes.TEXT:
+      return { x: 0, y: 0, w: 2, h: 1 };
+    case WidgetTypes.GAUGE:
+      return { x: 0, y: 0, w: 2, h: 3 };
+    default:
+      return { x: 0, y: 0, w: 2, h: 5 };
+  }
+}
+
 export const calculateNextPosition = (
   existingWidgets: WidgetType[],
   newWidgetDimensions: { w: number; h: number },
@@ -38,6 +61,8 @@ export const calculateNextPosition = (
 
   // Build the occupation map
   for (const widget of existingWidgets) {
+    // widgets created over the API before positions were defaulted have none
+    if (!widget.position) continue;
     const { x, y, w, h } = widget.position;
     const endY = y + h;
     maxY = Math.max(maxY, endY);

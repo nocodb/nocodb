@@ -1137,6 +1137,22 @@ export class ColumnsService implements IColumnsService {
       columns: table.columns,
     });
 
+    NocoSocket.broadcastEvent(
+      context,
+      {
+        event: EventType.META_EVENT,
+        payload: {
+          action: 'column_update',
+          payload: {
+            table,
+            column: updatedColumn,
+            skipDataReload: isRowDataUnchanged(oldColumn, updatedColumn),
+          },
+        },
+      },
+      context.socket_id,
+    );
+
     if (param.apiVersion === NcApiVersion.V3) {
       return updatedColumn;
     }
@@ -1196,6 +1212,12 @@ export class ColumnsService implements IColumnsService {
     const column = await Column.get(context, { colId: param.columnId });
     if (!column) {
       NcError.get(context).fieldNotFound(param.columnId);
+    }
+
+    // The display value moves only through `columnSetAsPrimary`, which checks
+    // eligibility and unsets the old one; writing `pv` here could leave two.
+    if (param.column && 'pv' in param.column) {
+      param.column.pv = column.pv;
     }
 
     // Plan/feature gates (EE) — pre-persist, runs on every route and runtime
@@ -1488,6 +1510,22 @@ export class ColumnsService implements IColumnsService {
         columns: table.columns,
       });
 
+      NocoSocket.broadcastEvent(
+        context,
+        {
+          event: EventType.META_EVENT,
+          payload: {
+            action: 'column_update',
+            payload: {
+              table,
+              column: updatedColumn,
+              skipDataReload: isRowDataUnchanged(oldColumn, updatedColumn),
+            },
+          },
+        },
+        context.socket_id,
+      );
+
       return table;
     }
 
@@ -1548,6 +1586,23 @@ export class ColumnsService implements IColumnsService {
         context,
         columns: table.columns,
       });
+
+      // The description above may have been written even on this path.
+      NocoSocket.broadcastEvent(
+        context,
+        {
+          event: EventType.META_EVENT,
+          payload: {
+            action: 'column_update',
+            payload: {
+              table,
+              column: updatedColumn,
+              skipDataReload: isRowDataUnchanged(oldColumn, updatedColumn),
+            },
+          },
+        },
+        context.socket_id,
+      );
 
       return table;
     }
@@ -4684,6 +4739,16 @@ export class ColumnsService implements IColumnsService {
     ) {
       pvRequestedOnLink = true;
       param.column.pv = false;
+    }
+    // Same rule as `columnSetAsPrimary`.
+    if (
+      'pv' in param.column &&
+      param.column.pv &&
+      param.column.uidt === UITypes.LongText
+    ) {
+      NcError.get(context).invalidRequestBody(
+        'Long Text fields cannot be set as the display value.',
+      );
     }
 
     validatePayload(

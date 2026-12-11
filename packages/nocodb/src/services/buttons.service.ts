@@ -1,16 +1,26 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import {
+  AuditV1OperationTypes,
   ButtonActionsType,
   isLinksOrLTAR,
+  NcErrorType,
   UITypes,
   validateRowFilters,
 } from 'nocodb-sdk';
+import type { DataButtonInvokePayload } from 'nocodb-sdk';
 import type { NcContext, NcRequest } from '~/interface/config';
 import type { ButtonColumn, LinkToAnotherRecordColumn } from '~/models';
-import { NcError } from '~/helpers/catchError';
-import { Column, Model, Source } from '~/models';
+import { NcBaseErrorv2, NcError } from '~/helpers/catchError';
+import { Audit, Column, Model, Source } from '~/models';
+import { generateAuditV1Payload } from '~/utils';
 import { DatasService } from '~/services/datas.service';
 import { HooksService } from '~/services/hooks.service';
+
+/** A dispatched action: the API response, and the run it started, if any. */
+export interface ButtonDispatchOutcome {
+  response: unknown;
+  executionId?: string;
+}
 
 /**
  * Runs a Button field click. The action is resolved from the column's own
@@ -18,6 +28,8 @@ import { HooksService } from '~/services/hooks.service';
  */
 @Injectable()
 export class ButtonsService {
+  protected readonly logger = new Logger(ButtonsService.name);
+
   constructor(
     protected readonly dataService: DatasService,
     protected readonly hooksService: HooksService,
@@ -77,20 +89,160 @@ export class ButtonsService {
     });
     if (!row) NcError.get(context).recordNotFound(rowId);
 
+    // Before the audit: a disabled button can't be clicked in the UI, so a
+    // request for one leaves no row in the record's history.
     if (!(await this.isButtonEnabledForRow(context, model, button, row, req))) {
       NcError.get(context).badRequest(
         'This button is disabled for this record',
       );
     }
 
-    return await this.dispatch(context, {
+    // Also before the audit: a refused caller never reached the action.
+    this.assertCanDispatch(context, button, req);
+
+    const outcome = await this.withInvokeAudit(
+      context,
+      { model, button, rowId, req, page },
+      () =>
+        this.dispatch(context, {
+          model,
+          button,
+          row,
+          rowId,
+          req,
+          page,
+        }),
+    );
+    return outcome.response;
+  }
+
+  /** Whether the caller may run this button's action at all; CE has no token scopes. */
+  protected assertCanDispatch(
+    _context: NcContext,
+    _button: ButtonColumn,
+    _req: NcRequest,
+  ) {}
+
+  /**
+   * Runs a button action and records the click on the record's audit, whether
+   * the action succeeds or fails.
+   */
+  protected async withInvokeAudit(
+    context: NcContext,
+    {
       model,
       button,
-      row,
       rowId,
       req,
       page,
-    });
+    }: {
+      model: Model;
+      button: ButtonColumn;
+      rowId: string;
+      req: NcRequest;
+      page?: { id: string; title?: string | null };
+    },
+    run: () => Promise<ButtonDispatchOutcome>,
+  ): Promise<ButtonDispatchOutcome> {
+    let outcome: ButtonDispatchOutcome | undefined;
+    let failed = false;
+    let error: unknown;
+    try {
+      outcome = await run();
+      return outcome;
+    } catch (e) {
+      failed = true;
+      error = e;
+      throw e;
+    } finally {
+      await this.insertInvokeAudit(context, {
+        model,
+        button,
+        rowId,
+        req,
+        page,
+        executionId: outcome?.executionId,
+        failed,
+        error,
+      });
+    }
+  }
+
+  protected async insertInvokeAudit(
+    context: NcContext,
+    {
+      model,
+      button,
+      rowId,
+      req,
+      page,
+      executionId,
+      failed,
+      error,
+    }: {
+      model: Model;
+      button: ButtonColumn;
+      rowId: string;
+      req: NcRequest;
+      page?: { id: string; title?: string | null };
+      executionId?: string;
+      failed: boolean;
+      error?: unknown;
+    },
+  ) {
+    if (req?.skipAudit) return;
+
+    try {
+      const column = (await model.getColumns()).find(
+        (c) => c.id === button.fk_column_id,
+      );
+
+      await Audit.insert(
+        await generateAuditV1Payload<DataButtonInvokePayload>(
+          AuditV1OperationTypes.DATA_BUTTON_INVOKE,
+          {
+            details: {
+              table_title: model.title,
+              button_id: button.fk_column_id,
+              button_title: column?.title ?? button.label,
+              button_type: button.type,
+              ...(button.type === ButtonActionsType.Webhook &&
+              button.fk_webhook_id
+                ? { hook_id: button.fk_webhook_id }
+                : {}),
+              ...(button.type === ButtonActionsType.Workflow &&
+              button.fk_workflow_id
+                ? { workflow_id: button.fk_workflow_id }
+                : {}),
+              ...(executionId ? { execution_id: executionId } : {}),
+              ...(page?.id ? { page_id: page.id } : {}),
+              ...(failed ? { error: this.invokeErrorCode(error) } : {}),
+            },
+            context: {
+              ...context,
+              source_id: model.source_id,
+              fk_model_id: model.id,
+              row_id: rowId,
+            },
+            req,
+          },
+        ),
+        undefined,
+        // The UI reads the click straight back after the response; outside
+        // tests insert() wouldn't wait for the row.
+        { forceAwait: true },
+      );
+    } catch (e) {
+      this.logger.error(e?.message, e?.stack);
+    }
+  }
+
+  // A code, not the message: every viewer of the record sees the audit, and a
+  // message can carry downstream detail (e.g. a webhook target's host).
+  protected invokeErrorCode(error: unknown): string {
+    return error instanceof NcBaseErrorv2 && error.error
+      ? error.error
+      : NcErrorType.ERR_UNKNOWN;
   }
 
   protected async dispatch(
@@ -103,17 +255,19 @@ export class ButtonsService {
       req: NcRequest;
       page?: { id: string; title?: string | null };
     },
-  ): Promise<unknown> {
+  ): Promise<ButtonDispatchOutcome> {
     switch (param.button.type) {
       case ButtonActionsType.Webhook:
         if (!param.button.fk_webhook_id) {
           NcError.get(context).hookNotFound(param.button.fk_webhook_id);
         }
-        return await this.hooksService.hookTrigger(context, {
-          hookId: param.button.fk_webhook_id,
-          rowId: param.rowId,
-          req: param.req,
-        });
+        return {
+          response: await this.hooksService.hookTrigger(context, {
+            hookId: param.button.fk_webhook_id,
+            rowId: param.rowId,
+            req: param.req,
+          }),
+        };
       default:
         NcError.get(context).badRequest(
           `Button type '${param.button.type}' cannot be run here`,

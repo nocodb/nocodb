@@ -1,3 +1,4 @@
+import type { ButtonActionsType } from '~/lib/Api';
 import { RelationTypes } from '~/lib/globals';
 import UITypes from '~/lib/UITypes';
 import type {
@@ -111,6 +112,8 @@ enum AuditV1OperationTypes {
 
   DATA_LINK = 'DATA_LINK',
   DATA_UNLINK = 'DATA_UNLINK',
+
+  DATA_BUTTON_INVOKE = 'DATA_BUTTON_INVOKE',
 
   WORKSPACE_CREATE = 'WORKSPACE_CREATE',
   WORKSPACE_UPDATE = 'WORKSPACE_UPDATE',
@@ -867,6 +870,34 @@ export interface DataUnlinkPayload {
   display_value: unknown;
   ref_display_value: unknown;
   type: RelationTypes;
+}
+
+/**
+ * A Button field click on a record, recorded whether or not its action started.
+ * A webhook delivers and a workflow runs later, as jobs: their outcome is in
+ * their own logs, not here.
+ */
+export interface DataButtonInvokePayload {
+  table_title?: string;
+  button_id: string;
+  button_title: string;
+  button_type: ButtonActionsType;
+  hook_id?: string;
+  workflow_id?: string;
+  execution_id?: string;
+  /** Interface page the click came from. */
+  page_id?: string;
+  /** Error code when the action couldn't start, never the message. */
+  error?: string;
+}
+
+/**
+ * `details.workflow` on a row a workflow run wrote. Ids only: viewers can read
+ * record history but not list workflows.
+ */
+export interface AuditWorkflowProvenance {
+  id: string;
+  execution_id?: string;
 }
 
 export interface UpdatePayload {
@@ -2483,6 +2514,14 @@ const descriptionTemplates = {
   [AuditV1OperationTypes.DATA_CASCADE_UPDATE]: (
     _audit: AuditV1<DataCascadeUpdatePayload>
   ) => `Record was rescheduled to avoid overlap with a conflicting record`,
+  [AuditV1OperationTypes.DATA_BUTTON_INVOKE]: (
+    audit: AuditV1<DataButtonInvokePayload>
+  ) =>
+    `Button '${
+      audit.details?.button_title ?? ''
+    }' was clicked on record with ID [${audit.row_id}]${
+      audit.details?.error ? " but couldn't start" : ''
+    }`,
   [AuditV1OperationTypes.DATA_SOFT_DELETE]: (
     audit: AuditV1<DataDeletePayload>
   ) => `Record with ID [${audit.row_id}] has been moved to trash`,

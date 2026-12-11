@@ -144,6 +144,10 @@ import * as nc_202611151411_user_comments_notifications_preference_last_read_at 
 import * as nc_202611231714_comments_fk_column_id from './v0/nc_202611231714_comments_fk_column_id';
 import * as nc_202611271200_subscriptions_seat_model_v2 from './v0/nc_202611271200_subscriptions_seat_model_v2';
 import * as nc_202611281400_plans_seat_product from './v0/nc_202611281400_plans_seat_product';
+import * as nc_202612071200_automation_email from './v0/nc_202612071200_automation_email';
+import * as nc_202612081000_mobile_sessions from './v0/nc_202612081000_mobile_sessions';
+import * as nc_202612091200_session_device from './v0/nc_202612091200_session_device';
+import * as nc_202612091430_idempotency_keys from './v0/nc_202612091430_idempotency_keys';
 
 // Create a custom migration source class
 export default class XcMigrationSourcev0 {
@@ -299,6 +303,10 @@ export default class XcMigrationSourcev0 {
       'nc_202611231714_comments_fk_column_id',
       'nc_202611271200_subscriptions_seat_model_v2',
       'nc_202611281400_plans_seat_product',
+      'nc_202612071200_automation_email',
+      'nc_202612081000_mobile_sessions',
+      'nc_202612091200_session_device',
+      'nc_202612091430_idempotency_keys',
     ]);
   }
 
@@ -600,6 +608,14 @@ export default class XcMigrationSourcev0 {
         return nc_202611271200_subscriptions_seat_model_v2;
       case 'nc_202611281400_plans_seat_product':
         return nc_202611281400_plans_seat_product;
+      case 'nc_202612071200_automation_email':
+        return nc_202612071200_automation_email;
+      case 'nc_202612081000_mobile_sessions':
+        return nc_202612081000_mobile_sessions;
+      case 'nc_202612091200_session_device':
+        return nc_202612091200_session_device;
+      case 'nc_202612091430_idempotency_keys':
+        return nc_202612091430_idempotency_keys;
     }
   }
 }

@@ -1,5 +1,5 @@
 import { Module, RequestMethod } from '@nestjs/common';
-import { APP_FILTER, APP_GUARD } from '@nestjs/core';
+import { APP_FILTER, APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
 // @ts-ignore
 import { ConfigModule } from '@nestjs/config';
 import { EventEmitterModule as NestJsEventEmitter } from '@nestjs/event-emitter';
@@ -23,7 +23,8 @@ import { JsonBodyMiddleware } from '~/middlewares/json-body.middleware';
 
 import { UrlEncodeMiddleware } from '~/middlewares/url-encode.middleware';
 import { PerfScopeMiddleware } from '~/middlewares/perf-scope.middleware';
-import { isPerfEnabled } from '~/helpers/perf/perfTripwires';
+import { perfMiddlewareEnabled } from '~/helpers/perf/perfTripwires';
+import { NcTraceInterceptor } from '~/interceptors/nc-trace/nc-trace.interceptor';
 import { OAuthModule } from '~/modules/oauth/oauth.module';
 import { backendRouteExcludePatterns } from '~/utils/backend-route-prefixes';
 
@@ -53,6 +54,10 @@ export const ceModuleConfig = {
     {
       provide: APP_GUARD,
       useClass: ExtractIdsMiddleware,
+    },
+    {
+      provide: APP_INTERCEPTOR,
+      useClass: NcTraceInterceptor,
     },
     GuiMiddleware,
   ],
@@ -93,7 +98,8 @@ export class AppModule {
 
     consumer.apply(UrlEncodeMiddleware).forRoutes('*');
 
-    if (isPerfEnabled()) consumer.apply(PerfScopeMiddleware).forRoutes('*');
+    if (perfMiddlewareEnabled())
+      consumer.apply(PerfScopeMiddleware).forRoutes('*');
 
     consumer
       .apply(GlobalMiddleware)

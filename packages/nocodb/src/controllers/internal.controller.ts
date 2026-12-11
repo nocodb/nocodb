@@ -54,6 +54,7 @@ import {
 } from '~/models';
 import RowColorCondition from '~/models/RowColorCondition';
 import { RootScopes } from '~/utils/globals';
+import { ncTrace, traceName } from '~/helpers/ncTrace';
 
 // Operations that must never run inside the batch envelope. A batch sub-op
 // inherits the envelope request's already-resolved entity context (source /
@@ -153,6 +154,16 @@ export class InternalController {
   >();
 
   protected async checkAcl(
+    operation: keyof typeof OPERATION_SCOPES,
+    req: NcRequest,
+    scope?: string,
+  ) {
+    return ncTrace.span('acl.op', null, () =>
+      this.checkOpAcl(operation, req, scope),
+    );
+  }
+
+  private async checkOpAcl(
     operation: keyof typeof OPERATION_SCOPES,
     req: NcRequest,
     scope?: string,
@@ -463,7 +474,13 @@ export class InternalController {
     tableVisibilityCache(req);
 
     const settled = await Promise.allSettled(
-      ops.map((op) => this.runBatchedOp(context, workspaceId, baseId, op, req)),
+      ops.map((op) =>
+        ncTrace.span(
+          `op ${traceName(op.operation) ?? 'invalid'}`,
+          { 'nc.op': traceName(op.operation), 'nc.batched': true },
+          () => this.runBatchedOp(context, workspaceId, baseId, op, req),
+        ),
+      ),
     );
 
     // Route each sub-op rejection through the same mapper the global

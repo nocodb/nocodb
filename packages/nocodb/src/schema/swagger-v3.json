@@ -5874,6 +5874,9 @@
               }
             }
           },
+          "409": {
+            "description": "Conflict. `FIELD_UNIQUE_CONSTRAINT_VIOLATION`: a unique field already holds the value. `details.records` carries the record that holds it, when the caller can read it. Or `ERR_IDEMPOTENCY_KEY_IN_USE`: a request with the same `Idempotency-Key` is still running, or `ERR_IDEMPOTENCY_KEY_OUTCOME_UNKNOWN`: it never recorded a result, so whether it wrote is unknown."
+          },
           "400": {
             "$ref": "#/components/responses/BadRequest"
           },
@@ -5988,6 +5991,12 @@
             "description": "When set to `true`, record fields are keyed by field id instead of field title. Useful when titles may change or are not unique in the caller's model."
           },
           {
+            "$ref": "#/components/parameters/Idempotency-Key"
+          },
+          {
+            "$ref": "#/components/parameters/idempotency_key"
+          },
+          {
             "required": true,
             "$ref": "#/components/parameters/xc-token"
           }
@@ -6024,8 +6033,40 @@
           "400": {
             "$ref": "#/components/responses/BadRequest"
           },
+          "409": {
+            "description": "Conflict (`ERR_RECORD_CONFLICT`) — a record's `expected` values no longer match, so nothing was written. `details.records` lists every conflicting record with its current `fields` (as the caller can read them) and the `mismatched` field names. Also `ERR_IDEMPOTENCY_KEY_IN_USE`: a request with the same `Idempotency-Key` is still running, or `ERR_IDEMPOTENCY_KEY_OUTCOME_UNKNOWN`: it never recorded a result, so whether it wrote is unknown. Also `FIELD_UNIQUE_CONSTRAINT_VIOLATION`: a unique field already holds the value. `details.records` carries the record that holds it, when the caller can read it.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecordConflictErrorV3"
+                },
+                "examples": {
+                  "Example 1": {
+                    "value": {
+                      "error": "ERR_RECORD_CONFLICT",
+                      "message": "Record condition not met: record 6 no longer matches 'expected'",
+                      "details": {
+                        "records": [
+                          {
+                            "id": 6,
+                            "fields": {
+                              "Status": "Posting",
+                              "UpdatedAt": "2026-12-08 10:15:02.481+00:00"
+                            },
+                            "mismatched": [
+                              "Status"
+                            ]
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
           "422": {
-            "description": "Unprocessable Entity — more records than the deployment's bulk cap (`ERR_MAX_PAYLOAD_LIMIT_EXCEEDED`), a value that is not valid for its field's type, or a malformed composite record id. A link id matching no row answers `404`; a property outside `fields` answers `400`; unrecognised keys inside `fields` are ignored."
+            "description": "Unprocessable Entity — more records than the deployment's bulk cap (`ERR_MAX_PAYLOAD_LIMIT_EXCEEDED`), a value that is not valid for its field's type, or a malformed composite record id. A link id matching no row answers `404`; a property outside `fields` answers `400`; unrecognised keys inside `fields` are ignored. Also an `expected` field that can't be compared (computed fields such as formulas, lookups and links), `UpdatedAt` on MySQL, SQL Server or Oracle, a link field on SQLite, or an `expected` condition on an external data source that doesn't support it yet."
           }
         },
         "tags": [
@@ -6105,6 +6146,12 @@
             "description": "When set to `true`, record fields are keyed by field id instead of field title. Useful when titles may change or are not unique in the caller's model."
           },
           {
+            "$ref": "#/components/parameters/Idempotency-Key"
+          },
+          {
+            "$ref": "#/components/parameters/idempotency_key"
+          },
+          {
             "required": true,
             "$ref": "#/components/parameters/xc-token"
           }
@@ -6143,8 +6190,40 @@
           "400": {
             "$ref": "#/components/responses/BadRequest"
           },
+          "409": {
+            "description": "Conflict (`ERR_RECORD_CONFLICT`) — a record's `expected` values no longer match, so nothing was written. `details.records` lists every conflicting record with its current `fields` (as the caller can read them) and the `mismatched` field names. Also `ERR_IDEMPOTENCY_KEY_IN_USE`: a request with the same `Idempotency-Key` is still running, or `ERR_IDEMPOTENCY_KEY_OUTCOME_UNKNOWN`: it never recorded a result, so whether it wrote is unknown.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecordConflictErrorV3"
+                },
+                "examples": {
+                  "Example 1": {
+                    "value": {
+                      "error": "ERR_RECORD_CONFLICT",
+                      "message": "Record condition not met: record 6 no longer matches 'expected'",
+                      "details": {
+                        "records": [
+                          {
+                            "id": 6,
+                            "fields": {
+                              "Status": "Posting",
+                              "UpdatedAt": "2026-12-08 10:15:02.481+00:00"
+                            },
+                            "mismatched": [
+                              "Status"
+                            ]
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
           "422": {
-            "description": "Unprocessable Entity — more records than the deployment's bulk cap (`ERR_MAX_PAYLOAD_LIMIT_EXCEEDED`)."
+            "description": "Unprocessable Entity — more records than the deployment's bulk cap (`ERR_MAX_PAYLOAD_LIMIT_EXCEEDED`), an `expected` field that can't be compared (computed fields such as formulas, lookups and links), `UpdatedAt` on MySQL, SQL Server or Oracle, or an `expected` condition on an external data source that doesn't support it yet."
           }
         },
         "tags": [
@@ -6211,6 +6290,12 @@
             "description": "**View Identifier**. Scopes the write to a view; a view that does not belong to the table is rejected with `422`."
           },
           {
+            "$ref": "#/components/parameters/Idempotency-Key"
+          },
+          {
+            "$ref": "#/components/parameters/idempotency_key"
+          },
+          {
             "required": true,
             "$ref": "#/components/parameters/xc-token"
           }
@@ -6263,6 +6348,12 @@
             "description": "When set to `true`, record fields are keyed by field id instead of field title. Useful when titles may change or are not unique in the caller's model."
           },
           {
+            "$ref": "#/components/parameters/Idempotency-Key"
+          },
+          {
+            "$ref": "#/components/parameters/idempotency_key"
+          },
+          {
             "required": true,
             "$ref": "#/components/parameters/xc-token"
           }
@@ -6283,6 +6374,9 @@
                 "schema": { "$ref": "#/components/schemas/DataUpsertResponse" }
               }
             }
+          },
+          "409": {
+            "description": "Conflict. `ERR_IDEMPOTENCY_KEY_IN_USE`: a request with the same `Idempotency-Key` is still running, or `ERR_IDEMPOTENCY_KEY_OUTCOME_UNKNOWN`: it never recorded a result, so whether it wrote is unknown. A concurrent upsert that inserted the same merge-field value first is not a conflict: this one retries and updates that record."
           },
           "400": { "description": "Bad request — invalid merge fields or missing records" },
           "401": { "description": "Unauthorized" },
@@ -7250,7 +7344,7 @@
             }
           }
         },
-        "description": "This API endpoint allows you to unlink records from a specific `Link field` and `Record ID`. The request payload is an array of record-ids from the adjacent table for unlinking purposes. Note that, \n- duplicated record-ids will be ignored.\n- non-existent record-ids will be ignored.",
+        "description": "This API endpoint allows you to unlink records from a specific `Link field` and `Record ID`. The request payload is an array of record-ids from the adjacent table for unlinking purposes. Note that, \n- duplicated record-ids will be ignored.\n- record-ids that match no record in the adjacent table return `404` listing those ids.",
         "parameters": [
           {
             "schema": {
@@ -8568,6 +8662,9 @@
           },
           "401": {
             "$ref": "#/components/responses/UnauthorizedV3"
+          },
+          "403": {
+            "description": "Feedback is disabled on this instance (`NC_MCP_DISABLE_FEEDBACK`). Nothing was sent; tell the user about the issue instead."
           },
           "429": {
             "description": "Feedback rate limit reached. Tell the user the report was not sent."
@@ -16367,6 +16464,11 @@
             "type": "object",
             "description": "Record fields data to update",
             "additionalProperties": true
+          },
+          "expected": {
+            "type": "object",
+            "description": "Update only if the record still holds these values, checked by the server under a row lock in the same transaction; otherwise nothing is written and the call answers 409. Keys are field names or ids, values are compared for equality as a read returns them (`null` or `[]` means empty). Fields stored on the record can be named (text, number, select, checkbox, date, JSON and user fields, plus `CreatedAt`/`UpdatedAt` — the record's `UpdatedAt` serves as its version, `null` until its first update; MySQL, SQL Server and Oracle store it to the second, so it is refused there); any of them also takes `{ \"blank\": true }` or `{ \"notblank\": true }`, named like the filter operators. A link field takes only `{ \"blank\": true }` (no linked records, e.g. link a many-to-one field only while it is empty) or `{ \"notblank\": true }`. To link records only while no other record has them (has-many, one-to-one), update them from the other table: set their link field back to this record with `{ \"blank\": true }` on it in `expected`. A link condition holds against other conditional writes to the record; a plain link write (the links endpoint) to a has-many or many-to-many field doesn't wait for it. Link conditions are refused on an update to a SQLite database, where links are written after the check. In a bulk call every condition must hold, or no record is written.",
+            "additionalProperties": true
           }
         },
         "required": [
@@ -16391,11 +16493,69 @@
               "oneOf": "Field 'id' must be either a string or a number."
             },
             "description": "Record identifier"
+          },
+          "expected": {
+            "type": "object",
+            "description": "Delete only if the record still holds these values, checked by the server under a row lock in the same transaction; otherwise nothing is written and the call answers 409. Keys are field names or ids, values are compared for equality as a read returns them (`null` or `[]` means empty). Fields stored on the record can be named (text, number, select, checkbox, date, JSON and user fields, plus `CreatedAt`/`UpdatedAt` — the record's `UpdatedAt` serves as its version, `null` until its first update; MySQL, SQL Server and Oracle store it to the second, so it is refused there); any of them also takes `{ \"blank\": true }` or `{ \"notblank\": true }`, named like the filter operators. A link field takes only `{ \"blank\": true }` (no linked records, e.g. link a many-to-one field only while it is empty) or `{ \"notblank\": true }`. A link condition holds against other conditional writes to the record; a plain link write (the links endpoint) to a has-many or many-to-many field doesn't wait for it. In a bulk call every condition must hold, or no record is written.",
+            "additionalProperties": true
           }
         },
         "required": [
           "id"
         ]
+      },
+      "RecordConflictErrorV3": {
+        "type": "object",
+        "description": "A conditional write's `expected` values no longer match.",
+        "properties": {
+          "error": {
+            "type": "string",
+            "enum": [
+              "ERR_RECORD_CONFLICT"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "details": {
+            "type": "object",
+            "properties": {
+              "records": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "oneOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "number"
+                        }
+                      ]
+                    },
+                    "fields": {
+                      "type": "object",
+                      "description": "The record's current values; absent when the caller can no longer read the record.",
+                      "additionalProperties": true
+                    },
+                    "mismatched": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "mismatched"
+                  ]
+                }
+              }
+            }
+          }
+        }
       },
       "DataInsertResponseV3": {
         "type": "object",
@@ -20802,6 +20962,26 @@
           "type": "string"
         },
         "description": "API Token. Refer [here](https://docs.nocodb.com/account-settings/api-tokens/) to know more"
+      },
+      "Idempotency-Key": {
+        "name": "Idempotency-Key",
+        "in": "header",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "maxLength": 255
+        },
+        "description": "Makes a retry safe. A repeat with the same key and the same request within 24 hours returns the first result instead of writing again. Keys are scoped to the caller's user and the base. While the first request is still running a repeat answers `409 ERR_IDEMPOTENCY_KEY_IN_USE`; the same key with a different request answers `422 ERR_IDEMPOTENCY_KEY_MISMATCH`. A request that fails without writing (a 4xx, or a server error whose transaction rolled back) frees the key. A request that never recorded its result, e.g. its server stopped, answers `409 ERR_IDEMPOTENCY_KEY_OUTCOME_UNKNOWN` after 10 minutes: check the records, then use a new key. Callers without a user (shared bases) get no idempotency."
+      },
+      "idempotency_key": {
+        "name": "idempotency_key",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "maxLength": 255
+        },
+        "description": "The `Idempotency-Key` header, for clients that can't set headers. The header wins when both are sent."
       }
     }
   }

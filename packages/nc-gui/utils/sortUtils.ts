@@ -69,6 +69,124 @@ const getSelectOptionRanks = (column: ColumnType) => {
 export const isOptionOrderSort = (sort: Pick<SortType, 'order_by'> | undefined, column?: ColumnType) =>
   sort?.order_by === SortOrderBy.OPTION_ORDER && column?.uidt === UITypes.SingleSelect
 
+// Letters NFD leaves whole, which the locale still folds. Mirrored in mobile's row_order.dart.
+const COLLATE_FOLDS: Record<string, string> = {
+  ß: 'ss',
+  æ: 'ae',
+  œ: 'oe',
+  ø: 'o',
+  đ: 'd',
+  ł: 'l',
+  ı: 'i',
+}
+
+const COMBINING_MARK = /^\p{M}$/u
+
+const isCollateIgnorable = (code: number) =>
+  code < 0x80 && !((code >= 0x30 && code <= 0x39) || (code >= 0x41 && code <= 0x5a) || (code >= 0x61 && code <= 0x7a))
+
+const collateKeys = (text: string): number[][] => {
+  const base: number[] = []
+  const accents: number[] = []
+  const cases: number[] = []
+  for (const char of text.normalize('NFD')) {
+    if (COMBINING_MARK.test(char)) {
+      if (accents.length) accents[accents.length - 1] = 1
+      continue
+    }
+    if (isCollateIgnorable(char.codePointAt(0)!)) continue
+    const lower = char.toLowerCase()
+    const folded = COLLATE_FOLDS[lower] ?? lower
+    for (const part of folded) {
+      base.push(part.codePointAt(0)!)
+      accents.push(lower in COLLATE_FOLDS ? 1 : 0)
+      cases.push(lower !== char ? 1 : 0)
+    }
+  }
+  return [base, accents, cases]
+}
+
+const DECIMAL = /^([+-]?)(\d*)\.?(\d*)(?:[eE]([+-]?\d{1,4}))?$/
+
+const decimalParts = (value: unknown) => {
+  const match = DECIMAL.exec(`${value}`.trim())
+  if (!match || !(match[2] || match[3])) return null
+  const digits = `${match[2]}${match[3]}`
+  const point = match[2]!.length + Number(match[4] ?? 0)
+  const int = point <= 0 ? '' : digits.slice(0, point).padEnd(point, '0')
+  const frac = point <= 0 ? digits.padStart(digits.length - point, '0') : digits.slice(point)
+  const trimmedInt = int.replace(/^0+/, '')
+  const trimmedFrac = frac.replace(/0+$/, '')
+  return { negative: match[1] === '-' && !!(trimmedInt || trimmedFrac), int: trimmedInt, frac: trimmedFrac }
+}
+
+/** Two decimals compared digit by digit: order values and big keys outrun a Number's precision. 0 for a non-number. */
+export const compareDecimals = (a: unknown, b: unknown): number => {
+  const x = decimalParts(a)
+  const y = decimalParts(b)
+  if (!x || !y) return 0
+  if (x.negative !== y.negative) return x.negative ? -1 : 1
+  const result =
+    x.int.length !== y.int.length
+      ? x.int.length - y.int.length
+      : x.int !== y.int
+      ? (x.int < y.int ? -1 : 1)
+      : x.frac === y.frac
+      ? 0
+      : x.frac < y.frac
+      ? -1
+      : 1
+  return x.negative ? -result : result
+}
+
+/** The manual order, as the server sorts it ascending: nulls last. */
+export const compareManualOrder = (a: unknown, b: unknown): number => {
+  const isNullA = a === null || a === undefined
+  const isNullB = b === null || b === undefined
+  if (isNullA || isNullB) return isNullA === isNullB ? 0 : isNullA ? 1 : -1
+  return compareDecimals(a, b)
+}
+
+const NUMERIC_DT = /^(?:(?:tiny|small|medium|big)?(?:int|serial)\d*|integer|number|numeric|decimal|float\d*|double|real|money)\b/i
+
+const NUMERIC_PK_UIDTS: string[] = [UITypes.ID, UITypes.AutoNumber, UITypes.Number, UITypes.Decimal]
+
+/** Primary keys compared by their column's type: `'10'` sorts before `'9'` in a text key. */
+export const comparePrimaryKey = (column: Pick<ColumnType, 'dt' | 'uidt'>, a: unknown, b: unknown): number => {
+  const isNumeric = column.dt ? NUMERIC_DT.test(column.dt) : NUMERIC_PK_UIDTS.includes(column.uidt as string)
+  return isNumeric ? compareDecimals(a, b) : collateText(`${a}`, `${b}`)
+}
+
+/**
+ * Text order as Postgres sorts it under `en_US.utf8` (glibc): letters and digits with case and
+ * accents folded, punctuation and spaces ignored; then accents, then case (lower first), then the
+ * punctuation. Other collations (MySQL's `_ci`, SQLite's BINARY) can differ on those ties; the
+ * source's collation isn't known here, so a row placed from a tie may be off until the next fetch.
+ */
+export const collateText = (a: string, b: string): number => {
+  const keysA = collateKeys(a)
+  const keysB = collateKeys(b)
+  for (let level = 0; level < keysA.length; level++) {
+    const x = keysA[level]!
+    const y = keysB[level]!
+    for (let i = 0; i < Math.min(x.length, y.length); i++) {
+      if (x[i] !== y[i]) return x[i]! < y[i]! ? -1 : 1
+    }
+    if (x.length !== y.length) return x.length < y.length ? -1 : 1
+  }
+  for (let i = 0; i < Math.min(a.length, b.length); i++) {
+    const x = a.charCodeAt(i)
+    const y = b.charCodeAt(i)
+    if (x === y) continue
+    const ignorableX = isCollateIgnorable(x)
+    if (ignorableX !== isCollateIgnorable(y)) return ignorableX ? -1 : 1
+    return x < y ? -1 : 1
+  }
+  return a.length - b.length
+}
+
+const isTruthyCheckbox = (value: unknown) => !['false', '0', ''].includes(`${value}`) && !!value
+
 export const sortByUIType = ({
   uidt,
   a,
@@ -108,6 +226,8 @@ export const sortByUIType = ({
     nullsLast = !nullsLast
   }
 
+  if ((a === null || a === undefined) && (b === null || b === undefined)) return 0
+
   if (a === null || a === undefined) {
     return nullsLast ? 1 : -1
   }
@@ -128,6 +248,8 @@ export const sortByUIType = ({
     case UITypes.Rating:
     case UITypes.Duration:
     case UITypes.ID:
+    case UITypes.Count:
+    case UITypes.AutoNumber:
       result = Number(a) - Number(b)
       break
 
@@ -154,7 +276,7 @@ export const sortByUIType = ({
       if (typeof valA === 'number' && typeof valB === 'number') {
         result = valA - valB
       } else {
-        result = String(valA).localeCompare(String(valB))
+        result = collateText(String(valA), String(valB))
       }
       break
     }
@@ -208,11 +330,12 @@ export const sortByUIType = ({
       break
 
     case UITypes.Checkbox:
-      result = a === b ? 0 : a ? -1 : 1
+      // Unchecked first, as the server sorts booleans ascending.
+      result = isTruthyCheckbox(a) === isTruthyCheckbox(b) ? 0 : isTruthyCheckbox(a) ? 1 : -1
       break
     case UITypes.SingleSelect:
     case UITypes.MultiSelect:
-      result = String(a).localeCompare(String(b))
+      result = collateText(String(a), String(b))
       break
     case UITypes.Attachment: {
       const getAttachmentValue = (att) => {
@@ -221,7 +344,7 @@ export const sortByUIType = ({
         }
         return ''
       }
-      result = getAttachmentValue(a).localeCompare(getAttachmentValue(b))
+      result = collateText(getAttachmentValue(a), getAttachmentValue(b))
       break
     }
     case UITypes.User:
@@ -236,7 +359,7 @@ export const sortByUIType = ({
         }
         return String(user)
       }
-      result = getUserValue(a).localeCompare(getUserValue(b))
+      result = collateText(getUserValue(a), getUserValue(b))
       break
     }
 
@@ -246,19 +369,22 @@ export const sortByUIType = ({
     case UITypes.URL:
     case UITypes.PhoneNumber:
     case UITypes.Formula:
-      if (caseSensitive) {
-        result = String(a).localeCompare(String(b))
+      if (typeof a === 'number' && typeof b === 'number') {
+        result = a - b
+      } else if (caseSensitive) {
+        result = collateText(String(a), String(b))
       } else {
-        result = String(a).toLowerCase().localeCompare(String(b).toLowerCase())
+        result = collateText(String(a).toLowerCase(), String(b).toLowerCase())
       }
       break
 
     case UITypes.JSON:
-      result = JSON.stringify(a).localeCompare(JSON.stringify(b))
+      result = collateText(JSON.stringify(a), JSON.stringify(b))
       break
 
     default:
-      result = String(a).localeCompare(String(b))
+      // A numeric lookup sorts as numbers on the server.
+      result = typeof a === 'number' && typeof b === 'number' ? a - b : collateText(String(a), String(b))
   }
 
   return direction === 'desc' ? -result : result

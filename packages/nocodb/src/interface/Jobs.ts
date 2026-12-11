@@ -113,6 +113,7 @@ export enum JobTypes {
   ManagedAppUpdate = 'managed-app-update',
   MailDispatch = 'mail-dispatch',
   MailOutboxRecovery = 'mail-outbox-recovery',
+  AutomationEmailCleanup = 'automation-email-cleanup',
   MailScanner = 'mail-scanner',
   OperationCleanup = 'operation-cleanup',
   CreditReaper = 'credit-reaper',
@@ -167,6 +168,7 @@ export const SKIP_STORING_JOB_META = [
   JobTypes.ChatApproval,
   JobTypes.MailDispatch,
   JobTypes.MailOutboxRecovery,
+  JobTypes.AutomationEmailCleanup,
   JobTypes.MailScanner,
   JobTypes.TableSyncRun,
   JobTypes.HqRoadmapNotify,
@@ -266,6 +268,8 @@ export interface JobData {
   // context
   context: NcContext;
   user: Partial<UserType>;
+  // W3C traceparent of the request that queued the job (NC_TRACE)
+  ncTraceParent?: string;
 }
 
 export interface SearchIndexBuildJobData extends JobData {
@@ -509,6 +513,9 @@ export interface DataExportJobData extends JobData {
   exportAs: 'csv' | 'json' | 'excel' | 'ics';
   ncSiteUrl: string;
   locale?: string;
+  req?: Pick<NcRequest, 'user' | 'clientIp'>;
+  // GlobalGuard sets isPublicBase on a shared-base visitor, who has no id.
+  user: Partial<NcRequest['user']> & { isPublicBase?: boolean };
 }
 
 export interface InterfaceDataExportJobData extends JobData {

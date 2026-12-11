@@ -52,6 +52,7 @@ const crossBase = ref(
 
 const {
   setAdditionalValidations,
+  removeAdditionalValidation,
   setAvoidShowingToastMsgForValidations,
   validateInfos,
   onDataTypeChange,
@@ -479,20 +480,40 @@ const cusJuncTableValidations = {
   'custom.junc_ref_column_id': [{ required: true, message: t('general.required') }],
 }
 
-const onCustomSwitchToggle = () => {
+// setAdditionalValidations merges, so the custom rules are dropped before each
+// sync: otherwise turning custom off (or leaving many-to-many) keeps them, and
+// a plain link can't be saved ("Required" on fields that are no longer shown).
+const syncCustomValidations = () => {
+  for (const key of [...Object.keys(cusValidators), ...Object.keys(cusJuncTableValidations)]) {
+    removeAdditionalValidation(key)
+  }
+
   if (vModel.value?.is_custom_link) {
     setAdditionalValidations({
       childId: [],
       ...cusValidators,
       ...(vModel.value.type === RelationTypes.MANY_TO_MANY ? cusJuncTableValidations : {}),
     })
-
-    vModel.value.virtual = true
-  } else
+  } else {
     setAdditionalValidations({
       childId: [{ required: true, message: t('general.required') }],
     })
+  }
 }
+
+const onCustomSwitchToggle = () => {
+  syncCustomValidations()
+
+  if (vModel.value?.is_custom_link) vModel.value.virtual = true
+}
+
+// The junction rules apply to many-to-many only.
+watch(
+  () => vModel.value.type,
+  () => {
+    if (!isEdit.value && vModel.value?.is_custom_link) syncCustomValidations()
+  },
+)
 
 const onCustomSwitchLabelClick = () => {
   if (isEdit.value) return
@@ -536,8 +557,11 @@ const onCrossBaseToggle = () => {
   // base the selected table currently belongs to — capture before resetting referenceBaseId
   const selectedBaseId = referenceBaseId.value ?? currentBaseId
 
-  if (!crossBase.value) {
-    referenceBaseId.value = null
+  // referenceBaseId's setter ignores falsy values, so clear the model field
+  // directly: a leftover ref_base_id makes the save look the table up in the
+  // other base ("Table … not found").
+  if (!crossBase.value && !isEdit.value) {
+    vModel.value.ref_base_id = undefined
   }
 
   // keep the selected table only if it belongs to the current base, otherwise clear it

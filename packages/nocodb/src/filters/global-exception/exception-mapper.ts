@@ -105,6 +105,9 @@ export function mapExceptionToResponse(
         message: exception.message,
         fieldName: exception.fieldName,
         value: exception.value,
+        ...(apiVersion === NcApiVersion.V3 && exception.details
+          ? { details: exception.details }
+          : {}),
       },
     };
   }

@@ -5,6 +5,7 @@ import { CronExpressionParser } from 'cron-parser';
 import { JobsEventService } from '~/modules/jobs/jobs-event.service';
 import { JobStatus } from '~/interface/Jobs';
 import { JobsMap } from '~/modules/jobs/jobs-map.service';
+import { ncTrace } from '~/helpers/ncTrace';
 
 export interface Job {
   id: string;
@@ -103,7 +104,12 @@ export class QueueService {
       }
 
       const { this: processor, fn = 'job' } = this.jobsMap.jobs[job.name];
-      const result = await processor[fn](job);
+      const result = await ncTrace.span(
+        `job ${job.name}`,
+        { 'job.name': job.name },
+        () => processor[fn](job),
+        { root: true, linkFrom: job.data?.ncTraceParent },
+      );
       this.emitter.emit(JobStatus.COMPLETED, { job, result });
     } catch (error) {
       this.emitter.emit(JobStatus.FAILED, { job, error });

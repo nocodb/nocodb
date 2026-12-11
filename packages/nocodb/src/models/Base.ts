@@ -32,6 +32,7 @@ import NcConnectionMgrv2 from '~/utils/common/NcConnectionMgrv2';
 import { cleanCommandPaletteCache } from '~/helpers/commandPaletteHelpers';
 import { NcError } from '~/helpers/catchError';
 import { cleanBaseSchemaCacheForBase } from '~/helpers/scriptHelper';
+import IdempotencyKey from '~/models/IdempotencyKey';
 import {
   getModelContext,
   setModelContext,
@@ -782,6 +783,9 @@ export default class Base implements BaseType {
       MetaTable.INVITE_LINKS,
       { base_id: baseId },
     );
+
+    // Saved responses can hold record data, so keys must not outlive the base.
+    await IdempotencyKey.deleteByBaseId(baseId, ncMeta);
 
     return await ncMeta.metaDelete(
       context.workspace_id,

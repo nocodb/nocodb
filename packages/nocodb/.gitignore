@@ -53,6 +53,7 @@ oracle-data-db.json
 
 # ignoring to avoid commiting those files
 # nc-gui dir is copied for building local docker.
+/e2e-dist/
 /docker/main.js
 /docker/*.main.js
 /docker/nc-gui/
@@ -65,3 +66,6 @@ oracle-data-db.json
 
 # AI SDK DevTools local capture (NC_AI_DEVTOOLS=true) — never commit
 .devtools/
+# Local trace output (NC_TRACE=jsonl)
+perf-traces/
+profiles/

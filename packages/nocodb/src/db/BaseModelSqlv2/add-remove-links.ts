@@ -793,10 +793,11 @@ export const addOrRemoveLinks = (baseModel: IBaseModelSqlV2) => {
               );
             }
 
-            if (parentTable.primaryKey.column_name !== parentColumn.column_name)
-              childRowsQb.select(
-                `${parentTn}.${parentTable.primaryKey.column_name}`,
-              );
+            // every pk column: `missingIdsByPk` keys rows by all of them
+            for (const pk of parentTable.primaryKeys) {
+              if (pk.column_name !== parentColumn.column_name)
+                childRowsQb.select(`${parentTn}.${pk.column_name}`);
+            }
 
             const childRows = await refBaseModel.execAndParse(
               childRowsQb,
@@ -807,14 +808,19 @@ export const addOrRemoveLinks = (baseModel: IBaseModelSqlV2) => {
             );
 
             if (childRows.length !== childIds.length) {
-              const missingIds = childIds.filter(
-                (id) =>
-                  !childRows.find((r) => r[parentColumn.column_name] === id),
+              // pk-typed: a string id must match a numeric pk
+              const missingIds = missingIdsByPk(
+                childIds,
+                childRows,
+                parentTable,
               );
 
-              NcError.get(baseModel.context).recordNotFound(
-                extractIds(missingIds),
-              );
+              // none missing: the count differed only by repeated ids
+              if (missingIds.length) {
+                NcError.get(baseModel.context).recordNotFound(
+                  extractIds(missingIds),
+                );
+              }
             }
 
             insertData = childRows
@@ -1194,9 +1200,12 @@ export const addOrRemoveLinks = (baseModel: IBaseModelSqlV2) => {
                 childTable,
               );
 
-              NcError.get(baseModel.context).recordNotFound(
-                extractIds(missingIds),
-              );
+              // none missing: the count differed only by repeated ids
+              if (missingIds.length) {
+                NcError.get(baseModel.context).recordNotFound(
+                  extractIds(missingIds),
+                );
+              }
             }
           }
           const updateQb = baseModel.dbDriver(childTn).update({
@@ -1583,10 +1592,11 @@ export const addOrRemoveLinks = (baseModel: IBaseModelSqlV2) => {
               );
             }
 
-            if (parentTable.primaryKey.column_name !== parentColumn.column_name)
-              childRowsQb.select(
-                `${parentTn}.${parentTable.primaryKey.column_name}`,
-              );
+            // every pk column: `missingIdsByPk` keys rows by all of them
+            for (const pk of parentTable.primaryKeys) {
+              if (pk.column_name !== parentColumn.column_name)
+                childRowsQb.select(`${parentTn}.${pk.column_name}`);
+            }
 
             const childRows = await refBaseModel.execAndParse(
               childRowsQb,
@@ -1597,22 +1607,19 @@ export const addOrRemoveLinks = (baseModel: IBaseModelSqlV2) => {
             );
 
             if (childRows.length !== childIds.length) {
-              const missingIds = childIds.filter(
-                (id) =>
-                  !childRows.find(
-                    (r) =>
-                      r[parentColumn.column_name] ===
-                      (typeof id === 'object'
-                        ? dataWrapper(id).getByColumnNameTitleOrId(
-                            parentTable.primaryKey,
-                          )
-                        : id),
-                  ),
+              // pk-typed: a string id must match a numeric pk
+              const missingIds = missingIdsByPk(
+                childIds,
+                childRows,
+                parentTable,
               );
 
-              NcError.get(baseModel.context).recordNotFound(
-                extractIds(missingIds),
-              );
+              // none missing: the count differed only by repeated ids
+              if (missingIds.length) {
+                NcError.get(baseModel.context).recordNotFound(
+                  extractIds(missingIds),
+                );
+              }
             }
             refFkValues = childRows.map((r) => r[parentColumn.column_name]);
           }
@@ -1713,9 +1720,12 @@ export const addOrRemoveLinks = (baseModel: IBaseModelSqlV2) => {
                 childTable,
               );
 
-              NcError.get(baseModel.context).recordNotFound(
-                extractIds(missingIds),
-              );
+              // none missing: the count differed only by repeated ids
+              if (missingIds.length) {
+                NcError.get(baseModel.context).recordNotFound(
+                  extractIds(missingIds),
+                );
+              }
             }
           }
 

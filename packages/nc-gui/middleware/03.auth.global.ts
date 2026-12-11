@@ -99,6 +99,11 @@ function stripContinueParam(fullPath: string) {
 export default defineNuxtRouteMiddleware(async (to, from) => {
   const state = useGlobal()
 
+  // Taken once: only the navigation a hosted-UI return lands on waits for it
+  const oauthReturnState = useState<Promise<void> | null>('cognito-oauth-return', () => null)
+  const oauthReturn = oauthReturnState.value
+  oauthReturnState.value = null
+
   // Not useApi(): it adds interceptors to the shared $api on every call, and this runs on every navigation
   const { $api: api } = useNuxtApp()
 
@@ -165,6 +170,15 @@ export default defineNuxtRouteMiddleware(async (to, from) => {
         await state.signOut({ skipApiCall: true })
       }
     }
+
+    /** The refresh's Cognito fallback signed in for the mobile app: a code, not a session. Don't override its trip to the approve page. */
+    let heldHandoff = state.signedIn.value ? null : heldMobileHandoffReturn()
+    // Back from the hosted UI, Amplify is still exchanging the code: wait for the hand-off it ends with.
+    if (!state.signedIn.value && !heldHandoff && oauthReturn && state.appInfo.value.cognito?.aws_user_pools_id) {
+      await Promise.race([oauthReturn, new Promise((resolve) => setTimeout(resolve, 10_000))])
+      heldHandoff = heldMobileHandoffReturn()
+    }
+    if (heldHandoff) return navigateTo(heldHandoff)
 
     /** if user is still not signed in, redirect to signin page */
     if (!state.signedIn.value) {
@@ -244,6 +258,10 @@ async function tryGoogleAuth(api: Api<any>, state: UseGlobalReturn) {
 
       // the stored return target stays put for after the TOTP step
       if (data.twoFactorRequired && data.twoFactorToken) return await toTwoFactorChallenge(state, data.twoFactorToken)
+
+      // Signed in for the mobile app: a code, not a session. The approve page takes it from here.
+      const mobileHandoff = mobileHandoffReturn(data)
+      if (mobileHandoff) return await navigateTo(mobileHandoff)
 
       const { token, extra } = data
 
@@ -328,6 +346,9 @@ async function tryShortTokenAuth(api: Api<any>, signIn: Actions['signIn'], state
         if (next && isSafeContinuePath(next)) safeSetLocalStorage('continueAfterSignIn', next)
         return await toTwoFactorChallenge(state, data.twoFactorToken)
       }
+
+      const mobileHandoff = mobileHandoffReturn(data)
+      if (mobileHandoff) return await navigateTo(mobileHandoff)
 
       const { token, extra } = data
 

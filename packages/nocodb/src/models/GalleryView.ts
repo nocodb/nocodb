@@ -108,7 +108,8 @@ export default class GalleryView implements GalleryType {
     const meta = parseMetaProp(insertObj) ?? {};
     insertObj.meta = {
       ...meta,
-      fk_cover_image_object_fit: meta.fk_cover_image_object_fit || 'fit',
+      // New views fill the cover; older ones keep their saved 'fit'.
+      fk_cover_image_object_fit: meta.fk_cover_image_object_fit || 'cover',
     };
 
     insertObj.meta = stringifyMetaProp(insertObj);

@@ -40,6 +40,7 @@ import type {
   ButtonType,
   ColumnType,
   FilterType,
+  FormulaType,
   LinkToAnotherRecordType,
   LookupType,
   RollupType,
@@ -48,6 +49,7 @@ import type {
 import dayjs from 'dayjs'
 import { decode as decodeHtmlEntities } from 'html-entities'
 import { isColumnRequiredAndNull, isReadonlyDataCol } from './columnUtils'
+import { getFormulaListItems, isFormulaListResult, resolveFormulaReferencedColumn } from './formulaDotPathUtils'
 import { parseFlexibleDate } from '~/utils/datetimeUtils'
 import { LINKED_RECORD_MAX_DEPTH } from '~/utils/linkedRecordDisplay'
 import type { GetMetaParams } from '~/composables/useMetas'
@@ -1206,6 +1208,19 @@ export const parsePlainCellValue = (
   if (isFormula(col)) {
     if (col?.meta?.display_type) {
       return parsePlainCellValue(value, { ...params, col: getEffectiveDisplayColumn(col?.meta) })
+    } else if (isFormulaListResult(col)) {
+      // `{Tasks}.{Amount}`: format each linked value like a lookup does
+      const referencedUidt = (col.colOptions as FormulaType)?.parsed_tree?.referencedColumn?.uidt
+      const items = getFormulaListItems(value, referencedUidt)
+      if (items) {
+        const referenced = resolveFormulaReferencedColumn(
+          col,
+          params.meta,
+          (baseId, tableId) => params.metas?.[`${baseId}:${tableId}`] ?? params.metas?.[tableId as string],
+        ).column
+        const itemCol = { ...(referenced ?? {}), uidt: referencedUidt } as ColumnType
+        return items.map((v) => parsePlainCellValue(v as any, { ...params, col: itemCol, abstractType: undefined })).join(', ')
+      }
     } else {
       const url = replaceUrlsWithLink(value, true)
 

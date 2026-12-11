@@ -22,6 +22,10 @@ export enum PlanLimitTypes {
   // were merged in here). Retention governs the automation_executions log.
   LIMIT_AUTOMATION_RUN = 'limit_automation_run',
   LIMIT_AUTOMATION_RETENTION = 'limit_automation_retention',
+  // Recipients emailed by workflows, scripts and agents per UTC day.
+  LIMIT_AUTOMATION_EMAIL_PER_DAY = 'limit_automation_email_per_day',
+  // To, CC and BCC of one such email.
+  LIMIT_AUTOMATION_EMAIL_RECIPIENTS = 'limit_automation_email_recipients',
   LIMIT_WEBHOOK_PER_WORKSPACE = 'limit_webhook',
   LIMIT_EXTENSION_PER_WORKSPACE = 'limit_extension',
   LIMIT_SNAPSHOT_PER_WORKSPACE = 'limit_snapshot',
@@ -556,6 +560,10 @@ export const PlanLimitUpgradeMessages: Record<PlanLimitTypes, string> = {
   [PlanLimitTypes.LIMIT_WORKSPACE_AUDIT_RETENTION]:
     'to increase workspace audit log retention.',
   [PlanLimitTypes.LIMIT_AUTOMATION_RUN]: 'to run more automations.',
+  [PlanLimitTypes.LIMIT_AUTOMATION_EMAIL_PER_DAY]:
+    'to send more automation emails.',
+  [PlanLimitTypes.LIMIT_AUTOMATION_EMAIL_RECIPIENTS]:
+    'to add more recipients to an email.',
   [PlanLimitTypes.LIMIT_AUTOMATION_RETENTION]:
     'to increase automation retention.',
   [PlanLimitTypes.LIMIT_WEBHOOK_PER_WORKSPACE]: 'to add more webhooks.',
@@ -587,8 +595,7 @@ export const PlanLimitUpgradeMessages: Record<PlanLimitTypes, string> = {
     'to add more interfaces in a workspace.',
   [PlanLimitTypes.LIMIT_INTERFACE_PAGE_PER_INTERFACE]:
     'to add more pages in an interface.',
-  [PlanLimitTypes.LIMIT_WORKFLOW_PER_BASE]:
-    'to add more workflows in a base.',
+  [PlanLimitTypes.LIMIT_WORKFLOW_PER_BASE]: 'to add more workflows in a base.',
   [PlanLimitTypes.LIMIT_TEAM_MANAGEMENT]: 'to add more teams in a workspace.',
   [PlanLimitTypes.LIMIT_RLS_POLICIES_PER_TABLE]:
     'to add more row-level security policies per table.',
@@ -715,8 +722,7 @@ export const PlanFeatureUpgradeMessages: Record<PlanFeatureTypes, string> = {
   [PlanFeatureTypes.FEATURE_DOCS_INLINE_COMMENTS]:
     'to use inline comments in documents.',
   [PlanFeatureTypes.FEATURE_DOCS_EXPORT_PDF]: 'to export documents as PDF.',
-  [PlanFeatureTypes.FEATURE_DOCS_PUBLIC_SHARE]:
-    'to share documents publicly.',
+  [PlanFeatureTypes.FEATURE_DOCS_PUBLIC_SHARE]: 'to share documents publicly.',
   [PlanFeatureTypes.FEATURE_DOCUMENT_PERMISSIONS]:
     'to use document permissions.',
   [PlanFeatureTypes.FEATURE_DOC_AI]: 'to use AI features in documents.',

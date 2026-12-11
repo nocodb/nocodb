@@ -36,6 +36,12 @@ export interface WorkflowNodeRunContext<TConfig = any> {
    */
   signal?: AbortSignal;
   /**
+   * The same for one step of one run (execution, node, loop position) across
+   * retries and resumes; unset when a step is tested on its own. Record writes
+   * use it as their idempotency key, so a replayed step doesn't write twice.
+   */
+  stepKey?: string;
+  /**
    * Load an integration by ID (AI, Auth, or any other integration type).
    * Returns an Integration wrapper containing the integration.
    *

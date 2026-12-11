@@ -17,6 +17,7 @@ import { JobsEventService } from '~/modules/jobs/jobs-event.service';
 import { JobStatus } from '~/interface/Jobs';
 import { TelemetryService } from '~/services/telemetry.service';
 import { runInPerfScope } from '~/helpers/perf/perfTripwires';
+import { ncTrace } from '~/helpers/ncTrace';
 
 const NC_WORKER_CONCURRENCY = parseWorkerConcurrency(
   process.env.NC_WORKER_CONCURRENCY,
@@ -118,7 +119,13 @@ export class JobsProcessor {
           workspaceId: job.data?.context?.workspace_id,
           baseId: job.data?.context?.base_id,
         },
-        () => processor[fn](job),
+        () =>
+          ncTrace.span(
+            `job ${jobName}`,
+            { 'job.name': jobName },
+            () => processor[fn](job),
+            { root: true, linkFrom: job.data?.ncTraceParent },
+          ),
       );
       return result;
     } catch (e) {

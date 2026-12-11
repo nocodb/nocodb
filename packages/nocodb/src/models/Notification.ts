@@ -30,12 +30,14 @@ export default class Notification {
       'is_deleted',
     ]);
 
-    return await ncMeta.metaInsert2(
+    const { id } = await ncMeta.metaInsert2(
       RootScopes.ROOT,
       RootScopes.ROOT,
       MetaTable.NOTIFICATION,
       prepareForDb(insertData, 'body'),
     );
+
+    return this.get({ id, fk_user_id: notification.fk_user_id }, ncMeta);
   }
 
   public static async get(

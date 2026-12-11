@@ -104,6 +104,71 @@ export const invalidateChunksAt = <T>(
 }
 
 /**
+ * Where a row that isn't cached belongs among the cached ones: `at` is the index it takes (cached
+ * rows from there shift), `exact` when its neighbours are known, `inside` when it falls between
+ * two adjacent cached rows. Past every cached row, `at` is `total`.
+ * Null when the row can't be compared to any cached row.
+ */
+export const locateRow = (
+  compare: (row: Row) => number | null,
+  cachedRows: Map<number, Row>,
+  total: number,
+): { at: number; exact: boolean; inside: boolean } | null => {
+  const indexes = Array.from(cachedRows.keys()).sort((a, b) => a - b)
+  let compared = 0
+  for (let position = 0; position < indexes.length; position++) {
+    const index = indexes[position]!
+    const row = cachedRows.get(index)!
+    // Flagged out of the view (or unsaved): not in the server's order.
+    if (row.rowMeta.isValidationFailed || row.rowMeta.new) continue
+    const result = compare(row)
+    if (result === null) continue
+    compared++
+    if (result < 0) {
+      const adjacent = position > 0 && indexes[position - 1] === index - 1
+      return adjacent ? { at: index, exact: true, inside: true } : { at: index, exact: index === 0, inside: false }
+    }
+  }
+  if (!compared) return null
+  return { at: total, exact: indexes[indexes.length - 1] === total - 1, inside: false }
+}
+
+/** Moves every cached row at or past `from` by `by`, keeping each row's own index in step. */
+export const shiftCachedRows = (cachedRows: Map<number, Row>, from: number, by: number) => {
+  const moving = Array.from(cachedRows.entries())
+    .filter(([index]) => index >= from)
+    .sort((a, b) => (by > 0 ? b[0] - a[0] : a[0] - b[0]))
+  for (const [index, row] of moving) {
+    row.rowMeta.rowIndex = index + by
+    cachedRows.delete(index)
+    cachedRows.set(index + by, row)
+  }
+}
+
+/**
+ * Unloads every chunk with a slot the cache doesn't hold, so it refetches: a shift
+ * can open a hole at any chunk edge when the cache isn't contiguous, and a loaded chunk's hole
+ * renders as a permanent placeholder. A chunk still loading is left to its fetch.
+ */
+export const invalidateChunksWithHoles = (
+  chunkStates: Array<string | undefined>,
+  cachedRows: Map<number, Row>,
+  total: number,
+  chunkSize: number,
+) => {
+  for (let chunk = 0; chunk < chunkStates.length; chunk++) {
+    if (chunkStates[chunk] !== 'loaded') continue
+    const end = Math.min((chunk + 1) * chunkSize, total)
+    for (let index = chunk * chunkSize; index < end; index++) {
+      if (!cachedRows.has(index)) {
+        chunkStates[chunk] = undefined
+        break
+      }
+    }
+  }
+}
+
+/**
  * The chunks an in-place refresh refetches: those loaded, plus any still holding cached rows
  * though unloaded (a peer delete shifts the rows and unloads their chunk, but they stay on
  * screen). A chunk mid-fetch is left to that fetch. Chunk 0 always counts, so an empty view clears.

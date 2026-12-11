@@ -5,6 +5,20 @@ import { NcAccessSource, NcApiVersion, ProjectRoles } from './enums';
 
 export type NcContextTriggeredVia = 'undo' | 'redo' | 'environment-promote';
 
+/**
+ * Stamped on a workflow run's execution user, so every write the run makes
+ * says which run made it. Explicit rather than read off the identity: a
+ * `run_as: user` run writes as a real person.
+ */
+export interface WorkflowOrigin {
+  workflow_id: string;
+  execution_id?: string;
+  /** Set on an editor test run. */
+  is_test?: boolean;
+  /** The depth a run triggered by this write starts at. */
+  depth: number;
+}
+
 export interface NcContext {
   org_id?: string;
   workspace_id: string;
@@ -25,6 +39,7 @@ export interface NcContext {
     is_agent?: boolean;
     acting_agent?: { id: string; title: string; role_cap?: AgentRoleCap | null };
     agent_chain_depth?: number;
+    workflow_origin?: WorkflowOrigin;
   };
   fk_model_id?: string;
   socket_id?: string;
@@ -144,6 +159,11 @@ export interface NcRequest extends Partial<Request> {
     is_agent?: boolean;
     acting_agent?: { id: string; title: string; role_cap?: AgentRoleCap | null };
     agent_chain_depth?: number;
+    workflow_origin?: WorkflowOrigin;
+    /** The session this JWT belongs to; absent on API tokens and older JWTs. */
+    sid?: string;
+    client?: SessionClient;
+    extra?: SessionExtra;
   };
   ncSiteUrl: string;
   dashboardUrl: string;

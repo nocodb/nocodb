@@ -4807,7 +4807,11 @@
       "hideInitialValues": "Hide initial values",
       "createdThisRecord": "created this record",
       "trashedThisRecord": "moved this record to trash",
-      "restoredThisRecord": "restored this record"
+      "restoredThisRecord": "restored this record",
+      "clickedButton": "clicked {button}",
+      "clickedButtonFailed": "clicked {button}, which failed",
+      "viaAutomation": "via {automation}",
+      "viaAnAutomation": "via an automation"
     },
     "hasRoleInBase": "Has {role} role in project",
     "systemUser": "System user",

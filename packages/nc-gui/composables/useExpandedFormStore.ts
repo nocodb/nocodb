@@ -1013,6 +1013,7 @@ const [useProvideExpandedFormStore, useExpandedFormStore] = useInjectionState(
               const lastDetails = JSON.parse(last.details)
               if (
                 last.user === current.user &&
+                auditOriginKey(last) === auditOriginKey(current) &&
                 dayjs(current.created_at).diff(dayjs(last.created_at), 'second') <= 30 &&
                 lastDetails.link_field_id === details.link_field_id &&
                 lastDetails.ref_table_title === details.ref_table_title
@@ -1044,7 +1045,12 @@ const [useProvideExpandedFormStore, useExpandedFormStore] = useInjectionState(
             }
           } else if (current.op_type === 'DATA_UPDATE' || current.op_type === 'DATA_CASCADE_UPDATE') {
             const last = result.findLast((it) => it.op_type === current.op_type)
-            if (!last || last.user !== current.user || dayjs(current.created_at).diff(dayjs(last.created_at), 'second') > 30) {
+            if (
+              !last ||
+              last.user !== current.user ||
+              auditOriginKey(last) !== auditOriginKey(current) ||
+              dayjs(current.created_at).diff(dayjs(last.created_at), 'second') > 30
+            ) {
               result.push(current)
               continue
             }

@@ -42,6 +42,12 @@ const summary = computed(() => {
     return t('activity.commentThread.updatedLinks', { field: details.value.link_field_title ?? '' })
   }
 
+  if (opType === 'DATA_BUTTON_INVOKE') {
+    return t(details.value.error ? 'labels.audit.clickedButtonFailed' : 'labels.audit.clickedButton', {
+      button: details.value.button_title ?? '',
+    })
+  }
+
   return t('activity.commentThread.updatedRecord')
 })
 </script>

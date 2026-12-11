@@ -490,11 +490,6 @@ export class HooksService {
       NcError.get(context).webhookError(
         e?.message || 'Failed to trigger webhook',
       );
-    } finally {
-      /*this.appHooksService.emit(AppEvents.WEBHOOK_TRIGGER, {
-        hook,
-        req: param.req,
-      });*/
     }
 
     return true;

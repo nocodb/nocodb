@@ -36,6 +36,8 @@ const fieldsChanged = computed(() => {
   }
 })
 
+const buttonClick = computed(() => auditButtonInvoke(props.auditGroup.audit))
+
 function safeGetFromAuditDetails(audit: AuditType, key: string) {
   try {
     return JSON.parse(audit.details || '')[key]
@@ -87,6 +89,7 @@ const createdBy = computed(() => {
               : $t('labels.agentPersonal.viaAnAgent')
           }}
         </span>
+        <GeneralAuditWorkflowVia :audit="props.auditGroup.audit" class="mr-1 rtl:(mr-0 ml-1) text-nc-content-gray-muted" />
         <span v-if="props.auditGroup.audit?.op_type === 'DATA_INSERT'" class="font-weight-500 text-nc-content-gray-subtle2">
           {{ $t('activity.createdARecord') }}
         </span>
@@ -101,6 +104,13 @@ const createdBy = computed(() => {
         </span>
         <span v-else-if="props.auditGroup.audit?.op_type === 'DATA_LINK'" class="font-weight-500 text-nc-content-gray-subtle2">
           {{ $t('activity.updatedOneField') }}
+        </span>
+        <span v-else-if="buttonClick" class="font-weight-500 text-nc-content-gray-subtle2">
+          {{
+            $t(buttonClick.error ? 'labels.audit.clickedButtonFailed' : 'labels.audit.clickedButton', {
+              button: buttonClick.button_title ?? '',
+            })
+          }}
         </span>
       </p>
       <div class="text-xs font-weight-500 text-nc-content-gray-muted">

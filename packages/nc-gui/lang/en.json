@@ -4809,7 +4809,7 @@
       "trashedThisRecord": "moved this record to trash",
       "restoredThisRecord": "restored this record",
       "clickedButton": "clicked {button}",
-      "clickedButtonFailed": "clicked {button}, which failed",
+      "clickedButtonFailed": "clicked {button}, but it couldn't start",
       "viaAutomation": "via {automation}",
       "viaAnAutomation": "via an automation"
     },

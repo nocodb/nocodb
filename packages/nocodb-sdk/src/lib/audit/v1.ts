@@ -872,7 +872,11 @@ export interface DataUnlinkPayload {
   type: RelationTypes;
 }
 
-/** A Button field click on a record, recorded even when its action fails. */
+/**
+ * A Button field click on a record, recorded whether or not its action started.
+ * A webhook delivers and a workflow runs later, as jobs: their outcome is in
+ * their own logs, not here.
+ */
 export interface DataButtonInvokePayload {
   table_title?: string;
   button_id: string;
@@ -883,7 +887,7 @@ export interface DataButtonInvokePayload {
   execution_id?: string;
   /** Interface page the click came from. */
   page_id?: string;
-  /** Error code of a failed click, never its message. */
+  /** Error code when the action couldn't start, never the message. */
   error?: string;
 }
 
@@ -2516,7 +2520,7 @@ const descriptionTemplates = {
     `Button '${
       audit.details?.button_title ?? ''
     }' was clicked on record with ID [${audit.row_id}]${
-      audit.details?.error ? ' and failed' : ''
+      audit.details?.error ? " but couldn't start" : ''
     }`,
   [AuditV1OperationTypes.DATA_SOFT_DELETE]: (
     audit: AuditV1<DataDeletePayload>

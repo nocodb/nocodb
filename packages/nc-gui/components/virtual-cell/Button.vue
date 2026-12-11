@@ -13,6 +13,9 @@ const cellValue = inject(CellValueInj, ref())
 
 const { currentRow, displayValue, changedColumns } = useSmartsheetRowStoreOrThrow()
 
+// Set only inside an open record, where the click shows in its history.
+const expandedFormStore = useExpandedFormStore()
+
 const { generateRows, generatingRows, generatingColumnRows, generatingColumns, aiIntegrations } = useNocoAi()
 
 const { appInfo } = useGlobal()
@@ -298,6 +301,8 @@ const triggerAction = async () => {
       })
     } finally {
       isLoading.value = false
+      // A click changes no field, so nothing else reloads the record's history.
+      expandedFormStore?.loadAudits(undefined, false)
     }
   } else if (colOptions.type === ButtonActionsType.Ai) {
     await generate()

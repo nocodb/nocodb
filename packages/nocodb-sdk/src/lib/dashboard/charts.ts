@@ -313,7 +313,8 @@ export interface FunnelStageAggregate {
 export interface FunnelStage {
   name: string;
   /**
-   * Null = unknown: no records (or no values) to aggregate.
+   * Null = unknown: the stage has records but none holds a value to sum. A
+   * stage with no records is 0.
    */
   value: number | null;
   /** Records this stage's value covers, per the population. */
@@ -365,8 +366,8 @@ function aggregatesByStage(
 }
 
 /**
- * Order the aggregates into `stages` (the funnel order), keep missing stages as
- * unknown, accumulate for `reached`, and add the conversions. An aggregate for
+ * Order the aggregates into `stages` (the funnel order), count a stage with no
+ * records as 0, accumulate for `reached`, and add the conversions. An aggregate for
  * a title not in `stages` is ignored.
  */
 export function buildFunnelStages(
@@ -378,7 +379,8 @@ export function buildFunnelStages(
 
   const current = stages.map((stage) => ({
     name: stage,
-    value: byStage.get(stage)?.value ?? null,
+    // No row = no records, which is a real 0; a row with a null value stays unknown
+    value: byStage.has(stage) ? byStage.get(stage)!.value : 0,
     count: byStage.get(stage)?.count ?? 0,
   }));
 

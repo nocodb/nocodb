@@ -346,7 +346,8 @@ const getDefaultChartConfig = (
           value: {
             type: 'count' as const,
           },
-          population: 'current' as const,
+          // Reached: the share between stages is then a real conversion
+          population: 'reached' as const,
         },
         appearance: {
           size: 'medium' as const,

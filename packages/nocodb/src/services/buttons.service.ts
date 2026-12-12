@@ -79,9 +79,8 @@ export class ButtonsService {
     if (!row) NcError.get(context).recordNotFound(rowId);
 
     if (!(await this.isButtonEnabledForRow(context, model, button, row, req))) {
-      NcError.get(context).badRequest(
-        'This button is disabled for this record',
-      );
+      // 403, so a client can tell a refusal from a server that can't run the button.
+      NcError.get(context).forbidden('This button is disabled for this record');
     }
 
     return await this.dispatch(context, {

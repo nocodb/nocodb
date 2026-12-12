@@ -221,6 +221,38 @@ export async function generateAuditV1Payload<T = any>(
       }
     : detailsWithOrigin;
 
+  // Ids only, like the agent: viewers read record history but can't list workflows.
+  const workflowOrigin =
+    req?.user?.workflow_origin ?? context?.user?.workflow_origin;
+  const detailsWithWorkflow = workflowOrigin?.workflow_id
+    ? {
+        ...detailsWithAgent,
+        workflow: {
+          id: workflowOrigin.workflow_id,
+          ...(workflowOrigin.execution_id
+            ? { execution_id: workflowOrigin.execution_id }
+            : {}),
+        },
+      }
+    : detailsWithAgent;
+
+  // Set only by a verified button run (script token or server-side AI write).
+  const buttonOrigin = req?.user?.button_origin ?? context?.user?.button_origin;
+  const detailsWithButton = buttonOrigin?.id
+    ? {
+        ...detailsWithWorkflow,
+        button: {
+          id: buttonOrigin.id,
+          ...(buttonOrigin.script_id
+            ? { script_id: buttonOrigin.script_id }
+            : {}),
+          ...(buttonOrigin.execution_id
+            ? { execution_id: buttonOrigin.execution_id }
+            : {}),
+        },
+      }
+    : detailsWithWorkflow;
+
   return {
     user: req?.user?.email,
     ip: req?.ip,
@@ -234,7 +266,7 @@ export async function generateAuditV1Payload<T = any>(
     fk_model_id: params.fk_model_id ?? context?.fk_model_id,
     row_id: context?.row_id ?? params.row_id,
     op_type: opType,
-    details: detailsWithAgent,
+    details: detailsWithButton,
     version: 1,
     fk_parent_id: id === req?.ncParentAuditId ? null : req?.ncParentAuditId,
     // For anonymous public submissions, preserve which shared view/form the

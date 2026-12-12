@@ -587,6 +587,8 @@ export interface ExecuteActionJobData extends JobData {
   modelId?: string;
   viewId?: string;
   scriptId: string;
+  /** The Script button field this run was started from, if any. */
+  buttonId?: string;
 }
 
 export interface ReseatSubscriptionJobData extends JobData {

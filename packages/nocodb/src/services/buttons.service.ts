@@ -8,6 +8,7 @@ import {
 import type { NcContext, NcRequest } from '~/interface/config';
 import type { ButtonColumn, LinkToAnotherRecordColumn } from '~/models';
 import { NcError } from '~/helpers/catchError';
+import { insertButtonInvokeAudit } from '~/helpers/buttonInvokeAudit';
 import { Column, Model, Source } from '~/models';
 import { DatasService } from '~/services/datas.service';
 import { HooksService } from '~/services/hooks.service';
@@ -90,7 +91,37 @@ export class ButtonsService {
       rowId,
       req,
       page,
-    });
+    }: {
+      model: Model;
+      button: ButtonColumn;
+      rowId: string;
+      req: NcRequest;
+      page?: { id: string; title?: string | null };
+    },
+    run: () => Promise<ButtonDispatchOutcome>,
+  ): Promise<ButtonDispatchOutcome> {
+    let outcome: ButtonDispatchOutcome | undefined;
+    let failed = false;
+    let error: unknown;
+    try {
+      outcome = await run();
+      return outcome;
+    } catch (e) {
+      failed = true;
+      error = e;
+      throw e;
+    } finally {
+      await insertButtonInvokeAudit(context, {
+        model,
+        button,
+        rowId,
+        req,
+        page,
+        executionId: outcome?.executionId,
+        failed,
+        error,
+      });
+    }
   }
 
   protected async dispatch(

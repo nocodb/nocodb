@@ -869,6 +869,49 @@ export interface DataUnlinkPayload {
   type: RelationTypes;
 }
 
+/**
+ * A Button field click on a record, recorded whether or not its action started.
+ * A webhook delivers and a workflow runs later, as jobs: their outcome is in
+ * their own logs, not here.
+ */
+export interface DataButtonInvokePayload {
+  table_title?: string;
+  button_id: string;
+  button_title: string;
+  button_type: ButtonActionsType;
+  hook_id?: string;
+  workflow_id?: string;
+  script_id?: string;
+  execution_id?: string;
+  /** Interface page the click came from. */
+  page_id?: string;
+  /** Error code when the action couldn't start, never the message. */
+  error?: string;
+}
+
+/**
+ * `details.workflow` on a row a workflow run wrote. Ids only: viewers can read
+ * record history but not list workflows.
+ */
+export interface AuditWorkflowProvenance {
+  id: string;
+  execution_id?: string;
+}
+
+/** Carries a Script button run's token on the calls the script makes. */
+export const NC_BUTTON_RUN_HEADER = 'xc-button-run';
+
+/**
+ * `details.button` on a row a button's Script or AI action wrote. Ids only:
+ * the title is read from the table's fields, which viewers can list.
+ */
+export interface AuditButtonProvenance {
+  id: string;
+  script_id?: string;
+  /** Ties the writes to the click row of the same run; a server-side bulk run has none. */
+  execution_id?: string;
+}
+
 export interface UpdatePayload {
   modifications?: Record<string, unknown>;
   previous_state: Record<string, unknown>;

@@ -331,6 +331,8 @@ export interface FunnelStage {
   count: number;
   /** value ÷ the previous stage's value. Null for the first stage, a `current` funnel, an unknown either side, or a previous of 0 or less. */
   conversion_from_previous: number | null;
+  /** The stage option's colour, as the SingleSelect field shows it. Set by the widget data API. */
+  color?: string | null;
 }
 
 /** A funnel's stages are a SingleSelect's options — no other field can be its stage field. */

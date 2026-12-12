@@ -5,7 +5,7 @@ import {
   WidgetType,
   WidgetTypes,
 } from '.';
-import { isFunnelStageColumn } from './charts';
+import { DEFAULT_FUNNEL_POPULATION, isFunnelStageColumn } from './charts';
 import { ColumnType } from '~/lib/Api';
 import UITypes from '~/lib/UITypes';
 import { isSystemColumn } from '~/lib/helperFunctions';
@@ -346,8 +346,7 @@ const getDefaultChartConfig = (
           value: {
             type: 'count' as const,
           },
-          // Reached: the share between stages is then a real conversion
-          population: 'reached' as const,
+          population: DEFAULT_FUNNEL_POPULATION,
         },
         appearance: {
           size: 'medium' as const,

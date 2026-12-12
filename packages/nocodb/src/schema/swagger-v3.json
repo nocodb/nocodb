@@ -18534,7 +18534,7 @@
       },
       "WidgetOptionsFunnel": {
         "type": "object",
-        "description": "Options for a funnel chart widget (type=chart, chart_type=funnel). One stage per option of a SingleSelect field, in the field's option order. In the widget data each stage carries `value` (0 for a stage with no records; null when its records have nothing to sum), `count` and `conversion_from_previous` (a ratio, null for the first stage, when either side is unknown, or when the previous value is 0 or less).",
+        "description": "Options for a funnel chart widget (type=chart, chart_type=funnel). One stage per option of a SingleSelect field, in the field's option order. In the widget data each stage carries `value` (0 for a stage with no records; null when its records have nothing to sum), `count` and `conversion_from_previous` (a ratio, null for the first stage, for a `current` funnel, when either side is unknown, or when the previous value is 0 or less).",
         "properties": {
           "chart_type": { "type": "string", "enum": ["funnel"] },
           "data_source": { "type": "string", "enum": ["table", "view", "filter"] },

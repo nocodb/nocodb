@@ -231,6 +231,16 @@ export interface TreemapChartConfig extends BaseChartConfig {
  */
 export type FunnelPopulation = 'current' | 'reached';
 
+/** A funnel saved without a population counts `reached`: only then are the ratios between stages conversions. */
+export const DEFAULT_FUNNEL_POPULATION: FunnelPopulation = 'reached';
+
+/** The population a funnel's data block counts — the one place the default is applied. */
+export function funnelPopulationOf(data?: {
+  population?: FunnelPopulation | null;
+}): FunnelPopulation {
+  return data?.population ?? DEFAULT_FUNNEL_POPULATION;
+}
+
 export interface FunnelChartDataConfig {
   /**
    * Stages are the options of this SingleSelect field, in the field's option
@@ -319,7 +329,7 @@ export interface FunnelStage {
   value: number | null;
   /** Records this stage's value covers, per the population. */
   count: number;
-  /** value ÷ the previous stage's value. Null for the first stage, an unknown either side, or a previous of 0 or less. */
+  /** value ÷ the previous stage's value. Null for the first stage, a `current` funnel, an unknown either side, or a previous of 0 or less. */
   conversion_from_previous: number | null;
 }
 
@@ -373,7 +383,7 @@ function aggregatesByStage(
 export function buildFunnelStages(
   stages: string[],
   aggregates: FunnelStageAggregate[],
-  population: FunnelPopulation = 'current'
+  population: FunnelPopulation
 ): FunnelStage[] {
   const byStage = aggregatesByStage(stages, aggregates);
 
@@ -405,10 +415,13 @@ export function buildFunnelStages(
       .reverse();
   }
 
+  // In `current` the ratio between stages is not a conversion, so none is returned
   return values.map((stage, index) => ({
     ...stage,
     conversion_from_previous:
-      index === 0 ? null : funnelRatio(stage.value, values[index - 1].value),
+      index === 0 || population !== 'reached'
+        ? null
+        : funnelRatio(stage.value, values[index - 1].value),
   }));
 }
 

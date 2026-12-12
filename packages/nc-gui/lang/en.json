@@ -7763,7 +7763,7 @@
     "workflowTriggerEditorsOnly": "Only editors and above can trigger manual workflows",
     "chartIncludeOthers": "Combine categories beyond the limit into a single Others category instead of dropping them.",
     "funnelConversionNeedsReached": "Conversion shows only when Stage includes is set to Reached stage.",
-    "funnelStageField": "Stages are the options of a single select field, in the order the field lists them. Unchecked options and their records are left out, so Reached totals do not count them.",
+    "funnelStageField": "Stages are the options of a single select field, in the order the field lists them. Unchecked options and their records are left out, so Reached totals do not count them. Uncheck an outcome such as Lost: with Reached stage, its records would count as having reached every stage before it.",
     "funnelPopulation": "Which records each stage counts or sums. In stage now: records whose stage field holds that stage now. Reached stage: also records that have moved past it. Conversion between stages shows for Reached stage only.",
     "funnelSummarySum": "Only sum: conversion between stages compares additive values.",
     "sideLabelsNeedSingleFieldRows": "Not available while a row holds more than one field.",

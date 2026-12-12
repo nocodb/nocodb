@@ -62,6 +62,7 @@ export const WidgetChartLabelMap = {
   [ChartTypes.DONUT]: 'Donut Chart',
   [ChartTypes.SCATTER]: 'Scatter Plot',
   [ChartTypes.TREEMAP]: 'Treemap',
+  [ChartTypes.FUNNEL]: 'Funnel Chart',
   [WidgetTypes.TABLE]: 'Table',
   [WidgetTypes.METRIC]: 'Metric',
   [WidgetTypes.GAUGE]: 'Gauge',

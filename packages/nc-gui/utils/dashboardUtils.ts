@@ -6,6 +6,7 @@ export const chartIconMap = {
   [ChartTypes.PIE]: 'ncChartPie',
   [ChartTypes.DONUT]: 'ncChartDonut',
   [ChartTypes.SCATTER]: 'ncChartScatterPlot',
+  [ChartTypes.FUNNEL]: 'ncFunnelChart',
 }
 
 export const textIconMap = {

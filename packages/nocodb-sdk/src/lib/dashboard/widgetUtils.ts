@@ -333,6 +333,35 @@ const getDefaultChartConfig = (
         },
       };
 
+    case ChartTypes.FUNNEL:
+      return {
+        ...baseConfig,
+        chartType: ChartTypes.FUNNEL,
+        data: {
+          category: {
+            // Stages come from a SingleSelect's options — no other type qualifies
+            column_id:
+              columns?.find((col) => col.uidt === UITypes.SingleSelect)?.id ??
+              '',
+            excludedStages: [],
+          },
+          value: {
+            type: 'count' as const,
+          },
+          population: 'current' as const,
+        },
+        appearance: {
+          size: 'medium' as const,
+          showValueInChart: true,
+          showConversionInChart: true,
+          colorSchema: 'default' as const,
+        },
+        permissions: {
+          allowUserToPrint: true,
+          allowUsersToViewRecords: false,
+        },
+      };
+
     default:
       return {
         ...baseConfig,

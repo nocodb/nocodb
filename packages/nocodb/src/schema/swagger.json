@@ -28256,6 +28256,7 @@
           },
           "rollup_formula": {
             "type": "string",
+            "nullable": true,
             "description": "Formula over `values` (the linked records' values), required when rollup_function is `formula`",
             "example": "SUM(values) * 1.1"
           },

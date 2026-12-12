@@ -1,5 +1,16 @@
 import type { AttachmentType } from 'nocodb-sdk'
 import { getI18n } from '~/plugins/a.i18n'
+import { isImage } from '~/utils/fileUtils'
+
+/**
+ * A file known not to be an image (a PDF, a video), so it has no image to preview. A file of
+ * unknown type (no mime type, `application/octet-stream`) or named like an image keeps its preview.
+ */
+const isKnownNonImage = (item: Record<string, any>) => {
+  const mimetype = item?.mimetype || item?.type
+  if (typeof mimetype !== 'string' || !mimetype || mimetype === 'application/octet-stream') return false
+  return !mimetype.startsWith('image/') && !isImage(item?.title ?? '')
+}
 
 const useAttachment = () => {
   const { appInfo } = useGlobal()
@@ -20,6 +31,11 @@ const useAttachment = () => {
 
     if (thumbnail && item?.thumbnails && item.thumbnails[thumbnail]) {
       res.push(getPossibleAttachmentSrc(item.thumbnails[thumbnail])[0])
+    } else if (thumbnail && isKnownNonImage(item)) {
+      // Thumbnails are only generated for images, and every source below is the full file
+      // (a PDF, a video), which a preview would download only to fail decoding it as an image.
+      // Return none so the caller shows the file type icon straight away.
+      return res
     }
     if (item?.data) res.push(item.data)
     if (item?.file) res.push(window.URL.createObjectURL(item.file))

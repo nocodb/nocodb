@@ -27,7 +27,7 @@ export interface NcContext {
     acting_agent?: { id: string; title: string; role_cap?: AgentRoleCap | null };
     agent_chain_depth?: number;
     workflow_origin?: WorkflowOrigin;
-    /** Set when a verified button run (script or AI) makes the write. */
+    /** Set when the request carries a valid button run token (script) or an AI button run makes the write. */
     button_origin?: AuditButtonProvenance;
   };
   fk_model_id?: string;
@@ -149,7 +149,7 @@ export interface NcRequest extends Partial<Request> {
     acting_agent?: { id: string; title: string; role_cap?: AgentRoleCap | null };
     agent_chain_depth?: number;
     workflow_origin?: WorkflowOrigin;
-    /** Set when a verified button run (script or AI) makes the write. */
+    /** Set when the request carries a valid button run token (script) or an AI button run makes the write. */
     button_origin?: AuditButtonProvenance;
     /** The session this JWT belongs to; absent on API tokens and older JWTs. */
     sid?: string;

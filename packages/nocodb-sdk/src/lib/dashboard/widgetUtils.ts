@@ -5,6 +5,7 @@ import {
   WidgetType,
   WidgetTypes,
 } from '.';
+import { DEFAULT_FUNNEL_POPULATION, defaultFunnelStageColumn } from './charts';
 import { ColumnType } from '~/lib/Api';
 import UITypes from '~/lib/UITypes';
 import { isSystemColumn } from '~/lib/helperFunctions';
@@ -325,6 +326,32 @@ const getDefaultChartConfig = (
         appearance: {
           size: 'medium' as const,
           showValueInChart: true,
+          colorSchema: 'default' as const,
+        },
+        permissions: {
+          allowUserToPrint: true,
+          allowUsersToViewRecords: false,
+        },
+      };
+
+    case ChartTypes.FUNNEL:
+      return {
+        ...baseConfig,
+        chartType: ChartTypes.FUNNEL,
+        data: {
+          category: {
+            column_id: defaultFunnelStageColumn(columns)?.id ?? '',
+            excludedStages: [],
+          },
+          value: {
+            type: 'count' as const,
+          },
+          population: DEFAULT_FUNNEL_POPULATION,
+        },
+        appearance: {
+          size: 'medium' as const,
+          showValueInChart: true,
+          showConversionInChart: true,
           colorSchema: 'default' as const,
         },
         permissions: {

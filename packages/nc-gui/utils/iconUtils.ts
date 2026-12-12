@@ -419,6 +419,7 @@ import NcBarChart2Icon from '~icons/nc-icons-v2/bar-chart-2.svg'
 import NcDonutChartIcon from '~icons/nc-icons-v2/donut-chart.svg'
 import NcScatterChartIcon from '~icons/nc-icons-v2/scatter-chart.svg'
 import NcTreemapChartIcon from '~icons/nc-icons-v2/treemap-chart.svg'
+import NcFunnelChartIcon from '~icons/nc-icons-v2/funnel-chart.svg'
 import NcGitPullRequestIcon from '~icons/nc-icons-v2/git-pull-request.svg'
 import NcMinimizeIcon from '~icons/nc-icons-v2/minimize.svg'
 import NcMinusSquareIcon from '~icons/nc-icons-v2/minus-square.svg'
@@ -1595,6 +1596,7 @@ export const iconMap = {
   'ncDonutChart': NcDonutChartIcon,
   'ncScatterChart': NcScatterChartIcon,
   'ncTreemapChart': NcTreemapChartIcon,
+  'ncFunnelChart': NcFunnelChartIcon,
   'ncGitPullRequest': NcGitPullRequestIcon,
   'ncMinimize': NcMinimizeIcon,
   'ncMinusSquare': NcMinusSquareIcon,

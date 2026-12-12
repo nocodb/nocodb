@@ -18532,6 +18532,51 @@
         },
         "required": ["chart_type"]
       },
+      "WidgetOptionsFunnel": {
+        "type": "object",
+        "description": "Options for a funnel chart widget (type=chart, chart_type=funnel). One stage per option of a SingleSelect field, in the field's option order. In the widget data each stage carries `value` (0 for a stage with no records; null when its records have nothing to sum), `count`, `color` (the stage option's colour) and `conversion_from_previous` (a ratio, null for the first stage, for a `current` funnel, when either side is unknown, or when the previous value is 0 or less).",
+        "properties": {
+          "chart_type": { "type": "string", "enum": ["funnel"] },
+          "data_source": { "type": "string", "enum": ["table", "view", "filter"] },
+          "data": {
+            "type": "object",
+            "properties": {
+              "category": {
+                "type": "object",
+                "properties": {
+                  "field_id": { "type": "string", "description": "SingleSelect field whose options are the stages. Records with an empty stage are not counted." },
+                  "excluded_stages": { "type": "array", "items": { "type": "string" }, "description": "Option titles left out of the funnel, e.g. \"Lost\"." }
+                },
+                "required": ["field_id"]
+              },
+              "value": {
+                "type": "object",
+                "properties": {
+                  "type": { "type": "string", "enum": ["count", "summary"] },
+                  "field_id": { "type": "string", "description": "Numeric field to sum. Required when type is 'summary'." },
+                  "aggregation": { "type": "string", "enum": ["sum"], "description": "Required when type is 'summary'. Only 'sum': conversion between stages needs an additive value." }
+                },
+                "required": ["type"]
+              },
+              "population": {
+                "type": "string",
+                "enum": ["current", "reached"],
+                "description": "Which records a stage counts. 'reached' (default): records at this stage or any later one. 'current': records whose stage field holds this stage now."
+              }
+            }
+          },
+          "appearance": {
+            "type": "object",
+            "properties": {
+              "size": { "type": "string", "enum": ["small", "medium", "large"] },
+              "show_value_in_chart": { "type": "boolean" },
+              "show_conversion_in_chart": { "type": "boolean" },
+              "color_schema": { "type": "string", "enum": ["default", "classic", "vibrant", "pastel", "earth", "monoBlue", "custom"] }
+            }
+          }
+        },
+        "required": ["chart_type"]
+      },
       "WidgetOptionsText": {
         "type": "object",
         "description": "Options for a text widget (type=text). Formatting is nested inside appearance.",
@@ -18601,7 +18646,7 @@
             "description": "Type of the widget. `gauge`, `table` and `pivot` widgets are returned here but cannot yet be created or updated through this API — create them in the dashboard editor."
           },
           "options": {
-            "description": "Widget configuration. Structure depends on widget type. The branches below cover `metric`, `text`, `iframe` and `chart` with `chart_type` pie, donut, bar, line or scatter. A `gauge`, `table` or `pivot` widget, or a chart with `chart_type: treemap`, is returned with an options shape that is not modelled here yet and matches the open branch instead.",
+            "description": "Widget configuration. Structure depends on widget type. The branches below cover `metric`, `text`, `iframe` and `chart` with `chart_type` pie, donut, bar, line, scatter or funnel. A `gauge`, `table` or `pivot` widget, or a chart with `chart_type: treemap`, is returned with an options shape that is not modelled here yet and matches the open branch instead.",
             "anyOf": [
               { "$ref": "#/components/schemas/WidgetOptionsMetric" },
               { "$ref": "#/components/schemas/WidgetOptionsPieChart" },
@@ -18609,6 +18654,7 @@
               { "$ref": "#/components/schemas/WidgetOptionsBarChart" },
               { "$ref": "#/components/schemas/WidgetOptionsLineChart" },
               { "$ref": "#/components/schemas/WidgetOptionsScatter" },
+              { "$ref": "#/components/schemas/WidgetOptionsFunnel" },
               { "$ref": "#/components/schemas/WidgetOptionsText" },
               { "$ref": "#/components/schemas/WidgetOptionsIframe" },
               { "type": "object", "description": "Options for a widget type whose shape is not modelled above." }
@@ -18750,6 +18796,9 @@
               },
               {
                 "$ref": "#/components/schemas/WidgetOptionsScatter"
+              },
+              {
+                "$ref": "#/components/schemas/WidgetOptionsFunnel"
               }
             ]
           },
@@ -18832,6 +18881,9 @@
               },
               {
                 "$ref": "#/components/schemas/WidgetOptionsScatter"
+              },
+              {
+                "$ref": "#/components/schemas/WidgetOptionsFunnel"
               }
             ]
           },

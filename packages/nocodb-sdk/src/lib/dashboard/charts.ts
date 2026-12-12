@@ -340,19 +340,23 @@ export function isFunnelStageColumn(column: { uidt?: string | null }) {
   return column.uidt === UITypes.SingleSelect;
 }
 
+/** A SingleSelect with at least one option — one a funnel can draw stages from. */
+export function hasFunnelStages(column: {
+  uidt?: string | null;
+  colOptions?: unknown;
+}) {
+  return (
+    isFunnelStageColumn(column) &&
+    ((column.colOptions as { options?: unknown[] } | undefined)?.options
+      ?.length ?? 0) > 0
+  );
+}
+
 /** The stage field a new funnel defaults to: the first SingleSelect with options, else the first SingleSelect. */
 export function defaultFunnelStageColumn<
   T extends { uidt?: string | null; colOptions?: unknown }
 >(columns: T[] = []): T | undefined {
-  const stageColumns = columns.filter(isFunnelStageColumn);
-
-  return (
-    stageColumns.find(
-      (column) =>
-        ((column.colOptions as { options?: unknown[] } | undefined)?.options
-          ?.length ?? 0) > 0
-    ) ?? stageColumns[0]
-  );
+  return columns.find(hasFunnelStages) ?? columns.find(isFunnelStageColumn);
 }
 
 function funnelRatio(value: number | null, base: number | null) {

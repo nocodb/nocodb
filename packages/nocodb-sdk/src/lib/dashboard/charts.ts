@@ -254,7 +254,7 @@ export interface FunnelChartDataConfig {
         /** Sum only: conversion between stages needs an additive value. */
         aggregation: NumericalAggregations.Sum;
       };
-  /** Absent = `current`. */
+  /** Absent = `reached`. */
   population?: FunnelPopulation;
 }
 

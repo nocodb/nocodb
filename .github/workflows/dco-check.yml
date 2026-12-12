@@ -10,6 +10,10 @@ on:
       - "packages/nc-lib-gui/**"
       - "packages/nocodb/**"
 
+permissions:
+  contents: read
+  pull-requests: read
+
 jobs:
   commits_check_job:
     runs-on: ubuntu-22.04

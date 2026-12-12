@@ -18561,7 +18561,7 @@
               "population": {
                 "type": "string",
                 "enum": ["current", "reached"],
-                "description": "Which records a stage counts. 'current' (default): records whose stage field holds this stage now. 'reached': records at this stage or any later one."
+                "description": "Which records a stage counts. 'reached' (default): records at this stage or any later one. 'current': records whose stage field holds this stage now."
               }
             }
           },

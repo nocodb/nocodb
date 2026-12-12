@@ -2667,6 +2667,7 @@
     "funnelStageNoValues": "No values",
     "funnelRecordCount": "{count} record | {count} records",
     "funnelConversionFromPrevious": "From previous stage",
+    "funnelConversionTo": "Conversion to {stage}",
     "funnelNoSingleSelectField": "Add a single select field — its options become the stages",
     "interfacePivotRows": "Rows",
     "interfacePivotColumns": "Columns",

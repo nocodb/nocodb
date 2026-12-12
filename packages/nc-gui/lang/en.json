@@ -7763,7 +7763,7 @@
     "workflowButtonTriggerFieldReadOnly": "The Button field connected to this trigger can only be changed from the field's settings",
     "workflowTriggerEditorsOnly": "Only editors and above can trigger manual workflows",
     "chartIncludeOthers": "Combine categories beyond the limit into a single Others category instead of dropping them.",
-    "funnelStageField": "Stages are the options of a single select field, in the order the field lists them. Unchecked options are left out.",
+    "funnelStageField": "Stages are the options of a single select field, in the order the field lists them. Unchecked options and their records are left out, so Reached totals do not count them.",
     "funnelPopulation": "Which records each stage counts or sums. In stage now: records whose stage field holds that stage now. Reached stage: also records that have moved past it.",
     "funnelSummarySum": "Only sum: conversion between stages compares additive values.",
     "sideLabelsNeedSingleFieldRows": "Not available while a row holds more than one field.",

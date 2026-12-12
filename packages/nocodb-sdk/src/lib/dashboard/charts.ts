@@ -1,4 +1,5 @@
 import { WidgetDataSourceTypes } from './';
+import UITypes from '~/lib/UITypes';
 import {
   type AllAggregations,
   type NumericalAggregations,
@@ -319,6 +320,11 @@ export interface FunnelStage {
   count: number;
   /** value ÷ the previous stage's value. Null for the first stage, an unknown either side, or a previous of 0 or less. */
   conversion_from_previous: number | null;
+}
+
+/** A funnel's stages are a SingleSelect's options — no other field can be its stage field. */
+export function isFunnelStageColumn(column: { uidt?: string | null }) {
+  return column.uidt === UITypes.SingleSelect;
 }
 
 function funnelRatio(value: number | null, base: number | null) {

@@ -5,6 +5,7 @@ import {
   WidgetType,
   WidgetTypes,
 } from '.';
+import { isFunnelStageColumn } from './charts';
 import { ColumnType } from '~/lib/Api';
 import UITypes from '~/lib/UITypes';
 import { isSystemColumn } from '~/lib/helperFunctions';
@@ -339,10 +340,7 @@ const getDefaultChartConfig = (
         chartType: ChartTypes.FUNNEL,
         data: {
           category: {
-            // Stages come from a SingleSelect's options — no other type qualifies
-            column_id:
-              columns?.find((col) => col.uidt === UITypes.SingleSelect)?.id ??
-              '',
+            column_id: columns?.find(isFunnelStageColumn)?.id ?? '',
             excludedStages: [],
           },
           value: {

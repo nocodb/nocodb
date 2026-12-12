@@ -237,7 +237,7 @@ export async function generateAuditV1Payload<T = any>(
     : detailsWithAgent;
 
   // Set only by a verified button run (script token or server-side AI write).
-  const buttonOrigin = req?.user?.button_origin ?? context?.user?.button_origin;
+  const buttonOrigin = req?.user?.button_origin;
   const detailsWithButton = buttonOrigin?.id
     ? {
         ...detailsWithWorkflow,

@@ -27,8 +27,6 @@ export interface NcContext {
     acting_agent?: { id: string; title: string; role_cap?: AgentRoleCap | null };
     agent_chain_depth?: number;
     workflow_origin?: WorkflowOrigin;
-    /** Set when the request carries a valid button run token (script) or an AI button run makes the write. */
-    button_origin?: AuditButtonProvenance;
   };
   fk_model_id?: string;
   socket_id?: string;

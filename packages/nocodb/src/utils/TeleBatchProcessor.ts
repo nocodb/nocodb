@@ -18,9 +18,12 @@ class TeleBatchProcessor {
 
     if (this.batch.length >= this.flushAt) {
       this.flushBackground();
+      return;
     }
 
-    if (this.flushInterval) {
+    // one pending timer per batch: scheduling on every capture leaked all but
+    // the last handle
+    if (this.flushInterval && !this.timeoutRef) {
       this.timeoutRef = setTimeout(() => {
         this.flushBackground();
       }, this.flushInterval).unref();

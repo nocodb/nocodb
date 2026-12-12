@@ -18,7 +18,12 @@ export class GlobalGuard extends AuthGuard(['jwt']) {
 
     const req = context.switchToHttp().getRequest();
 
-    if (req.headers?.['xc-auth'] || req.cookies?.nc_token) {
+    // A shared base request leaves out xc-auth on purpose: it runs as the
+    // share, not as the user whose session cookie rides along.
+    const useSessionCookie =
+      req.cookies?.nc_token && !req.headers?.['xc-shared-base-id'];
+
+    if (req.headers?.['xc-auth'] || useSessionCookie) {
       try {
         result = await this.extractBoolVal(super.canActivate(context));
         if (result && req.context) {

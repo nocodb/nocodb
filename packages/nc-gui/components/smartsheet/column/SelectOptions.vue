@@ -125,17 +125,28 @@ const maxSelections = computed<number | null>({
 
 const isMaxSelectionsEnabled = ref(maxSelections.value !== null)
 
-// A type change resets meta, so the switch must follow it instead of staying on with no number
+// What is typed; meta only receives it once it is a valid cap
+const maxSelectionsInput = ref(maxSelections.value === null ? '' : String(maxSelections.value))
+
+watch(maxSelectionsInput, (text) => {
+  maxSelections.value = normalizeMaxSelections(text)
+})
+
+// A type change resets meta, so the switch and the input must follow it
 watch(
   () => vModel.value.uidt,
   () => {
     isMaxSelectionsEnabled.value = maxSelections.value !== null
+    maxSelectionsInput.value = maxSelections.value === null ? '' : String(maxSelections.value)
   },
 )
 
 function onMaxSelectionsToggle(enabled: boolean) {
   // off means no limit
-  if (!enabled) maxSelections.value = null
+  if (!enabled) {
+    maxSelections.value = null
+    maxSelectionsInput.value = ''
+  }
 }
 
 const isKanban = inject(IsKanbanInj, ref(false))
@@ -991,12 +1002,13 @@ defineExpose({
         :label="$t('labels.maximumSelections')"
         class="!mb-0"
       >
-        <a-input-number
-          v-model:value="maxSelections"
+        <a-input
+          v-model:value="maxSelectionsInput"
+          type="number"
           :min="1"
-          :precision="0"
+          :step="1"
           :placeholder="$t('placeholder.maxSelections')"
-          class="!w-full nc-max-selections-input"
+          class="nc-max-selections-input nc-input-shadow !rounded-lg"
           data-testid="nc-max-selections-input"
         />
         <div class="mt-1 text-xs text-nc-content-gray-muted">{{ $t('labels.maximumSelectionsSubtext') }}</div>

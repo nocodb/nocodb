@@ -7445,11 +7445,10 @@ class BaseModelSqlv2 implements IBaseModelSqlV2 {
   }
 
   /**
-   * Rejects a MultiSelect value with more options than the column's
-   * `maxSelections`. With `prevRow`, a value that does not grow the cell is
-   * allowed, so an over-limit cell (limit lowered later) can still be trimmed.
-   * Paths with no previous row to compare (insert, upsert, update-all) apply
-   * the plain limit.
+   * Rejects a MultiSelect value above the column's `maxSelections`. With
+   * `prevRow` (updates), a value that does not grow the cell is allowed so an
+   * over-limit cell can be trimmed. Paths that validate before reading the
+   * stored row (insert, upsert, update-all) apply the plain limit.
    */
   protected validateMaxSelections(
     column: Column<any>,

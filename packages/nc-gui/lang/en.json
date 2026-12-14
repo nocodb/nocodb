@@ -3577,6 +3577,7 @@
     "editTableDescription": "Edit table description",
     "editFieldDescription": "Edit field description",
     "convertToNewLink": "Upgrade field",
+    "convertToRegularField": "Convert to regular field",
     "urlFormula": "URL Formula",
     "visibilityCondition": "Visibility condition",
     "selectIcon": "none",

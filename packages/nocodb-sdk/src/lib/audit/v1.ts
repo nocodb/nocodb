@@ -911,7 +911,7 @@ export const NC_BUTTON_RUN_HEADER = 'xc-button-run';
 export interface AuditButtonProvenance {
   id: string;
   script_id?: string;
-  /** Ties the writes to the click row of the same run; a bulk run's writes share one id, its click rows have their own. */
+  /** Ties the writes to the click row of the same run, and to its script run record. A bulk run's writes and click rows all share one id. */
   execution_id?: string;
 }
 

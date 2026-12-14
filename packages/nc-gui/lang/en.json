@@ -4857,7 +4857,24 @@
       "viaAutomation": "via {automation}",
       "viaAnAutomation": "via an automation",
       "viaButton": "via {button}",
-      "viaAButton": "via a button"
+      "viaAButton": "via a button",
+      "viewRun": "View run",
+      "scriptRun": {
+        "title": "Script run",
+        "started": "Started",
+        "duration": "Duration",
+        "output": "Output",
+        "noOutput": "No output was recorded for this run.",
+        "truncated": "Only the start of the output is kept.",
+        "lost": "This run never reported back: the tab was closed, or its job was lost.",
+        "unavailable": "This run isn't available. Runs are kept for your plan's retention period, and only the person who ran a script can see its output.",
+        "status": {
+          "running": "Running",
+          "completed": "Completed",
+          "error": "Failed",
+          "cancelled": "Stopped"
+        }
+      }
     },
     "hasRoleInBase": "Has {role} role in project",
     "systemUser": "System user",

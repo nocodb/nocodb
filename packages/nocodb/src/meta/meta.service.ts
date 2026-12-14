@@ -242,6 +242,7 @@ export class MetaService {
       [MetaTable.GCP_MARKETPLACE_ENTITLEMENTS]: 'gcpe',
       [MetaTable.AUTOMATIONS]: 'aut',
       [MetaTable.AUTOMATION_EXECUTIONS]: 'auex',
+      [MetaTable.SCRIPT_RUNS]: 'scr',
       [MetaTable.MANAGED_APPS]: 'ma',
       [MetaTable.MANAGED_APP_VERSIONS]: 'mav',
       [MetaTable.MANAGED_APP_DEPLOYMENT_LOGS]: 'madl',

@@ -149,6 +149,7 @@ import * as nc_202612081000_mobile_sessions from './v0/nc_202612081000_mobile_se
 import * as nc_202612091200_session_device from './v0/nc_202612091200_session_device';
 import * as nc_202612091430_idempotency_keys from './v0/nc_202612091430_idempotency_keys';
 import * as nc_202612101000_app_repos from './v0/nc_202612101000_app_repos';
+import * as nc_202612140643_script_runs from './v0/nc_202612140643_script_runs';
 
 // Create a custom migration source class
 export default class XcMigrationSourcev0 {
@@ -309,6 +310,7 @@ export default class XcMigrationSourcev0 {
       'nc_202612091200_session_device',
       'nc_202612091430_idempotency_keys',
       'nc_202612101000_app_repos',
+      'nc_202612140643_script_runs',
     ]);
   }
 
@@ -620,6 +622,8 @@ export default class XcMigrationSourcev0 {
         return nc_202612091430_idempotency_keys;
       case 'nc_202612101000_app_repos':
         return nc_202612101000_app_repos;
+      case 'nc_202612140643_script_runs':
+        return nc_202612140643_script_runs;
     }
   }
 }

@@ -112,6 +112,7 @@ const createdBy = computed(() => {
             })
           }}
         </span>
+        <GeneralAuditScriptRun v-if="buttonClick" :audit="props.auditGroup.audit" class="ml-1 rtl:(ml-0 mr-1)" />
       </p>
       <div class="text-xs font-weight-500 text-nc-content-gray-muted">
         <NcTooltip>

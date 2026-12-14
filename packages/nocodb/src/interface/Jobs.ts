@@ -601,6 +601,8 @@ export interface ExecuteActionJobData extends JobData {
   scriptId: string;
   /** The Script button field this run was started from, if any. */
   buttonId?: string;
+  /** Its script-run record, ended by the processor. */
+  runId?: string;
 }
 
 export interface ReseatSubscriptionJobData extends JobData {

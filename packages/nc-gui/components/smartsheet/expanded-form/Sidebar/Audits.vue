@@ -344,6 +344,7 @@ function linkChanges(audit: AuditType) {
                   </span>
                   <GeneralAuditWorkflowVia :audit="item.audit" class="font-weight-500 text-nc-content-gray-muted" />
                   {{ eventText(item.kind, item.audit) }}
+                  <GeneralAuditScriptRun v-if="item.kind === 'clicked'" :audit="item.audit" />
                   <span class="text-nc-content-gray-muted" aria-hidden="true">·</span>
                   <NcTooltip class="inline text-xs text-nc-content-gray-muted">
                     <template #title>{{ parseStringDateTime(item.audit.created_at) }}</template>

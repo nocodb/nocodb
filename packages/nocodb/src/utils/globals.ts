@@ -140,6 +140,7 @@ export enum MetaTable {
   CREDIT_METERING_COUNTERS = 'nc_credit_metering_counters',
   AUTOMATIONS = 'nc_automations',
   AUTOMATION_EXECUTIONS = 'nc_automation_executions',
+  SCRIPT_RUNS = 'nc_script_runs',
   DEPENDENCY_TRACKER = 'nc_dependency_tracker',
   INSTALLATIONS = 'nc_installations',
   GCP_MARKETPLACE_ACCOUNTS = 'nc_gcp_marketplace_accounts',
@@ -286,6 +287,7 @@ export const BaseRelatedMetaTables = [
   MetaTable.MODEL_STAT,
   MetaTable.AUTOMATIONS,
   MetaTable.AUTOMATION_EXECUTIONS,
+  MetaTable.SCRIPT_RUNS,
   MetaTable.DEPENDENCY_TRACKER,
   MetaTable.DOCS,
   MetaTable.DOC_CONTENT,
@@ -498,6 +500,7 @@ export const orderedMetaTables = [
   // Automations
   MetaTable.AUTOMATION_SUBSCRIBERS,
   MetaTable.AUTOMATION_EXECUTIONS,
+  MetaTable.SCRIPT_RUNS,
   MetaTable.AUTOMATIONS,
   MetaTable.AUTOMATION_SECTIONS,
 

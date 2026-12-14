@@ -93,6 +93,7 @@ import ProjectMgrv2 from '~/db/sql-mgr/v2/ProjectMgrv2';
 import {
   createHmAndBtColumn,
   createOOColumn,
+  splitSelfLinkReverseMeta,
   deleteColumnSystemPropsFromRequest,
   generateFkName,
   getMMColumnNames,
@@ -7705,15 +7706,12 @@ export class ColumnsService implements IColumnsService {
       fk_display_value_column_id?: string | null;
     };
 
-    // For self-referential links the reverse field is hidden as a system field
-    // by default. Honor an opt-in flag from the UI to keep it visible instead.
-    // The flag is a creation-time hint only — strip it so it isn't persisted on
-    // the forward column's meta (the reverse column's `system: false` is the
-    // source of truth).
-    const reverseFieldVisible = !!ltarReq.meta?.fk_self_link_reverse_visible;
-    if (ltarReq.meta && 'fk_self_link_reverse_visible' in ltarReq.meta) {
-      delete ltarReq.meta.fk_self_link_reverse_visible;
-    }
+    // Self-referential links hide the reverse field as a system field unless
+    // the request opts in. The hints are read from a copy of `meta`, so the
+    // recorded request keeps them for undo/redo and sandbox replay.
+    const { meta: ltarMeta, reverseField } = splitSelfLinkReverseMeta(
+      ltarReq.meta,
+    );
 
     if (!ltarReq.parentId) {
       NcError.get(context).invalidRequestBody(`'parentId' is required`);
@@ -8012,7 +8010,7 @@ export class ColumnsService implements IColumnsService {
         foreignKeyName,
         ltarReq.virtual,
         null,
-        ltarReq.meta,
+        ltarMeta,
         isLinks,
         {
           ...param.colExtra,
@@ -8028,7 +8026,7 @@ export class ColumnsService implements IColumnsService {
           savedColumnId: ltarReq.id,
         },
         hmBtOut,
-        reverseFieldVisible,
+        reverseField,
       );
       if (capture) capture.reverseColumnId = hmBtOut.childRelColId;
     } else if (!isMMLike && ltarReq.type === 'oo') {
@@ -8138,7 +8136,7 @@ export class ColumnsService implements IColumnsService {
         foreignKeyName,
         ltarReq.virtual,
         null,
-        ltarReq.meta,
+        ltarMeta,
         {
           ...param.colExtra,
           readonly: ltarReq.readonly || false,
@@ -8153,7 +8151,7 @@ export class ColumnsService implements IColumnsService {
           savedColumnId: ltarReq.id,
         },
         ooOut,
-        reverseFieldVisible,
+        reverseField,
       );
       if (capture) capture.reverseColumnId = ooOut.childRelColId;
     } else if (isMMLike || ltarReq.type === 'mm') {
@@ -8526,9 +8524,9 @@ export class ColumnsService implements IColumnsService {
         virtual: ltarReq.virtual,
         readonly: ltarReq.readonly || false,
         meta: {
-          ...(ltarReq.meta || {}),
-          plural: ltarReq.meta?.plural || pluralizeTitle(refTable.title),
-          singular: ltarReq.meta?.singular || singularize(refTable.title),
+          ...(ltarMeta || {}),
+          plural: ltarMeta?.plural || pluralizeTitle(refTable.title),
+          singular: ltarMeta?.singular || singularize(refTable.title),
         },
         version: isMMLike ? 2 : 1,
         description: ltarReq.description,
@@ -8556,7 +8554,8 @@ export class ColumnsService implements IColumnsService {
             // if self ref include saved column
             ...(table.id === refTable.id ? [savedColumn] : []),
           ],
-          reverseDefaultTitle,
+          (table.id === refTable.id && reverseField.title) ||
+            reverseDefaultTitle,
         ),
         // OO always uses LinkToAnotherRecord (same as V1 createOOColumn)
         uidt:
@@ -8593,7 +8592,7 @@ export class ColumnsService implements IColumnsService {
         },
         // if self referencing treat it as system field to hide from ui,
         // unless the user opted to keep the reverse field visible
-        system: table.id === refTable.id && !reverseFieldVisible,
+        system: table.id === refTable.id && !reverseField.visible,
         // include cross base link props
         ...refCrossBaseLinkProps,
       });

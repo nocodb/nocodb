@@ -54,6 +54,37 @@ export const randomID = customAlphabet(
   10,
 );
 
+// Creation-time hints for the reverse field of a self-referential link. They
+// ride on the request `meta` and are never persisted.
+export interface SelfLinkReverseField {
+  visible?: boolean;
+  title?: string;
+}
+
+// Reads the hints without mutating `meta`: the traced request is recorded
+// after the method runs, and replay needs them intact.
+export function splitSelfLinkReverseMeta<T extends Record<string, any>>(
+  meta: T | null | undefined,
+): { meta: T | null | undefined; reverseField: SelfLinkReverseField } {
+  if (!meta || typeof meta !== 'object') return { meta, reverseField: {} };
+  const {
+    fk_self_link_reverse_visible,
+    fk_self_link_reverse_title,
+    ...rest
+  } = meta as Record<string, any>;
+  const title =
+    typeof fk_self_link_reverse_title === 'string'
+      ? fk_self_link_reverse_title.trim()
+      : '';
+  return {
+    meta: rest as T,
+    reverseField: {
+      visible: !!fk_self_link_reverse_visible,
+      ...(fk_self_link_reverse_visible && title ? { title } : {}),
+    },
+  };
+}
+
 export async function createHmAndBtColumn(
   context: NcContext,
   req: NcRequest,
@@ -78,7 +109,7 @@ export async function createHmAndBtColumn(
   out?: LtarHmBtIds,
   // Self-referential links force the reverse (bt) column to a hidden system
   // field by default. When the user opts in at creation time, keep it visible.
-  reverseFieldVisible = false,
+  reverseField: SelfLinkReverseField = {},
 ) {
   let savedColumn: Column;
   let crossBaseProps: {
@@ -90,7 +121,9 @@ export async function createHmAndBtColumn(
   {
     const title = getUniqueColumnAliasName(
       await child.getColumns(),
-      (type === 'bt' && alias) || `${parent.title}`,
+      (type === 'bt' && alias) ||
+        (parent.id === child.id && reverseField.title) ||
+        `${parent.title}`,
     );
 
     // if parent and child are from different base then set cross base props
@@ -129,7 +162,8 @@ export async function createHmAndBtColumn(
         readonly: colExtra?.readonly || false,
         // if self referencing treat it as system field to hide from ui,
         // unless the user opted to keep the reverse field visible
-        system: isSystemCol || (parent.id === child.id && !reverseFieldVisible),
+        system:
+          isSystemCol || (parent.id === child.id && !reverseField.visible),
         fk_col_name: fkColName,
         fk_index_name: fkColName,
         ...(type === 'bt' ? colExtra : {}),
@@ -265,7 +299,7 @@ export async function createOOColumn(
   out?: LtarHmBtIds,
   // See `createHmAndBtColumn` — keep the self-referential reverse field visible
   // when the user opts in at creation time.
-  reverseFieldVisible = false,
+  reverseField: SelfLinkReverseField = {},
 ) {
   let savedColumn: Column;
 
@@ -281,7 +315,7 @@ export async function createOOColumn(
   {
     const title = getUniqueColumnAliasName(
       await child.getColumns(),
-      `${parent.title}`,
+      (parent.id === child.id && reverseField.title) || `${parent.title}`,
     );
 
     // if parent and child are from different base then set cross base props
@@ -312,7 +346,8 @@ export async function createOOColumn(
         readonly: colExtra?.readonly || false,
         // if self referencing treat it as system field to hide from ui,
         // unless the user opted to keep the reverse field visible
-        system: isSystemCol || (parent.id === child.id && !reverseFieldVisible),
+        system:
+          isSystemCol || (parent.id === child.id && !reverseField.visible),
         fk_col_name: fkColName,
         fk_index_name: fkColName,
         // ...(colExtra || {}),

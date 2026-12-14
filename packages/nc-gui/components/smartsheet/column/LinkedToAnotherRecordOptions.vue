@@ -386,6 +386,16 @@ const showReverseField = computed({
   },
 })
 
+const reverseFieldTitle = computed({
+  get() {
+    return vModel.value.meta?.fk_self_link_reverse_title ?? ''
+  },
+  set(value: string) {
+    vModel.value.meta = vModel.value.meta || {}
+    vModel.value.meta.fk_self_link_reverse_title = value
+  },
+})
+
 provide(
   MetaInj,
   computed(() => {
@@ -883,7 +893,7 @@ const handleScrollIntoView = () => {
         />
         <span
           v-e="['c:link:reverse-field:toggle', { status: showReverseField }]"
-          class="cursor-pointer inline-flex items-center gap-1"
+          class="cursor-pointer inline-flex items-center gap-1 whitespace-nowrap"
           data-testid="nc-link-show-reverse-field-label"
           @click="showReverseField = !showReverseField"
         >
@@ -893,6 +903,15 @@ const handleScrollIntoView = () => {
             <GeneralIcon icon="ncInfo" class="flex-none w-3.5 h-3.5 text-nc-content-gray-disabled" />
           </NcTooltip>
         </span>
+        <a-input
+          v-if="showReverseField"
+          v-model:value="reverseFieldTitle"
+          :placeholder="$t('placeholder.otherDirectionFieldName')"
+          :maxlength="255"
+          size="small"
+          class="!ml-auto !w-36 min-w-0 !rounded-lg"
+          data-testid="nc-link-reverse-field-title"
+        />
       </div>
     </div>
 

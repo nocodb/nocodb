@@ -3459,7 +3459,7 @@
     "recent": "Recent",
     "limitRecordSelectionToView": "Limit record selection to a view",
     "limitRecordSelectionToFilters": "Limit record selection to filters",
-    "showReverseField": "Show reverse field",
+    "showReverseField": "Add a field for the other direction",
     "onlyIncludeLinkedRecordsThatMeetSpecificConditions": "Only include linked records that meet specific conditions",
     "addedBy": "Added by",
     "whatsNew": "What's New!",
@@ -7861,7 +7861,7 @@
     "showFieldInView": "Show this field in the current view.",
     "hideFieldInView": "Hide this field in the current view.",
     "viewAllEventsInDayView": "View all {count} event in day view | View all {count} events in day view",
-    "showReverseField": "Create the back-reference field as a visible field instead of a hidden system field, so you can navigate the link in both directions.",
+    "showReverseField": "Also creates a visible field that lists the records linking to each record, so you can follow the link both ways. Without it, that field is hidden.",
     "linkValueDelimiter": "Character separating multiple linked values within a single cell (default ,)",
     "shiftClickWeekStep": "Hold Shift to step by 1 week",
     "milestone": "Milestone",
@@ -8101,6 +8101,7 @@
     "noPermissionToToggleWorkflow": "You do not have permission to enable/disable workflow"
   },
   "placeholder": {
+    "otherDirectionFieldName": "Field name (optional)",
     "attachmentUrl": "https://example.com/report.pdf",
     "formulaEditor": "Type {'{'} to add a field, or a function name.",
     "requestIntegration": "Provide integration name and your use-case.",

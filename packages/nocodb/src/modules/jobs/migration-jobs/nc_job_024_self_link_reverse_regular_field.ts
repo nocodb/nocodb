@@ -27,62 +27,72 @@ export class SelfLinkReverseRegularFieldMigration {
   private readonly logger = new Logger(
     SelfLinkReverseRegularFieldMigration.name,
   );
+  private readonly log = (...msgs: string[]) =>
+    this.logger.log(`${msgs.join(' ')}`);
+
+  // System link fields that point back to their own table.
+  private legacyReverseFields() {
+    return Noco.ncMeta
+      .knexConnection(`${MetaTable.COLUMNS} as c`)
+      .join(`${MetaTable.COL_RELATIONS} as r`, 'r.fk_column_id', 'c.id')
+      .whereIn('c.uidt', [UITypes.LinkToAnotherRecord, UITypes.Links])
+      .where('c.system', true)
+      .whereRaw('?? = ??', ['r.fk_related_model_id', 'c.fk_model_id'])
+      .where((qb) => qb.where('c.deleted', false).orWhereNull('c.deleted'));
+  }
 
   async job() {
-    const knex = Noco.ncMeta.knexConnection;
+    try {
+      const totalHrTime = process.hrtime();
 
-    let converted = 0;
-    let failed = 0;
-    let lastId = '';
-    const startedAt = Date.now();
-    const elapsed = () => `${Math.round((Date.now() - startedAt) / 1000)}s`;
+      const total = Number(
+        (await this.legacyReverseFields().count('* as count').first())?.count ??
+          0,
+      );
+      this.log(`Found ${total} self-link reverse fields to convert`);
 
-    this.logger.log('Self-link reverse field migration started.');
+      let processed = 0;
+      let lastId = '';
 
-    // Keyset pages by column id, so a field that fails (and stays system)
-    // is not fetched again.
-    for (;;) {
-      const rows: Array<{
-        id: string;
-        fk_model_id: string;
-        fk_workspace_id: string;
-        base_id: string;
-        meta: string | null;
-      }> = await knex(`${MetaTable.COLUMNS} as c`)
-        .join(`${MetaTable.COL_RELATIONS} as r`, 'r.fk_column_id', 'c.id')
-        .whereIn('c.uidt', [UITypes.LinkToAnotherRecord, UITypes.Links])
-        .where('c.system', true)
-        .whereRaw('?? = ??', ['r.fk_related_model_id', 'c.fk_model_id'])
-        .where((qb) => qb.where('c.deleted', false).orWhereNull('c.deleted'))
-        .where('c.id', '>', lastId)
-        .orderBy('c.id')
-        .limit(BATCH_SIZE)
-        .select(
-          'c.id',
-          'c.fk_model_id',
-          'c.fk_workspace_id',
-          'c.base_id',
-          'c.meta',
-        );
+      // Keyset pages by column id, so a field that fails (and stays system)
+      // is not fetched again.
+      for (;;) {
+        const rows: Array<{
+          id: string;
+          fk_model_id: string;
+          fk_workspace_id: string;
+          base_id: string;
+          meta: string | null;
+        }> = await this.legacyReverseFields()
+          .where('c.id', '>', lastId)
+          .orderBy('c.id')
+          .limit(BATCH_SIZE)
+          .select(
+            'c.id',
+            'c.fk_model_id',
+            'c.fk_workspace_id',
+            'c.base_id',
+            'c.meta',
+          );
 
-      if (!rows.length) break;
-      lastId = rows[rows.length - 1].id;
+        if (!rows.length) break;
+        lastId = rows[rows.length - 1].id;
 
-      for (const row of rows) {
-        if (await this.convert(row)) converted++;
-        else failed++;
+        for (const row of rows) {
+          await this.convert(row);
+          processed++;
+        }
+
+        this.log(`Processed ${processed} of ${total} fields`);
       }
 
-      this.logger.log(
-        `Self-link reverse fields: ${converted} converted, ${failed} failed so far (${elapsed()}).`,
-      );
+      const [seconds] = process.hrtime(totalHrTime);
+      this.log(`Migration job completed in ${seconds}s`);
+      return true;
+    } catch (error) {
+      this.logger.error(`Migration failed: ${error.message}`, error.stack);
+      return false;
     }
-
-    this.logger.log(
-      `Self-link reverse field migration done: ${converted} converted, ${failed} failed in ${elapsed()}.`,
-    );
-
-    return true;
   }
 
   private async convert(row: {
@@ -122,13 +132,11 @@ export class SelfLinkReverseRegularFieldMigration {
       await Column.markAsSystemField(context, row.id, false);
       await View.clearSingleQueryCache(context, row.fk_model_id);
       this.debugLog(`converted ${row.id}`);
-      return true;
     } catch (e) {
-      this.logger.warn(
-        `Self-link reverse field ${row.id} skipped: ${e?.message}`,
-        e?.stack,
+      this.logger.error(
+        `Error processing field ${row.id}: ${e.message}`,
+        e.stack,
       );
-      return false;
     }
   }
 }

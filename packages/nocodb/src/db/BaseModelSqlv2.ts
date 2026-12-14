@@ -4967,8 +4967,7 @@ class BaseModelSqlv2 implements IBaseModelSqlV2 {
       }
 
       await this.validateOptions(col, insertObj);
-      // An undo re-insert restores data the cap never saw
-      if (!params.undo) this.validateMaxSelections(col, insertObj);
+      this.validateMaxSelections(col, insertObj);
 
       // validate data
       if (col?.meta?.validate && col?.validate) {
@@ -7460,7 +7459,9 @@ class BaseModelSqlv2 implements IBaseModelSqlV2 {
     const max = getMaxSelections(column);
     if (max === null) return;
 
-    const value = data?.[column.title] ?? data?.[column.column_name];
+    // Raw payloads may also be keyed by field id
+    const value =
+      data?.[column.title] ?? data?.[column.column_name] ?? data?.[column.id];
     if (ncIsNullOrUndefined(value)) return;
 
     const count = countMultiSelectValues(value);

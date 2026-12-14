@@ -843,6 +843,8 @@ onMounted(async () => {
           if (!isLinksOrLTAR(c)) return false
           if ((c as any).system) return false
           if (parseProp(c.meta)?.defaultViewColVisibility === false) return false
+          // A self one-to-one's inverse side holds the FK (`meta.bt`).
+          if ((c.colOptions as any)?.type === 'oo' && parseProp(c.meta)?.bt) return false
           const opts = (c.colOptions as any) ?? {}
           return ['hm', 'om', 'oo'].includes(opts.type) && opts.fk_related_model_id === meta.value!.id
         })

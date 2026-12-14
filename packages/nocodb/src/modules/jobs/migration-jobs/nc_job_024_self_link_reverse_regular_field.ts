@@ -13,8 +13,11 @@ import Noco from '~/Noco';
  * view hides it, so nothing changes on screen.
  *
  * Idempotent: a converted field is no longer `system`, so a re-run skips it.
- * Best-effort per field: a failure is logged and skipped.
+ * Best-effort per field: a failure is logged and that field stays a system
+ * field. The job still completes, so it is not retried.
  */
+const BATCH_SIZE = 100;
+
 @Injectable()
 export class SelfLinkReverseRegularFieldMigration {
   private readonly debugLog = debug(
@@ -27,59 +30,82 @@ export class SelfLinkReverseRegularFieldMigration {
   async job() {
     const knex = Noco.ncMeta.knexConnection;
 
-    const rows: Array<{
-      id: string;
-      fk_model_id: string;
-      fk_workspace_id: string;
-      base_id: string;
-    }> = await knex(`${MetaTable.COLUMNS} as c`)
-      .join(`${MetaTable.COL_RELATIONS} as r`, 'r.fk_column_id', 'c.id')
-      .whereIn('c.uidt', [UITypes.LinkToAnotherRecord, UITypes.Links])
-      .where('c.system', true)
-      .whereRaw('?? = ??', ['r.fk_related_model_id', 'c.fk_model_id'])
-      .where((qb) => qb.where('c.deleted', false).orWhereNull('c.deleted'))
-      .select('c.id', 'c.fk_model_id', 'c.fk_workspace_id', 'c.base_id');
-
     let converted = 0;
+    let failed = 0;
+    let lastId = '';
 
-    for (const row of rows) {
-      const context: NcContext = {
-        workspace_id: row.fk_workspace_id,
-        base_id: row.base_id,
-      };
-      try {
-        const views = await View.list(context, row.fk_model_id);
-        for (const view of views) {
-          if (view.show_system_fields) continue;
-          const viewColumn = (await View.getColumns(context, view.id)).find(
-            (vc) => vc.fk_column_id === row.id,
-          );
-          if (!viewColumn?.show) continue;
-          // `updateColumn` takes the view column's id, not the field's.
-          await View.updateColumn(
-            context,
-            view.id,
-            viewColumn.id,
-            { show: false },
-            undefined,
-            { skipViewCheck: true },
-          );
-        }
-        await Column.updateSystemField(context, row.id, { system: false });
-        converted++;
-        this.debugLog(`converted ${row.id}`);
-      } catch (e) {
-        this.logger.warn(
-          `Self-link reverse field ${row.id} skipped: ${e?.message}`,
-          e?.stack,
-        );
+    // Keyset pages by column id, so a field that fails (and stays system)
+    // is not fetched again.
+    for (;;) {
+      const rows: Array<{
+        id: string;
+        fk_model_id: string;
+        fk_workspace_id: string;
+        base_id: string;
+      }> = await knex(`${MetaTable.COLUMNS} as c`)
+        .join(`${MetaTable.COL_RELATIONS} as r`, 'r.fk_column_id', 'c.id')
+        .whereIn('c.uidt', [UITypes.LinkToAnotherRecord, UITypes.Links])
+        .where('c.system', true)
+        .whereRaw('?? = ??', ['r.fk_related_model_id', 'c.fk_model_id'])
+        .where((qb) => qb.where('c.deleted', false).orWhereNull('c.deleted'))
+        .where('c.id', '>', lastId)
+        .orderBy('c.id')
+        .limit(BATCH_SIZE)
+        .select('c.id', 'c.fk_model_id', 'c.fk_workspace_id', 'c.base_id');
+
+      if (!rows.length) break;
+      lastId = rows[rows.length - 1].id;
+
+      for (const row of rows) {
+        if (await this.convert(row)) converted++;
+        else failed++;
       }
     }
 
     this.logger.log(
-      `Self-link reverse fields converted: ${converted} of ${rows.length}.`,
+      `Self-link reverse fields converted: ${converted}, failed: ${failed}.`,
     );
 
     return true;
+  }
+
+  private async convert(row: {
+    id: string;
+    fk_model_id: string;
+    fk_workspace_id: string;
+    base_id: string;
+  }) {
+    const context: NcContext = {
+      workspace_id: row.fk_workspace_id,
+      base_id: row.base_id,
+    };
+    try {
+      const views = await View.list(context, row.fk_model_id);
+      for (const view of views) {
+        if (view.show_system_fields) continue;
+        const viewColumn = (await View.getColumns(context, view.id)).find(
+          (vc) => vc.fk_column_id === row.id,
+        );
+        if (!viewColumn?.show) continue;
+        // `updateColumn` takes the view column's id, not the field's.
+        await View.updateColumn(
+          context,
+          view.id,
+          viewColumn.id,
+          { show: false },
+          undefined,
+          { skipViewCheck: true },
+        );
+      }
+      await Column.updateSystemField(context, row.id, { system: false });
+      this.debugLog(`converted ${row.id}`);
+      return true;
+    } catch (e) {
+      this.logger.warn(
+        `Self-link reverse field ${row.id} skipped: ${e?.message}`,
+        e?.stack,
+      );
+      return false;
+    }
   }
 }

@@ -45,6 +45,7 @@ export enum MigrationJobTypes {
   EnvironmentChangelogSecretCleanup = 'environment-changelog-secret-cleanup',
   AuthTokenHashBackfill = 'auth-token-hash-backfill',
   AppMembersPass = 'app-members-pass',
+  SelfLinkReverseRegularField = 'self-link-reverse-regular-field',
 }
 
 export enum JobTypes {

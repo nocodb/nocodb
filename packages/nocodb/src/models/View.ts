@@ -1022,6 +1022,7 @@ export default class View implements ViewType {
       };
       // Set by callers that re-add an existing field, not a new one.
       skip_hide_new_fields?: boolean;
+      hide_in_all_views?: boolean;
     } & Pick<ColumnReqType, 'column_order'>,
     ncMeta = Noco.ncMeta,
   ) {
@@ -1058,7 +1059,8 @@ export default class View implements ViewType {
       let inserted: { id?: string } | undefined;
 
       const hidesNewFields =
-        tableHidesNewFields && param.column_show?.view_id !== view.id;
+        (tableHidesNewFields || !!param.hide_in_all_views) &&
+        param.column_show?.view_id !== view.id;
       // Map, list, calendar, timeline and gantt insert from this, not modifiedInsertObj.
       const viewInsertObj =
         param.column_show?.view_id === view.id

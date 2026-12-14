@@ -4967,7 +4967,8 @@ class BaseModelSqlv2 implements IBaseModelSqlV2 {
       }
 
       await this.validateOptions(col, insertObj);
-      this.validateMaxSelections(col, insertObj);
+      // An undo re-insert restores data the cap never saw
+      if (!params.undo) this.validateMaxSelections(col, insertObj);
 
       // validate data
       if (col?.meta?.validate && col?.validate) {

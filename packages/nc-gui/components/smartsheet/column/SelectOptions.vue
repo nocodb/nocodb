@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { v4 as uuidv4 } from 'uuid'
 import Draggable from 'vuedraggable'
-import { type SelectOptionsType, UITypes } from 'nocodb-sdk'
+import { MULTI_SELECT_MAX_SELECTIONS_META_KEY, type SelectOptionsType, UITypes, normalizeMaxSelections } from 'nocodb-sdk'
 
 interface Option {
   color: string
@@ -107,6 +107,29 @@ const isAlphabetized = computed({
   },
 })
 
+// Cap on selections per cell: MultiSelect only. The switch is local state because an
+// enabled switch with no number yet is not storable in meta, and must still fail validation.
+const isMaxSelectionsSupported = computed(
+  () => !isKanbanStack.value && !isDisplayFormat.value && vModel.value.uidt === UITypes.MultiSelect,
+)
+
+const maxSelections = computed<number | null>({
+  get: () => normalizeMaxSelections(parseProp(vModel.value.meta)[MULTI_SELECT_MAX_SELECTIONS_META_KEY]),
+  set: (val) => {
+    const { [MULTI_SELECT_MAX_SELECTIONS_META_KEY]: _, ...rest } = parseProp(vModel.value.meta)
+    const normalized = normalizeMaxSelections(val)
+
+    vModel.value.meta = normalized === null ? rest : { ...rest, [MULTI_SELECT_MAX_SELECTIONS_META_KEY]: normalized }
+  },
+})
+
+const isMaxSelectionsEnabled = ref(maxSelections.value !== null)
+
+function onMaxSelectionsToggle(enabled: boolean) {
+  // off means no limit
+  if (!enabled) maxSelections.value = null
+}
+
 const isKanban = inject(IsKanbanInj, ref(false))
 
 const { t } = useI18n()
@@ -114,6 +137,20 @@ const { t } = useI18n()
 const isLoadingPredictOptions = ref<boolean>(false)
 
 const validators = {
+  // Keyed on `meta`, not `meta.maxSelections`: the validator is not run for an undefined value, which is
+  // exactly the "switch on, number missing" case.
+  meta: [
+    {
+      validator: () => {
+        return new Promise<void>((resolve, reject) => {
+          if (isMaxSelectionsSupported.value && isMaxSelectionsEnabled.value && maxSelections.value === null) {
+            return reject(new Error(t('msg.error.maxSelectionsInvalid')))
+          }
+          resolve()
+        })
+      },
+    },
+  ],
   colOptions: [
     {
       type: 'object',
@@ -921,6 +958,41 @@ defineExpose({
           {{ $t('labels.autoSuggest') }}
         </NcButton>
       </NcTooltip>
+    </div>
+
+    <div v-if="isMaxSelectionsSupported" class="nc-max-selections mt-3 flex flex-col gap-2">
+      <div class="flex items-center select-none">
+        <NcSwitch
+          v-model:checked="isMaxSelectionsEnabled"
+          size="xsmall"
+          data-testid="nc-max-selections-toggle"
+          @change="
+            (v) => {
+              onMaxSelectionsToggle(v)
+              $e('c:field:select:max-selections:toggle', { enabled: v })
+            }
+          "
+        >
+          {{ $t('labels.limitSelection') }}
+        </NcSwitch>
+      </div>
+
+      <a-form-item
+        v-if="isMaxSelectionsEnabled"
+        v-bind="validateInfos.meta"
+        :label="$t('labels.maximumSelections')"
+        class="!mb-0"
+      >
+        <a-input-number
+          v-model:value="maxSelections"
+          :min="1"
+          :precision="0"
+          :placeholder="$t('placeholder.maxSelections')"
+          class="!w-full nc-max-selections-input"
+          data-testid="nc-max-selections-input"
+        />
+        <div class="mt-1 text-xs text-nc-content-gray-muted">{{ $t('labels.maximumSelectionsSubtext') }}</div>
+      </a-form-item>
     </div>
   </div>
 </template>

@@ -4635,6 +4635,10 @@
     "useTodaysDate": "Use today's date",
     "pickSpecificDate": "Pick a specific date",
     "limitSelection": "Limit selection",
+    "maximumSelections": "Maximum selections",
+    "maximumSelectionsSubtext": "The most options one cell can hold. Minimum 1.",
+    "maxSelectionsHint": "Max {count} selection | Max {count} selections",
+    "fieldMaxSelectionsNote": "Field limit: up to {count} selection. Set in the field settings. | Field limit: up to {count} selections. Set in the field settings.",
     "limitOptionsSelectSubtext": "Limit the number of options that users can select.",
     "limitRecordsSelectSubtext": "Limit the number of records that users can select",
     "limitUsersSelectSubtext": "Limit the number of users that can be selected.",
@@ -8098,6 +8102,7 @@
     "noPermissionToToggleWorkflow": "You do not have permission to enable/disable workflow"
   },
   "placeholder": {
+    "maxSelections": "e.g. 3",
     "attachmentUrl": "https://example.com/report.pdf",
     "formulaEditor": "Type {'{'} to add a field, or a function name.",
     "requestIntegration": "Provide integration name and your use-case.",
@@ -9738,6 +9743,8 @@
       "theAcceptedFileTypesAreXlsXlsxXlsmOdsOts": "The accepted file types are .xls, .xlsx, .xlsm, .ods, .ots",
       "duplicateParameterKeysAreNotAllowed": "Duplicate parameter keys are not allowed",
       "fieldRequired": "This field cannot be empty.",
+      "maxSelectionsInvalid": "Enter a whole number of 1 or more.",
+      "maxSelectionsExceeded": "Please select at most {count} option | Please select at most {count} options",
       "characterLimitExceeded": "Must be at most {limit} characters.",
       "projectNotAccessible": "Project not accessible",
       "copyToClipboardError": "Failed to copy to clipboard",

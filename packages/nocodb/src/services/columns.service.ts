@@ -4,6 +4,7 @@ import { customAlphabet } from 'nanoid';
 import {
   AppEvents,
   ButtonActionsType,
+  countMultiSelectValues,
   CURRENT_USER_TOKEN,
   EventType,
   extractRolesObj,
@@ -27,10 +28,12 @@ import {
   LongTextRichModeMetaProp,
   LongTextSmartModeMetaProp,
   MetaEventType,
+  MULTI_SELECT_MAX_SELECTIONS_META_KEY,
   NcApiVersion,
   NcBaseError,
   ncIsNull,
   ncIsUndefined,
+  normalizeMaxSelections,
   type OperationSource,
   parseProp,
   partialUpdateAllowedTypes,
@@ -358,6 +361,46 @@ function validateDateFormatMeta(context: NcContext, meta: unknown) {
   }
   if (parsed?.date_format && !ALLOWED_DATE_FORMATS.has(parsed.date_format)) {
     NcError.get(context).badRequest('Invalid date format');
+  }
+}
+
+// A MultiSelect cap must be a whole number >= 1, and a new default value
+// can't already exceed it. `existing` supplies the stored cap when the request
+// carries no meta.
+function validateMaxSelectionsMeta(
+  context: NcContext,
+  column: { uidt?: string; meta?: unknown; cdf?: unknown },
+  existing?: { meta?: unknown },
+) {
+  if (column.uidt && column.uidt !== UITypes.MultiSelect) return;
+
+  const requested = parseProp(column.meta)?.[
+    MULTI_SELECT_MAX_SELECTIONS_META_KEY
+  ];
+  if (
+    !ncIsUndefined(requested) &&
+    !ncIsNull(requested) &&
+    requested !== '' &&
+    normalizeMaxSelections(requested) === null
+  ) {
+    NcError.get(context).badRequest(
+      'Maximum selections must be a whole number of 1 or more',
+    );
+  }
+
+  const max = normalizeMaxSelections(
+    ncIsUndefined(column.meta)
+      ? parseProp(existing?.meta)?.[MULTI_SELECT_MAX_SELECTIONS_META_KEY]
+      : requested,
+  );
+  if (
+    max !== null &&
+    typeof column.cdf === 'string' &&
+    countMultiSelectValues(column.cdf) > max
+  ) {
+    NcError.get(context).badRequest(
+      `The default value has more options than the maximum selections (${max})`,
+    );
   }
 }
 
@@ -1308,6 +1351,11 @@ export class ColumnsService implements IColumnsService {
     const { req } = param;
 
     validateDateFormatMeta(context, (param.column as any)?.meta);
+    validateMaxSelectionsMeta(
+      context,
+      { ...param.column, uidt: param.column.uidt ?? column.uidt },
+      column,
+    );
 
     const table = await reuseOrSave('table', reuse, async () =>
       Model.getWithInfo(context, {
@@ -4767,6 +4815,7 @@ export class ColumnsService implements IColumnsService {
     }
 
     validateDateFormatMeta(context, (param.column as any)?.meta ?? {});
+    validateMaxSelectionsMeta(context, param.column);
 
     const reuse = param.reuse || {};
 

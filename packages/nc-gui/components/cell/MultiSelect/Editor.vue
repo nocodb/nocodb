@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 import type { Select as AntSelect } from 'ant-design-vue'
+import { getMaxSelections } from 'nocodb-sdk'
 import { getFilterSelectDropdownWidth } from '../SingleSelect/utils'
 import { type LocalSelectOptionType, type SelectInputOptionType, getOptions, getSelectedTitles } from './utils'
 import MdiCloseCircle from '~icons/mdi/close-circle'
@@ -122,6 +123,9 @@ const hasEditRoles = computed(() => isUIAllowed('dataEdit'))
 
 const editAllowed = computed(() => (hasEditRoles.value || isForm.value) && active.value)
 
+// A filter value is not a cell, so the cap does not apply to it.
+const maxSelections = computed(() => (location === 'filter' ? null : getMaxSelections(column.value)))
+
 const vModel = computed({
   get: () => {
     let selected: SelectInputOptionType[] = []
@@ -145,6 +149,9 @@ const vModel = computed({
     return selected
   },
   set: (val) => {
+    // Refuse a pick that grows the cell past the cap. Shrinking an over-limit cell stays allowed.
+    if (maxSelections.value !== null && val.length > maxSelections.value && val.length > vModel.value.length) return
+
     if (isNewOptionCreateEnabled.value && isOptionMissing.value && val.length && val[val.length - 1] === searchVal.value) {
       return addIfMissingAndSave()
     }
@@ -157,6 +164,15 @@ const vModel = computed({
 const vModelListLayout = computed(() => {
   return (vModel.value || []).map((item) => item.value)
 })
+
+const isAtMaxSelections = computed(() => maxSelections.value !== null && vModel.value.length >= maxSelections.value)
+
+const selectedValues = computed(() => new Set(vModelListLayout.value))
+
+// At the cap only the selected options stay clickable, so they can be removed.
+function isOptionDisabledByLimit(op: { title?: string; value?: string }) {
+  return isAtMaxSelections.value && !selectedValues.value.has(op.value ?? op.title)
+}
 
 // Titles selected when the dropdown opened. Taken once per opening, so options
 // don't jump to the top while the user is still ticking them.
@@ -415,6 +431,7 @@ onMounted(() => {
       <CellMultiSelectLayoutList
         :options="options"
         :selected-options="vModelListLayout"
+        :max-selections="maxSelections"
         :disabled="readOnly || !editAllowed"
         :location="location"
         :row-index="rowIndex"
@@ -453,6 +470,7 @@ onMounted(() => {
         :key="op.id || op.title"
         :value="op.title"
         class="gap-2"
+        :disabled="isOptionDisabledByLimit(op)"
         :data-testid="`select-option-${column.title}-${location === 'filter' ? 'filter' : rowIndex}`"
         :class="`nc-select-option-${column.title}-${op.title}`"
         @click.stop
@@ -484,7 +502,7 @@ onMounted(() => {
       </a-select-option>
 
       <a-select-option
-        v-if="!isMetaReadOnly && searchVal && isOptionMissing && isNewOptionCreateEnabled"
+        v-if="!isMetaReadOnly && searchVal && isOptionMissing && isNewOptionCreateEnabled && !isAtMaxSelections"
         :key="searchVal"
         :value="searchVal"
       >
@@ -495,6 +513,17 @@ onMounted(() => {
           </div>
         </div>
       </a-select-option>
+
+      <template v-if="maxSelections !== null" #dropdownRender="{ menuNode: menu }">
+        <component :is="menu" />
+        <div
+          class="nc-max-selections-hint flex items-center gap-1.5 px-3 py-2 border-t-1 border-nc-border-gray-medium text-xs text-nc-content-gray-muted"
+          data-testid="nc-max-selections-hint"
+        >
+          <GeneralIcon icon="info" class="flex-none h-4 w-4" />
+          {{ $t('labels.maxSelectionsHint', { count: maxSelections }, maxSelections) }}
+        </div>
+      </template>
 
       <template #tagRender="{ value: val, onClose }">
         <a-tag
@@ -632,5 +661,14 @@ onMounted(() => {
 .ant-select-item-option-content,
 .ant-select-item-option-state {
   @apply !flex !items-center;
+}
+
+// Options blocked by the selection cap
+.nc-dropdown-multi-select-cell .ant-select-item-option-disabled {
+  @apply cursor-not-allowed;
+
+  .ant-tag {
+    @apply opacity-45 grayscale;
+  }
 }
 </style>

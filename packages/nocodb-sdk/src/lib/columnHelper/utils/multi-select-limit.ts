@@ -1,0 +1,39 @@
+import { ColumnType } from '~/lib/Api';
+import { parseProp } from '~/lib/helperFunctions';
+import UITypes from '~/lib/UITypes';
+
+/** MultiSelect column meta key holding the per-cell selection cap. */
+export const MULTI_SELECT_MAX_SELECTIONS_META_KEY = 'maxSelections';
+
+/** A usable cap is a whole number >= 1; anything else (empty, 0, 2.5, 'abc') means no limit. */
+export function normalizeMaxSelections(value: unknown): number | null {
+  if (value === null || value === undefined || value === '') return null;
+
+  const num = typeof value === 'string' ? Number(value) : value;
+
+  return typeof num === 'number' && Number.isInteger(num) && num >= 1
+    ? num
+    : null;
+}
+
+/** The column's selection cap, or null when it is not a MultiSelect or has no cap. */
+export function getMaxSelections(
+  column?: Pick<ColumnType, 'uidt' | 'meta'> | null
+): number | null {
+  if (column?.uidt !== UITypes.MultiSelect) return null;
+
+  return normalizeMaxSelections(
+    parseProp(column.meta)?.[MULTI_SELECT_MAX_SELECTIONS_META_KEY]
+  );
+}
+
+/** Distinct options in a MultiSelect value, given as an array or a comma-separated string. */
+export function countMultiSelectValues(value: unknown): number {
+  if (value === null || value === undefined || value === '') return 0;
+
+  const list = Array.isArray(value) ? value : `${value}`.split(',');
+
+  return new Set(
+    list.map((item) => `${item ?? ''}`.trim()).filter((item) => item !== '')
+  ).size;
+}

@@ -21,6 +21,8 @@ const DISPLAY_ONLY_META_KEYS = new Set([
   'progress_color',
   'progress_color_conditions',
   'max',
+  // MultiSelect cap: checked on write, never rewrites existing cells.
+  'maxSelections',
   'duration',
   'is_progress',
   'display_type',

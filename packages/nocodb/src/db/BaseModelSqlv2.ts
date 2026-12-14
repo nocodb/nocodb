@@ -13,10 +13,12 @@ import {
   AuditOperationSubTypes,
   AuditV1OperationTypes,
   ClientType,
+  countMultiSelectValues,
   CURRENT_USER_TOKEN,
   EventType,
   extractFilterFromXwhere,
   getKanbanStackType,
+  getMaxSelections,
   getRollupResultUidt,
   isAIPromptCol,
   isAttachment,
@@ -3340,7 +3342,10 @@ class BaseModelSqlv2 implements IBaseModelSqlV2 {
         columns,
       );
 
-      await this.validate(data, columns, { typecast });
+      await this.validate(data, columns, {
+        typecast,
+        skipMaxSelections: true,
+      });
 
       await this.beforeUpdate(data, cookie);
 
@@ -3369,6 +3374,8 @@ class BaseModelSqlv2 implements IBaseModelSqlV2 {
       if (!prevData) {
         NcError.get(this.context).recordNotFound(id);
       }
+
+      this.validateMaxSelectionsOnUpdate(columns, data, prevData);
 
       await this.prepareNocoData(updateObj, false, cookie, prevData);
 
@@ -4954,6 +4961,7 @@ class BaseModelSqlv2 implements IBaseModelSqlV2 {
       }
 
       await this.validateOptions(col, insertObj);
+      this.validateMaxSelections(col, insertObj);
 
       // validate data
       if (col?.meta?.validate && col?.validate) {
@@ -5140,6 +5148,7 @@ class BaseModelSqlv2 implements IBaseModelSqlV2 {
             allowSystemColumn,
             typecast,
             missingOptions,
+            skipMaxSelections: true,
           });
         }
         await this.appendCollectedOptions(missingOptions);
@@ -5217,6 +5226,7 @@ class BaseModelSqlv2 implements IBaseModelSqlV2 {
               NcError.get(this.context).recordNotFound(pk);
             continue;
           }
+          if (!raw) this.validateMaxSelectionsOnUpdate(columns, data, oldRecord);
           await this.prepareNocoData(data, false, cookie, oldRecord, {
             skipPermissionCheck,
           });
@@ -7283,12 +7293,15 @@ class BaseModelSqlv2 implements IBaseModelSqlV2 {
       typecast,
       allowSystemColumn,
       missingOptions,
+      skipMaxSelections,
     }: {
       typecast?: boolean;
       allowSystemColumn?: boolean;
       // Typecast: collects missing options for the caller to add once every
       // row has passed; without it, this row's are added once it passes.
       missingOptions?: Map<Column, Set<any>>;
+      // Update paths check the cap against the previous row instead.
+      skipMaxSelections?: boolean;
     } = {
       typecast: false,
       allowSystemColumn: false,
@@ -7351,6 +7364,8 @@ class BaseModelSqlv2 implements IBaseModelSqlV2 {
           throw ex;
         }
       }
+
+      if (!skipMaxSelections) this.validateMaxSelections(column, data);
 
       // Validates the constraints on the data based on the column definitions
       this.validateConstraints(column, data);
@@ -7419,6 +7434,53 @@ class BaseModelSqlv2 implements IBaseModelSqlV2 {
     const order = new BigNumber(orderQuery ? orderQuery['max_order'] || 0 : 0);
 
     return order.plus(ORDER_STEP_INCREMENT);
+  }
+
+  /**
+   * Rejects a MultiSelect value with more options than the column's
+   * `maxSelections`. With `prevRow`, a value that does not grow the cell is
+   * allowed, so an over-limit cell (limit lowered later) can still be trimmed.
+   */
+  protected validateMaxSelections(
+    column: Column<any>,
+    data: Record<string, any>,
+    prevRow?: Record<string, any>,
+  ) {
+    const max = getMaxSelections(column);
+    if (max === null) return;
+
+    const value = data?.[column.title] ?? data?.[column.column_name];
+    if (ncIsNullOrUndefined(value)) return;
+
+    const count = countMultiSelectValues(value);
+    if (count <= max) return;
+
+    if (
+      prevRow &&
+      count <=
+        countMultiSelectValues(
+          prevRow[column.title] ?? prevRow[column.column_name],
+        )
+    ) {
+      return;
+    }
+
+    NcError.get(this.context).maxSelectionsExceeded({
+      column: column.title,
+      count,
+      max,
+    });
+  }
+
+  /** Checks every capped MultiSelect in an update payload against the row it replaces. */
+  protected validateMaxSelectionsOnUpdate(
+    columns: Column<any>[],
+    data: Record<string, any>,
+    prevRow: Record<string, any>,
+  ) {
+    for (const column of columns) {
+      this.validateMaxSelections(column, data, prevRow);
+    }
   }
 
   // method for validating otpions if column is single/multi select

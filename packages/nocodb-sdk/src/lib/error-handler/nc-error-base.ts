@@ -612,6 +612,21 @@ export class NcErrorBase {
     );
   }
 
+  maxSelectionsExceeded(
+    payload: { column: string; count: number; max: number },
+    args?: NcErrorArgs
+  ): never {
+    throw this.errorCodex.generateError(
+      NcErrorType.ERR_INVALID_VALUE_FOR_FIELD,
+      {
+        params: `Column '${payload.column}' allows at most ${payload.max} selection${
+          payload.max === 1 ? '' : 's'
+        }, but ${payload.count} were provided`,
+        ...args,
+      }
+    );
+  }
+
   invalidSharedViewPassword(args?: NcErrorArgs): never {
     throw this.errorCodex.generateError(
       NcErrorType.ERR_INVALID_SHARED_VIEW_PASSWORD,

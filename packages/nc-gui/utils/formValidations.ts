@@ -1,5 +1,5 @@
 import type { RuleObject } from 'ant-design-vue/es/form'
-import { StringValidationType, UITypes, isValidPhoneNumber } from 'nocodb-sdk'
+import { StringValidationType, UITypes, countMultiSelectValues, getMaxSelections, isValidPhoneNumber } from 'nocodb-sdk'
 import type { ColumnType, Validation } from 'nocodb-sdk'
 import { getI18n } from '../plugins/a.i18n'
 
@@ -12,6 +12,20 @@ export const formMaxTextLengthValidator = (maxLength: number) => ({
 
       if (value && String(value).length > maxLength) {
         return reject(new Error(t('msg.error.inputExceedsMaxCharacters', { value: maxLength.toLocaleString() })))
+      }
+      return resolve(true)
+    })
+  },
+})
+
+/** The MultiSelect field's own `maxSelections` cap, applied to every form that shows the field. */
+export const formMaxSelectionsValidator = (max: number) => ({
+  validator: (_rule: RuleObject, value: any) => {
+    return new Promise((resolve, reject) => {
+      const { t } = getI18n().global
+
+      if (value && countMultiSelectValues(value) > max) {
+        return reject(new Error(t('msg.error.maxSelectionsExceeded', { count: max }, max)))
       }
       return resolve(true)
     })
@@ -128,6 +142,11 @@ export const extractFieldValidator = (
   // Add default max text length validator for text-based fields
   if (TEXT_INPUT_UITYPES.includes(element.uidt)) {
     rules.push(formMaxTextLengthValidator(maxTextLength))
+  }
+
+  const maxSelections = getMaxSelections(element)
+  if (maxSelections !== null) {
+    rules.push(formMaxSelectionsValidator(maxSelections))
   }
 
   switch (element.uidt) {

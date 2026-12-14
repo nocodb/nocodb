@@ -877,12 +877,12 @@ const handleScrollIntoView = () => {
       <div class="flex gap-2 items-center">
         <a-switch
           v-model:checked="showReverseField"
-          v-e="['c:link:self-ref-reverse-visible', { status: showReverseField }]"
+          v-e="['c:link:reverse-field:toggle', { status: showReverseField }]"
           size="small"
           data-testid="nc-link-show-reverse-field"
         />
         <span
-          v-e="['c:link:self-ref-reverse-visible', { status: showReverseField }]"
+          v-e="['c:link:reverse-field:toggle', { status: showReverseField }]"
           class="cursor-pointer inline-flex items-center gap-1"
           data-testid="nc-link-show-reverse-field-label"
           @click="showReverseField = !showReverseField"

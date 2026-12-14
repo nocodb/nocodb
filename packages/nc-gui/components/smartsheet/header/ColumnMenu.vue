@@ -118,7 +118,7 @@ const convertSelfLinkToField = async () => {
     await getMeta({ baseId: meta!.value!.base_id!, tableIdOrTitle: meta!.value!.id!, force: true })
 
     eventBus.emit(SmartsheetStoreEvents.FIELD_RELOAD)
-    $e('a:column:convert-self-link-to-field')
+    $e('a:field:reverse-field:convert')
 
     reloadDataHook?.trigger()
     reloadRowTrigger?.trigger()

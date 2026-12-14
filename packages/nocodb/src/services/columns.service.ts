@@ -4713,9 +4713,8 @@ export class ColumnsService implements IColumnsService {
       NcError.get(context).fieldNotFound(param.columnId);
     }
 
-    const colOptions = await oldColumn.getColOptions<LinkToAnotherRecordColumn>(
-      context,
-    );
+    const colOptions =
+      await oldColumn.getColOptions<LinkToAnotherRecordColumn>();
 
     // Only the reverse field of a self-referential link may be converted: it
     // must be a system link column pointing back at its own model.

@@ -1,78 +1,85 @@
-<h1 align="center" style="border-bottom: none">
-    <div>
-        <a href="https://www.nocodb.com">
-            <img src="/packages/nc-gui/assets/img/icons/512x512.png" width="80" />
-            <br>
-            NocoDB
-        </a>
-    </div>
-    Опенсорс альтернатива Airtable <br>
-</h1>
-
 <p align="center">
-NocoDB перетворює будь-яку базу даних MySQL, PostgreSQL, SQL Server, SQLite та MariaDB в розумну електронну таблицю.
+  <a href="https://www.nocodb.com">
+    <img src="../assets/banner.png" alt="NocoDB: створюйте софт, на якому працює ваш бізнес. Бази даних, внутрішні застосунки, автоматизації та ШІ-агенти.">
+  </a>
 </p>
 
-<div align="center">
-
-[![Node version](https://img.shields.io/badge/node-%3E%3D%2018.19.1-brightgreen)](http://nodejs.org/download/)
-[![Conventional Commits](https://img.shields.io/badge/Conventional%20Commits-1.0.0-green.svg)](https://conventionalcommits.org)
-
-</div>
+<h1 align="center">NocoDB</h1>
 
 <p align="center">
-    <a href="http://www.nocodb.com"><b>Сайт</b></a> •
+No-code-платформа для баз даних, внутрішніх застосунків, автоматизацій та ШІ-агентів.<br>
+Працюйте в нашій хмарі або на власних серверах.
+</p>
+
+<p align="center">
+    <a href="https://www.nocodb.com"><b>Сайт</b></a> •
     <a href="https://discord.gg/c7GEYrvFtT"><b>Discord</b></a> •
     <a href="https://community.nocodb.com/"><b>Спільнота</b></a> •
     <a href="https://twitter.com/nocodb"><b>Twitter</b></a> •
     <a href="https://www.reddit.com/r/NocoDB/"><b>Reddit</b></a> •
-    <a href="https://docs.nocodb.com/"><b>Документація</b></a>
+    <a href="https://nocodb.com/docs"><b>Документація</b></a>
 </p>
 
-![video avi](https://github.com/nocodb/nocodb/assets/86527202/e2fad786-f211-4dcb-9bd3-aaece83a6783)
+<p align="center"><a href="../../../README.md"><b>English</b></a> • <a href="README.md"><b>Інші мови »</b></a></p>
 
-<div align="center">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../assets/grid-dark.webp">
+  <img src="../assets/grid.webp" alt="База CRM для відділу продажів у NocoDB, відкрита в табличному поданні з угодами">
+</picture>
 
-[<img height="38" src="https://user-images.githubusercontent.com/61551451/135263434-75fe793d-42af-49e4-b964-d70920e41655.png">](chinese.md)
-[<img height="38" src="https://user-images.githubusercontent.com/61551451/135263474-787d71e7-3a87-42a8-92a8-be1d1f55413d.png">](french.md)
-[<img height="38" src="https://user-images.githubusercontent.com/61551451/135263531-fae58600-6616-4b43-95a0-5891019dd35d.png">](german.md)
-[<img height="38" src="https://user-images.githubusercontent.com/61551451/135263669-f567196a-d4e8-4143-a80a-93d3be32ba90.png">](portuguese.md)
-[<img height="38" src="https://user-images.githubusercontent.com/61551451/135263707-ba4e04a4-268a-4626-91b8-048e572fd9f6.png">](italian.md)
-[<img height="38" src="https://user-images.githubusercontent.com/61551451/135263770-38e3e79d-11d4-472e-ac27-ae0f17cf65c4.png">](japanese.md)
-[<img height="38" src="https://user-images.githubusercontent.com/61551451/135263822-28fce9de-915a-44dc-962d-7a61d340e91d.png">](korean.md)
-[<img height="38" src="https://user-images.githubusercontent.com/61551451/135263589-3dbeda9a-0d2e-4bbd-b1fc-691404bb74fb.png">](spanish.md)
+# Що таке NocoDB?
 
-</div>
+Більшість внутрішніх інструментів починається з електронної таблиці, з якої команда давно виросла. У NocoDB команди створюють їй заміну, шар за шаром:
 
-<p align="center"><a href="markdown/readme/languages/README.md"><b>Дивіться інші мови »</b></a></p>
+- **База даних.** Почніть з однієї таблиці, зв'яжіть її з іншими та переглядайте ті самі записи як таблицю, канбан-дошку, календар, галерею чи форму. Змінюється подання, а не дані.
+- **Внутрішні застосунки.** Додайте поверх таблиць сторінки й дашборди для тих, хто з ними працює, з графіками, що будуються за актуальними записами.
+- **Автоматизації.** Визначте, що відбувається з кожним записом: вебхуки, робочі процеси та скрипти візьмуть рутину на себе.
+- **ШІ.** Опишіть завдання простими словами, і NocoAI створить таблиці, робочі процеси й дашборди, запитуючи підтвердження перед будь-якою незворотною дією. Ваші власні агенти отримують доступ до тих самих даних через вбудований MCP-сервер.
 
-<img src="https://static.scarf.sh/a.png?x-pxid=c12a77cc-855e-4602-8a0f-614b2d0da56a" />
+Уже використовуєте PostgreSQL чи MySQL? Імпорт не потрібен: під'єднайте базу даних і працюйте зі справжніми таблицями. Вона залишається єдиним джерелом істини.
 
-# Приєднуйтеся до нашої команди
+65k зірок на GitHub. Нам довіряють 40 000+ компаній.
 
-<p align=""><a href="http://careers.nocodb.com" target="_blank"><img src="https://user-images.githubusercontent.com/61551451/169663818-45643495-e95b-48e2-be13-01d6a77dc2fd.png" width="250"/></a></p>
-
-# Приєднуйтеся до нашої спільноти
+# Приєднуйтеся до спільноти
 
 <a href="https://discord.gg/c7GEYrvFtT" target="_blank">
 <img src="https://discordapp.com/api/guilds/661905455894888490/widget.png?style=banner3" alt="">
 </a>
 
-[![Stargazers repo roster for @nocodb/nocodb](http://reporoster.com/stars/nocodb/nocodb)](https://github.com/nocodb/nocodb/stargazers)
+# Встановлення
 
-# Швидка спроба проекту
+Щоб спробувати NocoDB, нічого не встановлюючи, [почніть безплатно в NocoDB Cloud](https://www.nocodb.com).
 
-## Docker
+## Одна команда, ваші сервери
+
+Auto-upstall розгортає NocoDB на Linux-сервері для роботи в продакшені. Він встановлює Docker, якщо його ще немає, і генерує стек Docker Compose з PostgreSQL та Redis.
 
 ```bash
-# для SQLite
+bash <(curl -sSL https://install.nocodb.com/noco.sh) --quick
+```
+
+Ця команда запускає NocoDB на порту 8080 без жодних запитань. Для HTTPS на власному домені із сертифікатом Let's Encrypt, який поновлюється автоматично:
+
+```bash
+bash <(curl -sSL https://install.nocodb.com/noco.sh) --quick \
+  --domain=nocodb.example.com --acme-email=ops@example.com
+```
+
+Приберіть `--quick`, і інсталятор запитає домен та уточнить, чи використовувати PostgreSQL і Redis із комплекту, чи ті, що у вас уже розгорнуті. Щоб оновитися, згодом запустіть команду ще раз. Скрипт і всі його прапорці містяться в [docker-compose/1_Auto_Upstall](../../../docker-compose/1_Auto_Upstall), а готові Compose-файли для керованих баз даних, власних сертифікатів і приватних центрів сертифікації лежать у [docker-compose/examples](../../../docker-compose/examples).
+
+## Docker із SQLite
+
+```bash
 docker run -d \
   --name noco \
   -v "$(pwd)"/nocodb:/usr/app/data/ \
   -p 8080:8080 \
   nocodb/nocodb:latest
+```
 
-# для PostgreSQL
+## Docker із PostgreSQL
+
+```bash
 docker run -d \
   --name noco \
   -v "$(pwd)"/nocodb:/usr/app/data/ \
@@ -80,171 +87,105 @@ docker run -d \
   -e NC_DB="pg://host.docker.internal:5432?u=root&p=password&d=d1" \
   -e NC_AUTH_JWT_SECRET="569a1821-0a93-45e8-87ab-eb857f20a010" \
   nocodb/nocodb:latest
-  ```
-  
-  
-> Щоб зберегти дані в Docker, ви можете змонтувати том в /usr/app/data/ з версії 0.10.6. В іншому випадку ваші дані будуть втрачені після перестворення контейнера.
-
-> Якщо ви плануєте вводити будь-які спеціальні символи, вам може знадобитися змінити набір символів та порівняння при створенні бази даних. Будь ласка, перегляньте приклади для [MySQL Docker](https://github.com/nocodb/nocodb/issues/1340#issuecomment-1049481043).
-
-> Різні команди лише вказують базу даних, яку NocoDB буде використовувати для зберігання метаданих, але це не впливає на можливість підключення до іншого типу бази даних.
-
-## Binaries
-
-##### MacOS (x64)
-
-```bash
-curl http://get.nocodb.com/macos-x64 -o nocodb -L && chmod +x nocodb && ./nocodb
 ```
 
-##### MacOS (arm64)
+## Інші способи
 
-```bash
-curl http://get.nocodb.com/macos-arm64 -o nocodb -L && chmod +x nocodb && ./nocodb
-```
+Інші способи встановлення описано в [нашій документації](https://nocodb.com/docs/self-hosting)
 
-##### Linux (x64)
+> Під час локального запуску NocoDB доступний за адресою: [http://localhost:8080/dashboard](http://localhost:8080/dashboard)
 
-```bash
-curl http://get.nocodb.com/linux-x64 -o nocodb -L && chmod +x nocodb && ./nocodb
-```
+# Скриншоти
 
-##### Linux (arm64)
+<table>
+  <tr>
+    <td width="50%"><picture>  <source media="(prefers-color-scheme: dark)" srcset="../assets/kanban-dark.webp">  <img src="../assets/kanban.webp" alt="Канбан"></picture><br><b>Канбан</b></td>
+    <td width="50%"><picture>  <source media="(prefers-color-scheme: dark)" srcset="../assets/calendar-dark.webp">  <img src="../assets/calendar.webp" alt="Календар"></picture><br><b>Календар</b></td>
+  </tr>
+  <tr>
+    <td width="50%"><picture>  <source media="(prefers-color-scheme: dark)" srcset="../assets/gallery-dark.webp">  <img src="../assets/gallery.webp" alt="Галерея"></picture><br><b>Галерея</b></td>
+    <td width="50%"><picture>  <source media="(prefers-color-scheme: dark)" srcset="../assets/form-dark.webp">  <img src="../assets/form.webp" alt="Форма"></picture><br><b>Форма</b></td>
+  </tr>
+  <tr>
+    <td width="50%"><picture>  <source media="(prefers-color-scheme: dark)" srcset="../assets/dashboard-dark.webp">  <img src="../assets/dashboard.webp" alt="Дашборд"></picture><br><b>Дашборд</b></td>
+    <td width="50%"><picture>  <source media="(prefers-color-scheme: dark)" srcset="../assets/gantt-dark.webp">  <img src="../assets/gantt.webp" alt="Діаграма Ганта"></picture><br><b>Діаграма Ганта</b></td>
+  </tr>
+</table>
 
-```bash
-curl http://get.nocodb.com/linux-arm64 -o nocodb -L && chmod +x nocodb && ./nocodb
-```
+# Можливості
 
-##### Windows (x64)
+### База даних
 
-```bash
-iwr http://get.nocodb.com/win-x64.exe -o Noco-win-x64.exe
-.\Noco-win-x64.exe
-```
+- **Подання.** Таблиця, галерея, форма, канбан, календар, карта, список, таймлайн і Gantt, кожне з власними фільтрами, сортуванням, групуванням і прихованими полями. Подання можна заблокувати або відкрити за публічним посиланням, за бажання захистивши паролем.
+- **Типи полів.** Текст, довгий і форматований текст, числа, валюта, відсотки, тривалість, рейтинг, дати, одиничний і множинний вибір, вкладення, користувачі, прапорець, email, телефон, URL, JSON, штрихкод і QR-код.
+- **Зв'язки.** Зв'язуйте записи з різних таблиць, підтягуйте значення за допомогою lookup-полів і підсумовуйте їх за допомогою rollup-полів та формул.
+- **Обчислювані поля.** Формули з бібліотекою функцій, кнопки, що відкривають URL або викликають вебхук, і позначки часу створення та останньої зміни в кожному записі.
+- **Редагування як в електронній таблиці.** Копіюйте та вставляйте діапазони, заповнюйте клітинки протягуванням, оновлюйте багато записів одразу, скасовуйте й повторюйте дії та переглядайте підсумки внизу кожного стовпця.
+- **Форми.** Поділіться формою, щоб збирати записи, заповнюйте її заздалегідь через посилання або ввімкніть режим опитування, щоб ставити по одному запитанню за раз.
+- **Ролі.** Власник, автор, редактор, коментатор і глядач, призначаються окремо для кожної бази.
+- **Спільна робота.** Коментарі до записів, історія змін із зазначенням авторів і сповіщення.
+- **Спільний доступ.** Відкрийте за публічним посиланням усю базу або окреме подання та завантажуйте будь-яке подання у форматі CSV чи Excel.
+- **Імпорт.** Переносьте дані з Airtable, CSV, Excel або JSON.
+- **Робота зі схемою.** Діаграма зв'язків між усіма таблицями та дублювання таблиць і баз одним кліком.
+- **Зручність на щодень.** Шукайте всередині подання, переходьте куди завгодно через палітру команд і працюйте у світлій або темній темі 40 мовами.
 
-##### Windows (arm64)
+### Внутрішні застосунки
 
-```bash
-iwr http://get.nocodb.com/win-arm64.exe -o Noco-win-arm64.exe
-.\Noco-win-arm64.exe
-```
+- **Інтерфейси.** Створюйте поверх таблиць сторінки для кожної команди, яка з ними працює, і обирайте, хто що бачить.
+- **Дашборди.** Плитки з числами, а також стовпчасті, лінійні, кругові та кільцеві діаграми, що будуються за актуальними записами.
+- **Документи.** Пишіть документи поруч із таблицями, які вони описують.
 
-## Docker Compose
+### Ваша власна база даних
 
-Ми надаємо різні приклад конфігурацій docker-compose.yml у [цьому каталозі](https://github.com/nocodb/nocodb/tree/master/docker-compose). Ось деякі приклади.
+- Під'єднайте PostgreSQL, MySQL, SQL Server або Oracle як джерело даних і працюйте з реальними таблицями поряд із тими, якими керує NocoDB.
 
-```bash
-git clone https://github.com/nocodb/nocodb
-# для PostgreSQL
-cd nocodb/docker-compose/2_pg
-docker compose up -d
-```
+### Автоматизації та інтеграції
 
-> Щоб зберегти дані в Docker, ви можете змонтувати том в /usr/app/data/ з версії 0.10.6. В іншому випадку ваші дані будуть втрачені після перестворення контейнера.
+- **Робочі процеси та скрипти.** Вибудовуйте ланцюжки з тригерів і дій без коду або напишіть скрипт, коли потрібно більше контролю.
+- **Вебхуки** на створення, оновлення та видалення записів.
+- **Месенджери:** Slack, Discord, Mattermost, Microsoft Teams, Twilio та WhatsApp.
+- **Пошта:** SMTP, AWS SES та MailerSend.
+- **Сховища:** AWS S3, Google Cloud Storage, MinIO, Cloudflare R2, Backblaze B2 та інші S3-сумісні сервіси.
 
-> Якщо ви плануєте вводити будь-які спеціальні символи, вам може знадобитися змінити набір символів та порівняння при створенні бази даних. Будь ласка, перегляньте приклади для [MySQL Docker](https://github.com/nocodb/nocodb/issues/1340#issuecomment-1049481043).
+### API та ШІ-агенти
 
-## Node Application
+- **NocoAI.** Опишіть завдання простими словами, і він створить таблиці, робочі процеси й дашборди, запитуючи підтвердження перед будь-якою незворотною дією.
+- **MCP-сервер**, щоб Claude, Cursor та інші ШІ-агенти могли читати й змінювати ваші бази.
+- **REST API** для кожної таблиці, з автоматично згенерованою документацією Swagger та API-токенами.
+- **NocoDB SDK** для JavaScript і TypeScript.
 
-Для початку ви можете використати простий Node.js застосунок.
+### Безпека та адміністрування
 
-```bash
-git clone https://github.com/nocodb/nocodb-seed
-cd nocodb-seed
-npm install
-npm start
-```
+- **Права доступу.** Права доступу на рівні таблиць, полів і рядків на додачу до ролей.
+- **SSO та журнали аудиту.** Єдиний вхід і журнал того, хто що зробив.
 
+### Мобільні застосунки (незабаром)
 
-# GUI
+Незабаром NocoDB з'явиться на iOS та Android: усі подання, усі записи й NocoAI у вашій кишені, у NocoDB Cloud або на вашому власному сервері.
 
-Доступ до панелі інструментів за адресою: [http://localhost:8080/dashboard](http://localhost:8080/dashboard)
+<img src="../assets/mobile.png" alt="NocoDB на двох телефонах: канбан-дошка та таблиця. Незабаром на iOS та Android." width="720">
 
-# Screenshots
-![2](https://github.com/nocodb/nocodb/assets/86527202/a127c05e-2121-4af2-a342-128e0e2d0291)
-![3](https://github.com/nocodb/nocodb/assets/86527202/674da952-8a06-4848-a0e8-a7b02d5f5c88)
-![4](https://github.com/nocodb/nocodb/assets/86527202/cbc5152a-9caf-4f77-a8f7-92a9d06d025b)
-![5](https://github.com/nocodb/nocodb/assets/86527202/dc75dfdc-c486-4f5a-a853-2a8f9e6b569a)
+# Участь у розробці
 
-![5](https://user-images.githubusercontent.com/35857179/194844886-a17006e0-979d-493f-83c4-0e72f5a9b716.png)
-![7](https://github.com/nocodb/nocodb/assets/86527202/be64e619-7295-43e2-aa95-cace4462b17f)
-![8](https://github.com/nocodb/nocodb/assets/86527202/4538bf5a-371f-4ec1-a867-8197e5824286)
+Ознайомтеся з [настановами для контриб'юторів](https://github.com/nocodb/nocodb/blob/master/.github/CONTRIBUTING.md).
 
-![8](https://user-images.githubusercontent.com/35857179/194844893-82d5e21b-ae61-41bd-9990-31ad659bf490.png)
-![9](https://user-images.githubusercontent.com/35857179/194844897-cfd79946-e413-4c97-b16d-eb4d7678bb79.png)
-![10](https://user-images.githubusercontent.com/35857179/194844902-c0122570-0dd5-41cf-a26f-6f8d71fefc99.png)
-![11](https://user-images.githubusercontent.com/35857179/194844903-c1e47f40-e782-4f5d-8dce-6449cc70b181.png)
-![12](https://user-images.githubusercontent.com/35857179/194844907-09277d3e-cbbf-465c-9165-6afc4161e279.png)
+# Навіщо ми це створюємо?
 
-# Функції
-
-### Багатий інтерфейс таблиць
-
-- ⚡ &nbsp;Основні операції: Створення, Читання, Оновлення та Видалення Таблиць, Стовпців та Рядків
-- ⚡ &nbsp;Операції з полями: Сортування, Фільтрація, Приховування / Розкриття Стовпців
-- ⚡ &nbsp;Типи переглядів: Сітка (за замовчуванням), Галерея, Форма та Канбан
-- ⚡ &nbsp;Типи дозволів для переглядів: Спільний доступ для переглядів та Заблоковані перегляди
-- ⚡ &nbsp;Поділ баз / переглядів: Публічно або Приватно (з паролем)
-- ⚡ &nbsp;Варіанти типів клітинок: ID, ПосиланняНаІншийЗапис, Пошук, Сума, ОдноРядковийТекст, Вкладення, Валюта, Формула, тощо
-- ⚡ &nbsp;Контроль доступу за ролями: Деталізований контроль доступу на різних рівнях
-- ⚡ &nbsp;і більше ...
-
-### Широкий вибір застосунків для автоматизації робочих процесів
-
-Ми надаємо різні інтеграції у трьох основних категоріях. Деталі дивіться у <a href="https://docs.nocodb.com/setup-and-usages/account-settings#app-store" target="_blank">App Store</a>.
-
-- ⚡ &nbsp;Чат: Slack, Discord, Mattermost, тощо
-- ⚡ &nbsp;Електронна пошта: AWS SES, SMTP, MailerSend, тощо
-- ⚡ &nbsp;Сховище: AWS S3, Google Cloud Storage, Minio, тощо
-
-### API доступ
-
-Ми надаємо різні способи, якими користувачі можуть програмно викликати дії. Ви можете використовувати токен (або JWT, або соціальний авторизаційний токен) для підписання ваших запитань для авторизації в NocoDB.
-
-- ⚡ &nbsp;REST API
-- ⚡ &nbsp;NocoDB SDK
-
-### Синхронізація схеми
-
-Ми дозволяємо вам синхронізувати зміни схеми, якщо ви внесли зміни поза NocoDB GUI. Проте слід зауважити, що вам доведеться мати власні міграції схеми для переміщення з одного середовища в інше. Деталі дивіться у <a href="https://docs.nocodb.com/data-sources/sync-with-data-source" target="_blank">Sync Schema</a>.
-
-### Аудит
-
-Ми зберігаємо всі журнали операцій користувача в одному місці. Деталі дивіться у <a href="https://docs.nocodb.com/data-sources/actions-on-data-sources/#audit-logs" target="_blank">Audit</a>.
-
-# Налаштування продукції
-
-За замовчуванням використовується SQLite для зберігання метаданих. Однак ви можете вказати свою базу даних. Параметри підключення до цієї бази даних можна вказати в змінній середовища `NC_DB`. Крім того, ми також надаємо наступні змінні середовища для налаштувань.
-
-## Змінні середовища
-
-Будь ласка, звертайтеся до [Змінні середовища](https://docs.nocodb.com/getting-started/self-hosted/environment-variables)
-
-# Налаштування розробки
-
-Будь ласка, перегляньте всю необхідну інформацію тут [Development Setup](https://docs.nocodb.com/engineering/development-setup)
-
-# Вклад у проект
-
-Будь ласка, перегляньте всю необхідну інформацію тут [Contribution Guide](https://github.com/nocodb/nocodb/blob/master/.github/CONTRIBUTING.md).
-
-# Чому ми створюємо цей проект?
-
-Більшість інтернет-бізнесів використовують електронні таблиці, або бази даних для вирішення своїх бізнес-потреб. Електронні таблиці використовуються мільярдами людей кожен день. Однак ми далекі від роботи на подібних швидкостях у роботі з базами даних, які є набагато потужнішими інструментами, коли мова йде про обчислення. Спроби вирішити це за допомогою пропозицій SaaS приводить до жахливого контролю доступу, в'язницю від постачальників хмарних сервісів, в'язницю даних, раптові зміни цін та, що найважливіше, скляну стелю щодо того, що можливо у майбутньому.
+Більшість інтернет-компаній розв'язують свої бізнес-завдання за допомогою електронних таблиць або баз даних. З електронними таблицями щодня спільно працює понад мільярд людей. Проте з базами даних, значно потужнішим обчислювальним інструментом, нам поки що дуже далеко до такої самої швидкості роботи. Спроби розв'язати цю проблему за допомогою SaaS-сервісів обернулися жахливим керуванням доступом, прив'язкою до постачальника, замкненими в нього даними, раптовими змінами цін і, що найважливіше, скляною стелею для того, що стане можливим у майбутньому.
 
 # Наша місія
 
-Наша місія - надати найпотужніший no-code інтерфейс для баз даних, код яких є відкритим для кожного інтернет-бізнесу в світі. Це не лише демократизує доступ до потужного інструмента для обчислень, але також приведе до того, що мільярди людей матимуть неймовірні можливості до експериментів та створення проектів в інтернеті.
+Наша місія — дати кожній інтернет-компанії у світі найпотужніший no-code-інтерфейс для баз даних. Роблячи цю можливість широко доступною в межах чесної та сталої моделі, ми прагнемо демократизувати доступ до потужних обчислювальних інструментів і дати понад мільярду людей змогу сміливо експериментувати та створювати в інтернеті.
 
 # Ліцензія
 
 <p>
-Цей проект ліцензується за <a href="./LICENSE">AGPLv3</a>.
+Проєкт поширюється за ліцензією <a href="../../../LICENSE.md">Sustainable Use License</a>.
 </p>
 
-# Співтовариші
+# Контриб'ютори
 
-Дякуємо за ваші внески! Ми вдячні за всі внески від спільноти.
+Дякуємо за ваш внесок! Ми цінуємо будь-яку допомогу спільноти.
 
 <a href="https://github.com/nocodb/nocodb/graphs/contributors">
   <img src="https://contrib.rocks/image?repo=nocodb/nocodb" />

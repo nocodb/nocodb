@@ -1,29 +1,44 @@
-<h1 align="center" style="border-bottom: none">
-    <div>
-        <a style="color:#36f" href="https://www.nocodb.com">
-            <img src="/packages/nc-gui/assets/img/brand/nocodb-full.png" height="80" />
-            <br>
-    Açık Kaynak Kodlu Airtable Alternatifi 
-        </a>
-        <br>
-    </div>
-</h1>
-
 <p align="center">
-NocoDB online veritabanı oluşturmanın en hızlı ve kolay yoludur.
+  <a href="https://www.nocodb.com">
+    <img src="../assets/banner.png" alt="NocoDB: işinizi yürüten yazılımı kendiniz geliştirin. Veritabanları, kurum içi uygulamalar, otomasyonlar ve yapay zekâ ajanları.">
+  </a>
 </p>
 
+<h1 align="center">NocoDB</h1>
 
 <p align="center">
-    <a href="http://www.nocodb.com"><b>Web sitesi</b></a> •
+Veritabanları, kurum içi uygulamalar, otomasyonlar ve yapay zekâ ajanları için no-code platform.<br>
+Bizim bulutumuzda ya da kendi sunucularınızda çalıştırın.
+</p>
+
+<p align="center">
+    <a href="https://www.nocodb.com"><b>Web Sitesi</b></a> •
     <a href="https://discord.gg/c7GEYrvFtT"><b>Discord</b></a> •
     <a href="https://community.nocodb.com/"><b>Topluluk</b></a> •
     <a href="https://twitter.com/nocodb"><b>Twitter</b></a> •
     <a href="https://www.reddit.com/r/NocoDB/"><b>Reddit</b></a> •
-    <a href="https://docs.nocodb.com/"><b>Dokümantasyon</b></a>
+    <a href="https://nocodb.com/docs"><b>Dokümantasyon</b></a>
 </p>
 
-![video avi](https://github.com/nocodb/nocodb/assets/86527202/e2fad786-f211-4dcb-9bd3-aaece83a6783)
+<p align="center"><a href="../../../README.md"><b>English</b></a> • <a href="README.md"><b>Diğer diller »</b></a></p>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../assets/grid-dark.webp">
+  <img src="../assets/grid.webp" alt="NocoDB'de bir satış CRM base'i; anlaşmaların grid görünümü açık">
+</picture>
+
+# NocoDB nedir?
+
+Kurum içi araçların çoğu, artık yetmez hâle gelmiş bir elektronik tablo olarak başlar. NocoDB, ekiplerin onun yerini alacak çözümü katman katman kurduğu yerdir:
+
+- **Veritabanı.** Bir tabloyla başlayın, diğer tablolara bağlayın ve aynı kayıtlara grid, kanban panosu, takvim, galeri ya da form olarak bakın. Veriyi değil, görünümü değiştirin.
+- **Kurum içi uygulamalar.** Tabloların üzerine, onları kullanan kişiler için sayfalar ve dashboard'lar kurun; grafikler veriyi doğrudan kayıtlardan canlı olarak okur.
+- **Otomasyonlar.** Her kayda ne olacağına siz karar verin: angarya işleri webhook'lar, iş akışları ve script'ler halleder.
+- **Yapay zekâ.** İhtiyacınızı düz bir dille anlatın; NocoAI tabloları, iş akışlarını ve dashboard'ları oluştursun. Geri dönüşü olmayan her işlemden önce size sorar. Kendi ajanlarınız da aynı veriye yerleşik MCP sunucusu üzerinden erişir.
+
+Zaten PostgreSQL veya MySQL mi kullanıyorsunuz? İçe aktarmayla uğraşmayın: veritabanınızı bağlayın ve gerçek tabloların üzerine inşa edin. Tek doğruluk kaynağı yine o olur.
+
+GitHub'da 65k yıldız. 40,000+ şirketin güvendiği platform.
 
 # Topluluğumuza Katılın
 
@@ -31,21 +46,39 @@ NocoDB online veritabanı oluşturmanın en hızlı ve kolay yoludur.
 <img src="https://discordapp.com/api/guilds/661905455894888490/widget.png?style=banner3" alt="">
 </a>
 
-[![Stargazers repo roster for @nocodb/nocodb](http://reporoster.com/stars/nocodb/nocodb)](https://github.com/nocodb/nocodb/stargazers)
-
 # Kurulum
 
-## Docker ile SQLite
+NocoDB'yi hiçbir şey kurmadan denemek için [NocoDB Cloud'da ücretsiz başlayın](https://www.nocodb.com).
 
-```bash 
+## Tek komut, kendi sunucularınız
+
+Auto-upstall, NocoDB'yi bir Linux sunucusuna üretim ortamına hazır şekilde kurar. Docker yoksa yükler ve PostgreSQL ile Redis içeren bir Docker Compose yığını oluşturur.
+
+```bash
+bash <(curl -sSL https://install.nocodb.com/noco.sh) --quick
+```
+
+Bu komut, hiçbir soru sormadan NocoDB'yi 8080 portunda başlatır. Kendi alan adınızda HTTPS ve kendiliğinden yenilenen bir Let's Encrypt sertifikası için:
+
+```bash
+bash <(curl -sSL https://install.nocodb.com/noco.sh) --quick \
+  --domain=nocodb.example.com --acme-email=ops@example.com
+```
+
+`--quick` bayrağını kaldırırsanız kurulum aracı alan adını ve birlikte gelen PostgreSQL ile Redis'i mi yoksa hâlihazırda çalıştırdıklarınızı mı kullanacağınızı sorar. Yükseltmek için aynı komutu daha sonra yeniden çalıştırın. Script ve tüm bayrakları [docker-compose/1_Auto_Upstall](../../../docker-compose/1_Auto_Upstall) dizininde; yönetilen veritabanları, özel sertifikalar ve özel CA'lar için hazır Compose dosyaları ise [docker-compose/examples](../../../docker-compose/examples) dizininde yer alır.
+
+## SQLite ile Docker
+
+```bash
 docker run -d \
   --name noco \
   -v "$(pwd)"/nocodb:/usr/app/data/ \
   -p 8080:8080 \
   nocodb/nocodb:latest
-  ```
+```
 
-## Docker ile PG
+## PostgreSQL ile Docker
+
 ```bash
 docker run -d \
   --name noco \
@@ -56,108 +89,103 @@ docker run -d \
   nocodb/nocodb:latest
 ```
 
-## Auto-upstall
-Auto-upstall, NocoDB'yi production (canlı) ortamı için hazırlayan bir komuttur. Arka planda docker-compose dosyasını sizin için otomatik olarak oluşturur.
-
-```bash
-bash <(curl -sSL http://install.nocodb.com/noco.sh) <(mktemp)
-```
-
-Auto-upstall şunları yapar: 🕊
-- 🐳 Docker ve Docker Compose gibi tüm ön gereksinimleri otomatik olarak yükler.
-- 🚀 Docker Compose kullanarak NocoDB ile birlikte PostgreSQL, Redis ve Traefik gateway servislerini otomatik olarak kurar. 🐘 🗄️ 🌐
-- 🔄 Komutu tekrar çalıştırdığınızda NocoDB'yi otomatik olarak en son sürüme günceller.
-- 🔒 SSL sertifikasını otomatik olarak kurar ve yeniler. Kurulum sırasında bir alan adı (domain) veya alt alan adı (subdomain) girmeniz gerekir.
->  [install.nocodb.com/noco.sh](https://raw.githubusercontent.com/nocodb/nocodb/develop/docker-compose/1_Auto_Upstall/noco.sh) script'ini GitHub sayfamızda bulabilirsiniz. 
-
-
 ## Diğer Yöntemler
 
-> Binary dosyaları sadece yerel ortamda hızlı test amaçlıdır.
+Diğer kurulum yöntemleri için lütfen [dokümantasyonumuza](https://nocodb.com/docs/self-hosting) göz atın.
 
-| Kurulum Yöntemi               | Kurulum Komudu                                                                                                                                                                                                                                                                                                                                                        |
-|-------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| 🍏 MacOS arm64 <br>(Binary)   | `curl http://get.nocodb.com/macos-arm64 -o nocodb -L && chmod +x nocodb && ./nocodb`                                                                                                                                                                                                                                                                                       |
-| 🍏 MacOS x64 <br>(Binary)     | `curl http://get.nocodb.com/macos-x64 -o nocodb -L && chmod +x nocodb && ./nocodb`                                                                                                                                                                                                                                                                                         |
-| 🐧 Linux arm64 <br>(Binary)   | `curl http://get.nocodb.com/linux-arm64 -o nocodb -L && chmod +x nocodb && ./nocodb`                                                                                                                                                                                                                                                                                       |
-| 🐧 Linux x64 <br>(Binary)     | `curl http://get.nocodb.com/linux-x64 -o nocodb -L && chmod +x nocodb && ./nocodb`                                                                                                                                                                                                                                                                                         |
-| 🪟 Windows arm64 <br>(Binary) | `iwr http://get.nocodb.com/win-arm64.exe -OutFile Noco-win-arm64.exe && .\Noco-win-arm64.exe`                                                                                                                                                                                                                                                                              |
-| 🪟 Windows x64 <br>(Binary)   | `iwr http://get.nocodb.com/win-x64.exe -OutFile Noco-win-x64.exe && .\Noco-win-x64.exe`                                                                                                                                                                                                                                                                                    |
-
-
-> Lokalde çalışırken NocoDB'ye [http://localhost:8080/dashboard](http://localhost:8080/dashboard) adresinden erişebilirsiniz. 
-
-Diğer kurulum yöntemleri için [dokümanlarımızı](https://docs.nocodb.com/category/installation) inceleyebilirsiniz.
+> Yerelde çalıştırırken nocodb'ye şu adresten erişebilirsiniz: [http://localhost:8080/dashboard](http://localhost:8080/dashboard)
 
 # Ekran Görüntüleri
-![2](https://github.com/user-attachments/assets/ffcabc8a-9b3b-48f1-9d04-16859878540e)
-![3](https://github.com/user-attachments/assets/13a58c7a-2305-4289-af19-3382c1b759f5)
-![4](https://github.com/user-attachments/assets/c2e5415e-389e-49a4-b6d4-289d6b3bf4fc)
-![5](https://github.com/user-attachments/assets/c15b72c5-6108-4c3b-b29a-2c295f722d45)
 
-![5](https://github.com/user-attachments/assets/7a5469db-a65a-4414-8e28-e8e640131163)
-![7](https://github.com/user-attachments/assets/4ea1398e-bfea-44f4-bfb7-02ae6b936b89)
-![8](https://github.com/user-attachments/assets/730bd343-a296-43f5-8c4c-35ffe8a88852)
-
-![8](https://github.com/user-attachments/assets/7bd64315-45e6-4953-9c20-5bfc45955293)
-![9](https://github.com/user-attachments/assets/a92edcc6-2412-4eaa-b99a-e01c0b16f6af)
-![10](https://github.com/user-attachments/assets/9d5dbebc-4288-4057-9fcd-cf4289dcc22e)
-![11](https://github.com/user-attachments/assets/e7ab0a5d-8869-4874-8d65-bdb5bf114fd1)
-![12](https://github.com/user-attachments/assets/1a5b5674-51b4-48fc-af48-1c7bac4b484a)
+<table>
+  <tr>
+    <td width="50%"><picture>  <source media="(prefers-color-scheme: dark)" srcset="../assets/kanban-dark.webp">  <img src="../assets/kanban.webp" alt="Kanban"></picture><br><b>Kanban</b></td>
+    <td width="50%"><picture>  <source media="(prefers-color-scheme: dark)" srcset="../assets/calendar-dark.webp">  <img src="../assets/calendar.webp" alt="Takvim"></picture><br><b>Takvim</b></td>
+  </tr>
+  <tr>
+    <td width="50%"><picture>  <source media="(prefers-color-scheme: dark)" srcset="../assets/gallery-dark.webp">  <img src="../assets/gallery.webp" alt="Galeri"></picture><br><b>Galeri</b></td>
+    <td width="50%"><picture>  <source media="(prefers-color-scheme: dark)" srcset="../assets/form-dark.webp">  <img src="../assets/form.webp" alt="Form"></picture><br><b>Form</b></td>
+  </tr>
+  <tr>
+    <td width="50%"><picture>  <source media="(prefers-color-scheme: dark)" srcset="../assets/dashboard-dark.webp">  <img src="../assets/dashboard.webp" alt="Dashboard"></picture><br><b>Dashboard</b></td>
+    <td width="50%"><picture>  <source media="(prefers-color-scheme: dark)" srcset="../assets/gantt-dark.webp">  <img src="../assets/gantt.webp" alt="Gantt"></picture><br><b>Gantt</b></td>
+  </tr>
+</table>
 
 # Özellikler
 
-### Zengin E-Tablo Arayüzü
+### Veritabanı
 
-- ⚡ &nbsp;Temel İşlemler: Tablo, Sütun ve Satır Oluşturma, Okuma, Güncelleme ve Silme
-- ⚡ &nbsp;Veri İşlemleri: Sıralama, Filtreleme, Gruplama, Sütun Gizleme / Gösterme
-- ⚡ &nbsp;Çoklu Görünüm Türleri: Izgara (Varsayılan), Galeri, Form, Kanban ve Takvim Görünümü
-- ⚡ &nbsp;Görünüm İzin Türleri: Ortak Çalışma Görünümleri ve Kilitli Görünümler
-- ⚡ &nbsp;Paylaşım Seçenekleri: Herkese Açık ya da Özel (Parola Korumalı)
-- ⚡ &nbsp;Zengin Veri Türleri: ID, Bağlantı, Lookup, Rollup, Tek Satırlı Metin, Dosya Eki, Para Birimi, Formül, Kullanıcı vb.
-- ⚡ &nbsp;Rol Tabanlı Erişim Kontrolü: Farklı seviyelerde detaylı erişim denetimi
-- ⚡ &nbsp;ve daha fazlası ...
+- **Görünümler.** Grid, galeri, form, kanban, takvim, harita, liste, zaman çizelgesi ve Gantt; her birinin kendi filtreleri, sıralamaları, gruplaması ve gizli alanları vardır. Bir görünümü kilitleyin ya da isterseniz parola koyarak herkese açık paylaşın.
+- **Alan türleri.** Metin, uzun metin ve zengin metin, sayı, para birimi, yüzde, süre, derecelendirme, tarih, tekli ve çoklu seçim, ek dosya, kullanıcı, onay kutusu, e-posta, telefon, URL, JSON, barkod ve QR kod.
+- **İlişkiler.** Tablolar arasında kayıtları birbirine bağlayın; ardından lookup ile değerleri çekin, rollup ve formüllerle özetleyin.
+- **Hesaplanan alanlar.** Zengin bir fonksiyon kütüphanesine sahip formüller, URL açan ya da webhook tetikleyen düğmeler ve her kayıtta oluşturulma ve son değiştirilme zaman damgaları.
+- **Elektronik tablo gibi düzenleme.** Aralıkları kopyalayıp yapıştırın, sürükleyerek doldurun, birçok kaydı tek seferde güncelleyin, geri alın ve yineleyin; her sütunun altında toplamları görün.
+- **Formlar.** Kayıt toplamak için bir form paylaşın, bağlantı üzerinden önceden doldurun ya da soruları tek tek sormak için anket moduna geçin.
+- **Roller.** Sahip, oluşturucu, düzenleyici, yorumcu ve görüntüleyici; her base için ayrı ayrı atanır.
+- **İş birliği.** Kayıtlara yorumlar, kimin neyi değiştirdiğini gösteren geçmiş ve bildirimler.
+- **Paylaşım.** Bir base'in tamamını ya da tek bir görünümü herkese açık bağlantıyla paylaşın; istediğiniz görünümü CSV veya Excel olarak indirin.
+- **İçe aktarma.** Verilerinizi Airtable, CSV, Excel veya JSON'dan getirin.
+- **Şema araçları.** Tüm tabloları gösteren bir ilişki diyagramı ve tabloları ve base'leri tek tıkla çoğaltma.
+- **Gündelik kolaylıklar.** Görünüm içinde arama yapın, komut paletiyle istediğiniz yere atlayın ve açık ya da koyu modda, 40 dilde çalışın.
 
-### İş Akışı Otomasyonları için Uygulama Mağazası
+### Kurum içi uygulamalar
 
-Üç ana kategoride çeşitli entegrasyonlar sunuyoruz. Detaylar için <a href="https://docs.nocodb.com/account-settings/oss-specific-details/#app-store" target="_blank">Uygulama Mağazası</a>'na göz atabilirsiniz.
+- **Arayüzler.** Tablolarınızın üzerine, onları kullanan her ekip için sayfalar kurun ve kimin neyi göreceğini belirleyin.
+- **Dashboard'lar.** Sayı kutucukları ile çubuk, çizgi, pasta ve halka grafikler; veriyi doğrudan kayıtlarınızdan canlı olarak okur.
+- **Dokümanlar.** Dokümanlarınızı, anlattıkları tabloların hemen yanında yazın.
 
-- ⚡ &nbsp;Sohbet: Slack, Discord, Mattermost, and etc
-- ⚡ &nbsp;E-posta: AWS SES, SMTP, MailerSend, and etc
-- ⚡ &nbsp;Depolama: AWS S3, Google Cloud Storage, Minio, and etc
+### Kendi veritabanınız
 
-### Programatik Erişim
+- PostgreSQL, MySQL, SQL Server veya Oracle'ı veri kaynağı olarak bağlayın ve NocoDB'nin yönettiği tabloların yanında kendi canlı tablolarınız üzerinde çalışın.
 
-Kullanıcıların işlemleri programatik olarak tetikleyebilmesi için aşağıdaki yöntemleri sunuyoruz. İsteklerinizi NocoDB’ye yetkilendirmek için bir token (JWT veya Sosyal Kimlik Doğrulama / Social Auth) kullanabilirsiniz.
+### Otomasyonlar ve entegrasyonlar
 
-- ⚡ &nbsp;REST API'ler
-- ⚡ &nbsp;NocoDB SDK
+- **İş akışları ve script'ler.** Tetikleyicileri ve eylemleri kod yazmadan birbirine bağlayın ya da daha fazla kontrole ihtiyaç duyduğunuzda bir script yazın.
+- Kayıt ekleme, güncelleme ve silme işlemlerinde **webhook'lar**.
+- **Sohbet:** Slack, Discord, Mattermost, Microsoft Teams, Twilio ve WhatsApp.
+- **E-posta:** SMTP, AWS SES ve MailerSend.
+- **Depolama:** AWS S3, Google Cloud Storage, MinIO, Cloudflare R2, Backblaze B2 ve S3 uyumlu diğer servisler.
+
+### API'ler ve yapay zekâ ajanları
+
+- **NocoAI.** İhtiyacınızı düz bir dille anlatın; tabloları, iş akışlarını ve dashboard'ları o oluştursun. Geri dönüşü olmayan her işlemden önce size sorar.
+- Claude, Cursor ve diğer yapay zekâ ajanlarının base'lerinizi okuyup yazabilmesi için **MCP sunucusu**.
+- Her tablo için **REST API'leri**; otomatik oluşturulan Swagger dokümantasyonu ve API token'larıyla birlikte.
+- JavaScript ve TypeScript için **NocoDB SDK**.
+
+### Güvenlik ve yönetim
+
+- **İzinler.** Rollere ek olarak tablo, alan ve satır düzeyinde izinler.
+- **SSO ve denetim kayıtları.** Tek oturum açma ve kimin ne yaptığını gösteren bir kayıt.
+
+### Mobil uygulamalar (çok yakında)
+
+NocoDB çok yakında iOS ve Android'de: her görünüm, her kayıt ve NocoAI cebinizde; ister NocoDB Cloud'da ister kendi sunucunuzda.
+
+<img src="../assets/mobile.png" alt="İki telefonda NocoDB; birinde kanban panosu, diğerinde tablo görünümü yer alıyor. Çok yakında iOS ve Android'de." width="720">
 
 # Katkıda Bulunma
 
-[Katkı Rehberi](https://github.com/nocodb/nocodb/blob/master/.github/CONTRIBUTING.md)'ni inceleyebilirsiniz..
+Lütfen [Katkı Rehberi](https://github.com/nocodb/nocodb/blob/master/.github/CONTRIBUTING.md)'ne göz atın.
 
-# Neden bunu geliştiriyoruz?
+# Bunu neden geliştiriyoruz?
 
-Çoğu internet girişimi, ihtiyaçlarını çözmek için ya E-Tablolarını (spreadsheet) ya da veritabanlarını kullanıyor. Bu noktada E-Tabloları her gün bir milyardan fazla insan tarafından kullanılıyor. Ancak işlem gücü bakımından çok daha üstün olan veritabanlarında, maalesef aynı hız ve kolaylıkla çalışılamıyor.
- 
-Bu sorunu SaaS çözümleriyle aşma girişimleri; yetersiz erişim kontrolleri, sağlayıcıya bağımlılık, verilerin hapsedilmesi ve ani fiyat artışları gibi sorunlar yaratmakla kalmayıp, gelecekte yapılabileceklerin önüne çekilen 'görünmez bir duvar' olmaktan öteye gidemedi.
+İnternet şirketlerinin çoğu, iş ihtiyaçlarını karşılamak için ya bir elektronik tabloya ya da bir veritabanına başvurur. Elektronik tabloları her gün bir milyardan fazla insan birlikte çalışarak kullanıyor. Oysa işlem gücü açısından çok daha güçlü araçlar olan veritabanlarında benzer bir hızla çalışmaktan hâlâ çok uzağız. Bu sorunu SaaS ürünleriyle çözme girişimleri berbat erişim denetimleri, sağlayıcıya bağımlılık, veri kilitlenmesi, ani fiyat değişiklikleri ve hepsinden önemlisi, gelecekte nelerin mümkün olabileceğine dair görünmez bir tavan anlamına geldi.
 
 # Misyonumuz
 
-Misyonumuz, dünyadaki her bir internet girişimine, veritabanları için en güçlü açık kaynaklı no-code arayüzünü sunmaktır. 
-
-Bu sayede sadece güçlü bir teknolojik araca erişimi demokratikleştirmekle kalmayıp, aynı zamanda internet üzerinde radikal üretim ve geliştirme yeteneklerine sahip milyarlarca insanın da önünü açıyoruz.
+Misyonumuz, veritabanları için en güçlü no-code arayüzü sunmak ve bunu dünyadaki her internet şirketinin erişimine açmaktır. Bu imkânı adil ve sürdürülebilir bir model altında herkese ulaştırarak güçlü bilgi işlem araçlarına erişimi demokratikleştirmeyi ve bir milyardan fazla insanın internette özgürce deneyip üretme becerisi kazanmasını sağlamayı hedefliyoruz.
 
 # Lisans
 
 <p>
-Bu proje <a href="./LICENSE">AGPLv3</a> ile lisanslanmıştır.
+Bu proje <a href="../../../LICENSE.md">Sustainable Use License</a> kapsamında lisanslanmıştır.
 </p>
 
 # Katkıda Bulunanlar
 
-Katkılarınız için teşekkür ederiz! Topluluktan gelen tüm katkılar bizim için çok değerli.
+Katkılarınız için teşekkürler! Topluluktan gelen her katkı bizim için çok değerli.
 
 <a href="https://github.com/nocodb/nocodb/graphs/contributors">
   <img src="https://contrib.rocks/image?repo=nocodb/nocodb" />

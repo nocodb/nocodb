@@ -1,28 +1,29 @@
-<h1 align="center" style="border-bottom: none">
-    <div>
-        <a style="color:#36f" href="https://www.nocodb.com">
-            <img src="/packages/nc-gui/assets/img/brand/nocodb-full.png" height="80" />
-            <br>
-        </a>
-        <br>
-    </div>
-</h1>
-
 <p align="center">
-NocoDB is the fastest and easiest way to build databases online.
+  <a href="https://www.nocodb.com">
+    <img src="markdown/readme/assets/banner.png" alt="NocoDB: build the software your business runs on. Databases, internal apps, automations and AI agents.">
+  </a>
 </p>
 
+<h1 align="center">NocoDB</h1>
 
 <p align="center">
-    <a href="http://www.nocodb.com"><b>Website</b></a> •
+The no-code platform for databases, internal apps, automations and AI agents.<br>
+Run it in our cloud or on your own servers.
+</p>
+
+<p align="center">
+    <a href="https://www.nocodb.com"><b>Website</b></a> •
     <a href="https://discord.gg/c7GEYrvFtT"><b>Discord</b></a> •
     <a href="https://community.nocodb.com/"><b>Community</b></a> •
     <a href="https://twitter.com/nocodb"><b>Twitter</b></a> •
     <a href="https://www.reddit.com/r/NocoDB/"><b>Reddit</b></a> •
-    <a href="https://docs.nocodb.com/"><b>Documentation</b></a>
+    <a href="https://nocodb.com/docs"><b>Documentation</b></a>
 </p>
 
-![video avi](https://github.com/nocodb/nocodb/assets/86527202/e2fad786-f211-4dcb-9bd3-aaece83a6783)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="markdown/readme/assets/grid-dark.webp">
+  <img src="markdown/readme/assets/grid.webp" alt="A sales CRM base in NocoDB, open on a grid view of deals">
+</picture>
 
 <div align="center">
 
@@ -43,27 +44,58 @@ NocoDB is the fastest and easiest way to build databases online.
 
 <img src="https://static.scarf.sh/a.png?x-pxid=c12a77cc-855e-4602-8a0f-614b2d0da56a" />
 
+# What is NocoDB?
+
+Most internal tools start as a spreadsheet somebody outgrew. NocoDB is where teams build the replacement, one layer at a time:
+
+- **A database.** Start with a table, link it to others, and look at the same records as a grid, kanban board, calendar, gallery or form. Change the view, not the data.
+- **Internal apps.** Put pages and dashboards on top of the tables for the people who use them, with charts that read live from the records.
+- **Automations.** Decide what happens to each record: webhooks, workflows and scripts take care of the busywork.
+- **AI.** Describe what you need in plain words and NocoAI builds the tables, workflows and dashboards, asking before anything destructive. Your own agents reach the same data through the built-in MCP server.
+
+Already run PostgreSQL or MySQL? Skip the import: connect the database and build on the real tables. It stays the source of truth.
+
+65k stars on GitHub. Trusted by 40,000+ companies.
+
 # Join Our Community
 
 <a href="https://discord.gg/c7GEYrvFtT" target="_blank">
 <img src="https://discordapp.com/api/guilds/661905455894888490/widget.png?style=banner3" alt="">
 </a>
 
-[![Stargazers repo roster for @nocodb/nocodb](http://reporoster.com/stars/nocodb/nocodb)](https://github.com/nocodb/nocodb/stargazers)
-
 # Installation
+
+To try NocoDB without installing anything, [start for free on NocoDB Cloud](https://www.nocodb.com).
+
+## One command, your servers
+
+Auto-upstall sets up NocoDB on a Linux server for production use. It installs Docker if it is missing and generates a Docker Compose stack with PostgreSQL and Redis.
+
+```bash
+bash <(curl -sSL https://install.nocodb.com/noco.sh) --quick
+```
+
+That starts NocoDB on port 8080 with no questions asked. For HTTPS on your own domain, with a Let's Encrypt certificate that renews itself:
+
+```bash
+bash <(curl -sSL https://install.nocodb.com/noco.sh) --quick \
+  --domain=nocodb.example.com --acme-email=ops@example.com
+```
+
+Leave out `--quick` and the installer asks for a domain and whether to use the bundled PostgreSQL and Redis or ones you already run. Run the command again later to upgrade. The script and all of its flags are in [docker-compose/1_Auto_Upstall](docker-compose/1_Auto_Upstall), and ready-made Compose files for managed databases, custom certificates and private CAs are in [docker-compose/examples](docker-compose/examples).
 
 ## Docker with SQLite
 
-```bash 
+```bash
 docker run -d \
   --name noco \
   -v "$(pwd)"/nocodb:/usr/app/data/ \
   -p 8080:8080 \
   nocodb/nocodb:latest
-  ```
+```
 
-## Docker with PG
+## Docker with PostgreSQL
+
 ```bash
 docker run -d \
   --name noco \
@@ -74,22 +106,6 @@ docker run -d \
   nocodb/nocodb:latest
 ```
 
-## Auto-upstall
-Auto-upstall is a single command that sets up NocoDB on a server for production usage.
-Behind the scenes it auto-generates docker-compose for you.
-
-```bash
-bash <(curl -sSL http://install.nocodb.com/noco.sh) <(mktemp)
-```
-
-Auto-upstall does the following: 🕊
-- 🐳 Automatically installs all pre-requisites like docker, docker-compose
-- 🚀 Automatically installs NocoDB with PostgreSQL, Redis, Traefik gateway using Docker Compose. 🐘 🗄️ 🌐
-- 🔄 Automatically upgrades NocoDB to the latest version when you run the command again.
-- 🔒 Automatically setups SSL and also renews it. Needs a domain or subdomain as input while installation.
-> install.nocodb.com/noco.sh script can be found [here in our github](https://raw.githubusercontent.com/nocodb/nocodb/develop/docker-compose/1_Auto_Upstall/noco.sh)
-
-
 ## Other Methods
 
 > Prebuilt binaries are no longer published. The `get.nocodb.com` download links have been discontinued; please use one of the Docker based methods above instead.
@@ -99,48 +115,74 @@ For more installation methods such as Docker Compose, Kubernetes and Helm, pleas
 > When running locally access nocodb by visiting: [http://localhost:8080/dashboard](http://localhost:8080/dashboard)
 
 # Screenshots
-![2](https://github.com/nocodb/nocodb/assets/86527202/a127c05e-2121-4af2-a342-128e0e2d0291)
-![3](https://github.com/nocodb/nocodb/assets/86527202/674da952-8a06-4848-a0e8-a7b02d5f5c88)
-![4](https://github.com/nocodb/nocodb/assets/86527202/cbc5152a-9caf-4f77-a8f7-92a9d06d025b)
-![5](https://github.com/nocodb/nocodb/assets/86527202/dc75dfdc-c486-4f5a-a853-2a8f9e6b569a)
 
-![5](https://user-images.githubusercontent.com/35857179/194844886-a17006e0-979d-493f-83c4-0e72f5a9b716.png)
-![7](https://github.com/nocodb/nocodb/assets/86527202/be64e619-7295-43e2-aa95-cace4462b17f)
-![8](https://github.com/nocodb/nocodb/assets/86527202/4538bf5a-371f-4ec1-a867-8197e5824286)
-
-![8](https://user-images.githubusercontent.com/35857179/194844893-82d5e21b-ae61-41bd-9990-31ad659bf490.png)
-![9](https://user-images.githubusercontent.com/35857179/194844897-cfd79946-e413-4c97-b16d-eb4d7678bb79.png)
-![10](https://user-images.githubusercontent.com/35857179/194844902-c0122570-0dd5-41cf-a26f-6f8d71fefc99.png)
-![11](https://user-images.githubusercontent.com/35857179/194844903-c1e47f40-e782-4f5d-8dce-6449cc70b181.png)
-![12](https://user-images.githubusercontent.com/35857179/194844907-09277d3e-cbbf-465c-9165-6afc4161e279.png)
+<table>
+  <tr>
+    <td width="50%"><picture> <source media="(prefers-color-scheme: dark)" srcset="markdown/readme/assets/kanban-dark.webp"> <img src="markdown/readme/assets/kanban.webp" alt="Kanban view of a sales pipeline"></picture><br><b>Kanban</b></td>
+    <td width="50%"><picture> <source media="(prefers-color-scheme: dark)" srcset="markdown/readme/assets/calendar-dark.webp"> <img src="markdown/readme/assets/calendar.webp" alt="Calendar view of close dates"></picture><br><b>Calendar</b></td>
+  </tr>
+  <tr>
+    <td width="50%"><picture> <source media="(prefers-color-scheme: dark)" srcset="markdown/readme/assets/gallery-dark.webp"> <img src="markdown/readme/assets/gallery.webp" alt="Gallery view"></picture><br><b>Gallery</b></td>
+    <td width="50%"><picture> <source media="(prefers-color-scheme: dark)" srcset="markdown/readme/assets/form-dark.webp"> <img src="markdown/readme/assets/form.webp" alt="Form view for collecting new records"></picture><br><b>Form</b></td>
+  </tr>
+  <tr>
+    <td width="50%"><picture> <source media="(prefers-color-scheme: dark)" srcset="markdown/readme/assets/dashboard-dark.webp"> <img src="markdown/readme/assets/dashboard.webp" alt="Dashboard with number tiles, bar chart and donut chart"></picture><br><b>Dashboard</b></td>
+    <td width="50%"><picture> <source media="(prefers-color-scheme: dark)" srcset="markdown/readme/assets/gantt-dark.webp"> <img src="markdown/readme/assets/gantt.webp" alt="Gantt view of a project plan"></picture><br><b>Gantt</b></td>
+  </tr>
+</table>
 
 # Features
 
-### Rich Spreadsheet Interface
+### Database
 
-- ⚡ &nbsp;Basic Operations: Create, Read, Update and Delete Tables, Columns, and Rows
-- ⚡ &nbsp;Fields Operations: Sort, Filter, Group, Hide / Unhide Columns
-- ⚡ &nbsp;Multiple Views Types: Grid (By default), Gallery, Form, Kanban and Calendar View
-- ⚡ &nbsp;View Permissions Types: Collaborative Views, & Locked Views
-- ⚡ &nbsp;Share Bases / Views: either Public or Private (with Password Protected)
-- ⚡ &nbsp;Variant Cell Types: ID, Links, Lookup, Rollup, SingleLineText, Attachment, Currency, Formula, User, etc
-- ⚡ &nbsp;Access Control with Roles: Fine-grained Access Control at different levels
-- ⚡ &nbsp;and more ...
+- **Views.** Grid, gallery, form, kanban, calendar, map, list, timeline and Gantt, each with its own filters, sorts, grouping and hidden fields. Lock a view, or share it publicly with an optional password.
+- **Field types.** Text, long and rich text, numbers, currency, percent, duration, rating, dates, single and multi select, attachments, users, checkbox, email, phone, URL, JSON, barcode and QR code.
+- **Relations.** Link records across tables, then pull values through with lookups and summarise them with rollups and formulas.
+- **Computed fields.** Formulas with a library of functions, buttons that open a URL or fire a webhook, and created and last-modified stamps on every record.
+- **Spreadsheet editing.** Copy and paste ranges, drag to fill, update many records at once, undo and redo, and see totals at the foot of every column.
+- **Forms.** Share a form to collect records, prefill it from a link, or switch to survey mode to ask one question at a time.
+- **Roles.** Owner, creator, editor, commenter and viewer, set per base.
+- **Collaboration.** Comments on records, a history of who changed what, and notifications.
+- **Sharing.** Share a whole base or a single view with a public link, and download any view as CSV or Excel.
+- **Import.** Bring data in from Airtable, CSV, Excel or JSON.
+- **Schema tools.** A relationship diagram of every table, and one-click duplication of tables and bases.
+- **Everyday comfort.** Search within a view, jump anywhere with the command palette, and work in light or dark mode in 40 languages.
 
-### App Store for Workflow Automations
+### Internal apps
 
-We provide different integrations in three main categories. See <a href="https://docs.nocodb.com/account-settings/oss-specific-details/#app-store" target="_blank">App Store</a> for details.
+- **Interfaces.** Build pages on top of your tables for each team that uses them, and choose who sees what.
+- **Dashboards.** Number tiles and bar, line, pie and donut charts that read live from your records.
+- **Docs.** Write documents alongside the tables they describe.
 
-- ⚡ &nbsp;Chat: Slack, Discord, Mattermost, and etc
-- ⚡ &nbsp;Email: AWS SES, SMTP, MailerSend, and etc
-- ⚡ &nbsp;Storage: AWS S3, Google Cloud Storage, Minio, and etc
+### Your own database
 
-### Programmatic Access
+- Connect PostgreSQL, MySQL, SQL Server or Oracle as a data source and work on the live tables alongside the ones NocoDB manages.
 
-We provide the following ways to let users programmatically invoke actions. You can use a token (either JWT or Social Auth) to sign your requests for authorization to NocoDB.
+### Automations and integrations
 
-- ⚡ &nbsp;REST APIs
-- ⚡ &nbsp;NocoDB SDK
+- **Workflows and scripts.** Chain triggers and actions without code, or write a script when you need more control.
+- **Webhooks** on record insert, update and delete.
+- **Chat:** Slack, Discord, Mattermost, Microsoft Teams, Twilio and WhatsApp.
+- **Email:** SMTP, AWS SES and MailerSend.
+- **Storage:** AWS S3, Google Cloud Storage, MinIO, Cloudflare R2, Backblaze B2 and other S3-compatible services.
+
+### APIs and AI agents
+
+- **NocoAI.** Describe what you need in plain words and it builds the tables, workflows and dashboards, asking before anything destructive.
+- **MCP server** so Claude, Cursor and other AI agents can read and write your bases.
+- **REST APIs** for every table, with generated Swagger documentation and API tokens.
+- **NocoDB SDK** for JavaScript and TypeScript.
+
+### Security and administration
+
+- **Permissions.** Table, field and row-level permissions on top of roles.
+- **SSO and audit logs.** Single sign-on, and a log of who did what.
+
+### Mobile apps (coming soon)
+
+NocoDB is coming soon to iOS and Android: every view, every record and NocoAI in your pocket, on NocoDB Cloud or your own server.
+
+<img src="markdown/readme/assets/mobile.png" alt="NocoDB on two phones, showing a kanban board and a grid view. Coming soon to iOS and Android." width="720">
 
 # Contributing
 

@@ -1,39 +1,73 @@
-<h1 align="center" style="border-bottom: none">
-    <b>
-        <a href="https://www.nocodb.com">NocoDB</a><br>
-    </b>
-    ✨ Airtable 대체 오픈소스 ✨ <br>
-</h1>
-
 <p align="center">
-MySQL, PostgreSQL, SQL Server, SQLite, MariaDB를 스마트 스프레드시트로 바꿔줍니다.
+  <a href="https://www.nocodb.com">
+    <img src="../assets/banner.png" alt="NocoDB: 비즈니스를 움직이는 소프트웨어를 직접 만드세요. 데이터베이스, 사내 앱, 자동화, AI 에이전트.">
+  </a>
 </p>
 
-<div align="center">
-
-[![Node version](https://img.shields.io/badge/node-%3E%3D%2014.18.0-brightgreen)](http://nodejs.org/download/)
-[![Conventional Commits](https://img.shields.io/badge/Conventional%20Commits-1.0.0-green.svg)](https://conventionalcommits.org)
-</div>
+<h1 align="center">NocoDB</h1>
 
 <p align="center">
-    <a href="http://www.nocodb.com"><b>Website</b></a> •
+데이터베이스, 사내 앱, 자동화, AI 에이전트를 위한 노코드 플랫폼.<br>
+클라우드에서도, 자체 서버에서도 사용할 수 있습니다.
+</p>
+
+<p align="center">
+    <a href="https://www.nocodb.com"><b>웹사이트</b></a> •
     <a href="https://discord.gg/c7GEYrvFtT"><b>Discord</b></a> •
+    <a href="https://community.nocodb.com/"><b>커뮤니티</b></a> •
     <a href="https://twitter.com/nocodb"><b>Twitter</b></a> •
     <a href="https://www.reddit.com/r/NocoDB/"><b>Reddit</b></a> •
-    <a href="https://docs.nocodb.com/"><b>Documentation</b></a>
+    <a href="https://nocodb.com/docs"><b>문서</b></a>
 </p>
 
-![OpenSourceAirtableAlternative](https://user-images.githubusercontent.com/5435402/133762127-e94da292-a1c3-4458-b09a-02cd5b57be53.png)
+<p align="center"><a href="../../../README.md"><b>English</b></a> • <a href="README.md"><b>다른 언어 »</b></a></p>
 
-<img src="https://static.scarf.sh/a.png?x-pxid=c12a77cc-855e-4602-8a0f-614b2d0da56a" />
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../assets/grid-dark.webp">
+  <img src="../assets/grid.webp" alt="NocoDB의 영업 CRM 베이스. 거래 목록이 그리드 뷰로 열려 있는 화면">
+</picture>
 
-<p align="center">
-  <a href="https://www.producthunt.com/posts/nocodb?utm_source=badge-featured&utm_medium=badge&utm_souce=badge-nocodb" target="_blank"><img src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=297536&theme=dark" alt="NocoDB - Free & Self-hostable Airtable alternative | Product Hunt" style="width: 250px; height: 54px;" width="250" height="54" /></a>
-</p>
+# NocoDB란?
 
-# 빠른 시도
+사내 도구는 대부분 누군가 쓰다가 한계에 부딪힌 스프레드시트에서 시작됩니다. NocoDB는 팀이 그 대안을 한 겹씩 쌓아 올리는 곳입니다.
 
-### Docker 사용
+- **데이터베이스.** 테이블 하나로 시작해 다른 테이블과 연결하고, 같은 레코드를 그리드, 칸반 보드, 캘린더, 갤러리, 폼으로 살펴보세요. 바뀌는 것은 뷰일 뿐, 데이터는 그대로입니다.
+- **사내 앱.** 테이블 위에 실제 사용자를 위한 페이지와 대시보드를 만들 수 있습니다. 차트는 레코드를 실시간으로 반영합니다.
+- **자동화.** 레코드마다 어떤 일이 일어날지 정해 두세요. 웹훅, 워크플로, 스크립트가 번거로운 반복 작업을 대신 처리합니다.
+- **AI.** 필요한 것을 평소 쓰는 말로 설명하면 NocoAI가 테이블, 워크플로, 대시보드를 만들어 주고, 되돌릴 수 없는 작업은 실행하기 전에 먼저 물어봅니다. 직접 운영하는 에이전트도 내장 MCP 서버를 통해 같은 데이터에 접근할 수 있습니다.
+
+이미 PostgreSQL이나 MySQL을 운영하고 계신가요? 가져오기는 건너뛰세요. 데이터베이스를 연결하고 실제 테이블 위에서 바로 만들면 됩니다. 원본 데이터는 여전히 그 데이터베이스에 있습니다.
+
+GitHub 스타 65k. 40,000+ 기업이 신뢰합니다.
+
+# 커뮤니티에 참여하세요
+
+<a href="https://discord.gg/c7GEYrvFtT" target="_blank">
+<img src="https://discordapp.com/api/guilds/661905455894888490/widget.png?style=banner3" alt="">
+</a>
+
+# 설치
+
+아무것도 설치하지 않고 NocoDB를 써 보려면 [NocoDB Cloud에서 무료로 시작하세요](https://www.nocodb.com).
+
+## 명령어 한 줄로, 내 서버에
+
+Auto-upstall은 Linux 서버에 프로덕션용 NocoDB를 설치해 줍니다. Docker가 없으면 설치하고, PostgreSQL과 Redis가 포함된 Docker Compose 스택을 생성합니다.
+
+```bash
+bash <(curl -sSL https://install.nocodb.com/noco.sh) --quick
+```
+
+이렇게 하면 아무것도 묻지 않고 8080 포트에서 NocoDB가 실행됩니다. 자체 도메인에서 HTTPS를 사용하고 자동으로 갱신되는 Let's Encrypt 인증서를 적용하려면 다음과 같이 실행하세요.
+
+```bash
+bash <(curl -sSL https://install.nocodb.com/noco.sh) --quick \
+  --domain=nocodb.example.com --acme-email=ops@example.com
+```
+
+`--quick`을 빼면 설치 프로그램이 도메인과 함께, 번들로 제공되는 PostgreSQL과 Redis를 쓸지 이미 운영 중인 것을 쓸지 물어봅니다. 나중에 업그레이드할 때는 같은 명령어를 다시 실행하면 됩니다. 스크립트와 모든 플래그는 [docker-compose/1_Auto_Upstall](../../../docker-compose/1_Auto_Upstall)에 있고, 관리형 데이터베이스, 사용자 지정 인증서, 사설 CA를 위한 바로 쓸 수 있는 Compose 파일은 [docker-compose/examples](../../../docker-compose/examples)에 있습니다.
+
+## Docker와 SQLite
 
 ```bash
 docker run -d \
@@ -41,14 +75,11 @@ docker run -d \
   -v "$(pwd)"/nocodb:/usr/app/data/ \
   -p 8080:8080 \
   nocodb/nocodb:latest
-  ```
-
-- NocoDB needs a database as input : See [Production Setup](https://github.com/nocodb/nocodb/blob/master/README.md#production-setup).
-- 데이터를 계속 저장하려면 반드시 `/usr/app/data/`에 볼륨을 마운트해야 합니다
-
-  Example:
-
 ```
+
+## Docker와 PostgreSQL
+
+```bash
 docker run -d \
   --name noco \
   -v "$(pwd)"/nocodb:/usr/app/data/ \
@@ -56,132 +87,106 @@ docker run -d \
   -e NC_DB="pg://host.docker.internal:5432?u=root&p=password&d=d1" \
   -e NC_AUTH_JWT_SECRET="569a1821-0a93-45e8-87ab-eb857f20a010" \
   nocodb/nocodb:latest
-  ```
+```
 
+## 기타 방법
 
+더 많은 설치 방법은 [문서](https://nocodb.com/docs/self-hosting)를 참고하세요
 
-### GUI
-
-대시보드 접근 : [http://localhost:8080/dashboard](http://localhost:8080/dashboard)
-
-# 커뮤니티 가입
-
-<a href="https://discord.gg/c7GEYrvFtT">
-    <img 
-    src="https://invidget.switchblade.xyz/c7GEYrvFtT" 
-    alt="NocoDB 디스코드 들어오기"
-    >
-</a>
-<br>
+> 로컬에서 실행 중이라면 다음 주소로 NocoDB에 접속하세요: [http://localhost:8080/dashboard](http://localhost:8080/dashboard)
 
 # 스크린샷
 
-![1](https://user-images.githubusercontent.com/86527202/136069919-4ea818df-2b05-4038-890d-f329773b8967.png)
-<br>
-
-![2](https://user-images.githubusercontent.com/86527202/136069938-f0ab0ee3-2b8f-44d8-a82a-1d800b69cabe.png)
-<br>
-
-![5](https://user-images.githubusercontent.com/86527202/136069943-2baf7a53-53f2-494c-8108-b81841df7bb4.png)
-<br>
-
-![6](https://user-images.githubusercontent.com/86527202/136069946-eb33a828-5911-49f9-a862-ca2d497f8c5a.png)
-<br>
-
-![7](https://user-images.githubusercontent.com/86527202/136069949-5fd6fe37-c52b-43f1-ac70-aad057f24fe5.png)
-<br>
-
-![8](https://user-images.githubusercontent.com/86527202/136069954-7968a745-ce54-48cc-ab8d-337ccdaf5eee.png)
-<br>
-
-![9](https://user-images.githubusercontent.com/86527202/136069958-287c1085-d983-467f-880b-a900a1a5aecb.png)
-<br>
-
-![9a](https://user-images.githubusercontent.com/86527202/136069962-4c79c51b-2dc9-4839-8521-baaa6e2bc0f8.png)
-<br>
-
-![9b](https://user-images.githubusercontent.com/86527202/136069965-e61ed8d3-9842-4eac-9423-f3c3321e8651.png)
-<br>
-
-![10](https://user-images.githubusercontent.com/86527202/136069967-4697ee78-d156-44bb-bc04-5dd43d23e694.png)
-<br>
-
-![11](https://user-images.githubusercontent.com/86527202/136069971-402bb0fe-af19-439b-9fb8-c2a882f5d35a.png)
-<br>
+<table>
+  <tr>
+    <td width="50%"><picture>  <source media="(prefers-color-scheme: dark)" srcset="../assets/kanban-dark.webp">  <img src="../assets/kanban.webp" alt="칸반"></picture><br><b>칸반</b></td>
+    <td width="50%"><picture>  <source media="(prefers-color-scheme: dark)" srcset="../assets/calendar-dark.webp">  <img src="../assets/calendar.webp" alt="캘린더"></picture><br><b>캘린더</b></td>
+  </tr>
+  <tr>
+    <td width="50%"><picture>  <source media="(prefers-color-scheme: dark)" srcset="../assets/gallery-dark.webp">  <img src="../assets/gallery.webp" alt="갤러리"></picture><br><b>갤러리</b></td>
+    <td width="50%"><picture>  <source media="(prefers-color-scheme: dark)" srcset="../assets/form-dark.webp">  <img src="../assets/form.webp" alt="폼"></picture><br><b>폼</b></td>
+  </tr>
+  <tr>
+    <td width="50%"><picture>  <source media="(prefers-color-scheme: dark)" srcset="../assets/dashboard-dark.webp">  <img src="../assets/dashboard.webp" alt="대시보드"></picture><br><b>대시보드</b></td>
+    <td width="50%"><picture>  <source media="(prefers-color-scheme: dark)" srcset="../assets/gantt-dark.webp">  <img src="../assets/gantt.webp" alt="간트"></picture><br><b>간트</b></td>
+  </tr>
+</table>
 
 # 기능
 
-### 스프레드시트 인터페이스
+### 데이터베이스
 
-- ⚡ 기본 오퍼레이션: 테이블, 칼럼, 로우 CRUD
-- ⚡ 필드 오퍼레이션: 정렬, 필터, 칼럼 보기/숨기기
-- ⚡ 뷰 타입: 그리드, 갤러리, 칸반, 간트 차트, 양식(Form)
-- ⚡ 공유: 공개 / 비공개 뷰 (비밀 번호 설정)
-- ⚡ 다양한 셀 타입: ID, LinkToAnotherRecord, Lookup, Rollup, SingleLine Text, Attachment, Currency, Formula 등
-- ⚡ 역할에 따른 접근 제한: 다양한 수준의 세분화된 액세스 제어
+- **뷰.** 그리드, 갤러리, 폼, 칸반, 캘린더, 지도, 리스트, 타임라인, 간트를 제공하며, 뷰마다 필터, 정렬, 그룹화, 숨김 필드를 따로 설정할 수 있습니다. 뷰를 잠그거나, 필요하면 비밀번호를 걸어 공개적으로 공유할 수 있습니다.
+- **필드 유형.** 텍스트, 긴 텍스트와 서식 있는 텍스트, 숫자, 통화, 퍼센트, 기간, 평점, 날짜, 단일 선택과 다중 선택, 첨부 파일, 사용자, 체크박스, 이메일, 전화번호, URL, JSON, 바코드, QR 코드.
+- **관계.** 여러 테이블의 레코드를 연결한 다음, 룩업으로 값을 가져오고 롤업과 수식으로 집계하세요.
+- **계산 필드.** 다양한 함수를 갖춘 수식, URL을 열거나 웹훅을 실행하는 버튼, 모든 레코드에 남는 생성 시각과 마지막 수정 시각.
+- **스프레드시트식 편집.** 범위를 복사해 붙여 넣고, 드래그해서 채우고, 여러 레코드를 한 번에 수정하고, 실행 취소와 다시 실행을 쓰고, 모든 열 아래에서 합계를 확인하세요.
+- **폼.** 폼을 공유해 레코드를 수집하고, 링크로 값을 미리 채우거나, 질문을 하나씩 보여 주는 설문 모드로 전환할 수 있습니다.
+- **역할.** 소유자, 생성자, 편집자, 댓글 작성자, 뷰어를 베이스별로 지정합니다.
+- **협업.** 레코드 댓글, 누가 무엇을 바꿨는지 보여 주는 변경 기록, 알림.
+- **공유.** 베이스 전체나 뷰 하나를 공개 링크로 공유하고, 어떤 뷰든 CSV나 Excel로 내려받을 수 있습니다.
+- **가져오기.** Airtable, CSV, Excel, JSON에서 데이터를 가져올 수 있습니다.
+- **스키마 도구.** 모든 테이블의 관계 다이어그램, 그리고 클릭 한 번으로 끝나는 테이블과 베이스 복제.
+- **편안한 사용성.** 뷰 안에서 검색하고, 명령 팔레트로 어디든 바로 이동하고, 라이트 모드나 다크 모드에서 40개 언어로 작업하세요.
 
-### 워크플로 자동화를 위한 앱스토어
-크게 채팅, 이메일, 저장소 세 가지 카테고리에 대한 통합을 제공합니다. 자세한 사항은 <a href="https://docs.nocodb.com/setup-and-usages/app-store" target="_blank">App Store</a> 를 참고하세요.
-- ⚡ 채팅: MS 팀즈, 슬랙, 디스코드, 매터모스트
-- ⚡ 이메일: SMTP, SES, MailChimp
-- ⚡ SMS: Twilio
-- ⚡ 왓츠앱
-- ⚡ 그 외에 여러 서드파티 API
+### 사내 앱
 
-### 외부 API 접근
+- **인터페이스.** 테이블 위에 그 테이블을 쓰는 팀마다 페이지를 만들고, 누가 무엇을 볼지 정하세요.
+- **대시보드.** 숫자 타일과 막대, 선, 파이, 도넛 차트가 레코드를 실시간으로 반영합니다.
+- **문서.** 테이블 바로 옆에서 그 테이블을 설명하는 문서를 작성하세요.
 
-- ⚡ REST API (Swagger)
-- ⚡ GraphQL API
-- ⚡ JWT 인증 및 SNS 로그인
-- ⚡ Zapier 및 Integromat 통합을 위한 API 토큰
+### 기존 데이터베이스 연결
 
-# 운영 환경에 설치하기
+- PostgreSQL, MySQL, SQL Server, Oracle을 데이터 소스로 연결하면 NocoDB가 관리하는 테이블과 나란히 운영 중인 테이블을 그대로 다룰 수 있습니다.
 
-NocoDB는 스프레드시트 뷰 메타데이터와 외부 데이터베이스 정보를 저장하기 위한 데이터베이스를 필요로 합니다.
-그리고 이 데이터베이스 연결을 위한 정보는 `NC_DB` 환경변수에 담습니다.
+### 자동화와 연동
 
-## Docker
+- **워크플로와 스크립트.** 코드 없이 트리거와 액션을 이어 붙이거나, 더 세밀한 제어가 필요할 때는 스크립트를 작성하세요.
+- **웹훅**: 레코드 추가, 수정, 삭제 시 실행됩니다.
+- **채팅:** Slack, Discord, Mattermost, Microsoft Teams, Twilio, WhatsApp.
+- **이메일:** SMTP, AWS SES, MailerSend.
+- **스토리지:** AWS S3, Google Cloud Storage, MinIO, Cloudflare R2, Backblaze B2 및 기타 S3 호환 서비스.
 
+### API와 AI 에이전트
 
-#### PostgreSQL 예제
+- **NocoAI.** 필요한 것을 평소 쓰는 말로 설명하면 테이블, 워크플로, 대시보드를 만들어 주고, 되돌릴 수 없는 작업은 실행하기 전에 먼저 물어봅니다.
+- **MCP 서버**: Claude, Cursor 등 AI 에이전트가 베이스를 읽고 쓸 수 있습니다.
+- **REST API**: 모든 테이블에 제공되며, 자동 생성되는 Swagger 문서와 API 토큰을 함께 지원합니다.
+- **NocoDB SDK**: JavaScript와 TypeScript를 지원합니다.
 
-```
-docker run -d -p 8080:8080 \
-    -e NC_DB="pg://host:port?u=user&p=password&d=database" \
-    -e NC_AUTH_JWT_SECRET="569a1821-0a93-45e8-87ab-eb857f20a010" \
-    nocodb/nocodb:latest
-```
+### 보안과 관리
 
+- **권한.** 역할에 더해 테이블·필드·행 수준 권한을 설정할 수 있습니다.
+- **SSO와 감사 로그.** 싱글 사인온, 그리고 누가 무엇을 했는지 남는 로그.
 
-## Docker Compose
+### 모바일 앱 (출시 예정)
 
-```
-git clone https://github.com/nocodb/nocodb
-cd nocodb
-cd docker-compose
-cd pg 
-docker compose up -d
-```
+NocoDB가 곧 iOS와 Android로 찾아옵니다. 모든 뷰, 모든 레코드, 그리고 NocoAI를 내 손안에서. NocoDB Cloud에서도, 자체 서버에서도 사용할 수 있습니다.
 
-## 환경변수
+<img src="../assets/mobile.png" alt="휴대폰 두 대에 표시된 NocoDB. 칸반 보드와 그리드 뷰가 보입니다. iOS와 Android 출시 예정." width="720">
 
-여기서 확인해주세요.
-[환경변수 ](https://docs.nocodb.com/getting-started/self-hosted/environment-variables)
+# 기여하기
 
-# 개발 환경에 설치
+[기여 가이드](https://github.com/nocodb/nocodb/blob/master/.github/CONTRIBUTING.md)를 참고해 주세요.
 
-여기서 확인해주세요.
-[개발 환경에 설치하는 법](https://docs.nocodb.com/engineering/development-setup)
+# 왜 이것을 만들고 있나요?
 
-# 기여
+대부분의 인터넷 비즈니스는 업무상 필요를 해결하기 위해 스프레드시트나 데이터베이스를 갖추고 있습니다. 스프레드시트는 매일 10억 명이 넘는 사람들이 함께 사용합니다. 그러나 컴퓨팅 측면에서 훨씬 강력한 도구인 데이터베이스에서는 그만한 속도로 일하기에 아직 한참 멀었습니다. 이를 SaaS로 해결하려는 시도는 형편없는 접근 제어, 벤더 종속, 데이터 종속, 갑작스러운 가격 변경, 그리고 무엇보다 앞으로 할 수 있는 일에 대한 보이지 않는 한계로 이어졌습니다.
 
-여기서 확인해주세요.
-[기여 가이드라인](https://github.com/nocodb/nocodb/blob/master/.github/CONTRIBUTING.md).
+# 우리의 미션
 
-# 왜 이걸 만들었나요?
+우리의 미션은 데이터베이스를 위한 가장 강력한 노코드 인터페이스를 전 세계 모든 인터넷 비즈니스가 사용할 수 있도록 제공하는 것입니다. 공정하고 지속 가능한 모델로 이 역량을 널리 보급함으로써 강력한 컴퓨팅 도구를 누구나 쓸 수 있게 하고, 10억 명이 넘는 사람들이 인터넷에서 과감하게 실험하고 만들어 내는 능력을 갖추도록 돕고자 합니다.
 
-대부분의 인터넷 비즈니스는 업무상의 요구사항을 해결하기 위해 스프레드시트 또는 데이터베이스를 사용합니다. 스프레드시트는 매일 하루에 수십억 명 이상이 함께 사용합니다. 그러나 우리는 컴퓨팅에 관한 한 훨씬 강력한 도구인 데이터베이스는 별로 그만큼 사용하고 있지 않습니다. 이 문제를 SaaS로 해결하려는 시도는 끔찍한 접근 통제, 특정 업체 종속, 데이터 종속, 급격한 가격 변동, 그리고 무엇보다도 미래의 가능성을 스스로 가둬버리는 것을 의미합니다.
+# 라이선스
 
-# 우리의 사명
+<p>
+이 프로젝트는 <a href="../../../LICENSE.md">Sustainable Use License</a>에 따라 라이선스가 부여됩니다.
+</p>
 
-우리의 사명은 이 세상의 모든 인터넷 비즈니스를 위해 가장 강력한 노코드(No-Code) 데이터베이스 인터페이스를 오픈소스로 제공하는 것입니다. 이는 단지 강력한 컴퓨팅 도구를 대중화하는 데 그치는 것이 아니라, 인터넷 상에서 뭐든 이어붙이고 만들 수 있는 급진적인 능력을 수십억 사람들에게 가져다주게 될 것입니다.
+# 기여자
+
+기여해 주셔서 감사합니다! 커뮤니티의 모든 기여에 감사드립니다.
+
+<a href="https://github.com/nocodb/nocodb/graphs/contributors">
+  <img src="https://contrib.rocks/image?repo=nocodb/nocodb" />
+</a>

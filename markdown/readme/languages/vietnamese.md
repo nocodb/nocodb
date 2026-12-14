@@ -1,48 +1,84 @@
-<h1 align="center" style="border-bottom: none">
-    <div>
-        <a style="color:#36f" href="https://www.nocodb.com">
-            NocoDB
-        </a>
-    </div>
-</h1>
-
 <p align="center">
-NocoDB là cách nhanh nhất và dễ dàng nhất để xây dựng một cơ sở dữ liệu online.
+  <a href="https://www.nocodb.com">
+    <img src="../assets/banner.png" alt="NocoDB: xây dựng phần mềm vận hành doanh nghiệp của bạn. Cơ sở dữ liệu, ứng dụng nội bộ, tự động hóa và AI agent.">
+  </a>
 </p>
 
+<h1 align="center">NocoDB</h1>
 
 <p align="center">
-    <a href="http://www.nocodb.com"><b>Website</b></a> •
+Nền tảng no-code cho cơ sở dữ liệu, ứng dụng nội bộ, tự động hóa và AI agent.<br>
+Chạy trên đám mây của chúng tôi hoặc trên máy chủ của riêng bạn.
+</p>
+
+<p align="center">
+    <a href="https://www.nocodb.com"><b>Trang web</b></a> •
     <a href="https://discord.gg/c7GEYrvFtT"><b>Discord</b></a> •
-    <a href="https://community.nocodb.com/"><b>Community</b></a> •
+    <a href="https://community.nocodb.com/"><b>Cộng đồng</b></a> •
     <a href="https://twitter.com/nocodb"><b>Twitter</b></a> •
     <a href="https://www.reddit.com/r/NocoDB/"><b>Reddit</b></a> •
-    <a href="https://docs.nocodb.com/"><b>Documentation</b></a>
+    <a href="https://nocodb.com/docs"><b>Tài liệu</b></a>
 </p>
 
-![video avi](https://github.com/nocodb/nocodb/assets/86527202/e2fad786-f211-4dcb-9bd3-aaece83a6783)
+<p align="center"><a href="../../../README.md"><b>English</b></a> • <a href="README.md"><b>Ngôn ngữ khác »</b></a></p>
 
-# Tham gia cộng đồng của chúng tôi
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../assets/grid-dark.webp">
+  <img src="../assets/grid.webp" alt="Một base CRM bán hàng trong NocoDB, đang mở ở chế độ xem lưới với danh sách các thương vụ">
+</picture>
+
+# NocoDB là gì?
+
+Phần lớn công cụ nội bộ bắt đầu từ một bảng tính mà ai đó dùng đến lúc không còn đáp ứng nổi. NocoDB là nơi các nhóm xây dựng giải pháp thay thế, từng lớp một:
+
+- **Cơ sở dữ liệu.** Bắt đầu với một bảng, liên kết nó với các bảng khác và xem cùng một tập bản ghi dưới dạng lưới, bảng kanban, lịch, thư viện ảnh hoặc biểu mẫu. Đổi chế độ xem, dữ liệu vẫn giữ nguyên.
+- **Ứng dụng nội bộ.** Dựng các trang và dashboard trên nền các bảng cho chính những người dùng chúng, với biểu đồ lấy dữ liệu trực tiếp từ bản ghi.
+- **Tự động hóa.** Bạn quyết định điều gì xảy ra với từng bản ghi: webhook, workflow và script sẽ lo phần việc lặp đi lặp lại.
+- **AI.** Mô tả điều bạn cần bằng ngôn ngữ thường ngày và NocoAI sẽ tạo bảng, workflow và dashboard, đồng thời luôn hỏi lại trước khi thực hiện bất kỳ thao tác nào có thể làm mất dữ liệu. Các agent của riêng bạn cũng truy cập cùng dữ liệu đó qua máy chủ MCP tích hợp sẵn.
+
+Bạn đang chạy PostgreSQL hoặc MySQL? Không cần nhập dữ liệu: chỉ việc kết nối cơ sở dữ liệu và xây dựng ngay trên các bảng thật. Đó vẫn là nguồn dữ liệu gốc duy nhất.
+
+65k sao trên GitHub. Được 40,000+ công ty tin dùng.
+
+# Tham gia cộng đồng
 
 <a href="https://discord.gg/c7GEYrvFtT" target="_blank">
 <img src="https://discordapp.com/api/guilds/661905455894888490/widget.png?style=banner3" alt="">
 </a>
 
-[![Stargazers repo roster for @nocodb/nocodb](http://reporoster.com/stars/nocodb/nocodb)](https://github.com/nocodb/nocodb/stargazers)
-
 # Cài đặt
+
+Để dùng thử NocoDB mà không cần cài đặt gì, hãy [bắt đầu miễn phí trên NocoDB Cloud](https://www.nocodb.com).
+
+## Một câu lệnh, trên máy chủ của bạn
+
+Auto-upstall thiết lập NocoDB trên máy chủ Linux để chạy production. Công cụ này cài Docker nếu máy chưa có và tạo một stack Docker Compose gồm PostgreSQL và Redis.
+
+```bash
+bash <(curl -sSL https://install.nocodb.com/noco.sh) --quick
+```
+
+Lệnh trên khởi chạy NocoDB ở cổng 8080 mà không hỏi thêm gì. Để dùng HTTPS trên tên miền riêng, với chứng chỉ Let's Encrypt tự động gia hạn:
+
+```bash
+bash <(curl -sSL https://install.nocodb.com/noco.sh) --quick \
+  --domain=nocodb.example.com --acme-email=ops@example.com
+```
+
+Bỏ `--quick` thì trình cài đặt sẽ hỏi tên miền và hỏi bạn muốn dùng PostgreSQL và Redis đi kèm hay các dịch vụ bạn đang chạy sẵn. Khi cần nâng cấp, chỉ việc chạy lại lệnh đó. Script cùng toàn bộ tham số nằm trong [docker-compose/1_Auto_Upstall](../../../docker-compose/1_Auto_Upstall), còn các tệp Compose dựng sẵn cho cơ sở dữ liệu managed, chứng chỉ tùy chỉnh và CA riêng nằm trong [docker-compose/examples](../../../docker-compose/examples).
 
 ## Docker với SQLite
 
-```bash 
+```bash
 docker run -d \
   --name noco \
   -v "$(pwd)"/nocodb:/usr/app/data/ \
   -p 8080:8080 \
   nocodb/nocodb:latest
-  ```
+```
 
 ## Docker với PostgreSQL
+
 ```bash
 docker run -d \
   --name noco \
@@ -51,111 +87,105 @@ docker run -d \
   -e NC_DB="pg://host.docker.internal:5432?u=root&p=password&d=d1" \
   -e NC_AUTH_JWT_SECRET="569a1821-0a93-45e8-87ab-eb857f20a010" \
   nocodb/nocodb:latest
-  ```
-
-## Auto-upstall
-Auto-upstall là một câu lệnh duy nhất để triển khai NocoDB trên môi trường production.
-Câu lệnh này sẽ tạo ra file docker compose cho bạn.
-
-```bash
-bash <(curl -sSL http://install.nocodb.com/noco.sh) <(mktemp)
 ```
 
-Auto-upstall thực hiện các việc sau : 🕊
-- 🐳 Tự động cài đặt các phần mềm cần thiết như docker, docker-compose.
-- 🚀 Tự động cài đặt NocoDB với PostgreSQL, Redis, Traefik gateway sử dụng Docker Compose. 🐘 🗄️ 🌐
-- 🔄 Tự động cập nhật NocoDB đến phiên bản mới nhất khi bạn chạy lại lệnh.
-- 🔒 Tự động cài đặt SSL và làm mới. Việc này cần có domain hoặc subdomain khi cài đặt.
-> File cài đặt install.nocodb.com/noco.sh có thể được tìm thấy ở [github](https://raw.githubusercontent.com/nocodb/nocodb/develop/docker-compose/1_Auto_Upstall/noco.sh)
+## Các cách khác
 
+Để biết thêm các cách cài đặt khác, vui lòng xem [tài liệu của chúng tôi](https://nocodb.com/docs/self-hosting)
 
-## Các phương thức cài đặt khác
-
-> Binarie files chỉ sử dụng cho mục đích testing ở máy local.
-
-Phương pháp cài đặt               |Câu lệnh cài đặt                                                                                                                                                                                                                                                                                                                                                         |
-|-------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| 🍏 MacOS arm64 <br>(Binary)   | `curl http://get.nocodb.com/macos-arm64 -o nocodb -L && chmod +x nocodb && ./nocodb`                                                                                                                                                                                                                                                                                       |
-| 🍏 MacOS x64 <br>(Binary)     | `curl http://get.nocodb.com/macos-x64 -o nocodb -L && chmod +x nocodb && ./nocodb`                                                                                                                                                                                                                                                                                         |
-| 🐧 Linux arm64 <br>(Binary)   | `curl http://get.nocodb.com/linux-arm64 -o nocodb -L && chmod +x nocodb && ./nocodb`                                                                                                                                                                                                                                                                                       |
-| 🐧 Linux x64 <br>(Binary)     | `curl http://get.nocodb.com/linux-x64 -o nocodb -L && chmod +x nocodb && ./nocodb`                                                                                                                                                                                                                                                                                         |
-| 🪟 Windows arm64 <br>(Binary) | `iwr http://get.nocodb.com/win-arm64.exe -OutFile Noco-win-arm64.exe && .\Noco-win-arm64.exe`                                                                                                                                                                                                                                                                                    |
-| 🪟 Windows x64 <br>(Binary)   | `iwr http://get.nocodb.com/win-x64.exe -OutFile Noco-win-x64.exe && .\Noco-win-x64.exe`                                                                                                                                                                                                                                                                                          |
-
-
-> Khi chạy ở local, truy cập nocodb qua địa chỉ: [http://localhost:8080/dashboard](http://localhost:8080/dashboard)
-
-Với các phương pháp cài đặt khác, tham khảo [tài liệu của chúng tôi](https://docs.nocodb.com/category/installation)
+> Khi chạy trên máy cục bộ, truy cập NocoDB tại: [http://localhost:8080/dashboard](http://localhost:8080/dashboard)
 
 # Ảnh chụp màn hình
-![2](https://github.com/nocodb/nocodb/assets/86527202/a127c05e-2121-4af2-a342-128e0e2d0291)
-![3](https://github.com/nocodb/nocodb/assets/86527202/674da952-8a06-4848-a0e8-a7b02d5f5c88)
-![4](https://github.com/nocodb/nocodb/assets/86527202/cbc5152a-9caf-4f77-a8f7-92a9d06d025b)
-![5](https://github.com/nocodb/nocodb/assets/86527202/dc75dfdc-c486-4f5a-a853-2a8f9e6b569a)
 
-![5](https://user-images.githubusercontent.com/35857179/194844886-a17006e0-979d-493f-83c4-0e72f5a9b716.png)
-![7](https://github.com/nocodb/nocodb/assets/86527202/be64e619-7295-43e2-aa95-cace4462b17f)
-![8](https://github.com/nocodb/nocodb/assets/86527202/4538bf5a-371f-4ec1-a867-8197e5824286)
+<table>
+  <tr>
+    <td width="50%"><picture>  <source media="(prefers-color-scheme: dark)" srcset="../assets/kanban-dark.webp">  <img src="../assets/kanban.webp" alt="Kanban"></picture><br><b>Kanban</b></td>
+    <td width="50%"><picture>  <source media="(prefers-color-scheme: dark)" srcset="../assets/calendar-dark.webp">  <img src="../assets/calendar.webp" alt="Lịch"></picture><br><b>Lịch</b></td>
+  </tr>
+  <tr>
+    <td width="50%"><picture>  <source media="(prefers-color-scheme: dark)" srcset="../assets/gallery-dark.webp">  <img src="../assets/gallery.webp" alt="Thư viện ảnh"></picture><br><b>Thư viện ảnh</b></td>
+    <td width="50%"><picture>  <source media="(prefers-color-scheme: dark)" srcset="../assets/form-dark.webp">  <img src="../assets/form.webp" alt="Biểu mẫu"></picture><br><b>Biểu mẫu</b></td>
+  </tr>
+  <tr>
+    <td width="50%"><picture>  <source media="(prefers-color-scheme: dark)" srcset="../assets/dashboard-dark.webp">  <img src="../assets/dashboard.webp" alt="Dashboard"></picture><br><b>Dashboard</b></td>
+    <td width="50%"><picture>  <source media="(prefers-color-scheme: dark)" srcset="../assets/gantt-dark.webp">  <img src="../assets/gantt.webp" alt="Gantt"></picture><br><b>Gantt</b></td>
+  </tr>
+</table>
 
-![8](https://user-images.githubusercontent.com/35857179/194844893-82d5e21b-ae61-41bd-9990-31ad659bf490.png)
-![9](https://user-images.githubusercontent.com/35857179/194844897-cfd79946-e413-4c97-b16d-eb4d7678bb79.png)
-![10](https://user-images.githubusercontent.com/35857179/194844902-c0122570-0dd5-41cf-a26f-6f8d71fefc99.png)
-![11](https://user-images.githubusercontent.com/35857179/194844903-c1e47f40-e782-4f5d-8dce-6449cc70b181.png)
-![12](https://user-images.githubusercontent.com/35857179/194844907-09277d3e-cbbf-465c-9165-6afc4161e279.png)
+# Tính năng
 
-# Các tính năng
+### Cơ sở dữ liệu
 
-### Cung cấp giao diện bảng tính
+- **Chế độ xem.** Lưới, thư viện ảnh, biểu mẫu, kanban, lịch, bản đồ, danh sách, dòng thời gian và Gantt, mỗi chế độ xem có bộ lọc, sắp xếp, nhóm và trường ẩn riêng. Khóa chế độ xem hoặc chia sẻ công khai, có thể kèm mật khẩu.
+- **Kiểu trường.** Văn bản, văn bản dài và văn bản định dạng, số, tiền tệ, phần trăm, thời lượng, đánh giá, ngày tháng, lựa chọn đơn và lựa chọn nhiều, tệp đính kèm, người dùng, hộp kiểm, email, số điện thoại, URL, JSON, mã vạch và mã QR.
+- **Quan hệ.** Liên kết bản ghi giữa các bảng, sau đó lấy giá trị sang bằng lookup và tổng hợp bằng rollup cùng công thức.
+- **Trường tính toán.** Công thức với cả một thư viện hàm, nút bấm mở URL hoặc gọi webhook, cùng dấu thời gian tạo và sửa đổi lần cuối trên mọi bản ghi.
+- **Chỉnh sửa như bảng tính.** Sao chép và dán cả vùng ô, kéo để điền, cập nhật nhiều bản ghi cùng lúc, hoàn tác và làm lại, đồng thời xem số tổng hợp ở cuối mỗi cột.
+- **Biểu mẫu.** Chia sẻ biểu mẫu để thu thập bản ghi, điền sẵn nội dung qua đường liên kết, hoặc chuyển sang chế độ khảo sát để hỏi từng câu một.
+- **Vai trò.** Chủ sở hữu, người tạo, người chỉnh sửa, người bình luận và người xem, thiết lập theo từng base.
+- **Cộng tác.** Bình luận trên bản ghi, lịch sử ai đã thay đổi gì và thông báo.
+- **Chia sẻ.** Chia sẻ cả một base hoặc chỉ một chế độ xem bằng liên kết công khai, và tải bất kỳ chế độ xem nào về dưới dạng CSV hoặc Excel.
+- **Nhập dữ liệu.** Đưa dữ liệu vào từ Airtable, CSV, Excel hoặc JSON.
+- **Công cụ schema.** Sơ đồ quan hệ của mọi bảng, cùng khả năng nhân bản bảng và base chỉ với một cú nhấp.
+- **Tiện lợi hằng ngày.** Tìm kiếm trong chế độ xem, nhảy đến bất cứ đâu bằng bảng lệnh, và làm việc ở giao diện sáng hoặc tối với 40 ngôn ngữ.
 
-- ⚡ &nbsp;Basic Operations: Create, Read, Update and Delete Tables, Columns, and Rows
-- ⚡ &nbsp;Fields Operations: Sort, Filter, Group, Hide / Unhide Columns
-- ⚡ &nbsp;Multiple Views Types: Grid (By default), Gallery, Form, Kanban and Calendar View
-- ⚡ &nbsp;View Permissions Types: Collaborative Views, & Locked Views
-- ⚡ &nbsp;Share Bases / Views: either Public or Private (with Password Protected)
-- ⚡ &nbsp;Variant Cell Types: ID, Links, Lookup, Rollup, SingleLineText, Attachment, Currency, Formula, User, etc
-- ⚡ &nbsp;Access Control with Roles: Fine-grained Access Control at different levels
-- ⚡ &nbsp;and more ...
+### Ứng dụng nội bộ
 
-### Cửa hàng ứng dụng với tự động hoá tác vụ
+- **Giao diện.** Dựng các trang trên nền các bảng cho từng nhóm sử dụng chúng, và chọn ai được xem gì.
+- **Dashboard.** Ô số liệu cùng biểu đồ cột, đường, tròn và vành khuyên, lấy dữ liệu trực tiếp từ bản ghi của bạn.
+- **Tài liệu.** Soạn tài liệu ngay bên cạnh các bảng mà chúng mô tả.
 
-Chúng tôi cung cấp khả năng tích hợp với 3 loại ứng dụng. Xem <a href="https://docs.nocodb.com/account-settings/oss-specific-details/#app-store" target="_blank">App Store</a> để biết thêm chi tiết.
+### Cơ sở dữ liệu của riêng bạn
 
-- ⚡ &nbsp;Chat: Slack, Discord, Mattermost...
-- ⚡ &nbsp;Email: AWS SES, SMTP, MailerSend...
-- ⚡ &nbsp;Storage: AWS S3, Google Cloud Storage, Minio...
+- Kết nối PostgreSQL, MySQL, SQL Server hoặc Oracle làm nguồn dữ liệu và làm việc trực tiếp trên các bảng đang chạy, song song với các bảng do NocoDB quản lý.
 
-### Programmatic Access
+### Tự động hóa và tích hợp
 
-Chúng tôi cung cấp các cách thức để người dùng có thể lập trình các tác vụ. Bạn có thể dùng token (JWT hoặc Social Auth) để xác thực với NocoDB.
+- **Workflow và script.** Nối các trigger và hành động thành chuỗi mà không cần viết code, hoặc viết script khi bạn cần kiểm soát nhiều hơn.
+- **Webhook** khi thêm, cập nhật và xóa bản ghi.
+- **Chat:** Slack, Discord, Mattermost, Microsoft Teams, Twilio và WhatsApp.
+- **Email:** SMTP, AWS SES và MailerSend.
+- **Lưu trữ:** AWS S3, Google Cloud Storage, MinIO, Cloudflare R2, Backblaze B2 và các dịch vụ tương thích S3 khác.
 
-- ⚡ &nbsp;REST APIs
-- ⚡ &nbsp;NocoDB SDK
+### API và AI agent
+
+- **NocoAI.** Mô tả điều bạn cần bằng ngôn ngữ thường ngày và nó sẽ tạo bảng, workflow và dashboard, đồng thời luôn hỏi lại trước khi thực hiện bất kỳ thao tác nào có thể làm mất dữ liệu.
+- **Máy chủ MCP** để Claude, Cursor và các AI agent khác có thể đọc và ghi vào base của bạn.
+- **REST API** cho mọi bảng, kèm tài liệu Swagger được tạo tự động và API token.
+- **NocoDB SDK** cho JavaScript và TypeScript.
+
+### Bảo mật và quản trị
+
+- **Phân quyền.** Phân quyền ở cấp bảng, trường và hàng, bổ sung cho các vai trò.
+- **SSO và nhật ký kiểm toán.** Đăng nhập một lần, cùng nhật ký ghi lại ai đã làm gì.
+
+### Ứng dụng di động (sắp ra mắt)
+
+NocoDB sắp có mặt trên iOS và Android: mọi chế độ xem, mọi bản ghi và NocoAI nằm gọn trong túi bạn, trên NocoDB Cloud hoặc máy chủ của riêng bạn.
+
+<img src="../assets/mobile.png" alt="NocoDB trên hai chiếc điện thoại, hiển thị một bảng kanban và một chế độ xem dạng lưới. Sắp ra mắt trên iOS và Android." width="720">
 
 # Đóng góp
 
-Tham khảo [Contribution Guide](https://github.com/nocodb/nocodb/blob/master/.github/CONTRIBUTING.md).
+Vui lòng tham khảo [Hướng dẫn đóng góp](https://github.com/nocodb/nocodb/blob/master/.github/CONTRIBUTING.md).
 
-# Tại sao chúng tôi xây dựng ứng dụng này?
+# Vì sao chúng tôi xây dựng sản phẩm này?
 
-Hầu hết các doanh nghiệp sử dụng internet đều trang bị công cụ bảng tính hoặc cơ sở dũ liệu để phục vụ nhu cầu của họ.
-Bảng tính là công cụ được hàng tỉ người sử dụng mỗi ngày.
-Tuy nhiên, chúng tôi xây dựng một công cụ bảng tính hoạt động trên cơ sở dữ liệu kết hợp với các công cụ tính toán mạnh.
-Những nỗ lực giải quyết vấn đề này bằng các dịch vụ SaaS đã tạo ra các biện pháp kiểm soát truy cập tồi tệ, phụ thuộc vào nhà cung cấp, khóa chặt dữ liệu, thay đổi giá đột ngột và quan trọng nhất là tạo ra rào cản vô hình đối với những khả năng có thể xảy ra trong tương lai.
+Hầu hết doanh nghiệp internet đều dùng bảng tính hoặc cơ sở dữ liệu để giải quyết nhu cầu kinh doanh của mình. Mỗi ngày có hơn một tỷ người cùng cộng tác trên bảng tính. Thế nhưng chúng ta vẫn còn rất xa mới làm việc được với tốc độ tương tự trên cơ sở dữ liệu, vốn là công cụ mạnh hơn nhiều về mặt tính toán. Những nỗ lực giải quyết vấn đề này bằng các sản phẩm SaaS lại kéo theo cơ chế phân quyền tồi tệ, sự phụ thuộc vào nhà cung cấp, dữ liệu bị khóa chặt, giá cả thay đổi đột ngột và quan trọng nhất là một tấm trần vô hình giới hạn những gì có thể làm được trong tương lai.
 
 # Sứ mệnh của chúng tôi
 
-Sứ mệnh của chúng tôi là cung cấp công cụ no-code mạnh mẽ nhất cho cơ sở dữ liệu, mã nguồn mở cho mọi doanh nghiệp internet trên thế giới.
-Điều này không chỉ dân chủ hóa quyền truy cập vào một công cụ điện toán mạnh mẽ mà còn tạo ra hơn một tỷ người có khả năng mày mò và xây dựng triệt để trên internet.
+Sứ mệnh của chúng tôi là mang đến giao diện no-code mạnh mẽ nhất cho cơ sở dữ liệu, để mọi doanh nghiệp internet trên khắp thế giới đều có thể sử dụng. Bằng cách phổ biến rộng rãi năng lực này theo một mô hình công bằng và bền vững, chúng tôi mong muốn đưa các công cụ tính toán mạnh mẽ đến với tất cả mọi người và giúp hơn một tỷ người có được khả năng mày mò, sáng tạo vượt bậc trên internet.
 
 # Giấy phép
 
 <p>
-Dự án này sử dụng giấy phép <a href="./LICENSE">AGPLv3</a>.
+Dự án này được cấp phép theo <a href="../../../LICENSE.md">Sustainable Use License</a>.
 </p>
 
-# Contributors
+# Những người đóng góp
 
-Cảm ơn những người đóng góp! Chúng tôi luôn chân trọng mọi đóng góp từ cộng đồng.
+Cảm ơn những đóng góp của các bạn! Chúng tôi trân trọng mọi đóng góp từ cộng đồng.
 
 <a href="https://github.com/nocodb/nocodb/graphs/contributors">
   <img src="https://contrib.rocks/image?repo=nocodb/nocodb" />

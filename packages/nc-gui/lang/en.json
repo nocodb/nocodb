@@ -4868,7 +4868,7 @@
         "outputNotKept": "Output isn't kept for view-wide runs.",
         "truncated": "Only the start of the output is kept.",
         "lost": "This run never reported back: the tab was closed, or its job was lost.",
-        "unavailable": "This run isn't available. Runs are kept for your plan's retention period, and only the person who ran a script can see its output.",
+        "unavailable": "This run isn't available. Runs are kept for your plan's retention period, and only the person who ran a script, or a creator, can see its output.",
         "status": {
           "running": "Running",
           "completed": "Completed",

@@ -385,7 +385,7 @@ function validateMaxSelectionsMeta(
     requested !== '' &&
     normalizeMaxSelections(requested) === null
   ) {
-    NcError.get(context).badRequest(
+    NcError.get(context).invalidRequestBody(
       'Maximum selections must be a whole number of 1 or more',
     );
   }
@@ -401,7 +401,7 @@ function validateMaxSelectionsMeta(
     typeof cdf === 'string' &&
     countMultiSelectValues(cdf) > max
   ) {
-    NcError.get(context).badRequest(
+    NcError.get(context).invalidRequestBody(
       `The default value has more options than the maximum selections (${max})`,
     );
   }

@@ -5,6 +5,7 @@ import {
   isLinksOrLTAR,
   isMMOrMMLike,
   LinksVersion,
+  MULTI_SELECT_MAX_SELECTIONS_META_KEY,
   NcApiVersion,
   parseProp,
   ROLLUP_FORMULA_FUNCTION,
@@ -885,6 +886,22 @@ export class ColumnsV3Service {
       // stored one and drops Currency code, Rating max, date format, etc.
       if (!(param.column as FieldOptionsRecord).options && !isTypeChange) {
         processedColumnReq.meta = parseProp(column.meta);
+      } else if (column.uidt === UITypes.MultiSelect && !isTypeChange) {
+        // v3 cannot send the cap, so replacing the choices must not drop it
+        const cap = parseProp(column.meta)[
+          MULTI_SELECT_MAX_SELECTIONS_META_KEY
+        ];
+        const meta = parseProp(processedColumnReq.meta);
+
+        if (
+          cap !== undefined &&
+          !(MULTI_SELECT_MAX_SELECTIONS_META_KEY in meta)
+        ) {
+          processedColumnReq.meta = {
+            ...meta,
+            [MULTI_SELECT_MAX_SELECTIONS_META_KEY]: cap,
+          };
+        }
       }
     }
 

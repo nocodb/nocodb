@@ -5226,7 +5226,8 @@ class BaseModelSqlv2 implements IBaseModelSqlV2 {
               NcError.get(this.context).recordNotFound(pk);
             continue;
           }
-          if (!raw) this.validateMaxSelectionsOnUpdate(columns, data, oldRecord);
+          if (!raw)
+            this.validateMaxSelectionsOnUpdate(columns, data, oldRecord);
           await this.prepareNocoData(data, false, cookie, oldRecord, {
             skipPermissionCheck,
           });

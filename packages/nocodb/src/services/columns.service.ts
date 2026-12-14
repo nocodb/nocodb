@@ -364,15 +364,17 @@ function validateDateFormatMeta(context: NcContext, meta: unknown) {
   }
 }
 
-// A MultiSelect cap must be a whole number >= 1, and a new default value
-// can't already exceed it. `existing` supplies the stored cap when the request
-// carries no meta.
+// A MultiSelect cap must be a whole number >= 1, and the default value can't
+// already exceed it. `existing` supplies the stored cap and default when the
+// request omits them (only trusted while the field is already a MultiSelect).
 function validateMaxSelectionsMeta(
   context: NcContext,
   column: { uidt?: string; meta?: unknown; cdf?: unknown },
-  existing?: { meta?: unknown },
+  existing?: { uidt?: string; meta?: unknown; cdf?: unknown },
 ) {
   if (column.uidt && column.uidt !== UITypes.MultiSelect) return;
+
+  const stored = existing?.uidt === UITypes.MultiSelect ? existing : undefined;
 
   const requested = parseProp(column.meta)?.[
     MULTI_SELECT_MAX_SELECTIONS_META_KEY
@@ -390,13 +392,14 @@ function validateMaxSelectionsMeta(
 
   const max = normalizeMaxSelections(
     ncIsUndefined(column.meta)
-      ? parseProp(existing?.meta)?.[MULTI_SELECT_MAX_SELECTIONS_META_KEY]
+      ? parseProp(stored?.meta)?.[MULTI_SELECT_MAX_SELECTIONS_META_KEY]
       : requested,
   );
+  const cdf = ncIsUndefined(column.cdf) ? stored?.cdf : column.cdf;
   if (
     max !== null &&
-    typeof column.cdf === 'string' &&
-    countMultiSelectValues(column.cdf) > max
+    typeof cdf === 'string' &&
+    countMultiSelectValues(cdf) > max
   ) {
     NcError.get(context).badRequest(
       `The default value has more options than the maximum selections (${max})`,

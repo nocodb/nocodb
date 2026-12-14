@@ -30,6 +30,18 @@ const text = (extra: Partial<ColumnType> = {}): ColumnType => ({
 describe('isRowDataUnchanged', () => {
   const base = options(['o1', 'Open', '#fff'], ['o2', 'Done', '#000']);
 
+  it('is true when only a MultiSelect maxSelections cap changes', () => {
+    const multi = (meta: Record<string, unknown>) =>
+      select(base, { uidt: UITypes.MultiSelect, meta });
+
+    expect(isRowDataUnchanged(multi({}), multi({ maxSelections: 3 }))).toBe(
+      true
+    );
+    expect(isRowDataUnchanged(multi({ maxSelections: 3 }), multi({}))).toBe(
+      true
+    );
+  });
+
   it('is true for an added or recoloured select option', () => {
     expect(
       isRowDataUnchanged(

@@ -14,18 +14,33 @@ describe('normalizeMaxSelections', () => {
     expect(normalizeMaxSelections(input)).toBe(expected);
   });
 
-  it.each([null, undefined, '', 0, -1, 2.5, 'abc', NaN, true, {}])(
-    'treats %p as no limit',
-    (input) => {
-      expect(normalizeMaxSelections(input)).toBeNull();
-    }
-  );
+  it.each([
+    null,
+    undefined,
+    '',
+    0,
+    -1,
+    2.5,
+    'abc',
+    '1e1',
+    '0x10',
+    '2.5',
+    '-1',
+    NaN,
+    true,
+    {},
+  ])('treats %p as no limit', (input) => {
+    expect(normalizeMaxSelections(input)).toBeNull();
+  });
 });
 
 describe('getMaxSelections', () => {
   it('reads the cap from object or stringified meta', () => {
     expect(
-      getMaxSelections({ uidt: UITypes.MultiSelect, meta: { maxSelections: 2 } })
+      getMaxSelections({
+        uidt: UITypes.MultiSelect,
+        meta: { maxSelections: 2 },
+      })
     ).toBe(2);
     expect(
       getMaxSelections({
@@ -36,10 +51,15 @@ describe('getMaxSelections', () => {
   });
 
   it('is null without a cap or on other field types', () => {
-    expect(getMaxSelections({ uidt: UITypes.MultiSelect, meta: {} })).toBeNull();
+    expect(
+      getMaxSelections({ uidt: UITypes.MultiSelect, meta: {} })
+    ).toBeNull();
     expect(getMaxSelections({ uidt: UITypes.MultiSelect })).toBeNull();
     expect(
-      getMaxSelections({ uidt: UITypes.SingleSelect, meta: { maxSelections: 2 } })
+      getMaxSelections({
+        uidt: UITypes.SingleSelect,
+        meta: { maxSelections: 2 },
+      })
     ).toBeNull();
     expect(getMaxSelections(null)).toBeNull();
   });

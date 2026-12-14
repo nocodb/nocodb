@@ -616,12 +616,12 @@ export class NcErrorBase {
     payload: { column: string; count: number; max: number },
     args?: NcErrorArgs
   ): never {
+    const unit = payload.max === 1 ? 'selection' : 'selections';
+
     throw this.errorCodex.generateError(
       NcErrorType.ERR_INVALID_VALUE_FOR_FIELD,
       {
-        params: `Column '${payload.column}' allows at most ${payload.max} selection${
-          payload.max === 1 ? '' : 's'
-        }, but ${payload.count} were provided`,
+        params: `Column '${payload.column}' allows at most ${payload.max} ${unit}, but ${payload.count} were provided`,
         ...args,
       }
     );

@@ -1,39 +1,73 @@
-<h1 align="center" style="border-bottom: none">
-    <b>
-        <a href="https://www.nocodb.com">NocoDB </a><br>
-    </b>
-    ✨ Free & Self-hostable Airtable alternative ✨ <br>
-
-</h1>
 <p align="center">
-Draait elke MySQL, PostgreSQL, SQL Server, SQLITE & MARIADB in een Smart-Spreadsheet. 
+  <a href="https://www.nocodb.com">
+    <img src="../assets/banner.png" alt="NocoDB: bouw de software waar je bedrijf op draait. Databases, interne apps, automatiseringen en AI-agents.">
+  </a>
 </p>
-<div align="center">
 
-[![Node version](https://img.shields.io/badge/node-%3E%3D%2014.18.0-brightgreen)](http://nodejs.org/download/)
-[![Conventional Commits](https://img.shields.io/badge/Conventional%20Commits-1.0.0-green.svg)](https://conventionalcommits.org)
-
-</div>
+<h1 align="center">NocoDB</h1>
 
 <p align="center">
-    <a href="http://www.nocodb.com"><b>Website</b></a> •
+Het no-code platform voor databases, interne apps, automatiseringen en AI-agents.<br>
+Gebruik het in onze cloud of op je eigen servers.
+</p>
+
+<p align="center">
+    <a href="https://www.nocodb.com"><b>Website</b></a> •
     <a href="https://discord.gg/c7GEYrvFtT"><b>Discord</b></a> •
+    <a href="https://community.nocodb.com/"><b>Community</b></a> •
     <a href="https://twitter.com/nocodb"><b>Twitter</b></a> •
     <a href="https://www.reddit.com/r/NocoDB/"><b>Reddit</b></a> •
-    <a href="https://docs.nocodb.com/"><b>Documentation</b></a>
+    <a href="https://nocodb.com/docs"><b>Documentatie</b></a>
 </p>
 
-![OpenSourceAirtableAlternative](https://user-images.githubusercontent.com/5435402/133762127-e94da292-a1c3-4458-b09a-02cd5b57be53.png)
+<p align="center"><a href="../../../README.md"><b>English</b></a> • <a href="README.md"><b>Andere talen »</b></a></p>
 
-<img src="https://static.scarf.sh/a.png?x-pxid=c12a77cc-855e-4602-8a0f-614b2d0da56a" />
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../assets/grid-dark.webp">
+  <img src="../assets/grid.webp" alt="Een sales-CRM-base in NocoDB, geopend in een rasterweergave met deals">
+</picture>
 
-<p align="center">
-    <a href="https://www.producthunt.com/posts/nocodb?utm_source=badge-featured&utm_medium=badge&utm_souce=badge-nocodb" target="_blank"><img src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=297536&theme=dark" alt="NocoDB - Free & Self-hostable Airtable alternative | Product Hunt" style="width: 250px; height: 54px;" width="250" height="54" /></a>
-</p>
+# Wat is NocoDB?
 
-# Snel proberen
+De meeste interne tools beginnen als een spreadsheet waar iemand uit is gegroeid. In NocoDB bouwen teams de opvolger, laag voor laag:
 
-### Docker gebruiken
+- **Een database.** Begin met één tabel, koppel die aan andere en bekijk dezelfde records als raster, kanbanbord, kalender, galerij of formulier. Je verandert de weergave, niet de data.
+- **Interne apps.** Zet pagina's en dashboards boven op de tabellen voor de mensen die ermee werken, met grafieken die live uit de records lezen.
+- **Automatiseringen.** Bepaal wat er met elk record gebeurt: webhooks, workflows en scripts nemen het routinewerk over.
+- **AI.** Beschrijf in gewone taal wat je nodig hebt en NocoAI bouwt de tabellen, workflows en dashboards, en vraagt eerst om bevestiging bij alles wat onomkeerbaar is. Je eigen agents bereiken dezelfde data via de ingebouwde MCP-server.
+
+Draai je al PostgreSQL of MySQL? Sla de import over: verbind de database en bouw verder op de echte tabellen. De database blijft de bron van waarheid.
+
+65k sterren op GitHub. 40.000+ bedrijven vertrouwen erop.
+
+# Word lid van onze community
+
+<a href="https://discord.gg/c7GEYrvFtT" target="_blank">
+<img src="https://discordapp.com/api/guilds/661905455894888490/widget.png?style=banner3" alt="">
+</a>
+
+# Installatie
+
+Wil je NocoDB proberen zonder iets te installeren? [Begin gratis op NocoDB Cloud](https://www.nocodb.com).
+
+## Eén commando, je eigen servers
+
+Auto-upstall zet NocoDB klaar voor productiegebruik op een Linux-server. Het installeert Docker als dat nog ontbreekt en genereert een Docker Compose-stack met PostgreSQL en Redis.
+
+```bash
+bash <(curl -sSL https://install.nocodb.com/noco.sh) --quick
+```
+
+Daarmee start NocoDB op poort 8080, zonder verdere vragen. Voor HTTPS op je eigen domein, met een Let's Encrypt-certificaat dat zichzelf verlengt:
+
+```bash
+bash <(curl -sSL https://install.nocodb.com/noco.sh) --quick \
+  --domain=nocodb.example.com --acme-email=ops@example.com
+```
+
+Laat `--quick` weg en de installer vraagt naar een domein en of je de meegeleverde PostgreSQL en Redis wilt gebruiken of je eigen bestaande instanties. Voer het commando later opnieuw uit om te upgraden. Het script en alle bijbehorende flags staan in [docker-compose/1_Auto_Upstall](../../../docker-compose/1_Auto_Upstall), en kant-en-klare Compose-bestanden voor managed databases, eigen certificaten en private CA's vind je in [docker-compose/examples](../../../docker-compose/examples).
+
+## Docker met SQLite
 
 ```bash
 docker run -d \
@@ -41,14 +75,11 @@ docker run -d \
   -v "$(pwd)"/nocodb:/usr/app/data/ \
   -p 8080:8080 \
   nocodb/nocodb:latest
-  ```
-
-- NocoDB needs a database as input : See [Production Setup](https://github.com/nocodb/nocodb/blob/master/README.md#production-setup).
-- If this input is absent, we fallback to SQLite. In order too persist sqlite, you can mount `/usr/app/data/`. 
-
-  Example:
-
 ```
+
+## Docker met PostgreSQL
+
+```bash
 docker run -d \
   --name noco \
   -v "$(pwd)"/nocodb:/usr/app/data/ \
@@ -56,127 +87,106 @@ docker run -d \
   -e NC_DB="pg://host.docker.internal:5432?u=root&p=password&d=d1" \
   -e NC_AUTH_JWT_SECRET="569a1821-0a93-45e8-87ab-eb857f20a010" \
   nocodb/nocodb:latest
-  ```
+```
 
+## Andere methoden
 
-### GUI
+Meer installatiemethoden vind je in [onze documentatie](https://nocodb.com/docs/self-hosting)
 
-Toegang tot dashboard met behulp van : [http://localhost:8080/dashboard](http://localhost:8080/dashboard)
-
-# sluit je aan bij onze gemeenschap
-
-<a href="https://discord.gg/c7GEYrvFtT">
-<img src="https://discordapp.com/api/guilds/661905455894888490/widget.png?style=banner3" alt="">
-</a>
+> Draai je NocoDB lokaal, dan open je het via: [http://localhost:8080/dashboard](http://localhost:8080/dashboard)
 
 # Screenshots
 
-![1](https://user-images.githubusercontent.com/86527202/136073796-3a7e14b3-74a3-484f-812c-2885f3e50245.png)
-<br>
-
-![2](https://user-images.githubusercontent.com/86527202/136073805-40b59a3f-8156-4cc7-8d5c-dfd611a7785e.png)
-<br>
-
-![5](https://user-images.githubusercontent.com/86527202/136073808-27f211b6-eaf9-4162-961d-f0d1a4cf6db7.png)
-<br>
-
-![6](https://user-images.githubusercontent.com/86527202/136073811-515405fe-ae36-44c4-adf7-7d400c5a3705.png)
-<br>
-
-![7](https://user-images.githubusercontent.com/86527202/136073813-2a95e935-2632-4516-8eed-15d1a9b8437e.png)
-<br>
-
-![8](https://user-images.githubusercontent.com/86527202/136073815-830941bb-c534-42f0-8a2a-37a6220c5f57.png)
-<br>
-
-![9](https://user-images.githubusercontent.com/86527202/136073816-a0875c02-f6e5-4b44-83a4-333a03b8c7a3.png)
-<br>
-
-![9a](https://user-images.githubusercontent.com/86527202/136073818-99a0602b-e49d-41b6-bba5-389a4997d504.png)
-<br>
-
-![9b](https://user-images.githubusercontent.com/86527202/136073821-84cdd755-3753-43ce-a00f-a138cae11797.png)
-<br>
-
-![10](https://user-images.githubusercontent.com/86527202/136073823-03a76b37-e72b-4499-9925-a8ee24ce7053.png)
-<br>
-
-![11](https://user-images.githubusercontent.com/86527202/136073826-561f9a17-8d68-4c7a-830d-1e40e0892246.png)
-<br>
+<table>
+  <tr>
+    <td width="50%"><picture>  <source media="(prefers-color-scheme: dark)" srcset="../assets/kanban-dark.webp">  <img src="../assets/kanban.webp" alt="Kanban"></picture><br><b>Kanban</b></td>
+    <td width="50%"><picture>  <source media="(prefers-color-scheme: dark)" srcset="../assets/calendar-dark.webp">  <img src="../assets/calendar.webp" alt="Kalender"></picture><br><b>Kalender</b></td>
+  </tr>
+  <tr>
+    <td width="50%"><picture>  <source media="(prefers-color-scheme: dark)" srcset="../assets/gallery-dark.webp">  <img src="../assets/gallery.webp" alt="Galerij"></picture><br><b>Galerij</b></td>
+    <td width="50%"><picture>  <source media="(prefers-color-scheme: dark)" srcset="../assets/form-dark.webp">  <img src="../assets/form.webp" alt="Formulier"></picture><br><b>Formulier</b></td>
+  </tr>
+  <tr>
+    <td width="50%"><picture>  <source media="(prefers-color-scheme: dark)" srcset="../assets/dashboard-dark.webp">  <img src="../assets/dashboard.webp" alt="Dashboard"></picture><br><b>Dashboard</b></td>
+    <td width="50%"><picture>  <source media="(prefers-color-scheme: dark)" srcset="../assets/gantt-dark.webp">  <img src="../assets/gantt.webp" alt="Gantt"></picture><br><b>Gantt</b></td>
+  </tr>
+</table>
 
 # Functies
 
-### Rich Spreadsheet Interface
+### Database
 
-- ⚡ Zoeken, sorteren, filteren, kolommen verbergen met uber gemak
-- ⚡ Weergaven creëren: Grid, Gallery, Kanban, Form
-- ⚡ Delen Bekeken: Publiek en wachtwoord beveiligd
-- ⚡ Persoonlijke en vergrendelde meningen
-- ⚡ Upload afbeeldingen naar cellen (werkt met S3, Minio, GCP, Azure, Digitalocean, Linode, Ovh, Backblaze) !!
-- ⚡ Rollen: Eigenaar, Schepper, Editor, Commentator, Viewer, Commentator, Aangepaste rollen.
-- ⚡ Toegangscontrole: fijnkorrelige toegangscontrole, zelfs bij database, tabel- en kolomniveau.
+- **Weergaven.** Raster, galerij, formulier, kanban, kalender, kaart, lijst, tijdlijn en Gantt, elk met eigen filters, sorteringen, groeperingen en verborgen velden. Vergrendel een weergave of deel hem openbaar, eventueel met een wachtwoord.
+- **Veldtypen.** Tekst, lange tekst en opgemaakte tekst, getallen, valuta, percentage, duur, beoordeling, datums, enkele en meervoudige selectie, bijlagen, gebruikers, selectievakje, e-mail, telefoon, URL, JSON, barcode en QR-code.
+- **Relaties.** Koppel records tussen tabellen, haal waarden op met lookups en vat ze samen met rollups en formules.
+- **Berekende velden.** Formules met een bibliotheek aan functies, knoppen die een URL openen of een webhook afvuren, en een tijdstempel voor aanmaak en laatste wijziging op elk record.
+- **Bewerken zoals in een spreadsheet.** Kopieer en plak bereiken, sleep om door te voeren, werk veel records tegelijk bij, maak ongedaan en voer opnieuw uit, en zie totalen onder aan elke kolom.
+- **Formulieren.** Deel een formulier om records te verzamelen, vul het vooraf in via een link of schakel over naar de enquêtemodus om één vraag tegelijk te stellen.
+- **Rollen.** Eigenaar, maker, bewerker, commentator en kijker, in te stellen per base.
+- **Samenwerking.** Opmerkingen bij records, een geschiedenis van wie wat heeft gewijzigd, en meldingen.
+- **Delen.** Deel een hele base of één weergave via een openbare link, en download elke weergave als CSV of Excel.
+- **Import.** Haal data binnen uit Airtable, CSV, Excel of JSON.
+- **Schematools.** Een relatiediagram van alle tabellen, en tabellen en bases dupliceren met één klik.
+- **Dagelijks gemak.** Zoek binnen een weergave, spring overal naartoe met het opdrachtenpalet en werk in de lichte of donkere modus, in 40 talen.
 
-### App Store voor Workflow Automations:
+### Interne apps
 
-- ⚡ Chat: Microsoft-teams, Slack, Discord, Meet
-- ⚡ E-mail: SMTP, SES, MailChimp
-- ⚡ SMS: Twilio
-- ⚡ WhatsApp
-- ⚡ elke 3e partij-API's
+- **Interfaces.** Bouw boven op je tabellen pagina's voor elk team dat ermee werkt, en bepaal wie wat ziet.
+- **Dashboards.** Cijfertegels en staaf-, lijn-, cirkel- en ringdiagrammen die live uit je records lezen.
+- **Documenten.** Schrijf documenten naast de tabellen die ze beschrijven.
 
-### Programmatische API-toegang via:
+### Je eigen database
 
-- ⚡ Rust API's (Swagger)
-- ⚡ Grafiek API's.
-- ⚡ Inclusief JWT-authenticatie en sociale auth
-- ⚡ API-tokens om te integreren met zapier, integromat.
+- Verbind PostgreSQL, MySQL, SQL Server of Oracle als databron en werk op de live tabellen, naast de tabellen die NocoDB beheert.
 
-# Production Setup
+### Automatiseringen en integraties
 
-NocoDB vereist een database om metadata van spreadsheets weergaven en externe databases op te slaan. En verbindingsparamumenten voor deze database kunnen worden opgegeven in de variabele NC_DB-omgeving.
+- **Workflows en scripts.** Schakel triggers en acties aan elkaar zonder code, of schrijf een script als je meer controle nodig hebt.
+- **Webhooks** bij het aanmaken, bijwerken en verwijderen van records.
+- **Chat:** Slack, Discord, Mattermost, Microsoft Teams, Twilio en WhatsApp.
+- **E-mail:** SMTP, AWS SES en MailerSend.
+- **Opslag:** AWS S3, Google Cloud Storage, MinIO, Cloudflare R2, Backblaze B2 en andere S3-compatibele diensten.
 
-## Docker
+### API's en AI-agents
 
+- **NocoAI.** Beschrijf in gewone taal wat je nodig hebt en NocoAI bouwt de tabellen, workflows en dashboards, en vraagt eerst om bevestiging bij alles wat onomkeerbaar is.
+- **MCP-server** waarmee Claude, Cursor en andere AI-agents je bases kunnen lezen en bewerken.
+- **REST API's** voor elke tabel, met gegenereerde Swagger-documentatie en API-tokens.
+- **NocoDB SDK** voor JavaScript en TypeScript.
 
-#### Example Postgres
+### Beveiliging en beheer
 
-```
-docker run -d -p 8080:8080 \
-    -e NC_DB="pg://host:port?u=user&p=password&d=database" \
-    -e NC_AUTH_JWT_SECRET="569a1821-0a93-45e8-87ab-eb857f20a010" \
-    nocodb/nocodb:latest
-```
+- **Rechten.** Rechten op tabel-, veld- en rijniveau, boven op de rollen.
+- **SSO en auditlogs.** Single sign-on, en een logboek van wie wat heeft gedaan.
 
-#### Example SQL Server
+### Mobiele apps (binnenkort)
 
+NocoDB komt binnenkort naar iOS en Android: elke weergave, elk record en NocoAI op zak, op NocoDB Cloud of op je eigen server.
 
-## Docker Compose
+<img src="../assets/mobile.png" alt="NocoDB op twee telefoons, met een kanbanbord en een rasterweergave. Binnenkort op iOS en Android." width="720">
 
-```
-git clone https://github.com/nocodb/nocodb
-cd nocodb
-cd docker-compose
-cd pg
-docker compose up -d
-```
+# Bijdragen
 
-## Environment variables
-
-Please refer to [Environment variables](https://docs.nocodb.com/getting-started/self-hosted/environment-variables)
-
-# Development setup
-
-Please refer to [Development Setup](https://docs.nocodb.com/engineering/development-setup)
-
-# Contributing
-
-Please refer to [Contribution Guide](https://github.com/nocodb/nocodb/blob/master/.github/CONTRIBUTING.md).
+Lees hiervoor de [handleiding voor bijdragers](https://github.com/nocodb/nocodb/blob/master/.github/CONTRIBUTING.md).
 
 # Waarom bouwen we dit?
 
-De meeste internetbedrijven stellen zich uit met een spreadsheet of een database om hun bedrijfsbehoeften op te lossen. Spreadsheets worden gebruikt door een miljard + mensen die elke dag samenwerken. We zijn echter ver weg bij vergelijkbare snelheden op databases die veel krachtigere hulpmiddelen zijn als het gaat om het berekenen. Pogingen om dit op te lossen met SaaS-aanbiedingen heeft verschrikkelijke toegangscontroles, leverancierslongin, gegevensvergrendeling, abrupte prijsveranderingen en vooral een glazen plafond op wat in de toekomst mogelijk is.
+De meeste internetbedrijven gebruiken een spreadsheet of een database om in hun zakelijke behoeften te voorzien. Meer dan een miljard mensen werken elke dag samen in spreadsheets. Toch zijn we nog lang niet zover dat we even snel werken met databases, terwijl dat veel krachtigere tools zijn als het op rekenkracht aankomt. Pogingen om dit met SaaS-oplossingen op te lossen leidden tot belabberd toegangsbeheer, vendor lock-in, data lock-in, abrupte prijswijzigingen en, het belangrijkste, een glazen plafond voor wat er in de toekomst mogelijk is.
 
 # Onze missie
 
-Onze missie is om de krachtigste no-code interface voor databases te bieden, toegankelijk voor elk internetbedrijf wereldwijd. Door deze mogelijkheden breed beschikbaar te maken via een eerlijk en duurzaam model, willen we de toegang tot krachtige computertools democratiseren en meer dan een miljard mensen in staat stellen om radicale experimenteer- en bouwvaardigheden op het internet te ontwikkelen.
+Onze missie is om de krachtigste no-code interface voor databases te bieden, toegankelijk voor elk internetbedrijf ter wereld. Door deze mogelijkheid breed beschikbaar te maken onder een eerlijk en duurzaam model, willen we de toegang tot krachtige rekentools democratiseren en meer dan een miljard mensen in staat stellen om op internet radicaal te experimenteren en te bouwen.
 
+# Licentie
+
+<p>
+Dit project valt onder de <a href="../../../LICENSE.md">Sustainable Use License</a>.
+</p>
+
+# Bijdragers
+
+Bedankt voor jullie bijdragen! We waarderen alle bijdragen uit de community.
+
+<a href="https://github.com/nocodb/nocodb/graphs/contributors">
+  <img src="https://contrib.rocks/image?repo=nocodb/nocodb" />
+</a>

@@ -1,40 +1,73 @@
-<h1 align="center" style="border-bottom: none">
-    <div>
-        <a style="color:#36f" href="https://www.nocodb.com">
-            <img src="/packages/nc-gui/assets/img/icons/512x512.png" width="80" alt="NocoDB लोगो" />
-            <br>
-            NocoDB
-        </a>
-    </div>
-    ओपन सोर्स एयरटेबल विकल्प <br>
-</h1>
+<p align="center">
+  <a href="https://www.nocodb.com">
+    <img src="../assets/banner.png" alt="NocoDB: वह सॉफ़्टवेयर बनाएँ जिस पर आपका बिज़नेस चलता है। डेटाबेस, इंटरनल ऐप्स, ऑटोमेशन और AI एजेंट।">
+  </a>
+</p>
+
+<h1 align="center">NocoDB</h1>
 
 <p align="center">
-NocoDB ऑनलाइन डेटाबेस बनाने का सबसे तेज और आसान तरीका है।
+डेटाबेस, इंटरनल ऐप्स, ऑटोमेशन और AI एजेंट के लिए नो-कोड प्लेटफ़ॉर्म।<br>
+इसे हमारे क्लाउड पर चलाएँ या अपने सर्वर पर।
 </p>
 
 <p align="center">
-    <a href="http://www.nocodb.com"><b>वेबसाइट</b></a> •
-    <a href="https://discord.gg/c7GEYrvFtT"><b>डिस्कॉर्ड</b></a> •
-    <a href="https://community.nocodb.com/"><b>समुदाय</b></a> •
-    <a href="https://twitter.com/nocodb"><b>ट्विटर</b></a> •
-    <a href="https://www.reddit.com/r/NocoDB/"><b>रेडिट</b></a> •
-    <a href="https://docs.nocodb.com/"><b>दस्तावेज़ीकरण</b></a>
+    <a href="https://www.nocodb.com"><b>वेबसाइट</b></a> •
+    <a href="https://discord.gg/c7GEYrvFtT"><b>Discord</b></a> •
+    <a href="https://community.nocodb.com/"><b>कम्युनिटी</b></a> •
+    <a href="https://twitter.com/nocodb"><b>Twitter</b></a> •
+    <a href="https://www.reddit.com/r/NocoDB/"><b>Reddit</b></a> •
+    <a href="https://nocodb.com/docs"><b>डॉक्यूमेंटेशन</b></a>
 </p>
 
-![video avi](https://github.com/nocodb/nocodb/assets/86527202/e2fad786-f211-4dcb-9bd3-aaece83a6783)
+<p align="center"><a href="../../../README.md"><b>English</b></a> • <a href="README.md"><b>अन्य भाषाएँ »</b></a></p>
 
-<p align="center"><a href="markdown/readme/languages/README.md"><b>अन्य भाषाएँ देखें »</b></a></p>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../assets/grid-dark.webp">
+  <img src="../assets/grid.webp" alt="NocoDB में एक सेल्स CRM बेस, जिसमें डील्स का ग्रिड व्यू खुला है">
+</picture>
 
-# हमारे समुदाय में शामिल हों
+# NocoDB क्या है?
+
+ज़्यादातर इंटरनल टूल्स की शुरुआत एक ऐसी स्प्रेडशीट से होती है जो समय के साथ छोटी पड़ गई। NocoDB वह जगह है जहाँ टीमें उसकी जगह लेने वाला टूल बनाती हैं, एक-एक परत जोड़कर:
+
+- **डेटाबेस।** एक टेबल से शुरू करें, उसे दूसरी टेबल से लिंक करें, और उन्हीं रिकॉर्ड को ग्रिड, kanban बोर्ड, कैलेंडर, गैलरी या फ़ॉर्म के रूप में देखें। व्यू बदलिए, डेटा नहीं।
+- **इंटरनल ऐप्स।** टेबल के ऊपर उन लोगों के लिए पेज और डैशबोर्ड बनाएँ जो उन्हें इस्तेमाल करते हैं, ऐसे चार्ट के साथ जो सीधे रिकॉर्ड से लाइव डेटा दिखाते हैं।
+- **ऑटोमेशन।** तय करें कि हर रिकॉर्ड के साथ क्या होना चाहिए: webhook, वर्कफ़्लो और स्क्रिप्ट रोज़मर्रा का झंझट भरा काम सँभाल लेते हैं।
+- **AI।** अपनी ज़रूरत सीधे-सादे शब्दों में बताइए और NocoAI टेबल, वर्कफ़्लो और डैशबोर्ड बना देता है, और डेटा मिटाने या बिगाड़ने वाला कोई भी कदम उठाने से पहले आपसे पूछता है। आपके अपने एजेंट बिल्ट-इन MCP सर्वर के ज़रिए उसी डेटा तक पहुँचते हैं।
+
+पहले से PostgreSQL या MySQL चला रहे हैं? इम्पोर्ट की ज़रूरत ही नहीं: डेटाबेस कनेक्ट करें और असली टेबल पर ही काम शुरू करें। सोर्स ऑफ़ ट्रुथ वही बना रहता है।
+
+GitHub पर 65k स्टार। 40,000+ कंपनियों का भरोसा।
+
+# हमारी कम्युनिटी से जुड़ें
 
 <a href="https://discord.gg/c7GEYrvFtT" target="_blank">
 <img src="https://discordapp.com/api/guilds/661905455894888490/widget.png?style=banner3" alt="">
 </a>
 
-# स्थापना
+# इंस्टॉलेशन
 
-## SQLite के साथ डॉकर
+कुछ भी इंस्टॉल किए बिना NocoDB आज़माने के लिए [NocoDB Cloud पर मुफ़्त में शुरू करें](https://www.nocodb.com)।
+
+## एक कमांड, आपके अपने सर्वर
+
+Auto-upstall किसी Linux सर्वर पर NocoDB को प्रोडक्शन के लिए तैयार करता है। Docker मौजूद न हो तो उसे इंस्टॉल करता है और PostgreSQL और Redis के साथ एक Docker Compose स्टैक जनरेट करता है।
+
+```bash
+bash <(curl -sSL https://install.nocodb.com/noco.sh) --quick
+```
+
+इससे NocoDB बिना कोई सवाल पूछे पोर्ट 8080 पर शुरू हो जाता है। अपने डोमेन पर HTTPS के लिए, अपने-आप रिन्यू होने वाले Let's Encrypt सर्टिफ़िकेट के साथ:
+
+```bash
+bash <(curl -sSL https://install.nocodb.com/noco.sh) --quick \
+  --domain=nocodb.example.com --acme-email=ops@example.com
+```
+
+`--quick` हटा दें तो इंस्टॉलर डोमेन पूछता है, और यह भी कि साथ आने वाले PostgreSQL और Redis इस्तेमाल करने हैं या वे जो आप पहले से चला रहे हैं। अपग्रेड करने के लिए बाद में यही कमांड दोबारा चलाएँ। स्क्रिप्ट और उसके सभी फ़्लैग [docker-compose/1_Auto_Upstall](../../../docker-compose/1_Auto_Upstall) में हैं, और मैनेज्ड डेटाबेस, कस्टम सर्टिफ़िकेट और प्राइवेट CA के लिए तैयार Compose फ़ाइलें [docker-compose/examples](../../../docker-compose/examples) में हैं।
+
+## SQLite के साथ Docker
 
 ```bash
 docker run -d \
@@ -42,9 +75,9 @@ docker run -d \
   -v "$(pwd)"/nocodb:/usr/app/data/ \
   -p 8080:8080 \
   nocodb/nocodb:latest
-  ```
+```
 
-## PG के साथ डॉकर
+## PostgreSQL के साथ Docker
 
 ```bash
 docker run -d \
@@ -54,109 +87,106 @@ docker run -d \
   -e NC_DB="pg://host.docker.internal:5432?u=root&p=password&d=d1" \
   -e NC_AUTH_JWT_SECRET="569a1821-0a93-45e8-87ab-eb857f20a010" \
   nocodb/nocodb:latest
-  ```
-
-## ऑटो-अपस्टाल
-
-ऑटो-अपस्टाल एक एकल कमांड है जो उत्पादन उपयोग के लिए सर्वर पर NocoDB सेट करता है।
-इसके पीछे यह आपके लिए ऑटो-जनरेट डॉकर-कंपोज़ करता है।
-
-```bash
-bash <(curl -sSL http://install.nocodb.com/noco.sh) <(mktemp)
 ```
 
-ऑटो-अपस्टाल निम्नलिखित करता है : 🕊
+## अन्य तरीक़े
 
-- 🐳 स्वचालित रूप से सभी पूर्व-आवश्यकताओं को स्थापित करता है जैसे डॉकर, डॉकर-कंपोज़
-- 🚀 डॉकर-कंपोज़ का उपयोग करके PostgreSQL, Redis, Traefik गेटवे के साथ स्वचालित रूप से NocoDB स्थापित करता है। 🐘 🗄️ 🌐
-- 🔄 जब आप कमांड को फिर से चलाते हैं तो स्वचालित रूप से NocoDB को नवीनतम संस्करण में अपग्रेड करता है।
-- 🔒 स्वचालित रूप से SSL सेट करता है और इसे नवीनीकरण भी करता है। स्थापना के दौरान इनपुट के रूप में एक डोमेन या उपडोमेन की आवश्यकता होती है।
-  > install.nocodb.com/noco.sh स्क्रिप्ट [यहाँ हमारे गिटहब में](https://raw.githubusercontent.com/nocodb/nocodb/develop/docker-compose/1_Auto_Upstall/noco.sh) पाई जा सकती है।
+इंस्टॉलेशन के और तरीक़ों के लिए [हमारा डॉक्यूमेंटेशन](https://nocodb.com/docs/self-hosting) देखें।
 
-## अन्य तरीके
-
-> बाइनरी केवल स्थानीय रूप से त्वरित परीक्षण के लिए हैं।
-
-| स्थापना विधि                  | स्थापना के लिए कमांड                                                                          |
-| ----------------------------- | --------------------------------------------------------------------------------------------- |
-| 🍏 MacOS arm64 <br>(बाइनरी)   | `curl http://get.nocodb.com/macos-arm64 -o nocodb -L && chmod +x nocodb && ./nocodb`          |
-| 🍏 MacOS x64 <br>(बाइनरी)     | `curl http://get.nocodb.com/macos-x64 -o nocodb -L && chmod +x nocodb && ./nocodb`            |
-| 🐧 Linux arm64 <br>(बाइनरी)   | `curl http://get.nocodb.com/linux-arm64 -o nocodb -L && chmod +x nocodb && ./nocodb`          |
-| 🐧 Linux x64 <br>(बाइनरी)     | `curl http://get.nocodb.com/linux-x64 -o nocodb -L && chmod +x nocodb && ./nocodb`            |
-| 🪟 Windows arm64 <br>(बाइनरी) | `iwr http://get.nocodb.com/win-arm64.exe -OutFile Noco-win-arm64.exe && .\Noco-win-arm64.exe` |
-| 🪟 Windows x64 <br>(बाइनरी)   | `iwr http://get.nocodb.com/win-x64.exe -OutFile Noco-win-x64.exe && .\Noco-win-x64.exe`       |
-
-> स्थानीय रूप से चलाते समय nocodb तक पहुँचने के लिए जाएँ: [http://localhost:8080/dashboard](http://localhost:8080/dashboard)
-
-अधिक स्थापना विधियों के लिए, कृपया [हमारी डॉक्यूमेंटेशन](https://docs.nocodb.com/category/installation) देखें
+> लोकल मशीन पर चलाते समय nocodb खोलने के लिए यहाँ जाएँ: [http://localhost:8080/dashboard](http://localhost:8080/dashboard)
 
 # स्क्रीनशॉट
 
-![2](https://github.com/nocodb/nocodb/assets/86527202/a127c05e-2121-4af2-a342-128e0e2d0291)
-![3](https://github.com/nocodb/nocodb/assets/86527202/674da952-8a06-4848-a0e8-a7b02d5f5c88)
-![4](https://github.com/nocodb/nocodb/assets/86527202/cbc5152a-9caf-4f77-a8f7-92a9d06d025b)
-![5](https://github.com/nocodb/nocodb/assets/86527202/dc75dfdc-c486-4f5a-a853-2a8f9e6b569a)
+<table>
+  <tr>
+    <td width="50%"><picture>  <source media="(prefers-color-scheme: dark)" srcset="../assets/kanban-dark.webp">  <img src="../assets/kanban.webp" alt="Kanban"></picture><br><b>Kanban</b></td>
+    <td width="50%"><picture>  <source media="(prefers-color-scheme: dark)" srcset="../assets/calendar-dark.webp">  <img src="../assets/calendar.webp" alt="कैलेंडर"></picture><br><b>कैलेंडर</b></td>
+  </tr>
+  <tr>
+    <td width="50%"><picture>  <source media="(prefers-color-scheme: dark)" srcset="../assets/gallery-dark.webp">  <img src="../assets/gallery.webp" alt="गैलरी"></picture><br><b>गैलरी</b></td>
+    <td width="50%"><picture>  <source media="(prefers-color-scheme: dark)" srcset="../assets/form-dark.webp">  <img src="../assets/form.webp" alt="फ़ॉर्म"></picture><br><b>फ़ॉर्म</b></td>
+  </tr>
+  <tr>
+    <td width="50%"><picture>  <source media="(prefers-color-scheme: dark)" srcset="../assets/dashboard-dark.webp">  <img src="../assets/dashboard.webp" alt="डैशबोर्ड"></picture><br><b>डैशबोर्ड</b></td>
+    <td width="50%"><picture>  <source media="(prefers-color-scheme: dark)" srcset="../assets/gantt-dark.webp">  <img src="../assets/gantt.webp" alt="Gantt"></picture><br><b>Gantt</b></td>
+  </tr>
+</table>
 
-![5](https://user-images.githubusercontent.com/35857179/194844886-a17006e0-979d-493f-83c4-0e72f5a9b716.png)
-![7](https://github.com/nocodb/nocodb/assets/86527202/be64e619-7295-43e2-aa95-cace4462b17f)
-![8](https://github.com/nocodb/nocodb/assets/86527202/4538bf5a-371f-4ec1-a867-8197e5824286)
+# फ़ीचर्स
 
-![8](https://user-images.githubusercontent.com/35857179/194844893-82d5e21b-ae61-41bd-9990-31ad659bf490.png)
-![9](https://user-images.githubusercontent.com/35857179/194844897-cfd79946-e413-4c97-b16d-eb4d7678bb79.png)
-![10](https://user-images.githubusercontent.com/35857179/194844902-c0122570-0dd5-41cf-a26f-6f8d71fefc99.png)
-![11](https://user-images.githubusercontent.com/35857179/194844903-c1e47f40-e782-4f5d-8dce-6449cc70b181.png)
-![12](https://user-images.githubusercontent.com/35857179/194844907-09277d3e-cbbf-465c-9165-6afc4161e279.png)
+### डेटाबेस
 
-# विशेषताएँ
+- **व्यू।** ग्रिड, गैलरी, फ़ॉर्म, kanban, कैलेंडर, मैप, लिस्ट, टाइमलाइन और Gantt, हर एक के अपने फ़िल्टर, सॉर्ट, ग्रुपिंग और छिपे हुए फ़ील्ड के साथ। किसी व्यू को लॉक करें, या चाहें तो पासवर्ड लगाकर उसे सार्वजनिक रूप से शेयर करें।
+- **फ़ील्ड टाइप।** टेक्स्ट, लॉन्ग और रिच टेक्स्ट, नंबर, करेंसी, प्रतिशत, अवधि, रेटिंग, तारीख़, सिंगल और मल्टी सेलेक्ट, अटैचमेंट, यूज़र, चेकबॉक्स, ईमेल, फ़ोन, URL, JSON, बारकोड और QR कोड।
+- **रिलेशन।** अलग-अलग टेबल के रिकॉर्ड आपस में लिंक करें, फिर लुकअप से वैल्यू खींचें और रोलअप व फ़ॉर्मूला से उनका सार निकालें।
+- **कंप्यूटेड फ़ील्ड।** फ़ंक्शन की पूरी लाइब्रेरी वाले फ़ॉर्मूला, URL खोलने या webhook चलाने वाले बटन, और हर रिकॉर्ड पर बनाए जाने और आख़िरी बार बदले जाने का समय।
+- **स्प्रेडशीट जैसी एडिटिंग।** रेंज कॉपी-पेस्ट करें, ड्रैग करके भरें, एक साथ कई रिकॉर्ड अपडेट करें, अनडू और रीडू करें, और हर कॉलम के नीचे टोटल देखें।
+- **फ़ॉर्म।** रिकॉर्ड जुटाने के लिए फ़ॉर्म शेयर करें, लिंक से उसे पहले से भर दें, या एक बार में एक सवाल पूछने के लिए सर्वे मोड पर स्विच करें।
+- **रोल।** ओनर, क्रिएटर, एडिटर, कमेंटर और व्यूअर, हर बेस के लिए अलग से तय।
+- **कोलैबोरेशन।** रिकॉर्ड पर कमेंट, किसने क्या बदला इसकी हिस्ट्री, और नोटिफ़िकेशन।
+- **शेयरिंग।** पूरा बेस या कोई एक व्यू पब्लिक लिंक से शेयर करें, और किसी भी व्यू को CSV या Excel के रूप में डाउनलोड करें।
+- **इम्पोर्ट।** Airtable, CSV, Excel या JSON से डेटा लाएँ।
+- **स्कीमा टूल्स।** हर टेबल का रिलेशनशिप डायग्राम, और एक क्लिक में टेबल व बेस का डुप्लिकेट।
+- **रोज़मर्रा की सहूलियत।** व्यू के अंदर सर्च करें, कमांड पैलेट से कहीं भी पहुँचें, और लाइट या डार्क मोड में 40 भाषाओं में काम करें।
 
-### समृद्ध स्प्रेडशीट इंटरफ़ेस
+### इंटरनल ऐप्स
 
-- ⚡ &nbsp;बुनियादी संचालन: तालिकाएँ, कॉलम और पंक्तियाँ बनाना, पढ़ना, अपडेट करना और हटाना
-- ⚡ &nbsp;फील्ड संचालन: कॉलम को क्रमबद्ध, फ़िल्टर, समूहित, छिपाना / अनछिपाना
-- ⚡ &nbsp;एकाधिक दृश्य प्रकार: ग्रिड (डिफ़ॉल्ट), गैलरी, फ़ॉर्म, कानबन और कैलेंडर दृश्य
-- ⚡ &nbsp;दृश्य अनुमतियों के प्रकार: सहयोगी दृश्य और लॉक किए गए दृश्य
-- ⚡ &nbsp;बेस / दृश्य साझा करें: या तो सार्वजनिक या निजी (पासवर्ड सुरक्षा के साथ)
-- ⚡ &nbsp;विभिन्न प्रकार की सेल: आईडी, लिंक, लुकअप, रोलअप, सिंगललाइनटेक्स्ट, अटैचमेंट, मुद्रा, फॉर्मूला, उपयोगकर्ता, आदि
-- ⚡ &nbsp;भूमिकाओं के साथ पहुँच नियंत्रण: विभिन्न स्तरों पर बारीक पहुँच नियंत्रण
-- ⚡ &nbsp;और अधिक ...
+- **इंटरफ़ेस।** अपनी टेबल के ऊपर उन्हें इस्तेमाल करने वाली हर टीम के लिए पेज बनाएँ, और तय करें कि कौन क्या देखेगा।
+- **डैशबोर्ड।** नंबर टाइल और बार, लाइन, पाई व डोनट चार्ट, जो सीधे आपके रिकॉर्ड से लाइव डेटा दिखाते हैं।
+- **डॉक्स।** डॉक्यूमेंट उन्हीं टेबल के साथ लिखें जिनके बारे में वे हैं।
 
-### कार्यप्रवाह स्वचालन के लिए ऐप स्टोर
+### आपका अपना डेटाबेस
 
-हम तीन मुख्य श्रेणियों में विभिन्न एकीकरण प्रदान करते हैं। विवरण के लिए <a href="https://docs.nocodb.com/account-settings/oss-specific-details/#app-store" target="_blank">ऐप स्टोर</a> देखें।
+- PostgreSQL, MySQL, SQL Server या Oracle को डेटा सोर्स के रूप में कनेक्ट करें और NocoDB की मैनेज की हुई टेबल के साथ-साथ अपनी लाइव टेबल पर काम करें।
 
-- ⚡ &nbsp;चैट: स्लैक, डिस्कॉर्ड, मैटरमोस्ट, आदि
-- ⚡ &nbsp;ईमेल: AWS SES, SMTP, मेलरसेन्ड, आदि
-- ⚡ &nbsp;स्टोरेज: AWS S3, गूगल क्लाउड स्टोरेज, मिनियो, आदि
+### ऑटोमेशन और इंटीग्रेशन
 
-### प्रोग्रामेटिक एक्सेस
+- **वर्कफ़्लो और स्क्रिप्ट।** बिना कोड के ट्रिगर और एक्शन की कड़ियाँ जोड़ें, या ज़्यादा कंट्रोल चाहिए तो स्क्रिप्ट लिखें।
+- रिकॉर्ड इन्सर्ट, अपडेट और डिलीट होने पर **Webhook**।
+- **चैट:** Slack, Discord, Mattermost, Microsoft Teams, Twilio और WhatsApp।
+- **ईमेल:** SMTP, AWS SES और MailerSend।
+- **स्टोरेज:** AWS S3, Google Cloud Storage, MinIO, Cloudflare R2, Backblaze B2 और अन्य S3-कम्पैटिबल सर्विस।
 
-हम उपयोगकर्ताओं को प्रोग्रामेटिक रूप से क्रियाएँ करने के लिए निम्नलिखित तरीके प्रदान करते हैं। आप NocoDB के लिए प्राधिकरण के लिए अपने अनुरोधों पर हस्ताक्षर करने के लिए एक टोकन (या तो JWT या सोशल ऑथ) का उपयोग कर सकते हैं।
+### API और AI एजेंट
 
-- ⚡ &nbsp;REST APIs
-- ⚡ &nbsp;NocoDB SDK
+- **NocoAI।** अपनी ज़रूरत सीधे-सादे शब्दों में बताइए और यह टेबल, वर्कफ़्लो और डैशबोर्ड बना देता है, और डेटा मिटाने या बिगाड़ने वाला कोई भी कदम उठाने से पहले आपसे पूछता है।
+- **MCP सर्वर**, ताकि Claude, Cursor और दूसरे AI एजेंट आपके बेस पढ़ और उनमें लिख सकें।
+- हर टेबल के लिए **REST API**, अपने-आप जनरेट होने वाले Swagger डॉक्यूमेंटेशन और API टोकन के साथ।
+- JavaScript और TypeScript के लिए **NocoDB SDK**।
+
+### सिक्योरिटी और एडमिनिस्ट्रेशन
+
+- **परमिशन।** रोल के ऊपर टेबल, फ़ील्ड और रो-लेवल परमिशन।
+- **SSO और ऑडिट लॉग।** सिंगल साइन-ऑन, और किसने क्या किया इसका लॉग।
+
+### मोबाइल ऐप्स (जल्द आ रहे हैं)
+
+NocoDB जल्द ही iOS और Android पर आ रहा है: हर व्यू, हर रिकॉर्ड और NocoAI आपकी जेब में, NocoDB Cloud पर या आपके अपने सर्वर पर।
+
+<img src="../assets/mobile.png" alt="दो फ़ोन पर NocoDB, जिनमें एक kanban बोर्ड और एक ग्रिड व्यू दिख रहा है। जल्द ही iOS और Android पर।" width="720">
 
 # योगदान
 
-कृपया [योगदान गाइड](https://github.com/nocodb/nocodb/blob/master/.github/CONTRIBUTING.md) देखें।
+कृपया [कॉन्ट्रिब्यूशन गाइड](https://github.com/nocodb/nocodb/blob/master/.github/CONTRIBUTING.md) देखें।
 
-# हम यह क्यों बना रहे हैं?
+# हम इसे क्यों बना रहे हैं?
 
-अधिकांश इंटरनेट व्यवसाय अपनी व्यावसायिक आवश्यकताओं को हल करने के लिए या तो स्प्रेडशीट या डेटाबेस से लैस होते हैं। स्प्रेडशीट्स का उपयोग हर दिन एक अरब+ लोग सामूहिक रूप से करते हैं। हालाँकि, हम डेटाबेस पर समान गति से काम करने से बहुत दूर हैं, जो कि कंप्यूटिंग के मामले में बहुत अधिक शक्तिशाली उपकरण हैं। इस समस्या को SaaS पेशकशों के माध्यम से हल करने के प्रयासों ने भयानक पहुंच नियंत्रण, विक्रेता में लॉक-इन, डेटा में लॉक-इन, अचानक मूल्य परिवर्तन और सबसे महत्वपूर्ण बात, भविष्य में संभावनाओं पर एक कांच की छत का मतलब रखा है।
+ज़्यादातर इंटरनेट बिज़नेस अपनी ज़रूरतें पूरी करने के लिए या तो स्प्रेडशीट का सहारा लेते हैं या डेटाबेस का। एक अरब से ज़्यादा लोग हर दिन मिल-जुलकर स्प्रेडशीट पर काम करते हैं। लेकिन डेटाबेस पर उसी रफ़्तार से काम करने से हम अभी बहुत दूर हैं, जबकि कंप्यूटिंग के मामले में डेटाबेस कहीं ज़्यादा ताक़तवर टूल हैं। SaaS प्रोडक्ट के ज़रिए इसे हल करने की कोशिशों का नतीजा रहा है बेहद कमज़ोर एक्सेस कंट्रोल, वेंडर लॉक-इन, डेटा लॉक-इन, अचानक बदलती क़ीमतें और सबसे अहम, भविष्य की संभावनाओं पर एक अदृश्य सीमा।
 
 # हमारा मिशन
 
-हमारा मिशन दुनिया के हर एक इंटरनेट व्यवसाय के लिए सबसे शक्तिशाली नो-कोड इंटरफेस प्रदान करना है जो ओपन-सोर्स है। यह न केवल शक्तिशाली कंप्यूटिंग टूल तक पहुंच को लोकतांत्रिक करेगा, बल्कि एक अरब+ लोगों को भी लाएगा जिनके पास इंटरनेट पर क्रांतिकारी tinkering-and-building क्षमताएँ होंगी।
+हमारा मिशन डेटाबेस के लिए सबसे दमदार नो-कोड इंटरफ़ेस देना है, जो दुनिया के हर इंटरनेट बिज़नेस की पहुँच में हो। इस क्षमता को एक निष्पक्ष और टिकाऊ मॉडल के तहत सबके लिए उपलब्ध कराकर हम ताक़तवर कंप्यूटिंग टूल तक पहुँच को लोकतांत्रिक बनाना चाहते हैं, ताकि एक अरब से ज़्यादा लोग इंटरनेट पर खुलकर प्रयोग करने और नई चीज़ें बनाने की क़ाबिलियत हासिल कर सकें।
 
 # लाइसेंस
 
 <p>
-यह परियोजना <a href="./LICENSE">AGPLv3</a> के तहत लाइसेंस प्राप्त है।
+यह प्रोजेक्ट <a href="../../../LICENSE.md">Sustainable Use License</a> के तहत लाइसेंस्ड है।
 </p>
 
-# योगदानकर्ता
+# कॉन्ट्रिब्यूटर
 
-आपके योगदान के लिए धन्यवाद! हम समुदाय से सभी योगदानों की सराहना करते हैं।
+आपके योगदान के लिए धन्यवाद! हम कम्युनिटी के हर योगदान की क़द्र करते हैं।
 
 <a href="https://github.com/nocodb/nocodb/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=nocodb/nocodb" alt="NocoDB योगदानकर्ता"/>
+  <img src="https://contrib.rocks/image?repo=nocodb/nocodb" />
 </a>

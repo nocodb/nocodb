@@ -126,7 +126,8 @@ export async function createHmAndBtColumn(
         readonly: colExtra?.readonly || false,
         system: isSystemCol,
         // A self-link's reverse field is a regular field, hidden in views.
-        hide_in_views: !isSystemCol && parent.id === child.id && type !== 'bt',
+        self_link_reverse:
+          !isSystemCol && parent.id === child.id && type !== 'bt',
         fk_col_name: fkColName,
         fk_index_name: fkColName,
         ...(type === 'bt' ? colExtra : {}),
@@ -195,7 +196,8 @@ export async function createHmAndBtColumn(
         readonly: colExtra?.readonly || false,
         virtual,
         system: isSystemCol,
-        hide_in_views: !isSystemCol && parent.id === child.id && type === 'bt',
+        self_link_reverse:
+          !isSystemCol && parent.id === child.id && type === 'bt',
         fk_col_name: fkColName,
         fk_index_name: fkColName,
         meta,
@@ -307,7 +309,7 @@ export async function createOOColumn(
         readonly: colExtra?.readonly || false,
         system: isSystemCol,
         // A self-link's reverse field is a regular field, hidden in views.
-        hide_in_views: !isSystemCol && parent.id === child.id,
+        self_link_reverse: !isSystemCol && parent.id === child.id,
         fk_col_name: fkColName,
         fk_index_name: fkColName,
         // ...(colExtra || {}),

@@ -8516,7 +8516,7 @@ export class ColumnsService implements IColumnsService {
           singular: singularize(table.title),
         },
         // A self-link's reverse field is a regular field, hidden in views.
-        hide_in_views: table.id === refTable.id,
+        self_link_reverse: table.id === refTable.id,
         // include cross base link props
         ...refCrossBaseLinkProps,
       });

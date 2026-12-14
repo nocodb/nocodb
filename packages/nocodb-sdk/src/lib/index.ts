@@ -53,6 +53,8 @@ export {
   isLinksOrLTAR,
   isLTARType,
   isCustomLink,
+  isLinkInverseSide,
+  isSelfLinkReverse,
   isLinkV2,
   isMMOrMMLike,
   isBtLikeV2Junction,

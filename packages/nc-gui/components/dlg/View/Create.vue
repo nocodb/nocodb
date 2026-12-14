@@ -20,7 +20,7 @@ import {
   stringToViewTypeMap,
   viewTypeToStringMap,
 } from 'nocodb-sdk'
-import { UITypes, ViewLockType, ViewTypes, isLinksOrLTAR } from 'nocodb-sdk'
+import { UITypes, ViewLockType, ViewTypes, isLinkInverseSide, isLinksOrLTAR } from 'nocodb-sdk'
 import { AiWizardTabsType } from '#imports'
 
 const props = withDefaults(defineProps<Props>(), {
@@ -834,17 +834,14 @@ onMounted(async () => {
         const cols = meta.value!.columns ?? []
         const dateCols = cols.filter((c: ColumnType) => c.uidt === UITypes.Date || c.uidt === UITypes.DateTime)
         // Auto-pick a self-referencing HM/OM/OO link column as the default
-        // dep field. Skip the inverse side (hidden in the default view on
-        // creation) — writes via the inverse store the junction with flipped
+        // dep field. Skip the inverse side (`isLinkInverseSide`) — writes via
+        // the inverse store the junction with flipped
         // mm_parent/mm_child relative to the user-facing column, which makes
         // the cell appear on the wrong row in any grid view that displays the
         // canonical column.
         const selfLink = cols.find((c: ColumnType) => {
           if (!isLinksOrLTAR(c)) return false
-          if ((c as any).system) return false
-          if (parseProp(c.meta)?.defaultViewColVisibility === false) return false
-          // A self one-to-one's inverse side holds the FK (`meta.bt`).
-          if ((c.colOptions as any)?.type === 'oo' && parseProp(c.meta)?.bt) return false
+          if (isLinkInverseSide(c)) return false
           const opts = (c.colOptions as any) ?? {}
           return ['hm', 'om', 'oo'].includes(opts.type) && opts.fk_related_model_id === meta.value!.id
         })

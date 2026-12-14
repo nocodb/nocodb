@@ -1,5 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { UITypes } from 'nocodb-sdk';
+import { parseProp, UITypes } from 'nocodb-sdk';
 import debug from 'debug';
 import type { NcContext } from '~/interface/config';
 import { Column, View } from '~/models';
@@ -8,9 +8,10 @@ import Noco from '~/Noco';
 
 /**
  * Self-referential links used to create their reverse field as a system field.
- * New ones are regular fields hidden in views; this turns the existing ones into
- * the same. Views that show system fields keep the field visible, every other
- * view hides it, so nothing changes on screen.
+ * New ones are regular fields marked `meta.self_link_reverse` and hidden in
+ * views; this turns the existing ones into the same. Views that show system
+ * fields keep the field visible, every other view hides it, so nothing
+ * changes on screen.
  *
  * Idempotent: a converted field is no longer `system`, so a re-run skips it.
  * Best-effort per field: a failure is logged and that field stays a system
@@ -33,6 +34,10 @@ export class SelfLinkReverseRegularFieldMigration {
     let converted = 0;
     let failed = 0;
     let lastId = '';
+    const startedAt = Date.now();
+    const elapsed = () => `${Math.round((Date.now() - startedAt) / 1000)}s`;
+
+    this.logger.log('Self-link reverse field migration started.');
 
     // Keyset pages by column id, so a field that fails (and stays system)
     // is not fetched again.
@@ -42,6 +47,7 @@ export class SelfLinkReverseRegularFieldMigration {
         fk_model_id: string;
         fk_workspace_id: string;
         base_id: string;
+        meta: string | null;
       }> = await knex(`${MetaTable.COLUMNS} as c`)
         .join(`${MetaTable.COL_RELATIONS} as r`, 'r.fk_column_id', 'c.id')
         .whereIn('c.uidt', [UITypes.LinkToAnotherRecord, UITypes.Links])
@@ -51,7 +57,13 @@ export class SelfLinkReverseRegularFieldMigration {
         .where('c.id', '>', lastId)
         .orderBy('c.id')
         .limit(BATCH_SIZE)
-        .select('c.id', 'c.fk_model_id', 'c.fk_workspace_id', 'c.base_id');
+        .select(
+          'c.id',
+          'c.fk_model_id',
+          'c.fk_workspace_id',
+          'c.base_id',
+          'c.meta',
+        );
 
       if (!rows.length) break;
       lastId = rows[rows.length - 1].id;
@@ -60,10 +72,14 @@ export class SelfLinkReverseRegularFieldMigration {
         if (await this.convert(row)) converted++;
         else failed++;
       }
+
+      this.logger.log(
+        `Self-link reverse fields: ${converted} converted, ${failed} failed so far (${elapsed()}).`,
+      );
     }
 
     this.logger.log(
-      `Self-link reverse fields converted: ${converted}, failed: ${failed}.`,
+      `Self-link reverse field migration done: ${converted} converted, ${failed} failed in ${elapsed()}.`,
     );
 
     return true;
@@ -74,6 +90,7 @@ export class SelfLinkReverseRegularFieldMigration {
     fk_model_id: string;
     fk_workspace_id: string;
     base_id: string;
+    meta: string | null;
   }) {
     const context: NcContext = {
       workspace_id: row.fk_workspace_id,
@@ -97,7 +114,13 @@ export class SelfLinkReverseRegularFieldMigration {
           { skipViewCheck: true },
         );
       }
-      await Column.updateSystemField(context, row.id, { system: false });
+      // Marker first: the field is only reselected while it is still system.
+      await Column.updateMeta(context, {
+        colId: row.id,
+        meta: { ...parseProp(row.meta), self_link_reverse: true },
+      });
+      await Column.markAsSystemField(context, row.id, false);
+      await View.clearSingleQueryCache(context, row.fk_model_id);
       this.debugLog(`converted ${row.id}`);
       return true;
     } catch (e) {

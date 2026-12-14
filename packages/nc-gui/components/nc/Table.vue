@@ -151,6 +151,7 @@ const handleUpdateCellWidth = () => {
     const headerCells = tableHeader.value?.querySelectorAll('th > div')
 
     if (headerCells && headerCells.length) {
+      headerCellWidth.value.length = headerCells.length
       headerCells.forEach((el, i) => {
         // Computed width ignores transforms, so a modal's zoom-in can't shrink the measurement.
         headerCellWidth.value[i] = parseFloat(getComputedStyle(el).width) || undefined
@@ -159,8 +160,9 @@ const handleUpdateCellWidth = () => {
   })
 }
 
+// Columns can be added after mount (e.g. once async data loads) without the table width changing.
 watch(
-  [tableHeader, tableHeadWidth],
+  [tableHeader, tableHeadWidth, () => columns.value.map((col) => `${col.key}:${col.width}:${col.basis}`).join()],
   () => {
     nextTick(() => {
       handleUpdateCellWidth()

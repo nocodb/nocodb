@@ -1,4 +1,4 @@
-import { ViewTypes } from 'nocodb-sdk'
+import { MULTI_SELECT_MAX_SELECTIONS_META_KEY, ViewTypes } from 'nocodb-sdk'
 import type { RowColoringInfo, ViewSettingOverrideOptions } from 'nocodb-sdk'
 import { iconMap } from './iconUtils'
 import type { Language } from '~/lib/types'
@@ -121,7 +121,12 @@ export const pickFormColumnUpdateBody = (col: Record<string, any>) => {
   if ('show' in col) body.show = col.show
   if ('order' in col) body.order = col.order
   if ('row_id' in col) body.row_id = col.row_id
-  if ('meta' in col) body.meta = col.meta
+  if ('meta' in col) {
+    // The field's own cap is read from the field; a copy here would outlive removing the cap
+    const { [MULTI_SELECT_MAX_SELECTIONS_META_KEY]: _cap, ...meta } = col.meta ?? {}
+
+    body.meta = col.meta && typeof col.meta === 'object' ? meta : col.meta
+  }
   return body
 }
 

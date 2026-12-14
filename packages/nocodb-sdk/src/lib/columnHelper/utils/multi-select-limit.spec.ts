@@ -10,6 +10,7 @@ describe('normalizeMaxSelections', () => {
     [3, 3],
     ['3', 3],
     [1, 1],
+    [' 3 ', 3],
   ])('keeps a whole number >= 1: %p', (input, expected) => {
     expect(normalizeMaxSelections(input)).toBe(expected);
   });
@@ -23,6 +24,7 @@ describe('normalizeMaxSelections', () => {
     2.5,
     'abc',
     '1e1',
+    '99999999999999999999',
     '0x10',
     '2.5',
     '-1',

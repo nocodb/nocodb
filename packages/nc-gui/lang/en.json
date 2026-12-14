@@ -9744,6 +9744,8 @@
       "duplicateParameterKeysAreNotAllowed": "Duplicate parameter keys are not allowed",
       "fieldRequired": "This field cannot be empty.",
       "maxSelectionsInvalid": "Enter a whole number of 1 or more.",
+      "maxAboveFieldLimit": "The maximum can't be higher than the field limit of {count}.",
+      "minAboveFieldLimit": "The minimum can't be higher than the field limit of {count}.",
       "maxSelectionsExceeded": "Please select at most {count} option | Please select at most {count} options",
       "characterLimitExceeded": "Must be at most {limit} characters.",
       "projectNotAccessible": "Project not accessible",

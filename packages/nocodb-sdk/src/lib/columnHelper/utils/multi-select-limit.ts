@@ -19,7 +19,7 @@ export function normalizeMaxSelections(value: unknown): number | null {
         : NaN
       : value;
 
-  return typeof num === 'number' && Number.isInteger(num) && num >= 1
+  return typeof num === 'number' && Number.isSafeInteger(num) && num >= 1
     ? num
     : null;
 }

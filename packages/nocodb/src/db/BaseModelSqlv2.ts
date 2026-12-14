@@ -3342,9 +3342,13 @@ class BaseModelSqlv2 implements IBaseModelSqlV2 {
         columns,
       );
 
+      // Typecast options are added only once the cap check below has passed.
+      const missingOptions = new Map<Column, Set<any>>();
+
       await this.validate(data, columns, {
         typecast,
         skipMaxSelections: true,
+        missingOptions,
       });
 
       await this.beforeUpdate(data, cookie);
@@ -3376,6 +3380,7 @@ class BaseModelSqlv2 implements IBaseModelSqlV2 {
       }
 
       this.validateMaxSelectionsOnUpdate(columns, data, prevData);
+      await this.appendCollectedOptions(missingOptions);
 
       await this.prepareNocoData(updateObj, false, cookie, prevData);
 
@@ -5140,9 +5145,9 @@ class BaseModelSqlv2 implements IBaseModelSqlV2 {
         : undefined;
 
       // validate update data
+      // Options are added only once every row has passed validation and the cap check.
+      const missingOptions = new Map<Column, Set<any>>();
       if (!raw) {
-        // Options are added only once every row has passed validation.
-        const missingOptions = new Map<Column, Set<any>>();
         for (const d of datas) {
           await this.validate(d, columns, {
             allowSystemColumn,
@@ -5151,7 +5156,6 @@ class BaseModelSqlv2 implements IBaseModelSqlV2 {
             skipMaxSelections: true,
           });
         }
-        await this.appendCollectedOptions(missingOptions);
       }
 
       const mapColumns = formMappingColumns(this.model, formColumns);
@@ -5290,6 +5294,8 @@ class BaseModelSqlv2 implements IBaseModelSqlV2 {
         updatePkValues,
         toBeUpdated.flatMap((o) => Object.keys(o.d)),
       );
+
+      await this.appendCollectedOptions(missingOptions);
 
       transaction = await this.dbDriver.transaction();
       try {
@@ -7441,6 +7447,8 @@ class BaseModelSqlv2 implements IBaseModelSqlV2 {
    * Rejects a MultiSelect value with more options than the column's
    * `maxSelections`. With `prevRow`, a value that does not grow the cell is
    * allowed, so an over-limit cell (limit lowered later) can still be trimmed.
+   * Paths with no previous row to compare (insert, upsert, update-all) apply
+   * the plain limit.
    */
   protected validateMaxSelections(
     column: Column<any>,

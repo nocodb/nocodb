@@ -3351,8 +3351,6 @@ class BaseModelSqlv2 implements IBaseModelSqlV2 {
         missingOptions,
       });
 
-      await this.beforeUpdate(data, cookie);
-
       const btForeignKeyColumn = columns.find(
         (c) =>
           c.uidt === UITypes.ForeignKey && data[c.column_name] !== undefined,
@@ -3381,6 +3379,8 @@ class BaseModelSqlv2 implements IBaseModelSqlV2 {
 
       // `updateObj`, not `data`: keys by field id are only resolved there
       this.validateMaxSelectionsOnUpdate(columns, updateObj, prevData);
+      // After the cap check, so a rejected update never fires the before-update hook
+      await this.beforeUpdate(data, cookie);
       await this.appendCollectedOptions(missingOptions);
 
       await this.prepareNocoData(updateObj, false, cookie, prevData);

@@ -2440,7 +2440,6 @@
       "continueWithSso": "Continue with SSO",
       "reference": "Reference: {ref}",
       "inviteTitle": "You've been invited",
-      "confirmPassword": "Confirm password",
       "confirmEmailTitle": "Verify your email",
       "confirmEmailSubtitle": "We sent a verification code to {email}.",
       "resendCode": "Resend code",

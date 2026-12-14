@@ -48,7 +48,6 @@ import {
   prepareForResponse,
 } from '~/utils/modelUtils';
 import { Source } from '~/models';
-import { cleanBaseSchemaCacheForBase } from '~/helpers/scriptHelper';
 import { clearSingleQueryCacheForReferencingModels } from '~/helpers/singleQueryCacheInvalidator';
 import { dataWrapper } from '~/helpers/dbHelpers';
 import {
@@ -386,10 +385,6 @@ export default class Model implements TableType {
 
     cleanCommandPaletteCache(context.workspace_id).catch(() => {
       logger.error('Failed to clean command palette cache');
-    });
-
-    cleanBaseSchemaCacheForBase(context.base_id).catch(() => {
-      logger.error('Failed to clean base schema cache');
     });
 
     return modelRes;
@@ -915,10 +910,6 @@ export default class Model implements TableType {
 
     cleanCommandPaletteCache(context.workspace_id).catch(() => {
       logger.error('Failed to clean command palette cache');
-    });
-
-    cleanBaseSchemaCacheForBase(context.base_id).catch(() => {
-      logger.error('Failed to clean base schema cache');
     });
 
     return true;

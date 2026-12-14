@@ -34,7 +34,6 @@ import {
 } from '~/helpers/formulaHelpers';
 import { clearSingleQueryCacheForColumnReferences } from '~/helpers/singleQueryCacheInvalidator';
 import { applyRollupResultTypeChange } from '~/services/meta-dependency/dependent-error-helpers';
-import { cleanBaseSchemaCacheForBase } from '~/helpers/scriptHelper';
 import { tableForBroadcast } from '~/helpers/publicViewSecrets';
 
 // fields whose `error` the trash / delete cascade owns
@@ -311,12 +310,6 @@ export class ColumnUpdateRollupFormulaDependencyHandler
 
       for (const [modelId, modelCtx] of affectedModelCtxMap) {
         await View.clearSingleQueryCache(modelCtx, modelId, null, ncMeta);
-      }
-      // scripts read each rollup's result type from the base schema
-      for (const baseId of new Set(
-        [...affectedModelCtxMap.values()].map((c) => c.base_id),
-      )) {
-        await cleanBaseSchemaCacheForBase(baseId);
       }
 
       // Realtime: other clients pick up the new result types / error state.

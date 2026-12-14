@@ -88,7 +88,6 @@ import {
 import { CustomUrl, LinkToAnotherRecordColumn } from '~/models';
 import { cleanCommandPaletteCache } from '~/helpers/commandPaletteHelpers';
 import { isEE } from '~/utils';
-import { cleanBaseSchemaCacheForBase } from '~/helpers/scriptHelper';
 import {
   getModelContext,
   setModelContext,
@@ -940,10 +939,6 @@ export default class View implements ViewType {
 
       cleanCommandPaletteCache(context.workspace_id).catch(() => {
         logger.error('Failed to clean command palette cache');
-      });
-
-      cleanBaseSchemaCacheForBase(context.base_id).catch(() => {
-        logger.error('Failed to clean base schema cache');
       });
 
       if (copyFromView) {
@@ -2222,10 +2217,6 @@ export default class View implements ViewType {
       logger.error('Failed to clean command palette cache');
     });
 
-    cleanBaseSchemaCacheForBase(context.base_id).catch(() => {
-      logger.error('Failed to clean base schema cache');
-    });
-
     return view;
   }
 
@@ -2446,10 +2437,6 @@ export default class View implements ViewType {
 
     cleanCommandPaletteCache(context.workspace_id).catch(() => {
       logger.error('Failed to clean command palette cache');
-    });
-
-    cleanBaseSchemaCacheForBase(context.base_id).catch(() => {
-      logger.error('Failed to clean base schema cache');
     });
   }
 

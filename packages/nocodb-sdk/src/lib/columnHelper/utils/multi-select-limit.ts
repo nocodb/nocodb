@@ -35,13 +35,14 @@ export function getMaxSelections(
   );
 }
 
-/** Distinct options in a MultiSelect value, given as an array or a comma-separated string. */
+/**
+ * Options in a MultiSelect value, given as an array or a comma-separated
+ * string. Blanks are ignored; repeats count, since the value is stored as sent.
+ */
 export function countMultiSelectValues(value: unknown): number {
   if (value === null || value === undefined || value === '') return 0;
 
   const list = Array.isArray(value) ? value : `${value}`.split(',');
 
-  return new Set(
-    list.map((item) => `${item ?? ''}`.trim()).filter((item) => item !== '')
-  ).size;
+  return list.filter((item) => `${item ?? ''}`.trim() !== '').length;
 }

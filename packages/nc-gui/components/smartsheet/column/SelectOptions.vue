@@ -137,8 +137,8 @@ const { t } = useI18n()
 const isLoadingPredictOptions = ref<boolean>(false)
 
 const validators = {
-  // Keyed on `meta`, not `meta.maxSelections`: the validator is not run for an undefined value, which is
-  // exactly the "switch on, number missing" case.
+  // Keyed on `meta`, not `meta.maxSelections`: useForm skips a rule whose path is absent from the form
+  // state, which is exactly the "switch on, number missing" case.
   meta: [
     {
       validator: () => {

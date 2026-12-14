@@ -72,9 +72,10 @@ describe('countMultiSelectValues', () => {
     expect(countMultiSelectValues('a, b')).toBe(2);
   });
 
-  it('counts distinct options and ignores blanks', () => {
-    expect(countMultiSelectValues('a,a,b')).toBe(2);
+  it('ignores blanks but counts repeats, so duplicates cannot hide extra options', () => {
     expect(countMultiSelectValues('a,,b,')).toBe(2);
+    expect(countMultiSelectValues('a,a,b')).toBe(3);
+    expect(countMultiSelectValues(['a', 'a', 'a'])).toBe(3);
   });
 
   it('is 0 for empty values', () => {

@@ -97,6 +97,7 @@ import {
   LTARColsUpdater,
 } from '~/db/BaseModelSqlv2/ltar-cols-updater';
 import { BaseModelDelete } from '~/db/BaseModelSqlv2/delete';
+import { withRecordIndex } from '~/db/BaseModelSqlv2/with-record-index';
 import { capSearchCountQuery, getSearchFilters } from '~/db/search';
 import {
   execPgWithGuard,
@@ -5222,7 +5223,7 @@ class BaseModelSqlv2 implements IBaseModelSqlV2 {
           oldRecords.map((r) => [this.extractPksValues(r, true), r]),
         );
 
-        for (const { pk, data } of chunk) {
+        for (const [chunkIndex, { pk, data }] of chunk.entries()) {
           const oldRecord = oldRecordsMap.get(pk);
 
           if (!oldRecord) {
@@ -5231,8 +5232,15 @@ class BaseModelSqlv2 implements IBaseModelSqlV2 {
               NcError.get(this.context).recordNotFound(pk);
             continue;
           }
-          if (!raw)
-            this.validateMaxSelectionsOnUpdate(columns, data, oldRecord);
+          if (!raw) {
+            await withRecordIndex(
+              this.context,
+              i + chunkIndex,
+              pkAndData.length,
+              async () =>
+                this.validateMaxSelectionsOnUpdate(columns, data, oldRecord),
+            );
+          }
           await this.prepareNocoData(data, false, cookie, oldRecord, {
             skipPermissionCheck,
           });
@@ -7444,54 +7452,59 @@ class BaseModelSqlv2 implements IBaseModelSqlV2 {
     return order.plus(ORDER_STEP_INCREMENT);
   }
 
-  /**
-   * Rejects a MultiSelect value above the column's `maxSelections`. With
-   * `prevRow` (updates), a value that does not grow the cell is allowed so an
-   * over-limit cell can be trimmed. Paths that validate before reading the
-   * stored row (insert, upsert, update-all) apply the plain limit.
-   */
+  /** Rejects a payload keyed by title, column name or field id that is above the column's `maxSelections`. */
   protected validateMaxSelections(
     column: Column<any>,
     data: Record<string, any>,
-    prevRow?: Record<string, any>,
   ) {
-    const max = getMaxSelections(column);
-    if (max === null) return;
-
-    // Raw payloads may also be keyed by field id
-    const value =
-      data?.[column.title] ?? data?.[column.column_name] ?? data?.[column.id];
-    if (ncIsNullOrUndefined(value)) return;
-
-    const count = countMultiSelectValues(value);
-    if (count <= max) return;
-
-    if (
-      prevRow &&
-      count <=
-        countMultiSelectValues(
-          prevRow[column.title] ?? prevRow[column.column_name],
-        )
-    ) {
-      return;
-    }
-
-    NcError.get(this.context).maxSelectionsExceeded({
-      column: column.title,
-      count,
-      max,
-    });
+    this.assertWithinMaxSelections(
+      column,
+      data?.[column.title] ?? data?.[column.column_name] ?? data?.[column.id],
+    );
   }
 
-  /** Checks every capped MultiSelect in an update payload against the row it replaces. */
+  /**
+   * Checks every capped MultiSelect in an update payload (keyed by column name)
+   * against the row it replaces (keyed by title). A value that does not grow an
+   * over-limit cell is allowed, so the cell can be trimmed. Paths that validate
+   * before reading the stored row (insert, upsert, update-all) apply the plain
+   * limit.
+   */
   protected validateMaxSelectionsOnUpdate(
     columns: Column<any>[],
     data: Record<string, any>,
     prevRow: Record<string, any>,
   ) {
     for (const column of columns) {
-      this.validateMaxSelections(column, data, prevRow);
+      this.assertWithinMaxSelections(column, data?.[column.column_name], {
+        value:
+          column.title in prevRow
+            ? prevRow[column.title]
+            : prevRow[column.column_name],
+      });
     }
+  }
+
+  private assertWithinMaxSelections(
+    column: Column<any>,
+    value: unknown,
+    previous?: { value: unknown },
+  ) {
+    // Undo/redo and sandbox merges replay values that were already accepted
+    if (isReplay()) return;
+
+    const max = getMaxSelections(column);
+    if (max === null || ncIsNullOrUndefined(value)) return;
+
+    const count = countMultiSelectValues(value);
+    if (count <= max) return;
+    if (previous && count <= countMultiSelectValues(previous.value)) return;
+
+    NcError.get(this.context).maxSelectionsExceeded({
+      column: column.title,
+      count,
+      max,
+    });
   }
 
   // method for validating otpions if column is single/multi select

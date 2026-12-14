@@ -1,6 +1,8 @@
 import { Injectable, Logger } from '@nestjs/common';
 import {
   AuditV1OperationTypes,
+  countMultiSelectValues,
+  getMaxSelections,
   isLinksOrLTAR,
   NcBaseErrorv2,
   NcErrorType,
@@ -919,11 +921,38 @@ export class DataImportProcessor {
       }
     };
 
+    // `raw` inserts skip write validation, so a capped MultiSelect is checked
+    // here. A throw fails the batch and the row-level retry isolates the row.
+    const cappedColumns = Object.values(colMap)
+      .map(({ destCn, col }) => ({
+        destCn,
+        title: col.title,
+        max: getMaxSelections(col),
+      }))
+      .filter((c) => c.max !== null);
+
+    const assertWithinSelectionCaps = (rows: Record<string, any>[]) => {
+      for (const row of rows) {
+        for (const { destCn, title, max } of cappedColumns) {
+          const count = countMultiSelectValues(row[destCn]);
+          if (count > max) {
+            NcError.get(context).maxSelectionsExceeded({
+              column: title,
+              count,
+              max,
+            });
+          }
+        }
+      }
+    };
+
     const insert = (
       rows: Record<string, any>[],
       onInsertedPks?: (pks: (string | number)[]) => void,
-    ) =>
-      this.bulkDataService.bulkDataInsert(context, {
+    ) => {
+      assertWithinSelectionCaps(rows);
+
+      return this.bulkDataService.bulkDataInsert(context, {
         baseName: baseId,
         tableName: tableId,
         body: rows,
@@ -934,6 +963,7 @@ export class DataImportProcessor {
         ...(options.typecast ? { typecast: 'true' } : {}),
         ...(onInsertedPks ? { onInsertedPks } : {}),
       });
+    };
 
     const progressKey = spec.tableName || tableName;
 

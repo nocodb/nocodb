@@ -1,3 +1,4 @@
+import { NcBaseErrorv2, NcErrorType } from 'nocodb-sdk';
 import { DBErrorExtractor } from '~/helpers/db-error/extractor';
 import { isDataConversionError } from '~/helpers/db-error/utils';
 
@@ -58,6 +59,14 @@ export function describeRowError(
   // A mux source wraps the driver error in an external NcError, kept as `cause`.
   const cause = (err as { cause?: unknown }).cause;
   if (isDataConversionError(cause)) err = cause;
+
+  // A typed value error (e.g. a MultiSelect over its limit) already says what is wrong
+  if (
+    err instanceof NcBaseErrorv2 &&
+    err.error === NcErrorType.ERR_INVALID_VALUE_FOR_FIELD
+  ) {
+    return err.message;
+  }
 
   const extracted = DBErrorExtractor.get().extractDbError(err, {
     ignoreDefault: true,

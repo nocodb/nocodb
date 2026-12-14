@@ -78,6 +78,8 @@ describe('countMultiSelectValues', () => {
     expect(countMultiSelectValues('a,,b,')).toBe(2);
     expect(countMultiSelectValues('a,a,b')).toBe(3);
     expect(countMultiSelectValues(['a', 'a', 'a'])).toBe(3);
+    expect(countMultiSelectValues(['a,b,c'])).toBe(3);
+    expect(countMultiSelectValues(['a,b', 'c', ''])).toBe(3);
   });
 
   it('is 0 for empty values', () => {

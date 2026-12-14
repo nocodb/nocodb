@@ -37,12 +37,13 @@ export function getMaxSelections(
 
 /**
  * Options in a MultiSelect value, given as an array or a comma-separated
- * string. Blanks are ignored; repeats count, since the value is stored as sent.
+ * string. The value is stored comma-joined, so every item is split on commas
+ * too. Blanks are ignored; repeats count, since the value is stored as sent.
  */
 export function countMultiSelectValues(value: unknown): number {
   if (value === null || value === undefined || value === '') return 0;
 
-  const list = Array.isArray(value) ? value : `${value}`.split(',');
-
-  return list.filter((item) => `${item ?? ''}`.trim() !== '').length;
+  return (Array.isArray(value) ? value : [value])
+    .flatMap((item) => `${item ?? ''}`.split(','))
+    .filter((option) => option.trim() !== '').length;
 }

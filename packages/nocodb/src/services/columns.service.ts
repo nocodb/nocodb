@@ -8939,6 +8939,7 @@ export class ColumnsService implements IColumnsService {
           );
         }
         validateDateFormatMeta(context, op.column?.meta);
+        validateMaxSelectionsMeta(context, op.column?.uidt, op.column?.meta);
       } else if (op.op === 'delete') {
         if (!op.column || !op.column?.id) {
           NcError.get(context).badRequest(
@@ -8951,6 +8952,7 @@ export class ColumnsService implements IColumnsService {
             'Bad request, add operation requires column',
           );
         }
+        validateMaxSelectionsMeta(context, op.column.uidt, op.column.meta);
       }
     }
 

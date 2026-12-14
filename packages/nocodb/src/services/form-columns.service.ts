@@ -1,6 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import {
   AppEvents,
+  EventType,
   FORM_ROW_FULL_WIDTH_UI_TYPES,
   FORM_ROW_MAX_FIELDS,
 } from 'nocodb-sdk';
@@ -22,6 +23,7 @@ import { NcError } from '~/helpers/ncError';
 import { assertViewConfigEditable } from '~/helpers/viewLockHelpers';
 import Noco from '~/Noco';
 import { NcBaseError } from '~/helpers/catchError';
+import NocoSocket from '~/socket/NocoSocket';
 
 // row_id is a client-generated grouping key for form view columns that
 // share a horizontal row. Format: `fr_<lowercase alphanumerics>`.
@@ -119,6 +121,31 @@ export class FormColumnsService {
       req: param.req,
       context,
     });
+
+    NocoSocket.broadcastEvent(
+      context,
+      {
+        event: EventType.META_EVENT,
+        payload: {
+          action: 'view_column_update',
+          payload: {
+            ...oldFormViewColumn,
+            ...extractProps(param.formViewColumn, [
+              'label',
+              'help',
+              'description',
+              'required',
+              'show',
+              'order',
+              'row_id',
+              'meta',
+              'enable_scanner',
+            ]),
+          },
+        },
+      },
+      context.socket_id,
+    );
 
     if (!param.viewWebhookManager) {
       (await viewWebhookManager.withNewViewId(view.id)).emit();
@@ -316,6 +343,22 @@ export class FormColumnsService {
           context,
         });
       }
+
+      // A layout move touches several columns: clients reload the view once.
+      NocoSocket.broadcastEvent(
+        context,
+        {
+          event: EventType.META_EVENT,
+          payload: {
+            action: 'view_column_refresh',
+            payload: {
+              fk_view_id: view.id,
+              columns: await View.getColumns(context, view.id),
+            },
+          },
+        },
+        context.socket_id,
+      );
 
       if (!param.viewWebhookManager) {
         (await viewWebhookManager.withNewViewId(view.id)).emit();

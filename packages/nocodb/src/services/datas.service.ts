@@ -644,6 +644,9 @@ export class DatasService {
         await baseModel.groupedList({
           ...listArgs,
           groupColumnId: param.columnId,
+          includeRowColorColumns: query.include_row_color === 'true',
+          includeButtonFilterColumns:
+            query.include_button_filter_columns === 'true',
         }),
         baseModel.groupedListCount({
           ...listArgs,

@@ -636,11 +636,14 @@ export function useCanvasTable({
         if ([UITypes.Formula].includes(f.uidt)) {
           const referencedColumn = (f.colOptions as FormulaType)?.parsed_tree?.referencedColumn
           const displayType = (f.meta as any)?.display_type ?? referencedColumn?.uidt
-          const displayColumnConfig = (f.meta as any)?.display_type
-            ? ((f.meta as any)?.display_column_meta as any)
-            : referencedColumn
-            ? meta.value?.columns?.find((c) => c.id === referencedColumn.id)
-            : undefined
+          let displayColumnConfig: any
+          if ((f.meta as any)?.display_type) {
+            displayColumnConfig = (f.meta as any)?.display_column_meta
+          } else if (referencedColumn) {
+            const resolved = resolveFormulaReferencedColumn(f, meta.value as TableType, (b, t) => metas.value?.[`${b}:${t}`])
+            resolved.missing.forEach((m) => fetchMetaIdsLocal.push([m.linkColumn.id!, m.tableId, m.baseId]))
+            displayColumnConfig = resolved.column
+          }
 
           if ([UITypes.DateTime].includes(displayType)) {
             if (displayColumnConfig?.meta) {

@@ -86,6 +86,12 @@ export class UiGetOperations
   ];
   httpMethod = 'GET' as const;
 
+  // Extensions are hidden on shared bases; the borrowed share role must not reach them.
+  publicBaseBlockedOperations?: (keyof typeof OPERATION_SCOPES)[] = [
+    'extensionList',
+    'extensionRead',
+  ];
+
   async handle(
     context: NcContext,
     {
@@ -224,6 +230,7 @@ export class UiGetOperations
       case 'formViewGet':
         return await this.formsService.formViewGet(context, {
           formViewId: req.query.formViewId as string,
+          req,
         });
       case 'mapViewGet':
         return await this.mapsService.mapViewGet(context, {

@@ -58,6 +58,8 @@ export class DataExportController {
         ...(options ?? {}),
         // includeByteOrderMark when export is triggered from controller
         includeByteOrderMark: true,
+        // Set only by the public export route; it skips the job's access re-check.
+        isPublicExport: false,
       },
       modelId: view.fk_model_id,
       viewId,

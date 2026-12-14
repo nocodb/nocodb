@@ -9,9 +9,12 @@ import { getHeapStatistics } from 'node:v8';
 import { Logger } from '@nestjs/common';
 import type { Knex } from 'knex';
 import type { CapturedProfile, ProfileKind } from '~/helpers/perf/perfWatchdog';
+import type { NcSpan } from '~/helpers/ncTrace';
 import { PerfWatchdog } from '~/helpers/perf/perfWatchdog';
 import { summarizeProfile } from '~/helpers/perf/profileSummary';
+import { sqlHead } from '~/helpers/perf/sqlFingerprint';
 import { isProfilerEnabled } from '~/helpers/profiler';
+import { ncTrace, traceName } from '~/helpers/ncTrace';
 
 // Log-only performance tripwires: slow requests, N+1 query counts, slow
 // queries, large values, event-loop stalls and high heap, each naming the
@@ -91,6 +94,9 @@ let watchdog: PerfWatchdog;
 
 export const isPerfEnabled = () => !!cfg;
 
+// The request middlewares carry both the tripwire scope and the root trace span.
+export const perfMiddlewareEnabled = () => !!cfg || ncTrace.enabled;
+
 // One line per kind and key a minute; the next line counts the ones muted.
 function warn(kind: string, key: string, message: string) {
   const k = `${kind}:${key}`;
@@ -135,17 +141,7 @@ const mb = (bytes: number) =>
     ? `${(bytes / 1024 / 1024).toFixed(1)}MB`
     : `${Math.round(bytes / 1024)}KB`;
 
-// EE renders data queries with values inlined (`toQuery()`): literals become
-// `?`, so logs carry no user data and N+1 queries differing by id count as one.
-// Only the head is scanned; an inlined bulk insert can be tens of MB.
-const SQL_LITERAL =
-  /'(?:[^'\\]|\\.|'')*(?:'|$)|\b\d+(?:\.\d+)?(?:e[+-]?\d+)?\b/gi;
-export const sqlHead = (sql: string, len = 160) =>
-  sql
-    .slice(0, len * 4)
-    .replace(SQL_LITERAL, '?')
-    .replace(/\s+/g, ' ')
-    .slice(0, len);
+export { sqlHead };
 
 function topSql(s: PerfScope) {
   const [sql, n] = [...s.sqlCounts].sort((a, b) => b[1] - a[1])[0] ?? ['', 0];
@@ -258,19 +254,26 @@ const UNTRACKED_PATH = /^\/api\/internal\/perf\//;
 // Express middleware, first in the chain: times the whole request.
 export function perfRequestMiddleware(req: any, res: any, next: () => void) {
   const url = req.originalUrl ?? req.url;
-  if (!cfg || !TRACKED_PATH.test(url) || UNTRACKED_PATH.test(url))
+  if (
+    (!cfg && !ncTrace.enabled) ||
+    !TRACKED_PATH.test(url) ||
+    UNTRACKED_PATH.test(url)
+  )
     return next();
 
   const path = normalizePath(url.split('?')[0].slice(0, 160));
-  const s = beginScope({
-    kind: 'request',
-    label: `${req.method} ${path}`,
-    req,
-  });
+  const label = `${req.method} ${path}`;
+  const s = cfg ? beginScope({ kind: 'request', label, req }) : undefined;
   req.ncPerfScope = s;
+  const span = ncTrace.startSpan(
+    label,
+    { 'http.method': req.method },
+    { root: true, remoteParent: req.headers.traceparent },
+  );
+  req.ncTraceSpan = span;
 
   const reqBytes = Number(req.headers['content-length']);
-  if (reqBytes > cfg.largeValueBytes) {
+  if (s && reqBytes > cfg.largeValueBytes) {
     warn('large-payload', s.label, `${tag(s)} request body ${mb(reqBytes)}`);
   }
 
@@ -279,23 +282,52 @@ export function perfRequestMiddleware(req: any, res: any, next: () => void) {
     if (done) return;
     done = true;
     const type = String(res.getHeader('content-type') ?? '');
-    endScope(s, {
-      resBytes: Number(res.getHeader('content-length')) || undefined,
-      streamed: type.includes('text/event-stream'),
-    });
+    if (s) {
+      endScope(s, {
+        resBytes: Number(res.getHeader('content-length')) || undefined,
+        streamed: type.includes('text/event-stream'),
+      });
+    }
+    if (span) endRequestSpan(span, req, res, label);
   };
   res.once('finish', finish);
   res.once('close', finish);
 
-  scope.run(s, next);
+  enterRequest(req, next);
+}
+
+// Root span named by the route template, never the raw URL.
+function endRequestSpan(span: NcSpan, req: any, res: any, fallback: string) {
+  const op = req.query?.operation;
+  // An unmatched path can carry base or table names; only templates are exported.
+  span.updateName(
+    typeof req.route?.path === 'string'
+      ? routeLabel(req, fallback)
+      : `${req.method} (unmatched)`,
+  );
+  span.setAttributes({
+    'http.route':
+      typeof req.route?.path === 'string' ? req.route.path : undefined,
+    'http.status_code': res.statusCode,
+    'nc.op': traceName(op),
+    'nc.workspace_id': req.context?.workspace_id ?? req.ncWorkspaceId,
+    'nc.base_id': req.context?.base_id ?? req.ncBaseId,
+  });
+  span.end();
+  req.ncTraceSpan = undefined;
+}
+
+function enterRequest(req: any, next: () => void) {
+  const s: PerfScope | undefined = req.ncPerfScope;
+  const run = s ? () => scope.run(s, next) : next;
+  ncTrace.withSpan(req.ncTraceSpan ?? null, run);
 }
 
 // Body parsers resume the request from stream callbacks, outside the scope
 // entered above; this re-enters it once the body is read.
 export function reenterPerfScope(req: any, next: () => void) {
-  const s: PerfScope | undefined = req.ncPerfScope;
-  if (!s) return next();
-  scope.run(s, next);
+  if (!req.ncPerfScope && !req.ncTraceSpan) return next();
+  enterRequest(req, next);
 }
 
 const inflight = new Map<
@@ -343,13 +375,31 @@ function queryDone(q: { __knexQueryUid?: string }) {
   }
 }
 
+const metaKnexes = new WeakSet<Knex>();
+
+// The meta knex; in CE it also serves the default data source.
+export function markMetaKnex(knex: Knex) {
+  metaKnexes.add(knex);
+}
+
+const rowCount = (r: any) =>
+  Array.isArray(r) ? r.length : r?.rowCount ?? r?.rows?.length;
+
 // Called for every knex instance (meta and data); transactions forward their events.
 // Attached unconditionally: the meta knex exists before the tripwires start.
 export function instrumentKnex(knex: Knex) {
-  if (!perfTripwiresEnabled()) return;
+  if (!perfTripwiresEnabled() && !ncTrace.enabled) return;
   knex.on(
     'query',
     (q: { __knexQueryUid?: string; sql: string; bindings?: unknown[] }) => {
+      if (ncTrace.enabled && q.__knexQueryUid) {
+        ncTrace.queryStart({
+          uid: q.__knexQueryUid,
+          sql: q.sql,
+          client: (knex.client as { dialect?: string })?.dialect,
+          role: metaKnexes.has(knex) ? 'meta' : 'data',
+        });
+      }
       if (!cfg) return;
       // An ended scope still surfaces from sockets and timers it opened.
       const store = scope.getStore();
@@ -371,12 +421,18 @@ export function instrumentKnex(knex: Knex) {
       });
     },
   );
-  knex.on('query-response', (_r: unknown, q: { __knexQueryUid?: string }) =>
-    queryDone(q),
-  );
-  knex.on('query-error', (_e: unknown, q: { __knexQueryUid?: string }) =>
-    queryDone(q),
-  );
+  knex.on('query-response', (r: unknown, q: { __knexQueryUid?: string }) => {
+    if (ncTrace.enabled && q?.__knexQueryUid) {
+      ncTrace.queryEnd(q.__knexQueryUid, rowCount(r));
+    }
+    queryDone(q);
+  });
+  knex.on('query-error', (e: unknown, q: { __knexQueryUid?: string }) => {
+    if (ncTrace.enabled && q?.__knexQueryUid) {
+      ncTrace.queryEnd(q.__knexQueryUid, undefined, e);
+    }
+    queryDone(q);
+  });
 }
 
 // Scopes that were running for at least `ms`, ending within the last `ms`.

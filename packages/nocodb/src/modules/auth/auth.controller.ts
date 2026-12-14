@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
   HttpCode,
   Logger,
@@ -99,6 +100,7 @@ export class AuthController {
     if (this.config.get('auth', { infer: true }).disableEmailAuth) {
       NcError.forbidden('Email authentication is disabled');
     }
+    if (await this.sendMobileHandoff(req, res)) return;
     await this.setRefreshToken({ req, res });
     const result = await this.usersService.login(req.user, req);
     setAuthCookie(res, result.token);
@@ -125,6 +127,7 @@ export class AuthController {
   @HttpCode(200)
   @UseGuards(PublicApiLimiterGuard, AuthGuard('google'))
   async googleSignin(@Req() req: NcRequest, @Res() res: Response) {
+    if (await this.sendMobileHandoff(req, res)) return;
     await this.setRefreshToken({ req, res });
     const result = await this.usersService.login(req.user, req);
     setAuthCookie(res, result.token);
@@ -269,6 +272,41 @@ export class AuthController {
     res.json({ token });
   }
 
+  @Get(['/api/v2/auth/user/sessions'])
+  @UseGuards(MetaApiLimiterGuard, GlobalGuard)
+  @Acl('listSessions', {
+    scope: 'org',
+    blockApiTokenAccess: true,
+  })
+  async listSessions(@Req() req: NcRequest) {
+    return { list: await this.usersService.listSessions(req.user) };
+  }
+
+  @Delete(['/api/v2/auth/user/sessions/:sessionId'])
+  @UseGuards(PublicApiLimiterGuard, MetaApiLimiterGuard, GlobalGuard)
+  @Acl('signOutSession', {
+    scope: 'org',
+    blockApiTokenAccess: true,
+  })
+  @HttpCode(200)
+  async signOutSession(
+    @Req() req: NcRequest,
+    @Param('sessionId') sessionId: string,
+  ) {
+    const ncError = NcError.get(req.context);
+    const user = req.user;
+
+    // This device signs out through sign-out, which also clears its cookies.
+    if (sessionId === user.sid) {
+      ncError.badRequest('Use sign out to end this device’s session');
+    }
+    if (!(await this.usersService.signOutSession(user.id, sessionId))) {
+      ncError.genericNotFound('Session', sessionId);
+    }
+
+    return { msg: 'The device was signed out' };
+  }
+
   @Post([
     '/auth/password/forgot',
     '/api/v1/db/auth/password/forgot',
@@ -368,5 +406,20 @@ export class AuthController {
 
   async setRefreshToken({ res, req }) {
     await this.usersService.setRefreshToken({ res, req });
+  }
+
+  /**
+   * The mobile app's sign-in: answers with a one-time code for the mobile
+   * token exchange instead of a session. Returns true when it responded.
+   */
+  protected async sendMobileHandoff(
+    req: Pick<NcRequest, 'user' | 'headers' | 'ncSiteUrl'>,
+    res: Response,
+  ) {
+    const handoff = await this.usersService.mobileHandoff(req.user, req);
+    if (!handoff) return false;
+    // The email lets the approve screen name the account the code signs in.
+    res.json({ ...handoff, email: req.user.email });
+    return true;
   }
 }

@@ -1454,6 +1454,7 @@ defineExpose({
                   v-model:is-open="isOpen"
                   :nested-level="nestedLevel + 1"
                   :parent-id="filter.id"
+                  :rls-policy-id="rlsPolicyId"
                   :auto-save="autoSave"
                   :web-hook="webHook"
                   :link="link"

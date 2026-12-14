@@ -23,6 +23,8 @@ const details = computed<Record<string, any>>(() => {
 
 const isUpdate = computed(() => UPDATE_OP_TYPES.includes(props.audit.op_type as string))
 
+const isButtonClick = computed(() => props.audit.op_type === 'DATA_BUTTON_INVOKE')
+
 const actor = computed(() => {
   if (props.audit.fk_user_id && props.audit.fk_user_id === user.value?.id) return t('general.you')
   return props.audit.created_display_name_short?.trim() || props.audit.user || t('labels.sharedSource')
@@ -42,6 +44,12 @@ const summary = computed(() => {
     return t('activity.commentThread.updatedLinks', { field: details.value.link_field_title ?? '' })
   }
 
+  if (opType === 'DATA_BUTTON_INVOKE') {
+    return t(details.value.error ? 'labels.audit.clickedButtonFailed' : 'labels.audit.clickedButton', {
+      button: details.value.button_title ?? '',
+    })
+  }
+
   return t('activity.commentThread.updatedRecord')
 })
 </script>
@@ -56,10 +64,11 @@ const summary = computed(() => {
       @click="isOpen = !isOpen"
     >
       <span class="flex h-6 w-6 flex-none items-center justify-center">
-        <GeneralIcon icon="ncEdit" class="w-3.5 h-3.5" />
+        <GeneralIcon :icon="isButtonClick ? 'cellButton' : 'ncEdit'" class="w-3.5 h-3.5" />
       </span>
       <span class="min-w-0 flex-1 py-0.75 leading-[18px]">
         <span class="font-semibold text-nc-content-gray-subtle">{{ actor }}</span>
+        <GeneralAuditWorkflowVia :audit="audit" />
         {{ summary }}
       </span>
       <span class="flex-none py-0.75 leading-[18px]">{{ timeAgo(audit.created_at!) }}</span>

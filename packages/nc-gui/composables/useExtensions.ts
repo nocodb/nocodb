@@ -289,17 +289,23 @@ export const useExtensions = createSharedComposable(() => {
 
     const { id: _id, order: _order, base_id: _baseId, fk_user_id: _fkUserId, ...extensionData } = extension.serialize()
 
-    const newExtension = await $api.internal.postOperation(
-      base.value!.fk_workspace_id!,
-      base.value.id,
-      {
-        operation: 'extensionCreate',
-      },
-      {
-        ...extensionData,
-        title: `${extension.title} (Copy)`,
-      },
-    )
+    let newExtension
+    try {
+      newExtension = await $api.internal.postOperation(
+        base.value!.fk_workspace_id!,
+        base.value.id,
+        {
+          operation: 'extensionCreate',
+        },
+        {
+          ...extensionData,
+          title: `${extension.title} (Copy)`,
+        },
+      )
+    } catch (e: any) {
+      message.error(await extractSdkResponseErrorMsg(e))
+      return
+    }
 
     if (newExtension) {
       updateStatLimit(PlanLimitTypes.LIMIT_EXTENSION_PER_WORKSPACE, 1)

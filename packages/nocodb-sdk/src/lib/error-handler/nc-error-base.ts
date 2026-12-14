@@ -1466,6 +1466,34 @@ export class NcErrorBase {
     );
   }
 
+  recordConflict(details: string, args?: NcErrorArgs): never {
+    throw this.errorCodex.generateError(NcErrorType.ERR_RECORD_CONFLICT, {
+      params: details,
+      ...args,
+    });
+  }
+
+  idempotencyKeyInUse(args?: NcErrorArgs): never {
+    throw this.errorCodex.generateError(
+      NcErrorType.ERR_IDEMPOTENCY_KEY_IN_USE,
+      args
+    );
+  }
+
+  idempotencyKeyOutcomeUnknown(args?: NcErrorArgs): never {
+    throw this.errorCodex.generateError(
+      NcErrorType.ERR_IDEMPOTENCY_KEY_OUTCOME_UNKNOWN,
+      args
+    );
+  }
+
+  idempotencyKeyMismatch(args?: NcErrorArgs): never {
+    throw this.errorCodex.generateError(
+      NcErrorType.ERR_IDEMPOTENCY_KEY_MISMATCH,
+      args
+    );
+  }
+
   recordNotTrashed(args?: NcErrorArgs): never {
     throw this.errorCodex.generateError(NcErrorType.ERR_RECORD_NOT_TRASHED, {
       ...args,

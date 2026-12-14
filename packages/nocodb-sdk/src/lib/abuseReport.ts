@@ -6,6 +6,7 @@ export enum AbuseReportResourceType {
   INTERFACE = 'interface',
   DASHBOARD = 'dashboard',
   ARTIFACT = 'artifact',
+  AUTOMATION_EMAIL = 'automation_email',
 }
 
 export enum AbuseReportReason {

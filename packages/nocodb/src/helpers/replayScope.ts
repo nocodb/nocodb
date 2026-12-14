@@ -28,6 +28,7 @@ export interface ReplayBag {
     order?: number;
   }>;
   rowColorFilterIds: ReadonlyArray<string>;
+  widgetDuplicateFilterIds: ReadonlyArray<string>;
   interfaceDuplicatePageIds: ReadonlyArray<string>;
   viewColumnIds: Record<string, string>;
   replaySourceBaseId: string;

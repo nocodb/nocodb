@@ -24,7 +24,7 @@ export class ExtensionsController {
   constructor(private readonly extensionsService: ExtensionsService) {}
 
   @Get(['/api/v2/extensions/:baseId'])
-  @Acl('extensionList')
+  @Acl('extensionList', { blockPublicBaseAccess: true })
   async extensionList(
     @TenantContext() context: NcContext,
     @Param('baseId') baseId: string,
@@ -36,7 +36,7 @@ export class ExtensionsController {
   }
 
   @Post(['/api/v2/extensions/:baseId'])
-  @Acl('extensionCreate')
+  @Acl('extensionCreate', { blockPublicBaseAccess: true })
   async extensionCreate(
     @TenantContext() context: NcContext,
     @Param('baseId') _baseId: string,
@@ -50,7 +50,7 @@ export class ExtensionsController {
   }
 
   @Get(['/api/v2/extensions/:extensionId'])
-  @Acl('extensionRead')
+  @Acl('extensionRead', { blockPublicBaseAccess: true })
   async extensionRead(
     @TenantContext() context: NcContext,
     @Param('extensionId') extensionId: string,
@@ -59,7 +59,7 @@ export class ExtensionsController {
   }
 
   @Patch(['/api/v2/extensions/:extensionId'])
-  @Acl('extensionUpdate')
+  @Acl('extensionUpdate', { blockPublicBaseAccess: true })
   async extensionUpdate(
     @TenantContext() context: NcContext,
     @Param('extensionId') extensionId: string,
@@ -74,7 +74,7 @@ export class ExtensionsController {
   }
 
   @Delete(['/api/v2/extensions/:extensionId'])
-  @Acl('extensionDelete')
+  @Acl('extensionDelete', { blockPublicBaseAccess: true })
   async extensionDelete(
     @TenantContext() context: NcContext,
     @Param('extensionId') extensionId: string,

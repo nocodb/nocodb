@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import {
   ButtonActionsType,
   isLinksOrLTAR,
@@ -8,9 +8,16 @@ import {
 import type { NcContext, NcRequest } from '~/interface/config';
 import type { ButtonColumn, LinkToAnotherRecordColumn } from '~/models';
 import { NcError } from '~/helpers/catchError';
+import { insertButtonInvokeAudit } from '~/helpers/buttonInvokeAudit';
 import { Column, Model, Source } from '~/models';
 import { DatasService } from '~/services/datas.service';
 import { HooksService } from '~/services/hooks.service';
+
+/** A dispatched action: the API response, and the run it started, if any. */
+export interface ButtonDispatchOutcome {
+  response: unknown;
+  executionId?: string;
+}
 
 /**
  * Runs a Button field click. The action is resolved from the column's own
@@ -18,6 +25,8 @@ import { HooksService } from '~/services/hooks.service';
  */
 @Injectable()
 export class ButtonsService {
+  protected readonly logger = new Logger(ButtonsService.name);
+
   constructor(
     protected readonly dataService: DatasService,
     protected readonly hooksService: HooksService,
@@ -77,20 +86,82 @@ export class ButtonsService {
     });
     if (!row) NcError.get(context).recordNotFound(rowId);
 
+    // Before the audit: a disabled button can't be clicked in the UI, so a
+    // request for one leaves no row in the record's history.
     if (!(await this.isButtonEnabledForRow(context, model, button, row, req))) {
-      NcError.get(context).badRequest(
-        'This button is disabled for this record',
-      );
+      // 403, so a client can tell a refusal from a server that can't run the button.
+      NcError.get(context).forbidden('This button is disabled for this record');
     }
 
-    return await this.dispatch(context, {
+    // Also before the audit: a refused caller never reached the action.
+    this.assertCanDispatch(context, button, req);
+
+    const outcome = await this.withInvokeAudit(
+      context,
+      { model, button, rowId, req, page },
+      () =>
+        this.dispatch(context, {
+          model,
+          button,
+          row,
+          rowId,
+          req,
+          page,
+        }),
+    );
+    return outcome.response;
+  }
+
+  /** Whether the caller may run this button's action at all; CE has no token scopes. */
+  protected assertCanDispatch(
+    _context: NcContext,
+    _button: ButtonColumn,
+    _req: NcRequest,
+  ) {}
+
+  /**
+   * Runs a button action and records the click on the record's audit, whether
+   * the action succeeds or fails.
+   */
+  protected async withInvokeAudit(
+    context: NcContext,
+    {
       model,
       button,
-      row,
       rowId,
       req,
       page,
-    });
+    }: {
+      model: Model;
+      button: ButtonColumn;
+      rowId: string;
+      req: NcRequest;
+      page?: { id: string; title?: string | null };
+    },
+    run: () => Promise<ButtonDispatchOutcome>,
+  ): Promise<ButtonDispatchOutcome> {
+    let outcome: ButtonDispatchOutcome | undefined;
+    let failed = false;
+    let error: unknown;
+    try {
+      outcome = await run();
+      return outcome;
+    } catch (e) {
+      failed = true;
+      error = e;
+      throw e;
+    } finally {
+      await insertButtonInvokeAudit(context, {
+        model,
+        button,
+        rowId,
+        req,
+        page,
+        executionId: outcome?.executionId,
+        failed,
+        error,
+      });
+    }
   }
 
   protected async dispatch(
@@ -103,17 +174,19 @@ export class ButtonsService {
       req: NcRequest;
       page?: { id: string; title?: string | null };
     },
-  ): Promise<unknown> {
+  ): Promise<ButtonDispatchOutcome> {
     switch (param.button.type) {
       case ButtonActionsType.Webhook:
         if (!param.button.fk_webhook_id) {
           NcError.get(context).hookNotFound(param.button.fk_webhook_id);
         }
-        return await this.hooksService.hookTrigger(context, {
-          hookId: param.button.fk_webhook_id,
-          rowId: param.rowId,
-          req: param.req,
-        });
+        return {
+          response: await this.hooksService.hookTrigger(context, {
+            hookId: param.button.fk_webhook_id,
+            rowId: param.rowId,
+            req: param.req,
+          }),
+        };
       default:
         NcError.get(context).badRequest(
           `Button type '${param.button.type}' cannot be run here`,

@@ -174,6 +174,13 @@ export class UiPostOperations
   ];
   httpMethod = 'POST' as const;
 
+  // Extensions are hidden on shared bases; an editor share must not write them.
+  publicBaseBlockedOperations?: (keyof typeof OPERATION_SCOPES)[] = [
+    'extensionCreate',
+    'extensionUpdate',
+    'extensionDelete',
+  ];
+
   /** A comment on a hidden table answers like a missing comment. */
   protected async assertCommentTableVisible(
     context: NcContext,
@@ -709,10 +716,13 @@ export class UiPostOperations
             ...options,
             // includeByteOrderMark when export is triggered from controller
             includeByteOrderMark: true,
+            // Set only by the public export route; it skips the job's access re-check.
+            isPublicExport: false,
           },
           modelId: view.fk_model_id,
           viewId: req.query.viewId,
           user: req.user,
+          req: { user: req.user, clientIp: req.clientIp },
           exportAs: payload.exportAs,
           ncSiteUrl: req.ncSiteUrl,
         });

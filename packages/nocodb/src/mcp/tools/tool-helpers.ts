@@ -22,6 +22,8 @@ import { collectV3Warnings } from '~/utils/api-v3-warnings';
 export type McpToolUser = UserType & {
   base_roles?: Record<string, boolean>;
   workspace_roles?: Record<string, boolean>;
+  // Set only when the roles were resolved for an organisation.
+  org_roles?: Record<string, boolean>;
   // `User.getWithRoles` returns it and RLS role-subject matching reads it off
   // `context.user`, so it is part of the shape, not an extra.
   direct_teams?: { team_id: string; path: string }[];
@@ -172,16 +174,18 @@ export async function runBaseTool<Op extends string>(
 }
 
 // The workspace-scoped counterpart of `runBaseTool`. Nothing to walk to a
-// table here — a workspace-scoped operation names no table.
+// table here — a workspace-scoped operation names no table. `orgId` targets an
+// organisation instead, for a `cloudOrg` op.
 export async function runWorkspaceTool(
   ctx: Pick<McpToolRegisterCtx, 'scope'>,
   acl: McpToolAcl,
-  args: { workspaceId?: string; units?: number },
+  args: { workspaceId?: string; orgId?: string; units?: number },
   fn: (target: McpToolTarget) => Promise<unknown>,
 ) {
   return runTool(async () => {
     const target = await ctx.scope.resolve(acl, {
       workspaceId: args.workspaceId,
+      orgId: args.orgId,
       units: args.units,
     });
 

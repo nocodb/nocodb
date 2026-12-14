@@ -11,11 +11,14 @@ import { BaseViewStrategy } from '~/strategies/base-view.strategy/base-view.stra
 import { GoogleStrategyProvider } from '~/strategies/google.strategy/google.strategy';
 import { AuthService } from '~/modules/auth/auth.service';
 import { AuthController } from '~/modules/auth/auth.controller';
+import { MobileAuthController } from '~/modules/auth/mobile-auth.controller';
 
 export const authModuleMetadata = {
   imports: [PassportModule, NocoModule],
   controllers: [
-    ...(process.env.NC_WORKER_CONTAINER !== 'true' ? [AuthController] : []),
+    ...(process.env.NC_WORKER_CONTAINER !== 'true'
+      ? [AuthController, MobileAuthController]
+      : []),
   ],
   providers: [
     AuthService,

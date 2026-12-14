@@ -113,6 +113,7 @@ export enum JobTypes {
   ManagedAppUpdate = 'managed-app-update',
   MailDispatch = 'mail-dispatch',
   MailOutboxRecovery = 'mail-outbox-recovery',
+  AutomationEmailCleanup = 'automation-email-cleanup',
   MailScanner = 'mail-scanner',
   OperationCleanup = 'operation-cleanup',
   CreditReaper = 'credit-reaper',
@@ -125,10 +126,14 @@ export enum JobTypes {
   SearchIndexFlush = 'search-index-flush',
   SearchIndexFieldSync = 'search-index-field-sync',
   SearchIndexReconcile = 'search-index-reconcile',
+  SamlMetadataRefresh = 'saml-metadata-refresh',
 }
 
 // hourly; the processor deletes exports once their signed links (3h) have expired
 export const DATA_EXPORT_CLEAN_UP_CRON = '25 * * * *';
+
+// daily, off the hour (EE)
+export const SAML_METADATA_REFRESH_CRON = '23 3 * * *';
 
 export const SKIP_STORING_JOB_META = [
   JobTypes.HealthCheck,
@@ -155,6 +160,7 @@ export const SKIP_STORING_JOB_META = [
   JobTypes.BaseTrashCleanUp,
   JobTypes.OperationCleanup,
   JobTypes.CreditReaper,
+  JobTypes.SamlMetadataRefresh,
   JobTypes.AppRuntimePoolRefill,
   JobTypes.ResumeWorkflow,
   JobTypes.HeartbeatWorkflow,
@@ -167,6 +173,7 @@ export const SKIP_STORING_JOB_META = [
   JobTypes.ChatApproval,
   JobTypes.MailDispatch,
   JobTypes.MailOutboxRecovery,
+  JobTypes.AutomationEmailCleanup,
   JobTypes.MailScanner,
   JobTypes.TableSyncRun,
   JobTypes.HqRoadmapNotify,
@@ -266,6 +273,8 @@ export interface JobData {
   // context
   context: NcContext;
   user: Partial<UserType>;
+  // W3C traceparent of the request that queued the job (NC_TRACE)
+  ncTraceParent?: string;
 }
 
 export interface SearchIndexBuildJobData extends JobData {
@@ -509,6 +518,9 @@ export interface DataExportJobData extends JobData {
   exportAs: 'csv' | 'json' | 'excel' | 'ics';
   ncSiteUrl: string;
   locale?: string;
+  req?: Pick<NcRequest, 'user' | 'clientIp'>;
+  // GlobalGuard sets isPublicBase on a shared-base visitor, who has no id.
+  user: Partial<NcRequest['user']> & { isPublicBase?: boolean };
 }
 
 export interface InterfaceDataExportJobData extends JobData {
@@ -587,6 +599,8 @@ export interface ExecuteActionJobData extends JobData {
   modelId?: string;
   viewId?: string;
   scriptId: string;
+  /** The Script button field this run was started from, if any. */
+  buttonId?: string;
 }
 
 export interface ReseatSubscriptionJobData extends JobData {

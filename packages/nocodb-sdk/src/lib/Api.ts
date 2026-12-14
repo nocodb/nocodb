@@ -1055,6 +1055,7 @@ export interface WidgetUpdateReqV3Type {
     | WidgetOptionsBarChartV3Type
     | WidgetOptionsLineChartV3Type
     | WidgetOptionsScatterV3Type
+    | WidgetOptionsFunnelV3Type
     | (WidgetOptionsMetricV3Type &
         WidgetOptionsTextV3Type &
         WidgetOptionsIframeV3Type &
@@ -1062,7 +1063,8 @@ export interface WidgetUpdateReqV3Type {
         WidgetOptionsDonutChartV3Type &
         WidgetOptionsBarChartV3Type &
         WidgetOptionsLineChartV3Type &
-        WidgetOptionsScatterV3Type);
+        WidgetOptionsScatterV3Type &
+        WidgetOptionsFunnelV3Type);
   /** Display order of the widget. */
   order?: number;
   /** Position and size of the widget on the dashboard grid. */
@@ -1102,6 +1104,7 @@ export interface WidgetCreateReqV3Type {
     | WidgetOptionsBarChartV3Type
     | WidgetOptionsLineChartV3Type
     | WidgetOptionsScatterV3Type
+    | WidgetOptionsFunnelV3Type
     | (WidgetOptionsMetricV3Type &
         WidgetOptionsTextV3Type &
         WidgetOptionsIframeV3Type &
@@ -1109,7 +1112,8 @@ export interface WidgetCreateReqV3Type {
         WidgetOptionsDonutChartV3Type &
         WidgetOptionsBarChartV3Type &
         WidgetOptionsLineChartV3Type &
-        WidgetOptionsScatterV3Type);
+        WidgetOptionsScatterV3Type &
+        WidgetOptionsFunnelV3Type);
   /** Position and size of the widget on the dashboard grid. */
   position?: {
     /** Column position of the widget on the dashboard grid (0-indexed, left to right). e.g. 0 means the first column, 6 means starting at the 7th column. */
@@ -1162,7 +1166,7 @@ export interface WidgetReadV3Type {
   dashboard_id: string;
   /** Type of the widget. `gauge`, `table` and `pivot` widgets are returned here but cannot yet be created or updated through this API — create them in the dashboard editor. */
   type: 'chart' | 'metric' | 'gauge' | 'table' | 'pivot' | 'text' | 'iframe';
-  /** Widget configuration. Structure depends on widget type. The branches below cover `metric`, `text`, `iframe` and `chart` with `chart_type` pie, donut, bar, line or scatter. A `gauge`, `table` or `pivot` widget, or a chart with `chart_type: treemap`, is returned with an options shape that is not modelled here yet and matches the open branch instead. */
+  /** Widget configuration. Structure depends on widget type. The branches below cover `metric`, `text`, `iframe` and `chart` with `chart_type` pie, donut, bar, line, scatter or funnel. A `gauge`, `table` or `pivot` widget, or a chart with `chart_type: treemap`, is returned with an options shape that is not modelled here yet and matches the open branch instead. */
   options?:
     | WidgetOptionsMetricV3Type
     | WidgetOptionsPieChartV3Type
@@ -1170,6 +1174,7 @@ export interface WidgetReadV3Type {
     | WidgetOptionsBarChartV3Type
     | WidgetOptionsLineChartV3Type
     | WidgetOptionsScatterV3Type
+    | WidgetOptionsFunnelV3Type
     | WidgetOptionsTextV3Type
     | WidgetOptionsIframeV3Type
     | object
@@ -1179,6 +1184,7 @@ export interface WidgetReadV3Type {
         WidgetOptionsBarChartV3Type &
         WidgetOptionsLineChartV3Type &
         WidgetOptionsScatterV3Type &
+        WidgetOptionsFunnelV3Type &
         WidgetOptionsTextV3Type &
         WidgetOptionsIframeV3Type &
         object);
@@ -1252,6 +1258,44 @@ export interface WidgetOptionsTextV3Type {
     };
     /** Hex color (only for type=text). */
     color?: string;
+  };
+}
+
+/**
+ * Options for a funnel chart widget (type=chart, chart_type=funnel). One stage per option of a SingleSelect field, in the field's option order. In the widget data each stage carries `value` (0 for a stage with no records; null when its records have nothing to sum), `count`, `color` (the stage option's colour) and `conversion_from_previous` (a ratio, null for the first stage, for a `current` funnel, when either side is unknown, or when the previous value is 0 or less).
+ */
+export interface WidgetOptionsFunnelV3Type {
+  chart_type: 'funnel';
+  data_source?: 'table' | 'view' | 'filter';
+  data?: {
+    category?: {
+      /** SingleSelect field whose options are the stages. Records with an empty stage are not counted. */
+      field_id: string;
+      /** Option titles left out of the funnel, e.g. "Lost". */
+      excluded_stages?: string[];
+    };
+    value?: {
+      type: 'count' | 'summary';
+      /** Numeric field to sum. Required when type is 'summary'. */
+      field_id?: string;
+      /** Required when type is 'summary'. Only 'sum': conversion between stages needs an additive value. */
+      aggregation?: 'sum';
+    };
+    /** Which records a stage counts. 'reached' (default): records at this stage or any later one. 'current': records whose stage field holds this stage now. */
+    population?: 'current' | 'reached';
+  };
+  appearance?: {
+    size?: 'small' | 'medium' | 'large';
+    show_value_in_chart?: boolean;
+    show_conversion_in_chart?: boolean;
+    color_schema?:
+      | 'default'
+      | 'classic'
+      | 'vibrant'
+      | 'pastel'
+      | 'earth'
+      | 'monoBlue'
+      | 'custom';
   };
 }
 
@@ -2538,11 +2582,29 @@ export interface DataInsertResponseV3V3Type {
 }
 
 /**
+ * A conditional write's `expected` values no longer match.
+ */
+export interface RecordConflictErrorV3V3Type {
+  error?: 'ERR_RECORD_CONFLICT';
+  message?: string;
+  details?: {
+    records?: {
+      id: string | number;
+      /** The record's current values; absent when the caller can no longer read the record. */
+      fields?: Record<string, any>;
+      mismatched: string[];
+    }[];
+  };
+}
+
+/**
  * Single record delete request
  */
 export interface DataDeleteRequestV3V3Type {
   /** Record identifier */
   id: string | number;
+  /** Delete only if the record still holds these values, checked by the server under a row lock in the same transaction; otherwise nothing is written and the call answers 409. Keys are field names or ids, values are compared for equality as a read returns them (`null` or `[]` means empty). Fields stored on the record can be named (text, number, select, checkbox, date, JSON and user fields, plus `CreatedAt`/`UpdatedAt` — the record's `UpdatedAt` serves as its version, `null` until its first update; MySQL, SQL Server and Oracle store it to the second, so it is refused there); any of them also takes `{ "blank": true }` or `{ "notblank": true }`, named like the filter operators. A link field takes only `{ "blank": true }` (no linked records, e.g. link a many-to-one field only while it is empty) or `{ "notblank": true }`. A link condition holds against other conditional writes to the record; a plain link write (the links endpoint) to a has-many or many-to-many field doesn't wait for it. In a bulk call every condition must hold, or no record is written. */
+  expected?: Record<string, any>;
 }
 
 /**
@@ -2553,6 +2615,8 @@ export interface DataUpdateRequestV3V3Type {
   id: string | number;
   /** Record fields data to update */
   fields: Record<string, any>;
+  /** Update only if the record still holds these values, checked by the server under a row lock in the same transaction; otherwise nothing is written and the call answers 409. Keys are field names or ids, values are compared for equality as a read returns them (`null` or `[]` means empty). Fields stored on the record can be named (text, number, select, checkbox, date, JSON and user fields, plus `CreatedAt`/`UpdatedAt` — the record's `UpdatedAt` serves as its version, `null` until its first update; MySQL, SQL Server and Oracle store it to the second, so it is refused there); any of them also takes `{ "blank": true }` or `{ "notblank": true }`, named like the filter operators. A link field takes only `{ "blank": true }` (no linked records, e.g. link a many-to-one field only while it is empty) or `{ "notblank": true }`. To link records only while no other record has them (has-many, one-to-one), update them from the other table: set their link field back to this record with `{ "blank": true }` on it in `expected`. A link condition holds against other conditional writes to the record; a plain link write (the links endpoint) to a has-many or many-to-many field doesn't wait for it. Link conditions are refused on an update to a SQLite database, where links are written after the check. In a bulk call every condition must hold, or no record is written. */
+  expected?: Record<string, any>;
 }
 
 /**
@@ -5559,8 +5623,13 @@ export interface ApiTokenType {
 }
 
 export interface AbuseReportReqType {
-  resource_type: 'shared_view' | 'interface' | 'dashboard' | 'artifact';
-  /** Public share id of the resource */
+  resource_type:
+    | 'shared_view'
+    | 'interface'
+    | 'dashboard'
+    | 'artifact'
+    | 'automation_email';
+  /** Public share id of the resource, or an email report token */
   identifier: string;
   reason:
     | 'phishing'
@@ -8457,7 +8526,7 @@ export interface RollupColumnReqType {
    * Formula over `values` (the linked records' values), required when rollup_function is `formula`
    * @example SUM(values) * 1.1
    */
-  rollup_formula?: string;
+  rollup_formula?: string | null;
   /** UI DataType */
   uidt?: 'Rollup';
 }

@@ -66,14 +66,16 @@ const rolePermissions = {
     },
   },
   [WorkspaceUserRoles.EDITOR]: {
-    include: {},
+    include: {
+      // Mirrors the backend: Editor and above, like base invite links.
+      workspaceInviteLinkCreate: true,
+    },
   },
   [WorkspaceUserRoles.COMMENTER]: {
     include: {},
   },
   [WorkspaceUserRoles.VIEWER]: {
     include: {
-      workspaceInviteLinkCreate: true,
       workspaceCollaborators: true,
     },
   },

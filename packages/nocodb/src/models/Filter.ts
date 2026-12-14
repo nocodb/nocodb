@@ -32,6 +32,10 @@ import {
   setModelContext,
   throwMissingContext,
 } from '~/helpers/modelContext';
+import {
+  FILTER_OWNER_KEYS,
+  type FilterOwner,
+} from '~/helpers/filterOwnerHelpers';
 
 const logger = new Logger('Filter');
 
@@ -241,6 +245,41 @@ export default class Filter implements FilterType {
         );
   }
 
+  /**
+   * A filter's parent must be a group of the same owner (view, hook, column,
+   * widget, row colouring, RLS policy): children are read by `fk_parent_id`,
+   * so a cross-owner parent would make the filter part of another owner's
+   * tree. Every create and every move checks it here.
+   */
+  static async assertParentOfSameOwner(
+    context: NcContext,
+    filter: FilterOwner & { id?: string },
+    parentId: string,
+    ncMeta = Noco.ncMeta,
+  ) {
+    const parent = await ncMeta.metaGet2(
+      context.workspace_id,
+      context.base_id,
+      MetaTable.FILTER_EXP,
+      parentId,
+    );
+    if (
+      parent?.is_group &&
+      parent.id !== filter.id &&
+      FILTER_OWNER_KEYS.every(
+        (key) => (parent[key] ?? null) === (filter[key] ?? null),
+      )
+    ) {
+      return;
+    }
+    if (parent?.fk_rls_policy_id || filter.fk_rls_policy_id) {
+      NcError.get(context).forbidden(
+        'Row-level security policy filters can only be changed through the policy',
+      );
+    }
+    NcError.get(context).filterNotFound(parentId);
+  }
+
   public static async insert(
     context: NcContext,
     filter: Partial<
@@ -248,6 +287,14 @@ export default class Filter implements FilterType {
     >,
     ncMeta = Noco.ncMeta,
   ) {
+    if (filter.fk_parent_id) {
+      await this.assertParentOfSameOwner(
+        context,
+        filter,
+        filter.fk_parent_id,
+        ncMeta,
+      );
+    }
     const insertObj = extractProps(filter, [
       'id',
       'fk_view_id',
@@ -354,8 +401,9 @@ export default class Filter implements FilterType {
         context,
         {
           ...f,
+          // The parent's owner, every key of it: the parent check compares them all.
+          ...Object.fromEntries(FILTER_OWNER_KEYS.map((k) => [k, filter[k]])),
           fk_parent_id: row.id,
-          [referencedModelColName]: filter[referencedModelColName],
         },
         ncMeta,
       );
@@ -566,10 +614,35 @@ export default class Filter implements FilterType {
       'enabled',
     ]);
 
+    const current =
+      'fk_parent_id' in updateObj
+        ? await ncMeta.metaGet2(
+            context.workspace_id,
+            context.base_id,
+            MetaTable.FILTER_EXP,
+            id,
+          )
+        : null;
+    const movedFrom =
+      current &&
+      (current.fk_parent_id ?? null) !== (updateObj.fk_parent_id ?? null)
+        ? current
+        : null;
+
+    if (movedFrom && updateObj.fk_parent_id) {
+      await this.assertParentOfSameOwner(
+        context,
+        movedFrom,
+        updateObj.fk_parent_id,
+        ncMeta,
+      );
+    }
+
     if (!updateObj.meta) {
       updateObj.meta = {};
     }
     updateObj.meta = stringifyMetaProp(updateObj);
+
     // set meta
     const res = await ncMeta.metaUpdate(
       context.workspace_id,
@@ -591,6 +664,14 @@ export default class Filter implements FilterType {
       // filter with no child->parent pointers for `deepDel` to prune.
       const cacheKey = `${CacheScope.FILTER_EXP}:${id}`;
       try {
+        if (movedFrom) {
+          await this.clearMovedFilterLists(
+            context,
+            movedFrom,
+            updateObj.fk_parent_id,
+          );
+        }
+
         const cached = await NocoCache.get(
           context,
           cacheKey,
@@ -632,6 +713,39 @@ export default class Filter implements FilterType {
     }
 
     return res;
+  }
+
+  // Child lists are keyed by parent, so a move leaves the filter listed under
+  // its old group. Drop both groups' lists; they reload from the DB.
+  protected static async clearMovedFilterLists(
+    context: NcContext,
+    filter: Filter,
+    newParentId: string | null | undefined,
+  ) {
+    const owners: [FilterCacheScope, string | undefined][] = [
+      [FilterCacheScope.VIEW, filter.fk_view_id],
+      [FilterCacheScope.HOOK, filter.fk_hook_id],
+      [FilterCacheScope.PARENT_COLUMN, filter.fk_parent_column_id],
+      [FilterCacheScope.RLS_POLICY, filter.fk_rls_policy_id],
+      [FilterCacheScope.WIDGET, filter.fk_widget_id],
+    ];
+    const listKey = (...parts: string[]) =>
+      `${CacheScope.FILTER_EXP}:${parts.join(':')}:list`;
+
+    const keys: string[] = [];
+    for (const parentId of [filter.fk_parent_id, newParentId]) {
+      if (!parentId) continue;
+      keys.push(listKey(FilterCacheScope.PARENT, parentId));
+      for (const [scope, ownerId] of owners) {
+        if (ownerId) keys.push(listKey(scope, ownerId, parentId));
+      }
+    }
+    // The widget root list holds only top-level filters.
+    if (filter.fk_widget_id) {
+      keys.push(listKey(FilterCacheScope.WIDGET, filter.fk_widget_id));
+    }
+
+    if (keys.length) await NocoCache.del(context, keys);
   }
 
   static async delete(context: NcContext, id: string, ncMeta = Noco.ncMeta) {

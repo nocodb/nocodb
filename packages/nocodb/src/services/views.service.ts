@@ -28,6 +28,7 @@ import {
   viewWithoutShareSecrets,
 } from '~/helpers/publicViewSecrets';
 import { assertPersonalViewAllowed } from '~/helpers/checkPersonalViewFeature';
+import { assertCustomUrlAllowed } from '~/helpers/customUrlGate';
 import { isReplay } from '~/helpers/replayScope';
 import {
   assertViewConfigEditable,
@@ -818,6 +819,12 @@ export class ViewsService {
       id: view.fk_custom_url_id,
     });
 
+    await assertCustomUrlAllowed(
+      context,
+      param.sharedView.custom_url_path,
+      customUrl?.custom_path,
+    );
+
     // Update an existing custom URL if it exists
     if (customUrl?.id) {
       const original_path = await View.getSharedViewPath(context, view.id);
@@ -973,6 +980,10 @@ export class ViewsService {
           action: 'view_column_refresh',
           payload: {
             fk_view_id: param.viewId,
+            // `viewColumnList`'s rows; a list level's live elsewhere.
+            ...(param.levelId
+              ? {}
+              : { columns: await View.getColumns(context, param.viewId) }),
           },
         },
       },
@@ -1032,6 +1043,10 @@ export class ViewsService {
           action: 'view_column_refresh',
           payload: {
             fk_view_id: param.viewId,
+            // `viewColumnList`'s rows; a list level's live elsewhere.
+            ...(param.levelId
+              ? {}
+              : { columns: await View.getColumns(context, param.viewId) }),
           },
         },
       },
@@ -1104,7 +1119,10 @@ export class ViewsService {
         event: EventType.META_EVENT,
         payload: {
           action: 'view_column_refresh',
-          payload: { fk_view_id: param.viewId },
+          payload: {
+            fk_view_id: param.viewId,
+            columns: await View.getColumns(context, param.viewId, ncMeta),
+          },
         },
       },
       context.socket_id,

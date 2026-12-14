@@ -1017,11 +1017,12 @@ export class RelationManager {
         break;
       case RelationTypes.BELONGS_TO:
         {
-          const linkedHmRowObj = await this.getHmOrOoChildRow();
-
-          const oldParentRowId = linkedHmRowObj
-            ? linkedHmRowObj[childColumn.column_name]
-            : null;
+          // An FK-only update has already written the new FK; its old one is in prevData.
+          const oldParentRowId =
+            onlyUpdateAuditLogs && params.prevData
+              ? params.prevData[childColumn.title] ?? null
+              : (await this.getHmOrOoChildRow())?.[childColumn.column_name] ??
+                null;
           if (oldParentRowId) {
             await webhookHandler.addAffectedParentId(oldParentRowId);
             const [parentDisplayColumn, childDisplayColumn] = await Promise.all(

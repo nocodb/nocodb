@@ -118,6 +118,7 @@ export const getModelSchemas = (ctx: {
           ) || {}),
         },
       },
+      expected: expectedProperty('Update'),
     },
     required: ['id', 'fields'],
   },
@@ -132,7 +133,18 @@ export const getModelSchemas = (ctx: {
         description:
           'Record identifier (primary key value) for the record to be deleted',
       },
+      expected: expectedProperty('Delete'),
     },
     required: ['id'],
   },
+});
+
+const expectedProperty = (verb: 'Update' | 'Delete') => ({
+  type: 'object',
+  description: `${verb} only if the record still holds these values, checked by the server in the same transaction; otherwise nothing is written and the call answers 409. Keys are field names, values are compared for equality as a read returns them (\`null\` means empty; \`{ "blank": true }\` and \`{ "notblank": true }\` also work, and are the only forms a link field takes).${
+    verb === 'Update'
+      ? ' To link records only while no other record has them (has-many, one-to-one), update them from the other table with `{ "blank": true }` on their link field back.'
+      : ''
+  } \`UpdatedAt\` serves as the record's version, except on MySQL, SQL Server and Oracle, which store it to the second and refuse it. A link condition doesn't hold against a plain link write to a has-many or many-to-many field. In a bulk call every condition must hold, or no record is written.`,
+  additionalProperties: true,
 });

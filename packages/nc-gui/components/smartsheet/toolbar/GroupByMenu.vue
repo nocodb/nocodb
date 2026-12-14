@@ -110,10 +110,10 @@ const sharedLinkHiddenGroupFields = computed(() => {
 })
 
 // Views that persist the per-group enable/disable toggle (`group_by_enabled`).
-// Grid and Gantt accept the field on their *ColumnUpdate ops + view-column
-// schema; Timeline/List don't yet, so their toggle stays hidden.
+// Grid, Gantt and Timeline accept the field on their *ColumnUpdate ops + view-column
+// schema, Gallery on viewColumnUpdate; List doesn't, so its toggle stays hidden.
 const supportsGroupByEnabledToggle = computed(() =>
-  [ViewTypes.GRID, ViewTypes.GANTT, ViewTypes.GALLERY].includes(view.value?.type as ViewTypes),
+  [ViewTypes.GRID, ViewTypes.GALLERY, ViewTypes.GANTT, ViewTypes.TIMELINE].includes(view.value?.type as ViewTypes),
 )
 
 // All group-by column IDs for badge count and column filtering

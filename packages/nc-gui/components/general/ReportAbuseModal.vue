@@ -5,11 +5,14 @@ import {
   ABUSE_REPORT_EMAIL_MAX_LENGTH,
   ABUSE_REPORT_NAME_MAX_LENGTH,
   AbuseReportReason,
+  AbuseReportResourceType,
 } from 'nocodb-sdk'
 
 interface Props {
   visible: boolean
   target: AbuseReportTarget
+  /** The form on its own, for a page that is not behind a modal. */
+  inline?: boolean
 }
 
 const props = defineProps<Props>()
@@ -18,11 +21,28 @@ const emits = defineEmits(['update:visible'])
 
 const vVisible = useVModel(props, 'visible', emits)
 
+const modal = resolveComponent('NcModal')
+
+const wrapperProps = computed(() =>
+  props.inline
+    ? {}
+    : {
+        'visible': vVisible.value,
+        'onUpdate:visible': (visible: boolean) => (vVisible.value = visible),
+        'width': 'min(calc(100vw - 32px), 480px)',
+        'height': 'auto',
+        'wrapClassName': 'nc-report-abuse-modal-wrapper',
+      },
+)
+
 const { $api, $e } = useNuxtApp()
 
 const { t } = useI18n()
 
 const { productName } = useBranding()
+
+// The same form, worded for an email instead of a page.
+const isEmail = computed(() => props.target.resourceType === AbuseReportResourceType.AUTOMATION_EMAIL)
 
 const formRef = ref()
 
@@ -103,6 +123,10 @@ async function submit() {
   }
 }
 
+onMounted(() => {
+  if (props.inline) nextTick(() => nameInputRef.value?.focus())
+})
+
 watch(vVisible, (visible) => {
   if (visible) {
     nextTick(() => nameInputRef.value?.focus())
@@ -121,16 +145,15 @@ watch(vVisible, (visible) => {
 </script>
 
 <template>
-  <NcModal
-    v-model:visible="vVisible"
-    width="min(calc(100vw - 32px), 480px)"
-    height="auto"
-    wrap-class-name="nc-report-abuse-modal-wrapper"
-  >
-    <div class="flex flex-col gap-4 max-h-[80vh] overflow-y-auto nc-scrollbar-thin" data-testid="nc-report-abuse-modal">
+  <component :is="inline ? 'div' : modal" v-bind="wrapperProps">
+    <div
+      class="flex flex-col gap-4"
+      :class="{ 'max-h-[80vh] overflow-y-auto nc-scrollbar-thin': !inline }"
+      data-testid="nc-report-abuse-modal"
+    >
       <div class="flex items-center justify-between gap-2">
         <div class="text-base font-bold text-nc-content-gray-emphasis">{{ $t('labels.reportAbuse') }}</div>
-        <NcButton type="text" size="small" @click="vVisible = false">
+        <NcButton v-if="!inline" type="text" size="small" @click="vVisible = false">
           <GeneralIcon icon="close" />
         </NcButton>
       </div>
@@ -144,14 +167,14 @@ watch(vVisible, (visible) => {
             {{ $t('msg.info.abuseReport.thanksDescription', { productName }) }}
           </div>
         </div>
-        <div class="flex justify-end">
+        <div v-if="!inline" class="flex justify-end">
           <NcButton size="small" @click="vVisible = false">{{ $t('general.close') }}</NcButton>
         </div>
       </template>
 
       <template v-else>
         <div class="text-sm text-nc-content-gray-subtle">
-          {{ $t('msg.info.abuseReport.description', { productName }) }}
+          {{ $t(`msg.info.abuseReport.${isEmail ? 'emailDescription' : 'description'}`, { productName }) }}
         </div>
 
         <a-form ref="formRef" :model="form" :rules="rules" layout="vertical" class="nc-report-abuse-form" no-style>
@@ -187,12 +210,12 @@ watch(vVisible, (visible) => {
             />
           </a-form-item>
 
-          <a-form-item :label="$t('labels.abuseReport.details')" name="description">
+          <a-form-item :label="$t(`labels.abuseReport.${isEmail ? 'emailDetails' : 'details'}`)" name="description">
             <a-textarea
               v-model:value="form.description"
               class="!rounded-lg !text-sm nc-input-shadow nc-scrollbar-thin"
               :auto-size="{ minRows: 5, maxRows: 10 }"
-              :placeholder="$t('placeholder.abuseReportDetails')"
+              :placeholder="$t(`placeholder.${isEmail ? 'abuseReportEmailDetails' : 'abuseReportDetails'}`)"
               :maxlength="ABUSE_REPORT_DESCRIPTION_MAX_LENGTH"
               show-count
               data-testid="nc-report-abuse-details"
@@ -213,7 +236,7 @@ watch(vVisible, (visible) => {
         <NcAlert v-if="submitError" type="error" :description="submitError" data-testid="nc-report-abuse-error" />
 
         <div class="flex justify-end gap-2">
-          <NcButton type="secondary" size="small" :disabled="isSubmitting" @click="vVisible = false">
+          <NcButton v-if="!inline" type="secondary" size="small" :disabled="isSubmitting" @click="vVisible = false">
             {{ $t('general.cancel') }}
           </NcButton>
           <NcButton size="small" :loading="isSubmitting" data-testid="nc-report-abuse-submit" @click="submit">
@@ -222,7 +245,7 @@ watch(vVisible, (visible) => {
         </div>
       </template>
     </div>
-  </NcModal>
+  </component>
 </template>
 
 <style lang="scss" scoped>

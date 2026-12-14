@@ -1,5 +1,11 @@
 import { Injectable } from '@nestjs/common';
-import { AppEvents, EventType, ViewTypes } from 'nocodb-sdk';
+import {
+  AppEvents,
+  EventType,
+  hasMinimumRoleAccess,
+  ProjectRoles,
+  ViewTypes,
+} from 'nocodb-sdk';
 import type {
   FormUpdateReqType,
   UserType,
@@ -31,7 +37,10 @@ import { FormView, Model, Source, User, View } from '~/models';
 import NocoCache from '~/cache/NocoCache';
 import { CacheScope } from '~/utils/globals';
 import NocoSocket from '~/socket/NocoSocket';
-import { viewForBroadcast } from '~/helpers/publicViewSecrets';
+import {
+  formWithoutRecipients,
+  viewForBroadcast,
+} from '~/helpers/publicViewSecrets';
 
 const FORM_IMAGE_KEYS = ['banner_image_url', 'logo_url'] as const;
 
@@ -57,8 +66,16 @@ async function assertFormImagesOwned(
 export class FormsService {
   constructor(protected readonly appHooksService: AppHooksService) {}
 
-  async formViewGet(context: NcContext, param: { formViewId: string }) {
-    return await FormView.getWithInfo(context, param.formViewId);
+  // Imports pass no `req` and get the stored form.
+  async formViewGet(
+    context: NcContext,
+    param: { formViewId: string; req?: NcRequest },
+  ) {
+    const form = await FormView.getWithInfo(context, param.formViewId);
+    const user = param.req?.user;
+    return user && !hasMinimumRoleAccess(user, ProjectRoles.EDITOR)
+      ? formWithoutRecipients(form)
+      : form;
   }
 
   @TraceCommand(OperationName.formViewCreate)

@@ -14,7 +14,8 @@ import {
   renderIconButton,
   renderSingleLineText,
 } from '../utils/canvas'
-import { getSingleMultiselectColOptions, showFieldEditWarning } from '../utils/cell'
+import { getSingleMultiselectColOptions, renderAsCellLookupOrLtarValue, showFieldEditWarning } from '../utils/cell'
+import { PlainCellRenderer } from './Plain'
 import { CheckboxCellRenderer } from './Checkbox'
 import { CurrencyRenderer } from './Currency'
 import { DateCellRenderer } from './Date'
@@ -90,6 +91,102 @@ function getDisplaySelectColumn(displayColumn: ColumnType): ColumnType {
   return { ...displayColumn, extra }
 }
 
+const listEllipsisWidth = 15
+
+// One chip per value, laid out like a lookup cell's values (Lookup.ts handleRenderDefault)
+function renderFormulaList(
+  ctx: CanvasRenderingContext2D,
+  props: CellRendererOptions,
+  displayColumn: ColumnType,
+  items: unknown[],
+) {
+  const { x: _x, y: _y, width: _width, height, padding = 10, getColor, renderCell } = props
+  if (!items.length) return
+
+  let x = _x
+  let y = _y
+  let width = _width - listEllipsisWidth
+  const maxLines = rowHeightTruncateLines(height, true)
+  let line = 1
+  let count = 1
+  let truncated = false
+
+  ctx.save()
+  ctx.beginPath()
+  ctx.rect(_x, _y, _width - padding, height)
+  ctx.clip()
+
+  const itemProps: CellRendererOptions = {
+    ...props,
+    column: displayColumn,
+    isUnderLookup: true,
+    readonly: true,
+    formula: true,
+    height: rowHeightInPx['1']!,
+    padding: 10,
+    tag: {
+      renderAsTag: true,
+      tagBgColor: getColor(themeV4Colors.base.white),
+      tagHeight: 20,
+      tagBorderColor: getColor(themeV4Colors.gray['200']),
+      tagBorderWidth: 1,
+    },
+    textColor: getColor(themeV4Colors.gray['700']),
+  }
+
+  for (const item of items) {
+    const options = { ...itemProps, value: item, x, y, width }
+    const point = renderAsCellLookupOrLtarValue.includes(displayColumn.uidt as UITypes)
+      ? renderCell(ctx, displayColumn, options)
+      : PlainCellRenderer.render(ctx, options)
+
+    if (point?.x && !point?.nextLine) {
+      if (point.x >= _x + _width - padding * 4 - (line + 1 > maxLines && count < items.length ? 50 - listEllipsisWidth : 0)) {
+        if (line + 1 > maxLines) {
+          truncated = true
+          x = point.x + padding
+          break
+        }
+        x = _x
+        width = _width - listEllipsisWidth
+        y = point.y && y !== point.y && point.y - y >= 24 ? point.y : y + 24
+        line += 1
+      } else {
+        width = _x + _width - (point.x - 2 * 4) - padding * 2
+        x = point.x
+      }
+    } else {
+      if (line + 1 > maxLines) {
+        truncated = !point?.nextLine
+        break
+      }
+      x = _x
+      y += 24
+      width = _width
+      line += 1
+    }
+    count++
+  }
+
+  if (truncated && count < items.length && x !== _x) {
+    renderSingleLineText(ctx, {
+      x: x + padding,
+      y,
+      text: '...',
+      maxWidth: listEllipsisWidth,
+      textAlign: 'right',
+      verticalAlign: 'middle',
+      fontFamily: '500 13px Inter',
+      fillStyle: '#666',
+      height,
+    })
+  }
+
+  ctx.restore()
+
+  return { x, y }
+}
+
 export const FormulaCellRenderer: CellRenderer = {
   render: (ctx, props) => {
     const {
@@ -149,6 +246,12 @@ export const FormulaCellRenderer: CellRenderer = {
     if (colExtra?.display_type) {
       let displayColumn = getEffectiveDisplayColumn(colExtra, column)
       let displayValue = value
+
+      // `{Tasks}.{Amount}` lists one value per linked record, joined by the server
+      if (!parseProp(column.meta)?.display_type && isFormulaListResult(column)) {
+        const items = getFormulaListItems(value, displayColumn.uidt)
+        if (items) return renderFormulaList(ctx, props, displayColumn, items)
+      }
 
       if (colExtra.display_type === UITypes.SingleSelect || colExtra.display_type === UITypes.MultiSelect) {
         displayColumn = getDisplaySelectColumn(displayColumn)

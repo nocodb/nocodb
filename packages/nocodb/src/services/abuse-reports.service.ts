@@ -48,6 +48,8 @@ export interface ReportedResource {
   /** Noun used in the email, e.g. "form". */
   noun: string;
   workspaceTitle?: string;
+  /** Extra identifiers for the notification, e.g. what sent an email. */
+  origin?: string;
 }
 
 /** Share uuids are unique across workspaces, so lookups skip tenant scoping. */
@@ -437,6 +439,7 @@ export class AbuseReportsService {
         `Report ${report.id}`,
         `Resource ${report.resource_id}`,
         report.base_id && `Base ${report.base_id}`,
+        resource.origin,
       ]
         .filter(Boolean)
         .join(' · '),

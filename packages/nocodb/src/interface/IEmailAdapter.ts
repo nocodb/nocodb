@@ -12,6 +12,11 @@ interface XcEmail {
    */
   fromName?: string;
   replyTo?: string;
+  headers?: Record<string, string>;
+  /** Who actually receives the message, whatever its To/CC headers say. */
+  envelope?: { from?: string; to: string[] };
+  /** Extra SES `SendEmail` fields; other transports ignore it. */
+  ses?: { ConfigurationSetName?: string };
   to: string;
   subject: string;
   html?: string;

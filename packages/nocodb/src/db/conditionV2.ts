@@ -363,7 +363,13 @@ const parseConditionV2 = async (
     }
     if (!getModelContext(filter)) setModelContext(filter, context);
   }
-  const supportToggle = await Filter.supportToggle(baseModelSqlv2.context);
+  // A plan lookup, and this recurses per filter group: only resolve it when a
+  // filter handled in this call is flagged disabled, the only case it decides.
+  const supportToggle = (Array.isArray(_filter) ? _filter : [filter]).some(
+    (f) => f && isFilterDisabled(f, true),
+  )
+    ? await Filter.supportToggle(baseModelSqlv2.context)
+    : false;
   if (Array.isArray(_filter)) {
     // Drop null/undefined entries (e.g. a malformed `filterArr` such as
     // `[null]` spread in from a count/list query) and any disabled filters

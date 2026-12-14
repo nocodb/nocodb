@@ -125,6 +125,14 @@ const maxSelections = computed<number | null>({
 
 const isMaxSelectionsEnabled = ref(maxSelections.value !== null)
 
+// A type change resets meta, so the switch must follow it instead of staying on with no number
+watch(
+  () => vModel.value.uidt,
+  () => {
+    isMaxSelectionsEnabled.value = maxSelections.value !== null
+  },
+)
+
 function onMaxSelectionsToggle(enabled: boolean) {
   // off means no limit
   if (!enabled) maxSelections.value = null

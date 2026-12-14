@@ -4248,20 +4248,24 @@ class BaseModelSqlv2 implements IBaseModelSqlV2 {
       const agPkCol = this.model.primaryKeys.find((pk) => pk.meta?.ag);
 
       // Typecast: missing select options are added once, after every row
-      // has passed validation, so a rejected batch adds none.
+      // has passed validation and the cap check, so a rejected batch adds none.
+      const missingOptions = new Map<Column, Set<any>>();
       if (!raw && typecast) {
-        const missingOptions = new Map<Column, Set<any>>();
         for (const d of datas) {
-          await this.validate(d, columns, { typecast, missingOptions });
+          await this.validate(d, columns, {
+            typecast,
+            missingOptions,
+            skipMaxSelections: true,
+          });
         }
-        await this.appendCollectedOptions(missingOptions);
       }
 
       const preparedDatas = raw
         ? datas
         : await Promise.all(
             datas.map(async (d) => {
-              if (!typecast) await this.validate(d, columns);
+              if (!typecast)
+                await this.validate(d, columns, { skipMaxSelections: true });
               return this.model.mapAliasToColumn(
                 d,
                 this.clientMeta,
@@ -4434,6 +4438,25 @@ class BaseModelSqlv2 implements IBaseModelSqlV2 {
         }
       }
 
+      // New rows take the plain limit; matched rows may keep or shrink what
+      // they hold, as in bulkUpdate.
+      if (!raw) {
+        const previousByPk = new Map(
+          existingRecords.map((r) => [this.extractPksValues(r, true), r]),
+        );
+        for (const row of toInsert) {
+          this.validateMaxSelectionsOnInsert(columns, row);
+        }
+        for (const row of toUpdate) {
+          this.validateMaxSelectionsOnUpdate(
+            columns,
+            row,
+            previousByPk.get(this.extractPksValues(row, true)) ?? {},
+          );
+        }
+        await this.appendCollectedOptions(missingOptions);
+      }
+
       // V3 accepts inline link fields on upsert. Inserted rows reuse the same
       // preparator `bulkInsert` uses; it mutates `insertObj` with the FK for
       // BELONGS_TO / MANY_TO_ONE, so it has to run before the INSERT is built.
@@ -4497,7 +4520,8 @@ class BaseModelSqlv2 implements IBaseModelSqlV2 {
 
       if (toUpdate.length > 0) {
         for (const data of toUpdate) {
-          if (!raw) await this.validate(data, columns);
+          if (!raw)
+            await this.validate(data, columns, { skipMaxSelections: true });
           const pkValues = this.extractPksValues(data, true);
           updatedPks.push(pkValues);
           const wherePk = await this._wherePk(pkValues, true);
@@ -7467,8 +7491,7 @@ class BaseModelSqlv2 implements IBaseModelSqlV2 {
    * Checks every capped MultiSelect in an update payload (keyed by column name)
    * against the row it replaces (keyed by title). A value that does not grow an
    * over-limit cell is allowed, so the cell can be trimmed. Paths that validate
-   * before reading the stored row (insert, upsert, update-all) apply the plain
-   * limit.
+   * before reading the stored row (insert, update-all) apply the plain limit.
    */
   protected validateMaxSelectionsOnUpdate(
     columns: Column<any>[],
@@ -7482,6 +7505,16 @@ class BaseModelSqlv2 implements IBaseModelSqlV2 {
             ? prevRow[column.title]
             : prevRow[column.column_name],
       });
+    }
+  }
+
+  /** Checks every capped MultiSelect in a prepared row (keyed by column name) that is about to be inserted. */
+  protected validateMaxSelectionsOnInsert(
+    columns: Column<any>[],
+    data: Record<string, any>,
+  ) {
+    for (const column of columns) {
+      this.assertWithinMaxSelections(column, data?.[column.column_name]);
     }
   }
 

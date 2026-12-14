@@ -32,6 +32,8 @@ export interface McpToolAcl {
 export interface McpScopeTarget {
   baseId?: string;
   workspaceId?: string;
+  /** An organisation, for a `cloudOrg` op such as an org team. */
+  orgId?: string;
   /**
    * The interface page or interface an interface-scoped op targets. Its grant
    * can admit a caller who holds no base role.

@@ -1,17 +1,8 @@
 import { nanoid } from 'nanoid';
-import { match } from 'minimatch';
+import { ncTrace } from '~/helpers/ncTrace';
+import { isProfilerEnabled } from '~/helpers/profilerEnabled';
 
-// ENABLE_PROFILER: comma-separated globs of profiler ids; `*` is every id but `DEBUG:*`.
-export function isProfilerEnabled(id: string) {
-  const keys = process.env.ENABLE_PROFILER;
-  if (!keys) return false;
-  return keys
-    .split(',')
-    .map((k) => k.trim())
-    .some((k) =>
-      k === '*' ? !id.startsWith('DEBUG:') : match([id], k).length > 0,
-    );
-}
+export { isProfilerEnabled };
 
 export class Profiler {
   protected constructor(
@@ -21,6 +12,7 @@ export class Profiler {
     },
   ) {
     this.isEnabled = isProfilerEnabled(info.id);
+    if (ncTrace.enabled) this.stages = { t0: performance.now(), marks: [] };
 
     if (this.isEnabled) {
       console.time(this.getInfoId());
@@ -33,13 +25,33 @@ export class Profiler {
   }
   isEnabled = false;
 
+  // Stage timings for the trace, kept only while tracing is on.
+  private stages?: { t0: number; marks: Array<[string, number]> };
+
+  private markStage(message = 'log') {
+    if (!this.stages) return;
+    const now = performance.now();
+    const done = this.stages.marks.reduce((sum, [, ms]) => sum + ms, 0);
+    this.stages.marks.push([message, now - this.stages.t0 - done]);
+  }
+
   log(message?: string) {
+    this.markStage(message);
     if (this.isEnabled) {
       console.timeLog(this.getInfoId(), message);
     }
   }
 
   end() {
+    if (this.stages) {
+      const { t0, marks } = this.stages;
+      this.stages = undefined;
+      ncTrace.recordStages(
+        `profiler ${this.info.id}`,
+        performance.now() - t0,
+        marks,
+      );
+    }
     if (this.isEnabled) {
       console.timeEnd(this.getInfoId());
     }

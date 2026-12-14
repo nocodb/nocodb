@@ -348,8 +348,9 @@ export default class MCPToken implements MCPTokenType {
   /**
    * Record a base this credential itself created, so its own base pin does not
    * shut it out of it, and so `deleteBase` knows which bases it may remove.
+   * `created_workspaces` does the same for `deleteWorkspace`.
    *
-   * Only `created_bases` is written — never `scopes` — so a legacy credential
+   * Only that list is written — never `scopes` — so a legacy credential
    * stays the legacy credential it was: same authority, same reading, one more
    * base it can address. A scoped credential gains no reach from it: its
    * scopes, not this list, decide where it reaches.
@@ -358,9 +359,10 @@ export default class MCPToken implements MCPTokenType {
    * append, and the loser is a refusal the agent can report rather than a
    * widening nobody can see.
    */
-  public static async recordCreatedBase(
+  public static async recordCreated(
     token: MCPToken,
-    baseId: string,
+    field: 'created_bases' | 'created_workspaces',
+    id: string,
     ncMeta = Noco.ncMeta,
   ) {
     const stored: McpTokenStoredPermissions =
@@ -368,9 +370,9 @@ export default class MCPToken implements MCPTokenType {
         version: 1,
       };
 
-    if (stored.created_bases?.includes(baseId)) return;
+    if (stored[field]?.includes(id)) return;
 
-    stored.created_bases = [...(stored.created_bases ?? []), baseId];
+    stored[field] = [...(stored[field] ?? []), id];
 
     const context = MCPToken.metaContext(token);
     const permissions = JSON.stringify(stored);

@@ -33,6 +33,14 @@ function messageOf(body: Record<string, unknown> | undefined): string {
   );
 }
 
+/** A conflict's current records, so an agent can decide without re-reading. */
+function conflictRecordsOf(body: Record<string, any> | undefined): string {
+  const records = body?.details?.records;
+  return Array.isArray(records) && records.length
+    ? `\nCurrent records: ${JSON.stringify(records)}`
+    : '';
+}
+
 /** V3 is the message-rich variant — validation issues arrive folded in. */
 export function mcpErrorMessage(e: unknown): string {
   return messageOf(mapExceptionToResponse(e, NcApiVersion.V3).body);
@@ -41,5 +49,8 @@ export function mcpErrorMessage(e: unknown): string {
 /** A thrown error as an MCP tool result, never a raw `error.message`. */
 export function serializeMcpError(e: unknown): McpErrorResult {
   const mapped = mapExceptionToResponse(e, NcApiVersion.V3);
-  return mcpErrorResult(messageOf(mapped.body), mapped.status);
+  return mcpErrorResult(
+    messageOf(mapped.body) + conflictRecordsOf(mapped.body),
+    mapped.status,
+  );
 }

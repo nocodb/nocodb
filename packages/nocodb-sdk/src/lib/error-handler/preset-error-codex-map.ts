@@ -166,6 +166,26 @@ export const presetErrorCodexMap: Partial<
       `Cannot restore record — link conflict: ${details || 'unknown conflict'}`,
     code: 409,
   },
+  [NcErrorType.ERR_RECORD_CONFLICT]: {
+    message: (details: string) =>
+      `Record condition not met: ${details || 'the record has changed'}`,
+    code: 409,
+  },
+  [NcErrorType.ERR_IDEMPOTENCY_KEY_IN_USE]: {
+    message: () =>
+      `A request with this Idempotency-Key is still running. Retry it shortly.`,
+    code: 409,
+  },
+  [NcErrorType.ERR_IDEMPOTENCY_KEY_OUTCOME_UNKNOWN]: {
+    message: () =>
+      `The request with this Idempotency-Key did not record its result, so whether it wrote is unknown. Check the records, then send the request again with a new key if needed.`,
+    code: 409,
+  },
+  [NcErrorType.ERR_IDEMPOTENCY_KEY_MISMATCH]: {
+    message: () =>
+      `This Idempotency-Key was already used for a different request. Use a new key for a new request.`,
+    code: 422,
+  },
   [NcErrorType.ERR_RECORD_NOT_TRASHED]: {
     message: () =>
       `Cannot permanently delete active records that are not in trash`,
@@ -466,6 +486,11 @@ export const presetErrorCodexMap: Partial<
     message: (_workspaceId: string) =>
       'This workspace requires SSO-authenticated tokens. Please generate a new token after signing in with SSO',
     code: 403,
+  },
+  // 400 like any rejected refresh token: mobile clients match on that.
+  [NcErrorType.ERR_SESSION_SUPERSEDED]: {
+    message: () => 'Your session was ended from another device',
+    code: 400,
   },
   [NcErrorType.ERR_MFA_SETUP_REQUIRED]: {
     message: (_workspaceId: string) =>

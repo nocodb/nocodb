@@ -21,6 +21,46 @@ const unauthorized = { $ref: '#/components/responses/Unauthorized' };
 const forbidden = { $ref: '#/components/responses/Forbidden' };
 const notFound = { $ref: '#/components/responses/NotFound' };
 const unprocessable = { $ref: '#/components/responses/UnprocessableEntity' };
+const idempotencyKeyParam = {
+  name: 'Idempotency-Key',
+  in: 'header',
+  required: false,
+  schema: { type: 'string', maxLength: 255 },
+  description:
+    'Makes a retry safe: a repeat with the same key and request within 24 hours returns the first result instead of writing again. A request that never recorded its result answers 409 ERR_IDEMPOTENCY_KEY_OUTCOME_UNKNOWN after 10 minutes.',
+};
+const recordConflict = {
+  description:
+    "Conflict (`ERR_RECORD_CONFLICT`) — a record's `expected` values no longer match, so nothing was written. `details.records` lists each conflicting record's current `fields` and the `mismatched` field names.",
+  content: {
+    'application/json': {
+      schema: {
+        type: 'object',
+        properties: {
+          error: { type: 'string', enum: ['ERR_RECORD_CONFLICT'] },
+          message: { type: 'string' },
+          details: {
+            type: 'object',
+            properties: {
+              records: {
+                type: 'array',
+                items: {
+                  type: 'object',
+                  properties: {
+                    id: { oneOf: [{ type: 'string' }, { type: 'number' }] },
+                    fields: { type: 'object', additionalProperties: true },
+                    mismatched: { type: 'array', items: { type: 'string' } },
+                  },
+                  required: ['id', 'mismatched'],
+                },
+              },
+            },
+          },
+        },
+      },
+    },
+  },
+};
 
 const linkRecordIdSchema = {
   type: 'object',
@@ -84,6 +124,7 @@ export const getModelPaths = async (
             description:
               'Insert a new row in table by providing a key value pair object where key refers to the column alias. All the required fields should be included with payload excluding `autoincrement` and column with default value.',
             operationId: `${ctx.schemaName.toLowerCase()}-create`,
+            parameters: [idempotencyKeyParam],
             responses: {
               '200': {
                 description: 'OK',
@@ -133,6 +174,7 @@ export const getModelPaths = async (
           patch: {
             summary: `${ctx.tableName} update`,
             operationId: `${ctx.schemaName.toLowerCase()}-update`,
+            parameters: [idempotencyKeyParam],
             description:
               'Partial update row in table by providing a key value pair object where key refers to the column alias. You need to only include columns which you want to update.',
             responses: {
@@ -158,6 +200,7 @@ export const getModelPaths = async (
               '400': badRequest,
               '401': unauthorized,
               '403': forbidden,
+              '409': recordConflict,
               '422': unprocessable,
             },
             tags: [ctx.tableName],
@@ -184,6 +227,7 @@ export const getModelPaths = async (
           delete: {
             summary: `${ctx.tableName} delete`,
             operationId: `${ctx.schemaName.toLowerCase()}-delete`,
+            parameters: [idempotencyKeyParam],
             responses: {
               '200': {
                 description: 'OK',
@@ -214,6 +258,7 @@ export const getModelPaths = async (
               '400': badRequest,
               '401': unauthorized,
               '403': forbidden,
+              '409': recordConflict,
               '422': unprocessable,
             },
             tags: [ctx.tableName],

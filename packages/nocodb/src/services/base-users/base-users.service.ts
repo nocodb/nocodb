@@ -1,6 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import {
   AppEvents,
+  EventType,
   extractRolesObj,
   OrderedProjectRoles,
   OrgUserRoles,
@@ -36,6 +37,8 @@ import { MailService } from '~/services/mail/mail.service';
 import { ensureUserInDefaultWorkspace } from '~/helpers/verifyDefaultWorkspace';
 import { MailEvent } from '~/interface/Mail';
 import { emailAliasNotAllowedMessage, sanitizeEmail } from '~/utils/emailUtils';
+import { sanitizeBase } from '~/helpers/sanitizeBase';
+import NocoSocket from '~/socket/NocoSocket';
 
 @Injectable()
 export class BaseUsersService {
@@ -258,6 +261,17 @@ export class BaseUsersService {
             context,
           });
 
+          await this.broadcastBaseUserEvent(
+            context,
+            {
+              action: 'base_user_add',
+              baseId: param.baseId,
+              userId: invited.id,
+              base,
+            },
+            ncMeta,
+          );
+
           try {
             await this.mailService.sendMail(
               {
@@ -434,6 +448,17 @@ export class BaseUsersService {
           req: param.req,
           context,
         });
+
+        await this.broadcastBaseUserEvent(
+          context,
+          {
+            action: baseUser?.is_mapped ? 'base_user_update' : 'base_user_add',
+            baseId: param.baseId,
+            userId: user.id,
+            base,
+          },
+          ncMeta,
+        );
       }
     }
     if (emails.length === 1) {
@@ -664,6 +689,17 @@ export class BaseUsersService {
         req: param.req,
         context,
       });
+
+      await this.broadcastBaseUserEvent(
+        context,
+        {
+          action: 'base_user_update',
+          baseId: param.baseId,
+          userId: param.userId,
+          base,
+        },
+        param.afterCommit ? Noco.ncMeta : ncMeta,
+      );
     };
     if (param.afterCommit) param.afterCommit(postCommit);
     else await postCommit();
@@ -912,6 +948,13 @@ export class BaseUsersService {
       req: param.req,
       context,
     });
+
+    await this.broadcastBaseUserEvent(
+      context,
+      { action: 'base_user_remove', baseId: base_id, userId: param.userId },
+      ncMeta,
+    );
+
     return true;
   }
 
@@ -1059,6 +1102,77 @@ export class BaseUsersService {
     }
 
     return true;
+  }
+
+  // The base broadcast skips anyone without access, so a user who just lost
+  // theirs gets a copy of their own.
+  protected async broadcastBaseUserEvent(
+    context: NcContext,
+    params: {
+      action: 'base_user_add' | 'base_user_update' | 'base_user_remove';
+      baseId: string;
+      userId: string;
+      base?: Base;
+    },
+    ncMeta = Noco.ncMeta,
+  ) {
+    const { action, baseId, userId, base } = params;
+
+    const row: Partial<BaseUser> & {
+      invite_token?: string;
+      workspace_roles?: string;
+    } = (await BaseUser.get(context, baseId, userId, ncMeta)) ?? {};
+    // invite_token completes a pending invitee's signup; members must not see it.
+    const { invite_token: _inviteToken, ...rest } = row;
+    const baseUser = { ...rest, base_id: baseId, fk_user_id: userId };
+
+    const event = {
+      event: EventType.USER_EVENT,
+      payload: {
+        action,
+        payload:
+          action === 'base_user_add'
+            ? { baseUser, base: sanitizeBase(base) }
+            : action === 'base_user_update' && base
+            ? // The base too, so a member granted access can list it.
+              { ...baseUser, base: sanitizeBase(base) }
+            : baseUser,
+      },
+    };
+
+    await NocoSocket.broadcastEventToBaseUsers(
+      context,
+      event,
+      context.socket_id,
+    );
+
+    // Their open sockets keep rooms from the old access until re-resolved.
+    if (action !== 'base_user_add') {
+      NocoSocket.resubscribeUsers(context, [userId]).catch((e) =>
+        this.logger.error(e?.message, e?.stack),
+      );
+    }
+
+    const role = row.roles ?? WorkspaceRolesToProjectRoles[row.workspace_roles];
+    // An add carries the base itself, which a no-access invitee may not see.
+    if (
+      action !== 'base_user_add' &&
+      (!role || role === ProjectRoles.NO_ACCESS)
+    ) {
+      NocoSocket.broadcastEventToUser(
+        userId,
+        {
+          event: EventType.USER_EVENT,
+          payload: {
+            action,
+            payload: baseUser,
+            baseId,
+            workspaceId: context.workspace_id,
+          },
+        },
+        context.socket_id,
+      );
+    }
   }
 
   protected isUserManagementRestricted(_params: {

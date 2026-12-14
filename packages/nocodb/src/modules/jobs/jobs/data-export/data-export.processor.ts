@@ -6,7 +6,9 @@ import { Injectable, Logger } from '@nestjs/common';
 import dayjs from 'dayjs';
 import utc from 'dayjs/plugin/utc';
 import timezone from 'dayjs/plugin/timezone';
+import { extractRolesObj, ProjectRoles } from 'nocodb-sdk';
 import type { Job } from 'bull';
+import type { NcContext } from '~/interface/config';
 
 dayjs.extend(utc);
 dayjs.extend(timezone);
@@ -14,9 +16,12 @@ import { type DataExportJobData } from '~/interface/Jobs';
 import { elapsedTime, initTime } from '~/modules/jobs/helpers';
 import { ExportService } from '~/modules/jobs/jobs/export-import/export.service';
 import { createCharsetEncodeStream } from '~/modules/jobs/jobs/data-export/csv-encoding';
-import { Base, Model, PresignedUrl, View } from '~/models';
+import { Base, Model, Permission, PresignedUrl, User, View } from '~/models';
 import { NcError } from '~/helpers/catchError';
 import NcPluginMgrv2 from '~/helpers/NcPluginMgrv2';
+import { assertTableDataDownloadAllowed } from '~/helpers/tableDataDownloadPermission';
+import { roleAllowsPermission } from '~/helpers/roleAllowsPermission';
+import rolePermissions from '~/utils/acl';
 
 function getViewTitle(view: View) {
   return view?.title;
@@ -28,13 +33,58 @@ export class DataExportProcessor {
 
   constructor(private readonly exportService: ExportService) {}
 
+  // Access is checked when the export is queued; it can be revoked while the job waits.
+  private async assertRequesterCanStillExport(
+    context: NcContext,
+    { modelId, user }: Pick<DataExportJobData, 'modelId' | 'user'>,
+  ) {
+    let current: Record<string, any>;
+
+    if (user?.isPublicBase) {
+      // Shared-base visitor: no user id; roles come from the share, which may have been disabled.
+      const base = await Base.get(context, context.base_id);
+      const shareRoles =
+        base?.uuid && !base.default_role ? extractRolesObj(base.roles) : null;
+      current = { ...user, roles: shareRoles, base_roles: shareRoles };
+    } else {
+      if (!user?.id) {
+        NcError.get(context).forbidden('Unauthorized access');
+      }
+
+      current = await User.getWithRoles(context, user.id, {
+        baseId: context.base_id,
+        workspaceId: context.workspace_id,
+      });
+    }
+
+    // Same rule as @Acl('dataList'), App Users included.
+    const baseRoles = extractRolesObj(current?.base_roles) ?? {};
+    const canRead =
+      !baseRoles[ProjectRoles.APP_USER] &&
+      Object.entries(baseRoles).some(
+        ([role, hasRole]) =>
+          hasRole && roleAllowsPermission(rolePermissions[role], 'dataList'),
+      );
+
+    if (!canRead) {
+      NcError.get(context).forbidden('You no longer have access to this base');
+    }
+
+    // The queued context carries the permission list from request time.
+    await assertTableDataDownloadAllowed(context, {
+      modelId,
+      user: current,
+      permissions: await Permission.list(context, context.base_id),
+    });
+  }
+
   async job(job: Job<DataExportJobData>) {
     const {
       context,
       options,
       modelId,
       viewId,
-      user: _user,
+      user,
       exportAs,
       ncSiteUrl,
       locale,
@@ -47,6 +97,10 @@ export class DataExportProcessor {
       exportAs !== 'ics'
     )
       NcError.notImplemented(`Export as ${exportAs}`);
+
+    if (!options?.isPublicExport) {
+      await this.assertRequesterCanStillExport(context, { modelId, user });
+    }
 
     const hrTime = initTime();
 

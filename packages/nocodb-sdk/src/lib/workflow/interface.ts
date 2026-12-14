@@ -231,6 +231,7 @@ interface WorkflowExecutionListFilter {
   from?: string;
   to?: string;
   retriesOnly?: boolean;
+  excludeTests?: boolean;
   // Finished runs that took at least this long.
   minDurationMs?: number;
   // Failed or cancelled runs that no retry points at yet.
@@ -347,6 +348,8 @@ interface IWorkflowExecution {
   started_at?: string;
   finished?: boolean;
 
+  /** An editor test of one node, not a run of the published workflow. */
+  is_test?: boolean;
   status: WorkflowExecutionStatus;
 
   // When to resume if paused

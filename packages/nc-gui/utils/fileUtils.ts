@@ -52,7 +52,6 @@ const officeExt = [
   ...wordExt,
   ...excelExt,
   ...presentationExt,
-  ...zipExt,
   'css',
   'html',
   'php',

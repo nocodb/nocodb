@@ -76,6 +76,10 @@ export class UniqueConstraintViolationError extends BadRequestV2 {
   }
   value: string;
   fieldName: string;
+  /** The record that already holds the value, when the caller can read it. */
+  details?: {
+    records: Array<{ id: unknown; fields?: Record<string, unknown> }>;
+  };
 }
 
 export class TestConnectionError extends NcBaseError {

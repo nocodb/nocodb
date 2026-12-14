@@ -1,6 +1,14 @@
 import type { Api } from 'nocodb-sdk'
 import { type AxiosRequestConfig, type InternalAxiosRequestConfig, isAxiosError } from 'axios'
 import { markErrorPayloadShown } from '~/lib/ncMessage'
+import {
+  MOBILE_CHALLENGE_HEADER,
+  MOBILE_REDIRECT_HEADER,
+  MOBILE_TOUCH_HEADER,
+  getMobileHandoff,
+  holdMobileHandoffCode,
+  isMobileHandoffSignInUrl,
+} from '~/lib/mobileHandoff'
 
 declare module 'axios' {
   interface AxiosRequestConfig {
@@ -104,6 +112,8 @@ function signinUrlForCurrentPage() {
   return `/signin?continueAfterSignIn=${encodeURIComponent(path)}`
 }
 
+const mobileHandoffKey = Symbol('mobileHandoffKey')
+
 export function addAxiosInterceptors(api: Api<any>, skipSocket = false) {
   const state = useGlobal()
   const router = useRouter()
@@ -140,12 +150,27 @@ export function addAxiosInterceptors(api: Api<any>, skipSocket = false) {
 
     if (config.url && SESSION_ROTATION_URL.test(config.url)) startSessionRotation(config)
 
+    // A sign-in for the mobile app asks for a code, not a web session: that would end the
+    // user's other web session.
+    const handoff = isMobileHandoffSignInUrl(config.url) ? getMobileHandoff() : null
+    if (handoff) {
+      config.headers[MOBILE_CHALLENGE_HEADER] = handoff.challenge
+      config.headers[MOBILE_REDIRECT_HEADER] = handoff.redirectUri
+      if (navigator.maxTouchPoints > 1) config.headers[MOBILE_TOUCH_HEADER] = '1'
+      config[mobileHandoffKey] = handoff
+    }
     return config
   })
 
   axiosInstance.interceptors.response.use(
     (response) => {
       settleSessionRotation(response.config)
+
+      // The answer goes on to its caller, which sends the user to the approve page (`mobileHandoffReturn`).
+      const handoff = response?.config?.[mobileHandoffKey]
+      if (handoff && typeof response.data?.code === 'string' && !response.data.token) {
+        holdMobileHandoffCode(handoff, response.data.code, response.data.email)
+      }
       return response
     },
     async (error) => {
@@ -313,7 +338,7 @@ export function addAxiosInterceptors(api: Api<any>, skipSocket = false) {
           : typeof (refreshTokenError as { status?: unknown } | null)?.status === 'number'
 
         if (!(refreshTokenError instanceof SharedExecutionError) && refreshServerRejected) {
-          await signOutOnce()
+          if (sentToken) await signOutOnce()
           return Promise.reject(error)
         }
 
@@ -322,7 +347,9 @@ export function addAxiosInterceptors(api: Api<any>, skipSocket = false) {
       }
 
       if (!token) {
-        await signOutOnce()
+        // Sent without a session: there is none to end, and a sign-out would undo a sign-in on its
+        // way, such as a mobile hand-off (a code for the approve page, not a session).
+        if (sentToken) await signOutOnce()
         return Promise.reject(error)
       }
 

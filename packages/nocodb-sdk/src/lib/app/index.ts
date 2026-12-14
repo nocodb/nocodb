@@ -110,6 +110,7 @@ export * from './connection';
 export * from './routine';
 export * from './theme';
 export * from './publish';
+export * from './repo';
 export * from './team';
 export * from './workspaceApps';
 

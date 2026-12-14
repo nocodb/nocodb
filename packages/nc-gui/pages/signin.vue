@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { RuleObject } from 'ant-design-vue/es/form'
+import { dropStaleMobileHandoff, mobileHandoffReturn } from '~/lib/mobileHandoff'
 
 definePageMeta({
   requiresAuth: false,
@@ -8,7 +9,7 @@ definePageMeta({
 
 const route = useRoute()
 
-const { signIn: _signIn, appInfo } = useGlobal()
+const { signIn: _signIn, appInfo, signedIn } = useGlobal()
 
 const { productName } = useBranding()
 
@@ -59,7 +60,11 @@ async function signIn() {
   const wasLastUsed = isLastUsed('email')
 
   api.auth.signin(form).then(
-    async ({ token }) => {
+    async (response) => {
+      // Signed in for the mobile app: no session, the response goes to the approve page.
+      if (mobileHandoffReturn(response)) return
+
+      const { token } = response
       commitAuthMethod('email')
       _signIn(token!)
 
@@ -84,11 +89,70 @@ function signInWithProvider(method: 'google' | 'oidc', url: string) {
 }
 
 const hasProviders = computed(() => !!appInfo.value.googleAuthEnabled || !!appInfo.value.oidcAuthEnabled)
+
+onBeforeMount(() => dropStaleMobileHandoff(route.query.continueAfterSignIn))
+
+// the mobile app's "Continue with Google" lands here; start Google instead of asking again.
+const isGoogleAutoStarting = ref(!signedIn.value && canClaimMobileAuthGoogleStart(route.query))
+
+const isGoogleAutoStartShown = computed(() => isGoogleAutoStarting.value && !!appInfo.value.googleAuthEnabled)
+
+// the auto-start has handed off to Google; the browser may still be on this page
+let isGoogleRedirecting = false
+
+onMounted(() => {
+  if (!isGoogleAutoStarting.value) return
+
+  if (!appInfo.value.googleAuthEnabled || signedIn.value || !claimMobileAuthGoogleStart(route.query)) {
+    isGoogleAutoStarting.value = false
+    return
+  }
+
+  isGoogleRedirecting = true
+  signInWithProvider('google', `${appInfo.value.ncSiteUrl}/auth/google`)
+})
+
+function cancelGoogleAutoStart() {
+  cancelMobileAuthGoogleStart(route.query, isGoogleRedirecting)
+  isGoogleRedirecting = false
+  isGoogleAutoStarting.value = false
+}
+
+// back from Google into a page restored from the bfcache
+useEventListener(window, 'pageshow', (e: PageTransitionEvent) => {
+  if (e.persisted) isGoogleAutoStarting.value = false
+})
 </script>
 
 <template>
   <NuxtLayout>
     <AuthShell
+      v-if="isGoogleAutoStartShown"
+      data-testid="nc-auth-google-auto-start"
+      class="nc-form-signin"
+      :title="$t('labels.auth.signInTitle', { product: productName })"
+      loading
+    >
+      <div class="flex flex-col items-center lg:items-start gap-6">
+        <div
+          class="w-full flex items-center justify-center lg:justify-start gap-3 rounded-lg border-1 border-nc-border-gray-medium bg-nc-bg-default px-4 py-3.5 text-body text-nc-content-gray"
+        >
+          <GeneralLoader size="large" class="text-nc-content-brand" />
+          {{ $t('labels.auth.continuingWithGoogle') }}
+        </div>
+        <button
+          type="button"
+          class="nc-auth-link text-body"
+          data-testid="nc-auth-google-auto-start-cancel"
+          @click="cancelGoogleAutoStart"
+        >
+          {{ $t('labels.auth.useAnotherMethod') }}
+        </button>
+      </div>
+    </AuthShell>
+
+    <AuthShell
+      v-else
       data-testid="nc-form-signin"
       class="signin nc-form-signin"
       :title="$t('labels.auth.signInTitle', { product: productName })"

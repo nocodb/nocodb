@@ -153,7 +153,7 @@ const columns = computed(() => {
     const baseId = (meta.value as TableType)?.base_id
     const levelMeta = getMetaByKey(baseId, levelTableId)
     if (levelMeta?.columns) {
-      return (levelMeta.columns as ColumnType[]).filter((column) => isSearchableColumn(column))
+      return (levelMeta.columns as ColumnType[]).filter((column) => isSearchableField(column))
     }
   }
   return (meta.value as TableType)?.columns?.filter((column) => isSearchableField(column)) ?? []

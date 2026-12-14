@@ -189,6 +189,16 @@ const checkboxGroupKey = ({
 // Split groups read every linked record at once, up to this many.
 const SPLIT_GROUP_MAX = 10000;
 
+// A title can equal another field's column_name (after a rename); the title wins.
+export const findColumnByTitleOrName = <
+  T extends Pick<Column, 'title' | 'column_name'>,
+>(
+  columns: T[],
+  name: string,
+) =>
+  columns.find((c) => c.title === name) ??
+  columns.find((c) => c.column_name === name);
+
 export const groupBy = (baseModel: IBaseModelSqlV2, logger: Logger) => {
   // knex drops `nulls` for a raw expression, so pg/Oracle would put NULL last
   // on asc. Spell the clause out so groups order like row sorts (NULL smallest).
@@ -473,9 +483,9 @@ export const groupBy = (baseModel: IBaseModelSqlV2, logger: Logger) => {
     const selectors = [];
     const groupBySelectors = [];
     const getAlias = getAliasGenerator('__nc_gb');
-    const _subGroupColumn = columns.find(
-      (c) =>
-        c.title === subGroupColumnName || c.column_name === subGroupColumnName,
+    const _subGroupColumn = findColumnByTitleOrName(
+      columns,
+      subGroupColumnName,
     );
 
     // A shared-view caller must not group by a column the view hides — grouping
@@ -501,10 +511,7 @@ export const groupBy = (baseModel: IBaseModelSqlV2, logger: Logger) => {
       String(args.split_values) !== 'false' &&
       !args.column_name.includes(',')
     ) {
-      const column = columns.find(
-        (c) =>
-          c.column_name === args.column_name || c.title === args.column_name,
-      );
+      const column = findColumnByTitleOrName(columns, args.column_name);
       if (
         column &&
         isLinksOrLTAR(column) &&
@@ -519,9 +526,7 @@ export const groupBy = (baseModel: IBaseModelSqlV2, logger: Logger) => {
     }
 
     const processColumn = async (col: string, isSubGroup: boolean = false) => {
-      let column = columns.find(
-        (c) => c.column_name === col || c.title === col,
-      );
+      let column = findColumnByTitleOrName(columns, col);
       if (!column) {
         NcError.get(baseModel.context).fieldNotFound(col);
       }
@@ -1193,9 +1198,9 @@ export const groupBy = (baseModel: IBaseModelSqlV2, logger: Logger) => {
       args.column_name &&
       !args.column_name.includes(',')
     ) {
-      const column = (await baseModel.model.getColumns()).find(
-        (c) =>
-          c.column_name === args.column_name || c.title === args.column_name,
+      const column = findColumnByTitleOrName(
+        await baseModel.model.getColumns(),
+        args.column_name,
       );
       if (
         column &&
@@ -1240,9 +1245,7 @@ export const groupBy = (baseModel: IBaseModelSqlV2, logger: Logger) => {
     // todo: refactor and avoid duplicate code
     await Promise.all(
       args.column_name.split(',').map(async (col) => {
-        let column = columns.find(
-          (c) => c.column_name === col || c.title === col,
-        );
+        let column = findColumnByTitleOrName(columns, col);
         if (!column) {
           NcError.get(baseModel.context).fieldNotFound(col);
         }

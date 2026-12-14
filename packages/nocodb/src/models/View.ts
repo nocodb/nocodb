@@ -22,6 +22,7 @@ import { isSupportedDisplayValueColumn } from 'nocodb-sdk';
 import type {
   BoolType,
   ColumnReqType,
+  ColumnType,
   ExpandedFormModeType,
   FilterType,
   NcRequest,
@@ -2704,20 +2705,34 @@ export default class View implements ViewType {
         },
       },
     );
-    const view_columns_meta = [];
-
-    // get column meta for each view column
-    for (const col of view_columns) {
-      const col_meta = await ncMeta.metaGet2(
+    // Batched, not one read per view column: a view keeps rows for trashed
+    // columns, so per-row reads grew with every column ever deleted.
+    const liveColumns = new Map<string, ColumnType>();
+    const columnIds = [
+      ...new Set(view_columns.map((col) => col.fk_column_id).filter(Boolean)),
+    ];
+    // Chunked to stay under SQLite's bound-parameter limit.
+    for (let i = 0; i < columnIds.length; i += 500) {
+      const chunk = await ncMeta.metaList2(
         context.workspace_id,
         context.base_id,
         MetaTable.COLUMNS,
-        col.fk_column_id,
-        undefined,
-        notDeletedXcCondition,
+        {
+          xcCondition: {
+            _and: [
+              { id: { in: columnIds.slice(i, i + 500) } },
+              notDeletedXcCondition,
+            ],
+          },
+        },
       );
-      if (col_meta) view_columns_meta.push(col_meta);
+      for (const col of chunk) liveColumns.set(col.id, col);
     }
+
+    // Same order as the view, so the first display value column in view order wins.
+    const view_columns_meta = view_columns
+      .map((col) => liveColumns.get(col.fk_column_id))
+      .filter(Boolean);
 
     const primary_value_column_meta = view_columns_meta.find((col) => col.pv);
 
@@ -3073,10 +3088,16 @@ export default class View implements ViewType {
     const target = VIEW_COLUMN_META_TABLE[view.type];
     const viewColumnIds: Record<string, string> = {};
     if (target) {
-      for (const insertObj of insertObjs) {
-        insertObj.id =
-          replayedViewColumnId(view.id, insertObj.fk_column_id) ??
-          (await ncMeta.genNanoid(target));
+      const replayed = insertObjs.map((o) =>
+        replayedViewColumnId(view.id, o.fk_column_id),
+      );
+      const newIds = await ncMeta.genNanoids(
+        target,
+        replayed.filter((id) => id == null).length,
+      );
+      let nextId = 0;
+      for (const [i, insertObj] of insertObjs.entries()) {
+        insertObj.id = replayed[i] ?? newIds[nextId++];
         recordViewColumnId(
           view.id,
           insertObj.fk_column_id,
@@ -3241,6 +3262,15 @@ export default class View implements ViewType {
     ) {
       insertObj.attachment_mode_column_id =
         copyFromView.attachment_mode_column_id;
+    }
+
+    if (
+      isEE &&
+      inheritFromSource &&
+      insertObj.row_coloring_mode == null &&
+      copyFromView.row_coloring_mode
+    ) {
+      insertObj.row_coloring_mode = copyFromView.row_coloring_mode;
     }
 
     if (isEE) {

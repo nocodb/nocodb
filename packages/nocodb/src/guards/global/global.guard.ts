@@ -5,6 +5,7 @@ import { lastValueFrom, Observable } from 'rxjs';
 import type { Request } from 'express';
 import type { ExecutionContext } from '@nestjs/common';
 import { JwtStrategy } from '~/strategies/jwt.strategy';
+import { ncTrace } from '~/helpers/ncTrace';
 import { getApiTokenFromHeader } from '~/helpers';
 
 @Injectable()
@@ -25,7 +26,9 @@ export class GlobalGuard extends AuthGuard(['jwt']) {
 
     if (req.headers?.['xc-auth'] || useSessionCookie) {
       try {
-        result = await this.extractBoolVal(super.canActivate(context));
+        result = await ncTrace.span('auth.jwt', null, () =>
+          this.extractBoolVal(super.canActivate(context)),
+        );
         if (result && req.context) {
           req.context.user = {
             id: req.user.id,
@@ -45,7 +48,9 @@ export class GlobalGuard extends AuthGuard(['jwt']) {
       let canActivate = false;
       try {
         const guard = new (AuthGuard('authtoken'))(context);
-        canActivate = await this.extractBoolVal(guard.canActivate(context));
+        canActivate = await ncTrace.span('auth.token', null, () =>
+          this.extractBoolVal(guard.canActivate(context)),
+        );
       } catch {}
 
       // If API token validation failed and we have a Bearer token, try OAuth token validation
@@ -55,8 +60,8 @@ export class GlobalGuard extends AuthGuard(['jwt']) {
       ) {
         try {
           const oauthGuard = new (AuthGuard('oauth-token'))(context);
-          canActivate = await this.extractBoolVal(
-            oauthGuard.canActivate(context),
+          canActivate = await ncTrace.span('auth.oauth', null, () =>
+            this.extractBoolVal(oauthGuard.canActivate(context)),
           );
         } catch {}
       }

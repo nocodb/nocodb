@@ -6,7 +6,7 @@ import {
 } from 'nocodb-sdk';
 import type { ZodError } from 'zod';
 import type { ErrorObject } from 'ajv';
-import type { NcErrorArgs } from 'nocodb-sdk';
+import type { NcErrorArgs, SessionEndReason } from 'nocodb-sdk';
 import { defaultLimitConfig } from '~/helpers/extractLimitAndOffset';
 import { generateReadablePermissionErr } from '~/utils/acl';
 
@@ -38,12 +38,38 @@ export class NcZodError extends NcBaseErrorv2 {
 
   errors: ZodError[];
 }
+const sessionEndedMessages: Record<SessionEndReason, string> = {
+  signed_in_elsewhere:
+    'You were signed out because your account was signed in on another device',
+  password_changed: 'You were signed out because your password was changed',
+  signed_out_others: 'You were signed out from another device',
+  mfa_changed:
+    'You were signed out because two-factor authentication was changed',
+};
+
 export class NcErrorV1 extends NcErrorBase {
   constructor() {
     super();
     this.errorCodex.setErrorCodex(NcErrorType.ERR_INVALID_LIMIT_VALUE, {
       message: `Limit value should be between ${defaultLimitConfig.limitMin} and ${defaultLimitConfig.limitMax}`,
       code: 422,
+    });
+  }
+
+  // The one refresh failure that ends a session; clients match on the reason.
+  invalidRefreshToken(message: string): never {
+    throw this.errorCodex.generateError(NcErrorType.ERR_INVALID_REQUEST_BODY, {
+      params: message,
+      details: { reason: 'invalid_refresh_token' },
+    });
+  }
+
+  // A refresh token whose session a newer sign-in ended; clients must not
+  // silently re-authenticate (Cognito would restart the sign-in loop).
+  sessionSuperseded(endReason: SessionEndReason): never {
+    throw this.errorCodex.generateError(NcErrorType.ERR_SESSION_SUPERSEDED, {
+      customMessage: sessionEndedMessages[endReason],
+      details: { reason: 'invalid_refresh_token', endedBy: endReason },
     });
   }
 

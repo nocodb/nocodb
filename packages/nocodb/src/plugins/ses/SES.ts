@@ -43,7 +43,7 @@ export default class SES implements IEmailAdapter {
       const from = fromName
         ? { name: fromName, address: emailAddressOnly(this.input.from) }
         : this.input.from;
-      await this.transporter.sendMail({ ...rest, from });
+      return this.transporter.sendMail({ ...rest, from });
     }
   }
 

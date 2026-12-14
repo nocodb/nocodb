@@ -12,6 +12,7 @@ import XcMigrationSourcev0 from '~/meta/migrations/XcMigrationSourcev0';
 import XcMigrationSource from '~/meta/migrations/XcMigrationSource';
 import XcMigrationSourcev2 from '~/meta/migrations/XcMigrationSourcev2';
 import { XKnex } from '~/db/CustomKnex';
+import { markMetaKnex } from '~/helpers/perf/perfTripwires';
 import {
   applyMysqlConnectionDefaults,
   applyMysqlTypeCast,
@@ -68,6 +69,7 @@ export class MetaService {
       // CE reads its default data source through this knex
       applyMysqlTypeCast(metaDbConfig, { decimalsOnly: true });
       this._knex = XKnex(metaDbConfig);
+      markMetaKnex(this._knex);
     }
     this.trx = trx;
     this.nested = nested;
@@ -195,6 +197,8 @@ export class MetaService {
       [MetaTable.API_TOKENS]: 'tkn',
       [MetaTable.INVITE_LINKS]: 'invl',
       [MetaTable.ABUSE_REPORTS]: 'abr',
+      [MetaTable.AUTOMATION_EMAIL_SENDS]: 'aes',
+      [MetaTable.IDEMPOTENCY_KEYS]: 'idk',
       [MetaTable.EXTENSIONS]: 'ext',
       [MetaTable.BASE_VARIABLES]: 'bv',
       [MetaTable.BASE_VARIABLE_ENV_VALUES]: 'bvv',
@@ -267,6 +271,7 @@ export class MetaService {
       [MetaTable.CHAT_MESSAGES]: 'cm',
       [MetaTable.CHAT_ARTIFACTS]: 'cha',
       [MetaTable.FACTORY_REPOS]: 'fr',
+      [MetaTable.APP_REPOS]: 'aprp',
       [MetaTable.FACTORY_MACHINE_VERSIONS]: 'fmv',
       [MetaTable.FACTORY_MACHINES]: 'fmac',
       [MetaTable.COMPUTE_INSTANCES]: 'cpi',
@@ -305,6 +310,12 @@ export class MetaService {
     return `${prefix}${
       target === MetaTable.WORKSPACE ? nanoidWorkspace() : nanoidv2()
     }`;
+  }
+
+  public async genNanoids(target: string, count: number): Promise<string[]> {
+    const ids: string[] = [];
+    for (let i = 0; i < count; i++) ids.push(await this.genNanoid(target));
+    return ids;
   }
 
   // private connection: XKnex;
@@ -469,9 +480,14 @@ export class MetaService {
       commonProps.base_id = base_id;
     }
 
-    for (const d of Array.isArray(data) ? data : [data]) {
-      const id =
-        d?.id || (ignoreIdGeneration ? null : await this.genNanoid(target));
+    const rows = Array.isArray(data) ? data : [data];
+    const newIds = ignoreIdGeneration
+      ? []
+      : await this.genNanoids(target, rows.filter((d) => !d?.id).length);
+    let nextId = 0;
+
+    for (const d of rows) {
+      const id = d?.id || (ignoreIdGeneration ? null : newIds[nextId++]);
       const tempObj = {
         ...d,
         ...(ignoreIdGeneration ? {} : { id }),

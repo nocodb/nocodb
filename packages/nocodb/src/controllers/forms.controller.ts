@@ -27,9 +27,11 @@ export class FormsController {
   async formViewGet(
     @TenantContext() context: NcContext,
     @Param('formViewId') formViewId: string,
+    @Req() req: NcRequest,
   ) {
     const formViewData = await this.formsService.formViewGet(context, {
       formViewId,
+      req,
     });
     return formViewData;
   }

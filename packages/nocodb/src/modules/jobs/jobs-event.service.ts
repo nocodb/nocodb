@@ -17,6 +17,7 @@ import {
   JobStatus,
   SKIP_STORING_JOB_META,
 } from '~/interface/Jobs';
+import { failedJobResult } from '~/modules/jobs/helpers';
 import { Job } from '~/models';
 import { RootScopes } from '~/utils/globals';
 import { PubSubRedis } from '~/redis/pubsub-redis';
@@ -129,7 +130,7 @@ export class JobsEventService {
       job.id.toString(),
       {
         status: JobStatus.FAILED,
-        result: error?.data,
+        result: failedJobResult(error),
       },
     )
       .catch((updateError) => {

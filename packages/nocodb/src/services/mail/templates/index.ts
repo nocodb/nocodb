@@ -9,6 +9,7 @@ import FormSubmission from '~/services/mail/templates/form-submission';
 import WorkspaceInvite from '~/services/mail/templates/workspace-invite';
 import AbuseReport from '~/services/mail/templates/abuse-report';
 import AbuseReportDigest from '~/services/mail/templates/abuse-report-digest';
+import MobileSignIn from '~/services/mail/templates/mobile-sign-in';
 
 export {
   Welcome,
@@ -22,4 +23,5 @@ export {
   WorkspaceInvite,
   AbuseReport,
   AbuseReportDigest,
+  MobileSignIn,
 };

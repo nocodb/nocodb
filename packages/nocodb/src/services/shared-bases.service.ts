@@ -5,6 +5,7 @@ import type { NcContext, NcRequest } from '~/interface/config';
 import { AppHooksService } from '~/services/app-hooks/app-hooks.service';
 import { validatePayload } from '~/helpers';
 import { NcError } from '~/helpers/catchError';
+import { assertCustomUrlAllowed } from '~/helpers/customUrlGate';
 import { Base, CustomUrl } from '~/models';
 
 @Injectable()
@@ -55,8 +56,16 @@ export class SharedBasesService {
 
     await Base.update(context, base.id, data);
 
+    // A regenerated uuid would leave an existing custom URL on the old link.
+    if (base.fk_custom_url_id) {
+      await CustomUrl.update(base.fk_custom_url_id, {
+        original_path: `/base/${data.uuid}`,
+      });
+    }
+
     data.url = this.getUrl({
       base,
+      uuid: data.uuid,
       siteUrl: param.siteUrl,
     });
 
@@ -115,10 +124,18 @@ export class SharedBasesService {
         })
       : undefined;
 
+    await assertCustomUrlAllowed(
+      context,
+      param.custom_url_path,
+      customUrl?.custom_path,
+    );
+
+    // First share of the base: mint the uuid now so the URL and custom URL use it.
+    const uuid = base.uuid || uuidv4();
+    const original_path = `/base/${uuid}`;
+
     // Update an existing custom URL if it exists
     if (customUrl?.id) {
-      const original_path = `/base/${base.uuid}`;
-
       if (param.custom_url_path) {
         // Prepare updated fields conditionally
         const updates: Partial<CustomUrl> = {
@@ -140,9 +157,6 @@ export class SharedBasesService {
       }
     } else if (param.custom_url_path) {
       // Insert a new custom URL if it doesn't exist
-
-      const original_path = `/base/${base.uuid}`;
-
       customUrl = await CustomUrl.insert({
         fk_workspace_id: base.fk_workspace_id,
         base_id: base.id,
@@ -152,7 +166,7 @@ export class SharedBasesService {
     }
 
     const data: any = {
-      uuid: base.uuid || uuidv4(),
+      uuid,
       // Shared bases have no password feature — force it null (see create).
       password: null,
       roles,
@@ -163,6 +177,7 @@ export class SharedBasesService {
 
     data.url = this.getUrl({
       base,
+      uuid,
       siteUrl: param.siteUrl,
     });
 
@@ -179,7 +194,15 @@ export class SharedBasesService {
     return data;
   }
 
-  private getUrl({ base, siteUrl: _siteUrl }: { base: Base; siteUrl: string }) {
+  private getUrl({
+    base,
+    uuid,
+    siteUrl: _siteUrl,
+  }: {
+    base: Base;
+    uuid: string;
+    siteUrl: string;
+  }) {
     let siteUrl = _siteUrl;
 
     const baseDomain = process.env.NC_BASE_HOST_NAME;
@@ -188,7 +211,7 @@ export class SharedBasesService {
       siteUrl = `https://${base['fk_workspace_id']}.${baseDomain}`;
     }
 
-    return `${siteUrl}/base/${base.uuid}`;
+    return `${siteUrl}/base/${uuid}`;
   }
 
   async disableSharedBaseLink(

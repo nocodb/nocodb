@@ -376,10 +376,11 @@ export class MailService {
     const { payload, mailEvent } = params;
 
     // Validate NC_SITE_URL is configured for events that generate URLs
-    // FORM_SUBMISSION and ABUSE_REPORT are exempt — they build no links
+    // FORM_SUBMISSION, ABUSE_REPORT and MOBILE_SIGN_IN build no links
     if (
       mailEvent !== MailEvent.FORM_SUBMISSION &&
-      mailEvent !== MailEvent.ABUSE_REPORT
+      mailEvent !== MailEvent.ABUSE_REPORT &&
+      mailEvent !== MailEvent.MOBILE_SIGN_IN
     ) {
       if (!(await this.ensurePublicUrl(ncMeta))) return false;
     }
@@ -436,6 +437,22 @@ export class MailService {
                   baseId: base.id,
                 }),
               },
+              branding,
+            ),
+          });
+          break;
+        }
+        case MailEvent.MOBILE_SIGN_IN: {
+          const { user } = payload;
+
+          await this.dispatchAndLog(mailerAdapter, ncMeta, {
+            event: mailEvent,
+            fk_user_id: user.id,
+            to: user.email,
+            subject: 'New sign-in on the mobile app',
+            html: await this.renderMail(
+              'MobileSignIn',
+              { email: user.email },
               branding,
             ),
           });

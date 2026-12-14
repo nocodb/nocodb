@@ -1,7 +1,6 @@
 import { z } from 'zod';
 import {
   compileStructuredFilter,
-  IS_WITHIN_COMPARISON_SUB_OPS,
   resolveFieldRef as resolveStructuredFieldRef,
   STRUCTURED_FILTER_OPERATORS,
   STRUCTURED_FILTER_SUB_OPERATORS,
@@ -27,8 +26,8 @@ const leafSchema = z.object({
       'Date/DateTime fields only, and required there for every comparison: how the value is read. ' +
         'A rollup returning a date (min/max over a Date field) takes one too. ' +
         "Use 'exactDate' with value '2026-06-01' for a calendar date; 'today'/'yesterday'/'oneWeekAgo' take no value; " +
-        "'daysAgo'/'daysFromNow' take a number. With operator isWithin use one of: " +
-        `${IS_WITHIN_COMPARISON_SUB_OPS.join(', ')}.`,
+        "'daysAgo'/'daysFromNow' take a number. With operator isWithin use a past*/next* period " +
+        "(e.g. 'pastWeek', 'nextNumberOfDays'), a this/last/nextCalendar* value, or 'dateRange'.",
     ),
   value: z
     .union([

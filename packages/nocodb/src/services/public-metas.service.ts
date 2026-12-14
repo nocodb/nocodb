@@ -41,7 +41,10 @@ import {
   projectRelatedMetas,
   unmarkDisplayValueHop,
 } from '~/helpers/relatedMetaProjection';
-import { withoutViewSecrets } from '~/helpers/publicViewSecrets';
+import {
+  formWithoutRecipients,
+  withoutViewSecrets,
+} from '~/helpers/publicViewSecrets';
 import {
   getViewExposedColumnIds,
   resolveViewVisibleColumns,
@@ -323,12 +326,8 @@ export class PublicMetasService {
     // attaches every sibling view on the table.
     publicView.model = withoutViewSecrets(publicView.model);
 
-    // Form views store an `email` recipient map (which base collaborators get
-    // submission emails) — builder-only config that must never reach the
-    // unauthenticated public form. Strip it from the copy (a fresh nested
-    // object, so the loaded/cached FormView instance is left untouched).
-    if (publicView.type === ViewTypes.FORM && publicView.view) {
-      publicView.view = { ...publicView.view, email: undefined };
+    if (publicView.type === ViewTypes.FORM) {
+      publicView.view = formWithoutRecipients(publicView.view);
     }
 
     return publicView;

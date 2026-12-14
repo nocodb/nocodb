@@ -43,6 +43,7 @@ export const baseSettingsTabToSlug: Record<string, string> = {
   'app-assistant': 'app-assistant',
   'app-api': 'app-api',
   'app-versions': 'app-versions',
+  'app-github': 'app-github',
   'app-danger-zone': 'app-danger-zone',
   'skills': 'skills',
   'personal-agents': 'personal-agents',
@@ -108,6 +109,8 @@ export const appSettingsNav: {
     testId: 'app-versions',
     production: true,
   },
+  // The source, not the serving app: pushed from the draft on every build.
+  { tab: 'app-github', label: 'labels.appGithub.title', icon: 'ncGithub', testId: 'app-github' },
   { tab: 'app-danger-zone', label: 'labels.dangerZone', icon: 'ncAlertTriangle', testId: 'app-danger-zone' },
 ]
 

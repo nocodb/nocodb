@@ -4,6 +4,7 @@ import {
   AppEvents,
   comparisonOpList,
   EventType,
+  extractRolesObj,
   MetaEventType,
 } from 'nocodb-sdk';
 import type { FilterReqType, FilterType, UITypes, UserType } from 'nocodb-sdk';
@@ -18,14 +19,13 @@ import { validatePayload } from '~/helpers';
 import { NcError } from '~/helpers/catchError';
 import { assertViewConfigEditable } from '~/helpers/viewLockHelpers';
 import { assertDateFiltersReadable } from '~/helpers/filterVerify';
-import {
-  FILTER_OWNER_KEYS,
-  withFilterOwner,
-} from '~/helpers/filterOwnerHelpers';
+import { withFilterOwner } from '~/helpers/filterOwnerHelpers';
 import NocoSocket from '~/socket/NocoSocket';
 import { Column, Filter, Hook, View } from '~/models';
 import Noco from '~/Noco';
 import { MetaTable } from '~/utils/globals';
+import rolePermissions from '~/utils/acl';
+import { roleAllowsPermission } from '~/helpers/roleAllowsPermission';
 import { TraceCommand } from '~/decorators/trace-command.decorator';
 import { OperationName } from '~/command-registry/op-names';
 
@@ -161,17 +161,20 @@ export class FiltersService {
       });
     }
 
-    NocoSocket.broadcastEvent(
-      context,
-      {
-        event: EventType.META_EVENT,
-        payload: {
-          action: 'filter_delete',
-          payload: filter,
+    // RLS policy filters are owner-only: not broadcast to the base.
+    if (!filter.fk_rls_policy_id) {
+      NocoSocket.broadcastEvent(
+        context,
+        {
+          event: EventType.META_EVENT,
+          payload: {
+            action: 'filter_delete',
+            payload: filter,
+          },
         },
-      },
-      context.socket_id,
-    );
+        context.socket_id,
+      );
+    }
 
     if (viewWebhookManager) {
       (
@@ -264,17 +267,19 @@ export class FiltersService {
       newEntity: filter,
     });
 
-    NocoSocket.broadcastEvent(
-      context,
-      {
-        event: EventType.META_EVENT,
-        payload: {
-          action: 'filter_create',
-          payload: filter,
+    if (!filter.fk_rls_policy_id) {
+      NocoSocket.broadcastEvent(
+        context,
+        {
+          event: EventType.META_EVENT,
+          payload: {
+            action: 'filter_create',
+            payload: filter,
+          },
         },
-      },
-      context.socket_id,
-    );
+        context.socket_id,
+      );
+    }
 
     if (viewWebhookManager) {
       (
@@ -330,7 +335,7 @@ export class FiltersService {
       },
     ]);
 
-    // A new parent must be a group of the same owner (view, hook, column, ...).
+    // Filter.update checks the new parent is a group of the same owner.
     if (
       param.filter.fk_parent_id &&
       param.filter.fk_parent_id !== filter.fk_parent_id
@@ -340,13 +345,7 @@ export class FiltersService {
         param.filter.fk_parent_id,
         ncMeta,
       );
-      if (
-        !parent?.is_group ||
-        parent.id === filter.id ||
-        !FILTER_OWNER_KEYS.every(
-          (key) => (parent[key] ?? null) === (filter[key] ?? null),
-        )
-      ) {
+      if (!parent) {
         NcError.get(context).filterNotFound(param.filter.fk_parent_id);
       }
 
@@ -428,17 +427,19 @@ export class FiltersService {
       );
     }
 
-    NocoSocket.broadcastEvent(
-      context,
-      {
-        event: EventType.META_EVENT,
-        payload: {
-          action: 'filter_update',
-          payload: { ...filter, ...param.filter },
+    if (!filter.fk_rls_policy_id) {
+      NocoSocket.broadcastEvent(
+        context,
+        {
+          event: EventType.META_EVENT,
+          payload: {
+            action: 'filter_update',
+            payload: { ...filter, ...param.filter },
+          },
         },
-      },
-      context.socket_id,
-    );
+        context.socket_id,
+      );
+    }
 
     if (viewWebhookManager) {
       (
@@ -536,17 +537,19 @@ export class FiltersService {
         ncMeta,
       );
 
-      NocoSocket.broadcastEvent(
-        context,
-        {
-          event: EventType.META_EVENT,
-          payload: {
-            action: 'filter_update',
-            payload: after,
+      if (!after.fk_rls_policy_id) {
+        NocoSocket.broadcastEvent(
+          context,
+          {
+            event: EventType.META_EVENT,
+            payload: {
+              action: 'filter_update',
+              payload: after,
+            },
           },
-        },
-        context.socket_id,
-      );
+          context.socket_id,
+        );
+      }
 
       updated.push(res);
     }
@@ -564,6 +567,8 @@ export class FiltersService {
     context: NcContext,
     param: { filterId: string; req?: NcRequest },
   ) {
+    const parent = await Filter.get(context, param.filterId);
+    this.assertFilterReadable(context, parent, param.req);
     return Filter.parentFilterList(context, {
       parentId: param.filterId,
     });
@@ -574,7 +579,24 @@ export class FiltersService {
     param: { filterId: string; req?: NcRequest },
   ) {
     const filter = await Filter.get(context, param.filterId);
+    this.assertFilterReadable(context, filter, param.req);
     return filter;
+  }
+
+  // Viewers read a view's filters, as `filterList` lets them. Filters of a
+  // webhook, policy, button or link field stay with roles that may edit them.
+  protected assertFilterReadable(
+    context: NcContext,
+    filter: Filter | undefined,
+    req?: NcRequest,
+  ) {
+    if (!filter || filter.fk_view_id) return;
+    const roles = extractRolesObj(req?.user?.base_roles) ?? {};
+    const canEdit = Object.entries(roles).some(
+      ([role, has]) =>
+        has && roleAllowsPermission(rolePermissions[role], 'filterUpdate'),
+    );
+    if (!canEdit) NcError.get(context).genericNotFound('Filter', filter.id);
   }
 
   async filterList(

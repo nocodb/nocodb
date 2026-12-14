@@ -24,6 +24,7 @@ enum MailEvent {
   BASE_INVITE = 'BASE_INVITE',
   APP_INVITE = 'APP_INVITE',
   WELCOME = 'WELCOME',
+  MOBILE_SIGN_IN = 'MOBILE_SIGN_IN',
   FORM_SUBMISSION = 'FORM_SUBMISSION',
   ABUSE_REPORT = 'ABUSE_REPORT',
   RESET_PASSWORD = 'RESET_PASSWORD', //OSS
@@ -228,6 +229,10 @@ type MailParams =
     }
   | {
       mailEvent: MailEvent.WELCOME;
+      payload: WelcomePayload;
+    }
+  | {
+      mailEvent: MailEvent.MOBILE_SIGN_IN;
       payload: WelcomePayload;
     }
   | {

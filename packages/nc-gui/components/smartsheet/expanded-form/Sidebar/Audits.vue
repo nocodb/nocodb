@@ -3,7 +3,7 @@ import { type AuditType, PlanLimitTypes, type TableType } from 'nocodb-sdk'
 import dayjs from 'dayjs'
 import type { IconMapKey } from '#imports'
 
-type TimelineEventKind = 'created' | 'trashed' | 'restored'
+type TimelineEventKind = 'created' | 'trashed' | 'restored' | 'clicked'
 
 type TimelineItem =
   | { type: 'day'; key: string; label: string }
@@ -128,12 +128,14 @@ const EVENT_OP_TYPES: Record<string, TimelineEventKind> = {
   DATA_BULK_SOFT_DELETE: 'trashed',
   DATA_RESTORE: 'restored',
   DATA_BULK_RESTORE: 'restored',
+  DATA_BUTTON_INVOKE: 'clicked',
 }
 
 const EVENT_ICONS: Record<TimelineEventKind, IconMapKey> = {
   created: 'ncPlus',
   trashed: 'ncTrash',
   restored: 'ncRotateCcw',
+  clicked: 'cellButton',
 }
 
 // One person's edits within this many minutes of the group's first edit share a header.
@@ -184,11 +186,6 @@ function timeLabel(audit: AuditType) {
   return timeAgo(audit.created_at!)
 }
 
-// The header names the agent too, so edits made through an agent group apart from direct ones.
-function agentId(audit: AuditType) {
-  return safeJsonParse(audit.details as string)?.agent?.id ?? null
-}
-
 const timeline = computed(() => {
   const items: TimelineItem[] = []
   let lastDay = ''
@@ -216,7 +213,8 @@ const timeline = computed(() => {
       group &&
       first &&
       first.user === audit.user &&
-      agentId(first) === agentId(audit) &&
+      // The header names the agent or automation too, so their edits group apart from direct ones.
+      auditOriginKey(first) === auditOriginKey(audit) &&
       at.diff(auditTime(first.created_at), 'minute') <= GROUP_GAP_MINUTES
     ) {
       group.audits.push(audit)
@@ -237,9 +235,15 @@ function initialValueCount(audit: AuditType) {
   return isSyncedTable.value ? keys.filter((key) => !isSyncSystemColumnTitle(key)).length : keys.length
 }
 
-function eventText(kind: TimelineEventKind) {
+function eventText(kind: TimelineEventKind, audit: AuditType) {
   if (kind === 'created') return t('labels.audit.createdThisRecord')
   if (kind === 'trashed') return t('labels.audit.trashedThisRecord')
+  if (kind === 'clicked') {
+    const click = auditButtonInvoke(audit)
+    return t(click?.error ? 'labels.audit.clickedButtonFailed' : 'labels.audit.clickedButton', {
+      button: click?.button_title ?? '',
+    })
+  }
   return t('labels.audit.restoredThisRecord')
 }
 
@@ -338,7 +342,8 @@ function linkChanges(audit: AuditType) {
                         : $t('labels.agentPersonal.viaAnAgent')
                     }}
                   </span>
-                  {{ eventText(item.kind) }}
+                  <GeneralAuditWorkflowVia :audit="item.audit" class="font-weight-500 text-nc-content-gray-muted" />
+                  {{ eventText(item.kind, item.audit) }}
                   <span class="text-nc-content-gray-muted" aria-hidden="true">·</span>
                   <NcTooltip class="inline text-xs text-nc-content-gray-muted">
                     <template #title>{{ parseStringDateTime(item.audit.created_at) }}</template>
@@ -389,6 +394,7 @@ function linkChanges(audit: AuditType) {
                         : $t('labels.agentPersonal.viaAnAgent')
                     }}
                   </span>
+                  <GeneralAuditWorkflowVia :audit="item.audits[0]!" class="font-weight-500 text-nc-content-gray-muted" />
                 </div>
                 <NcTooltip class="flex-none text-xs text-nc-content-gray-muted">
                   <template #title>{{ parseStringDateTime(item.audits[0]!.created_at) }}</template>

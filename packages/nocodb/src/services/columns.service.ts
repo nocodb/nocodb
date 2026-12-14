@@ -31,6 +31,7 @@ import {
   NcApiVersion,
   NcBaseError,
   ncIsNull,
+  ncIsNullOrUndefined,
   ncIsUndefined,
   normalizeMaxSelections,
   type OperationSource,
@@ -373,8 +374,7 @@ function validateMaxSelectionsMeta(
 
   const requested = parseProp(meta)?.[MULTI_SELECT_MAX_SELECTIONS_META_KEY];
   if (
-    !ncIsUndefined(requested) &&
-    !ncIsNull(requested) &&
+    !ncIsNullOrUndefined(requested) &&
     requested !== '' &&
     normalizeMaxSelections(requested) === null
   ) {

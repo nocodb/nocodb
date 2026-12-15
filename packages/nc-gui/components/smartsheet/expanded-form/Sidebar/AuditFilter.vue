@@ -9,7 +9,7 @@ const showFields = computed(() => fieldOptions.value.length > 1 || auditFilter.v
 
 const showPeople = computed(() => personOptions.value.length > 1 || auditFilter.value.people.length > 0)
 
-const filterOption = (input: string, option: any) => option.label?.toLowerCase()?.includes(input.toLowerCase())
+const filterOption = (input: string, option: { label?: string }) => !!option.label?.toLowerCase().includes(input.toLowerCase())
 </script>
 
 <template>
@@ -104,7 +104,9 @@ const filterOption = (input: string, option: any) => option.label?.toLowerCase()
         </div>
 
         <div class="pt-2.5 border-t-1 border-nc-border-gray-light text-bodySm text-nc-content-gray-muted">
-          {{ $t('labels.audit.filterShowing', { shown: filteredAudits.length, total: visibleAudits.length }) }}
+          {{
+            $t('labels.audit.filterShowing', { shown: filteredAudits.length, total: visibleAudits.length }, visibleAudits.length)
+          }}
         </div>
       </div>
     </template>

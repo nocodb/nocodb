@@ -4857,7 +4857,7 @@
       "viaAnAutomation": "via an automation",
       "viaButton": "via {button}",
       "viaAButton": "via a button",
-      "filterShowing": "Showing {shown} of {total} loaded changes",
+      "filterShowing": "Showing {shown} of {total} loaded change | Showing {shown} of {total} loaded changes",
       "noChangesMatch": "No changes match",
       "noChangesMatchHint": "None of the loaded changes match this filter. Load earlier changes, or clear the filter.",
       "showAllChanges": "Show all changes"

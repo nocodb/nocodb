@@ -45,9 +45,10 @@ export function useRecordAuditFilter() {
   const options = computed(() => getRecordAuditFilterOptions(visibleAudits.value, isHiddenField.value))
 
   const fieldOptions = computed(() =>
-    options.value.fields.map(({ title }) => ({
+    options.value.fields.map(({ title, count }) => ({
       value: title,
       label: title,
+      count,
       column: meta.value?.columns?.find((column: ColumnType) => column.title === title),
     })),
   )

@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { type AuditType, PlanLimitTypes, type TableType } from 'nocodb-sdk'
+import { type AuditType, PlanLimitTypes } from 'nocodb-sdk'
 import dayjs from 'dayjs'
+import { RECORD_AUDIT_UPDATE_OP_TYPES, getRecordAuditActorLabel } from '~/utils/recordAuditUtils'
 import type { IconMapKey } from '#imports'
 
 type TimelineEventKind = 'created' | 'trashed' | 'restored' | 'clicked'
@@ -16,8 +17,10 @@ const { agents } = storeToRefs(useAgentStore())
 
 const { t } = useI18n()
 
-const { primaryKey, consolidatedAudits, isAuditLoading, loadMoreAudits, resetAuditPages, hasMoreAudits } =
+const { primaryKey, consolidatedAudits, isAuditLoading, loadMoreAudits, resetAuditPages, hasMoreAudits, auditFilter } =
   useExpandedFormStoreOrThrow()
+
+const { isSyncedTable, visibleAudits, filteredAudits, clearFilter } = useRecordAuditFilter()
 
 const { getPlanLimit } = useWorkspace()
 
@@ -60,20 +63,10 @@ function scrollToLastAudit() {
 }
 
 const createdByAudit = (
-  comment: AuditType & {
+  audit: AuditType & {
     created_display_name_short?: string
   },
-) => {
-  if (comment.user === user.value?.email) {
-    return t('general.you')
-  } else if (comment.created_display_name_short?.trim()) {
-    return comment.created_display_name_short || t('labels.sharedSource')
-  } else if (comment.user) {
-    return comment.user
-  } else {
-    return t('labels.sharedSource')
-  }
-}
+) => getRecordAuditActorLabel(audit, user.value?.email, t)
 
 const shouldSkipAuditsScroll = ref(false)
 
@@ -106,9 +99,8 @@ watch(
   },
 )
 
-const meta = inject(MetaInj, ref())
-
-const isSyncedTable = computed(() => !!(meta.value as TableType | undefined)?.synced)
+// A narrower or wider list starts at the newest change again; watches the picks, not loads that re-key them.
+watch(auditFilter, () => nextTick(scrollToLastAudit))
 
 function safeJsonParse(json: string) {
   try {
@@ -117,9 +109,6 @@ function safeJsonParse(json: string) {
     return {}
   }
 }
-
-// Op types whose audit detail is a per-field change set (DATA_UPDATE family).
-const UPDATE_OP_TYPES = ['DATA_UPDATE', 'DATA_BULK_UPDATE', 'DATA_BULK_ALL_UPDATE', 'DATA_CASCADE_UPDATE']
 
 const EVENT_OP_TYPES: Record<string, TimelineEventKind> = {
   DATA_INSERT: 'created',
@@ -140,23 +129,6 @@ const EVENT_ICONS: Record<TimelineEventKind, IconMapKey> = {
 
 // One person's edits within this many minutes of the group's first edit share a header.
 const GROUP_GAP_MINUTES = 10
-
-// On synced tables, an update that touched ONLY sync bookkeeping fields
-// (RemoteSyncedAt, SyncRunId, …) is pure sync noise — drop the whole entry so
-// the revision history only surfaces real data changes. Mixed entries still
-// render; AuditMiniItem hides their sync-system rows individually.
-const visibleAudits = computed(() => {
-  if (!isSyncedTable.value) return consolidatedAudits.value
-
-  return consolidatedAudits.value.filter((audit) => {
-    if (!UPDATE_OP_TYPES.includes(audit?.op_type)) return true
-
-    const changedKeys = Object.keys(safeJsonParse(audit.details as string)?.data ?? {})
-    if (!changedKeys.length) return true
-
-    return changedKeys.some((key) => !isSyncSystemColumnTitle(key))
-  })
-})
 
 function isV0Audit(audit: AuditType) {
   if (audit.version === 0) {
@@ -191,7 +163,7 @@ const timeline = computed(() => {
   let lastDay = ''
   let group: Extract<TimelineItem, { type: 'group' }> | undefined
 
-  for (const audit of visibleAudits.value) {
+  for (const audit of filteredAudits.value) {
     const at = auditTime(audit.created_at)
     const day = at.format('YYYY-MM-DD')
     if (day !== lastDay) {
@@ -315,7 +287,22 @@ function linkChanges(audit: AuditType) {
           </NcButton>
         </div>
 
-        <div class="flex flex-col gap-3 px-3 py-2">
+        <div
+          v-if="!filteredAudits.length"
+          class="flex flex-col items-center gap-2 px-6 py-10 text-center"
+          data-testid="nc-audit-filter-no-match"
+        >
+          <GeneralIcon icon="filter" class="w-8 h-8 text-nc-content-gray-subtle2" />
+          <div class="font-bold text-nc-content-gray-subtle2">{{ $t('labels.audit.noChangesMatch') }}</div>
+          <div class="text-nc-content-gray-subtle2">
+            {{ $t(hasMoreAudits ? 'labels.audit.noChangesMatchHint' : 'labels.audit.noChangesMatchAll') }}
+          </div>
+          <NcButton type="secondary" size="small" class="mt-1" data-testid="nc-audit-filter-show-all" @click="clearFilter">
+            {{ $t('labels.audit.showAllChanges') }}
+          </NcButton>
+        </div>
+
+        <div v-else class="flex flex-col gap-3 px-3 py-2">
           <template v-for="item of timeline" :key="item.key">
             <!-- Day separator -->
             <div
@@ -433,11 +420,11 @@ function linkChanges(audit: AuditType) {
                     </div>
                   </div>
 
-                  <template v-else-if="UPDATE_OP_TYPES.includes(audit?.op_type)">
+                  <template v-else-if="RECORD_AUDIT_UPDATE_OP_TYPES.includes(audit?.op_type)">
                     <div v-if="audit?.op_type === 'DATA_CASCADE_UPDATE'" class="text-xs text-nc-content-gray-muted -mb-2">
                       {{ $t('labels.dateDependency.cascadeUpdateDescription') }}
                     </div>
-                    <SmartsheetExpandedFormSidebarAuditMiniItem :audit="audit" />
+                    <SmartsheetExpandedFormSidebarAuditMiniItem :audit="audit" :fields="auditFilter.fields" />
                   </template>
                 </template>
               </div>

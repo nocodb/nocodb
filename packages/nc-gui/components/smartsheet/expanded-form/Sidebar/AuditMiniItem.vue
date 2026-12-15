@@ -4,6 +4,8 @@ import type { AuditDiffRow } from '~/utils/auditDiff'
 
 const props = defineProps<{
   audit: AuditType
+  /** When set, only these fields' rows are listed. */
+  fields?: string[]
 }>()
 
 const { t } = useI18n()
@@ -33,7 +35,9 @@ const meta = computed(() => {
 })
 
 const columnKeys = computed(() => {
-  const keys = Object.keys(newData.value)
+  const keys = props.fields?.length
+    ? Object.keys(newData.value).filter((key) => props.fields!.includes(key))
+    : Object.keys(newData.value)
   // On synced tables, sync bookkeeping fields (RemoteSyncedAt, SyncRunId, …)
   // change on every sync and drown out the real edit — hide their rows.
   if (!isSyncedTable.value) return keys

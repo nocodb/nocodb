@@ -154,6 +154,10 @@ const hasSeatData = computed(() => isV2.value && collaborators.value.some((colla
 const userSearchText = ref('')
 
 const isLoading = ref(false)
+
+// currentBase resolves async, so the first fetch can start after mount; keep the loader up until it lands.
+const hasLoadedCollaborators = ref(false)
+
 const accessibleRoles = ref<(typeof ProjectRoles)[keyof typeof ProjectRoles][]>([])
 
 const getTeamCompatibleAccessibleRoles = (roles: ProjectRoles[], record: any) => {
@@ -354,6 +358,8 @@ const loadCollaborators = async () => {
     message.error(await extractSdkResponseErrorMsg(e))
   } finally {
     if (currentBase.value) {
+      hasLoadedCollaborators.value = true
+
       getBaseTeams({
         baseId: currentBase.value.id!,
         force: true,
@@ -1038,7 +1044,7 @@ onBeforeUnmount(() => {
           <NcTable
             v-model:order-by="orderBy"
             hide-on-empty
-            :is-data-loading="isLoading"
+            :is-data-loading="isLoading || (!hasLoadedCollaborators && !showOverlay)"
             :columns="columns"
             :data="sortedCollaborators"
             :custom-row="customRow"

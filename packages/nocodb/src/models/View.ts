@@ -88,6 +88,7 @@ import {
 import { CustomUrl, LinkToAnotherRecordColumn } from '~/models';
 import { cleanCommandPaletteCache } from '~/helpers/commandPaletteHelpers';
 import { isEE } from '~/utils';
+import { invalidateBaseSchema } from '~/helpers/scriptHelper';
 import {
   getModelContext,
   setModelContext,
@@ -939,6 +940,10 @@ export default class View implements ViewType {
 
       cleanCommandPaletteCache(context.workspace_id).catch(() => {
         logger.error('Failed to clean command palette cache');
+      });
+
+      await invalidateBaseSchema(context).catch(() => {
+        logger.error('Failed to invalidate the base schema cache');
       });
 
       if (copyFromView) {
@@ -2217,6 +2222,10 @@ export default class View implements ViewType {
       logger.error('Failed to clean command palette cache');
     });
 
+    await invalidateBaseSchema(context).catch(() => {
+      logger.error('Failed to invalidate the base schema cache');
+    });
+
     return view;
   }
 
@@ -2237,6 +2246,9 @@ export default class View implements ViewType {
       deleted,
     });
     cleanCommandPaletteCache(context.workspace_id).catch(() => {});
+    await invalidateBaseSchema(context).catch(() => {
+      logger.error('Failed to invalidate the base schema cache');
+    });
   }
 
   // @ts-ignore
@@ -2437,6 +2449,10 @@ export default class View implements ViewType {
 
     cleanCommandPaletteCache(context.workspace_id).catch(() => {
       logger.error('Failed to clean command palette cache');
+    });
+
+    await invalidateBaseSchema(context).catch(() => {
+      logger.error('Failed to invalidate the base schema cache');
     });
   }
 
@@ -3746,6 +3762,10 @@ export default class View implements ViewType {
           context,
         });
       }
+      await invalidateBaseSchema(context).catch(() => {
+        logger.error('Failed to invalidate the base schema cache');
+      });
+
       return insertedView;
     } catch (e) {
       if (copyFromView) {

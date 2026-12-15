@@ -48,6 +48,7 @@ import {
   prepareForResponse,
 } from '~/utils/modelUtils';
 import { Source } from '~/models';
+import { invalidateBaseSchema } from '~/helpers/scriptHelper';
 import { clearSingleQueryCacheForReferencingModels } from '~/helpers/singleQueryCacheInvalidator';
 import { dataWrapper } from '~/helpers/dbHelpers';
 import {
@@ -385,6 +386,10 @@ export default class Model implements TableType {
 
     cleanCommandPaletteCache(context.workspace_id).catch(() => {
       logger.error('Failed to clean command palette cache');
+    });
+
+    await invalidateBaseSchema(context).catch(() => {
+      logger.error('Failed to invalidate the base schema cache');
     });
 
     return modelRes;
@@ -912,6 +917,10 @@ export default class Model implements TableType {
       logger.error('Failed to clean command palette cache');
     });
 
+    await invalidateBaseSchema(context).catch(() => {
+      logger.error('Failed to invalidate the base schema cache');
+    });
+
     return true;
   }
 
@@ -1281,6 +1290,9 @@ export default class Model implements TableType {
     await View.clearSingleQueryCache(context, tableId, null, ncMeta);
     await clearSingleQueryCacheForReferencingModels(context, tableId, ncMeta);
 
+    await invalidateBaseSchema(context).catch(() => {
+      logger.error('Failed to invalidate the base schema cache');
+    });
     return true;
   }
 

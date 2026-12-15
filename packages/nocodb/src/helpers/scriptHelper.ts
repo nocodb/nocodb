@@ -29,3 +29,7 @@ export async function getBaseSchema(
 ) {
   // Not Implemented
 }
+
+export async function invalidateBaseSchema(_context: NcContext) {
+  // Not Implemented
+}

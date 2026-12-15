@@ -368,11 +368,13 @@ const getAst = async (
     // An excluded link costs nothing: building its child AST loads the related
     // table and its columns. The strategies only test `value` for truthiness,
     // and a child AST is always an object, so `{}` decides the same.
+    // Nested params sent for the link are still validated below.
     if (
       (col.uidt === UITypes.LinkToAnotherRecord ||
         (col.uidt === UITypes.Links && linksAsLtar)) &&
       lookupRelationIds &&
-      !lookupRelationIds.has(col.id)
+      !lookupRelationIds.has(col.id) &&
+      !(throwErrorIfInvalidParams && query?.nested?.[col.title])
     ) {
       const isRequested = resolveColumnAst(astCtx, {
         col,

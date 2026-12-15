@@ -100,6 +100,9 @@ export async function clearDependentErrorsIfResolved(
   addDependents(pending, dependents);
 
   const affectedModels: AffectedModels = new Map();
+  // Tables loaded for formula revalidation, reused until the next error clear
+  // changes what they would read.
+  const revalidationTables: RevalidationTables = new Map();
 
   let progressed = true;
   while (pending.length && progressed) {
@@ -126,13 +129,19 @@ export async function clearDependentErrorsIfResolved(
         options.revalidateFormulas &&
         (dep.type === 'formula' || dep.type === 'button')
       ) {
-        parsedTree = await revalidateFormulaDependent(depCtx, col, ncMeta);
+        parsedTree = await revalidateFormulaDependent(
+          depCtx,
+          col,
+          ncMeta,
+          revalidationTables,
+        );
         if (!parsedTree) {
           i++;
           continue;
         }
       }
       await clearDependentError(depCtx, dep, col, ncMeta, parsedTree);
+      revalidationTables.clear();
       affectedModels.set(`${depCtx.base_id}:${col.fk_model_id}`, {
         ctx: depCtx,
         modelId: col.fk_model_id,
@@ -216,23 +225,44 @@ async function clearDependentError(
  * Returns the parsed tree if it validates, else null. No DB dry-run: on
  * SQLite the meta knex has one connection, held by the open meta trx.
  */
+type RevalidationTables = Map<
+  string,
+  Promise<{
+    table: Model;
+    source: Source;
+    relatedModels: Map<string, Model>;
+  } | null>
+>;
+
 async function revalidateFormulaDependent(
   ctx: NcContext,
   col: Column,
   ncMeta: MetaService,
+  tables: RevalidationTables,
 ): Promise<unknown | null> {
   const opt = col.colOptions as FormulaColumn | ButtonColumn | undefined;
   const raw = opt?.formula || opt?.formula_raw;
   if (!raw) return null;
   const expression = normalizeBraces(raw);
   try {
-    const table = await Model.get(ctx, col.fk_model_id, false, ncMeta);
-    const source = table?.source_id
-      ? await Source.get(ctx, table.source_id, false, ncMeta)
-      : null;
-    if (!table || !source) return null;
-
-    const relatedModels = await getRelatedModelMap(ctx, table, ncMeta);
+    const key = `${ctx.base_id}:${col.fk_model_id}`;
+    let loaded = tables.get(key);
+    if (!loaded) {
+      loaded = (async () => {
+        const table = await Model.get(ctx, col.fk_model_id, false, ncMeta);
+        const source = table?.source_id
+          ? await Source.get(ctx, table.source_id, false, ncMeta)
+          : null;
+        if (!table || !source) return null;
+        const relatedModels = await getRelatedModelMap(ctx, table, ncMeta);
+        return { table, source, relatedModels };
+      })();
+      tables.set(key, loaded);
+      loaded.catch(() => tables.delete(key));
+    }
+    const resolved = await loaded;
+    if (!resolved) return null;
+    const { table, source, relatedModels } = resolved;
     return await validateFormulaAndExtractTreeWithType({
       formula: expression,
       columns: table.columns.filter((c) => !c.colOptions?.error),

@@ -286,6 +286,62 @@ export function useCanvasRender({
 
   const searchHighlight = useSmartsheetStore()?.searchHighlight
 
+  const isViewColumnsLoading = useViewColumns()?.isViewColumnsLoading
+
+  // Fields come with the view's columns; until then the grid has only the row-number column.
+  function isWaitingForFields() {
+    return !!isViewColumnsLoading?.value && !columns.value.some((column) => column.id !== 'row_number')
+  }
+
+  const SKELETON_COLUMN_WIDTH = 180
+  const SKELETON_BAR_WIDTHS = [0.55, 0.4, 0.7, 0.35, 0.6, 0.45]
+
+  /** Header and row placeholders, in place of an empty canvas while the fields load. */
+  function renderLoadingSkeleton(ctx: CanvasRenderingContext2D, canvasWidth: number, canvasHeight: number) {
+    const _headerRowHeight = headerRowHeight.value
+    const _rowHeight = rowHeight.value
+    const lineColor = getColor(themeV4Colors.gray['200'], 'var(--nc-grid-line)')
+
+    ctx.fillStyle = baseColor.value
+    ctx.fillRect(0, _headerRowHeight, canvasWidth, canvasHeight - _headerRowHeight)
+
+    ctx.fillStyle = getColor(themeV4Colors.gray['100'])
+    ctx.fillRect(0, 0, canvasWidth, _headerRowHeight)
+
+    ctx.strokeStyle = lineColor
+    ctx.lineWidth = 1
+    ctx.beginPath()
+    for (let y = _headerRowHeight; y < canvasHeight; y += _rowHeight) {
+      ctx.moveTo(0, y + 0.5)
+      ctx.lineTo(canvasWidth, y + 0.5)
+    }
+    for (let x = SKELETON_COLUMN_WIDTH; x < canvasWidth; x += SKELETON_COLUMN_WIDTH) {
+      ctx.moveTo(x + 0.5, 0)
+      ctx.lineTo(x + 0.5, canvasHeight)
+    }
+    ctx.stroke()
+
+    const barHeight = 8
+    const headerBarColor = getColor(themeV4Colors.gray['200'])
+    const rowBarColor = getColor(themeV4Colors.gray['100'])
+    const columnCount = Math.ceil(canvasWidth / SKELETON_COLUMN_WIDTH)
+    // A few rows are enough to read as a table loading
+    const rowCount = Math.min(8, Math.ceil((canvasHeight - _headerRowHeight) / _rowHeight))
+
+    for (let col = 0; col < columnCount; col++) {
+      const x = col * SKELETON_COLUMN_WIDTH + 12
+      const maxWidth = SKELETON_COLUMN_WIDTH - 24
+      roundedRect(ctx, x, (_headerRowHeight - barHeight) / 2, maxWidth * 0.5, barHeight, 4, {
+        backgroundColor: headerBarColor,
+      })
+      for (let row = 0; row < rowCount; row++) {
+        const widthRatio = SKELETON_BAR_WIDTHS[(row + col) % SKELETON_BAR_WIDTHS.length]!
+        const y = _headerRowHeight + row * _rowHeight + Math.min(16, (_rowHeight - barHeight) / 2)
+        roundedRect(ctx, x, y, maxWidth * widthRatio, barHeight, 4, { backgroundColor: rowBarColor })
+      }
+    }
+  }
+
   /** Tints a cell whose loaded value shows the toolbar search term; the active cell is the current match. */
   function paintSearchMatch(
     ctx: CanvasRenderingContext2D,
@@ -4690,6 +4746,11 @@ export function useCanvasRender({
       let postRenderCbk
 
       const _headerRowHeight = headerRowHeight.value
+
+      if (isWaitingForFields()) {
+        renderLoadingSkeleton(ctx, _width, _height)
+        return
+      }
 
       if (!groupByColumns.value?.length) {
         activeState = renderRows(ctx)

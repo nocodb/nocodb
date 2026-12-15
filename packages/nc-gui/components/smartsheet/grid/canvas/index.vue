@@ -197,7 +197,15 @@ const vSelectedAllRecords = useVModel(props, 'selectedAllRecords', emits)
 
 const vSelectedAllRecordsSkipPks = useVModel(props, 'selectedAllRecordsSkipPks', emits)
 
-const { eventBus, isSqlView, isExternalSource, meta: currentMeta, searchHighlight, searchCursorRow } = useSmartsheetStoreOrThrow()
+const {
+  eventBus,
+  isSqlView,
+  isExternalSource,
+  meta: currentMeta,
+  searchHighlight,
+  searchCursorRow,
+  searchQueryParams,
+} = useSmartsheetStoreOrThrow()
 
 const { metas, getMeta } = useMetas()
 const { ensureLinkedMetas } = useLinkedRecordMetas()
@@ -353,6 +361,7 @@ const {
   columnWidths,
   rowHeight,
   headerRowHeight,
+  fetchChunk,
   updateVisibleRows,
   columns,
   findColumnIndex,
@@ -3044,7 +3053,23 @@ const handleMouseLeave = () => {
   triggerRefreshCanvas()
 }
 
+// The view watcher's load in progress. A group-by change from the same view's columns loading
+// needs no reload of its own when this load runs (or ran) with the same group-by.
+let initialLoad: { viewId: string; groupBySignature?: string } | null = null
+
+function groupBySignature() {
+  return (groupByColumns.value ?? []).map((g) => `${g.column?.id}:${g.sort}`).join(',')
+}
+
+function isCoveredByInitialLoad(params?: { fromViewColumnsLoad?: boolean; path?: Array<number> } | void) {
+  if (!params?.fromViewColumnsLoad || params.path?.length || !initialLoad) return false
+  if (initialLoad.viewId !== view.value?.id) return false
+  return initialLoad.groupBySignature === undefined || initialLoad.groupBySignature === groupBySignature()
+}
+
 const reloadViewDataHookHandler = withLoading(async (params) => {
+  if (isCoveredByInitialLoad(params)) return
+
   if (isGroupBy.value) {
     if (params?.path?.length) {
       clearCache(Number.NEGATIVE_INFINITY, Number.POSITIVE_INFINITY, params?.path)
@@ -3826,6 +3851,26 @@ selectCellHook.on(selectCell)
 
 const { isViewColumnsLoading } = useViewColumnsOrThrow()
 
+// Rows the first chunk fetch loads (useDataFetch's initial load)
+const INITIAL_ROW_PREFETCH_SIZE = 100
+
+/**
+ * Fetch the first rows alongside the count on a view's first load. Skipped when the view opens
+ * scrolled past them, and for a search, whose count already brings its first rows.
+ */
+function prefetchFirstRowChunk(viewId: string) {
+  if (searchQueryParams.value?.search) return
+
+  const savedTop = isPublicView.value ? 0 : viewScrollPositionManager.get(meta.value?.base_id, viewId)?.scrollTop ?? 0
+  const visibleRows = Math.ceil((containerRef.value?.clientHeight ?? window.innerHeight) / rowHeight.value)
+  if (Math.floor(savedTop / rowHeight.value) + visibleRows > INITIAL_ROW_PREFETCH_SIZE) return
+
+  // updateVisibleRows paints the rows, or refetches them if they were dropped as stale
+  return fetchChunk(0, true, { beforeCount: true, isStale: () => view.value?.id !== viewId }).then(() => {
+    if (view.value?.id === viewId) updateVisibleRows()
+  })
+}
+
 watch(
   view,
   async (next, old) => {
@@ -3835,12 +3880,29 @@ watch(
         next.id !== old?.id &&
         (next.fk_model_id === route.params.viewId || isPublicView.value || !!interfacePageDataApi)
       ) {
+        const load = { viewId: next.id! } as { viewId: string; groupBySignature?: string }
+        initialLoad = load
         clearTextCache()
         await until(isViewColumnsLoading).toMatch((c) => !c)
+        load.groupBySignature = groupBySignature()
+        // A switch within this grid: drop the previous view's rows, as a full reload would.
+        const isSwitch = !!old?.id
         if (isGroupBy.value) {
+          if (isSwitch) {
+            groupDataCache.value.clear()
+            clearGroupCache(Number.NEGATIVE_INFINITY, Number.POSITIVE_INFINITY)
+          }
+          // The first group chunk loads alongside the count; the render loop then finds it loading or loaded.
+          fetchMissingGroupChunks(0, 0).catch((e) => console.error(e))
           await syncGroupCount(undefined, true)
           calculateSlices()
         } else {
+          if (isSwitch) {
+            clearCache(Number.NEGATIVE_INFINITY, Number.POSITIVE_INFINITY)
+            // The chunk-state prop follows on the parent's next render
+            await nextTick()
+          }
+          prefetchFirstRowChunk(next.id!)
           await syncCount()
           calculateSlices()
           updateVisibleRows()
@@ -3853,6 +3915,8 @@ watch(
         console.error(e)
         message.error(t('msg.errorLoadingData'))
       }
+    } finally {
+      if (initialLoad?.viewId === next?.id) initialLoad = null
     }
   },
   {

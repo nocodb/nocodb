@@ -92,6 +92,8 @@ export const ReloadViewDataHookInj: InjectionKey<
     /** With `inPlace`: the trigger caller reports a failed refresh, so the handler rejects instead of toasting */
     reportRefreshFailure?: boolean
     fieldAdd?: boolean
+    /** Group-by changed because the view's columns loaded, not by a user edit; a view's own initial load covers it */
+    fromViewColumnsLoad?: boolean
   } | void>
 > = Symbol('reload-view-data-injection')
 export const ReloadViewMetaHookInj: InjectionKey<EventHook<boolean | void>> = Symbol('reload-view-meta-injection')

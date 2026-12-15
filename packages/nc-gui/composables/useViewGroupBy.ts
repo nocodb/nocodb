@@ -64,7 +64,7 @@ const [useProvideViewGroupBy, useViewGroupBy] = useInjectionState(
 
     const { sharedView, fetchSharedViewData, fetchBulkAggregatedData } = useSharedView()
 
-    const { gridViewCols } = useViewColumnsOrThrow()
+    const { gridViewCols, isViewColumnsLoading } = useViewColumnsOrThrow()
 
     const { getEvaluatedRowMetaRowColorInfo } = useViewRowColorRender()
 
@@ -151,7 +151,10 @@ const [useProvideViewGroupBy, useViewGroupBy] = useInjectionState(
 
     const injectedReloadHook = inject(ReloadViewDataHookInj, createEventHook())
     // Groups are rebuilt, so not in place, but without the loader
-    const reloadViewData = reloadData ?? (() => injectedReloadHook?.trigger({ shouldShowLoading: false }))
+    function reloadViewData(fromViewColumnsLoad: boolean) {
+      if (reloadData) return reloadData()
+      injectedReloadHook?.trigger({ shouldShowLoading: false, fromViewColumnsLoad })
+    }
 
     const groupByGroupLimit = computed(() => {
       return appInfo.value.defaultGroupByLimit?.limitGroup || 25
@@ -929,8 +932,10 @@ const [useProvideViewGroupBy, useViewGroupBy] = useInjectionState(
     watch(
       () => groupBy.value.length,
       async () => {
+        // Read now: the loading flag clears right after the columns land.
+        const fromViewColumnsLoad = !!isViewColumnsLoading?.value
         if (!groupBy.value.length) {
-          nextTick(() => reloadViewData())
+          nextTick(() => reloadViewData(fromViewColumnsLoad))
           return
         }
 
@@ -947,7 +952,7 @@ const [useProvideViewGroupBy, useViewGroupBy] = useInjectionState(
         rootGroup.value.paginationData = { page: 1, pageSize: groupByGroupLimit.value }
         rootGroup.value.column = {} as any
         refreshNested()
-        nextTick(() => reloadViewData())
+        nextTick(() => reloadViewData(fromViewColumnsLoad))
       },
     )
 

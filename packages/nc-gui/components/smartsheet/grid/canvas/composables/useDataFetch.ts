@@ -41,13 +41,22 @@ export function useDataFetch({
     clearTimeout(upgradeModalTimer)
   })
 
-  const fetchChunk = async (chunkId: number, isInitialLoad = false) => {
+  /**
+   * `beforeCount`: fetch while the row count is still loading, so `totalRows` can't bound it yet.
+   * Its rows are dropped if a reload cleared the cache meanwhile (they may predate a filter change),
+   * or if `isStale` says so when they arrive (e.g. the view changed).
+   */
+  const fetchChunk = async (
+    chunkId: number,
+    isInitialLoad = false,
+    { beforeCount = false, isStale }: { beforeCount?: boolean; isStale?: () => boolean } = {},
+  ) => {
     if (chunkStates.value[chunkId]) return
 
     const offset = chunkId * CHUNK_SIZE
     const limit = isInitialLoad ? INITIAL_LOAD_SIZE : CHUNK_SIZE
 
-    if (offset >= totalRows.value) return
+    if (!beforeCount && offset >= totalRows.value) return
 
     if (
       !isAlreadyShownUpgradeModal.value &&
@@ -71,12 +80,21 @@ export function useDataFetch({
       return
     }
 
-    chunkStates.value[chunkId] = 'loading'
+    const states = chunkStates.value
+    states[chunkId] = 'loading'
     if (isInitialLoad) {
-      chunkStates.value[chunkId + 1] = 'loading'
+      states[chunkId + 1] = 'loading'
     }
     try {
       const newItems = await loadData({ offset, limit }, undefined, [])
+      if (isStale?.() || (beforeCount && chunkStates.value !== states)) {
+        // Release what's still marked loading (a partial reset copies the mark over), so the
+        // caller's next updateVisibleRows refetches it.
+        for (const id of isInitialLoad ? [chunkId, chunkId + 1] : [chunkId]) {
+          if (chunkStates.value[id] === 'loading') chunkStates.value[id] = undefined
+        }
+        return
+      }
       const removed = upsertCachedRows(cachedRows.value, newItems, (row) => extractPkFromRow(row, tableColumns.value))
       chunkStates.value[chunkId] = 'loaded'
       if (isInitialLoad) {
@@ -118,8 +136,11 @@ export function useDataFetch({
 
   const debouncedFetchChunks = useThrottleFn(
     async (chunksToFetch: Set<number>, firstChunkId: number) => {
-      if (chunksToFetch.size > 0) {
-        const chunks = Array.from(chunksToFetch).sort((a, b) => a - b)
+      // A trailing call runs with args from up to API_THROTTLE ago: skip chunks fetched since.
+      const chunks = Array.from(chunksToFetch)
+        .filter((chunkId) => !chunkStates.value[chunkId])
+        .sort((a, b) => a - b)
+      if (chunks.length > 0) {
         const groups: number[][] = []
         let currentGroup: number[] = [chunks[0]!]
 
@@ -134,28 +155,20 @@ export function useDataFetch({
         groups.push(currentGroup)
 
         const maxGroupSize = Math.floor(MAX_RECORDS_PER_CALL / CHUNK_SIZE)
+        // Disjoint chunk ranges, each with its own states: fetched in parallel.
+        const fetches: Promise<void>[] = []
         for (const group of groups) {
+          let rest = group
           if (group[0] === 0 && firstChunkId === 0 && !chunkStates.value[0]) {
-            await fetchChunk(0, true)
-            const remainingGroup = group.filter((id) => id > 1)
-            if (remainingGroup.length) {
-              for (let i = 0; i < remainingGroup.length; i += maxGroupSize) {
-                const subGroup = remainingGroup.slice(i, i + maxGroupSize)
-                await fetchChunksForGroup(subGroup)
-              }
-            }
-          } else {
-            // If the group is larger than what we can fetch in one call
-            if (group.length > maxGroupSize) {
-              for (let i = 0; i < group.length; i += maxGroupSize) {
-                const subGroup = group.slice(i, i + maxGroupSize)
-                await fetchChunksForGroup(subGroup)
-              }
-            } else {
-              await fetchChunksForGroup(group)
-            }
+            // Initial load fetches chunks 0 and 1
+            fetches.push(fetchChunk(0, true))
+            rest = group.filter((id) => id > 1)
+          }
+          for (let i = 0; i < rest.length; i += maxGroupSize) {
+            fetches.push(fetchChunksForGroup(rest.slice(i, i + maxGroupSize)))
           }
         }
+        await Promise.all(fetches)
       }
       nextTick(triggerRefreshCanvas)
     },
@@ -201,6 +214,13 @@ export function useDataFetch({
     }
 
     clearCache(Math.max(0, start - BUFFER_SIZE), Math.min(totalRows.value, end + BUFFER_SIZE))
+
+    // Nothing to fetch: repaint now, and keep the throttle's leading call for a real fetch.
+    // (Grouped grids always land here — their rows load per group from the render loop.)
+    if (!chunksToFetch.size) {
+      nextTick(triggerRefreshCanvas)
+      return
+    }
 
     debouncedFetchChunks(chunksToFetch, firstChunkId).catch((error) => {
       console.error('Error fetching chunks:', error)

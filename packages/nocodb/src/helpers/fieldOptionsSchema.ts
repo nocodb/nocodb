@@ -5,7 +5,7 @@ import { swaggerV3Validation } from '~/schema';
  *
  * Resolved by following the `FieldOptions` discriminator's `$ref` rather than
  * guessing `FieldOptions_<type>`: the validation patch overrides some of the
- * refs, and eleven uidts (ID, ForeignKey, Collaborator, GeoData, Colour, Count,
+ * refs, and ten uidts (ID, ForeignKey, Collaborator, Colour, Count,
  * SpecificDBType, Order, Deleted, Meta, UUID) have no entry. Returns null for
  * those — `validatePayload` turns an unresolvable ref into a 404, so callers
  * must skip validation rather than assume the ref resolves.

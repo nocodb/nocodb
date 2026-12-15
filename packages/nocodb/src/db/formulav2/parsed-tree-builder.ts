@@ -636,56 +636,38 @@ export const binaryExpressionBuilder = async ({
 
   let sql = `${left} ${pt.operator} ${right}`;
 
-  if (ComparisonOperators.includes(pt.operator as ComparisonOperator)) {
-    // comparing a date with empty string would throw
-    // `ERROR: zero-length delimited identifier` in Postgres
-    if (
-      (knex.clientType() === 'pg' ||
-        knex.clientType() === 'mssql' ||
-        knex.clientType() === 'oracledb') &&
-      columnIdToUidt[(pt.left as IdentifierNode).name] === UITypes.Date
-    ) {
-      // The correct way to compare with Date should be using
-      // `IS_AFTER`, `IS_BEFORE`, or `IS_SAME`
-      // This is to prevent empty data returned to UI due to incorrect SQL
-      if ((pt.right as LiteralNode).value === '') {
-        if (pt.operator === '=') {
-          sql = `${left} IS NULL `;
-        } else {
-          sql = `${left} IS NOT NULL `;
-        }
-      } else if (
-        !validateDateWithUnknownFormat(
-          (pt.right as LiteralNode).value as string,
-        )
-      ) {
-        // left tree value is date but right tree value is not date
-        // return true if left tree value is not null, else false
-        sql = `${left} IS NOT NULL `;
+  if (
+    ComparisonOperators.includes(pt.operator as ComparisonOperator) &&
+    ['pg', 'mssql', 'oracledb'].includes(knex.clientType())
+  ) {
+    // A Date field against a value these dialects can't compare it with (''
+    // throws `zero-length delimited identifier` in pg) reads as a blank check.
+    const blankCheck = (
+      dateSql: string,
+      other: BinaryExpressionNode['right'],
+    ) => {
+      // Another date (a Date field, TODAY(), DATEADD(...)) compares as is. A
+      // multi-value lookup compiles to aggregated text, so it stays a blank check.
+      if (other.type !== JSEPNode.LITERAL) {
+        return other.dataType === FormulaDataTypes.DATE && !other.isDataArray
+          ? undefined
+          : `${dateSql} IS NOT NULL `;
       }
+      const value = (other as LiteralNode).value;
+      if (value === '') {
+        return pt.operator === '='
+          ? `${dateSql} IS NULL `
+          : `${dateSql} IS NOT NULL `;
+      }
+      return validateDateWithUnknownFormat(value as string)
+        ? undefined
+        : `${dateSql} IS NOT NULL `;
+    };
+    if (columnIdToUidt[(pt.left as IdentifierNode).name] === UITypes.Date) {
+      sql = blankCheck(left, pt.right) ?? sql;
     }
-    if (
-      (knex.clientType() === 'pg' ||
-        knex.clientType() === 'mssql' ||
-        knex.clientType() === 'oracledb') &&
-      columnIdToUidt[(pt.right as IdentifierNode).name] === UITypes.Date
-    ) {
-      // The correct way to compare with Date should be using
-      // `IS_AFTER`, `IS_BEFORE`, or `IS_SAME`
-      // This is to prevent empty data returned to UI due to incorrect SQL
-      if ((pt.left as LiteralNode).value === '') {
-        if (pt.operator === '=') {
-          sql = `${right} IS NULL `;
-        } else {
-          sql = `${right} IS NOT NULL `;
-        }
-      } else if (
-        !validateDateWithUnknownFormat((pt.left as LiteralNode).value as string)
-      ) {
-        // right tree value is date but left tree value is not date
-        // return true if right tree value is not null, else false
-        sql = `${right} IS NOT NULL `;
-      }
+    if (columnIdToUidt[(pt.right as IdentifierNode).name] === UITypes.Date) {
+      sql = blankCheck(right, pt.left) ?? sql;
     }
   }
 

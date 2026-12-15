@@ -44,7 +44,7 @@ watch(
         :key="pick.value"
         data-pick
         :inert="index >= picks.length - hidden"
-        class="flex items-center gap-1 h-5 pl-1.5 pr-0.5 min-w-0 max-w-full rounded-md border-1 text-captionSm bg-nc-bg-brand border-nc-border-brand text-nc-content-brand"
+        class="flex items-center gap-1 h-5 pl-1.5 pr-0.5 min-w-0 max-w-full rounded-md text-captionSm bg-nc-bg-brand text-nc-content-brand"
       >
         <span class="truncate">{{ pick.label }}</span>
         <NcButton
@@ -55,7 +55,7 @@ watch(
           @keydown.enter.stop
           @click.stop="emit('remove', pick.value)"
         >
-          <GeneralIcon icon="close" class="w-2.5 h-2.5" />
+          <GeneralIcon icon="close" class="w-3 h-3" />
         </NcButton>
       </span>
 

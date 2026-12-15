@@ -11,6 +11,13 @@ const rowRef = ref<HTMLElement>()
 // How many picks wrapped out of the one visible line.
 const hidden = ref(0)
 
+const hiddenLabels = computed(() =>
+  props.picks
+    .slice(-hidden.value)
+    .map((pick) => pick.label)
+    .join(', '),
+)
+
 function measure() {
   const row = rowRef.value
   if (!row) return
@@ -19,13 +26,6 @@ function measure() {
     (pick) => pick.offsetTop >= row.clientHeight,
   ).length
 }
-
-const hiddenLabels = computed(() =>
-  props.picks
-    .slice(-hidden.value)
-    .map((pick) => pick.label)
-    .join(', '),
-)
 
 useResizeObserver(rowRef, measure)
 

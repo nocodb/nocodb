@@ -1,3 +1,4 @@
+import type { Knex } from 'knex';
 import type { NcContext } from 'nocodb-sdk';
 import Noco from '~/Noco';
 
@@ -30,6 +31,9 @@ export async function getBaseSchema(
   // Not Implemented
 }
 
-export async function invalidateBaseSchema(_context: NcContext) {
+export async function invalidateBaseSchema(
+  _context: NcContext,
+  _ncMeta?: { knexConnection?: Knex | Knex.Transaction },
+) {
   // Not Implemented
 }

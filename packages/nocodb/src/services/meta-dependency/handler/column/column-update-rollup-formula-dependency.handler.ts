@@ -317,7 +317,7 @@ export class ColumnUpdateRollupFormulaDependencyHandler
         [...affectedModelCtxMap.values()].map((c) => [c.base_id, c]),
       );
       for (const baseCtx of bases.values()) {
-        await invalidateBaseSchema(baseCtx);
+        await invalidateBaseSchema(baseCtx, ncMeta);
       }
 
       // Realtime: other clients pick up the new result types / error state.

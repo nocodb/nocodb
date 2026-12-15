@@ -942,7 +942,7 @@ export default class View implements ViewType {
         logger.error('Failed to clean command palette cache');
       });
 
-      await invalidateBaseSchema(context).catch(() => {
+      await invalidateBaseSchema(context, ncMeta).catch(() => {
         logger.error('Failed to invalidate the base schema cache');
       });
 
@@ -2222,7 +2222,7 @@ export default class View implements ViewType {
       logger.error('Failed to clean command palette cache');
     });
 
-    await invalidateBaseSchema(context).catch(() => {
+    await invalidateBaseSchema(context, ncMeta).catch(() => {
       logger.error('Failed to invalidate the base schema cache');
     });
 
@@ -2246,7 +2246,7 @@ export default class View implements ViewType {
       deleted,
     });
     cleanCommandPaletteCache(context.workspace_id).catch(() => {});
-    await invalidateBaseSchema(context).catch(() => {
+    await invalidateBaseSchema(context, ncMeta).catch(() => {
       logger.error('Failed to invalidate the base schema cache');
     });
   }
@@ -2451,7 +2451,7 @@ export default class View implements ViewType {
       logger.error('Failed to clean command palette cache');
     });
 
-    await invalidateBaseSchema(context).catch(() => {
+    await invalidateBaseSchema(context, ncMeta).catch(() => {
       logger.error('Failed to invalidate the base schema cache');
     });
   }
@@ -3762,7 +3762,7 @@ export default class View implements ViewType {
           context,
         });
       }
-      await invalidateBaseSchema(context).catch(() => {
+      await invalidateBaseSchema(context, ncMeta).catch(() => {
         logger.error('Failed to invalidate the base schema cache');
       });
 

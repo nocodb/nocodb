@@ -355,7 +355,7 @@ export default class Column<T = any> implements ColumnType {
 
     await View.clearSingleQueryCache(context, column.fk_model_id, null, ncMeta);
 
-    await invalidateBaseSchema(context).catch(() => {
+    await invalidateBaseSchema(context, ncMeta).catch(() => {
       logger.error('Failed to invalidate the base schema cache');
     });
 
@@ -1615,7 +1615,7 @@ export default class Column<T = any> implements ColumnType {
       await View.clearSingleQueryCache(context, col.fk_model_id, null, ncMeta);
     }
 
-    await invalidateBaseSchema(context).catch(() => {
+    await invalidateBaseSchema(context, ncMeta).catch(() => {
       logger.error('Failed to invalidate the base schema cache');
     });
   }
@@ -1710,7 +1710,7 @@ export default class Column<T = any> implements ColumnType {
         ncMeta,
       );
 
-      await invalidateBaseSchema(context).catch(() => {
+      await invalidateBaseSchema(context, ncMeta).catch(() => {
         logger.error('Failed to invalidate the base schema cache');
       });
 
@@ -2069,7 +2069,7 @@ export default class Column<T = any> implements ColumnType {
       await clearSingleQueryCacheForColumnReferences(context, oldCol, ncMeta);
     }
 
-    await invalidateBaseSchema(context).catch(() => {
+    await invalidateBaseSchema(context, ncMeta).catch(() => {
       logger.error('Failed to invalidate the base schema cache');
     });
 
@@ -2168,7 +2168,7 @@ export default class Column<T = any> implements ColumnType {
       context,
       `${CacheScope.COLUMN}:${destinationColumn.id}`,
     );
-    await invalidateBaseSchema(context).catch(() => {
+    await invalidateBaseSchema(context, ncMeta).catch(() => {
       logger.error('Failed to invalidate the base schema cache');
     });
   }
@@ -2195,7 +2195,7 @@ export default class Column<T = any> implements ColumnType {
     const column = await Column.get(context, { colId }, ncMeta);
 
     await View.clearSingleQueryCache(context, column.fk_model_id, null, ncMeta);
-    await invalidateBaseSchema(context).catch(() => {
+    await invalidateBaseSchema(context, ncMeta).catch(() => {
       logger.error('Failed to invalidate the base schema cache');
     });
   }
@@ -2280,7 +2280,7 @@ export default class Column<T = any> implements ColumnType {
     await NocoCache.update(context, `${CacheScope.COLUMN}:${colId}`, {
       system,
     });
-    await invalidateBaseSchema(context).catch(() => {
+    await invalidateBaseSchema(context, ncMeta).catch(() => {
       logger.error('Failed to invalidate the base schema cache');
     });
   }
@@ -2330,7 +2330,7 @@ export default class Column<T = any> implements ColumnType {
     await View.clearSingleQueryCache(context, col.fk_model_id, null, ncMeta);
     await clearSingleQueryCacheForColumnReferences(context, col, ncMeta);
 
-    await invalidateBaseSchema(context).catch(() => {
+    await invalidateBaseSchema(context, ncMeta).catch(() => {
       logger.error('Failed to invalidate the base schema cache');
     });
   }
@@ -2400,7 +2400,7 @@ export default class Column<T = any> implements ColumnType {
     await NocoCache.update(context, `${CacheScope.COL_RELATION}:${colId}`, {
       fk_target_view_id,
     });
-    await invalidateBaseSchema(context).catch(() => {
+    await invalidateBaseSchema(context, ncMeta).catch(() => {
       logger.error('Failed to invalidate the base schema cache');
     });
   }
@@ -2602,7 +2602,7 @@ export default class Column<T = any> implements ColumnType {
 
     await Column.bulkInsertColOption(context, columns, ncMeta);
 
-    await invalidateBaseSchema(context).catch(() => {
+    await invalidateBaseSchema(context, ncMeta).catch(() => {
       logger.error('Failed to invalidate the base schema cache');
     });
     return columns;

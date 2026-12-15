@@ -273,7 +273,7 @@ export default class SelectOption implements SelectOptionType {
     ].sort((x, y) => (x.order ?? 0) - (y.order ?? 0));
     // Cached single-query SQL can embed option order (select sorts).
     await View.clearSingleQueryCache(context, column.fk_model_id, null, ncMeta);
-    await invalidateBaseSchema(context).catch(() => undefined);
+    await invalidateBaseSchema(context, ncMeta).catch(() => undefined);
 
     // dtxp mirrors the option list for text-backed selects; enum/set/native-enum
     // dtxp describes the physical DB type and must not change here.
@@ -333,7 +333,7 @@ export default class SelectOption implements SelectOptionType {
         null,
         ncMeta,
       );
-      await invalidateBaseSchema(context).catch(() => undefined);
+      await invalidateBaseSchema(context, ncMeta).catch(() => undefined);
     }
   }
 

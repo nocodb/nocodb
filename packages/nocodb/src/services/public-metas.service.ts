@@ -50,6 +50,21 @@ import {
   resolveViewVisibleColumns,
 } from '~/helpers/viewVisibleColumns';
 
+// The exact Model each map entry was loaded (and access-filtered) as. An entry
+// a caller replaced since, e.g. with a projected copy, is loaded again.
+const loadedMetas = new WeakMap<object, Map<string, Model>>();
+
+function isLoadedMeta(relatedMetas: Record<string, Model>, id: string) {
+  const meta = relatedMetas[id];
+  return !!meta && loadedMetas.get(relatedMetas)?.get(id) === meta;
+}
+
+function markLoadedMeta(relatedMetas: Record<string, Model>, id: string) {
+  const loaded = loadedMetas.get(relatedMetas) ?? new Map<string, Model>();
+  loaded.set(id, relatedMetas[id]);
+  loadedMetas.set(relatedMetas, loaded);
+}
+
 @Injectable()
 export class PublicMetasService {
   async viewMetaGet(
@@ -371,36 +386,43 @@ export class PublicMetasService {
     const { refContext, mmContext } = ltarColOption.getRelContext();
 
     unmarkDisplayValueHop(relatedMetas, ltarColOption.fk_related_model_id);
-    relatedMetas[ltarColOption.fk_related_model_id] = await Model.getWithInfo(
-      refContext,
-      {
-        id: ltarColOption.fk_related_model_id,
-      },
-    );
-    await this.filterIfLimitedAccess(
-      context,
-      refContext,
-      relatedMetas,
-      ltarColOption.fk_related_model_id,
-    );
+    // Many links reach the same table: load it once per map.
+    if (!isLoadedMeta(relatedMetas, ltarColOption.fk_related_model_id)) {
+      relatedMetas[ltarColOption.fk_related_model_id] = await Model.getWithInfo(
+        refContext,
+        {
+          id: ltarColOption.fk_related_model_id,
+        },
+      );
+      await this.filterIfLimitedAccess(
+        context,
+        refContext,
+        relatedMetas,
+        ltarColOption.fk_related_model_id,
+      );
+      markLoadedMeta(relatedMetas, ltarColOption.fk_related_model_id);
+    }
     await this.extractDisplayValueChainMetas(context, {
       ltarColOption,
       relatedMetas,
     });
     if (ltarColOption.type === 'mm') {
       unmarkDisplayValueHop(relatedMetas, ltarColOption.fk_mm_model_id);
-      relatedMetas[ltarColOption.fk_mm_model_id] = await Model.getWithInfo(
-        mmContext,
-        {
-          id: ltarColOption.fk_mm_model_id,
-        },
-      );
-      await this.filterIfLimitedAccess(
-        context,
-        mmContext,
-        relatedMetas,
-        ltarColOption.fk_mm_model_id,
-      );
+      if (!isLoadedMeta(relatedMetas, ltarColOption.fk_mm_model_id)) {
+        relatedMetas[ltarColOption.fk_mm_model_id] = await Model.getWithInfo(
+          mmContext,
+          {
+            id: ltarColOption.fk_mm_model_id,
+          },
+        );
+        await this.filterIfLimitedAccess(
+          context,
+          mmContext,
+          relatedMetas,
+          ltarColOption.fk_mm_model_id,
+        );
+        markLoadedMeta(relatedMetas, ltarColOption.fk_mm_model_id);
+      }
     }
   }
 

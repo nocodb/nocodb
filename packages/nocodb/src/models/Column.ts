@@ -48,7 +48,6 @@ import {
   getFormulasReferredTheColumn,
   getFormulasReferringColumnViaPath,
 } from '~/helpers/formulaHelpers';
-import { cleanBaseSchemaCacheForBase } from '~/helpers/scriptHelper';
 import {
   clearSingleQueryCacheForColumnReferences,
   clearSingleQueryCacheForReferencingModels,
@@ -354,10 +353,6 @@ export default class Column<T = any> implements ColumnType {
     }
 
     await View.clearSingleQueryCache(context, column.fk_model_id, null, ncMeta);
-
-    cleanBaseSchemaCacheForBase(context.base_id).catch(() => {
-      logger.error('Failed to clean base schema cache');
-    });
 
     return col;
   }
@@ -1614,10 +1609,6 @@ export default class Column<T = any> implements ColumnType {
     {
       await View.clearSingleQueryCache(context, col.fk_model_id, null, ncMeta);
     }
-
-    cleanBaseSchemaCacheForBase(context.base_id).catch(() => {
-      logger.error('Failed to clean base schema cache');
-    });
   }
 
   // Option rows an interrupted delete left behind after removing the column row.
@@ -1709,11 +1700,6 @@ export default class Column<T = any> implements ColumnType {
         null,
         ncMeta,
       );
-
-      // title/description are part of the EE base schema snapshot
-      cleanBaseSchemaCacheForBase(context.base_id).catch(() => {
-        logger.error('Failed to clean base schema cache');
-      });
 
       return this.get(context, { colId }, ncMeta);
     }
@@ -2070,10 +2056,6 @@ export default class Column<T = any> implements ColumnType {
       await clearSingleQueryCacheForColumnReferences(context, oldCol, ncMeta);
     }
 
-    cleanBaseSchemaCacheForBase(context.base_id).catch(() => {
-      logger.error('Failed to clean base schema cache');
-    });
-
     return this.get(context, { colId }, ncMeta);
   }
 
@@ -2317,14 +2299,10 @@ export default class Column<T = any> implements ColumnType {
     );
 
     // Meta is baked into the compiled single-query plans (this model and any
-    // Lookup/Rollup referrer) and into the EE base schema snapshot.
+    // Lookup/Rollup referrer).
     const col = await Column.get(context, { colId }, ncMeta);
     await View.clearSingleQueryCache(context, col.fk_model_id, null, ncMeta);
     await clearSingleQueryCacheForColumnReferences(context, col, ncMeta);
-
-    cleanBaseSchemaCacheForBase(context.base_id).catch(() => {
-      logger.error('Failed to clean base schema cache');
-    });
   }
 
   static async setAttachmentCleanupPending(

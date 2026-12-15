@@ -262,6 +262,7 @@ watch(
            renders nothing). -->
       <div class="flex-none flex items-center gap-1 ml-auto">
         <SmartsheetExpandedFormCommentSearchToggle v-if="isCommentFeed" v-model="showCommentSearch" />
+        <SmartsheetExpandedFormSidebarAuditFilter v-if="tab === 'audits'" />
         <SmartsheetExpandedFormSidebarCommentNotificationBell v-if="showNotificationBell" />
       </div>
     </div>

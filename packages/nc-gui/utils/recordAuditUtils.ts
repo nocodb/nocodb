@@ -44,3 +44,109 @@ export const mergeRecordUpdateAuditDetails = (prev: RecordUpdateAuditDetails, ne
     if (isSameRecordAuditValue(prev.old_data[title], prev.data[title])) dropAuditField(prev, title)
   }
 }
+
+export const RECORD_AUDIT_UPDATE_OP_TYPES = ['DATA_UPDATE', 'DATA_BULK_UPDATE', 'DATA_BULK_ALL_UPDATE', 'DATA_CASCADE_UPDATE']
+
+const RECORD_AUDIT_LINK_OP_TYPES = ['DATA_LINK', 'DATA_UNLINK']
+
+/** What a record's revision history is narrowed to: any of the fields, by any of the people. Empty restricts nothing. */
+export interface RecordAuditFilter {
+  fields: string[]
+  /** Actor keys, see `getRecordAuditActor`. */
+  people: string[]
+}
+
+interface RecordAuditLike {
+  op_type?: string
+  details?: unknown
+  user?: string
+  fk_user_id?: string
+}
+
+export const parseRecordAuditDetails = (details: unknown): Record<string, any> => {
+  if (typeof details === 'string') {
+    try {
+      const parsed = JSON.parse(details)
+      return parsed && typeof parsed === 'object' ? parsed : {}
+    } catch {
+      return {}
+    }
+  }
+
+  return details && typeof details === 'object' ? (details as Record<string, any>) : {}
+}
+
+/** The fields a change touched: an update's changed fields, or the link field of a link / unlink. */
+export const getRecordAuditFields = (audit: RecordAuditLike, isHiddenField?: (title: string) => boolean): string[] => {
+  if (RECORD_AUDIT_LINK_OP_TYPES.includes(audit.op_type ?? '')) {
+    const title = parseRecordAuditDetails(audit.details).link_field_title
+    return typeof title === 'string' && title ? [title] : []
+  }
+
+  if (!RECORD_AUDIT_UPDATE_OP_TYPES.includes(audit.op_type ?? '')) return []
+
+  return Object.keys(parseRecordAuditDetails(audit.details).data ?? {}).filter((title) => !isHiddenField?.(title))
+}
+
+/** Who made a change: the user id, else the email. */
+export const getRecordAuditActor = (audit: RecordAuditLike) => audit.fk_user_id || audit.user || ''
+
+export const matchesRecordAuditFilter = (
+  audit: RecordAuditLike,
+  filter: RecordAuditFilter,
+  isHiddenField?: (title: string) => boolean,
+) =>
+  (!filter.fields.length || getRecordAuditFields(audit, isHiddenField).some((title) => filter.fields.includes(title))) &&
+  (!filter.people.length || filter.people.includes(getRecordAuditActor(audit)))
+
+/**
+ * What the filter offers: the fields and people the given changes have, each with how many changes.
+ * Fields A to Z, people by change count. `sample` is a change by that person, for their name.
+ */
+export const getRecordAuditFilterOptions = <T extends RecordAuditLike>(
+  audits: T[],
+  isHiddenField?: (title: string) => boolean,
+) => {
+  const fieldCounts = new Map<string, number>()
+  const people = new Map<string, { key: string; count: number; sample: T }>()
+
+  for (const audit of audits) {
+    for (const title of new Set(getRecordAuditFields(audit, isHiddenField))) {
+      fieldCounts.set(title, (fieldCounts.get(title) ?? 0) + 1)
+    }
+
+    const key = getRecordAuditActor(audit)
+    const person = people.get(key)
+    if (person) person.count++
+    else people.set(key, { key, count: 1, sample: audit })
+  }
+
+  return {
+    fields: [...fieldCounts]
+      .map(([title, count]) => ({ title, count }))
+      .sort((a, b) => a.title.toLowerCase().localeCompare(b.title.toLowerCase())),
+    people: [...people.values()].sort((a, b) => b.count - a.count),
+  }
+}
+
+interface RecordAuditActorLike {
+  user?: string
+  created_display_name_short?: string
+}
+
+/** The name a change shows under: "You" for the viewer, else the member's name, else their email. */
+export const getRecordAuditActorLabel = (
+  audit: RecordAuditActorLike,
+  currentUserEmail: string | undefined,
+  t: (key: string) => string,
+) => {
+  if (audit.user === currentUserEmail) {
+    return t('general.you')
+  } else if (audit.created_display_name_short?.trim()) {
+    return audit.created_display_name_short || t('labels.sharedSource')
+  } else if (audit.user) {
+    return audit.user
+  } else {
+    return t('labels.sharedSource')
+  }
+}

@@ -25,7 +25,7 @@ import {
 import type { Ref } from 'vue'
 import dayjs from 'dayjs'
 import { dataEventSubscriptionKey } from '~/utils/realtimeUtils'
-import { dropNoopRecordAuditFields, mergeRecordUpdateAuditDetails } from '~/utils/recordAuditUtils'
+import { type RecordAuditFilter, dropNoopRecordAuditFields, mergeRecordUpdateAuditDetails } from '~/utils/recordAuditUtils'
 import { ltarCellCount, ltarCellShapeOf, resolveDeferredCellValue } from '~/utils/ltarDeferredOps'
 import { createLtarBlueprints, foldFkOnRowLtarOps, splitLtarBlueprints, validateLtarBlueprints } from '~/utils/dataUtils'
 
@@ -63,6 +63,9 @@ const [useProvideExpandedFormStore, useExpandedFormStore] = useInjectionState(
     const ifaceSidebar = inject(InterfaceRecordSidebarInj, undefined)
 
     const audits = ref<Array<AuditTypeExtended>>([])
+
+    // What the revision history is narrowed to; reset when the record changes.
+    const auditFilter = ref<RecordAuditFilter>({ fields: [], people: [] })
 
     const isAuditLoading = ref(false)
 
@@ -306,6 +309,7 @@ const [useProvideExpandedFormStore, useExpandedFormStore] = useInjectionState(
     watch(primaryKey, () => {
       isRecordDeleted.value = false
       localOnlyChanges.value = {}
+      auditFilter.value = { fields: [], people: [] }
     })
 
     const currentAuditCursor = ref('')
@@ -1260,6 +1264,7 @@ const [useProvideExpandedFormStore, useExpandedFormStore] = useInjectionState(
       isAuditEnabled,
       comments,
       audits,
+      auditFilter,
       isAuditLoading,
       clearColumns,
       auditCommentGroups,

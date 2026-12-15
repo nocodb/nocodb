@@ -141,11 +141,12 @@ export function withOpMetaCache(
 ): McpToolTarget {
   if (!META_CACHED_OPS.has(op)) return target;
   const context = withScopedMetaCache(target.context);
-  return {
-    ...target,
-    context,
-    req: target.req ? ({ ...target.req, context } as NcRequest) : target.req,
-  };
+  // On the request's prototype: a spread drops Express getters such as `ip`,
+  // which audit rows read.
+  const req = target.req
+    ? Object.assign(Object.create(target.req) as NcRequest, { context })
+    : target.req;
+  return { ...target, context, req };
 }
 
 /** What `runTool` hands back — the MCP content envelope every tool returns. */

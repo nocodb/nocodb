@@ -4859,7 +4859,7 @@
       "viaAButton": "via a button",
       "filterShowing": "Showing {shown} of {total} loaded changes",
       "noChangesMatch": "No changes match",
-      "noChangesMatchHint": "None of the loaded changes touch these fields and people. Load earlier changes, or clear the filter.",
+      "noChangesMatchHint": "None of the loaded changes match this filter. Load earlier changes, or clear the filter.",
       "showAllChanges": "Show all changes"
     },
     "hasRoleInBase": "Has {role} role in project",

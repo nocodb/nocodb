@@ -67,6 +67,11 @@ export interface DataInsertParams {
   tolerateReadbackFailure?: boolean;
   /** A retry with the same key returns the saved result instead of writing again. */
   idempotencyKey?: string;
+  /**
+   * Field titles the caller keeps from the read-back. Only these (and the
+   * primary key) are read; unset reads every field.
+   */
+  returnFields?: string[];
 }
 
 export interface DataUpdateParams {
@@ -78,6 +83,11 @@ export interface DataUpdateParams {
   maxPayloadOverride?: number;
   /** A retry with the same key returns the saved result instead of writing again. */
   idempotencyKey?: string;
+  /**
+   * Field titles the caller keeps from the read-back. Only these (and the
+   * primary key) are read; unset reads every field.
+   */
+  returnFields?: string[];
 }
 
 export interface DataDeleteParams {

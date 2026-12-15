@@ -118,6 +118,23 @@ function pastEndPage(e: unknown): PagedResponseImpl<Record<string, any>> {
   });
 }
 
+/**
+ * Read-back `fields` for a caller that keeps only `returnFields`: excluded
+ * link fields are then neither read nor resolved. The key is kept to match
+ * rows back to ids.
+ */
+function readBackFields(
+  primaryKeys: Column[],
+  returnFields: string[] | undefined,
+): { fields?: string[] } {
+  if (!returnFields) return {};
+  return {
+    fields: [
+      ...new Set([...primaryKeys.map((pk) => pk.title), ...returnFields]),
+    ],
+  };
+}
+
 @Injectable()
 export class DataV3Service {
   constructor(protected dataTableService: DataTableService) {}
@@ -235,16 +252,17 @@ export class DataV3Service {
 
       let nestedRecords: Record<string, any>[] | undefined;
       if (records) {
-        const present = records.filter(
-          (r) => r && (column.title in r || column.id in r),
+        // A null or scalar value is rendered without the related model (null / []
+        // or dropped), so only arrays and objects need it.
+        const values = records.flatMap((r) =>
+          r ? [r[column.title], r[column.id]] : [],
         );
-        if (!present.length) continue;
-        nestedRecords = present.flatMap((r) => {
-          const v = r[column.title] ?? r[column.id];
-          return (Array.isArray(v) ? v : [v]).filter(
+        if (!values.some((v) => v && typeof v === 'object')) continue;
+        nestedRecords = values.flatMap((v) =>
+          (Array.isArray(v) ? v : [v]).filter(
             (n) => n && typeof n === 'object',
-          );
-        });
+          ),
+        );
       }
 
       const info = await reuseOrSave(
@@ -1103,6 +1121,7 @@ export class DataV3Service {
       ignoreRls: true,
       args: {
         ...(linksAsLtar ? { linksAsLtar: 'true' } : {}),
+        ...readBackFields(primaryKeys, param.returnFields),
       },
     });
 
@@ -1586,6 +1605,7 @@ export class DataV3Service {
       modelInfo,
       updatedIds,
       param.cookie,
+      param.returnFields,
     );
     profiler.end();
 
@@ -1605,6 +1625,7 @@ export class DataV3Service {
     { model, primaryKey, primaryKeys, columns }: ModelInfo,
     ids: (string | number)[],
     cookie: any,
+    returnFields?: string[],
   ): Promise<DataRecord[]> {
     const source = await Source.get(context, model.source_id);
     const baseModel = await Model.getBaseModelSQL(context, {
@@ -1630,6 +1651,7 @@ export class DataV3Service {
       apiVersion: context.api_version ?? NcApiVersion.V3,
       args: {
         ...(linksAsLtar ? { linksAsLtar: 'true' } : {}),
+        ...readBackFields(primaryKeys, returnFields),
       },
     });
 

@@ -59,7 +59,7 @@ watch(
         </NcButton>
       </span>
 
-      <span v-if="!picks.length" class="truncate text-bodySm text-nc-content-gray-muted">{{ placeholder }}</span>
+      <span v-if="!picks.length" class="truncate pl-1.5 text-bodySm text-nc-content-gray-muted">{{ placeholder }}</span>
     </div>
 
     <NcTooltip v-if="hidden" :title="hiddenLabels" class="flex-none">

@@ -85,10 +85,7 @@ watch(canFilter, (can) => {
 
         <div v-if="showFields" class="flex flex-col gap-1.5">
           <span class="text-bodySm font-medium text-nc-content-gray-subtle">{{ $t('objects.field') }}</span>
-          <NcListDropdown
-            v-model:is-open="isFieldsOpen"
-            :default-slot-wrapper-class="pickedFields.length ? 'w-full !pl-1.5' : 'w-full'"
-          >
+          <NcListDropdown v-model:is-open="isFieldsOpen" default-slot-wrapper-class="w-full !pl-1.5">
             <SmartsheetExpandedFormSidebarAuditFilterPicks
               :picks="pickedFields"
               :placeholder="$t('labels.allFields')"
@@ -125,10 +122,7 @@ watch(canFilter, (can) => {
 
         <div v-if="showPeople" class="flex flex-col gap-1.5">
           <span class="text-bodySm font-medium text-nc-content-gray-subtle">{{ $t('objects.users') }}</span>
-          <NcListDropdown
-            v-model:is-open="isPeopleOpen"
-            :default-slot-wrapper-class="pickedPeople.length ? 'w-full !pl-1.5' : 'w-full'"
-          >
+          <NcListDropdown v-model:is-open="isPeopleOpen" default-slot-wrapper-class="w-full !pl-1.5">
             <SmartsheetExpandedFormSidebarAuditFilterPicks
               :picks="pickedPeople"
               :placeholder="$t('labels.allUsers')"

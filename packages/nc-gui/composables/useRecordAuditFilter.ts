@@ -45,19 +45,17 @@ export function useRecordAuditFilter() {
   const options = computed(() => getRecordAuditFilterOptions(visibleAudits.value, isHiddenField.value))
 
   const fieldOptions = computed(() =>
-    options.value.fields.map(({ title, count }) => ({
+    options.value.fields.map(({ title }) => ({
       value: title,
       label: title,
-      count,
       column: meta.value?.columns?.find((column: ColumnType) => column.title === title),
     })),
   )
 
   const personOptions = computed(() =>
-    options.value.people.map(({ key, count, sample }) => ({
+    options.value.people.map(({ key, sample }) => ({
       value: key,
       label: getRecordAuditActorLabel(sample, user.value?.email, t),
-      count,
       user: {
         email: sample.created_by_email || sample.user,
         display_name: sample.created_display_name,

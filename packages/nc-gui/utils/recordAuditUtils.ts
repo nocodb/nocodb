@@ -97,8 +97,12 @@ export const getRecordAuditFields = (audit: RecordAuditLike, isHiddenField?: (ti
 /** Stands in for a change with neither an email nor a user id. */
 export const RECORD_AUDIT_NO_ACTOR = 'no-actor'
 
-/** Who made a change: the email, which rows from before `fk_user_id` existed still have, else the user id. */
-export const getRecordAuditActor = (audit: RecordAuditLike) => audit.user || audit.fk_user_id || RECORD_AUDIT_NO_ACTOR
+/**
+ * Who made a change: the user id, so a member who changed their email stays one person. A row from before
+ * `fk_user_id` existed has only an email: `idByEmail` maps it to the id other rows pair it with.
+ */
+export const getRecordAuditActor = (audit: RecordAuditLike, idByEmail?: Map<string, string>) =>
+  audit.fk_user_id || (audit.user && idByEmail?.get(audit.user)) || audit.user || RECORD_AUDIT_NO_ACTOR
 
 /** An update that touched only hidden fields (sync bookkeeping on a synced table): noise, not a real change. */
 export const isRecordAuditHiddenUpdate = (audit: RecordAuditLike, isHiddenField: (title: string) => boolean) => {
@@ -116,58 +120,49 @@ export interface RecordAuditEntry<T extends RecordAuditLike = RecordAuditLike> {
   actor: string
 }
 
-export const toRecordAuditEntry = <T extends RecordAuditLike>(
-  audit: T,
+export const toRecordAuditEntries = <T extends RecordAuditLike>(
+  audits: T[],
   isHiddenField?: (title: string) => boolean,
-): RecordAuditEntry<T> => ({
-  audit,
-  fields: [...new Set(getRecordAuditFields(audit, isHiddenField))],
-  actor: getRecordAuditActor(audit),
-})
+): RecordAuditEntry<T>[] => {
+  const idByEmail = new Map<string, string>()
+  for (const audit of audits) {
+    if (audit.user && audit.fk_user_id) idByEmail.set(audit.user, audit.fk_user_id)
+  }
 
-const matchesRecordAuditFields = (entry: RecordAuditEntry, fields: string[]) =>
-  !fields.length || entry.fields.some((title) => fields.includes(title))
-
-const matchesRecordAuditPeople = (entry: RecordAuditEntry, people: string[]) => !people.length || people.includes(entry.actor)
+  return audits.map((audit) => ({
+    audit,
+    fields: [...new Set(getRecordAuditFields(audit, isHiddenField))],
+    actor: getRecordAuditActor(audit, idByEmail),
+  }))
+}
 
 export const matchesRecordAuditFilter = (entry: RecordAuditEntry, filter: RecordAuditFilter) =>
-  matchesRecordAuditFields(entry, filter.fields) && matchesRecordAuditPeople(entry, filter.people)
+  (!filter.fields.length || entry.fields.some((title) => filter.fields.includes(title))) &&
+  (!filter.people.length || filter.people.includes(entry.actor))
 
 /**
- * What the filter offers: every field and person the changes have. Each count is how many changes it would
- * show alongside the other list's picks, so a field's count follows the picked people and vice versa.
- * Fields A to Z, people by their total changes so the list keeps its order while picking.
- * `sample` is a change by that person, for their name.
+ * What the filter offers: the fields and people the changes have. Fields A to Z, people with the most
+ * changes first. `sample` is that person's latest change, for their current name and email.
  */
-export const getRecordAuditFilterOptions = <T extends RecordAuditLike>(
-  entries: RecordAuditEntry<T>[],
-  filter: RecordAuditFilter = { fields: [], people: [] },
-) => {
-  const fieldCounts = new Map<string, number>()
-  const people = new Map<string, { key: string; count: number; total: number; sample: T }>()
+export const getRecordAuditFilterOptions = <T extends RecordAuditLike>(entries: RecordAuditEntry<T>[]) => {
+  const fields = new Set<string>()
+  const people = new Map<string, { key: string; changes: number; sample: T }>()
 
   for (const entry of entries) {
-    const byPickedPeople = matchesRecordAuditPeople(entry, filter.people)
+    for (const title of entry.fields) fields.add(title)
 
-    for (const title of entry.fields) {
-      fieldCounts.set(title, (fieldCounts.get(title) ?? 0) + (byPickedPeople ? 1 : 0))
-    }
-
-    const onPickedFields = matchesRecordAuditFields(entry, filter.fields) ? 1 : 0
     const person = people.get(entry.actor)
     if (person) {
-      person.count += onPickedFields
-      person.total++
+      person.changes++
+      person.sample = entry.audit
     } else {
-      people.set(entry.actor, { key: entry.actor, count: onPickedFields, total: 1, sample: entry.audit })
+      people.set(entry.actor, { key: entry.actor, changes: 1, sample: entry.audit })
     }
   }
 
   return {
-    fields: [...fieldCounts]
-      .map(([title, count]) => ({ title, count }))
-      .sort((a, b) => a.title.toLowerCase().localeCompare(b.title.toLowerCase())),
-    people: [...people.values()].sort((a, b) => b.total - a.total),
+    fields: [...fields].sort((a, b) => a.toLowerCase().localeCompare(b.toLowerCase())),
+    people: [...people.values()].sort((a, b) => b.changes - a.changes),
   }
 }
 

@@ -4,7 +4,7 @@ import {
   getRecordAuditFilterOptions,
   isRecordAuditHiddenUpdate,
   matchesRecordAuditFilter,
-  toRecordAuditEntry,
+  toRecordAuditEntries,
 } from '~/utils/recordAuditUtils'
 
 /**
@@ -38,7 +38,7 @@ export function useRecordAuditFilter() {
   const isFiltered = computed(() => auditFilter.value.fields.length + auditFilter.value.people.length > 0)
 
   // Parsed once per load, not on every pick.
-  const entries = computed(() => visibleAudits.value.map((audit) => toRecordAuditEntry(audit, isHiddenField.value)))
+  const entries = computed(() => toRecordAuditEntries(visibleAudits.value, isHiddenField.value))
 
   const filteredAudits = computed(() =>
     isFiltered.value
@@ -46,26 +46,24 @@ export function useRecordAuditFilter() {
       : visibleAudits.value,
   )
 
-  const options = computed(() => getRecordAuditFilterOptions(entries.value, auditFilter.value))
+  const options = computed(() => getRecordAuditFilterOptions(entries.value))
 
   const columnsByTitle = computed(
     () => new Map((meta.value?.columns ?? []).map((column: ColumnType) => [column.title, column] as const)),
   )
 
   const fieldOptions = computed(() =>
-    options.value.fields.map(({ title, count }) => ({
+    options.value.fields.map((title) => ({
       value: title,
       label: title,
-      count,
       column: columnsByTitle.value.get(title),
     })),
   )
 
   const personOptions = computed(() =>
-    options.value.people.map(({ key, count, sample }) => ({
+    options.value.people.map(({ key, sample }) => ({
       value: key,
       label: getRecordAuditActorLabel(sample, user.value?.email, t),
-      count,
       user: {
         email: sample.created_by_email || sample.user,
         display_name: sample.created_display_name,

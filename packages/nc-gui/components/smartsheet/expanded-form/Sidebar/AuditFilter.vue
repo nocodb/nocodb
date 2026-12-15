@@ -108,11 +108,6 @@ function removePick(key: 'fields' | 'people', value: string) {
                 <template #listItemExtraLeft="{ option }">
                   <SmartsheetHeaderIcon v-if="option.column" :column="option.column" color="text-nc-content-gray-muted" />
                 </template>
-                <template #listItemExtraRight="{ option }">
-                  <span class="flex-none text-captionSm text-nc-content-gray-muted" data-testid="nc-audit-filter-field-count">
-                    {{ option.count }}
-                  </span>
-                </template>
               </NcList>
             </template>
           </NcListDropdown>
@@ -149,11 +144,6 @@ function removePick(key: 'fields' | 'people', value: string) {
               >
                 <template #listItemExtraLeft="{ option }">
                   <GeneralUserIcon :user="option.user" size="small" class="flex-none" />
-                </template>
-                <template #listItemExtraRight="{ option }">
-                  <span class="flex-none text-captionSm text-nc-content-gray-muted" data-testid="nc-audit-filter-person-count">
-                    {{ option.count }}
-                  </span>
                 </template>
               </NcList>
             </template>

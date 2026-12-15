@@ -646,9 +646,10 @@ export const binaryExpressionBuilder = async ({
       dateSql: string,
       other: BinaryExpressionNode['right'],
     ) => {
-      // Another date (a Date field, TODAY(), DATEADD(...)) compares as is.
+      // Another date (a Date field, TODAY(), DATEADD(...)) compares as is. A
+      // multi-value lookup compiles to aggregated text, so it stays a blank check.
       if (other.type !== JSEPNode.LITERAL) {
-        return other.dataType === FormulaDataTypes.DATE
+        return other.dataType === FormulaDataTypes.DATE && !other.isDataArray
           ? undefined
           : `${dateSql} IS NOT NULL `;
       }

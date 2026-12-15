@@ -460,7 +460,11 @@ const handleClickRow = (source: SourceType, tab?: string) => {
             @source-created="loadBases(true)"
           />
         </template>
-        <div v-else class="ds-table overflow-y-auto nc-scrollbar-thin relative">
+        <div
+          v-else
+          class="ds-table overflow-y-auto nc-scrollbar-thin relative"
+          :class="{ '!min-h-120': isReloading && !sources?.length }"
+        >
           <div class="ds-table-head sticky top-0 z-10">
             <div class="ds-table-row">
               <div class="ds-table-col ds-table-enabled">{{ $t('general.visibility') }}</div>

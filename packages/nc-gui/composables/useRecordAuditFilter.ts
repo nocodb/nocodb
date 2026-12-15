@@ -4,6 +4,7 @@ import {
   getRecordAuditFilterOptions,
   isRecordAuditHiddenUpdate,
   matchesRecordAuditFilter,
+  rekeyRecordAuditPeople,
   toRecordAuditEntries,
 } from '~/utils/recordAuditUtils'
 
@@ -84,6 +85,14 @@ export function useRecordAuditFilter() {
   function clearFilter() {
     setFilter({ fields: [], people: [] })
   }
+
+  // A later change can pair a picked email with a user id, which re-keys that person.
+  watch(entries, (next) => {
+    const people = rekeyRecordAuditPeople(auditFilter.value.people, next)
+    if (people.length !== auditFilter.value.people.length || people.some((key, i) => key !== auditFilter.value.people[i])) {
+      auditFilter.value = { ...auditFilter.value, people }
+    }
+  })
 
   return {
     auditFilter,

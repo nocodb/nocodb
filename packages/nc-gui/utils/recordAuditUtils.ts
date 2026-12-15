@@ -136,6 +136,16 @@ export const toRecordAuditEntries = <T extends RecordAuditLike>(
   }))
 }
 
+/** Picks still keyed by an email that now belongs to a user id, re-keyed to that id. */
+export const rekeyRecordAuditPeople = (people: string[], entries: RecordAuditEntry[]) => {
+  const actorByEmail = new Map<string, string>()
+  for (const entry of entries) {
+    if (entry.audit.user) actorByEmail.set(entry.audit.user, entry.actor)
+  }
+
+  return [...new Set(people.map((key) => actorByEmail.get(key) ?? key))]
+}
+
 export const matchesRecordAuditFilter = (entry: RecordAuditEntry, filter: RecordAuditFilter) =>
   (!filter.fields.length || entry.fields.some((title) => filter.fields.includes(title))) &&
   (!filter.people.length || filter.people.includes(entry.actor))

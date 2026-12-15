@@ -54,9 +54,10 @@ export function useRecordAuditFilter() {
   )
 
   const personOptions = computed(() =>
-    options.value.people.map(({ key, sample }) => ({
+    options.value.people.map(({ key, count, sample }) => ({
       value: key,
       label: getRecordAuditActorLabel(sample, user.value?.email, t),
+      count,
       user: {
         email: sample.created_by_email || sample.user,
         display_name: sample.created_display_name,

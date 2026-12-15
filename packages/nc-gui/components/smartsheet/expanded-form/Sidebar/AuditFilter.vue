@@ -150,6 +150,11 @@ function removePick(key: 'fields' | 'people', value: string) {
                 <template #listItemExtraLeft="{ option }">
                   <GeneralUserIcon :user="option.user" size="small" class="flex-none" />
                 </template>
+                <template #listItemExtraRight="{ option }">
+                  <span class="flex-none text-captionSm text-nc-content-gray-muted" data-testid="nc-audit-filter-person-count">
+                    {{ option.count }}
+                  </span>
+                </template>
               </NcList>
             </template>
           </NcListDropdown>

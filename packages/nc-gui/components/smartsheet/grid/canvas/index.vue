@@ -3874,13 +3874,14 @@ function prefetchFirstRowChunk(viewId: string) {
 watch(
   view,
   async (next, old) => {
+    let load: { viewId: string; groupBySignature?: string } | undefined
     try {
       if (
         next &&
         next.id !== old?.id &&
         (next.fk_model_id === route.params.viewId || isPublicView.value || !!interfacePageDataApi)
       ) {
-        const load = { viewId: next.id! } as { viewId: string; groupBySignature?: string }
+        load = { viewId: next.id! }
         initialLoad = load
         clearTextCache()
         await until(isViewColumnsLoading).toMatch((c) => !c)
@@ -3916,7 +3917,8 @@ watch(
         message.error(t('msg.errorLoadingData'))
       }
     } finally {
-      if (initialLoad?.viewId === next?.id) initialLoad = null
+      // Only the run that started this load clears it.
+      if (load && initialLoad === load) initialLoad = null
     }
   },
   {

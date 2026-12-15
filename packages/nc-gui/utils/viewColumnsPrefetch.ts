@@ -7,20 +7,25 @@ const MAX_AGE_MS = 15000
 
 const pending = new Map<string, { promise: Promise<{ list: GridColumnType[] }>; at: number }>()
 
-export function stashViewColumnsPrefetch(viewId: string, promise: Promise<{ list: GridColumnType[] }>) {
-  // A failed prefetch is dropped; the view then loads its columns as usual.
+// View ids are unique only within a base.
+const keyOf = (baseId: string, viewId: string) => `${baseId}:${viewId}`
+
+export function stashViewColumnsPrefetch(baseId: string, viewId: string, promise: Promise<{ list: GridColumnType[] }>) {
+  const key = keyOf(baseId, viewId)
   promise.catch(() => {
-    if (pending.get(viewId)?.promise === promise) pending.delete(viewId)
+    if (pending.get(key)?.promise === promise) pending.delete(key)
   })
-  pending.set(viewId, { promise, at: Date.now() })
+  pending.set(key, { promise, at: Date.now() })
 }
 
-export function takeViewColumnsPrefetch(viewId: string) {
-  const entry = pending.get(viewId)
+/** Resolves to undefined when there is no fresh prefetch or it failed; the caller then loads as usual. */
+export async function takeViewColumnsPrefetch(baseId: string, viewId: string) {
+  const key = keyOf(baseId, viewId)
+  const entry = pending.get(key)
   if (!entry) return undefined
 
-  pending.delete(viewId)
+  pending.delete(key)
   if (Date.now() - entry.at > MAX_AGE_MS) return undefined
 
-  return entry.promise
+  return entry.promise.catch(() => undefined)
 }

@@ -254,6 +254,7 @@ export const useViewsStore = defineStore('viewsStore', () => {
   const refreshViewTabTitle = createEventHook<void>()
 
   const inflightViewLists = new Map<string, Promise<ViewType[]>>()
+  const viewListSeq = new Map<string, number>()
 
   const loadViews = async ({
     tableId,
@@ -299,13 +300,20 @@ export const useViewsStore = defineStore('viewsStore', () => {
       // Several callers load the same table's views at once on navigation; share one request.
       let pendingList = force ? undefined : inflightViewLists.get(key)
       if (!pendingList) {
-        pendingList = $api.internal
+        const seq = (viewListSeq.get(key) ?? 0) + 1
+        viewListSeq.set(key, seq)
+        const request: Promise<ViewType[]> = $api.internal
           .getOperation(activeWorkspaceId.value!, tableBaseId, {
             operation: 'viewList',
             tableId,
           })
-          .then((res) => {
+          .then(async (res) => {
             const list = res.list as ViewType[]
+            // Superseded by a forced reload: hand back its newer list instead of overwriting it.
+            if (viewListSeq.get(key) !== seq) {
+              const latest = inflightViewLists.get(key)
+              return latest && latest !== request ? await latest : viewsByTable.value.get(key) ?? list
+            }
             if (list) {
               viewsByTable.value.set(
                 key,
@@ -314,8 +322,11 @@ export const useViewsStore = defineStore('viewsStore', () => {
             }
             return list
           })
-          .finally(() => inflightViewLists.delete(key))
-        inflightViewLists.set(key, pendingList)
+          .finally(() => {
+            if (inflightViewLists.get(key) === request) inflightViewLists.delete(key)
+          })
+        pendingList = request
+        inflightViewLists.set(key, request)
       }
 
       response = await pendingList

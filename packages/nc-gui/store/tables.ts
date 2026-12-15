@@ -72,6 +72,8 @@ export const useTablesStore = defineStore('tablesStore', () => {
   }
 
   const tablesLoading = new Map<string, Promise<void>>()
+  // Survives the map cleanup, so a later request is known even after it has finished.
+  const tablesLoadSeq = new Map<string, number>()
 
   const loadProjectTables = async (baseId: string, force = false) => {
     if (!force && baseTables.value.get(baseId)) {
@@ -82,11 +84,17 @@ export const useTablesStore = defineStore('tablesStore', () => {
     const pending = tablesLoading.get(baseId)
     if (!force && pending) return pending
 
+    const seq = (tablesLoadSeq.get(baseId) ?? 0) + 1
+    tablesLoadSeq.set(baseId, seq)
+
     const request: Promise<void> = fetchProjectTables(baseId)
       .then(async (list) => {
-        // Superseded by a forced reload: wait for its newer list instead of overwriting it.
-        const latest = tablesLoading.get(baseId)
-        if (latest && latest !== request) return await latest
+        // Superseded by a forced reload: never write over its newer list; wait for it if still loading.
+        if (tablesLoadSeq.get(baseId) !== seq) {
+          const latest = tablesLoading.get(baseId)
+          if (latest && latest !== request) await latest
+          return
+        }
         baseTables.value.set(baseId, list)
       })
       .finally(() => {

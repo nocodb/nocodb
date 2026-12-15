@@ -87,9 +87,11 @@ export function useDataFetch({
     }
     try {
       const newItems = await loadData({ offset, limit }, undefined, [])
-      if (isStale?.() || (beforeCount && chunkStates.value !== states)) {
-        // Release what's still marked loading (a partial reset copies the mark over), so the
-        // caller's next updateVisibleRows refetches it.
+      // Another view's load owns the current marks: leave them alone.
+      if (isStale?.()) return
+      if (beforeCount && chunkStates.value !== states) {
+        // Same view, reset meanwhile: a partial reset copies the loading mark over, so release it
+        // and the caller's next updateVisibleRows refetches it.
         for (const id of isInitialLoad ? [chunkId, chunkId + 1] : [chunkId]) {
           if (chunkStates.value[id] === 'loading') chunkStates.value[id] = undefined
         }

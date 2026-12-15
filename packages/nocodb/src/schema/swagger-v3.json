@@ -10962,6 +10962,21 @@
             }
           }
         },
+        "GeoData": {
+          "title": "GeoData",
+          "properties": {
+            "type": {
+              "enum": [
+                "GeoData"
+              ]
+            },
+            "options": {
+              "type": "object",
+              "description": "GeoData takes no options. Values are `latitude;longitude` text, e.g. `52.52;13.405`.",
+              "additionalProperties": false
+            }
+          }
+        },
         "Links": {
           "title": "Links",
           "properties": {
@@ -11252,6 +11267,9 @@
                 "$ref": "#/components/schemas/FieldOptions/Geometry"
               },
               {
+                "$ref": "#/components/schemas/FieldOptions/GeoData"
+              },
+              {
                 "$ref": "#/components/schemas/FieldOptions/Links"
               },
               {
@@ -11366,6 +11384,9 @@
               },
               {
                 "$ref": "#/components/schemas/FieldOptions/Geometry"
+              },
+              {
+                "$ref": "#/components/schemas/FieldOptions/GeoData"
               },
               {
                 "$ref": "#/components/schemas/FieldOptions/Links"
@@ -13900,6 +13921,7 @@
               "Checkbox",
               "Attachment",
               "Geometry",
+              "GeoData",
               "Links",
               "Lookup",
               "Rollup",
@@ -13983,6 +14005,7 @@
                   "Checkbox",
                   "Attachment",
                   "Geometry",
+                  "GeoData",
                   "Links",
                   "LinkToAnotherRecord",
                   "Button",
@@ -15527,6 +15550,7 @@
                   "type": {
                     "enum": [
                       "Geometry",
+                      "GeoData",
                       "Year",
                       "AutoNumber"
                     ]
@@ -15944,6 +15968,7 @@
                   "type": {
                     "enum": [
                       "Geometry",
+                      "GeoData",
                       "Year",
                       "AutoNumber"
                     ]

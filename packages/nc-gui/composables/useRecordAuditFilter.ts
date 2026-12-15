@@ -1,5 +1,6 @@
 import type { ColumnType, TableType } from 'nocodb-sdk'
 import {
+  type RecordAuditFilter,
   getRecordAuditActorLabel,
   getRecordAuditFilterOptions,
   isRecordAuditHiddenUpdate,
@@ -20,7 +21,7 @@ export function useRecordAuditFilter() {
 
   const { user } = useGlobal()
 
-  const { consolidatedAudits, auditFilter, meta } = useExpandedFormStoreOrThrow()
+  const { consolidatedAudits, auditFilter: pickedFilter, meta } = useExpandedFormStoreOrThrow()
 
   const isSyncedTable = computed(() => !!(meta.value as TableType | undefined)?.synced)
 
@@ -36,10 +37,16 @@ export function useRecordAuditFilter() {
       : consolidatedAudits.value,
   )
 
-  const isFiltered = computed(() => auditFilter.value.fields.length + auditFilter.value.people.length > 0)
+  const isFiltered = computed(() => pickedFilter.value.fields.length + pickedFilter.value.people.length > 0)
 
   // Parsed once per load, not on every pick.
   const entries = computed(() => toRecordAuditEntries(visibleAudits.value, isHiddenField.value))
+
+  // The picks as stored, with a person picked by email re-keyed once a loaded change pairs that email with a user id.
+  const auditFilter = computed<RecordAuditFilter>(() => ({
+    fields: pickedFilter.value.fields,
+    people: rekeyRecordAuditPeople(pickedFilter.value.people, entries.value),
+  }))
 
   const filteredAudits = computed(() =>
     isFiltered.value
@@ -76,23 +83,15 @@ export function useRecordAuditFilter() {
   // Offered only when there is something to choose between.
   const canFilter = computed(() => fieldOptions.value.length > 1 || personOptions.value.length > 1 || isFiltered.value)
 
-  function setFilter(next: Partial<typeof auditFilter.value>) {
-    auditFilter.value = { ...auditFilter.value, ...next }
+  function setFilter(next: Partial<RecordAuditFilter>) {
+    pickedFilter.value = { ...auditFilter.value, ...next }
 
-    $e('c:record-expand:audit:filter', { fields: auditFilter.value.fields.length, people: auditFilter.value.people.length })
+    $e('c:record-expand:audit:filter', { fields: pickedFilter.value.fields.length, people: pickedFilter.value.people.length })
   }
 
   function clearFilter() {
     setFilter({ fields: [], people: [] })
   }
-
-  // A later change can pair a picked email with a user id, which re-keys that person.
-  watch(entries, (next) => {
-    const people = rekeyRecordAuditPeople(auditFilter.value.people, next)
-    if (people.length !== auditFilter.value.people.length || people.some((key, i) => key !== auditFilter.value.people[i])) {
-      auditFilter.value = { ...auditFilter.value, people }
-    }
-  })
 
   return {
     auditFilter,

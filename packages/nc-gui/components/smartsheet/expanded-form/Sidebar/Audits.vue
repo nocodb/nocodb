@@ -17,10 +17,10 @@ const { agents } = storeToRefs(useAgentStore())
 
 const { t } = useI18n()
 
-const { primaryKey, consolidatedAudits, isAuditLoading, loadMoreAudits, resetAuditPages, hasMoreAudits } =
+const { primaryKey, consolidatedAudits, isAuditLoading, loadMoreAudits, resetAuditPages, hasMoreAudits, auditFilter } =
   useExpandedFormStoreOrThrow()
 
-const { auditFilter, isSyncedTable, visibleAudits, filteredAudits, clearFilter } = useRecordAuditFilter()
+const { isSyncedTable, visibleAudits, filteredAudits, clearFilter } = useRecordAuditFilter()
 
 const { getPlanLimit } = useWorkspace()
 
@@ -99,7 +99,7 @@ watch(
   },
 )
 
-// A narrower or wider list starts at the newest change again.
+// A narrower or wider list starts at the newest change again; watches the picks, not loads that re-key them.
 watch(auditFilter, () => nextTick(scrollToLastAudit))
 
 function safeJsonParse(json: string) {

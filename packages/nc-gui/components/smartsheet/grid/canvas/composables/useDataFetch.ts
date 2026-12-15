@@ -44,12 +44,16 @@ export function useDataFetch({
   /**
    * `beforeCount`: fetch while the row count is still loading, so `totalRows` can't bound it yet.
    * Its rows are dropped if a reload cleared the cache meanwhile (they may predate a filter change),
-   * or if `isStale` says so when they arrive (e.g. the view changed).
+   * or if `isSuperseded` says a reload ran meanwhile, or if `isStale` says so (e.g. the view changed).
    */
   const fetchChunk = async (
     chunkId: number,
     isInitialLoad = false,
-    { beforeCount = false, isStale }: { beforeCount?: boolean; isStale?: () => boolean } = {},
+    {
+      beforeCount = false,
+      isStale,
+      isSuperseded,
+    }: { beforeCount?: boolean; isStale?: () => boolean; isSuperseded?: () => boolean } = {},
   ) => {
     if (chunkStates.value[chunkId]) return
 
@@ -89,9 +93,9 @@ export function useDataFetch({
       const newItems = await loadData({ offset, limit }, undefined, [])
       // Another view's load owns the current marks: leave them alone.
       if (isStale?.()) return
-      if (beforeCount && chunkStates.value !== states) {
-        // Same view, reset meanwhile: a partial reset copies the loading mark over, so release it
-        // and the caller's next updateVisibleRows refetches it.
+      if (beforeCount && (chunkStates.value !== states || isSuperseded?.())) {
+        // Same view, reset or reloaded meanwhile: release the loading mark (a partial reset copies
+        // it over) so the caller's next updateVisibleRows refetches it.
         for (const id of isInitialLoad ? [chunkId, chunkId + 1] : [chunkId]) {
           if (chunkStates.value[id] === 'loading') chunkStates.value[id] = undefined
         }
@@ -106,6 +110,8 @@ export function useDataFetch({
     } catch (error) {
       // A superseded search aborts in flight; the chunk resets below and the new term refetches it.
       if (!axios.isCancel(error)) console.error(`Error fetching chunk ${chunkId}:`, error)
+      // Another view's load owns the current marks.
+      if (isStale?.()) return
       chunkStates.value[chunkId] = undefined
       if (isInitialLoad) {
         chunkStates.value[chunkId + 1] = undefined

@@ -3056,6 +3056,8 @@ const handleMouseLeave = () => {
 // The view watcher's load in progress. A group-by change from the same view's columns loading
 // needs no reload of its own when this load runs (or ran) with the same group-by.
 let initialLoad: { viewId: string; groupBySignature?: string } | null = null
+// Bumped by every data reload that runs, so a first-rows prefetch sent before it is known to be stale.
+let reloadGeneration = 0
 
 function groupBySignature() {
   return (groupByColumns.value ?? []).map((g) => `${g.column?.id}:${g.sort}`).join(',')
@@ -3099,6 +3101,7 @@ const reloadViewDataHookHandler = withLoading(async (params) => {
 })
 
 async function onReloadViewData(params?: { inPlace?: boolean; reportRefreshFailure?: boolean; path?: Array<number> } | void) {
+  if (!isCoveredByInitialLoad(params)) reloadGeneration++
   if (params?.inPlace) {
     // Rejects only for a caller that reports the failure (the expanded form's "saved, but the
     // view could not refresh"); for everyone else the refresh toasts it.
@@ -3866,7 +3869,13 @@ function prefetchFirstRowChunk(viewId: string) {
   if (Math.floor(savedTop / rowHeight.value) + visibleRows > INITIAL_ROW_PREFETCH_SIZE) return
 
   // updateVisibleRows paints the rows, or refetches them if they were dropped as stale
-  return fetchChunk(0, true, { beforeCount: true, isStale: () => view.value?.id !== viewId }).then(() => {
+  const generation = reloadGeneration
+  return fetchChunk(0, true, {
+    beforeCount: true,
+    isStale: () => view.value?.id !== viewId,
+    // A filter or sort change refreshes in place and skips this still-loading chunk.
+    isSuperseded: () => reloadGeneration !== generation,
+  }).then(() => {
     if (view.value?.id === viewId) updateVisibleRows()
   })
 }

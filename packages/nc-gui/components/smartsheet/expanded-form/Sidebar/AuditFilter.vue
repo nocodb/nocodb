@@ -71,7 +71,14 @@ watch(canFilter, (can) => {
       >
         <div class="flex items-center justify-between">
           <span class="text-bodyDefaultSm font-semibold text-nc-content-gray">{{ $t('activity.filter') }}</span>
-          <NcButton type="text" size="xsmall" :disabled="!isFiltered" data-testid="nc-audit-filter-clear" @click="clearFilter">
+          <NcButton
+            type="text"
+            size="xsmall"
+            class="!px-2 -mr-2"
+            :disabled="!isFiltered"
+            data-testid="nc-audit-filter-clear"
+            @click="clearFilter"
+          >
             {{ $t('labels.clearAll') }}
           </NcButton>
         </div>

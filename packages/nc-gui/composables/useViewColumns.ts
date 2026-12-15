@@ -139,10 +139,11 @@ const [useProvideViewColumns, useViewColumns] = useInjectionState(
           (isPublic
             ? meta.value?.columns
             : (
-                await internalGet(meta.value!.fk_workspace_id!, meta.value!.base_id!, {
-                  operation: 'viewColumnList',
-                  viewId: view.value.id,
-                })
+                await (takeViewColumnsPrefetch(view.value.id) ??
+                  internalGet(meta.value!.fk_workspace_id!, meta.value!.base_id!, {
+                    operation: 'viewColumnList',
+                    viewId: view.value.id,
+                  }))
               ).list)) as any[]) ?? []
 
       const fieldById = data.reduce<Record<string, any>>((acc, curr) => {

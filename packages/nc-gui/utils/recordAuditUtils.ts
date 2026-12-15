@@ -109,41 +109,65 @@ export const isRecordAuditHiddenUpdate = (audit: RecordAuditLike, isHiddenField:
   return titles.length > 0 && titles.every(isHiddenField)
 }
 
-export const matchesRecordAuditFilter = (
-  audit: RecordAuditLike,
-  filter: RecordAuditFilter,
+/** A change with its fields and actor read once, so filtering and counting never re-parse its details. */
+export interface RecordAuditEntry<T extends RecordAuditLike = RecordAuditLike> {
+  audit: T
+  fields: string[]
+  actor: string
+}
+
+export const toRecordAuditEntry = <T extends RecordAuditLike>(
+  audit: T,
   isHiddenField?: (title: string) => boolean,
-) =>
-  (!filter.fields.length || getRecordAuditFields(audit, isHiddenField).some((title) => filter.fields.includes(title))) &&
-  (!filter.people.length || filter.people.includes(getRecordAuditActor(audit)))
+): RecordAuditEntry<T> => ({
+  audit,
+  fields: [...new Set(getRecordAuditFields(audit, isHiddenField))],
+  actor: getRecordAuditActor(audit),
+})
+
+const matchesRecordAuditFields = (entry: RecordAuditEntry, fields: string[]) =>
+  !fields.length || entry.fields.some((title) => fields.includes(title))
+
+const matchesRecordAuditPeople = (entry: RecordAuditEntry, people: string[]) => !people.length || people.includes(entry.actor)
+
+export const matchesRecordAuditFilter = (entry: RecordAuditEntry, filter: RecordAuditFilter) =>
+  matchesRecordAuditFields(entry, filter.fields) && matchesRecordAuditPeople(entry, filter.people)
 
 /**
- * What the filter offers: the fields and people the given changes have, each with how many changes.
- * Fields A to Z, people by change count. `sample` is a change by that person, for their name.
+ * What the filter offers: every field and person the changes have. Each count is how many changes it would
+ * show alongside the other list's picks, so a field's count follows the picked people and vice versa.
+ * Fields A to Z, people by their total changes so the list keeps its order while picking.
+ * `sample` is a change by that person, for their name.
  */
 export const getRecordAuditFilterOptions = <T extends RecordAuditLike>(
-  audits: T[],
-  isHiddenField?: (title: string) => boolean,
+  entries: RecordAuditEntry<T>[],
+  filter: RecordAuditFilter = { fields: [], people: [] },
 ) => {
   const fieldCounts = new Map<string, number>()
-  const people = new Map<string, { key: string; count: number; sample: T }>()
+  const people = new Map<string, { key: string; count: number; total: number; sample: T }>()
 
-  for (const audit of audits) {
-    for (const title of new Set(getRecordAuditFields(audit, isHiddenField))) {
-      fieldCounts.set(title, (fieldCounts.get(title) ?? 0) + 1)
+  for (const entry of entries) {
+    const byPickedPeople = matchesRecordAuditPeople(entry, filter.people)
+
+    for (const title of entry.fields) {
+      fieldCounts.set(title, (fieldCounts.get(title) ?? 0) + (byPickedPeople ? 1 : 0))
     }
 
-    const key = getRecordAuditActor(audit)
-    const person = people.get(key)
-    if (person) person.count++
-    else people.set(key, { key, count: 1, sample: audit })
+    const onPickedFields = matchesRecordAuditFields(entry, filter.fields) ? 1 : 0
+    const person = people.get(entry.actor)
+    if (person) {
+      person.count += onPickedFields
+      person.total++
+    } else {
+      people.set(entry.actor, { key: entry.actor, count: onPickedFields, total: 1, sample: entry.audit })
+    }
   }
 
   return {
     fields: [...fieldCounts]
       .map(([title, count]) => ({ title, count }))
       .sort((a, b) => a.title.toLowerCase().localeCompare(b.title.toLowerCase())),
-    people: [...people.values()].sort((a, b) => b.count - a.count),
+    people: [...people.values()].sort((a, b) => b.total - a.total),
   }
 }
 

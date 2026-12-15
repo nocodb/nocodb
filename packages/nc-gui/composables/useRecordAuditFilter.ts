@@ -4,6 +4,7 @@ import {
   getRecordAuditFilterOptions,
   isRecordAuditHiddenUpdate,
   matchesRecordAuditFilter,
+  toRecordAuditEntry,
 } from '~/utils/recordAuditUtils'
 
 /**
@@ -36,20 +37,27 @@ export function useRecordAuditFilter() {
 
   const isFiltered = computed(() => auditFilter.value.fields.length + auditFilter.value.people.length > 0)
 
+  // Parsed once per load, not on every pick.
+  const entries = computed(() => visibleAudits.value.map((audit) => toRecordAuditEntry(audit, isHiddenField.value)))
+
   const filteredAudits = computed(() =>
     isFiltered.value
-      ? visibleAudits.value.filter((audit) => matchesRecordAuditFilter(audit, auditFilter.value, isHiddenField.value))
+      ? entries.value.filter((entry) => matchesRecordAuditFilter(entry, auditFilter.value)).map((entry) => entry.audit)
       : visibleAudits.value,
   )
 
-  const options = computed(() => getRecordAuditFilterOptions(visibleAudits.value, isHiddenField.value))
+  const options = computed(() => getRecordAuditFilterOptions(entries.value, auditFilter.value))
+
+  const columnsByTitle = computed(
+    () => new Map((meta.value?.columns ?? []).map((column: ColumnType) => [column.title, column] as const)),
+  )
 
   const fieldOptions = computed(() =>
     options.value.fields.map(({ title, count }) => ({
       value: title,
       label: title,
       count,
-      column: meta.value?.columns?.find((column: ColumnType) => column.title === title),
+      column: columnsByTitle.value.get(title),
     })),
   )
 

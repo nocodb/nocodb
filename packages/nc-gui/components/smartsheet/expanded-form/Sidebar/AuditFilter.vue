@@ -65,7 +65,7 @@ function removePick(key: 'fields' | 'people', value: string) {
     </NcTooltip>
 
     <template #overlay>
-      <div class="w-83 max-w-[calc(100vw-1rem)] flex flex-col gap-3 p-3 bg-nc-bg-default" data-testid="nc-audit-filter-popover">
+      <div class="w-83 max-w-[calc(100vw-1rem)] flex flex-col gap-3 p-3 rounded-lg bg-nc-bg-default" data-testid="nc-audit-filter-popover">
         <div class="flex items-center justify-between">
           <span class="text-bodyDefaultSm font-semibold text-nc-content-gray">{{ $t('activity.filter') }}</span>
           <NcButton type="text" size="xsmall" :disabled="!isFiltered" data-testid="nc-audit-filter-clear" @click="clearFilter">

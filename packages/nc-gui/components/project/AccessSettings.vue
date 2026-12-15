@@ -85,19 +85,32 @@ const {
   activePlanTitle,
 } = useEeConfig()
 
-const currentBase = computedAsync(async () => {
-  let base
-  if (props.baseId) {
-    await loadRoles(props.baseId)
-    base = bases.value.get(props.baseId)
-    if (!base) {
-      base = await $api.base.read(props.baseId!)
+// currentBase resolves async, so the first fetch can start after mount; keep the loader up until it lands.
+const hasLoadedCollaborators = ref(false)
+
+const currentBase = computedAsync(
+  async () => {
+    let base
+    if (props.baseId) {
+      await loadRoles(props.baseId)
+      base = bases.value.get(props.baseId)
+      if (!base) {
+        base = await $api.base.read(props.baseId!)
+      }
+    } else {
+      base = bases.value.get(activeProjectId.value)
     }
-  } else {
-    base = bases.value.get(activeProjectId.value)
-  }
-  return base
-})
+    return base
+  },
+  undefined,
+  {
+    // No base means no members fetch: stop the loader and say why.
+    onError: async (e) => {
+      hasLoadedCollaborators.value = true
+      message.error(await extractSdkResponseErrorMsg(e as Error))
+    },
+  },
+)
 
 const isInviteModalVisible = ref(false)
 
@@ -154,9 +167,6 @@ const hasSeatData = computed(() => isV2.value && collaborators.value.some((colla
 const userSearchText = ref('')
 
 const isLoading = ref(false)
-
-// currentBase resolves async, so the first fetch can start after mount; keep the loader up until it lands.
-const hasLoadedCollaborators = ref(false)
 
 const accessibleRoles = ref<(typeof ProjectRoles)[keyof typeof ProjectRoles][]>([])
 

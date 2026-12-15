@@ -4860,6 +4860,7 @@
       "filterShowing": "Showing {shown} of {total} loaded change | Showing {shown} of {total} loaded changes",
       "noChangesMatch": "No changes match",
       "noChangesMatchHint": "None of the loaded changes match this filter. Load earlier changes, or clear the filter.",
+      "noChangesMatchAll": "None of the changes match this filter. Clear the filter to see them all.",
       "showAllChanges": "Show all changes"
     },
     "hasRoleInBase": "Has {role} role in project",

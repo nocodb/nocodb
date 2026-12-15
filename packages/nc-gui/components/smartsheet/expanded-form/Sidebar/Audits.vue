@@ -294,7 +294,9 @@ function linkChanges(audit: AuditType) {
         >
           <GeneralIcon icon="filter" class="w-8 h-8 text-nc-content-gray-subtle2" />
           <div class="font-bold text-nc-content-gray-subtle2">{{ $t('labels.audit.noChangesMatch') }}</div>
-          <div class="text-nc-content-gray-subtle2">{{ $t('labels.audit.noChangesMatchHint') }}</div>
+          <div class="text-nc-content-gray-subtle2">
+            {{ $t(hasMoreAudits ? 'labels.audit.noChangesMatchHint' : 'labels.audit.noChangesMatchAll') }}
+          </div>
           <NcButton type="secondary" size="small" class="mt-1" data-testid="nc-audit-filter-show-all" @click="clearFilter">
             {{ $t('labels.audit.showAllChanges') }}
           </NcButton>

@@ -424,7 +424,7 @@ function linkChanges(audit: AuditType) {
                     <div v-if="audit?.op_type === 'DATA_CASCADE_UPDATE'" class="text-xs text-nc-content-gray-muted -mb-2">
                       {{ $t('labels.dateDependency.cascadeUpdateDescription') }}
                     </div>
-                    <SmartsheetExpandedFormSidebarAuditMiniItem :audit="audit" />
+                    <SmartsheetExpandedFormSidebarAuditMiniItem :audit="audit" :fields="auditFilter.fields" />
                   </template>
                 </template>
               </div>

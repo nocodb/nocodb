@@ -42,7 +42,7 @@ function removePick(key: 'fields' | 'people', value: string) {
         type="text"
         size="small"
         icon-only
-        :class="{ '!bg-nc-bg-brand': isFiltered || isOpen, '!border-1 !border-nc-border-brand': isFiltered }"
+        :class="{ '!bg-nc-bg-brand': isFiltered || isOpen }"
         :aria-label="$t('activity.filter')"
         :aria-expanded="isOpen"
         data-testid="nc-audit-filter-btn"

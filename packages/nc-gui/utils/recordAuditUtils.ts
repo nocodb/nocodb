@@ -76,6 +76,12 @@ export const parseRecordAuditDetails = (details: unknown): Record<string, any> =
   return details && typeof details === 'object' ? (details as Record<string, any>) : {}
 }
 
+const getRecordAuditDataTitles = (details: unknown): string[] => {
+  const data = parseRecordAuditDetails(details).data
+
+  return data && typeof data === 'object' ? Object.keys(data) : []
+}
+
 /** The fields a change touched: an update's changed fields, or the link field of a link / unlink. */
 export const getRecordAuditFields = (audit: RecordAuditLike, isHiddenField?: (title: string) => boolean): string[] => {
   if (RECORD_AUDIT_LINK_OP_TYPES.includes(audit.op_type ?? '')) {
@@ -85,7 +91,7 @@ export const getRecordAuditFields = (audit: RecordAuditLike, isHiddenField?: (ti
 
   if (!RECORD_AUDIT_UPDATE_OP_TYPES.includes(audit.op_type ?? '')) return []
 
-  return Object.keys(parseRecordAuditDetails(audit.details).data ?? {}).filter((title) => !isHiddenField?.(title))
+  return getRecordAuditDataTitles(audit.details).filter((title) => !isHiddenField?.(title))
 }
 
 /** Stands in for a change with neither an email nor a user id. */
@@ -98,7 +104,7 @@ export const getRecordAuditActor = (audit: RecordAuditLike) => audit.user || aud
 export const isRecordAuditHiddenUpdate = (audit: RecordAuditLike, isHiddenField: (title: string) => boolean) => {
   if (!RECORD_AUDIT_UPDATE_OP_TYPES.includes(audit.op_type ?? '')) return false
 
-  const titles = Object.keys(parseRecordAuditDetails(audit.details).data ?? {})
+  const titles = getRecordAuditDataTitles(audit.details)
 
   return titles.length > 0 && titles.every(isHiddenField)
 }

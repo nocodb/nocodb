@@ -88,8 +88,20 @@ export const getRecordAuditFields = (audit: RecordAuditLike, isHiddenField?: (ti
   return Object.keys(parseRecordAuditDetails(audit.details).data ?? {}).filter((title) => !isHiddenField?.(title))
 }
 
-/** Who made a change: the user id, else the email. */
-export const getRecordAuditActor = (audit: RecordAuditLike) => audit.fk_user_id || audit.user || ''
+/** Stands in for a change with neither an email nor a user id. */
+export const RECORD_AUDIT_NO_ACTOR = 'no-actor'
+
+/** Who made a change: the email, which rows from before `fk_user_id` existed still have, else the user id. */
+export const getRecordAuditActor = (audit: RecordAuditLike) => audit.user || audit.fk_user_id || RECORD_AUDIT_NO_ACTOR
+
+/** An update that touched only hidden fields (sync bookkeeping on a synced table): noise, not a real change. */
+export const isRecordAuditHiddenUpdate = (audit: RecordAuditLike, isHiddenField: (title: string) => boolean) => {
+  if (!RECORD_AUDIT_UPDATE_OP_TYPES.includes(audit.op_type ?? '')) return false
+
+  const titles = Object.keys(parseRecordAuditDetails(audit.details).data ?? {})
+
+  return titles.length > 0 && titles.every(isHiddenField)
+}
 
 export const matchesRecordAuditFilter = (
   audit: RecordAuditLike,

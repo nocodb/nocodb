@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { type AuditType, PlanLimitTypes, type TableType } from 'nocodb-sdk'
+import { type AuditType, PlanLimitTypes } from 'nocodb-sdk'
 import dayjs from 'dayjs'
 import { RECORD_AUDIT_UPDATE_OP_TYPES, getRecordAuditActorLabel } from '~/utils/recordAuditUtils'
 import type { IconMapKey } from '#imports'
@@ -20,7 +20,7 @@ const { t } = useI18n()
 const { primaryKey, consolidatedAudits, isAuditLoading, loadMoreAudits, resetAuditPages, hasMoreAudits } =
   useExpandedFormStoreOrThrow()
 
-const { auditFilter, visibleAudits, filteredAudits, clearFilter } = useRecordAuditFilter()
+const { auditFilter, isSyncedTable, visibleAudits, filteredAudits, clearFilter } = useRecordAuditFilter()
 
 const { getPlanLimit } = useWorkspace()
 
@@ -102,10 +102,6 @@ watch(
 // A narrower or wider list starts at the newest change again.
 watch(auditFilter, () => nextTick(scrollToLastAudit))
 
-const meta = inject(MetaInj, ref())
-
-const isSyncedTable = computed(() => !!(meta.value as TableType | undefined)?.synced)
-
 function safeJsonParse(json: string) {
   try {
     return JSON.parse(json)
@@ -113,9 +109,6 @@ function safeJsonParse(json: string) {
     return {}
   }
 }
-
-// Op types whose audit detail is a per-field change set (DATA_UPDATE family).
-const UPDATE_OP_TYPES = RECORD_AUDIT_UPDATE_OP_TYPES
 
 const EVENT_OP_TYPES: Record<string, TimelineEventKind> = {
   DATA_INSERT: 'created',
@@ -425,7 +418,7 @@ function linkChanges(audit: AuditType) {
                     </div>
                   </div>
 
-                  <template v-else-if="UPDATE_OP_TYPES.includes(audit?.op_type)">
+                  <template v-else-if="RECORD_AUDIT_UPDATE_OP_TYPES.includes(audit?.op_type)">
                     <div v-if="audit?.op_type === 'DATA_CASCADE_UPDATE'" class="text-xs text-nc-content-gray-muted -mb-2">
                       {{ $t('labels.dateDependency.cascadeUpdateDescription') }}
                     </div>

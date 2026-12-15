@@ -1,10 +1,9 @@
 import type { ColumnType, TableType } from 'nocodb-sdk'
 import {
-  RECORD_AUDIT_UPDATE_OP_TYPES,
   getRecordAuditActorLabel,
   getRecordAuditFilterOptions,
+  isRecordAuditHiddenUpdate,
   matchesRecordAuditFilter,
-  parseRecordAuditDetails,
 } from '~/utils/recordAuditUtils'
 
 /**
@@ -29,18 +28,11 @@ export function useRecordAuditFilter() {
   // On synced tables, an update that touched ONLY sync bookkeeping fields (RemoteSyncedAt, SyncRunId, …)
   // is pure sync noise — drop the whole entry so the revision history only surfaces real data changes.
   // Mixed entries still render; AuditMiniItem hides their sync-system rows individually.
-  const visibleAudits = computed(() => {
-    if (!isSyncedTable.value) return consolidatedAudits.value
-
-    return consolidatedAudits.value.filter((audit) => {
-      if (!RECORD_AUDIT_UPDATE_OP_TYPES.includes(audit?.op_type as string)) return true
-
-      const changedKeys = Object.keys(parseRecordAuditDetails(audit.details).data ?? {})
-      if (!changedKeys.length) return true
-
-      return changedKeys.some((key) => !isSyncSystemColumnTitle(key))
-    })
-  })
+  const visibleAudits = computed(() =>
+    isSyncedTable.value
+      ? consolidatedAudits.value.filter((audit) => !isRecordAuditHiddenUpdate(audit, isSyncSystemColumnTitle))
+      : consolidatedAudits.value,
+  )
 
   const isFiltered = computed(() => auditFilter.value.fields.length + auditFilter.value.people.length > 0)
 
@@ -89,6 +81,7 @@ export function useRecordAuditFilter() {
 
   return {
     auditFilter,
+    isSyncedTable,
     visibleAudits,
     filteredAudits,
     isFiltered,

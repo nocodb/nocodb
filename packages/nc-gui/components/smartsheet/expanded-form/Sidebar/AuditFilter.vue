@@ -13,7 +13,7 @@ const filterOption = (input: string, option: any) => option.label?.toLowerCase()
 </script>
 
 <template>
-  <NcDropdown v-if="canFilter" v-model:visible="isOpen" placement="bottomRight" overlay-class-name="nc-audit-filter-dropdown">
+  <NcDropdown v-if="canFilter" v-model:visible="isOpen" placement="bottomRight">
     <NcTooltip :title="$t('activity.filter')" placement="top" :arrow="false" :disabled="isOpen" class="flex">
       <NcButton
         type="text"

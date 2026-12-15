@@ -45,6 +45,7 @@ import { IJobsService } from '~/modules/jobs/jobs-service.interface';
 import { MetaDependencyEventHandler } from '~/services/meta-dependency/event-handler.service';
 import { isReplay } from '~/helpers/replayScope';
 import { withFilterOwner } from '~/helpers/filterOwnerHelpers';
+import { withScopedMetaCache } from '~/helpers/scopedMetaCache';
 
 const SUPPORTED_HOOK_VERSION = ['v3'];
 
@@ -572,6 +573,8 @@ export class HooksService {
       user?: any;
     },
   ) {
+    // Read-only, and each link reloads its related table: one cache per call.
+    context = withScopedMetaCache(context);
     const model = await Model.getByIdOrName(context, { id: param.tableId });
 
     if (param.version === 'v1') {
@@ -622,6 +625,8 @@ export class HooksService {
       includeUser?: boolean;
     },
   ) {
+    // Read-only, and each link reloads its related table: one cache per call.
+    context = withScopedMetaCache(context);
     const model = await Model.getByIdOrName(context, { id: param.tableId });
 
     if (param.version === 'v1') {

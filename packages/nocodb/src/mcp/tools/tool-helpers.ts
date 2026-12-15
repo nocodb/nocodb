@@ -18,6 +18,7 @@ import { hasMinimumRole } from '~/utils/roleHelper';
 import { assertTableVisible, resolveToolTableId } from '~/mcp/tool-guards';
 import { serializeMcpError } from '~/mcp/mcp-error';
 import { collectV3Warnings } from '~/utils/api-v3-warnings';
+import { withScopedMetaCache } from '~/helpers/scopedMetaCache';
 
 export type McpToolUser = UserType & {
   base_roles?: Record<string, boolean>;
@@ -115,6 +116,39 @@ export const FAN_OUT_OPS = [
 
 export type FanOutOp = (typeof FAN_OUT_OPS)[number];
 
+/**
+ * Record ops that run with a fresh meta cache per call, as the v3 data routes
+ * do per request. Schema ops stay uncached: a cache could serve metadata from
+ * before their own write.
+ */
+const META_CACHED_OPS: ReadonlySet<string> = new Set([
+  'dataList',
+  'dataRead',
+  'dataCount',
+  'dataInsert',
+  'dataUpdate',
+  'dataDelete',
+  'dataUpsert',
+  'nestedDataList',
+  'nestedDataLink',
+  'nestedDataUnlink',
+]);
+
+/** `target` with a fresh meta cache when `op` is a record op. */
+export function withOpMetaCache(
+  op: string,
+  target: McpToolTarget,
+): McpToolTarget {
+  if (!META_CACHED_OPS.has(op)) return target;
+  const context = withScopedMetaCache(target.context);
+  // On the request's prototype: a spread drops Express getters such as `ip`,
+  // which audit rows read.
+  const req = target.req
+    ? Object.assign(Object.create(target.req) as NcRequest, { context })
+    : target.req;
+  return { ...target, context, req };
+}
+
 /** What `runTool` hands back — the MCP content envelope every tool returns. */
 // A tool that asks the user first returns the `input_required` result as is.
 export type McpToolResult = Awaited<ReturnType<typeof runTool>>;
@@ -169,7 +203,7 @@ export async function runBaseTool<Op extends string>(
       await assertTableVisible(target.context, tableId, target.user);
     }
 
-    return fn(target);
+    return fn(withOpMetaCache(acl.op, target));
   });
 }
 

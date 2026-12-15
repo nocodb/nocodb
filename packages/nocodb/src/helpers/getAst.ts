@@ -310,6 +310,19 @@ const getAst = async (
     allowRequestedHiddenFields,
   };
 
+  // Link columns a Lookup reads through: their nested dependency bucket is
+  // shared with the lookup, so their child AST is built even when unrequested.
+  // Unknown (null) when a lookup's options aren't loaded.
+  const lookupRelationIds: Set<string> | null = columns.some(
+    (c) => c.uidt === UITypes.Lookup && !c.colOptions,
+  )
+    ? null
+    : new Set(
+        columns
+          .filter((c) => c.uidt === UITypes.Lookup)
+          .map((c) => (c.colOptions as LookupColumn).fk_relation_column_id),
+      );
+
   for (const col of columns) {
     // #14229: on a bounded (single-query) nested relation read, drop every
     // column that resolves by reading related rows, since each one re-enters
@@ -342,6 +355,38 @@ const getAst = async (
     // Outside the junction case above, a Links column expands into related rows
     // only via linksAsLtar; on a bounded read force it back to a plain count.
     const linksAsLtar = !skipRelationExpansion && query?.linksAsLtar === 'true';
+
+    const isInFields = !!(
+      fields?.length &&
+      (fields.includes(col.title) || fields.includes(col.id))
+    );
+    const isSortOrFilterColumn = !!(
+      includeSortAndFilterColumns &&
+      (sortColumnIds.includes(col.id) || filterColumnIds.includes(col.id))
+    );
+
+    // An excluded link costs nothing: building its child AST loads the related
+    // table and its columns. The strategies only test `value` for truthiness,
+    // and a child AST is always an object, so `{}` decides the same.
+    // Nested params sent for the link are still validated below.
+    if (
+      (col.uidt === UITypes.LinkToAnotherRecord ||
+        (col.uidt === UITypes.Links && linksAsLtar)) &&
+      lookupRelationIds &&
+      !lookupRelationIds.has(col.id) &&
+      !(throwErrorIfInvalidParams && query?.nested?.[col.title])
+    ) {
+      const isRequested = resolveColumnAst(astCtx, {
+        col,
+        value: {},
+        isInFields,
+        isSortOrFilterColumn,
+      });
+      if (!isRequested) {
+        ast[getFieldKey(col)] = isRequested;
+        continue;
+      }
+    }
 
     if (nestedFields && nestedFields !== '*') {
       if (
@@ -447,15 +492,6 @@ const getAst = async (
         })
       ).ast;
     }
-    const isInFields = !!(
-      fields?.length &&
-      (fields.includes(col.title) || fields.includes(col.id))
-    );
-    const isSortOrFilterColumn = !!(
-      includeSortAndFilterColumns &&
-      (sortColumnIds.includes(col.id) || filterColumnIds.includes(col.id))
-    );
-
     // Decide inclusion via the ordered strategy chain (first match wins).
     const isRequested = resolveColumnAst(astCtx, {
       col,

@@ -9594,6 +9594,19 @@ class BaseModelSqlv2 implements IBaseModelSqlV2 {
       const colOpt = col.colOptions as LinkToAnotherRecordColumn;
       valuesContext.set(col.id, colOpt.getRelContext().refContext);
       if (!colOpt.fk_related_model_id) continue;
+      // Only linked rows can nest: a count, a null, an empty list or an absent
+      // field has nothing to scan, so its related table isn't loaded (once per
+      // link per query otherwise).
+      if (
+        !data.some((d) => {
+          const value = d?.[col.id];
+          return Array.isArray(value)
+            ? value.length > 0
+            : !!value && typeof value === 'object';
+        })
+      ) {
+        continue;
+      }
       const related = await colOpt.getRelatedTable();
       if (!related) continue;
       const relatedColumns = await related.getColumns();

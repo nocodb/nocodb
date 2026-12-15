@@ -986,6 +986,7 @@ export class McpService {
                 maxPayloadOverride: MCP_DATA_PAYLOAD_LIMIT,
                 tolerateReadbackFailure: true,
                 idempotencyKey: idempotency_key,
+                returnFields: returnTitles,
               },
             );
             const result = pickReturnFields(inserted, returnTitles);
@@ -1083,6 +1084,7 @@ export class McpService {
                 cookie: target.req,
                 maxPayloadOverride: MCP_DATA_PAYLOAD_LIMIT,
                 idempotencyKey: idempotency_key,
+                returnFields: returnTitles,
               }),
               returnTitles,
             );

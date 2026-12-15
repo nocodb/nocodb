@@ -51,7 +51,8 @@ watch(
           type="text"
           size="xs"
           class="!h-4 !w-4 !min-w-0 flex-none"
-          :aria-label="$t('general.remove')"
+          :aria-label="`${$t('general.remove')} ${pick.label}`"
+          @keydown.enter.stop
           @click.stop="emit('remove', pick.value)"
         >
           <GeneralIcon icon="close" class="w-2.5 h-2.5" />

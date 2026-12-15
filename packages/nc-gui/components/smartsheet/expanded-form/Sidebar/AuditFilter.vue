@@ -8,6 +8,11 @@ const isFieldsOpen = ref(false)
 
 const isPeopleOpen = ref(false)
 
+// The button unmounts while a record's changes reload; don't come back open.
+watch(canFilter, (can) => {
+  if (!can) isOpen.value = isFieldsOpen.value = isPeopleOpen.value = false
+})
+
 // A list is offered when there is something to choose between; a pick that is already set keeps its list.
 const showFields = computed(() => fieldOptions.value.length > 1 || auditFilter.value.fields.length > 0)
 

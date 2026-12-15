@@ -4,7 +4,8 @@ import { OrgUserRoles } from 'nocodb-sdk'
 type FilterType = 'all' | 'starred' | 'private' | 'owned' | 'managed'
 
 const props = defineProps<{
-  baseCount: number
+  /** Omitted while the list loads, so no `(0)` shows before the real count. */
+  baseCount?: number
   activeFilter: FilterType
   searchQuery?: string
   hideFilter?: boolean
@@ -101,7 +102,9 @@ const clearFilter = () => {
           <h2 class="text-subHeading1 text-nc-content-gray-extreme mb-0 truncate">
             {{ $t('objects.projects') }}
           </h2>
-          <span class="flex-shrink-0 text-nc-content-gray-muted text-bodyDefaultSm">({{ baseCount }})</span>
+          <span v-if="baseCount !== undefined" class="flex-shrink-0 text-nc-content-gray-muted text-bodyDefaultSm">
+            ({{ baseCount }})
+          </span>
         </slot>
       </div>
 

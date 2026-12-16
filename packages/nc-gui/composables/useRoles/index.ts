@@ -91,6 +91,8 @@ export const useRolesShared = createSharedComposable(() => {
       isSharedErd?: boolean
       sharedErdId?: string
       skipUpdatingUser?: boolean
+      /** EE only: a boot-time read that may join a request already in flight. */
+      shareInflight?: boolean
     } = {},
   ) {
     if (options?.isSharedBase) {

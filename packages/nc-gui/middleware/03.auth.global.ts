@@ -215,7 +215,7 @@ export default defineNuxtRouteMiddleware(async (to, from) => {
 
     /** if users are accessing the bases without having enough permissions, redirect to My Projects page */
     if (to.params.baseId && from.params.baseId !== to.params.baseId) {
-      await loadRoles()
+      await loadRoles(undefined, { shareInflight: true })
 
       // Require a fully-loaded user before enforcing the guest check.
       // Post-SSO-callback navigation can run this guard before workspace

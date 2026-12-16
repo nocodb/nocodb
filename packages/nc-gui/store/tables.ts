@@ -48,16 +48,7 @@ export const useTablesStore = defineStore('tablesStore', () => {
     return activeTables.value.find((t) => t.id === activeTableId.value)
   })
 
-  const loadProjectTables = async (baseId: string, force = false) => {
-    if (!force && baseTables.value.get(baseId)) {
-      return
-    }
-
-    const existingTables = baseTables.value.get(baseId)
-    if (existingTables && !force) {
-      return
-    }
-
+  const fetchProjectTables = async (baseId: string) => {
     const tables = await api.dbTable.list(baseId, {
       includeM2M: includeM2M.value,
     })
@@ -77,7 +68,40 @@ export const useTablesStore = defineStore('tablesStore', () => {
       t.meta = meta
     })
 
-    baseTables.value.set(baseId, tables.list || [])
+    return tables.list || []
+  }
+
+  const tablesLoading = new Map<string, Promise<void>>()
+  // Survives the map cleanup, so a later request is known even after it has finished.
+  const tablesLoadSeq = new Map<string, number>()
+
+  const loadProjectTables = async (baseId: string, force = false) => {
+    if (!force && baseTables.value.get(baseId)) {
+      return
+    }
+
+    // A forced reload must not reuse a list fetched before the change that prompted it.
+    const pending = tablesLoading.get(baseId)
+    if (!force && pending) return pending
+
+    const seq = (tablesLoadSeq.get(baseId) ?? 0) + 1
+    tablesLoadSeq.set(baseId, seq)
+
+    const request: Promise<void> = fetchProjectTables(baseId)
+      .then(async (list) => {
+        // Superseded by a forced reload: never write over its newer list; wait for it if still loading.
+        if (tablesLoadSeq.get(baseId) !== seq) {
+          const latest = tablesLoading.get(baseId)
+          if (latest && latest !== request) await latest
+          return
+        }
+        baseTables.value.set(baseId, list)
+      })
+      .finally(() => {
+        if (tablesLoading.get(baseId) === request) tablesLoading.delete(baseId)
+      })
+    tablesLoading.set(baseId, request)
+    return request
   }
 
   const addTable = (baseId: string, table: TableType) => {

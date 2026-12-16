@@ -133,16 +133,18 @@ const [useProvideViewColumns, useViewColumns] = useInjectionState(
       if (!meta.value || !view.value?.id) return
 
       let order = 1
+      const viewId = view.value.id
 
       const data =
         ((rows ??
           (isPublic
             ? meta.value?.columns
             : (
-                await internalGet(meta.value!.fk_workspace_id!, meta.value!.base_id!, {
+                (await takeViewColumnsPrefetch(meta.value!.base_id!, viewId)) ??
+                (await internalGet(meta.value!.fk_workspace_id!, meta.value!.base_id!, {
                   operation: 'viewColumnList',
-                  viewId: view.value.id,
-                })
+                  viewId,
+                }))
               ).list)) as any[]) ?? []
 
       const fieldById = data.reduce<Record<string, any>>((acc, curr) => {

@@ -22,6 +22,11 @@ const statePlugin = async (_nuxtApp) => {
   /** fall back to EN language if the current language cannot be found in Language or LanguagesAlias */
   if (![...Object.keys(Language), ...Object.keys(LanguageAlias)].includes(currentLang)) state.lang.value = currentLang = 'en'
 
+  // App info doesn't depend on the locale; fetch both at once.
+  state.appInfoStatus.value = 'loading'
+  const appInfoPromise = api.utils.appInfo()
+  appInfoPromise.catch(() => {})
+
   /** force load initial locale messages */
   await Promise.all([loadLocaleMessages(currentLang), loadLocaleMessages('en')])
 
@@ -29,8 +34,7 @@ const statePlugin = async (_nuxtApp) => {
   await setI18nLanguage(currentLang)
 
   try {
-    state.appInfoStatus.value = 'loading'
-    state.appInfo.value = await api.utils.appInfo()
+    state.appInfo.value = await appInfoPromise
     state.appInfoStatus.value = 'loaded'
   } catch (e) {
     state.appInfoStatus.value = 'error'

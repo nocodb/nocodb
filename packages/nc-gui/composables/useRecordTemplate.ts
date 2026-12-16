@@ -7,7 +7,8 @@ export const useRecordTemplate = createSharedComposable(() => {
   const isLoadingTemplates = ref(false)
   const selectedTemplateId = ref<string | null>(null)
   const openManager = () => {}
-  const loadTemplates = async () => {}
+  const loadTemplates = async (): Promise<boolean> => false
+  const loadTemplatesForTable = async () => {}
   const selectedTemplate = computed(() => null)
   const setSelectedTemplate = (_templateId: string | null) => {}
 
@@ -16,6 +17,7 @@ export const useRecordTemplate = createSharedComposable(() => {
     templates,
     isLoadingTemplates,
     loadTemplates,
+    loadTemplatesForTable,
     openManager,
     selectedTemplate,
     selectedTemplateId,

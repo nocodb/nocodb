@@ -523,6 +523,9 @@ export function useInfiniteData(args: {
 
   const BATCH_SIZE = 50
   const BATCH_TIMEOUT = 200
+  // When the last batch went out: after a quiet spell the next one goes out on the next task,
+  // still gathering every chunk a render frame asks for, instead of waiting BATCH_TIMEOUT.
+  let lastBatchAt = 0
 
   async function loadBulkAggCommentsCount(allFormattedRows: Array<{ rows: Array<Row>; path: Array<number> }>) {
     // Interface surfaces route through the adapter's interface-scoped op —
@@ -669,6 +672,7 @@ export function useInfiniteData(args: {
       else batch.push(req)
     }
     pendingChunkRequests = []
+    lastBatchAt = Date.now()
 
     if (!batch.length) return
 
@@ -891,9 +895,12 @@ export function useInfiniteData(args: {
         processBatch()
       } else {
         if (!batchTimer) {
-          batchTimer = setTimeout(() => {
-            processBatch()
-          }, BATCH_TIMEOUT)
+          batchTimer = setTimeout(
+            () => {
+              processBatch()
+            },
+            Date.now() - lastBatchAt >= BATCH_TIMEOUT ? 0 : BATCH_TIMEOUT,
+          )
         }
       }
     })

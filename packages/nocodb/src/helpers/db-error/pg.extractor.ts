@@ -1,5 +1,5 @@
 import { NcErrorType } from 'nocodb-sdk';
-import { DBError, DBErrorKind } from './utils';
+import { DBError, DBErrorKind, tooManyColumnsMessage } from './utils';
 import { constraintViolationMessage } from './constraint';
 import type { Logger } from '@nestjs/common';
 import type { DBErrorExtractResult, IClientDbErrorExtractor } from './utils';
@@ -396,6 +396,17 @@ export class PgDBErrorExtractor implements IClientDbErrorExtractor {
           'The query took too long and was cancelled. Try narrowing the filter or grouping.';
         httpStatus = 422;
         break;
+
+      case '54011': {
+        // too_many_columns; also raised for select lists and indexes
+        const limit = pgRawMessage(error)?.match(
+          /tables can have at most (\d+) columns/i,
+        )?.[1];
+        message = limit
+          ? tooManyColumnsMessage(Number(limit))
+          : 'This request uses more columns than the database allows.';
+        break;
+      }
 
       case '53300': // too_many_connections
         message = 'Too many database connections.';

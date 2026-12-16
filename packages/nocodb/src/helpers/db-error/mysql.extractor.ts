@@ -1,5 +1,5 @@
 import { NcErrorType } from 'nocodb-sdk';
-import { DBError, DBErrorKind } from './utils';
+import { DBError, DBErrorKind, tooManyColumnsMessage } from './utils';
 import {
   constraintViolationMessage,
   parseConstraintViolation,
@@ -203,6 +203,9 @@ export class MysqlDBErrorExtractor implements IClientDbErrorExtractor {
       case 'ER_LOCK_DEADLOCK':
         message = 'Deadlock detected. Please retry the operation.';
         httpStatus = 409;
+        break;
+      case 'ER_TOO_MANY_FIELDS':
+        message = tooManyColumnsMessage();
         break;
       case 'ER_TOO_MANY_ROWS':
         message = 'Query returned too many rows.';

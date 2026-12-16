@@ -1,5 +1,5 @@
 import { NcErrorType } from 'nocodb-sdk';
-import { DBError } from './utils';
+import { DBError, tooManyColumnsMessage } from './utils';
 import {
   constraintViolationMessage,
   driverMessage,
@@ -91,7 +91,9 @@ export class SqliteDBErrorExtractor implements IClientDbErrorExtractor {
             /SQLITE_ERROR: constraint failed: (\w+)/,
           );
 
-          if (noSuchTableMatch && noSuchTableMatch[1]) {
+          if (/too many columns on /i.test(error.message)) {
+            message = tooManyColumnsMessage();
+          } else if (noSuchTableMatch && noSuchTableMatch[1]) {
             message = `The table '${noSuchTableMatch[1]}' does not exist.`;
             _type = DBError.TABLE_NOT_EXIST;
             _extra = {

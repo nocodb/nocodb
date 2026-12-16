@@ -288,13 +288,7 @@ const sqlite3 = {
         ELSE
           DATE(?, ?)
         END`,
-          [
-            source,
-            source,
-            fullModifierRaw,
-            source,
-            fullModifierRaw,
-          ],
+          [source, source, fullModifierRaw, source, fullModifierRaw],
         ),
       };
     }
@@ -386,7 +380,8 @@ const sqlite3 = {
         sql = `(strftime('%s', ${datetime_expr1}) - strftime('%s', ${datetime_expr2})) * 1000`;
         break;
       case 'weeks':
-        sql = `ROUND((JULIANDAY(${datetime_expr1}) - JULIANDAY(${datetime_expr2})) / 7)`;
+        // Truncate toward zero so negative spans also count complete weeks.
+        sql = `CAST((JULIANDAY(${datetime_expr1}) - JULIANDAY(${datetime_expr2})) / 7 AS INTEGER)`;
         break;
       case 'months':
         sql = `(strftime('%Y', ${datetime_expr1}) - strftime('%Y', ${datetime_expr2})) * 12 + (strftime('%m', ${datetime_expr1}) - strftime('%m', ${datetime_expr2})) `;

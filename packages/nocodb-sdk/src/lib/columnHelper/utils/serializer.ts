@@ -80,6 +80,13 @@ export const serializeDecimalValue = (
     // before the strips below, which treat U+2212 as noise.
     value = value.replace(/\u2212/g, '-');
 
+    // Spreadsheets copy large and small numbers in scientific notation. The
+    // strips below would drop the 'E' and turn "1E+03" into 103.
+    if (/^\s*[-+]?(\d+\.?\d*|\.\d+)e[-+]?\d+\s*$/i.test(value)) {
+      const numberValue = Number(value);
+      return Number.isFinite(numberValue) ? numberValue : null;
+    }
+
     // a column that displays abbreviated values also accepts them: "1.2M" -> 1200000
     let multiplier = 1;
     if (params?.col && shouldAbbreviateNumber(parseProp(params.col.meta))) {
@@ -163,7 +170,8 @@ export const serializeIntValue = (
   value = serializeDecimalValue(value, undefined, params);
 
   if (ncIsNumber(value)) {
-    return parseInt(value.toString(), 10);
+    // parseInt would read the string "1e-7" as 1
+    return Math.trunc(value);
   }
 
   return null; // Return null if it's not a valid number

@@ -215,6 +215,30 @@ describe('serializeDecimalValue', () => {
     });
   });
 
+  describe('scientific notation', () => {
+    it.each([
+      ['1E+03', 1000],
+      ['1.5E+03', 1500],
+      ['2.5E-03', 0.0025],
+      ['7E+00', 7],
+      ['-1.2e3', -1200],
+      [' 1e3 ', 1000],
+    ])('reads %s as %d', (value, expected) => {
+      expect(
+        serializeDecimalValue(
+          value,
+          undefined,
+          makeParams(SeparatorType.CommaPeriod)
+        )
+      ).toBe(expected);
+      expect(serializeDecimalValue(value)).toBe(expected);
+    });
+
+    it('returns null when the value is out of range', () => {
+      expect(serializeDecimalValue('1E+400')).toBeNull();
+    });
+  });
+
   describe('clipboard data shortcut', () => {
     it('uses dbCellValue from clipboard when available', () => {
       const params = {
@@ -269,6 +293,13 @@ describe('serializeIntValue', () => {
   it('returns null for a non-numeric string', () => {
     expect(serializeIntValue('abc', params)).toBeNull();
   });
+
+  it('reads scientific notation', () => {
+    expect(serializeIntValue('1E+03', params)).toBe(1000);
+    expect(serializeIntValue('2.5E+04', params)).toBe(25000);
+    expect(serializeIntValue('1.2E+10', params)).toBe(12000000000);
+    expect(serializeIntValue('1E-07', params)).toBe(0);
+  });
 });
 
 describe('serializeCurrencyValue', () => {
@@ -314,6 +345,10 @@ describe('serializeCurrencyValue', () => {
 
     it('returns null for a non-numeric string', () => {
       expect(serializeCurrencyValue('abc', params)).toBeNull();
+    });
+
+    it('reads scientific notation', () => {
+      expect(serializeCurrencyValue('2E+3', params)).toBe(2000);
     });
   });
 

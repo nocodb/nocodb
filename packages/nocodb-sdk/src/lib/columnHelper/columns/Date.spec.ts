@@ -95,5 +95,55 @@ describe('Date', () => {
       });
       expect(result).toEqual(['2025-01-29', '2025-01-27', '2025-01-25']);
     });
+    it('will populate with incremental 1 month from February', () => {
+      const highlightedData = ['2026-02-15', '2026-03-15'];
+      const column = { meta: { date_format: 'YYYY-MM-DD' } };
+      const result = new DateHelper().populateFillHandle({
+        column: column as any,
+        highlightedData,
+        numberOfRows: 4,
+      });
+      expect(result).toEqual(['2026-04-15', '2026-05-15']);
+    });
+    it('will populate with decrement 1 month', () => {
+      const highlightedData = ['2026-12-01', '2026-11-01'];
+      const column = { meta: { date_format: 'YYYY-MM-DD' } };
+      const result = new DateHelper().populateFillHandle({
+        column: column as any,
+        highlightedData,
+        numberOfRows: 4,
+      });
+      expect(result).toEqual(['2026-10-01', '2026-09-01']);
+    });
+    it('will populate with decrement 1 year', () => {
+      const highlightedData = ['2026-03-10', '2025-03-10'];
+      const column = { meta: { date_format: 'YYYY-MM-DD' } };
+      const result = new DateHelper().populateFillHandle({
+        column: column as any,
+        highlightedData,
+        numberOfRows: 4,
+      });
+      expect(result).toEqual(['2024-03-10', '2023-03-10']);
+    });
+    it('will populate with incremental 28 days', () => {
+      const highlightedData = ['2026-01-01', '2026-01-29'];
+      const column = { meta: { date_format: 'YYYY-MM-DD' } };
+      const result = new DateHelper().populateFillHandle({
+        column: column as any,
+        highlightedData,
+        numberOfRows: 4,
+      });
+      expect(result).toEqual(['2026-02-26', '2026-03-26']);
+    });
+    it('will populate with incremental 30 days', () => {
+      const highlightedData = ['2026-01-01', '2026-01-31'];
+      const column = { meta: { date_format: 'YYYY-MM-DD' } };
+      const result = new DateHelper().populateFillHandle({
+        column: column as any,
+        highlightedData,
+        numberOfRows: 4,
+      });
+      expect(result).toEqual(['2026-03-02', '2026-04-01']);
+    });
   });
 });

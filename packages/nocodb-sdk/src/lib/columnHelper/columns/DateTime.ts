@@ -122,22 +122,36 @@ export class DateTimeHelper extends AbstractColumnHelper {
       } else {
         if (ncIsUndefined(modifier)) {
           const modifierInSeconds = currentData.diff(lastData, 'second');
-          if (modifierInSeconds > 60 * 60 * 24 * 354) {
+          // compare the size of the gap so a decreasing series is handled too,
+          // and fall back to a smaller scale when the gap is not a whole unit
+          const absModifierInSeconds = Math.abs(modifierInSeconds);
+          if (absModifierInSeconds > 60 * 60 * 24 * 354) {
             setModifierForScaleIfRound(currentData, lastData, 'year');
-          } else if (modifierInSeconds > 60 * 60 * 24 * 28) {
+          }
+          // a calendar month can be as short as 28 days
+          if (
+            ncIsUndefined(modifier) &&
+            absModifierInSeconds >= 60 * 60 * 24 * 28
+          ) {
             setModifierForScaleIfRound(currentData, lastData, 'month');
-          } else if (modifierInSeconds > 60 * 60 * 24) {
+          }
+          if (ncIsUndefined(modifier) && absModifierInSeconds > 60 * 60 * 24) {
             setModifierForScaleIfRound(currentData, lastData, 'day');
-          } else if (modifierInSeconds > 60 * 60) {
+          }
+          if (ncIsUndefined(modifier) && absModifierInSeconds > 60 * 60) {
             setModifierForScaleIfRound(currentData, lastData, 'hour');
-          } else if (modifierInSeconds > 60) {
+          }
+          if (ncIsUndefined(modifier) && absModifierInSeconds > 60) {
             setModifierForScaleIfRound(currentData, lastData, 'minute');
-          } else if (!canUseSecondScale) {
-            modifier = currentData.diff(lastData, 'minute');
-            scale = 'm';
-          } else {
-            modifier = modifierInSeconds;
-            scale = 's';
+          }
+          if (ncIsUndefined(modifier)) {
+            if (!canUseSecondScale) {
+              modifier = currentData.diff(lastData, 'minute');
+              scale = 'm';
+            } else {
+              modifier = modifierInSeconds;
+              scale = 's';
+            }
           }
         } else {
           const currentModifier = currentData.diff(

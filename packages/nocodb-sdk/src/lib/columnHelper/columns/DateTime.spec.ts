@@ -215,5 +215,41 @@ describe('Date', () => {
         '2025-01-02 12:30 AM',
       ]);
     });
+    it('will populate with incremental 1 month from February', () => {
+      const highlightedData = ['2026-02-15 09:00:00', '2026-03-15 09:00:00'];
+      const column = {
+        meta: { date_format: 'YYYY-MM-DD', time_format: 'HH:mm:ss' },
+      };
+      const result = new DateTimeHelper().populateFillHandle({
+        column: column as any,
+        highlightedData,
+        numberOfRows: 4,
+      });
+      expect(result).toEqual(['2026-04-15 09:00:00', '2026-05-15 09:00:00']);
+    });
+    it('will populate with decrement 1 month', () => {
+      const highlightedData = ['2026-12-01 09:00:00', '2026-11-01 09:00:00'];
+      const column = {
+        meta: { date_format: 'YYYY-MM-DD', time_format: 'HH:mm:ss' },
+      };
+      const result = new DateTimeHelper().populateFillHandle({
+        column: column as any,
+        highlightedData,
+        numberOfRows: 4,
+      });
+      expect(result).toEqual(['2026-10-01 09:00:00', '2026-09-01 09:00:00']);
+    });
+    it('will populate with incremental 28 days', () => {
+      const highlightedData = ['2026-01-01 09:00:00', '2026-01-29 09:00:00'];
+      const column = {
+        meta: { date_format: 'YYYY-MM-DD', time_format: 'HH:mm:ss' },
+      };
+      const result = new DateTimeHelper().populateFillHandle({
+        column: column as any,
+        highlightedData,
+        numberOfRows: 4,
+      });
+      expect(result).toEqual(['2026-02-26 09:00:00', '2026-03-26 09:00:00']);
+    });
   });
 });

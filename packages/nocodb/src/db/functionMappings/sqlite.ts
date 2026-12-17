@@ -410,7 +410,7 @@ const sqlite3 = {
                   OR (strftime('%m', ${datetime_expr2}) = strftime('%m', ${datetime_expr1})
                   AND strftime('%d', ${datetime_expr2}) < strftime('%d', ${datetime_expr1})))
                 )
-                ELSE 0
+                WHEN (${datetime_expr2} = ${datetime_expr1}) THEN 0
               END`;
         break;
       case 'days':

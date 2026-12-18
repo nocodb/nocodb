@@ -3,6 +3,10 @@ on:
   pull_request:
     types:
       - closed
+permissions:
+  actions: write
+  contents: read
+
 jobs:
   cleanup:
     runs-on: ubicloud-standard-2

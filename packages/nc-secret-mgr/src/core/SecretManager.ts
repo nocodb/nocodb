@@ -1,28 +1,73 @@
 import { existsSync } from 'fs';
+import knex from 'knex';
 import { NcError } from './NcError';
-import * as logger from './logger';
+import { decryptText, ENCRYPTED_PREFIX, encryptText } from './crypto';
 
-const {
-  SqlClientFactory,
-  MetaTable,
-  decryptPropIfRequired,
-  encryptPropIfRequired,
-} = require('../nocodb/cli');
+const { MetaTable } = require('../nocodb/cli');
+
+/** Every column encrypted with NC_CONNECTION_ENCRYPT_KEY. */
+export const SECRET_COLUMNS: { table: string; column: string }[] = [
+  { table: MetaTable.SOURCES, column: 'config' },
+  { table: MetaTable.INTEGRATIONS, column: 'config' },
+  { table: MetaTable.SYNC_SOURCE, column: 'details' },
+  { table: MetaTable.PLUGIN, column: 'input' },
+  { table: MetaTable.USERS, column: 'totp_secret' },
+  { table: MetaTable.DATA_REFLECTION, column: 'password' },
+  { table: MetaTable.VAULTS, column: 'config' },
+  { table: MetaTable.INTEGRATION_USER_CONFIGS, column: 'config' },
+  { table: MetaTable.INTEGRATION_ENV_CONFIGS, column: 'config' },
+  { table: MetaTable.BASE_VARIABLES, column: 'value' },
+  { table: MetaTable.BASE_VARIABLES, column: 'default_value' },
+  { table: MetaTable.BASE_VARIABLE_ENV_VALUES, column: 'value' },
+  { table: MetaTable.FACTORY_MACHINES, column: 'env' },
+  { table: MetaTable.DB_SERVERS, column: 'config' },
+];
+
+export interface SecretRow {
+  table: string;
+  column: string;
+  id: string;
+  base_id?: string;
+}
+
+export interface SecretUpdate extends SecretRow {
+  previous: string;
+  text: string;
+}
+
+export interface ColumnReport {
+  table: string;
+  column: string;
+  missing: boolean;
+  toRotate: number;
+  alreadyRotated: number;
+  unreadable: number;
+}
+
+/** The driver's error code only: driver messages can carry bound values. */
+const errorCode = (e: any) => (e?.code ? ` (${e.code})` : '');
 
 export class SecretManager {
-  private sqlClient;
+  private knex: any;
+  private ownsKnex: boolean;
 
   constructor(
     private prevSecret: string,
     private newSecret: string,
     private config: any,
+    private batchSize = 500,
   ) {
-    this.sqlClient = SqlClientFactory.create(this.config.meta.db);
+    const { knex: given, ...db } = this.config.meta.db;
+    this.ownsKnex = !given;
+    this.knex = given || knex({ ...db, useNullAsDefault: true });
   }
 
-  // validate config by checking if database config is valid
+  // A knex schema builder runs every check queued on it: take a new one each time.
+  private schema() {
+    return this.knex.schema;
+  }
+
   async validateConfig() {
-    // if sqlite then check the file exist in provided path
     if (this.config.meta.db.client === 'sqlite3') {
       if (!existsSync(this.config.meta.db.connection.filename)) {
         throw new NcError(
@@ -32,207 +77,147 @@ export class SecretManager {
       }
     }
 
-    // use the sqlClientFactory to create a new sql client and then use testConnection to test the connection
-    const isValid = await this.sqlClient.testConnection();
-    if (!isValid) {
+    try {
+      await this.knex.raw('select 1');
+    } catch (e) {
       throw new NcError(
-        'Invalid database configuration. Please verify your database settings and ensure the database is reachable.',
+        `Can't connect to the database${errorCode(
+          e,
+        )}. Please verify your database settings and ensure the database is reachable.`,
       );
     }
   }
 
   async validateAndExtract() {
-    // check if tables are present in the database
-    if (!(await this.sqlClient.knex.schema.hasTable(MetaTable.SOURCES))) {
+    if (!(await this.schema().hasTable(MetaTable.SOURCES))) {
       throw new NcError('Sources table not found');
     }
 
-    if (!(await this.sqlClient.knex.schema.hasTable(MetaTable.INTEGRATIONS))) {
+    if (!(await this.schema().hasTable(MetaTable.INTEGRATIONS))) {
       throw new NcError('Integrations table not found');
     }
 
-    // if is_encrypted column is not present in the sources table then throw an error
     if (
-      !(await this.sqlClient.knex.schema.hasColumn(
-        MetaTable.SOURCES,
-        'is_encrypted',
-      )) ||
-      !(await this.sqlClient.knex.schema.hasColumn(
-        MetaTable.INTEGRATIONS,
-        'is_encrypted',
-      ))
+      !(await this.schema().hasColumn(MetaTable.SOURCES, 'is_encrypted')) ||
+      !(await this.schema().hasColumn(MetaTable.INTEGRATIONS, 'is_encrypted'))
     ) {
       throw new NcError(
         'Looks like you are using an older version of NocoDB. Please upgrade to the latest version and try again.',
       );
     }
 
-    const sources = await this.sqlClient.knex(MetaTable.SOURCES).where((qb) => {
-      qb.where('is_meta', false).orWhere('is_meta', null);
-    });
+    const updates: SecretUpdate[] = [];
+    const unreadable: SecretRow[] = [];
+    const report: ColumnReport[] = [];
 
-    const integrations = await this.sqlClient.knex(MetaTable.INTEGRATIONS);
+    for (const { table, column } of SECRET_COLUMNS) {
+      const entry: ColumnReport = {
+        table,
+        column,
+        missing: false,
+        toRotate: 0,
+        alreadyRotated: 0,
+        unreadable: 0,
+      };
+      report.push(entry);
 
-    const syncSources = await this.sqlClient
-      .knex(MetaTable.SYNC_SOURCE)
-      .whereNotNull('details');
-
-    const sourcesToUpdate: Record<string, any>[] = [];
-    const integrationsToUpdate: Record<string, any>[] = [];
-    const syncSourcesToUpdate: Record<string, any>[] = [];
-    const pluginsToUpdate: Record<string, any>[] = [];
-
-    let isValid = false;
-    for (const source of sources) {
-      try {
-        const decrypted = decryptPropIfRequired({
-          data: source,
-          secret: this.prevSecret,
-          prop: 'config',
-        });
-        isValid = true;
-        sourcesToUpdate.push({ ...source, config: decrypted });
-      } catch (e) {
-        logger.error('Failed to decrypt source configuration : ' + (e as Error).message);
-      }
-    }
-
-    for (const integration of integrations) {
-      try {
-        const decrypted = decryptPropIfRequired({
-          data: integration,
-          secret: this.prevSecret,
-          prop: 'config',
-        });
-        isValid = true;
-        integrationsToUpdate.push({ ...integration, config: decrypted });
-      } catch (e) {
-        console.log(e);
-      }
-    }
-
-    for (const syncSource of syncSources) {
-      // Plain JSON predates encryption, so there is nothing to re-encrypt.
-      try {
-        JSON.parse(syncSource.details);
+      if (
+        !(await this.schema().hasTable(table)) ||
+        !(await this.schema().hasColumn(table, column))
+      ) {
+        entry.missing = true;
         continue;
-      } catch {}
+      }
 
-      try {
-        const decrypted = decryptPropIfRequired({
-          data: syncSource,
-          secret: this.prevSecret,
-          prop: 'details',
-        });
-        isValid = true;
-        syncSourcesToUpdate.push({ ...syncSource, details: decrypted });
-      } catch (e) {
-        logger.error('Failed to decrypt sync source details : ' + (e as Error).message);
+      const withBaseId = await this.schema().hasColumn(table, 'base_id');
+      const columns = ['id', column, ...(withBaseId ? ['base_id'] : [])];
+
+      let lastId: string | undefined;
+      for (;;) {
+        let rows: any[];
+        try {
+          const query = this.knex(table)
+            .select(columns)
+            .where(column, 'like', `${ENCRYPTED_PREFIX}%`)
+            .orderBy('id')
+            .limit(this.batchSize);
+          if (lastId !== undefined) query.where('id', '>', lastId);
+          rows = await query;
+        } catch (e) {
+          throw new NcError(`Can't read ${table}.${column}${errorCode(e)}`);
+        }
+
+        for (const row of rows) {
+          const secretRow = { table, column, id: row.id, base_id: row.base_id };
+          const text = decryptText(row[column], this.prevSecret);
+
+          if (text !== null) {
+            updates.push({ ...secretRow, previous: row[column], text });
+            entry.toRotate++;
+          } else if (decryptText(row[column], this.newSecret) !== null) {
+            // An earlier run, perhaps of a version that covered fewer columns.
+            entry.alreadyRotated++;
+          } else {
+            unreadable.push(secretRow);
+            entry.unreadable++;
+          }
+        }
+
+        if (rows.length < this.batchSize) break;
+        lastId = rows[rows.length - 1].id;
       }
     }
 
-    const plugins = await this.sqlClient
-      .knex(MetaTable.PLUGIN)
-      .whereNotNull('input');
-
-    for (const plugin of plugins) {
-      // Plain JSON predates encryption, so there is nothing to re-encrypt.
-      try {
-        JSON.parse(plugin.input);
-        continue;
-      } catch {}
-
-      try {
-        const decrypted = decryptPropIfRequired({
-          data: plugin,
-          secret: this.prevSecret,
-          prop: 'input',
-        });
-        isValid = true;
-        pluginsToUpdate.push({ ...plugin, input: decrypted });
-      } catch (e) {
-        logger.error('Failed to decrypt plugin input : ' + (e as Error).message);
-      }
-    }
-
-    // If all decryptions have failed, then throw an error
-    if (!isValid) {
-      throw new NcError('Invalid old secret or no sources/integrations found');
+    const alreadyRotated = report.reduce((n, r) => n + r.alreadyRotated, 0);
+    if (!updates.length && !alreadyRotated) {
+      throw new NcError('Invalid old secret or no encrypted secrets found');
     }
 
     return {
-      sourcesToUpdate,
-      integrationsToUpdate,
-      syncSourcesToUpdate,
-      pluginsToUpdate,
+      updates,
+      unreadable,
+      report,
+      missing: report.filter((r) => r.missing),
     };
   }
 
-  async updateSecret(
-    sourcesToUpdate: Record<string, any>[],
-    integrationsToUpdate: Record<string, any>[],
-    syncSourcesToUpdate: Record<string, any>[] = [],
-    pluginsToUpdate: Record<string, any>[] = [],
-  ) {
-    // start transaction
-    const transaction = await this.sqlClient.knex.transaction();
+  async updateSecret(updates: SecretUpdate[]) {
+    const transaction = await this.knex.transaction();
 
     try {
-      //  update sources
-      for (const source of sourcesToUpdate) {
-        await transaction(MetaTable.SOURCES)
-          .update({
-            config: encryptPropIfRequired({
-              data: source,
-              secret: this.newSecret,
-              prop: 'config',
-            }),
-          })
-          .where('id', source.id);
-      }
+      for (const { table, column, id, base_id, previous, text } of updates) {
+        let updated: number;
+        try {
+          updated = await transaction(table)
+            .where({
+              id,
+              [column]: previous,
+              ...(base_id ? { base_id } : {}),
+            })
+            .update({ [column]: encryptText(text, this.newSecret) });
+        } catch (e) {
+          throw new NcError(
+            `Can't update ${table}.${column} (id ${id})${errorCode(
+              e,
+            )}. Nothing was updated.`,
+          );
+        }
 
-      // update integrations
-      for (const integration of integrationsToUpdate) {
-        await transaction(MetaTable.INTEGRATIONS)
-          .update({
-            config: encryptPropIfRequired({
-              data: integration,
-              secret: this.newSecret,
-              prop: 'config',
-            }),
-          })
-          .where('id', integration.id);
-      }
-
-      for (const syncSource of syncSourcesToUpdate) {
-        await transaction(MetaTable.SYNC_SOURCE)
-          .update({
-            details: encryptPropIfRequired({
-              data: syncSource,
-              secret: this.newSecret,
-              prop: 'details',
-            }),
-          })
-          .where('id', syncSource.id);
-      }
-
-      for (const plugin of pluginsToUpdate) {
-        await transaction(MetaTable.PLUGIN)
-          .update({
-            input: encryptPropIfRequired({
-              data: plugin,
-              secret: this.newSecret,
-              prop: 'input',
-            }),
-          })
-          .where('id', plugin.id);
+        if (!updated) {
+          throw new NcError(
+            `${table}.${column} changed during the run (id ${id}). Nothing was updated. Stop NocoDB and try again.`,
+          );
+        }
       }
 
       await transaction.commit();
     } catch (e) {
-      logger.error('Failed to decrypt integration configuration: ' + (e as Error).message);
-      await transaction.rollback();
+      await transaction.rollback().catch(() => {});
       throw e;
     }
+  }
+
+  async close() {
+    if (this.ownsKnex) await this.knex.destroy();
   }
 }

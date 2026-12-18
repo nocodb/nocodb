@@ -4,6 +4,7 @@ import { MetaService } from '~/meta/meta.service';
 import { UsersService } from '~/services/users/users.service';
 import { JwtStrategy } from '~/strategies/jwt.strategy';
 import Noco from '~/Noco';
+import { getSessionCookie } from '~/helpers/sessionCookie';
 
 export const JwtStrategyProvider: Provider = {
   provide: JwtStrategy,
@@ -16,7 +17,7 @@ export const JwtStrategyProvider: Provider = {
       // ignoreExpiration: false,
       jwtFromRequest: ExtractJwt.fromExtractors([
         ExtractJwt.fromHeader('xc-auth'),
-        (req: any) => req?.cookies?.nc_token || null,
+        getSessionCookie,
       ]),
       // expiresIn: '10h',
       passReqToCallback: true,

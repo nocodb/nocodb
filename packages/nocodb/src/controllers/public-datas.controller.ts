@@ -174,6 +174,7 @@ export class PublicDatasController {
       sharedViewUuid: sharedViewUuid,
       columnId: columnId,
       rowData,
+      req,
     });
 
     return pagedResponse;

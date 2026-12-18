@@ -23,7 +23,6 @@ import { Injectable, Logger } from '@nestjs/common';
 import PQueue from 'p-queue';
 import { JobsLogService } from '../jobs-log.service';
 import FetchAT from './helpers/fetchAT';
-import type { ATSession } from './helpers/fetchAT';
 import { importData } from './helpers/readAndProcessData';
 import {
   buildSharedViewImport,
@@ -31,6 +30,7 @@ import {
 } from './helpers/sharedView';
 import EntityMap from './helpers/EntityMap';
 import { ATImportEngine } from './engine';
+import type { ATSession } from './helpers/fetchAT';
 import type {
   AirtableImportFailPayload,
   AirtableImportPayload,
@@ -53,6 +53,7 @@ import {
 import { type Base, Model, Source, SyncSource } from '~/models';
 import { sanitizeColumnName } from '~/helpers';
 import { getUniqueColumnAliasName } from '~/helpers/getUniqueName';
+import { pgRegclassText } from '~/helpers/sqlSanitize';
 import { AttachmentsService } from '~/services/attachments.service';
 import { ColumnsService } from '~/services/columns.service';
 import { BulkDataAliasService } from '~/services/bulk-data-alias.service';
@@ -3911,9 +3912,11 @@ export class AtImportProcessor {
                 dbDriver: await NcConnectionMgrv2.get(source),
               });
               await baseModel.dbDriver.raw(
-                `SELECT setval(pg_get_serial_sequence('??', ?), ?);`,
+                `SELECT setval(pg_get_serial_sequence(?, ?), ?);`,
                 [
-                  baseModel.getTnPath(ncTblList.list[i].table_name),
+                  pgRegclassText(
+                    baseModel.getTnPath(ncTblList.list[i].table_name),
+                  ),
                   'id',
                   baseModel.dbDriver.raw(`(SELECT MAX(id) FROM ??)`, [
                     baseModel.getTnPath(ncTblList.list[i].table_name),

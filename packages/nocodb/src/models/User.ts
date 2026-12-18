@@ -8,8 +8,11 @@ import {
   WorkspaceRolesToProjectRoles,
   WorkspaceUserRoles,
 } from 'nocodb-sdk';
+import { v4 as uuidv4 } from 'uuid';
 import type { MetaType } from 'nocodb-sdk';
 import type { NcContext } from '~/interface/config';
+import type { UserTokenColumn } from '~/helpers/storedTokenHash';
+import { isTokenExpired } from '~/helpers/isTokenExpired';
 import { NcError } from '~/helpers/catchError';
 import Noco from '~/Noco';
 import { extractProps } from '~/helpers/extractProps';
@@ -25,6 +28,12 @@ import WorkspaceUser from '~/models/WorkspaceUser';
 import { Base, BaseUser, PresignedUrl, UserRefreshToken } from '~/models';
 import { sanitiseUserObj } from '~/utils';
 import { randomTokenString } from '~/helpers/stringHelpers';
+import {
+  hashStoredToken,
+  hashUserTokenColumns,
+  rehashMatchedToken,
+  storedTokenCandidates,
+} from '~/helpers/storedTokenHash';
 import NocoSocket from '~/socket/NocoSocket';
 import {
   isEmailAlias,
@@ -32,6 +41,8 @@ import {
   sanitizeEmail,
 } from '~/utils/emailUtils';
 import { parseMetaProp, prepareForDb } from '~/utils/modelUtils';
+
+const INVITE_TOKEN_TTL_MS = 24 * 60 * 60 * 1000;
 
 export default class User implements UserType {
   id: string;
@@ -54,6 +65,8 @@ export default class User implements UserType {
 
   display_name?: string;
   avatar?: string;
+  // Sign-in method, set on the request user; not a column.
+  provider?: string;
 
   blocked?: boolean;
   blocked_reason?: string;
@@ -115,7 +128,7 @@ export default class User implements UserType {
       RootScopes.ROOT,
       RootScopes.ROOT,
       MetaTable.USERS,
-      prepareForDb(insertObj),
+      prepareForDb(hashUserTokenColumns(insertObj)),
     );
 
     await NocoCache.del('root', CacheScope.INSTANCE_META);
@@ -198,7 +211,7 @@ export default class User implements UserType {
       RootScopes.ROOT,
       RootScopes.ROOT,
       MetaTable.USERS,
-      prepareForDb(updateObj),
+      prepareForDb(hashUserTokenColumns(updateObj)),
       id,
     );
 
@@ -228,29 +241,33 @@ export default class User implements UserType {
       return 0;
     }
 
-    const affected = await ncMeta.metaUpdate(
-      RootScopes.ROOT,
-      RootScopes.ROOT,
-      MetaTable.USERS,
-      prepareForDb({
-        salt: update.salt,
-        password: update.password,
-        token_version: update.token_version,
-        reset_password_expires: null,
-        reset_password_token: '',
-        // Setting a password finishes signup.
-        invite_token: null,
-        invite_token_expires: null,
-      }),
-      {
-        // The token stays in the predicate so the database still picks the CAS
-        // winner; the id bounds the write to one row.
-        id: user.id,
-        reset_password_token: token,
-      },
-    );
-
-    const rowsAffected = Number(affected) || 0;
+    let rowsAffected = 0;
+    // The stored digest, or the clear value on a row nc_job_025 hasn't reached.
+    for (const stored of storedTokenCandidates(token)) {
+      const affected = await ncMeta.metaUpdate(
+        RootScopes.ROOT,
+        RootScopes.ROOT,
+        MetaTable.USERS,
+        prepareForDb({
+          salt: update.salt,
+          password: update.password,
+          token_version: update.token_version,
+          reset_password_expires: null,
+          reset_password_token: '',
+          // Setting a password finishes signup.
+          invite_token: null,
+          invite_token_expires: null,
+        }),
+        {
+          // The token stays in the predicate so the database still picks the CAS
+          // winner; the id bounds the write to one row.
+          id: user.id,
+          reset_password_token: stored,
+        },
+      );
+      rowsAffected = Number(affected) || 0;
+      if (rowsAffected) break;
+    }
 
     if (rowsAffected) {
       await NocoCache.del('root', `${CacheScope.USER}:${user.email}`);
@@ -370,6 +387,88 @@ export default class User implements UserType {
     return this.castType(user);
   }
 
+  /**
+   * The sign-up token for a pending invitee's mail link. Only the digest is
+   * stored, so a link already mailed can't be re-sent: while it is still valid
+   * no token is minted and `earlierLinkValid` tells the mail to point at it.
+   */
+  public static async issueInviteToken(
+    user: Pick<
+      User,
+      'id' | 'invite_token' | 'invite_token_expires' | 'password'
+    >,
+    ncMeta = Noco.ncMeta,
+  ): Promise<{ token?: string; earlierLinkValid: boolean }> {
+    if (!user?.invite_token || user.password)
+      return { earlierLinkValid: false };
+
+    if (!isTokenExpired(user.invite_token_expires)) {
+      return { earlierLinkValid: true };
+    }
+
+    const token = uuidv4();
+    await this.update(
+      user.id,
+      {
+        invite_token: token,
+        invite_token_expires: new Date(Date.now() + INVITE_TOKEN_TTL_MS),
+      },
+      ncMeta,
+    );
+    return { token, earlierLinkValid: false };
+  }
+
+  /** The user holding a single-use token (reset, verify, invite), by its stored digest. */
+  public static async getRowByUserToken(
+    column: UserTokenColumn,
+    presented: string,
+    ncMeta = Noco.ncMeta,
+  ): Promise<User | null> {
+    const candidates = storedTokenCandidates(presented);
+    if (!candidates.length) return null;
+
+    const row = await ncMeta
+      .knex(MetaTable.USERS)
+      .whereIn(column, candidates)
+      .first();
+    if (!row) return null;
+
+    await this.rehashMatchedUserToken(row, column, ncMeta);
+    return this.castType(row);
+  }
+
+  /** Digests a clear single-use token a lookup matched, and drops the cached user. */
+  public static async rehashMatchedUserToken(
+    user: { id: string; email?: string } & Partial<
+      Record<UserTokenColumn, any>
+    >,
+    column: UserTokenColumn,
+    ncMeta = Noco.ncMeta,
+  ): Promise<void> {
+    const stored = user[column];
+    if (
+      !(await rehashMatchedToken(
+        ncMeta.knex,
+        MetaTable.USERS,
+        { id: user.id },
+        column,
+        stored,
+      ))
+    ) {
+      return;
+    }
+    user[column] = hashStoredToken(stored);
+
+    const keys = [`${CacheScope.USER}:${user.id}`];
+    if (user.email) {
+      keys.push(
+        `${CacheScope.USER}:${user.email}`,
+        `${CacheScope.USER}:canonical:${normalizeEmail(user.email)}`,
+      );
+    }
+    await NocoCache.del('root', keys);
+  }
+
   public static async hasPendingInvite(
     inviteToken: string,
     ncMeta = Noco.ncMeta,
@@ -378,7 +477,7 @@ export default class User implements UserType {
 
     return !!(await ncMeta
       .knex(MetaTable.USERS)
-      .where({ invite_token: inviteToken })
+      .whereIn('invite_token', storedTokenCandidates(inviteToken))
       .where(function () {
         this.where('is_deleted', false).orWhereNull('is_deleted');
       })
@@ -600,6 +699,13 @@ export default class User implements UserType {
     // clear all user related cache
     await this.clearCache(userId, ncMeta);
 
+    await ncMeta.metaDelete(
+      RootScopes.ROOT,
+      RootScopes.ROOT,
+      MetaTable.PUSH_DEVICES,
+      { fk_user_id: userId },
+    );
+
     return await ncMeta.metaDelete(
       RootScopes.ROOT,
       RootScopes.ROOT,
@@ -635,6 +741,13 @@ export default class User implements UserType {
         is_deleted: true,
       },
       userId,
+    );
+
+    await ncMeta.metaDelete(
+      RootScopes.ROOT,
+      RootScopes.ROOT,
+      MetaTable.PUSH_DEVICES,
+      { fk_user_id: userId },
     );
 
     await this.clearCache(userId, ncMeta);

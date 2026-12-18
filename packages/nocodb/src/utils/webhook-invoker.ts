@@ -32,6 +32,7 @@ import {
   capBodyForLog,
   handleHttpWebHook,
   parseBody,
+  parseEmailPayload,
   serializeWebhookError,
   sanitizeUserForHook,
   validateCondition,
@@ -791,15 +792,11 @@ export class WebhookInvoker {
               newData,
             });
 
-            const parsedPayload = {
-              to: parseBody(notification?.payload?.to, webhookData, vars),
-              subject: parseBody(
-                notification?.payload?.subject,
-                webhookData,
-                vars,
-              ),
-              html: parseBody(notification?.payload?.body, webhookData, vars),
-            };
+            const parsedPayload = parseEmailPayload(
+              notification?.payload,
+              webhookData,
+              vars,
+            );
             const res = await (
               await NcPluginMgrv2.emailAdapter(false)
             )?.mailSend(parsedPayload);
@@ -1074,7 +1071,7 @@ export class WebhookInvoker {
           ) {
             errorMessage = `Connection to a private network IP is blocked for security reasons.`;
             if (!isEE || isOnPrem) {
-              errorMessage += ` If this is intentional, set NC_ALLOW_LOCAL_HOOKS=true to allow local network webhooks.`;
+              errorMessage += ` If this is intentional, add its range to NC_SSRF_ALLOWED_CIDRS, or set NC_ALLOW_LOCAL_HOOKS=true to allow local network webhooks.`;
             }
             throw new Error(errorMessage);
           }

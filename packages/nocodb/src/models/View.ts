@@ -7,6 +7,7 @@ import {
   ExpandedFormMode,
   getFirstNonPersonalView,
   isBcryptHash,
+  isSelfLinkReverse,
   isSystemColumn,
   NC_VIEW_PASSWORD_PROTECTED_SENTINEL,
   NcBaseError,
@@ -826,7 +827,7 @@ export default class View implements ViewType {
             if (
               vCol.id === galleryView.fk_cover_image_col_id ||
               vCol.pv ||
-              galleryShowLimit < 3
+              (galleryShowLimit < 3 && !isSelfLinkReverse(vCol))
             ) {
               show = true;
               galleryShowLimit++;
@@ -845,7 +846,11 @@ export default class View implements ViewType {
               // Show cover image or primary key
               show = true;
               kanbanShowLimit++;
-            } else if (kanbanShowLimit < 3 && !isSystemColumn(vCol)) {
+            } else if (
+              kanbanShowLimit < 3 &&
+              !isSystemColumn(vCol) &&
+              !isSelfLinkReverse(vCol)
+            ) {
               // show at most 3 non-system columns
               show = true;
               kanbanShowLimit++;
@@ -899,6 +904,7 @@ export default class View implements ViewType {
             : vCol;
 
           if (isSystemColumn(col)) show = false;
+          if (!copyFromView && isSelfLinkReverse(col)) show = false;
 
           // Trashed columns get a row but stay hidden — they only become
           // visible if/when the field is restored.
@@ -1022,6 +1028,7 @@ export default class View implements ViewType {
       };
       // Set by callers that re-add an existing field, not a new one.
       skip_hide_new_fields?: boolean;
+      hide_in_all_views?: boolean;
     } & Pick<ColumnReqType, 'column_order'>,
     ncMeta = Noco.ncMeta,
   ) {
@@ -1058,7 +1065,8 @@ export default class View implements ViewType {
       let inserted: { id?: string } | undefined;
 
       const hidesNewFields =
-        tableHidesNewFields && param.column_show?.view_id !== view.id;
+        (tableHidesNewFields || !!param.hide_in_all_views) &&
+        param.column_show?.view_id !== view.id;
       // Map, list, calendar, timeline and gantt insert from this, not modifiedInsertObj.
       const viewInsertObj =
         param.column_show?.view_id === view.id
@@ -2999,7 +3007,8 @@ export default class View implements ViewType {
             (column.id !== galleryView.fk_cover_image_col_id &&
               (column.pv || galleryShowLimit < showLimit) &&
               // exclude system columns
-              !column.system)
+              !column.system &&
+              !isSelfLinkReverse(column))
           ) {
             show = true;
             // increment the count of columns shown in gallery view if it is not a primary value or cover image column
@@ -3024,7 +3033,8 @@ export default class View implements ViewType {
           } else if (
             column.id !== kanbanView.fk_cover_image_col_id &&
             kanbanShowLimit < 3 &&
-            !isSystemColumn(column)
+            !isSystemColumn(column) &&
+            !isSelfLinkReverse(column)
           ) {
             // show at most 3 non-system columns
             show = true;
@@ -3069,6 +3079,8 @@ export default class View implements ViewType {
           // via per-view-column visibility.
           show = !!column.pv;
         }
+
+        if (!copyFromView && isSelfLinkReverse(column)) show = false;
 
         insertObjs.push({
           fk_column_id: column.id,

@@ -21,17 +21,33 @@ const {
   refreshConnection,
 } = useDataReflection()
 
+const { t } = useI18n()
+
+const { showWarningModal } = useNcConfirmModal()
+
 const isRefreshing = ref(false)
 
-const onRefreshConnection = async () => {
+async function onRefreshConnection(rotate = false) {
   isRefreshing.value = true
   try {
-    await refreshConnection()
+    await refreshConnection({ rotate })
   } catch (e) {
     // Handled in composable
   } finally {
     isRefreshing.value = false
   }
+}
+
+function onResetPassword() {
+  showWarningModal({
+    title: t('labels.resetConnectionPassword'),
+    content: t('msg.info.resetConnectionPassword'),
+    okText: t('labels.resetConnectionPassword'),
+    showCancelBtn: true,
+    okCallback: async () => {
+      await onRefreshConnection(true)
+    },
+  })
 }
 
 onMounted(async () => {
@@ -42,9 +58,17 @@ onMounted(async () => {
 <template>
   <WorkspaceIntegrationsFormsEditOrAddCommonWrapper v-bind="props" @update:open="emits('update:open', $event)">
     <template v-if="dataReflectionEnabled" #headerRightExtra>
-      <NcButton type="secondary" size="small" :disabled="isRefreshing" @click="onRefreshConnection"
+      <NcButton type="secondary" size="small" :disabled="isRefreshing" @click="onRefreshConnection()"
         ><GeneralIcon icon="refresh"
       /></NcButton>
+      <NcButton
+        type="secondary"
+        size="small"
+        :disabled="isRefreshing"
+        data-testid="nc-data-reflection-reset-password"
+        @click="onResetPassword"
+        >{{ $t('labels.resetConnectionPassword') }}</NcButton
+      >
       <NcButton type="danger" size="small" @click="deleteConnectionDetails">{{ $t('labels.disableConnection') }}</NcButton>
     </template>
     <template #leftPanel="{ class: leftPanelClass }">

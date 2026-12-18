@@ -4,6 +4,7 @@ import type { IJobsService } from '~/modules/jobs/jobs-service.interface';
 import { JobTypes } from '~/interface/Jobs';
 import { PubSubRedis } from '~/redis/pubsub-redis';
 import { serializeWorkerArgs } from '~/helpers/serialize-worker-args';
+import Noco from '~/Noco';
 
 const nanoidv2 = customAlphabet('1234567890abcdefghijklmnopqrstuvwxyz', 14);
 
@@ -15,14 +16,16 @@ export function UseWorker(): MethodDecorator {
   return (target, key, descriptor: PropertyDescriptor) => {
     if (!PubSubRedis.available) return descriptor;
 
-    if (process.env.NC_WORKER_CONTAINER !== 'false') return descriptor;
-
     injectJobsService(target, 'jobsService');
 
     const service = target.constructor.name;
     const method = key.toString();
+    const runHere = descriptor.value;
 
     descriptor.value = async function (...args: any[]) {
+      // Asked per call: classes load before Noco does.
+      if (!Noco.host.workersRunJobs) return runHere.apply(this, args);
+
       const serializedArgs = serializeWorkerArgs(args, method, service);
 
       const jobService: IJobsService = this.jobsService;

@@ -1,3 +1,4 @@
+import { Logger } from '@nestjs/common';
 import { extractProps } from '~/helpers/extractProps';
 import Noco from '~/Noco';
 import {
@@ -9,13 +10,20 @@ import {
 import { NcError } from '~/helpers/catchError';
 import { Base } from '~/models';
 import NocoCache from '~/cache/NocoCache';
-import { NC_DATA_REFLECTION_SETTINGS } from '~/helpers/dataReflectionHelpers';
+import {
+  decryptReflectionPassword,
+  encryptReflectionPassword,
+  NC_DATA_REFLECTION_SETTINGS,
+} from '~/helpers/dataReflectionHelpers';
+
+const logger = new Logger('DataReflection');
 
 export default class DataReflection {
   id?: string;
   fk_workspace_id?: string;
   username?: string;
   password?: string;
+  is_encrypted?: boolean;
   database?: string;
 
   // common variables
@@ -32,12 +40,14 @@ export default class DataReflection {
     dataReflection: Partial<DataReflection>,
     ncMeta = Noco.ncMeta,
   ) {
-    const insertData = extractProps(dataReflection, [
-      'fk_workspace_id',
-      'username',
-      'password',
-      'database',
-    ]);
+    const insertData = {
+      ...extractProps(dataReflection, [
+        'fk_workspace_id',
+        'username',
+        'database',
+      ]),
+      ...encryptReflectionPassword(dataReflection.password),
+    };
 
     const insertedDataReflection = await ncMeta.metaInsert2(
       RootScopes.ROOT,
@@ -105,7 +115,38 @@ export default class DataReflection {
       }
     }
 
-    return new DataReflection(dataReflection);
+    // Cache and meta hold the encrypted value; decrypt only for the caller.
+    // A key problem leaves the password unset rather than failing every
+    // caller that only checks the reflection exists (e.g. the workspace GET).
+    const { is_encrypted: _isEncrypted, ...rest } = dataReflection;
+    let password: string | undefined;
+    try {
+      password = decryptReflectionPassword(dataReflection);
+    } catch (e) {
+      logger.error(
+        `Failed to decrypt data reflection password ${dataReflection.id}: ${e?.message}`,
+      );
+    }
+    return new DataReflection({ ...rest, password });
+  }
+
+  protected static async updatePassword(
+    dataReflection: Pick<DataReflection, 'id' | 'fk_workspace_id'>,
+    password: string,
+    ncMeta = Noco.ncMeta,
+  ) {
+    await ncMeta.metaUpdate(
+      RootScopes.ROOT,
+      RootScopes.ROOT,
+      MetaTable.DATA_REFLECTION,
+      encryptReflectionPassword(password),
+      dataReflection.id,
+    );
+
+    await NocoCache.del('root', [
+      `${CacheScope.DATA_REFLECTION}:${dataReflection.id}`,
+      `${CacheScope.DATA_REFLECTION}:${dataReflection.fk_workspace_id}`,
+    ]);
   }
 
   protected static async delete(

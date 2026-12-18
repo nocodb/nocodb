@@ -51,7 +51,8 @@ export class AuthTokenStrategy extends PassportStrategy(Strategy, 'authtoken') {
           is_api_token: true,
         };
 
-        // old auth tokens will not have fk_user_id, so we return editor role
+        // Tokens minted before `fk_user_id` existed have no owner and keep
+        // their EDITOR role on self-hosted installs.
         if (!apiToken.fk_user_id) {
           user.base_roles = extractRolesObj(ProjectRoles.EDITOR);
           return callback(null, user);

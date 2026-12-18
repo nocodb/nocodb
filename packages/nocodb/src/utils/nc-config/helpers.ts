@@ -35,7 +35,7 @@ export function getToolDir() {
 
 export function jdbcToXcConfig(url: string): DbConfig {
   // drop the jdbc prefix
-  url.replace(/^jdbc:/, '');
+  url = url.replace(/^jdbc:/i, '');
 
   const config = parseDbUrl(url);
 
@@ -81,7 +81,7 @@ export function jdbcToXcConfig(url: string): DbConfig {
 
 export function jdbcToXcUrl(url: string): string {
   // drop the jdbc prefix
-  url.replace(/^jdbc:/, '');
+  url = url.replace(/^jdbc:/i, '');
 
   const config = parseDbUrl(url);
 
@@ -219,6 +219,67 @@ export function xcUrlToDbConfig(
   });
 
   return dbConfig;
+}
+
+const UNTRUSTED_URL_PARAM =
+  /(^|\.)((ca|key|cert)FilePath|connectionString|uri|filename|__proto__|constructor|prototype)(\.|$)/i;
+
+// metaUrlToDbConfig sets any dotted key on the config: these would swap the
+// driver or replace the connection object with a DSN string.
+const CONFIG_OVERRIDE_PARAM =
+  /^(client|dialect|connection)$|^(client|dialect)\.|\.connection(\.|$)/i;
+
+/**
+ * Refuses a database URL that could make the server read a local file. For URLs
+ * that arrive in a request; the ones from env are the operator's own.
+ */
+export function assertNoFileInDbUrl(urlString: string): void {
+  let url: URL;
+  try {
+    url = new URL(String(urlString).replace(/^jdbc:/i, ''));
+  } catch {
+    throw new Error('Invalid database URL');
+  }
+  if (/^(sqlite|file)/i.test(url.protocol)) {
+    throw new Error('Database URL must point to a database server');
+  }
+  for (const key of url.searchParams.keys()) {
+    if (CONFIG_OVERRIDE_PARAM.test(key)) {
+      throw new Error(
+        'Database URL cannot set the client or replace the connection',
+      );
+    }
+    if (
+      UNTRUSTED_URL_PARAM.test(key) ||
+      /^ssl(rootcert|cert|key)$/i.test(key)
+    ) {
+      throw new Error(
+        'Database URL cannot reference files; provide the certificate contents instead',
+      );
+    }
+  }
+}
+
+// A db server hosts workspace data: a pg or mysql server, never a file.
+const DB_SERVER_CLIENTS = new Set([
+  'pg',
+  'postgres',
+  'postgresql',
+  'mysql',
+  'mysql2',
+]);
+
+/** The config of a db server registered by URL; throws on anything but a pg or mysql server. */
+export async function dbServerUrlToConfig(
+  url: string,
+  isMetaUrl = false,
+): Promise<DbConfig> {
+  assertNoFileInDbUrl(url);
+  const config = isMetaUrl ? await metaUrlToDbConfig(url) : jdbcToXcConfig(url);
+  if (!DB_SERVER_CLIENTS.has(config?.client)) {
+    throw new Error('Database URL must point to a PostgreSQL or MySQL server');
+  }
+  return config;
 }
 
 export async function metaUrlToDbConfig(urlString): Promise<DbConfig> {

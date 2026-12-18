@@ -131,6 +131,8 @@ export function useGlobalActions(state: State, getters: Getters): Actions {
     try {
       const response = await axiosInstance.post('/auth/token/refresh', null, {
         withCredentials: true,
+        // The backend refuses browser refreshes without it.
+        headers: { 'xc-gui': 'true' },
       })
       if (response.data?.token) {
         signIn(response.data.token, true)

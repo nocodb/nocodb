@@ -132,7 +132,8 @@ export class ExtractIdsMiddleware implements NestMiddleware, CanActivate {
     };
 
     // this is a special route for ws operations we pass 'nc' as base id
-    const isInternalApi = !!req.path?.startsWith('/api/v2/internal');
+    // Route pattern, not `req.path`: Express also matches `/API/v2/internal`.
+    const isInternalApi = !!req.route.path?.startsWith('/api/v2/internal');
     const isInternalWorkspaceScope = isInternalApi && params.baseId === 'nc';
 
     const baseId = params.baseId || params.baseName;
@@ -565,7 +566,8 @@ export class ExtractIdsMiddleware implements NestMiddleware, CanActivate {
     req.ncSocketId = context.socket_id;
 
     // this is a special route for ws operations we pass 'nc' as base id
-    const isInternalApi = !!req.path?.startsWith('/api/v2/internal');
+    // Route pattern, not `req.path`: Express also matches `/API/v2/internal`.
+    const isInternalApi = !!req.route.path?.startsWith('/api/v2/internal');
     const isInternalWorkspaceScope = isInternalApi && params.baseId === 'nc';
     const isInternalOrgScope = isInternalApi && params.workspaceId === 'nc';
 
@@ -1158,7 +1160,10 @@ function getUserRoleForScope(user: any, scope: string) {
 
 @Injectable()
 export class AclMiddleware implements NestInterceptor {
-  constructor(private reflector: Reflector, private jwtStrategy: JwtStrategy) {}
+  constructor(
+    private reflector: Reflector,
+    private jwtStrategy: JwtStrategy,
+  ) {}
 
   async aclFn(
     permissionName: string,

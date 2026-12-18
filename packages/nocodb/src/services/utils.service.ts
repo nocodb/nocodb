@@ -144,87 +144,35 @@ export class UtilsService {
     return checkReadiness();
   }
 
-  async _axiosRequestMake(param: {
-    body: {
-      apiMeta: any;
-    };
-  }) {
-    const { apiMeta } = param.body;
-
-    if (apiMeta?.body) {
-      try {
-        apiMeta.body = JSON.parse(apiMeta.body);
-      } catch (e) {
-        console.log(e);
-      }
-    }
-
-    if (apiMeta?.auth) {
-      try {
-        apiMeta.auth = JSON.parse(apiMeta.auth);
-      } catch (e) {
-        console.log(e);
-      }
-    }
-
-    apiMeta.response = {};
-    const _req = {
-      params: apiMeta.parameters
-        ? apiMeta.parameters.reduce((paramsObj, param) => {
-            if (param.name && param.enabled) {
-              paramsObj[param.name] = param.value;
-            }
-            return paramsObj;
-          }, {})
-        : {},
-      url: apiMeta.url,
-      method: apiMeta.method || 'GET',
-      data: apiMeta.body || {},
-      headers: apiMeta.headers
-        ? apiMeta.headers.reduce((headersObj, header) => {
-            if (header.name && header.enabled) {
-              headersObj[header.name] = header.value;
-            }
-            return headersObj;
-          }, {})
-        : {},
-      responseType: apiMeta.responseType || 'json',
-      withCredentials: true,
-      ...getFilteredAgents({
-        url: apiMeta.url,
-        source: OperationSource.DATA_IMPORT,
-      }),
-    };
-    const data = await fetchForDataImport(_req);
-    return data?.data;
-  }
-
-  async axiosRequestMake(param: {
-    body: {
-      apiMeta: any;
-    };
-  }) {
-    const {
-      apiMeta: { url },
-    } = param.body;
-    // Test the extension against the URL's pathname only, so callers can't
-    // smuggle a non-spreadsheet target by appending `?.csv` to the query
-    // string. `useAgent` in _axiosRequestMake handles SSRF at the socket.
-    let pathname: string;
+  // Import-by-URL only (CSV/Excel): GET, no caller headers, body, auth or params.
+  async axiosRequestMake(param: { body: { apiMeta: { url: string } } }) {
+    let parsed: URL;
     try {
-      pathname = new URL(url).pathname;
+      parsed = new URL(param.body.apiMeta.url);
     } catch {
       return {};
     }
+    if (!['http:', 'https:'].includes(parsed.protocol)) return {};
+    // Gate on the pathname only, so `?.csv` in the query can't smuggle a
+    // different target. The agent enforces SSRF on the socket.
     const isExcelImport = /\.(xls|xlsx|xlsm|ods|ots)$/i;
     const isCSVImport = /\.(csv)$/i;
-    if (!isCSVImport.test(pathname) && !isExcelImport.test(pathname)) {
+    if (
+      !isCSVImport.test(parsed.pathname) &&
+      !isExcelImport.test(parsed.pathname)
+    ) {
       return {};
     }
-    param.body.apiMeta.responseType = 'arraybuffer';
-    return await this._axiosRequestMake({
-      body: param.body,
+    const data = await fetchForDataImport({
+      url: parsed.toString(),
+      method: 'GET',
+      responseType: 'arraybuffer',
+      ...getFilteredAgents({
+        url: parsed.toString(),
+        source: OperationSource.DATA_IMPORT,
+      }),
     });
+    return data?.data;
   }
 
   async urlToDbConfig(param: {

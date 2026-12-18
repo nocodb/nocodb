@@ -5,6 +5,7 @@ import {
   isLinksOrLTAR,
   LinksVersion,
   LongTextAiMetaProp,
+  parseProp,
   RelationTypes,
   SqlUiFactory,
   UITypes,
@@ -176,6 +177,8 @@ export default class Column<T = any> implements ColumnType {
       fk_model_id: string;
       uidt: UITypes | string;
       view_id?: string;
+      /** A self-link's reverse field: marked in meta and hidden in views. */
+      self_link_reverse?: boolean;
     } & Pick<ColumnReqType, 'column_order'>,
     ncMeta = Noco.ncMeta,
   ) {
@@ -234,6 +237,13 @@ export default class Column<T = any> implements ColumnType {
 
     if (!insertObj.title) {
       insertObj.title = column._cn;
+    }
+
+    if (column.self_link_reverse) {
+      insertObj.meta = {
+        ...parseProp(insertObj.meta),
+        self_link_reverse: true,
+      };
     }
 
     if (insertObj.meta && typeof insertObj.meta === 'object') {
@@ -336,6 +346,7 @@ export default class Column<T = any> implements ColumnType {
           view_id: column.view_id,
         },
         column_order: column.column_order,
+        hide_in_all_views: !!column.self_link_reverse,
       },
       ncMeta,
     );

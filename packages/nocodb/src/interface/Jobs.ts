@@ -45,6 +45,8 @@ export enum MigrationJobTypes {
   EnvironmentChangelogSecretCleanup = 'environment-changelog-secret-cleanup',
   AuthTokenHashBackfill = 'auth-token-hash-backfill',
   AppMembersPass = 'app-members-pass',
+  SelfLinkReverseRegularField = 'self-link-reverse-regular-field',
+  BearerTokenPlaintextCleanup = 'bearer-token-plaintext-cleanup',
 }
 
 export enum JobTypes {
@@ -718,6 +720,10 @@ export interface FactoryMachineImageDeleteJobData extends JobData {
 }
 
 export interface DataImportJobData extends JobData {
+  // base_roles gates creating tables/fields in run()
+  user: Partial<UserType> & {
+    base_roles?: string | Record<string, boolean> | null;
+  };
   baseId: string;
   sourceId: string;
   importType: FileImportType;

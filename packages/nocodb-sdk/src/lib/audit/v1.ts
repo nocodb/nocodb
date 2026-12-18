@@ -368,6 +368,8 @@ enum AuditV1OperationTypes {
   SKILL_IMPORT = 'SKILL_IMPORT',
   SKILL_POLICY_UPDATE = 'SKILL_POLICY_UPDATE',
 
+  MCP_SQL_RUN = 'MCP_SQL_RUN',
+
   FACTORY_SESSION_CREATE = 'FACTORY_SESSION_CREATE',
   FACTORY_SESSION_STOP = 'FACTORY_SESSION_STOP',
   FACTORY_SESSION_ARCHIVE = 'FACTORY_SESSION_ARCHIVE',
@@ -1872,6 +1874,19 @@ export interface SkillPolicyUpdatePayload {
   } | null;
 }
 
+/** One `runSql` MCP call, refused ones included. Internal: stored unscoped, never in a customer's audit log. */
+export interface McpSqlRunPayload {
+  workspace_id?: string;
+  base_id?: string;
+  source_id?: string;
+  sql: string;
+  outcome: 'ok' | 'refused' | 'error';
+  row_count?: number;
+  truncated?: boolean;
+  /** Error code, or the refusal reason for a refused statement. */
+  error?: string;
+}
+
 export interface DocumentCreatePayload {
   document_title: string;
   document_id: string;
@@ -2470,9 +2485,9 @@ const descriptionTemplates = {
   [AuditV1OperationTypes.ORG_USER_UNBLOCK]: (audit: AuditV1<any>) =>
     `User '${audit.user}' unblocked '${audit.details?.email}'`,
   [AuditV1OperationTypes.ORG_USER_DELETE]: (audit: AuditV1<any>) =>
-    `${audit.user ? `User '${audit.user}'` : 'An operator'} deleted the account of '${
-      audit.details?.email
-    }'`,
+    `${
+      audit.user ? `User '${audit.user}'` : 'An operator'
+    } deleted the account of '${audit.details?.email}'`,
   [AuditV1OperationTypes.ORG_ABUSE_REPORT_UPDATE]: (audit: AuditV1<any>) =>
     `User '${audit.user}' marked abuse report on '${audit.details?.resource_title}' as ${audit.details?.status}`,
   [AuditV1OperationTypes.ORG_ABUSE_REPORT_RESOURCE_DISABLE]: (
@@ -2936,9 +2951,9 @@ const descriptionTemplates = {
   [AuditV1OperationTypes.APP_MEMBER_INVITE]: (
     audit: AuditV1<AppMemberAuditDetails>
   ) =>
-    `'${
-      audit.details.email ?? audit.details.principal_id
-    }' invited to app '${audit.details.app_id}'`,
+    `'${audit.details.email ?? audit.details.principal_id}' invited to app '${
+      audit.details.app_id
+    }'`,
   [AuditV1OperationTypes.APP_MEMBER_TEAMS_UPDATE]: (
     audit: AuditV1<AppMemberAuditDetails>
   ) =>
@@ -3262,6 +3277,10 @@ const descriptionTemplates = {
     audit: AuditV1<SkillPolicyUpdatePayload>
   ) =>
     `Skills policy updated for ${audit.details.scope}: community '${audit.details.community}', personal '${audit.details.personal}'`,
+  [AuditV1OperationTypes.MCP_SQL_RUN]: (audit: AuditV1<McpSqlRunPayload>) =>
+    audit.details.outcome === 'ok'
+      ? `SQL run over MCP, ${audit.details.row_count ?? 0} rows returned`
+      : `SQL over MCP ${audit.details.outcome}`,
 };
 
 function auditDescription(audit: AuditV1) {

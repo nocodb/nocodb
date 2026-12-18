@@ -2892,7 +2892,7 @@ export type FieldUpdateV3Type = FieldBaseV3Type &
         options?: FieldOptionsLastModifiedByV3Type;
       }
     | {
-        type?: 'Geometry' | 'Year' | 'AutoNumber';
+        type?: 'Geometry' | 'GeoData' | 'Year' | 'AutoNumber';
       }
     | ({
         type?: 'LongText';
@@ -2970,7 +2970,7 @@ export type FieldUpdateV3Type = FieldBaseV3Type &
         type?: 'LastModifiedBy';
         options?: FieldOptionsLastModifiedByV3Type;
       } & {
-        type?: 'Geometry' | 'Year' | 'AutoNumber';
+        type?: 'Geometry' | 'GeoData' | 'Year' | 'AutoNumber';
       })
   );
 
@@ -3110,7 +3110,7 @@ export type FieldV3Type = FieldBaseV3Type &
         options?: FieldOptionsLastModifiedByV3Type;
       }
     | {
-        type?: 'Geometry' | 'Year' | 'AutoNumber';
+        type?: 'Geometry' | 'GeoData' | 'Year' | 'AutoNumber';
       }
   );
 
@@ -3929,6 +3929,7 @@ export type TableFieldBaseCreateV3Type = FieldBaseV3Type & {
     | 'Checkbox'
     | 'Attachment'
     | 'Geometry'
+    | 'GeoData'
     | 'Links'
     | 'LinkToAnotherRecord'
     | 'Button'
@@ -3971,6 +3972,7 @@ export interface FieldBaseV3Type {
     | 'Checkbox'
     | 'Attachment'
     | 'Geometry'
+    | 'GeoData'
     | 'Links'
     | 'Lookup'
     | 'Rollup'

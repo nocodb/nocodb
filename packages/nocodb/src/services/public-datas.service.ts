@@ -935,13 +935,15 @@ export class PublicDatasService {
       password?: string;
       columnId: string;
       rowData: Record<string, any>;
+      req?: NcRequest;
     },
   ) {
     const view = await View.getByUUID(context, param.sharedViewUuid);
 
     if (!view) NcError.viewNotFound(param.sharedViewUuid);
 
-    if (view.type !== ViewTypes.FORM && view.type !== ViewTypes.GALLERY) {
+    // A link picker, so forms only: it lists the related table's unlinked records too.
+    if (view.type !== ViewTypes.FORM) {
       NcError.notFound('Not found');
     }
 
@@ -951,6 +953,9 @@ export class PublicDatasService {
     if (!(await View.verifyPassword(view, param.password))) {
       NcError.invalidSharedViewPassword();
     }
+
+    // A form that is closed for submissions has nothing to pick for.
+    await FormView.validateFormScheduling(context, view.id);
 
     const column = await Column.get(context, { colId: param.columnId });
 

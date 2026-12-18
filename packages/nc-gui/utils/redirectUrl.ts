@@ -39,6 +39,17 @@ export function isSafeRedirectUrl(rawUrl: unknown): boolean {
 }
 
 /**
+ * The URL a shared form redirects to, or null when it isn't safe. Checked after
+ * the record id is filled in: the id can be user text and supply the scheme.
+ */
+export function resolveFormRedirectUrl(template: unknown, recordId: string | number): string | null {
+  if (typeof template !== 'string') return null
+
+  const url = template.replace('{record_id}', () => `${recordId}`)
+  return isSafeRedirectUrl(url) ? url : null
+}
+
+/**
  * Stricter variant for OAuth `redirect_uri`, which RFC 6749 §3.1.2 requires to
  * be an absolute http(s) URI.
  *

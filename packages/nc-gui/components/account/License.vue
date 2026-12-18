@@ -1,4 +1,7 @@
 <script lang="ts" setup>
+import dayjs from 'dayjs'
+import { LicenseInactiveReason } from 'nocodb-sdk'
+import type { LicenseHeartbeatHealth } from 'nocodb-sdk'
 import { encodeOnPremCheckoutState } from '~/lib/onPremCheckoutState'
 
 const { api, isLoading } = useApi()
@@ -55,15 +58,51 @@ const loadLicense = async () => {
   }
 }
 
+interface LicenseStatusResponse {
+  seatCount?: number
+  seatLimit?: number | null
+  instanceId?: string
+  inactiveReason?: LicenseInactiveReason | null
+  heartbeat?: LicenseHeartbeatHealth
+  isAirgapped?: boolean
+}
+
 const fetchLicenseStatus = async () => {
-  return $fetch<{ seatCount?: number; seatLimit?: number | null; instanceId?: string }>('/api/v1/license/status', {
+  return $fetch<LicenseStatusResponse>('/api/v1/license/status', {
     baseURL: $api.instance.defaults.baseURL,
     method: 'GET',
     headers: { 'xc-auth': token.value as string },
   })
 }
 
-const seatUsage = ref<{ seatCount?: number; seatLimit?: number | null }>({})
+const seatUsage = ref<LicenseStatusResponse>({})
+
+/** Online installs only: airgapped ones never check in. */
+const checkIn = computed(() => {
+  const heartbeat = seatUsage.value.heartbeat
+  if (seatUsage.value.isAirgapped || !heartbeat?.lastSuccessAt) return null
+
+  const state =
+    seatUsage.value.inactiveReason === LicenseInactiveReason.UNREACHABLE ? 'paused' : heartbeat.degraded ? 'retrying' : 'healthy'
+
+  return { ...heartbeat, state }
+})
+
+const licenseHost = computed(() => {
+  const url = appInfo.value.licenseServerUrl || NC_CLOUD_URL
+  try {
+    return new URL(url).host
+  } catch {
+    return url
+  }
+})
+
+function formatCheckInTime(iso?: string) {
+  if (!iso) return ''
+  const time = dayjs(iso)
+  if (!time.isValid()) return ''
+  return `${time.format(time.isSame(dayjs(), 'day') ? 'h:mm A' : 'ddd, MMM D, h:mm A')} (${time.fromNow()})`
+}
 
 const loadSeatUsage = async () => {
   try {
@@ -348,6 +387,61 @@ loadSeatUsage()
                 </NcTooltip>
               </div>
             </template>
+          </div>
+
+          <!-- Check-in panel -->
+          <div
+            v-if="checkIn"
+            class="flex flex-col border-1 rounded-2xl border-nc-border-gray-medium p-6 gap-4"
+            data-testid="nc-license-checkin"
+          >
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-base text-nc-content-gray">{{ $t('labels.licenseHealth.panelTitle') }}</span>
+              <span
+                class="text-captionSm px-2 py-0.5 rounded-full"
+                :class="{
+                  'bg-nc-bg-green-light text-nc-content-green-dark': checkIn.state === 'healthy',
+                  'bg-nc-bg-gray-light text-nc-content-gray-subtle': checkIn.state === 'retrying',
+                  'bg-nc-bg-red-light text-nc-content-red-dark': checkIn.state === 'paused',
+                }"
+                :data-state="checkIn.state"
+              >
+                <template v-if="checkIn.state === 'healthy'">{{ $t('labels.licenseHealth.healthy') }}</template>
+                <template v-else-if="checkIn.state === 'retrying'">{{ $t('labels.licenseHealth.retrying') }}</template>
+                <template v-else>{{ $t('labels.licenseHealth.paused') }}</template>
+              </span>
+            </div>
+
+            <div class="grid grid-cols-[180px_1fr] gap-y-2 text-sm">
+              <span class="text-nc-content-gray-subtle2">{{ $t('labels.licenseHealth.lastSuccess') }}</span>
+              <span class="text-nc-content-gray">{{ formatCheckInTime(checkIn.lastSuccessAt) }}</span>
+
+              <template v-if="checkIn.nextAttemptAt">
+                <span class="text-nc-content-gray-subtle2">{{ $t('labels.licenseHealth.nextAttempt') }}</span>
+                <span class="text-nc-content-gray">{{ dayjs(checkIn.nextAttemptAt).fromNow() }}</span>
+              </template>
+
+              <template v-if="checkIn.state === 'retrying' && checkIn.gracePeriodExpiresAt">
+                <span class="text-nc-content-gray-subtle2">{{ $t('labels.licenseHealth.featuresOnUntil') }}</span>
+                <span class="text-nc-content-gray">{{ formatCheckInTime(checkIn.gracePeriodExpiresAt) }}</span>
+              </template>
+
+              <span class="text-nc-content-gray-subtle2">{{ $t('labels.licenseHealth.server') }}</span>
+              <span class="text-nc-content-gray">{{ licenseHost }}</span>
+            </div>
+
+            <div>
+              <NcButton
+                v-e="['c:account:license:refresh']"
+                type="secondary"
+                size="small"
+                :loading="isRefreshing"
+                data-testid="nc-license-checkin-btn"
+                @click="refreshLicense"
+              >
+                {{ $t('labels.licenseHealth.checkNow') }}
+              </NcButton>
+            </div>
           </div>
 
           <AccountLicenseCredits v-if="isEeUI" />

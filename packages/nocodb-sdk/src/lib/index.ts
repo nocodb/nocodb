@@ -53,6 +53,8 @@ export {
   isLinksOrLTAR,
   isLTARType,
   isCustomLink,
+  isLinkInverseSide,
+  isSelfLinkReverse,
   isLinkV2,
   isMMOrMMLike,
   isBtLikeV2Junction,
@@ -149,6 +151,7 @@ export * from '~/lib/DocumentComment';
 export * from '~/lib/comment';
 export * from '~/lib/commentAnnotation';
 export * from '~/lib/notification';
+export * from '~/lib/push';
 export * from '~/lib/DocumentRevision';
 export * from '~/lib/docs';
 export * from '~/lib/embedUrl';

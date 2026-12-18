@@ -16,7 +16,6 @@ import {
 import { AnyFilesInterceptor } from '@nestjs/platform-express';
 import { Response } from 'express';
 import { PublicAttachmentScope } from 'nocodb-sdk';
-import contentDisposition from 'content-disposition';
 import type { AttachmentReqType, FileType } from 'nocodb-sdk';
 import type { NcRequest } from '~/interface/config';
 import { NcContext } from '~/interface/config';
@@ -32,6 +31,7 @@ import {
   ATTACHMENT_ROOTS,
   isPreviewAllowed,
   localFileExists,
+  sendForcedDownload,
   sendLocalFile,
 } from '~/helpers/attachmentHelpers';
 import {
@@ -136,20 +136,17 @@ export class AttachmentsSecureController {
         return res.status(404).send('File not found');
       }
 
-      // For non-previewable types force a download regardless of the
-      // cached response headers.
-      const previewable = isPreviewAllowed({
-        mimetype: file.type,
-        path: file.path,
-      });
+      // Force a download unless both the file and the (client-declared) signed type are previewable.
+      const previewable =
+        isPreviewAllowed({ mimetype: file.type, path: file.path }) &&
+        (!queryResponseContentType ||
+          isPreviewAllowed({ mimetype: queryResponseContentType }));
 
       if (!previewable) {
-        res.setHeader(
-          'Content-Disposition',
-          contentDisposition(path.basename(file.path), { type: 'attachment' }),
-        );
-        res.setHeader('Content-Type', 'application/octet-stream');
-        return sendLocalFile(res, file.path);
+        return sendForcedDownload(res, file.path, {
+          contentType: queryResponseContentType,
+          contentDisposition: queryResponseContentDisposition,
+        });
       }
 
       if (queryResponseContentType) {

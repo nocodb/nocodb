@@ -1,6 +1,7 @@
 import path from 'path';
 import fs from 'fs';
 import mime from 'mime/lite';
+import contentDisposition from 'content-disposition';
 import slash from 'slash';
 import {
   IconType,
@@ -694,6 +695,53 @@ export async function sendLocalFile(
   }
 }
 
+// Can't execute when served as an attachment with nosniff, so a forced download keeps them.
+const SAFE_DOWNLOAD_MIME_TYPES = [
+  'text/csv',
+  'text/plain',
+  'text/calendar',
+  'application/json',
+];
+
+/**
+ * Serves a non-previewable local file as an attachment. Keeps the signed
+ * filename, and the signed type only if it is a safe text type.
+ */
+export async function sendForcedDownload(
+  res: Response,
+  filePath: string,
+  signed: { contentType?: string | null; contentDisposition?: string | null },
+): Promise<void> {
+  let filename: string | undefined;
+  try {
+    if (signed.contentDisposition) {
+      filename = contentDisposition.parse(signed.contentDisposition).parameters
+        .filename;
+    }
+  } catch {
+    // malformed disposition: fall back to the stored name
+  }
+
+  const contentType =
+    signed.contentType || mime.getType(path.extname(filePath).slice(1)) || '';
+  const safe = SAFE_DOWNLOAD_MIME_TYPES.includes(
+    contentType.split(';')[0].trim().toLowerCase(),
+  );
+
+  res.setHeader(
+    'Content-Disposition',
+    contentDisposition(filename || path.basename(filePath), {
+      type: 'attachment',
+    }),
+  );
+  res.setHeader(
+    'Content-Type',
+    safe ? contentType : 'application/octet-stream',
+  );
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  await sendLocalFile(res, filePath);
+}
+
 export const ATTACHMENT_ROOTS = [
   'thumbnails',
   PublicAttachmentScope.WORKSPACEPICS,
@@ -842,9 +890,15 @@ export async function serveStoredAttachment(
   if (isExternalStorage && isUrl) {
     // File is stored on external storage (identified by a full HTTP URL in the
     // attachment record) — redirect the client to a short-lived signed URL.
+    // The stored object's Content-Type is client-declared; pin it from the extension so an
+    // inline response (and any blob the client makes from it) can't be HTML or SVG.
+    const extMimetype =
+      mime.getType(new URL(fileUrl).pathname.split('.').pop() || '') ||
+      'application/octet-stream';
     const signedUrl = await PresignedUrl.getSignedUrl({
       pathOrUrl: fileUrl,
       preview: true,
+      mimetype: extMimetype,
       ...(opts.signedUrlTtlSeconds !== undefined && {
         expireSeconds: opts.signedUrlTtlSeconds,
       }),

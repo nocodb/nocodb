@@ -326,6 +326,7 @@ export class DuplicateProcessor {
           req,
           idMap,
           sourceBaseId: sourceBase.id,
+          snapshot: operation === JobTypes.CreateSnapshot,
         });
       }
 

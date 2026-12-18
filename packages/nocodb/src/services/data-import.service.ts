@@ -16,6 +16,7 @@ import {
   openImportAttachmentStream,
 } from '~/modules/jobs/jobs/data-import/attachment-stream';
 import { getImportHandler } from '~/modules/jobs/jobs/data-import/handlers';
+import { assertImportSchemaPermission } from '~/modules/jobs/jobs/data-import/schema-permission';
 import { JobTypes } from '~/interface/Jobs';
 import { NcError } from '~/helpers/catchError';
 import { NocoJobsService } from '~/services/noco-jobs.service';
@@ -73,6 +74,13 @@ export class DataImportService {
     },
   ) {
     const { baseId, body, req } = param;
+
+    assertImportSchemaPermission(context, {
+      sheets: body.sheets,
+      options: body.options,
+      user: req?.user,
+      scope: param.scope,
+    });
 
     const source = await Source.get(context, body.sourceId);
     if (!source) NcError.sourceNotFound(body.sourceId);

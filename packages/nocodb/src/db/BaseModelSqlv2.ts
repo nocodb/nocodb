@@ -199,6 +199,7 @@ import getAst from '~/helpers/getAst';
 import { setModelContext } from '~/helpers/modelContext';
 import {
   escapeBindingPlaceholders,
+  jsonSafeRow,
   rawFromBuilder,
   sanitize,
   unsanitize,
@@ -3395,7 +3396,7 @@ class BaseModelSqlv2 implements IBaseModelSqlV2 {
         : updateObj;
 
       const query = this.dbDriver(this.tnPath)
-        .update(updateObjForDriver)
+        .update(jsonSafeRow(updateObjForDriver))
         .where(wherePkClause);
 
       // Any field can be a custom link's foreign key.
@@ -4494,7 +4495,9 @@ class BaseModelSqlv2 implements IBaseModelSqlV2 {
                 Object.entries(data).filter(([k]) => !(k in wherePk)),
               )
             : data;
-          await trx(this.tnPath).update(dataToUpdate).where(wherePk);
+          await trx(this.tnPath)
+            .update(jsonSafeRow(dataToUpdate))
+            .where(wherePk);
         }
       }
 
@@ -5291,12 +5294,14 @@ class BaseModelSqlv2 implements IBaseModelSqlV2 {
           await DBQueryClient.fromKnex(transaction).batchUpdate({
             knex: transaction,
             tnPath: this.tnPath,
-            rows: toBeUpdated.map((o) => o.d),
+            rows: toBeUpdated.map((o) => jsonSafeRow(o.d)),
             pkColumnName: this.model.primaryKey.column_name,
           });
         } else {
           for (const o of toBeUpdated) {
-            await transaction(this.tnPath).update(o.d).where(o.wherePk);
+            await transaction(this.tnPath)
+              .update(jsonSafeRow(o.d))
+              .where(o.wherePk);
           }
         }
 
@@ -5726,7 +5731,7 @@ class BaseModelSqlv2 implements IBaseModelSqlV2 {
             ? undefined
             : await this.searchIndexAffectedPks(qb, bulkUpdateHookPks);
 
-        qb.update(updateDataForDriver);
+        qb.update(jsonSafeRow(updateDataForDriver));
 
         await this.execAndParse(qb, null, { raw: true });
 

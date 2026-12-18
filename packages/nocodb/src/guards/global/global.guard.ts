@@ -7,6 +7,7 @@ import type { ExecutionContext } from '@nestjs/common';
 import { JwtStrategy } from '~/strategies/jwt.strategy';
 import { ncTrace } from '~/helpers/ncTrace';
 import { getApiTokenFromHeader } from '~/helpers';
+import { getSessionCookie } from '~/helpers/sessionCookie';
 
 @Injectable()
 export class GlobalGuard extends AuthGuard(['jwt']) {
@@ -22,7 +23,7 @@ export class GlobalGuard extends AuthGuard(['jwt']) {
     // A shared base request leaves out xc-auth on purpose: it runs as the
     // share, not as the user whose session cookie rides along.
     const useSessionCookie =
-      req.cookies?.nc_token && !req.headers?.['xc-shared-base-id'];
+      getSessionCookie(req) && !req.headers?.['xc-shared-base-id'];
 
     if (req.headers?.['xc-auth'] || useSessionCookie) {
       try {
@@ -101,7 +102,7 @@ export class GlobalGuard extends AuthGuard(['jwt']) {
       },
     },
   ): Promise<any> {
-    const u = await this.jwtStrategy.validate(req, user);
+    const u = await this.jwtStrategy.validatePrincipal(req, user);
     req.user = u;
 
     if (req.context) {

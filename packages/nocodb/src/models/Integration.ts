@@ -2,15 +2,20 @@ import {
   type BoolType,
   dataSourceClientOf,
   integrationCategoryNeedDefault,
-  isCombinedDataSourceIntegration,
-  knexConfigFromSqlAuthConfig,
   IntegrationsType,
   type IntegrationType,
+  isCombinedDataSourceIntegration,
+  knexConfigFromSqlAuthConfig,
   preserveSecretRefs,
   type SourceType,
 } from 'nocodb-sdk';
 import { Logger } from '@nestjs/common';
-import { setExternalDbSsrfEnforcement } from '@noco-local-integrations/core';
+import {
+  setExternalDbMetadataReporter,
+  setExternalDbOwnAddressResolver,
+  setExternalDbOwnHostCheck,
+  setExternalDbSsrfEnforcement,
+} from '@noco-local-integrations/core';
 import type { ClientType } from 'nocodb-sdk';
 import type { NcContext } from '~/interface/config';
 
@@ -29,6 +34,15 @@ import { MetaTable, RootScopes } from '~/utils/globals';
 import Noco from '~/Noco';
 import { extractProps } from '~/helpers/extractProps';
 import { NcError } from '~/helpers/catchError';
+import {
+  setMetadataAddressReporter,
+  setOwnDbAddressResolver,
+} from '~/helpers/dbSsrfLookup';
+import { logSecurityEvent } from '~/helpers/securityEvent';
+import {
+  isOwnDbHost,
+  resolveOwnDbAddresses,
+} from '~/helpers/validateDbConnectionHost';
 import {
   parseMetaProp,
   prepareForDb,
@@ -83,6 +97,16 @@ export default class Integration implements IntegrationType {
     // (`~/utils`) that sits in a circular import with this model, so reading it
     // at module-evaluation time throws a temporal-dead-zone ReferenceError.
     setExternalDbSsrfEnforcement(isCloud);
+    const reportMetadataAddress = (address: string) =>
+      logSecurityEvent('metadata_address', { address });
+    setExternalDbMetadataReporter(reportMetadataAddress);
+    setMetadataAddressReporter(reportMetadataAddress);
+    // Integrations must not reach NocoDB's own databases.
+    if (isCloud) {
+      setExternalDbOwnHostCheck(isOwnDbHost);
+      setExternalDbOwnAddressResolver(resolveOwnDbAddresses);
+      setOwnDbAddressResolver(resolveOwnDbAddresses);
+    }
   }
 
   public static async createIntegration(

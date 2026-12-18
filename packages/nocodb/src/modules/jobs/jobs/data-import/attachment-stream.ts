@@ -4,7 +4,6 @@ import type { NcContext } from '~/interface/config';
 import type IStorageAdapterV2 from '~/types/nc-plugin/lib/IStorageAdapterV2';
 import {
   isStorageAttachmentRef,
-  needsAttachmentOwnership,
   resolveAttachmentFilePath,
 } from '~/helpers/attachmentHelpers';
 import { NcError } from '~/helpers/catchError';
@@ -16,43 +15,76 @@ export interface ImportAttachmentOwner {
   userId?: string;
 }
 
+const DOT_SEGMENT_RE = /(?:^|[/\\])\.{1,2}(?:[/\\]|$)/;
+
+// `.`/`..` segments in the ref or any decoding of it a storage adapter may apply.
+export function hasDotSegment(ref: string): boolean {
+  let value = ref;
+  for (let i = 0; i < 4; i++) {
+    if (DOT_SEGMENT_RE.test(value)) return true;
+    const separators = value
+      .replace(/%2e/gi, '.')
+      .replace(/%2f/gi, '/')
+      .replace(/%5c/gi, '\\');
+    let decoded = separators;
+    try {
+      decoded = decodeURIComponent(separators);
+    } catch {
+      // a lone `%` is a valid file name character
+    }
+    if (decoded === value) return false;
+    value = decoded;
+  }
+  return true;
+}
+
+// A `path` is joined under `nc/uploads`, so it must be a plain relative key.
+const isPlainImportPath = (ref: string) =>
+  !/^[a-z][a-z0-9+.-]*:/i.test(ref) &&
+  !/^[/\\]/.test(ref) &&
+  !hasDotSegment(ref);
+
 /**
  * Imports take `path`/`url` from the request body, and the caller's role is
- * resolved against the URL's base — not against whatever the path points at. So
- * without this an editor of any base could read (and, via the job's cleanup,
- * delete) another base's files. Same guard the data-write path applies in
- * BaseModelSqlv2.
+ * resolved against the URL's base, not against whatever the path points at.
+ * Checks the one ref the read uses (`path`, else `url`) against the caller's
+ * file references and returns the storage key it resolves to.
  */
+export async function resolveOwnedImportKey(
+  attachment: Pick<AttachmentReqType, 'path' | 'url'>,
+  owner: ImportAttachmentOwner,
+): Promise<string> {
+  const refuse = () =>
+    NcError.get(owner.context).unprocessableEntity(
+      'Invalid attachment reference',
+    );
+
+  const ref = attachment?.path || attachment?.url;
+  if (typeof ref !== 'string' || !ref) refuse();
+
+  if (attachment.path) {
+    if (!isPlainImportPath(ref)) refuse();
+  } else if (hasDotSegment(ref) || !(await isStorageAttachmentRef(ref))) {
+    // a url is read as a storage key, so a foreign url is refused
+    refuse();
+  }
+
+  const accessible = await FileReference.isFileUrlAccessibleForWrite(
+    owner.context,
+    { fileUrl: ref, userId: owner.userId },
+  );
+  if (!accessible) refuse();
+
+  const key = resolveAttachmentFilePath({ path: attachment.path, url: ref });
+  if (hasDotSegment(key)) refuse();
+  return key;
+}
+
 export async function assertImportAttachmentOwned(
   attachment: Pick<AttachmentReqType, 'path' | 'url'>,
   owner: ImportAttachmentOwner,
 ) {
-  // a url without a path is read as a storage key, so a foreign url is refused
-  if (!attachment.path && !(await isStorageAttachmentRef(attachment.url))) {
-    NcError.get(owner.context).unprocessableEntity(
-      'Invalid attachment reference',
-    );
-  }
-
-  const diskResolvableRefs: string[] = [];
-  for (const ref of [attachment.path, attachment.url]) {
-    if (await needsAttachmentOwnership(ref)) {
-      diskResolvableRefs.push(ref);
-    }
-  }
-
-  for (const ref of diskResolvableRefs) {
-    const accessible = await FileReference.isFileUrlAccessibleForWrite(
-      owner.context,
-      { fileUrl: ref, userId: owner.userId },
-    );
-
-    if (!accessible) {
-      NcError.get(owner.context).unprocessableEntity(
-        'Invalid attachment reference',
-      );
-    }
-  }
+  await resolveOwnedImportKey(attachment, owner);
 }
 
 /**
@@ -71,10 +103,9 @@ export async function openImportAttachmentStream(
     NcError.badRequest('Attachment path or url is required');
   }
 
-  await assertImportAttachmentOwned(attachment, owner);
+  const filePath = await resolveOwnedImportKey(attachment, owner);
 
   const storage = (await NcPluginMgrv2.storageAdapter()) as IStorageAdapterV2;
-  const filePath = resolveAttachmentFilePath(attachment);
 
   return storage.fileReadByStream(
     filePath,
@@ -89,8 +120,8 @@ export async function deleteImportAttachment(
 ): Promise<void> {
   if (!attachment?.path && !attachment?.url) return;
 
-  await assertImportAttachmentOwned(attachment, owner);
+  const key = await resolveOwnedImportKey(attachment, owner);
 
   const storage = (await NcPluginMgrv2.storageAdapter()) as IStorageAdapterV2;
-  await storage.fileDelete(resolveAttachmentFilePath(attachment));
+  await storage.fileDelete(key);
 }

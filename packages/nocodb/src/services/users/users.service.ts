@@ -52,7 +52,11 @@ import {
   User,
   UserRefreshToken,
 } from '~/models';
-import { randomTokenString, safeEqual } from '~/helpers/stringHelpers';
+import { randomTokenString } from '~/helpers/stringHelpers';
+import {
+  hashUserTokenColumns,
+  storedTokenMatches,
+} from '~/helpers/storedTokenHash';
 import { NcError } from '~/helpers/catchError';
 import { deviceLabel } from '~/helpers/deviceLabel';
 import { assertMetaIconOwned } from '~/helpers/attachmentHelpers';
@@ -151,10 +155,10 @@ export class UsersService {
       RootScopes.ROOT,
       RootScopes.ROOT,
       MetaTable.USERS,
-      {
+      hashUserTokenColumns({
         ...param,
         email: param.email?.toLowerCase(),
-      },
+      }),
     );
   }
 
@@ -462,6 +466,8 @@ export class UsersService {
           payload: {
             user: updatedUser,
             req: param.req,
+            // The row holds only its digest.
+            token,
           },
         });
       } catch (e) {
@@ -485,14 +491,7 @@ export class UsersService {
   async tokenValidate(param: { token: string }): Promise<any> {
     const token = param.token;
 
-    const user = await Noco.ncMeta.metaGet(
-      RootScopes.ROOT,
-      RootScopes.ROOT,
-      MetaTable.USERS,
-      {
-        reset_password_token: token,
-      },
-    );
+    const user = await User.getRowByUserToken('reset_password_token', token);
 
     if (!user || !user.email) {
       NcError.badRequest('Invalid reset url');
@@ -516,14 +515,7 @@ export class UsersService {
 
     const { token, body } = param;
 
-    const user = await Noco.ncMeta.metaGet(
-      RootScopes.ROOT,
-      RootScopes.ROOT,
-      MetaTable.USERS,
-      {
-        reset_password_token: token,
-      },
-    );
+    const user = await User.getRowByUserToken('reset_password_token', token);
 
     if (!user) {
       NcError.badRequest('Invalid reset url');
@@ -590,13 +582,9 @@ export class UsersService {
   }): Promise<any> {
     const { token, req } = param;
 
-    const user = await Noco.ncMeta.metaGet(
-      RootScopes.ROOT,
-      RootScopes.ROOT,
-      MetaTable.USERS,
-      {
-        email_verification_token: token,
-      },
+    const user = await User.getRowByUserToken(
+      'email_verification_token',
+      token,
     );
 
     if (!user) {
@@ -773,14 +761,17 @@ export class UsersService {
     if (user) {
       if (token) {
         // A completed account never redeems a token; any sign-in clears it (see login).
-        if (!safeEqual(token, user.invite_token)) {
+        if (!storedTokenMatches(token, user.invite_token)) {
           // Same rule as for an unknown email, so a live token cannot tell registered emails apart.
           NcError.badRequest(
             (await User.hasPendingInvite(token))
               ? 'This invite was sent to a different email address'
               : 'Invalid invite url',
           );
-        } else if (user.password) {
+        }
+        // Matched: digest a clear row now, whatever the checks below decide.
+        await User.rehashMatchedUserToken(user, 'invite_token');
+        if (user.password) {
           NcError.badRequest(`Invalid invite url`);
         } else if (isTokenExpired(user.invite_token_expires)) {
           NcError.badRequest(

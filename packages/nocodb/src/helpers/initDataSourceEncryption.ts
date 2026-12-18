@@ -8,6 +8,7 @@ import {
   RootScopes,
 } from '~/utils/globals';
 import { encryptPropIfRequired } from '~/utils';
+import { encryptReflectionPassword } from '~/helpers/dataReflectionHelpers';
 
 const logger = new Logger('initDataSourceEncryption');
 
@@ -123,6 +124,43 @@ export default async function initDataSourceEncryption(_ncMeta = Noco.ncMeta) {
 
   await encryptSyncSourceDetails(_ncMeta, secret);
   await encryptVaultConfigs(_ncMeta, secret);
+  await encryptDataReflectionPasswords(_ncMeta, secret);
+}
+
+// Data Reflection passwords written before encryption was added. Per row.
+async function encryptDataReflectionPasswords(
+  ncMeta: typeof Noco.ncMeta,
+  secret: string,
+) {
+  const reflections = await ncMeta
+    .knex(MetaTable.DATA_REFLECTION)
+    .where((qb) => {
+      qb.where('is_encrypted', false).orWhereNull('is_encrypted');
+    })
+    .whereNotNull('password');
+
+  for (const reflection of reflections) {
+    try {
+      await ncMeta.metaUpdate(
+        RootScopes.ROOT,
+        RootScopes.ROOT,
+        MetaTable.DATA_REFLECTION,
+        encryptReflectionPassword(reflection.password, secret),
+        reflection.id,
+      );
+      // Cached copies still hold the plaintext.
+      await NocoCache.del('root', [
+        `${CacheScope.DATA_REFLECTION}:${reflection.id}`,
+        `${CacheScope.DATA_REFLECTION}:${reflection.fk_workspace_id}`,
+      ]);
+      logger.log(`Encrypted data reflection password ${reflection.id}`);
+    } catch (e) {
+      logger.error(
+        `Failed to encrypt data reflection password ${reflection.id}`,
+        e?.stack,
+      );
+    }
+  }
 }
 
 // Vault provider credentials written before the key was set. Per row, like sync sources.

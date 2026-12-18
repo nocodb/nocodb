@@ -604,6 +604,30 @@ export function isCustomLink(col: ColumnType | { meta?: any }): boolean {
   return parseProp((col as { meta?: any })?.meta)?.custom === true;
 }
 
+/**
+ * A self-link's reverse field: a regular field, hidden in views by default.
+ * Set at creation and by the migration that converted the old system ones.
+ */
+export function isSelfLinkReverse(col: { meta?: any }): boolean {
+  return parseProp(col?.meta)?.self_link_reverse === true;
+}
+
+/**
+ * The auto-created side of a link: a system link, a self-link's reverse, or a
+ * one-to-one's FK side (`meta.bt`). Writes through it flip
+ * mm_parent/mm_child, so it can't be a Gantt dependency or nesting field.
+ */
+export function isLinkInverseSide(
+  col: { system?: any; meta?: any; colOptions?: any },
+  colOptions: { type?: string } | undefined = col?.colOptions
+): boolean {
+  if (col?.system || isSelfLinkReverse(col)) return true;
+  return (
+    colOptions?.type === RelationTypes.ONE_TO_ONE &&
+    !!parseProp(col?.meta)?.bt
+  );
+}
+
 export function isLinkV2(
   col:
     | ColumnType

@@ -201,6 +201,60 @@ const chatPreviewKind = (
   return null
 }
 
+// Raster images only: a `blob:` URL runs on the app origin, so SVG / HTML / XML would execute script there.
+const blobSafeImageTypes = new Set([
+  'image/apng',
+  'image/avif',
+  'image/bmp',
+  'image/gif',
+  'image/heic',
+  'image/heif',
+  'image/jpeg',
+  'image/png',
+  'image/tiff',
+  'image/webp',
+  'image/x-icon',
+  'image/vnd.microsoft.icon',
+])
+
+/** Whether a fetched file may be rendered from a same-origin `blob:` URL. Matches the backend's isPreviewAllowed. */
+const isBlobSafeMimeType = (type?: string) => {
+  const mediaType = type?.split(';')[0]?.trim().toLowerCase()
+  if (!mediaType || /[\s,]/.test(mediaType)) return false
+  if (blobSafeImageTypes.has(mediaType) || mediaType === 'application/pdf') return true
+  return mediaType.startsWith('video/') || mediaType.startsWith('audio/')
+}
+
+/** Object URL for user-uploaded content; anything not blob-safe is retyped so the browser downloads it instead of rendering it. */
+const createSafeObjectUrl = (blob: Blob) => {
+  return URL.createObjectURL(isBlobSafeMimeType(blob.type) ? blob : new Blob([blob], { type: 'application/octet-stream' }))
+}
+
+/** Save a fetched file without rendering it. */
+const downloadBlob = (blob: Blob, filename?: string) => {
+  const url = URL.createObjectURL(new Blob([blob], { type: 'application/octet-stream' }))
+  const a = document.createElement('a')
+  a.href = url
+  a.download = filename || 'download'
+  a.rel = 'noopener'
+  document.body.appendChild(a)
+  a.click()
+  a.remove()
+  setTimeout(() => URL.revokeObjectURL(url), 1000)
+}
+
+/** An `<img>` src from shared content: blob:, http(s):, data:image/* or same-origin, never javascript: and the like. */
+const safeImageSrc = (src?: string | null) => {
+  if (!src || typeof src !== 'string') return ''
+  try {
+    const url = new URL(src, window.location.href)
+    if (url.protocol === 'data:') return url.pathname.toLowerCase().startsWith('image/') ? src : ''
+    return ['blob:', 'https:', 'http:'].includes(url.protocol) || url.origin === window.location.origin ? src : ''
+  } catch {
+    return ''
+  }
+}
+
 const isPreviewSupportedFile = (name: string, mimetype?: string) => {
   return isImage(name, mimetype) || isVideo(name, mimetype) || isAudio(name, mimetype) || isPdf(name, mimetype)
 }
@@ -222,6 +276,10 @@ export {
   chatPreviewKind,
   isDelimited,
   isWebArtifact,
+  isBlobSafeMimeType,
+  createSafeObjectUrl,
+  downloadBlob,
+  safeImageSrc,
 }
 // Ref : https://stackoverflow.com/a/12002275
 

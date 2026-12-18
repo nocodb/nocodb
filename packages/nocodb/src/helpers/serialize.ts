@@ -67,7 +67,10 @@ export const serialize = async (
   }[];
 }> => {
   try {
-    const serializer = serializers[mimetype] || serializers.default;
+    // The mimetype is client-supplied: only an own key names a serializer.
+    const serializer = Object.hasOwn(serializers, mimetype)
+      ? serializers[mimetype]
+      : serializers.default;
     const data = await serializer(stream);
 
     return data;

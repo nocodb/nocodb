@@ -1,4 +1,5 @@
-const chalk = require('chalk');
+// chalk 5 is ESM-only, so require() returns its namespace.
+const { default: chalk } = require('chalk');
 
 export function log(message: string) {
   console.log(chalk.white(message));

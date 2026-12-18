@@ -1,4 +1,4 @@
-import { Injectable, Optional } from '@nestjs/common';
+import { Injectable, Logger, Optional } from '@nestjs/common';
 import { customAlphabet } from 'nanoid';
 import { v7 as uuidv7 } from 'uuid';
 import { BaseVersion } from 'nocodb-sdk';
@@ -26,7 +26,6 @@ import {
   RootScopeTables,
 } from '~/utils/globals';
 import { NcError } from '~/helpers/catchError';
-import { isWorker } from '~/utils';
 
 dayjs.extend(utc);
 dayjs.extend(timezone);
@@ -199,6 +198,7 @@ export class MetaService {
       [MetaTable.ABUSE_REPORTS]: 'abr',
       [MetaTable.AUTOMATION_EMAIL_SENDS]: 'aes',
       [MetaTable.IDEMPOTENCY_KEYS]: 'idk',
+      [MetaTable.PUSH_DEVICES]: 'pshd',
       [MetaTable.EXTENSIONS]: 'ext',
       [MetaTable.BASE_VARIABLES]: 'bv',
       [MetaTable.BASE_VARIABLE_ENV_VALUES]: 'bvv',
@@ -1195,8 +1195,8 @@ export class MetaService {
   }
 
   public async init(): Promise<boolean> {
-    // skip migration in worker container
-    if (isWorker) {
+    if (!Noco.host.metaSetup) {
+      await this.waitForMigrations();
       return true;
     }
 
@@ -1231,6 +1231,43 @@ export class MetaService {
     });
 
     return true;
+  }
+
+  // A host that runs no migrations starts once the app has run them, so its
+  // code never meets an older schema. Reads only: knex's own list would create the table.
+  private async waitForMigrations() {
+    const source = new XcMigrationSourcev0();
+    const expected: string[] = await source.getMigrations();
+    const logger = new Logger('MetaService');
+    const started = Date.now();
+    let lastLogAt = 0;
+    for (;;) {
+      const done = (await this.connection.schema.hasTable(
+        'xc_knex_migrationsv0',
+      ))
+        ? new Set<string>(
+            await this.connection('xc_knex_migrationsv0').pluck('name'),
+          )
+        : new Set<string>();
+      const pending = expected.filter(
+        (m) => !done.has(source.getMigrationName(m)),
+      ).length;
+      if (!pending) return;
+
+      const minutes = Math.floor((Date.now() - started) / 60_000);
+      if (!lastLogAt) {
+        // Nest holds logs until boot ends, and this wait is part of boot.
+        Logger.flush();
+        logger.log(`Waiting for the app to run ${pending} meta migration(s)`);
+        lastLogAt = Date.now();
+      } else if (minutes >= 10 && Date.now() - lastLogAt >= 5 * 60_000) {
+        logger.warn(
+          `Still waiting after ${minutes} min for the app to run ${pending} meta migration(s): is it running this version?`,
+        );
+        lastLogAt = Date.now();
+      }
+      await new Promise((resolve) => setTimeout(resolve, 5000));
+    }
   }
 
   /**

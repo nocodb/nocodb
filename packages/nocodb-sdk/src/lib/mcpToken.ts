@@ -65,6 +65,8 @@ export const MCP_OPT_IN_TOOLS = [
   'runButtonField',
   'deleteWorkspace',
   'restoreSnapshot',
+  // Cloud, NC_MCP_SQL_USERS only: offered to no one else.
+  'runSql',
 ] as const;
 
 export type McpOptInTool = (typeof MCP_OPT_IN_TOOLS)[number];

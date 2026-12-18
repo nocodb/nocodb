@@ -38,6 +38,7 @@ import {
   readonlyMetaAllowedTypes,
   RelationTypes,
   ROLLUP_FORMULA_FUNCTION,
+  ServiceUserType,
   SqlUiFactory,
   substituteColumnAliasWithIdInFormula,
   UITypes,
@@ -171,7 +172,11 @@ import {
 import { CacheDelDirection, CacheScope, MetaTable } from '~/utils/globals';
 import NocoCache from '~/cache/NocoCache';
 import NocoSocket from '~/socket/NocoSocket';
-import { tableForBroadcast } from '~/helpers/publicViewSecrets';
+import {
+  canManageViewShare,
+  tableForBroadcast,
+  viewWithoutShareSecrets,
+} from '~/helpers/publicViewSecrets';
 import { DBErrorExtractor } from '~/helpers/db-error/extractor';
 import {
   dataConversionErrorReason,
@@ -1144,7 +1149,7 @@ export class ColumnsService implements IColumnsService {
         payload: {
           action: 'column_update',
           payload: {
-            table,
+            table: tableForBroadcast(table),
             column: updatedColumn,
             skipDataReload: isRowDataUnchanged(oldColumn, updatedColumn),
           },
@@ -1263,7 +1268,7 @@ export class ColumnsService implements IColumnsService {
     }
 
     try {
-      return await this._runColumnUpdate(
+      const result = await this._runColumnUpdate(
         context,
         param,
         column,
@@ -1271,6 +1276,7 @@ export class ColumnsService implements IColumnsService {
         reuse,
         ncMeta,
       );
+      return this.withCallerViewSecrets(result, param.user);
     } catch (err) {
       if (createdBackup) {
         try {
@@ -1287,6 +1293,24 @@ export class ColumnsService implements IColumnsService {
       }
       throw err;
     }
+  }
+
+  // The returned table's views carry share secrets: show them as a table read does.
+  private withCallerViewSecrets<T extends Model | Column<any>>(
+    result: T,
+    user?: UserType,
+  ): T {
+    if (!(result instanceof Model) || !result.views?.length) return result;
+    const canManageShare =
+      isServiceUser(user, [
+        ServiceUserType.WORKFLOW_USER,
+        ServiceUserType.SYNC_USER,
+      ]) || canManageViewShare(user);
+    return Object.assign(Object.create(Object.getPrototypeOf(result)), result, {
+      views: result.views.map((v) =>
+        viewWithoutShareSecrets(v, canManageShare),
+      ),
+    });
   }
 
   protected async shouldBackupBeforeTypeChange(
@@ -1517,7 +1541,7 @@ export class ColumnsService implements IColumnsService {
           payload: {
             action: 'column_update',
             payload: {
-              table,
+              table: tableForBroadcast(table),
               column: updatedColumn,
               skipDataReload: isRowDataUnchanged(oldColumn, updatedColumn),
             },
@@ -1595,7 +1619,7 @@ export class ColumnsService implements IColumnsService {
           payload: {
             action: 'column_update',
             payload: {
-              table,
+              table: tableForBroadcast(table),
               column: updatedColumn,
               skipDataReload: isRowDataUnchanged(oldColumn, updatedColumn),
             },
@@ -8515,8 +8539,8 @@ export class ColumnsService implements IColumnsService {
           plural: pluralizeTitle(table.title),
           singular: singularize(table.title),
         },
-        // if self referencing treat it as system field to hide from ui
-        system: table.id === refTable.id,
+        // A self-link's reverse field is a regular field, hidden in views.
+        self_link_reverse: table.id === refTable.id,
         // include cross base link props
         ...refCrossBaseLinkProps,
       });

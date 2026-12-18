@@ -47,6 +47,7 @@ async function createServer(isMaster: boolean): Promise<http.Server> {
   server.use(
     stripBasePathMiddleware(undefined, (req) => mayBeAppHost(req.headers.host)),
   );
+  Noco.limitToHostRoutes(server);
   server.use(cors());
 
   // Add static file serving for the dashboard

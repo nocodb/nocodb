@@ -406,6 +406,7 @@ export interface LicenseHeartbeatHealth {
   consecutiveFailures: number;
   lastSuccessAt?: string;
   gracePeriodExpiresAt?: string;
+  nextAttemptAt?: string;
 }
 
 export enum ROW_COLORING_MODE {

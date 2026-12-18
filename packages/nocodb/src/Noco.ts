@@ -7,6 +7,8 @@ import { v4 as uuidv4 } from 'uuid';
 import dotenv from 'dotenv';
 import cookieParser from 'cookie-parser';
 import { NcDebug } from 'nc-gui/utils/debug';
+import { IoAdapter } from '@nestjs/platform-socket.io';
+import { Server as SocketIoServer } from 'socket.io';
 import type { INestApplication } from '@nestjs/common';
 import type { MetaService } from '~/meta/meta.service';
 import type { IEventEmitter } from '~/modules/event-emitter/event-emitter.interface';
@@ -25,7 +27,8 @@ import { AppModule } from '~/app.module';
 import { isEE, T } from '~/utils';
 import { getAppUrl } from '~/utils/appUrl';
 import { DataReflection, Integration, Store } from '~/models';
-import { getRedisURL } from '~/helpers/redisHelpers';
+import { getRedisURL, NC_REDIS_TYPE } from '~/helpers/redisHelpers';
+import { logAdminCalls } from '~/helpers/securityEvent';
 import { ncStaticOptions } from '~/helpers/staticAssets';
 import { RedisIoAdapter } from '~/gateways/RedisIoAdapter';
 import { getDefaultAppSettings } from '~/interface/AppSettings';
@@ -47,7 +50,68 @@ if (process.env.NODE_ENV === 'development') {
   require('source-map-support').install();
 }
 
+/** What this process does; code asks `Noco.host` instead of reading role flags. */
+export interface NocoHost {
+  name: string;
+  /** Migrations and the other meta DB writes at start: upgrader, plugin sync, data moves. */
+  metaSetup: boolean;
+  /** Runs the job queue and registers the recurring jobs. */
+  jobs: boolean;
+  /** Leaves jobs to the worker containers: keeps its own queue paused and sends `@UseWorker` calls to them. */
+  workersRunJobs: boolean;
+  /** Serves socket.io on the HTTP server. */
+  sockets: boolean;
+  /** Starts Data Reflection and the compute preview edge, each on its own port. */
+  proxies: boolean;
+  /** Paths served; anything else gets 404 before it reaches the app. */
+  routes: 'all' | readonly string[];
+}
+
 export default class Noco {
+  /** The default: runs its own jobs, pausing them while worker containers are up. */
+  public static readonly APP_HOST: NocoHost = {
+    name: 'app',
+    metaSetup: true,
+    jobs: true,
+    workersRunJobs: false,
+    sockets: true,
+    proxies: true,
+    routes: 'all',
+  };
+
+  /** `NC_HOST=main`: the app in a deployment with worker containers. */
+  public static readonly MAIN_HOST: NocoHost = {
+    ...Noco.APP_HOST,
+    name: 'main',
+    workersRunJobs: true,
+  };
+
+  public static get host(): NocoHost {
+    switch (process.env.NC_HOST) {
+      case 'main':
+        return this.MAIN_HOST;
+      default:
+        // The old name for a main; deployments that set it keep working.
+        return process.env.NC_WORKER_CONTAINER === 'false'
+          ? this.MAIN_HOST
+          : this.APP_HOST;
+    }
+  }
+
+  /** On the outer server, ahead of the static files and Nest: 404 for every path the host does not serve. */
+  public static limitToHostRoutes(server: Express) {
+    const routes = this.host.routes;
+    if (routes === 'all') return;
+
+    // Express matches case-insensitively and ignores a trailing slash.
+    const normalize = (p: string) => p.toLowerCase().replace(/\/+$/, '');
+    const served = new Set(routes.map(normalize));
+    server.use((req, res, next) => {
+      if (served.has(normalize(req.path))) return next();
+      res.status(404).end();
+    });
+  }
+
   protected static _this: Noco;
   protected static ee: boolean;
   public static readonly env: string = '_noco';
@@ -170,6 +234,13 @@ export default class Noco {
   }
 
   static async init(param: any, httpServer: http.Server, server: Express) {
+    // With the job Redis, Bull would take the app's jobs off the shared queue.
+    if (!this.host.jobs && getRedisURL(NC_REDIS_TYPE.JOB)) {
+      throw new Error(
+        `The ${this.host.name} host runs no jobs: give it NC_CACHE_REDIS_URL and NC_THROTTLER_REDIS, not NC_REDIS_URL, NC_REDIS_JOB_URL or NC_JOBS_REDIS_URL`,
+      );
+    }
+
     startPerfTripwires();
     startDeepProfiles();
 
@@ -246,11 +317,23 @@ export default class Noco {
       req.clientIp = req.ip;
       next();
     });
+    nestApp.use(logAdminCalls);
     nestApp.use(cookieParser());
 
-    const redisIoAdapter = new RedisIoAdapter(httpServer);
-    await redisIoAdapter.connectToRedis();
-    nestApp.useWebSocketAdapter(redisIoAdapter);
+    if (this.host.sockets) {
+      const redisIoAdapter = new RedisIoAdapter(httpServer);
+      await redisIoAdapter.connectToRedis();
+      nestApp.useWebSocketAdapter(redisIoAdapter);
+    } else {
+      // The gateways still get a server, but one bound to no HTTP server.
+      nestApp.useWebSocketAdapter(
+        new (class extends IoAdapter {
+          create() {
+            return new SocketIoServer();
+          }
+        })(),
+      );
+    }
     NcDebug.log('Websocket adapter initialized');
 
     // Ahead of nestApp.init(): that starts the queue consumers, and a job
@@ -297,7 +380,7 @@ export default class Noco {
       });
     }
 
-    if (process.env.NC_WORKER_CONTAINER !== 'true') {
+    if (this.host.proxies) {
       await DataReflection.init();
     }
 

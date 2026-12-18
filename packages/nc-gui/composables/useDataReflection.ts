@@ -26,15 +26,20 @@ export function useDataReflection() {
   const getConnectionDetails = async (baseId?: string) => {
     if (!activeWorkspace.value?.id) return
 
-    const res = await $api.internal.getOperation(activeWorkspace.value.id, NO_SCOPE, {
-      operation: 'getDataReflection',
-    })
+    try {
+      const res = await $api.internal.getOperation(activeWorkspace.value.id, NO_SCOPE, {
+        operation: 'getDataReflection',
+      })
 
-    if (baseId) {
-      selectedBase.value = baseId
+      if (baseId) {
+        selectedBase.value = baseId
+      }
+
+      return (connectionDetails.value = res)
+    } catch (e) {
+      // Owner-only: other roles get a 403
+      connectionDetails.value = null
     }
-
-    return (connectionDetails.value = res)
   }
 
   const createConnectionDetails = async (baseId?: string) => {
@@ -82,18 +87,20 @@ export function useDataReflection() {
     }
   }
 
-  const refreshConnection = async () => {
+  // `rotate` issues a new password; a plain refresh keeps it for connected tools.
+  const refreshConnection = async ({ rotate = false }: { rotate?: boolean } = {}) => {
     if (!activeWorkspace.value?.id) return
 
     try {
-      await $api.internal.postOperation(
+      const res = await $api.internal.postOperation(
         activeWorkspace.value.id,
         NO_SCOPE,
         {
           operation: 'refreshDataReflection',
         },
-        {},
+        rotate ? { rotate: true } : {},
       )
+      if (res) connectionDetails.value = res
     } catch (e) {
       message.error(await extractSdkResponseErrorMsg(e))
     }

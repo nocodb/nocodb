@@ -2,6 +2,7 @@ import debug from 'debug';
 import Redis from 'ioredis';
 import CacheMgr, { bootFlushMatch } from './CacheMgr';
 import { CACHE_PREFIX } from '~/utils/globals';
+import Noco from '~/Noco';
 
 const _log = debug('nc:cache');
 
@@ -15,9 +16,10 @@ export default class RedisCacheMgr extends CacheMgr {
     this.prefix = `${CACHE_PREFIX}:${orgs}`;
     this.context = 'RedisCacheMgr';
 
-    // avoid flushing db in worker container
+    // Only the host that sets up the meta DB flushes the shared cache.
     if (
       process.env.NC_WORKER_CONTAINER !== 'true' &&
+      Noco.host.metaSetup &&
       (process.env.NC_FLUSH_CACHE === 'true' ||
         process.env.NC_CLOUD !== 'true') &&
       process.env.NC_KEEP_CACHE !== 'true'

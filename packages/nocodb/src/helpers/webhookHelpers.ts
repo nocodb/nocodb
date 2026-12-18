@@ -26,6 +26,7 @@ import {
   parseDateInTimezone,
   parseProp,
   UITypes,
+  validateEmail,
 } from 'nocodb-sdk';
 import type {
   ColumnType,
@@ -78,21 +79,89 @@ export function parseBody(
   template: string,
   data: any,
   vars?: Record<string, string>,
+  { escape = false }: { escape?: boolean } = {},
 ): string {
   if (!template) {
     return template;
   }
 
+  // Base variables are written by base editors: they are not escaped.
+  const ctxVars = escape
+    ? Object.fromEntries(
+        Object.entries(vars || {}).map(([k, v]) => [
+          k,
+          new Handlebars.SafeString(v),
+        ]),
+      )
+    : vars || {};
+
   try {
-    return Handlebars.compile(template, { noEscape: true })({
+    return Handlebars.compile(template, { noEscape: !escape })({
       data,
       event: data,
-      vars: vars || {},
+      vars: ctxVars,
     });
   } catch (e) {
     // if parsing fails then return the original template
     return template;
   }
+}
+
+// `addr` or `Name <addr>` (quoted or plain name); no line breaks, no stray <>"
+const EMAIL_RECIPIENT_RE =
+  /^(?:(?:"(?:[^"\\\r\n]|\\[^\r\n])*"|[^<>"@\\\r\n]*?)\s*<([^<>\s"]+)>|([^<>\s"]+))$/;
+
+const isValidRecipient = (part: string) => {
+  const match = part.match(EMAIL_RECIPIENT_RE);
+  return !!match && validateEmail(match[1] ?? match[2]);
+};
+
+// Record data can come from anyone who can add a row (e.g. a public form), so a
+// text value may fill at most one recipient: one holding a separator or address
+// syntax renders empty. Arrays still give one recipient per element.
+const oneRecipientPerValue = (v: any): any => {
+  if (typeof v === 'string') return /[,;<>"\r\n]/.test(v) ? '' : v;
+  if (Array.isArray(v)) return v.map(oneRecipientPerValue);
+  if (v && typeof v === 'object' && !(v instanceof Date)) {
+    return Object.fromEntries(
+      Object.entries(v).map(([k, x]) => [k, oneRecipientPerValue(x)]),
+    );
+  }
+  return v;
+};
+
+// Renders the whole `to` first so templates can span commas (#each, lists, Name <addr>).
+// Only recipients that validate are kept; the body and subject are rendered separately.
+function parseEmailRecipients(
+  template: string,
+  data: any,
+  vars?: Record<string, string>,
+): string {
+  if (!template) return template;
+
+  const parts = parseBody(template, oneRecipientPerValue(data), vars)
+    .split(/[,;]/)
+    .map((part) => part.trim())
+    .filter(Boolean);
+  const valid = parts.filter(isValidRecipient);
+  if (valid.length < parts.length) {
+    logger.warn(
+      `Dropped ${parts.length - valid.length} invalid email recipient(s)`,
+    );
+  }
+  return valid.join(', ');
+}
+
+export function parseEmailPayload(
+  payload: { to?: string; subject?: string; body?: string },
+  data: any,
+  vars?: Record<string, string>,
+) {
+  return {
+    to: parseEmailRecipients(payload?.to, data, vars),
+    subject: parseBody(payload?.subject, data, vars),
+    html: parseBody(payload?.body, data, vars, { escape: true }),
+  };
 }
 
 const DATE_UIDTS = [
@@ -658,6 +727,7 @@ function extractReqPayloadForLog(reqPayload, response?: AxiosResponse<any>) {
     // exclude http/https agent filters
     httpAgent: undefined,
     httpsAgent: undefined,
+    proxy: undefined,
     timeout: undefined,
     withCredentials: undefined,
   };

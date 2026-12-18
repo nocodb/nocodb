@@ -22,7 +22,7 @@ const useAttachment = () => {
       res.push(getPossibleAttachmentSrc(item.thumbnails[thumbnail])[0])
     }
     if (item?.data) res.push(item.data)
-    if (item?.file) res.push(window.URL.createObjectURL(item.file))
+    if (item?.file) res.push(createSafeObjectUrl(item.file))
     if (item?.signedPath) res.push(joinSiteUrl(encodeURI(item.signedPath)))
     if (item?.signedUrl) res.push(item.signedUrl)
     if (item?.path) res.push(joinSiteUrl(encodeURI(item.path)))

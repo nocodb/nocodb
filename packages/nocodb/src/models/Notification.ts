@@ -18,6 +18,7 @@ export default class Notification {
     Object.assign(this, notification);
   }
 
+  /** Pushes nothing: EE callers go through `insertNotification`, which also pushes. */
   public static async insert(
     notification: Partial<Notification>,
     ncMeta = Noco.ncMeta,

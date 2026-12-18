@@ -135,6 +135,18 @@ export default class MCPToken implements MCPTokenType {
     return new MCPToken(withoutSecret(row));
   }
 
+  /** Whether `secret` is a token this instance issued, in any workspace. */
+  public static async isIssuedSecret(secret: string, ncMeta = Noco.ncMeta) {
+    const row = await ncMeta.metaGet2(
+      RootScopes.FULL_BYPASS,
+      RootScopes.FULL_BYPASS,
+      MetaTable.MCP_TOKENS,
+      { token_hash: sha256Hex(secret) },
+      ['id'],
+    );
+    return !!row;
+  }
+
   public static async get(
     context: NcContext,
     mcpTokenId: string,

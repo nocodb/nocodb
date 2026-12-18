@@ -1,9 +1,8 @@
 import { Logger } from '@nestjs/common';
-import axios from 'axios';
 import { streamObject } from 'stream-json/streamers/StreamObject';
 import { parser } from 'stream-json/Parser';
 import { ignore } from 'stream-json/filters/Ignore';
-import { ATImportEngine } from '../engine';
+import { airtableGet, ATImportEngine } from '../engine';
 
 const logger = new Logger('FetchAT');
 
@@ -224,7 +223,7 @@ async function readTemplate(templateId) {
   const session = await initialize('shrO8aYf3ybwSdDKn');
 
   try {
-    const resreq = await axios(
+    const resreq = await airtableGet(
       `https://www.airtable.com/v0.3/exploreApplications/${templateId}`,
       {
         headers: {
@@ -243,11 +242,9 @@ async function readTemplate(templateId) {
           cookie: session.cookie,
           ...session.headers,
         },
-        // @ts-ignore
         referrer: 'https://www.airtable.com/',
         referrerPolicy: 'same-origin',
         body: null,
-        method: 'GET',
         mode: 'cors',
         credentials: 'include',
       },

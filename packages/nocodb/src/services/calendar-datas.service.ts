@@ -3,10 +3,11 @@ import { UITypes, ViewTypes } from 'nocodb-sdk';
 import dayjs from 'dayjs';
 import type { CalendarRangeType, FilterType } from 'nocodb-sdk';
 import type { NcContext } from '~/interface/config';
-import { CalendarRange, Column, Model, View } from '~/models';
+import { Base, CalendarRange, Column, Model, View } from '~/models';
 import { NcError } from '~/helpers/catchError';
 import { missingCalendarDateParamsMessage } from '~/helpers/calendarHelpers';
 import { DatasService } from '~/services/datas.service';
+import { PublicMetasService } from '~/services/public-metas.service';
 import { sanitizePublicQuery } from '~/helpers/publicQuerySanitizer';
 import { restrictSharedViewQueryForView } from '~/helpers/sharedViewQueryHelpers';
 
@@ -14,7 +15,10 @@ import { restrictSharedViewQueryForView } from '~/helpers/sharedViewQueryHelpers
 export class CalendarDatasService {
   protected logger = new Logger(CalendarDatasService.name);
 
-  constructor(protected datasService: DatasService) {}
+  constructor(
+    protected datasService: DatasService,
+    protected readonly publicMetasService: PublicMetasService,
+  ) {}
 
   async getCalendarDataList(
     context: NcContext,
@@ -112,6 +116,11 @@ export class CalendarDatasService {
       NcError.get(context).notFound('View is not a calendar view');
     }
 
+    this.publicMetasService.checkViewBaseType(
+      view,
+      await Base.get(context, view.base_id),
+    );
+
     if (!(await View.verifyPassword(view, password))) {
       return NcError.get(context).invalidSharedViewPassword();
     }
@@ -152,6 +161,11 @@ export class CalendarDatasService {
     if (view.type !== ViewTypes.CALENDAR) {
       NcError.get(context).notFound('View is not a calendar view');
     }
+
+    this.publicMetasService.checkViewBaseType(
+      view,
+      await Base.get(context, view.base_id),
+    );
 
     if (!(await View.verifyPassword(view, password))) {
       return NcError.get(context).invalidSharedViewPassword();

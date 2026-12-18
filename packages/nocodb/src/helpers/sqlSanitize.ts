@@ -1,3 +1,4 @@
+import isPlainObject from 'lodash/isPlainObject';
 import type { XKnex } from '~/db/CustomKnex';
 
 export function sanitize(v) {
@@ -5,6 +6,18 @@ export function sanitize(v) {
   return v?.replace(/([^\\]|^)(\?+)/g, (_, m1, m2) => {
     return `${m1}${m2.split('?').join('\\?')}`;
   });
+}
+
+/**
+ * A PG table path (`schema.table`) as the text a regclass argument takes, e.g.
+ * for pg_get_serial_sequence. Pass it as a `?` value: `'??'` puts the name
+ * inside a string literal, where a `'` in it ends the literal.
+ */
+export function pgRegclassText(tnPath: string): string {
+  return tnPath
+    .split('.')
+    .map((part) => `"${part.replace(/"/g, '""')}"`)
+    .join('.');
 }
 
 // Escape `?` in rendered SQL so knex.raw keeps it as text; parity matches pg's positionBindings.
@@ -116,6 +129,21 @@ export function escapeSafeRow<T extends Record<string, unknown>>(
     if (!literal) continue;
     out ??= { ...row };
     (out as Record<string, unknown>)[key] = knex.raw(literal);
+  }
+  return out ?? row;
+}
+
+/**
+ * A row for an update. Rendered with `toQuery()`, knex leaves a plain object
+ * unquoted and breaks the SQL; bound on SQLite, it is stored as "[object Object]".
+ * Returns the row itself when nothing needs it.
+ */
+export function jsonSafeRow<T extends Record<string, unknown>>(row: T): T {
+  let out: T | null = null;
+  for (const [key, value] of Object.entries(row)) {
+    if (!isPlainObject(value)) continue;
+    out ??= { ...row };
+    (out as Record<string, unknown>)[key] = JSON.stringify(value);
   }
   return out ?? row;
 }

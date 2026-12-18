@@ -100,6 +100,12 @@ const [useProvideSharedFormStore, useSharedFormStore] = useInjectionState((share
   // reflect the genuine login session regardless of route.
   const { isMobileMode, appInfo, signedInReal, signedInUserReal, realToken } = useGlobal()
 
+  // Only a require-sign-in form identifies its visitor: the submit and the link
+  // picker send the real token there. An ordinary public form stays anonymous.
+  const signinAuthHeaders = computed<Record<string, string>>(() =>
+    requireSignin.value && signedInReal.value && realToken.value ? { 'xc-auth': realToken.value } : {},
+  )
+
   // Where the backend mails the submitter's copy; set from the submit response, which only names it when a copy is sent
   const responseCopyEmail = ref<string | undefined>()
 
@@ -143,11 +149,6 @@ const [useProvideSharedFormStore, useSharedFormStore] = useInjectionState((share
       ? isAllowed(PermissionEntity.TABLE, meta.value.id, PermissionKey.TABLE_RECORD_ADD, { isFormView: true })
       : true,
   )
-
-  // Guards the "redirect on submit" sink (`window.location.href = redirectUrl`).
-  // `isSafeRedirectUrl` rejects control-char scheme smuggling and
-  // allows only http(s)/relative targets — see utils/redirectUrl.ts.
-  const isValidRedirectUrl = computed(() => isSafeRedirectUrl(sharedFormView.value?.redirect_url))
 
   const backgroundAndTextColor = computed(() => {
     const result = {
@@ -612,7 +613,7 @@ const [useProvideSharedFormStore, useSharedFormStore] = useInjectionState((share
           // submitter is told nothing about being identified (no signed-in
           // banner is rendered), so attaching their token would silently
           // disclose their identity to the form owner. Those stay anonymous.
-          ...(requireSignin.value && signedInReal.value && realToken.value ? { 'xc-auth': realToken.value } : {}),
+          ...signinAuthHeaders.value,
         },
       })
 
@@ -624,9 +625,9 @@ const [useProvideSharedFormStore, useSharedFormStore] = useInjectionState((share
 
       const pk = extractPkFromRow(newRecord, meta.value?.columns as ColumnType[])
 
-      if (pk && isValidRedirectUrl.value) {
-        const redirectUrl = sharedFormView.value!.redirect_url!.replace('{record_id}', pk)
+      const redirectUrl = pk ? resolveFormRedirectUrl(sharedFormView.value?.redirect_url, pk) : null
 
+      if (redirectUrl) {
         // Create an anchor element to parse the URL
         const anchor = document.createElement('a')
         anchor.href = redirectUrl
@@ -953,6 +954,7 @@ const [useProvideSharedFormStore, useSharedFormStore] = useInjectionState((share
           {
             headers: {
               'xc-password': password.value,
+              ...signinAuthHeaders.value,
             },
             query: {
               limit: Math.max(25, ids.length),
@@ -1093,7 +1095,6 @@ const [useProvideSharedFormStore, useSharedFormStore] = useInjectionState((share
     isRequired,
     handleAddMissingRequiredFieldDefaultState,
     fieldMappings,
-    isValidRedirectUrl,
     loadAllviewFilters,
     checkFieldVisibility,
     isAddingEmptyRowPermitted,
@@ -1101,6 +1102,7 @@ const [useProvideSharedFormStore, useSharedFormStore] = useInjectionState((share
     isFormNotStarted,
     formStartsAt,
     requireSignin,
+    signinAuthHeaders,
     responseCopyEmail,
     // Expose the UNMASKED identity under the names the gate/banner consume, so
     // the require-sign-in flow sees the real login session on the shared route.

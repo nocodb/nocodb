@@ -1,4 +1,3 @@
-import { isDeepStrictEqual } from 'util';
 import { nanoid } from 'nanoid';
 import {
   CacheDelDirection,
@@ -15,14 +14,13 @@ import { NcError } from '~/helpers/catchError';
 import { buildRevokeIfActiveUpdate } from '~/models/oauth-token.queries';
 import { secretEquals, sha256Hex } from '~/helpers/sha256';
 
-// A scope of its own: a pod on the previous image reads `oAuthToken:<presented
-// token>`, so an entry keyed there by hash would accept the stored hash as a bearer.
+// A scope of its own: the older `oAuthToken:<clear token>` key was keyed by the
+// secret itself, so an entry there by hash could pass the stored hash as a bearer.
 const hashCacheKey = (hash: string) => `${CacheScope.OAUTH_TOKEN_HASH}:${hash}`;
+// Written only by older releases; cleared alongside, never read.
 const clearCacheKey = (accessToken: string) =>
   `${CacheScope.OAUTH_TOKEN}:${accessToken}`;
 
-// The clear-token key stays maintained for pods on the previous image; a later
-// release drops it with the clear columns.
 const cacheKeysOf = (token: {
   access_token?: string;
   access_token_hash?: string;
@@ -96,9 +94,11 @@ export default class OAuthToken {
       RootScopes.ROOT,
       RootScopes.ROOT,
       MetaTable.OAUTH_TOKENS,
-      // The clear columns stay for pods on the previous image; a later release drops them.
+      // Hashes only; the clear columns stay empty until a later release drops them.
       {
         ...insertData,
+        access_token: null,
+        refresh_token: null,
         access_token_hash: sha256Hex(insertData.access_token),
         refresh_token_hash: insertData.refresh_token
           ? sha256Hex(insertData.refresh_token)
@@ -108,20 +108,22 @@ export default class OAuthToken {
     );
 
     return this.getByAccessToken(insertData.access_token, ncMeta).then(
-      async (token) => {
+      async (stored) => {
         await NocoCache.appendToList(
           'root',
           CacheScope.OAUTH_TOKEN_HASH,
           [],
           hashCacheKey(sha256Hex(insertData.access_token)),
         );
-        await NocoCache.appendToList(
-          'root',
-          CacheScope.OAUTH_TOKEN,
-          [],
-          clearCacheKey(insertData.access_token),
+        // The caller gets the issued secrets back; the row keeps hashes only.
+        return (
+          stored &&
+          this.castType({
+            ...stored,
+            access_token: insertData.access_token,
+            refresh_token: insertData.refresh_token,
+          })
         );
-        return token;
       },
     );
   }
@@ -140,22 +142,12 @@ export default class OAuthToken {
   static async getByAccessToken(accessToken: string, ncMeta = Noco.ncMeta) {
     if (typeof accessToken !== 'string' || !accessToken) return null;
 
-    const keys = [
-      hashCacheKey(sha256Hex(accessToken)),
-      clearCacheKey(accessToken),
-    ];
-    const [byHash, byClear] = await Promise.all(
-      keys.map((key) => NocoCache.get('root', key, CacheGetType.TYPE_OBJECT)),
-    );
-
-    // Pods on the previous image update only the clear-token key.
-    let data = byHash && isDeepStrictEqual(byHash, byClear) ? byHash : null;
+    const key = hashCacheKey(sha256Hex(accessToken));
+    let data = await NocoCache.get('root', key, CacheGetType.TYPE_OBJECT);
 
     if (!data) {
       data = await this.getBySecret('access_token', accessToken, ncMeta);
-      if (data) {
-        for (const key of keys) await NocoCache.set('root', key, data);
-      }
+      if (data) await NocoCache.set('root', key, data);
     }
 
     return data && this.castType(data);
@@ -167,7 +159,8 @@ export default class OAuthToken {
     return data && this.castType(data);
   }
 
-  // By the hash, then by the clear column for rows the backfill has not reached.
+  // By the hash, then by the clear column for rows nc_job_025 has not reached;
+  // such a row keeps only its hashes from then on.
   private static async getBySecret(
     column: 'access_token' | 'refresh_token',
     secret: string,
@@ -182,19 +175,49 @@ export default class OAuthToken {
       { [`${column}_hash`]: sha256Hex(secret) },
     );
 
-    if (
-      byHash &&
-      (byHash[column] == null || secretEquals(byHash[column], secret))
-    ) {
-      return byHash;
+    let row =
+      byHash && (byHash[column] == null || secretEquals(byHash[column], secret))
+        ? byHash
+        : await ncMeta.metaGet(
+            RootScopes.ROOT,
+            RootScopes.ROOT,
+            MetaTable.OAUTH_TOKENS,
+            { [column]: secret },
+          );
+
+    if (row && (row.access_token != null || row.refresh_token != null)) {
+      row = await this.clearStoredSecrets(row, ncMeta);
     }
 
-    return ncMeta.metaGet(
+    return row;
+  }
+
+  private static async clearStoredSecrets(
+    row: Record<string, any>,
+    ncMeta = Noco.ncMeta,
+  ) {
+    const update: Record<string, string | null> = {};
+    for (const column of ['access_token', 'refresh_token'] as const) {
+      if (row[column] == null) continue;
+      update[`${column}_hash`] = sha256Hex(row[column]);
+      update[column] = null;
+    }
+    // Keyed on the values read, so a concurrent write is left alone.
+    await ncMeta.metaUpdate(
       RootScopes.ROOT,
       RootScopes.ROOT,
       MetaTable.OAUTH_TOKENS,
-      { [column]: secret },
+      update,
+      {
+        id: row.id,
+        access_token: row.access_token ?? null,
+        refresh_token: row.refresh_token ?? null,
+      },
     );
+    for (const key of cacheKeysOf(row)) {
+      await NocoCache.del('root', key);
+    }
+    return { ...row, ...update };
   }
 
   static async listByUser(userId: string, ncMeta = Noco.ncMeta) {

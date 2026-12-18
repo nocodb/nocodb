@@ -27,6 +27,16 @@ export const ARRAY_QUERY_KEYS = [
 // A request leaf may name a second column to compare against (field-to-field).
 type ColumnRefFilter = FilterType & { fk_value_col_id?: string };
 
+// The compiler runs a nested array as its own sub-list, at any depth.
+type ColumnRefFilterTree = ColumnRefFilter | ColumnRefFilterTree[];
+
+// Deeper request trees are dropped rather than walked.
+const MAX_FILTER_DEPTH = 32;
+
+// Absent, or a string id. Anything else (e.g. `["<id>"]`) can still resolve
+// to a column through the cache key, so it never passes as unknown.
+const isColumnIdRef = (id: unknown) => !id || typeof id === 'string';
+
 // The parsers set `meta.ltarSubField` for a link filtered by its id (`Link.Id`).
 type ParsedFilter = FilterType & { meta?: { ltarSubField?: string } };
 
@@ -36,20 +46,32 @@ type ParsedFilter = FilterType & { meta?: { ltarSubField?: string } };
  * actually something to strip — otherwise the original `where` is left untouched.
  */
 export function filtersReferenceHiddenColumn(
-  filters: ColumnRefFilter[] | undefined,
+  filters: ColumnRefFilterTree[] | undefined,
   exposedColumnIds: Set<string>,
+  depth = 0,
 ): boolean {
+  if (depth > MAX_FILTER_DEPTH) return true;
   for (const filter of filters || []) {
-    if (filter.is_group) {
+    if (!filter || typeof filter !== 'object') continue;
+    if (Array.isArray(filter)) {
+      if (filtersReferenceHiddenColumn(filter, exposedColumnIds, depth + 1)) {
+        return true;
+      }
+    } else if (filter.is_group) {
+      // Without inline children the compiler loads stored ones by id, unseen here.
+      if (!Array.isArray(filter.children)) return true;
       if (
         filtersReferenceHiddenColumn(
-          filter.children as ColumnRefFilter[],
+          filter.children as ColumnRefFilterTree[],
           exposedColumnIds,
+          depth + 1,
         )
       ) {
         return true;
       }
     } else if (
+      !isColumnIdRef(filter.fk_column_id) ||
+      !isColumnIdRef(filter.fk_value_col_id) ||
       (filter.fk_column_id && !exposedColumnIds.has(filter.fk_column_id)) ||
       (filter.fk_value_col_id && !exposedColumnIds.has(filter.fk_value_col_id))
     ) {
@@ -66,21 +88,37 @@ export function filtersReferenceHiddenColumn(
  * are harmless. Returns the surviving filters.
  */
 export function stripHiddenColumnFilters(
-  filters: ColumnRefFilter[] | undefined,
+  filters: ColumnRefFilterTree[] | undefined,
   exposedColumnIds: Set<string>,
   // When given, ids outside it are unknown and kept, so they still fail verification.
   knownColumnIds?: Set<string>,
+  depth = 0,
 ): FilterType[] {
+  if (depth > MAX_FILTER_DEPTH) return [];
   const survivors: FilterType[] = [];
   for (const filter of filters || []) {
-    if (filter.is_group) {
+    if (!filter || typeof filter !== 'object') continue;
+    if (Array.isArray(filter)) {
+      // An `and`-joined sub-list compiles the same as a group without an op.
       const children = stripHiddenColumnFilters(
-        filter.children as ColumnRefFilter[],
+        filter,
         exposedColumnIds,
         knownColumnIds,
+        depth + 1,
+      );
+      if (children.length) survivors.push({ is_group: true, children });
+    } else if (filter.is_group) {
+      // A group without inline children would load stored ones by id: drop it.
+      if (!Array.isArray(filter.children)) continue;
+      const children = stripHiddenColumnFilters(
+        filter.children as ColumnRefFilterTree[],
+        exposedColumnIds,
+        knownColumnIds,
+        depth + 1,
       );
       if (children.length) survivors.push({ ...filter, children });
     } else if (
+      isColumnIdRef(filter.fk_column_id) &&
       // A field-to-field value column can resolve on any table, so it must be exposed.
       (!filter.fk_value_col_id ||
         exposedColumnIds.has(filter.fk_value_col_id)) &&
@@ -328,7 +366,7 @@ export function sanitizeSortValue(
  *  - the excluded-list / link-picker endpoints (`mm/hm/bt/ooExcludedList`) — the
  *    same `pkAndPvOnly` restriction applies over the *unlinked* rows;
  *  - the public shared-view `/mm/`,`/hm/` endpoints (`publicMmList`/`publicHmList`)
- *    and the shared form/gallery link picker (`relDataList`, `/nested/:columnId`).
+ *    and the shared form link picker (`relDataList`, `/nested/:columnId`).
  *
  * Mutates `query` in place — both the data fetch and the count read from it.
  */
@@ -512,7 +550,7 @@ export async function restrictQueryToExposedColumns(
     }
     if (!Array.isArray(parsed)) continue;
 
-    const filters = parsed as FilterType[];
+    const filters = parsed as ColumnRefFilterTree[];
     if (!filtersReferenceHiddenColumn(filters, exposedColumnIds)) continue;
 
     // unknown ids stay, so verification still rejects them with a 422

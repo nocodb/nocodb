@@ -386,6 +386,15 @@ export class BaseIntegrationsService {
       return { linked: true };
     }
 
+    // A restricted integration is assigned to bases by its creator, or by a
+    // workspace admin through integrationUpdateLinkedBases — not by any base
+    // owner in the workspace.
+    if (integration.is_restricted && integration.created_by !== param.userId) {
+      NcError.get(context).insufficientPrivilege(
+        'This integration is restricted to specific bases. Ask its creator or a workspace admin to make it available to this base.',
+      );
+    }
+
     await IntegrationLink.insert(context, {
       fk_integration_id: param.integrationId,
       base_id: accessBaseId,

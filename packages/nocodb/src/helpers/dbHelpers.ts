@@ -887,7 +887,8 @@ export function getListArgs(
   if (obj.page) {
     obj.offset = (+obj.page - 1) * +obj.limit;
   }
-  if (!ncIsNumber(Number(obj.offset)) || Number(obj.offset) < 0) {
+  // a fractional or oversized `page` / `offset` must not reach the database
+  if (!Number.isSafeInteger(Number(obj.offset)) || Number(obj.offset) < 0) {
     NcError.invalidOffsetValue(obj.offset);
   }
   obj.fields =

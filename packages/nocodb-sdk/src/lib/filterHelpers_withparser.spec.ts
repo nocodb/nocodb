@@ -203,5 +203,48 @@ describe('filterHelpers_withparser_specific', () => {
         expect(result.filters[0].children?.[1].logical_op).toBe('or');
       });
     });
+
+    describe('array input', () => {
+      const columnAlias: Record<string, ColumnType> = {
+        Name: {
+          id: 'field1',
+          column_name: 'col1',
+          title: 'Name',
+          uidt: UITypes.SingleLineText,
+        },
+      };
+      const nameEqA = {
+        fk_column_id: 'field1',
+        is_group: false,
+        comparison_op: 'eq',
+        value: 'a',
+      };
+
+      it('returns the filter itself when an array yields one filter', () => {
+        // a one-element array, and an array whose other entries are empty
+        for (const str of [['(Name,eq,a)'], ['(Name,eq,a)', '']]) {
+          const result = extractFilterFromXwhere(context, {
+            str,
+            aliasColObjMap: { ...columnAlias },
+          });
+          expect(result.errors).toBeUndefined();
+          expect(result.filters).toEqual([nameEqA]);
+        }
+      });
+
+      it('wraps several filters from an array in an `and` group', () => {
+        const result = extractFilterFromXwhere(context, {
+          str: ['(Name,eq,a)', '(Name,eq,b)'],
+          aliasColObjMap: { ...columnAlias },
+        });
+        expect(result.filters).toEqual([
+          {
+            is_group: true,
+            logical_op: 'and',
+            children: [nameEqA, { ...nameEqA, value: 'b' }],
+          },
+        ]);
+      });
+    });
   });
 });

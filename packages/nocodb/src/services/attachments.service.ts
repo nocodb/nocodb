@@ -582,8 +582,14 @@ export class AttachmentsService {
       colId: param.columnId,
     });
 
-    if (!column) {
-      NcError.fieldNotFound(param.columnId);
+    // The record is read by title, so a column of another table would return a
+    // same-titled field of this one, whose JSON no attachment read vetted.
+    if (
+      !column ||
+      column.fk_model_id !== param.modelId ||
+      column.base_id !== context.base_id
+    ) {
+      NcError.get(context).fieldNotFound(param.columnId);
     }
 
     const record = await this.dataTableService.dataRead(context, {

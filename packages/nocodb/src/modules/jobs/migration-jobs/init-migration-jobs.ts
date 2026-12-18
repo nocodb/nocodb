@@ -32,6 +32,8 @@ import { AtImportFailedJobScrubMigration } from '~/modules/jobs/migration-jobs/n
 import { EnvironmentChangelogSecretCleanupMigration } from '~/modules/jobs/migration-jobs/nc_job_021_environment_changelog_secret_cleanup';
 import { AuthTokenHashBackfillMigration } from '~/modules/jobs/migration-jobs/nc_job_022_auth_token_hash_backfill';
 import { AppMembersPassMigration } from '~/modules/jobs/migration-jobs/nc_job_023_app_members_pass';
+import { SelfLinkReverseRegularFieldMigration } from '~/modules/jobs/migration-jobs/nc_job_024_self_link_reverse_regular_field';
+import { BearerTokenPlaintextCleanupMigration } from '~/modules/jobs/migration-jobs/nc_job_025_bearer_token_plaintext_cleanup';
 import { isEE } from '~/utils';
 
 @Injectable()
@@ -152,6 +154,16 @@ export class InitMigrationJobs {
       job: MigrationJobTypes.AppMembersPass,
       service: this.appMembersPassMigration,
     },
+    {
+      version: '24',
+      job: MigrationJobTypes.SelfLinkReverseRegularField,
+      service: this.selfLinkReverseRegularFieldMigration,
+    },
+    {
+      version: '25',
+      job: MigrationJobTypes.BearerTokenPlaintextCleanup,
+      service: this.bearerTokenPlaintextCleanupMigration,
+    },
   ];
 
   private readonly debugLog = debug('nc:migration-jobs:init');
@@ -182,6 +194,8 @@ export class InitMigrationJobs {
     private readonly environmentChangelogSecretCleanupMigration: EnvironmentChangelogSecretCleanupMigration,
     private readonly authTokenHashBackfillMigration: AuthTokenHashBackfillMigration,
     private readonly appMembersPassMigration: AppMembersPassMigration,
+    private readonly selfLinkReverseRegularFieldMigration: SelfLinkReverseRegularFieldMigration,
+    private readonly bearerTokenPlaintextCleanupMigration: BearerTokenPlaintextCleanupMigration,
   ) {}
 
   log = (...msgs: string[]) => {

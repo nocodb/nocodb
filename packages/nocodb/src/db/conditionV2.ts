@@ -37,6 +37,7 @@ import {
   resolveLinkedRecordDynamicFilter,
 } from '~/db/linkedRecordDynamicFilter';
 import Filter, {
+  FILTER_CROSS_TABLE_ROW_ID,
   FILTER_ENFORCED,
   FILTER_FROM_CONFIG,
   FILTER_RAW_CLAUSE,
@@ -117,9 +118,13 @@ async function assertRequestLeavesOnModel(
   );
   const errors: string[] = [];
 
-  const isOwn = async (colId: string) => {
+  const isOwn = async (colId: unknown) => {
+    // A non-string id can stringify to a real one in the column cache key.
+    if (typeof colId !== 'string') return false;
     if (ownIds.has(colId)) return true;
     const column = await Column.get(context, { colId });
+    // A case-insensitive meta collation can match a variant of another id.
+    if (column && column.id !== colId) return false;
     // unknown fk_column_id: verifyFilters 422s it; unknown fk_value_col_id: resolveDynamicFilterValue drops the leaf
     return !column || column.fk_model_id === model.id;
   };
@@ -1408,11 +1413,11 @@ async function resolveDynamicFilterValue(
   }
 
   // Same-table: simple column ref
-  // Skip when _crossTableRowId is set — self-referencing links need the
+  // Skip when a source row is pinned — self-referencing links need the
   // cross-table EXISTS path to pin the comparison to a specific linked row.
   if (
     valueColumn.fk_model_id === filterColumn.fk_model_id &&
-    !filter._crossTableRowId
+    !filter[FILTER_CROSS_TABLE_ROW_ID]
   ) {
     const valueField = alias
       ? `${alias}.${valueColumn.column_name}`
@@ -1482,7 +1487,7 @@ async function resolveCrossTableDynamicFilter(
   // - fk_value_col_id can only point to source or reference table columns
   // - same-table columns are resolved inline by replaceDynamicFieldWithValue
   // - so cross-table always means the value column is in the reference table
-  const crossTableRowId = filter._crossTableRowId;
+  const crossTableRowId = filter[FILTER_CROSS_TABLE_ROW_ID];
 
   // Without a row context or primary keys the EXISTS would match ANY row in
   // the related table, producing meaningless results. Silently skip.

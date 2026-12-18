@@ -27,7 +27,7 @@ export class JobsService implements OnModuleInit {
 
   // pause primary instance queue
   async onModuleInit() {
-    if (process.env.NC_WORKER_CONTAINER === 'false') {
+    if (Noco.host.workersRunJobs) {
       await this.jobsQueue.pause(true);
     }
 
@@ -51,7 +51,7 @@ export class JobsService implements OnModuleInit {
     };
 
     // mains boot while old-code workers still drain the queue, so their run would be wasted
-    if (process.env.NC_WORKER_CONTAINER !== 'false') {
+    if (!Noco.host.workersRunJobs) {
       await this.add(JobTypes.InitMigrationJobs, {});
     }
   }
@@ -59,7 +59,7 @@ export class JobsService implements OnModuleInit {
   async toggleQueue() {
     if (
       process.env.NC_WORKER_CONTAINER !== 'true' &&
-      process.env.NC_WORKER_CONTAINER !== 'false'
+      !Noco.host.workersRunJobs
     ) {
       // resume primary instance queue if there is no worker
       const workerCount = await JobsRedis.workerCount();

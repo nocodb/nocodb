@@ -28,6 +28,7 @@ import {
   ATTACHMENT_ROOTS,
   isPreviewAllowed,
   localFileExists,
+  sendForcedDownload,
   sendLocalFile,
 } from '~/helpers/attachmentHelpers';
 import { TenantContext } from '~/decorators/tenant-context.decorator';
@@ -220,6 +221,18 @@ export class AttachmentsController {
 
       if (!(await localFileExists(file.path))) {
         return res.status(404).send('File not found');
+      }
+
+      // The signed type is client-declared: render inline only if both it and the file are previewable.
+      if (
+        !isPreviewAllowed({ path: file.path }) ||
+        (queryResponseContentType &&
+          !isPreviewAllowed({ mimetype: queryResponseContentType }))
+      ) {
+        return sendForcedDownload(res, file.path, {
+          contentType: queryResponseContentType,
+          contentDisposition: queryResponseContentDisposition,
+        });
       }
 
       if (queryResponseContentType) {

@@ -42,6 +42,9 @@ export class JobsService implements OnModuleInit {
       delay?: number; // delay in ms
     },
   ) {
+    // Before the nc_jobs row: a host with no jobs leaves the table alone.
+    if (!Noco.host.jobs) return null;
+
     const context = {
       workspace_id: RootScopes.ROOT,
       base_id: RootScopes.ROOT,

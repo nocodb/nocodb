@@ -32,6 +32,7 @@ export class UsersController {
   async update(@Body() body, @Request() req: NcRequest, @Response() res) {
     // A shared-base session is a pseudo-user with no account to update.
     if (!req.user?.id) NcError.unauthorized('Invalid token');
+    if (req.user.is_api_token) NcError.apiTokenNotAllowed();
     res.json(
       await this.usersService.profileUpdate({
         id: req.user.id,

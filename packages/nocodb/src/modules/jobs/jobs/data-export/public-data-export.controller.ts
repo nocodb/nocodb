@@ -12,7 +12,8 @@ import { ViewTypes } from 'nocodb-sdk';
 import type { DataExportJobData } from '~/interface/Jobs';
 import { BasesService } from '~/services/bases.service';
 import { PublicDatasService } from '~/services/public-datas.service';
-import { View } from '~/models';
+import { PublicMetasService } from '~/services/public-metas.service';
+import { Base, View } from '~/models';
 import { JobTypes } from '~/interface/Jobs';
 import { IJobsService } from '~/modules/jobs/jobs-service.interface';
 import { TenantContext } from '~/decorators/tenant-context.decorator';
@@ -28,6 +29,7 @@ export class PublicDataExportController {
     @Inject('JobsService') protected readonly jobsService: IJobsService,
     protected readonly basesService: BasesService,
     protected readonly publicDatasService: PublicDatasService,
+    protected readonly publicMetasService: PublicMetasService,
   ) {}
 
   @Post(['/api/v2/public/export/:publicDataUuid/:exportAs'])
@@ -43,6 +45,11 @@ export class PublicDataExportController {
 
     if (!view) NcError.viewNotFound(publicDataUuid);
     if (view.type === ViewTypes.FORM) NcError.notFound('Not found');
+
+    this.publicMetasService.checkViewBaseType(
+      view,
+      await Base.get(context, view.base_id),
+    );
 
     if (
       !(await View.verifyPassword(view, req.headers?.['xc-password'] as string))

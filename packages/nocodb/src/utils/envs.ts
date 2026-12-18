@@ -1,4 +1,3 @@
-export const isWorker = false;
 export const isMuxEnabled = false;
 /** EE-only; CE has no MCP guide bundle to serve as a skill. */
 export const isMcpSkillsEnabled = false;

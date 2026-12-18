@@ -15,6 +15,10 @@ import type {
   LookupColumn,
 } from '~/models';
 import { Model } from '~/models';
+import {
+  FILTER_CROSS_TABLE_ROW_DATA,
+  FILTER_CROSS_TABLE_ROW_ID,
+} from '~/models/Filter';
 import { _wherePk, getAliasedSoftDeleteFilter } from '~/helpers/dbHelpers';
 
 const MAX_LOOKUP_DEPTH = 10;
@@ -232,7 +236,7 @@ async function buildUnsavedRowIdsQuery(
 /**
  * Dynamic filter where both sides are a Link field or a Lookup of a Link field:
  * matches when the record being filtered and the source row
- * (`filter._crossTableRowId`, or `_crossTableRowData` when it is unsaved) link
+ * (`FILTER_CROSS_TABLE_ROW_ID`, or `FILTER_CROSS_TABLE_ROW_DATA` when it is unsaved) link
  * to at least one common record (`eq`), or to
  * none (`neq`). Records are matched by primary key, not display value.
  */
@@ -246,8 +250,8 @@ export async function resolveLinkedRecordDynamicFilter(
   baseModelSqlv2: IBaseModelSqlV2,
   aliasCount: { count: number },
 ): Promise<false | FilterOperationResult> {
-  const rowId = filter._crossTableRowId;
-  const rowData = filter._crossTableRowData;
+  const rowId = filter[FILTER_CROSS_TABLE_ROW_ID];
+  const rowData = filter[FILTER_CROSS_TABLE_ROW_DATA];
   if (
     (!rowId && !rowData) ||
     !LINKED_RECORD_DYNAMIC_OPS.includes(filter.comparison_op)

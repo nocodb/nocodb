@@ -89,6 +89,19 @@ export const BODY_TABLE_ID_KEYS: Readonly<
   commentRow: { fk_model_id: 'fk_model_id' },
 };
 
+// `?operation[]=x` parses to an array, which slips past Set lookups but is
+// coerced back to 'x' by object keys. Own keys only, so `__proto__` or
+// `toString` never reach a lookup.
+export function assertOperationName(
+  operation: unknown,
+): asserts operation is string {
+  if (typeof operation !== 'string' || !operation) {
+    NcError.get().badRequest('`operation` must be a string');
+  } else if (!Object.hasOwn(OPERATION_SCOPES, operation)) {
+    NcError.notFound(`Unknown internal operation "${operation}"`);
+  }
+}
+
 @Controller()
 @UseInterceptors(QueryGuardInterceptor)
 @UseGuards(MetaApiLimiterGuard, GlobalGuard)
@@ -158,6 +171,7 @@ export class InternalController {
     req: NcRequest,
     scope?: string,
   ) {
+    assertOperationName(operation);
     return ncTrace.span('acl.op', null, () =>
       this.checkOpAcl(operation, req, scope),
     );
@@ -356,6 +370,7 @@ export class InternalController {
     @Query('operation') operation: keyof typeof OPERATION_SCOPES,
     @Req() req: NcRequest,
   ): InternalGETResponseType {
+    assertOperationName(operation);
     await this.checkAcl(operation, req, OPERATION_SCOPES[operation]);
     const module = this.internalApiModuleMap['GET'][operation];
 
@@ -381,6 +396,7 @@ export class InternalController {
     @Body() payload: any,
     @Req() req: NcRequest,
   ): InternalPOSTResponseType {
+    assertOperationName(operation);
     // batch carries sub-ops with their own scopes — base, workspace,
     // org — including workspace-scope routes with the `baseId='nc'`
     // sentinel. Enforcing a single fixed scope on the envelope itself

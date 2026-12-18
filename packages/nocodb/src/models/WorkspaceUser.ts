@@ -7,6 +7,7 @@ import {
 } from '~/utils/globals';
 import { extractProps } from '~/helpers/extractProps';
 import NocoCache from '~/cache/NocoCache';
+import { hashStoredToken } from '~/helpers/storedTokenHash';
 
 export default class WorkspaceUser {
   fk_workspace_id?: string;
@@ -30,6 +31,9 @@ export default class WorkspaceUser {
       'roles',
       'invite_token',
     ]);
+    if ('invite_token' in insertObj) {
+      insertObj.invite_token = hashStoredToken(insertObj.invite_token);
+    }
 
     return await ncMeta.metaInsert2(
       RootScopes.WORKSPACE,

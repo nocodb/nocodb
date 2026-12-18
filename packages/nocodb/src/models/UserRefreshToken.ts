@@ -16,9 +16,8 @@ import { parseMetaProp, stringifyMetaProp } from '~/utils/modelUtils';
 import { NC_REFRESH_TOKEN_EXP_IN_DAYS } from '~/constants';
 import { secretEquals, sha256Hex } from '~/helpers/sha256';
 
-// The row a presented token names. `token` is still written by every pod, so it
-// wins over the hash: a pod on the previous image rotates `token` only, which
-// would leave the hash of the token it replaced.
+// The row a presented token names. New rows carry only the hash; a clear
+// `token` (an older row, or one a pod on an older image rotated) wins over it.
 const presentedTokenCondition = (token: string) => (qb: Knex.QueryBuilder) =>
   qb
     .where('token', token)
@@ -168,7 +167,8 @@ export default class UserRefreshToken {
       RootScopes.ROOT,
       RootScopes.ROOT,
       MetaTable.USER_REFRESH_TOKENS,
-      { ...insertObj, token_hash: sha256Hex(insertObj.token) },
+      // Stored as a hash only; the caller keeps the clear token.
+      { ...insertObj, token: null, token_hash: sha256Hex(insertObj.token) },
       true,
     );
     return insertObj;
@@ -196,7 +196,7 @@ export default class UserRefreshToken {
       RootScopes.ROOT,
       MetaTable.USER_REFRESH_TOKENS,
       {
-        token: newToken,
+        token: null,
         token_hash: sha256Hex(newToken),
         expires_at: dayjs().add(NC_REFRESH_TOKEN_EXP_IN_DAYS, 'day').toDate(),
       },
@@ -237,6 +237,13 @@ export default class UserRefreshToken {
       {
         fk_user_id: userId,
       },
+    );
+    // Their phones' push tokens go with the sessions.
+    await ncMeta.metaDelete(
+      RootScopes.ROOT,
+      RootScopes.ROOT,
+      MetaTable.PUSH_DEVICES,
+      { fk_user_id: userId },
     );
     await this.forgetActiveSessions(userId);
     return result;
@@ -365,15 +372,19 @@ export default class UserRefreshToken {
       RootScopes.ROOT,
       MetaTable.USER_REFRESH_TOKENS,
       { expires_at: dayjs(0).toDate() },
-      { token },
-      { expires_at: { gt: dayjs().toDate() } },
+      {},
+      (qb: Knex.QueryBuilder) =>
+        qb
+          .where(presentedTokenCondition(token))
+          .andWhere('expires_at', '>', dayjs().toDate()),
     );
     if (Number(affected) !== 1) return false;
     await ncMeta.metaDelete(
       RootScopes.ROOT,
       RootScopes.ROOT,
       MetaTable.USER_REFRESH_TOKENS,
-      { token },
+      {},
+      presentedTokenCondition(token),
     );
     return true;
   }
@@ -697,6 +708,20 @@ export default class UserRefreshToken {
 
     if (!userToken) return null;
 
+    // Written in clear (an older row): keep only its hash from now on.
+    if (userToken.token != null) {
+      await ncMeta.metaUpdate(
+        RootScopes.ROOT,
+        RootScopes.ROOT,
+        MetaTable.USER_REFRESH_TOKENS,
+        { token: null, token_hash: sha256Hex(token) },
+        {},
+        (qb: Knex.QueryBuilder) => qb.where('token', token),
+      );
+    }
+
+    // Callers read the presented token back from the row.
+    userToken.token = token;
     delete userToken.token_hash;
 
     userToken.meta = parseMetaProp(userToken);

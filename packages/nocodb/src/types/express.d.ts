@@ -11,6 +11,8 @@ declare module 'express-serve-static-core' {
     ncBaseId?: string;
     // `base_id` of the legacy API token authenticating this request, if any
     ncApiTokenBaseId?: string | null;
+    // A scoped API token none of whose scopes match this request.
+    ncApiTokenUnscoped?: boolean;
     user: UserType & {
       base_roles?: Record<string, boolean>;
       workspace_roles?: Record<string, boolean>;

@@ -92,10 +92,14 @@ export class NotificationsController implements OnModuleDestroy {
     scope: 'org',
   })
   async notificationList(@Req() req: NcRequest) {
+    // Take only the known query fields — never spread the whole query, or a
+    // crafted `?user[id]=` would override the authenticated user and read
+    // another user's notifications.
     return this.notificationsService.notificationList({
       user: req.user,
       is_deleted: false,
-      ...req.query,
+      limit: Number(req.query.limit) || undefined,
+      offset: Number(req.query.offset) || undefined,
       is_read: req.query.is_read === 'true',
     });
   }

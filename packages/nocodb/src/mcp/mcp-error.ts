@@ -5,6 +5,7 @@ import { mapExceptionToResponse } from '~/filters/global-exception/exception-map
 export type McpErrorResult = {
   content: { type: 'text'; text: string }[];
   isError: true;
+  structuredContent?: Record<string, unknown>;
 };
 
 // Kept off the result object so it never goes over the wire.

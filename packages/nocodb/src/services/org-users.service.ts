@@ -18,6 +18,7 @@ import { NcBaseError, NcError } from '~/helpers/catchError';
 import { aliasesWithoutAccount } from '~/helpers/emailAliasHelpers';
 import { extractProps } from '~/helpers/extractProps';
 import { randomTokenString } from '~/helpers/stringHelpers';
+import { sanitiseUserObj } from '~/utils';
 import { withSignupClaim } from '~/helpers/signupClaim';
 import {
   ApiToken,
@@ -29,6 +30,7 @@ import {
   UserRefreshToken,
 } from '~/models';
 import WorkspaceUser from '~/models/WorkspaceUser';
+import { withInvitePending } from '~/helpers/storedTokenHash';
 
 import Noco from '~/Noco';
 import { MetaTable, RootScopes } from '~/utils/globals';
@@ -50,7 +52,7 @@ export class OrgUsersService {
     // todo: add better typing
     query: Record<string, any>;
   }) {
-    const users = await User.list(param.query);
+    const users = (await User.list(param.query)).map(withInvitePending);
 
     await PresignedUrl.signMetaIconImage(users);
 
@@ -126,7 +128,10 @@ export class OrgUsersService {
       );
     }
 
-    return result;
+    // Never return the raw row: it carries the password hash, salt and tokens.
+    const safeUser = sanitiseUserObj(result);
+    delete safeUser.token_version;
+    return safeUser;
   }
 
   async userDelete(param: { userId: string; req?: NcRequest }) {
@@ -368,13 +373,6 @@ export class OrgUsersService {
       NcError.userNotFound(param.userId);
     }
 
-    const invite_token = uuidv4();
-
-    await User.update(user.id, {
-      invite_token,
-      invite_token_expires: new Date(Date.now() + 24 * 60 * 60 * 1000),
-    });
-
     const pluginData = await Noco.ncMeta.metaGet2(
       RootScopes.ROOT,
       RootScopes.ROOT,
@@ -385,11 +383,23 @@ export class OrgUsersService {
       },
     );
 
+    // Check before rotating: the old link must keep working when no mail can go out.
     if (!pluginData) {
       NcError.badRequest(
-        `No email plugin set up. Copy the invite URL, or add one from the App Store.`,
+        `No email plugin set up. Add one from the App Store to resend the invite.`,
       );
     }
+
+    const previousInvite = {
+      invite_token: user.invite_token,
+      invite_token_expires: user.invite_token_expires,
+    };
+    const invite_token = uuidv4();
+
+    await User.update(user.id, {
+      invite_token,
+      invite_token_expires: new Date(Date.now() + 24 * 60 * 60 * 1000),
+    });
 
     const sent = await this.mailService.sendMail({
       mailEvent: MailEvent.ORGANIZATION_INVITE,
@@ -402,8 +412,9 @@ export class OrgUsersService {
 
     // sendMail reports SMTP failures as false rather than throwing
     if (!sent) {
+      await User.update(user.id, previousInvite);
       NcError.badRequest(
-        `Invite email not sent. Copy the invite URL and check the email plugin and site URL.`,
+        `Invite email not sent. Check the email plugin and site URL, then resend.`,
       );
     }
 

@@ -43,4 +43,6 @@ module.exports = {
   ],
 
   target: 'node',
+  // The nocodb bundle holds UMD modules; webpack's AMD shim breaks them.
+  amd: false,
 };

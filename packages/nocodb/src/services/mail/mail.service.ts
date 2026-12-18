@@ -459,7 +459,7 @@ export class MailService {
           break;
         }
         case MailEvent.RESET_PASSWORD: {
-          const { user, req } = payload;
+          const { user, req, token } = payload;
 
           await this.dispatchAndLog(mailerAdapter, ncMeta, {
             event: mailEvent,
@@ -471,7 +471,7 @@ export class MailService {
               {
                 email: user.email,
                 link: this.buildUrl(req, {
-                  resetPassword: (user as any).reset_password_token,
+                  resetPassword: token,
                 }),
               },
               branding,
@@ -481,7 +481,7 @@ export class MailService {
         }
 
         case MailEvent.VERIFY_EMAIL: {
-          const { user, req } = payload;
+          const { user, req, token } = payload;
           await this.dispatchAndLog(mailerAdapter, ncMeta, {
             event: mailEvent,
             fk_user_id: user.id,
@@ -492,7 +492,7 @@ export class MailService {
               {
                 email: user.email,
                 link: this.buildUrl(req, {
-                  verificationToken: (user as any).email_verification_token,
+                  verificationToken: token,
                 }),
               },
               branding,

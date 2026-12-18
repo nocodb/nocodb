@@ -10,6 +10,10 @@ import {
 import Noco from '~/Noco';
 import NocoCache from '~/cache/NocoCache';
 import { NcError } from '~/helpers/catchError';
+import {
+  hashStoredToken,
+  storedTokenCandidates,
+} from '~/helpers/storedTokenHash';
 
 const generateToken = customAlphabet(
   'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789',
@@ -35,21 +39,22 @@ export default class ApiToken implements ApiTokenType {
     Object.assign(this, audit);
   }
 
-  // Legacy token path: persists the token as-issued (plaintext) and is kept for
-  // backward-compatible lookup of pre-existing tokens. Newer tokens are no
-  // longer stored in plaintext, so this is intentional — not an oversight.
+  // Legacy token path: stores a digest in `token` (never the clear value) and
+  // returns the clear token once, here. `token_hash` stays null: it marks a
+  // fine-grained token.
   public static async insert(
     apiToken: Partial<ApiToken>,
     ncMeta = Noco.ncMeta,
   ) {
     const token = generateToken();
+    const storedToken = hashStoredToken(token);
     await ncMeta.metaInsert2(
       RootScopes.ROOT,
       RootScopes.ROOT,
       MetaTable.API_TOKENS,
       {
         description: apiToken.description,
-        token,
+        token: storedToken,
         fk_user_id: apiToken.fk_user_id,
         fk_sso_client_id: apiToken.fk_sso_client_id ?? null,
         // Persist the base scope when the token is minted through a
@@ -64,8 +69,10 @@ export default class ApiToken implements ApiTokenType {
         'root',
         CacheScope.API_TOKEN,
         [],
-        `${CacheScope.API_TOKEN}:${token}`,
+        `${CacheScope.API_TOKEN}:${storedToken}`,
       );
+      // Shown once; the stored value is the digest.
+      if (apiToken) apiToken.token = token;
       return apiToken;
     });
   }
@@ -155,22 +162,41 @@ export default class ApiToken implements ApiTokenType {
     }
   }
 
+  // Cached under the stored digest, which is also what `delete` clears.
   static async getByToken(token, ncMeta = Noco.ncMeta) {
-    let data =
-      token &&
-      (await NocoCache.get(
-        'root',
-        `${CacheScope.API_TOKEN}:${token}`,
-        CacheGetType.TYPE_OBJECT,
-      ));
+    const [stored, clear] = storedTokenCandidates(token);
+    if (!stored) return null;
+
+    const key = `${CacheScope.API_TOKEN}:${stored}`;
+    let data = await NocoCache.get('root', key, CacheGetType.TYPE_OBJECT);
     if (!data) {
       data = await ncMeta.metaGet(
         RootScopes.ROOT,
         RootScopes.ROOT,
         MetaTable.API_TOKENS,
-        { token },
+        { token: stored },
       );
-      await NocoCache.set('root', `${CacheScope.API_TOKEN}:${token}`, data);
+      // Issued in clear and not yet hashed by nc_job_025: hash it now.
+      if (!data && clear) {
+        data = await ncMeta.metaGet(
+          RootScopes.ROOT,
+          RootScopes.ROOT,
+          MetaTable.API_TOKENS,
+          { token: clear },
+        );
+        if (data) {
+          await ncMeta.metaUpdate(
+            RootScopes.ROOT,
+            RootScopes.ROOT,
+            MetaTable.API_TOKENS,
+            { token: stored },
+            { id: data.id, token: clear },
+          );
+          await NocoCache.del('root', `${CacheScope.API_TOKEN}:${clear}`);
+          data = { ...data, token: stored };
+        }
+      }
+      if (data) await NocoCache.set('root', key, data);
     }
     return data && this.castType(data);
   }

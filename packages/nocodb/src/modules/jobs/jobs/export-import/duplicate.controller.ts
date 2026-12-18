@@ -68,6 +68,13 @@ export class DuplicateController {
       NcError.get(context).baseNotFound(sharedBaseId);
     }
 
+    // An old link must not outlive the base being made private.
+    if (base.default_role) {
+      NcError.get(context).notFound(
+        'The shared base feature is not available for private bases.',
+      );
+    }
+
     const source = (await base.getSources())[0];
 
     if (!source) {

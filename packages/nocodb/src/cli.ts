@@ -1,4 +1,5 @@
-export { SqlClientFactory } from '~/db/sql-client/lib/SqlClientFactory';
+// Entry of the bundle nc-secret-mgr loads (`pnpm run build:cli:module`). Keep it
+// free of SqlClientFactory and models: they pull in the whole backend.
 export { MetaTable } from '~/utils/globals';
 export * from '~/utils/encryptDecrypt';
 export {

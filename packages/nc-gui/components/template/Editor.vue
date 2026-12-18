@@ -71,6 +71,8 @@ const { t } = useI18n()
 
 const { isAllowed } = usePermissions()
 
+const { isUIAllowed } = useRoles()
+
 const { appInfo } = useGlobal()
 
 const meta = inject(MetaInj, ref())
@@ -1370,7 +1372,7 @@ function getErrorByTableName(tableName: string) {
                           </div>
                         </a-select-option>
                         <a-select-option
-                          v-if="!interfaceImport"
+                          v-if="!interfaceImport && isUIAllowed('fieldAdd')"
                           :key="CREATE_NEW_FIELD_VALUE"
                           :value="CREATE_NEW_FIELD_VALUE"
                           class="nc-import-create-new-field-option"

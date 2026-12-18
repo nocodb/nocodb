@@ -32,6 +32,7 @@ import {
   openImportAttachmentStream,
 } from '~/modules/jobs/jobs/data-import/attachment-stream';
 import { getImportHandler } from '~/modules/jobs/jobs/data-import/handlers';
+import { assertImportSchemaPermission } from '~/modules/jobs/jobs/data-import/schema-permission';
 import { formatExcelDate } from '~/modules/jobs/jobs/data-import/handlers/excel-import.handler';
 import { JobsLogService } from '~/modules/jobs/jobs/jobs-log.service';
 import { TablesService } from '~/services/tables.service';
@@ -220,6 +221,14 @@ export class DataImportProcessor {
   ) {
     const hrTime = initTime();
     const { attachment, importType, sheets, options, user } = data;
+
+    // The MCP and AI chat tools call run() directly, past the service's check.
+    assertImportSchemaPermission(data.context, {
+      sheets,
+      options,
+      user,
+      scope: data.scope,
+    });
 
     const parentAuditId = await Noco.ncAudit.genNanoid(MetaTable.AUDIT);
     // Roles and base permissions ride along so table/field permission checks

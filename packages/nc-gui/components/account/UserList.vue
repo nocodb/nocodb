@@ -11,8 +11,6 @@ const { $e } = useNuxtApp()
 
 const { t } = useI18n()
 
-const { dashboardUrl } = useDashboard()
-
 const { appInfo, user: loggedInUser } = useGlobal()
 
 const { isEEFeatureBlocked } = useEeConfig()
@@ -185,19 +183,6 @@ const resendInvite = async (user: UserType) => {
   }
 
   $e('a:org-user:resend-invite')
-}
-
-const copyInviteUrl = async (user: User) => {
-  if (!user.invite_token) return
-  try {
-    await copy(`${dashboardUrl.value}/signup/${user.invite_token}`)
-
-    // Invite URL copied to clipboard
-    message.success(t('msg.success.inviteURLCopied'))
-  } catch (e: any) {
-    message.error(e.message)
-  }
-  $e('c:user:copy-url')
 }
 
 const copyPasswordResetUrl = async (user: UserType) => {
@@ -497,10 +482,6 @@ const columns = computed(() => {
                         <NcMenuItem @click="resendInvite(el)">
                           <component :is="iconMap.email" class="flex text-nc-content-gray-subtle2" />
                           <div data-rec="true">{{ $t('activity.resendInvite') }}</div>
-                        </NcMenuItem>
-                        <NcMenuItem @click="copyInviteUrl(el)">
-                          <component :is="iconMap.copy" class="flex text-nc-content-gray-subtle2" />
-                          <div data-rec="true">{{ $t('activity.copyInviteURL') }}</div>
                         </NcMenuItem>
                         <NcMenuItem @click="copyPasswordResetUrl(el)">
                           <component :is="iconMap.copy" class="flex text-nc-content-gray-subtle2" />

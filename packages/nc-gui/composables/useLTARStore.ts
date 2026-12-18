@@ -705,11 +705,13 @@ const [useProvideLTARStore, useLTARStore] = useInjectionState(
           const route = router.currentRoute
 
           let row
+          let signinHeaders: Record<string, string> = {}
           // if shared form extract the current form state
           if (isForm.value) {
-            const { formState, additionalState } = useSharedFormStoreOrThrow()
+            const { formState, additionalState, signinAuthHeaders } = useSharedFormStoreOrThrow()
 
             row = await sanitizeRowData({ ...(formState?.value || {}), ...(additionalState?.value || {}) })
+            signinHeaders = signinAuthHeaders.value
           }
 
           result = await $api.public.dataRelationList(
@@ -719,6 +721,7 @@ const [useProvideLTARStore, useLTARStore] = useInjectionState(
             {
               headers: {
                 'xc-password': sharedViewPassword.value,
+                ...signinHeaders,
               },
               query: {
                 limit: childrenExcludedListPagination.size,
@@ -1555,16 +1558,18 @@ const [useProvideLTARStore, useLTARStore] = useInjectionState(
         const router = useRouter()
         const route = router.currentRoute
         let rowData
+        let signinHeaders: Record<string, string> = {}
         if (isForm.value) {
-          const { formState, additionalState } = useSharedFormStoreOrThrow()
+          const { formState, additionalState, signinAuthHeaders } = useSharedFormStoreOrThrow()
           rowData = await sanitizeRowData({ ...(formState?.value || {}), ...(additionalState?.value || {}) })
+          signinHeaders = signinAuthHeaders.value
         }
         return await $api.public.dataRelationList(
           route.value.params.viewId as string,
           column.value.id,
           {},
           {
-            headers: { 'xc-password': sharedViewPassword.value },
+            headers: { 'xc-password': sharedViewPassword.value, ...signinHeaders },
             query: {
               limit,
               offset,

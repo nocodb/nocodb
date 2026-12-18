@@ -41,6 +41,7 @@ import {
 } from '~/helpers/sanitizeCommentBody';
 import { NcBaseError, NcBaseErrorv2, NcError } from '~/helpers/catchError';
 import { repairCopiedViewTitles } from '~/helpers/viewTitleHelpers';
+import { pgRegclassText } from '~/helpers/sqlSanitize';
 import {
   copyFormImages,
   dropUnheldAttachments,
@@ -193,6 +194,8 @@ export class ImportService {
       idMap: Map<string, string>;
       /** Same-instance copy source; its uploaded workflow files are shared with the copy */
       sourceBaseId?: string;
+      /** Snapshot creation: workflows are kept as is. */
+      snapshot?: boolean;
     },
   ) {
     return _param.idMap;
@@ -2537,10 +2540,11 @@ export class ImportService {
         // empty table -> leave the sequence at its default (next id = 1)
         if (maxId === null || maxId === undefined) continue;
 
-        await sqlClient.raw(
-          `SELECT setval(pg_get_serial_sequence('??', ?), ?);`,
-          [tnPath, col.column_name, maxId],
-        );
+        await sqlClient.raw(`SELECT setval(pg_get_serial_sequence(?, ?), ?);`, [
+          pgRegclassText(tnPath),
+          col.column_name,
+          maxId,
+        ]);
       } catch (e) {
         this.logger.warn(
           `Failed to reset pg sequence for ${model.table_name}.${col.column_name}: ${e.message}`,

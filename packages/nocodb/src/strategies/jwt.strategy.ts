@@ -6,6 +6,14 @@ import { UsersService } from '~/services/users/users.service';
 import { NcError } from '~/helpers/ncError';
 import Noco from '~/Noco';
 
+export const isGuardPrincipal = (p: any): boolean =>
+  !!(
+    p?.is_api_token ||
+    p?.is_oauth_token ||
+    p?.roles?.guest ||
+    p?.isPublicBase
+  );
+
 @Injectable()
 export class JwtStrategy extends PassportStrategy(Strategy) {
   constructor(options, private userService: UsersService) {
@@ -15,25 +23,19 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
     });
   }
 
-  async validate(req, jwtPayload) {
-    // OAuth access tokens share the console secret; only OAuthTokenStrategy's
-    // principal (checked against the DB row) carries oauth_token_id.
-    if (jwtPayload?.is_oauth_token && !jwtPayload?.oauth_token_id) {
-      NcError.get().unauthorized('Invalid token');
-    }
+  // Principals GlobalGuard builds itself after their own strategy checked them
+  // (API token, OAuth grant, shared base, guest). They never come off the wire.
+  async validatePrincipal(req, principal) {
+    if (isGuardPrincipal(principal)) return principal;
+    return this.validate(req, principal);
+  }
 
-    // Principals that are not console sessions and never came off the wire.
-    // GlobalGuard.authenticate() calls this method directly with a payload IT
-    // built — the anonymous guest, and the shared-base pseudo-user — and
-    // neither carries an email. Passport can never produce either: it only
-    // reaches here with a payload that verified against the console secret.
-    if (
-      jwtPayload?.is_api_token ||
-      jwtPayload?.is_oauth_token ||
-      jwtPayload?.roles?.guest ||
-      jwtPayload?.isPublicBase
-    ) {
-      return jwtPayload;
+  // Passport: a payload that verified against the console secret.
+  async validate(req, jwtPayload) {
+    // No minted session JWT carries these flags, so a signed one claiming them
+    // is forged (or an OAuth access token at the wrong door): never skip checks.
+    if (isGuardPrincipal(jwtPayload)) {
+      NcError.get().unauthorized('Invalid token');
     }
 
     // Everything else here IS a verified console token, and a console session

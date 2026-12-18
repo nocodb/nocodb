@@ -2,6 +2,7 @@ import { Module, RequestMethod } from '@nestjs/common';
 import { APP_FILTER, APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
 // @ts-ignore
 import { ConfigModule } from '@nestjs/config';
+import { json } from 'express';
 import { EventEmitterModule as NestJsEventEmitter } from '@nestjs/event-emitter';
 import { SentryModule } from '@sentry/nestjs/setup';
 
@@ -93,6 +94,14 @@ export class AppModule {
       path: '/api/v2/app-factory/webhook/*',
       method: RequestMethod.POST,
     });
+
+    // Public on-prem check-ins and feedback are a few KB; the global parser below then skips them.
+    consumer
+      .apply(json({ limit: '256kb' }))
+      .forRoutes(
+        { path: '/api/v1/on-premise/agent', method: RequestMethod.POST },
+        { path: '/api/v1/on-premise/feedback', method: RequestMethod.POST },
+      );
 
     consumer.apply(JsonBodyMiddleware).forRoutes('*');
 

@@ -114,7 +114,7 @@ export const InitMetaServiceProvider: FactoryProvider = {
     await Noco.prepareDocsContentService();
     await Noco.prepareOperationLogsService();
 
-    if (!instanceConfig) {
+    if (Noco.host.metaSetup && !instanceConfig) {
       NcDebug.log('Inserting instance config');
       // bump to latest version for fresh install
       await updateMigrationJobsState({
@@ -128,11 +128,13 @@ export const InitMetaServiceProvider: FactoryProvider = {
     NcDebug.log('JWT initialized');
 
     // load super admin user from env if env is set
-    await initAdminFromEnv(metaService);
-    NcDebug.log('Admin user from environment initialized');
+    if (Noco.host.metaSetup) {
+      await initAdminFromEnv(metaService);
+      NcDebug.log('Admin user from environment initialized');
+    }
     await Noco.loadEEState();
 
-    if (process.env.NC_LICENSE_KEY) {
+    if (Noco.host.metaSetup && process.env.NC_LICENSE_KEY) {
       try {
         await populatePluginsForCloud({ ncMeta: Noco.ncMeta });
         NcDebug.log('Cloud plugins initialized from env');
@@ -142,16 +144,17 @@ export const InitMetaServiceProvider: FactoryProvider = {
       }
     }
 
-    NcDebug.log('Upgrader starting');
-    // run upgrader
-    await NcUpgrader.upgrade({ ncMeta: Noco._ncMeta });
-    NcDebug.log('Upgrader finished');
+    if (Noco.host.metaSetup) {
+      NcDebug.log('Upgrader starting');
+      await NcUpgrader.upgrade({ ncMeta: Noco._ncMeta });
+      NcDebug.log('Upgrader finished');
+    }
 
     // init plugin manager
     await NcPluginMgrv2.init(Noco.ncMeta);
     NcDebug.log('Plugin manager initialized');
 
-    if (process.env.NC_CLOUD === 'true') {
+    if (Noco.host.metaSetup && process.env.NC_CLOUD === 'true') {
       try {
         await populatePluginsForCloud({ ncMeta: Noco.ncMeta });
       } catch (e) {
@@ -168,8 +171,10 @@ export const InitMetaServiceProvider: FactoryProvider = {
     NcDebug.log('Base behavior initialized');
 
     // encrypt datasource if secret is set
-    await initDataSourceEncryption(metaService);
-    NcDebug.log('Datasource encryption initialized');
+    if (Noco.host.metaSetup) {
+      await initDataSourceEncryption(metaService);
+      NcDebug.log('Datasource encryption initialized');
+    }
 
     await verifyDefaultWorkspace();
 

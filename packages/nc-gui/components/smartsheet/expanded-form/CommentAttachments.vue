@@ -57,15 +57,20 @@ function buildProxyUrl(item: AttachmentType): string {
   }/attachment/${encodeURIComponent(item.id)}`
 }
 
+async function fetchProxyBlob(proxyUrl: string): Promise<Blob | null> {
+  try {
+    const response = await fetch(proxyUrl, { headers: { 'xc-auth': token.value || '' } })
+    return response.ok ? await response.blob() : null
+  } catch {
+    return null
+  }
+}
+
 async function resolveSrc(item: AttachmentType): Promise<string> {
   const proxyUrl = buildProxyUrl(item)
   if (proxyUrl) {
-    try {
-      const response = await fetch(proxyUrl, { headers: { 'xc-auth': token.value || '' } })
-      if (response.ok) return trackObjectUrl(URL.createObjectURL(await response.blob()))
-    } catch {
-      // fall through to the preview source below
-    }
+    const blob = await fetchProxyBlob(proxyUrl)
+    if (blob) return trackObjectUrl(createSafeObjectUrl(blob))
   }
   // Pending (just-uploaded) attachment — use the upload preview source.
   return getPossibleAttachmentSrc(item, 'tiny')[0] || getPossibleAttachmentSrc(item)[0] || ''
@@ -88,8 +93,11 @@ async function onOpen(item: AttachmentType) {
 
   const proxyUrl = buildProxyUrl(item)
   if (proxyUrl) {
-    const src = await resolveSrc(item)
-    if (src) openLink(src)
+    const blob = await fetchProxyBlob(proxyUrl)
+    if (!blob) return
+    // A blob: tab runs on the app origin, so only open types that can't carry script.
+    if (!isBlobSafeMimeType(blob.type)) return downloadBlob(blob, item.title)
+    openLink(trackObjectUrl(URL.createObjectURL(blob)))
     return
   }
 

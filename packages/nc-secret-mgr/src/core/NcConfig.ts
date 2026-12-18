@@ -1,12 +1,22 @@
 import * as path from 'path';
 import fs from 'fs';
 import { promisify } from 'util';
+import { NcError } from './NcError';
 const {
   DriverClient,
   getToolDir,
   metaUrlToDbConfig,
   prepareEnv,
 } = require('../nocodb/cli');
+
+// JSON.parse errors quote the input, which holds the DB password.
+const parseJson = (text: string, message: string) => {
+  try {
+    return JSON.parse(text);
+  } catch {
+    throw new NcError(message);
+  }
+};
 
 export class NcConfig {
   meta: {
@@ -50,15 +60,21 @@ export class NcConfig {
     if (meta?.metaUrl) {
       ncConfig.meta.db = await metaUrlToDbConfig(meta.metaUrl);
     } else if (meta?.metaJson) {
-      ncConfig.meta.db = JSON.parse(meta.metaJson);
+      ncConfig.meta.db = parseJson(
+        meta.metaJson,
+        'NC_DB_JSON is not valid JSON',
+      );
     } else if (meta?.metaJsonFile) {
       if (!(await promisify(fs.exists)(meta.metaJsonFile))) {
-        throw new Error(`NC_DB_JSON_FILE not found: ${meta.metaJsonFile}`);
+        throw new NcError(`NC_DB_JSON_FILE not found: ${meta.metaJsonFile}`);
       }
       const fileContent = await promisify(fs.readFile)(meta.metaJsonFile, {
         encoding: 'utf8',
       });
-      ncConfig.meta.db = JSON.parse(fileContent);
+      ncConfig.meta.db = parseJson(
+        fileContent,
+        `NC_DB_JSON_FILE is not valid JSON: ${meta.metaJsonFile}`,
+      );
     }
 
     return ncConfig;

@@ -12,23 +12,36 @@ import {
 import type { Duplex } from 'stream';
 import { isCloud } from '~/utils/constants';
 import {
+  isAllowlistedIp,
   isBlockedIp,
-  NAT64_LOCAL_USE,
-  normaliseEmbeddedIpv4,
+  isExtraBlockedIp,
+  isLinkLocalOrMetadataIp,
+  isSsrfAllowlistActive,
+  refusesMetadataIp,
+  setSsrfAllowlistEnabled,
+  setSsrfCloudDefaults,
 } from '~/helpers/dbSsrfLookup';
+
+export { isLinkLocalOrMetadataIp };
+
+// Cloud ignores NC_SSRF_ALLOWED_CIDRS and always blocks its VPC.
+setSsrfAllowlistEnabled(!isCloud);
+setSsrfCloudDefaults(isCloud);
 
 export type FilteredAgents = {
   httpAgent?: RequestFilteringHttpAgent | RequestFilteringHttpsAgent;
   httpsAgent?: RequestFilteringHttpAgent | RequestFilteringHttpsAgent;
+  // A proxy from the environment would dial the target for us, unchecked.
+  proxy?: false;
 };
 
 export const INTERNAL_DB_HOST_BLOCKED =
   'Connection to internal hosts is not allowed';
 
-// Self-hosted can opt out, so name the env var; cloud cannot.
+// Self-hosted can opt out, so name the env vars; cloud cannot.
 export function internalDbHostBlockedMessage(): string {
   if (isCloud) return INTERNAL_DB_HOST_BLOCKED;
-  return `${INTERNAL_DB_HOST_BLOCKED}. To connect to a database on a private network, set NC_ALLOW_LOCAL_EXTERNAL_DBS=true on the NocoDB server.`;
+  return `${INTERNAL_DB_HOST_BLOCKED}. To connect to a database on a private network, add its range to NC_SSRF_ALLOWED_CIDRS (localhost needs both 127.0.0.0/8 and ::1/128) or set NC_ALLOW_LOCAL_EXTERNAL_DBS=true on the NocoDB server.`;
 }
 
 export const INTERNAL_ATTACHMENT_URL_BLOCKED =
@@ -40,7 +53,7 @@ export function internalAttachmentUrlBlockedMessage(
 ): string {
   if (isCloud || source !== OperationSource.ATTACHMENTS)
     return INTERNAL_ATTACHMENT_URL_BLOCKED;
-  return `${INTERNAL_ATTACHMENT_URL_BLOCKED}. To allow attachment URLs on a private network, set NC_ALLOW_LOCAL_ATTACHMENTS=true on the NocoDB server.`;
+  return `${INTERNAL_ATTACHMENT_URL_BLOCKED}. To allow attachment URLs on a private network, add its range to NC_SSRF_ALLOWED_CIDRS or set NC_ALLOW_LOCAL_ATTACHMENTS=true on the NocoDB server.`;
 }
 
 // The anonymous guest and shared-base principals carry no id.
@@ -93,6 +106,12 @@ export function isSsrfProtectionEnabled({
   )
     return false;
 
+  if (
+    source === OperationSource.SSO &&
+    process.env.NC_ALLOW_LOCAL_SSO_METADATA === 'true'
+  )
+    return false;
+
   return true;
 }
 
@@ -110,30 +129,6 @@ function allowsLocalAttachments(source?: OperationSource): boolean {
   return source === OperationSource.PUBLIC_ATTACHMENTS && mode === 'all';
 }
 
-// Metadata endpoints outside link-local ranges. Only the exact address:
-// 100.64.0.0/10 also carries Tailscale and other private overlays.
-const METADATA_IPS = new Set(
-  [
-    'fd00:ec2::254', // AWS, IPv6
-    '100.100.100.200', // Alibaba Cloud
-  ].map((ip) => ipaddr.parse(ip).toNormalizedString()),
-);
-
-// Unwraps IPv4 carried in IPv6 (mapped, NAT64, 6to4, IPv4-compatible) first,
-// as isBlockedIp does.
-export function isLinkLocalOrMetadataIp(addr: string): boolean {
-  if (!ipaddr.isValid(addr)) return isIP(addr) !== 0;
-  const raw = ipaddr.parse(addr);
-  // local-use NAT64 can't be unwrapped reliably; isBlockedIp blocks it too
-  if (raw.kind() === 'ipv6' && (raw as ipaddr.IPv6).match(NAT64_LOCAL_USE))
-    return true;
-  const parsed = normaliseEmbeddedIpv4(raw);
-  return (
-    parsed.range() === 'linkLocal' ||
-    METADATA_IPS.has(parsed.toNormalizedString())
-  );
-}
-
 function linkLocalBlockedError(): NodeJS.ErrnoException {
   return Object.assign(
     new Error('Connection to link-local or metadata addresses is not allowed'),
@@ -141,42 +136,105 @@ function linkLocalBlockedError(): NodeJS.ErrnoException {
   );
 }
 
+type AddressCheck = (addr: string) => Error | undefined;
+
+// Worded like request-filtering-agent: callers match on its message.
+const addressBlockedError = (addr: string) =>
+  new Error(
+    `DNS lookup ${addr} is not allowed. Because, It is private IP address.`,
+  );
+
+// What no setting can open; the agent itself blocks the private ranges.
+const checkAlwaysBlocked: AddressCheck = (addr) =>
+  refusesMetadataIp(addr) || isExtraBlockedIp(addr)
+    ? addressBlockedError(addr)
+    : undefined;
+
+// The agent's whole check, with NC_SSRF_ALLOWED_CIDRS applied. Like the agent,
+// it refuses every range that isn't public. A hostname passes: its DNS answer
+// is checked next.
+const checkWithAllowlist: AddressCheck = (addr) =>
+  isBlockedIp(addr) ||
+  (ipaddr.isValid(addr) &&
+    !isAllowlistedIp(addr) &&
+    ipaddr.parse(addr).range() !== 'unicast')
+    ? addressBlockedError(addr)
+    : undefined;
+
+const checkLinkLocal: AddressCheck = (addr) =>
+  refusesMetadataIp(addr) ? linkLocalBlockedError() : checkAlwaysBlocked(addr);
+
 // The agent's own lookup check runs on what this returns.
-const linkLocalFilteringLookup: LookupFunction = (hostname, options, cb) => {
-  dnsCb.lookup(hostname, options, (err, address, family) => {
-    if (err) return cb(err, address, family);
-    const addresses = Array.isArray(address) ? address : [{ address }];
-    if (addresses.some((a) => isLinkLocalOrMetadataIp(a.address)))
-      return cb(linkLocalBlockedError(), '', 0);
-    cb(null, address, family);
-  });
-};
+const filteringLookup =
+  (
+    check: AddressCheck,
+    lookup: LookupFunction = dnsCb.lookup,
+  ): LookupFunction =>
+  (hostname, options, cb) => {
+    lookup(hostname, options, (err, address, family) => {
+      if (err) return cb(err, address, family);
+      const addresses = Array.isArray(address) ? address : [{ address }];
+      for (const a of addresses) {
+        const blocked = check(a.address);
+        if (blocked) return cb(blocked, '', 0);
+      }
+      cb(null, address, family);
+    });
+  };
 
 type ConnectionCallback = (err: Error | null, socket: Duplex) => void;
 
-function blockLinkLocal(
+function filterConnection(
   options: net.TcpNetConnectOpts,
+  check: AddressCheck,
   connect: (options: net.TcpNetConnectOpts) => Duplex,
 ): Duplex {
-  if (options.host && isLinkLocalOrMetadataIp(options.host)) {
+  const blocked = options.host && check(options.host);
+  if (blocked) {
     const socket = new net.Socket();
-    process.nextTick(() => socket.destroy(linkLocalBlockedError()));
+    process.nextTick(() => socket.destroy(blocked));
     return socket;
   }
-  return connect({ ...options, lookup: linkLocalFilteringLookup });
+  // Keep a lookup set by an outer wrapper of the same agent.
+  return connect({
+    ...options,
+    lookup: filteringLookup(check, options.lookup),
+  });
+}
+
+// The agents' own allow and deny lists warn on every address of the other IP
+// version, so the NC_SSRF_* ranges are checked here.
+for (const agent of [globalHttpAgent, globalHttpsAgent]) {
+  const filtered = agent.createConnection.bind(agent);
+  // Node's own http(s).Agent, below the filtering class.
+  const base: typeof agent = Object.getPrototypeOf(
+    Object.getPrototypeOf(agent),
+  );
+  const unfiltered = base.createConnection.bind(agent);
+  agent.createConnection = (
+    options: net.TcpNetConnectOpts,
+    cb?: ConnectionCallback,
+  ) =>
+    isSsrfAllowlistActive()
+      ? filterConnection(options, checkWithAllowlist, (o) => unfiltered(o, cb))
+      : filterConnection(options, checkAlwaysBlocked, (o) => filtered(o, cb));
 }
 
 const PRIVATE_NETWORK_OPTIONS = { allowPrivateIPAddress: true };
 
 class LocalAttachmentHttpAgent extends RequestFilteringHttpAgent {
   createConnection(options: net.TcpNetConnectOpts, cb?: ConnectionCallback) {
-    return blockLinkLocal(options, (o) => super.createConnection(o, cb));
+    return filterConnection(options, checkLinkLocal, (o) =>
+      super.createConnection(o, cb),
+    );
   }
 }
 
 class LocalAttachmentHttpsAgent extends RequestFilteringHttpsAgent {
   createConnection(options: net.TcpNetConnectOpts, cb?: ConnectionCallback) {
-    return blockLinkLocal(options, (o) => super.createConnection(o, cb));
+    return filterConnection(options, checkLinkLocal, (o) =>
+      super.createConnection(o, cb),
+    );
   }
 }
 
@@ -188,10 +246,15 @@ function buildAgents(source?: OperationSource): FilteredAgents {
     localAttachmentAgents ??= {
       httpAgent: new LocalAttachmentHttpAgent(PRIVATE_NETWORK_OPTIONS),
       httpsAgent: new LocalAttachmentHttpsAgent(PRIVATE_NETWORK_OPTIONS),
+      proxy: false,
     };
     return localAttachmentAgents;
   }
-  return { httpAgent: globalHttpAgent, httpsAgent: globalHttpsAgent };
+  return {
+    httpAgent: globalHttpAgent,
+    httpsAgent: globalHttpsAgent,
+    proxy: false,
+  };
 }
 
 /**
@@ -215,7 +278,9 @@ export async function isInternalUrl(
 
   if (!host) return false;
   const localAllowed = allowsLocalAttachments(source);
-  const isBlocked = localAllowed ? isLinkLocalOrMetadataIp : isBlockedIp;
+  const isBlocked = localAllowed
+    ? (addr: string) => !!checkLinkLocal(addr)
+    : isBlockedIp;
   if (isIP(host)) return isBlocked(host);
   if (host === 'localhost' || host.endsWith('.localhost')) return !localAllowed;
 

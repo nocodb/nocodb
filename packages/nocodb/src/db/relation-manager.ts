@@ -302,6 +302,10 @@ export class RelationManager {
     const vChildCol = await colOptions.getMMChildColumn();
     const vParentCol = await colOptions.getMMParentColumn();
     const vTable = await colOptions.getMMModel();
+    // Read here, not inside the link transaction: a CE SQLite base has one
+    // connection, so a meta read there waits for the transaction to end.
+    const childOrderCol = await colOptions.getMMChildOrderColumn();
+    const parentOrderCol = await colOptions.getMMParentOrderColumn();
 
     const assocBaseModel = await Model.getBaseModelSQL(mmContext, {
       model: vTable,
@@ -310,7 +314,15 @@ export class RelationManager {
 
     const vTn = assocBaseModel.getTnPath(vTable);
 
-    return { vChildCol, vParentCol, vTable, assocBaseModel, vTn };
+    return {
+      vChildCol,
+      vParentCol,
+      childOrderCol,
+      parentOrderCol,
+      vTable,
+      assocBaseModel,
+      vTn,
+    };
   }
 
   /**
@@ -327,9 +339,10 @@ export class RelationManager {
     vTn: string | Knex.Raw;
     vChildCol: Column;
     vParentCol: Column;
+    childOrderCol: Column | null;
+    parentOrderCol: Column | null;
   }): Promise<Record<string, number>> {
     const {
-      relationColOptions: colOptions,
       parentColumn,
       childColumn,
       parentTable,
@@ -339,10 +352,15 @@ export class RelationManager {
       parentId,
       childId,
     } = this.relationContext;
-    const { runner, vTn, vChildCol, vParentCol } = params;
+    const {
+      runner,
+      vTn,
+      vChildCol,
+      vParentCol,
+      childOrderCol,
+      parentOrderCol,
+    } = params;
 
-    const childOrderCol = await colOptions.getMMChildOrderColumn();
-    const parentOrderCol = await colOptions.getMMParentOrderColumn();
     const out: Record<string, number> = {};
     if (!childOrderCol && !parentOrderCol) return out;
 
@@ -556,6 +574,8 @@ export class RelationManager {
   private async enforceV2CardinalityAndInsert(params: {
     vChildCol: Column;
     vParentCol: Column;
+    childOrderCol: Column | null;
+    parentOrderCol: Column | null;
     vTn: string | Knex.Raw;
     column: Column;
     req: any;
@@ -577,8 +597,16 @@ export class RelationManager {
       relationColumn,
     } = this.relationContext;
 
-    const { vChildCol, vParentCol, vTn, column, req, refTableLinkColumnId } =
-      params;
+    const {
+      vChildCol,
+      vParentCol,
+      childOrderCol,
+      parentOrderCol,
+      vTn,
+      column,
+      req,
+      refTableLinkColumnId,
+    } = params;
     const linkColIds = touchedLinkColumnIds(column.id, refTableLinkColumnId);
 
     const allAffectedParentIds: any[] = [];
@@ -691,6 +719,8 @@ export class RelationManager {
           vTn,
           vChildCol,
           vParentCol,
+          childOrderCol,
+          parentOrderCol,
         });
         const insertObj = {
           [vParentCol.column_name]: trx(parentTn)
@@ -831,14 +861,22 @@ export class RelationManager {
     switch (relationType) {
       case RelationTypes.MANY_TO_MANY:
         {
-          const { vChildCol, vParentCol, assocBaseModel, vTn } =
-            await this.resolveJunctionMeta();
+          const {
+            vChildCol,
+            vParentCol,
+            childOrderCol,
+            parentOrderCol,
+            assocBaseModel,
+            vTn,
+          } = await this.resolveJunctionMeta();
 
           // V2 constrained relations (MO, OM, OO): enforce cardinality in a transaction
           if (isMMLike && colOptions.type !== RelationTypes.MANY_TO_MANY) {
             await this.enforceV2CardinalityAndInsert({
               vChildCol,
               vParentCol,
+              childOrderCol,
+              parentOrderCol,
               vTn,
               column,
               req,
@@ -873,6 +911,8 @@ export class RelationManager {
                 vTn,
                 vChildCol,
                 vParentCol,
+                childOrderCol,
+                parentOrderCol,
               });
               await assocBaseModel.execAndParse(
                 baseModel.dbDriver(vTn).insert({

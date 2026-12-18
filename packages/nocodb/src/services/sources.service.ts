@@ -18,6 +18,7 @@ import { getIntegrationForSource } from '~/helpers/integrationAccess';
 import { validateAndNormalizeSqliteConfig } from '~/helpers/validateSqliteFilename';
 import { assertSqliteConnectionAllowed } from '~/helpers/sqliteConnectionTestAccess';
 import { validateChangedDbConnectionTargets } from '~/helpers/validateDbConnectionHost';
+import { sendDbConnectionTelemetry } from '~/helpers/dbConnectionTelemetry';
 import { parseConfigPayload } from '~/helpers/configPayload';
 import Noco from '~/Noco';
 import NocoSocket from '~/socket/NocoSocket';
@@ -68,6 +69,24 @@ export class SourcesService {
     // source; `deleted` is in the model's update allow-list for them, and
     // accepting it here would route around that guard.
     delete (baseBody as any).deleted;
+
+    // An internal source's connection is server-determined; a writable
+    // `config.schema` would point the base at another tenant's schema.
+    if (oldSource.isMeta()) {
+      if (
+        baseBody.config != null ||
+        (baseBody.type != null && baseBody.type !== oldSource.type) ||
+        (baseBody.fk_integration_id != null &&
+          baseBody.fk_integration_id !== oldSource.fk_integration_id)
+      ) {
+        NcError.get(context).badRequest(
+          'Connection settings of the default data source cannot be changed',
+        );
+      }
+      delete baseBody.config;
+      delete baseBody.type;
+      delete baseBody.fk_integration_id;
+    }
 
     validateAndNormalizeSqliteConfig(
       baseBody?.config,
@@ -257,6 +276,7 @@ export class SourcesService {
 
     param.logger?.('Creating the source');
     let integration: IntegrationType;
+    let inlineDbConfig: unknown;
 
     // if missing integration id, create a new private integration
     // and map the id to the source
@@ -272,6 +292,7 @@ export class SourcesService {
         workspaceId: context.workspace_id,
         created_by: param.req.user?.id,
       });
+      inlineDbConfig = baseBody.config;
 
       (baseBody as any).fk_integration_id = integration.id;
       baseBody.config = {
@@ -341,6 +362,17 @@ export class SourcesService {
         integration,
         context,
       });
+
+      if (inlineDbConfig) {
+        sendDbConnectionTelemetry({
+          context,
+          req: param.req,
+          integrationId: integration.id,
+          config: inlineDbConfig,
+          action: 'create',
+          from: 'source',
+        });
+      }
 
       NocoSocket.broadcastEvent(
         context,

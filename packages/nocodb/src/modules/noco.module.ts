@@ -449,6 +449,7 @@ export const nocoModuleMetadata = {
     /* Datas */
     DatasService,
     PublicDatasService,
+    PublicMetasService,
     BulkDataAliasService,
     DataTableService,
     DataV3Service,

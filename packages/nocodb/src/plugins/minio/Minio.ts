@@ -160,7 +160,7 @@ export default class Minio implements IStorageAdapterV2 {
         Key: key,
         Body: bufferStream,
         metaData: {
-          ContentType: options?.mimetype,
+          ...(options?.mimetype && { 'Content-Type': options.mimetype }),
           size: options?.size,
         },
       };
@@ -188,7 +188,9 @@ export default class Minio implements IStorageAdapterV2 {
           Key: key,
           Body: response.data,
           metaData: {
-            ContentType: response.headers['content-type'] as string,
+            ...(response.headers['content-type'] && {
+              'Content-Type': response.headers['content-type'] as string,
+            }),
           },
         };
 
@@ -246,11 +248,23 @@ export default class Minio implements IStorageAdapterV2 {
         key = key.replace(`${this.input.bucket}/`, '');
       }
 
+      // minio-js only honours S3's lowercase response-* query names.
+      const respHeaders: { [key: string]: string } = {};
+      if (pathParameters?.ResponseContentType)
+        respHeaders['response-content-type'] =
+          pathParameters.ResponseContentType;
+      if (pathParameters?.ResponseContentDisposition)
+        respHeaders['response-content-disposition'] =
+          pathParameters.ResponseContentDisposition;
+      if (pathParameters?.ResponseContentEncoding)
+        respHeaders['response-content-encoding'] =
+          pathParameters.ResponseContentEncoding;
+
       return this.minioClient.presignedGetObject(
         this.input.bucket,
         key,
         expiresInSeconds,
-        pathParameters,
+        respHeaders,
       );
     } catch (error) {
       NcError._.storageFileReadError(

@@ -4,6 +4,7 @@ import axios, {
   AxiosResponse,
   InternalAxiosRequestConfig,
 } from 'axios';
+import { guardAxiosRequest } from './httpSsrf';
 
 interface EndpointRateLimit {
   maxRequests: number;
@@ -42,6 +43,10 @@ function createAxiosInstance(
   options?: RateLimitOptions | null,
 ): AxiosInstance {
   const instance = axios.create(baseConfig);
+
+  // Request interceptors run last-added first, so the guard has the final say
+  // over agents and proxies set by callers.
+  instance.interceptors.request.use(guardAxiosRequest);
 
   // If no rate limiting is needed, return plain instance
   if (!options || (!options.global && !options.perEndpoint)) {

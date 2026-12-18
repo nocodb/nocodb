@@ -92,6 +92,13 @@ export class GlobalExceptionFilter implements ExceptionFilter {
       }
     }
 
+    // A body over a body-parser limit: 413, not 500.
+    if (exception?.type === 'entity.too.large') {
+      exception = NcError._.errorCodex.generateError(
+        NcErrorType.ERR_PAYLOAD_TOO_LARGE,
+      );
+    }
+
     if (
       exception?.name === 'MulterError' &&
       MULTER_FIELD_NAME_ERROR_CODES.has(exception.code)

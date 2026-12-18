@@ -1003,7 +1003,7 @@ export class BaseUsersService {
 
     if (!pluginData) {
       NcError.baseUserError(
-        `No email plugin set up. Copy the invite URL, or add one from the App Store.`,
+        `No email plugin set up. Add one from the App Store to resend the invite.`,
       );
     }
 
@@ -1012,6 +1012,10 @@ export class BaseUsersService {
     // password through signup.
     const needsSignupLink = !!user.invite_token;
     const invite_token = needsSignupLink ? uuidv4() : null;
+    const previousInvite = {
+      invite_token: user.invite_token,
+      invite_token_expires: user.invite_token_expires,
+    };
 
     if (needsSignupLink) {
       await User.update(user.id, {
@@ -1020,7 +1024,7 @@ export class BaseUsersService {
       });
     }
 
-    await this.mailService.sendMail({
+    const sent = await this.mailService.sendMail({
       mailEvent: MailEvent.BASE_INVITE,
       payload: {
         req: param.req,
@@ -1030,6 +1034,11 @@ export class BaseUsersService {
         token: invite_token,
       },
     });
+
+    // No mail went out: keep the link the admin already has working.
+    if (!sent && needsSignupLink) {
+      await User.update(user.id, previousInvite);
+    }
 
     this.appHooksService.emit(AppEvents.PROJECT_USER_RESEND_INVITE, {
       base,

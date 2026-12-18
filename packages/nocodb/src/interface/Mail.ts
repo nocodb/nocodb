@@ -116,17 +116,22 @@ interface AppInvitePayload {
   };
   user: UserType;
   req: NcRequest;
+  earlierInvite?: boolean;
   token?: string;
 }
 
 interface ResetPasswordPayload {
   req: NcRequest;
   user: UserType;
+  // The clear token for the link; the user row stores only its digest.
+  token: string;
 }
 
 interface VerifyEmailPayload {
   req: NcRequest;
   user: UserType;
+  // The clear token for the link; the user row stores only its digest.
+  token: string;
 }
 
 interface WelcomePayload {

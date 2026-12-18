@@ -48,6 +48,68 @@ export const NAT64_LOCAL_USE = ipaddr.parseCIDR('64:ff9b:1::/48') as [
   number,
 ];
 
+// Deprecated site-local IPv6, which ipaddr.js also reports as `unicast`.
+const SITE_LOCAL = ipaddr.parseCIDR('fec0::/10') as [ipaddr.IPv6, number];
+
+// Parsed at load, so a bad entry stops the boot instead of being skipped.
+const parseCidrs = (name: string) =>
+  (process.env[name] ?? '')
+    .split(',')
+    .map((entry) => entry.trim())
+    .filter(Boolean)
+    .map((entry) => {
+      try {
+        // ipaddr.js would read `10.1/16` as 10.0.0.1/16.
+        if (net.isIP(entry.split('/')[0])) return ipaddr.parseCIDR(entry);
+      } catch {
+        // reported below
+      }
+      throw new Error(`${name}: invalid CIDR "${entry}"`);
+    });
+
+// Extra ranges to block, e.g. an internal network on public address space.
+const EXTRA_BLOCKED_CIDRS = parseCidrs('NC_SSRF_BLOCKED_CIDRS');
+
+// Cloud's prod VPC: public address space, so the range checks miss it.
+const CLOUD_BLOCKED_CIDRS = ['172.33.0.0/16'].map((cidr) =>
+  ipaddr.parseCIDR(cidr),
+);
+
+let blockedCidrs = EXTRA_BLOCKED_CIDRS;
+
+/** Cloud blocks its VPC on top of `NC_SSRF_BLOCKED_CIDRS`. */
+export function setSsrfCloudDefaults(isCloud: boolean): void {
+  blockedCidrs = isCloud
+    ? [...CLOUD_BLOCKED_CIDRS, ...EXTRA_BLOCKED_CIDRS]
+    : EXTRA_BLOCKED_CIDRS;
+}
+
+// Private ranges a self-hosted install may reach.
+const ALLOWED_CIDRS = parseCidrs('NC_SSRF_ALLOWED_CIDRS');
+
+// Off until the app reports a self-hosted edition, so cloud ignores the list.
+let allowlistEnabled = false;
+
+export function setSsrfAllowlistEnabled(enabled: boolean): void {
+  allowlistEnabled = enabled;
+}
+
+export function isSsrfAllowlistActive(): boolean {
+  return allowlistEnabled && ALLOWED_CIDRS.length > 0;
+}
+
+// Metadata endpoints outside link-local ranges. Only the exact address:
+// 100.64.0.0/10 also carries Tailscale and other private overlays.
+const METADATA_IPS = new Set(
+  [
+    'fd00:ec2::254', // AWS, IPv6
+    'fd00:ec2::23', // AWS EKS pod credentials, IPv6
+    'fd20:ce::254', // Google Cloud, IPv6
+    '100.100.100.200', // Alibaba Cloud
+    '168.63.129.16', // Azure
+  ].map((ip) => ipaddr.parse(ip).toNormalizedString()),
+);
+
 /**
  * Normalise IPv6 forms that embed an IPv4 so the IPv4 blocklist catches an
  * internal target wrapped in an IPv6 transition encoding (CWE-918).
@@ -70,10 +132,76 @@ export function normaliseEmbeddedIpv4(parsed: ipaddr.IPv4 | ipaddr.IPv6) {
   }
   // RFC 4291 IPv4-compatible ::a.b.c.d. ipaddr.js only reports `ipv4Mapped` for
   // the spellings it rewrites to ::ffff:; `0::127.0.0.1` stays `unicast`.
-  if (b.slice(0, 12).every((byte) => byte === 0)) {
+  // `::` and `::1` are addresses of their own, not 0.0.0.0 and 0.0.0.1.
+  const isPlainIpv6 = ['unspecified', 'loopback'].includes(v6.range());
+  if (!isPlainIpv6 && b.slice(0, 12).every((byte) => byte === 0)) {
     return new ipaddr.IPv4([b[12], b[13], b[14], b[15]]);
   }
   return v6;
+}
+
+/** True if an address is in the blocked CIDRs, also when wrapped in IPv6. */
+export function isExtraBlockedIp(addr: string): boolean {
+  if (!ipaddr.isValid(addr)) return false;
+  const parsed = ipaddr.parse(addr);
+  return [parsed, normaliseEmbeddedIpv4(parsed)].some((ip) =>
+    inCidrs(ip, blockedCidrs),
+  );
+}
+
+// subnetMatch skips ranges of the other IP version; `match` throws on them.
+function inCidrs(
+  ip: ipaddr.IPv4 | ipaddr.IPv6,
+  cidrs: ReturnType<typeof parseCidrs>,
+): boolean {
+  return ipaddr.subnetMatch(ip, { match: cidrs }, 'none') === 'match';
+}
+
+/** Never reachable, whatever is allowed. Also when wrapped in IPv6. */
+export function isLinkLocalOrMetadataIp(addr: string): boolean {
+  if (!ipaddr.isValid(addr)) return net.isIP(addr) !== 0;
+  const raw = ipaddr.parse(addr);
+  // These can wrap an IPv4 address that can't be read back reliably.
+  if (raw.range() === 'teredo' || raw.range() === 'rfc6145') return true;
+  if (
+    raw.kind() === 'ipv6' &&
+    [NAT64_LOCAL_USE, SITE_LOCAL].some((cidr) =>
+      (raw as ipaddr.IPv6).match(cidr),
+    )
+  )
+    return true;
+  const parsed = normaliseEmbeddedIpv4(raw);
+  return (
+    parsed.range() === 'linkLocal' ||
+    METADATA_IPS.has(parsed.toNormalizedString())
+  );
+}
+
+// Told when a connection is refused for aiming at a metadata or link-local address.
+let metadataAddressReporter: ((addr: string) => void) | undefined;
+
+export function setMetadataAddressReporter(
+  reporter: ((addr: string) => void) | undefined,
+): void {
+  metadataAddressReporter = reporter;
+}
+
+/** {@link isLinkLocalOrMetadataIp} for a refusal: a hit is also reported. */
+export function refusesMetadataIp(addr: string): boolean {
+  const hit = isLinkLocalOrMetadataIp(addr);
+  if (hit) metadataAddressReporter?.(addr);
+  return hit;
+}
+
+/** True if `NC_SSRF_ALLOWED_CIDRS` opens an address. A blocked range wins. */
+export function isAllowlistedIp(addr: string): boolean {
+  return (
+    isSsrfAllowlistActive() &&
+    ipaddr.isValid(addr) &&
+    !isLinkLocalOrMetadataIp(addr) &&
+    !isExtraBlockedIp(addr) &&
+    inCidrs(normaliseEmbeddedIpv4(ipaddr.parse(addr)), ALLOWED_CIDRS)
+  );
 }
 
 /** True if a string IP resolves into a blocked (internal / non-routable) range. */
@@ -84,16 +212,14 @@ export function isBlockedIp(addr: string): boolean {
     // allowing, and a routable host always parses — so fail closed.
     return net.isIP(addr) !== 0;
   }
+  if (refusesMetadataIp(addr) || isExtraBlockedIp(addr)) return true;
+  if (isAllowlistedIp(addr)) return false;
+
   const parsed = ipaddr.parse(addr);
-
-  if (BLOCKED_RANGES.has(parsed.range())) return true;
-  if (
-    parsed.kind() === 'ipv6' &&
-    (parsed as ipaddr.IPv6).match(NAT64_LOCAL_USE)
-  )
-    return true;
-
-  return BLOCKED_RANGES.has(normaliseEmbeddedIpv4(parsed).range());
+  return (
+    BLOCKED_RANGES.has(parsed.range()) ||
+    BLOCKED_RANGES.has(normaliseEmbeddedIpv4(parsed).range())
+  );
 }
 
 function blockedError(): NodeJS.ErrnoException {
@@ -105,11 +231,74 @@ function blockedError(): NodeJS.ErrnoException {
   );
 }
 
+// Cloud only: resolved addresses of NocoDB's own databases, refreshed on a TTL.
+// A user target that resolves to one of them is refused.
+const OWN_ADDRESS_TTL_MS = 60_000;
+let ownAddressResolver: (() => Promise<string[]>) | undefined;
+let ownAddresses = new Set<string>();
+let ownAddressesAt = 0;
+let ownAddressRefresh: Promise<void> | undefined;
+
+/** Set the resolver for NocoDB's own database addresses; undefined turns the check off. */
+export function setOwnDbAddressResolver(
+  resolver: (() => Promise<string[]>) | undefined,
+): void {
+  ownAddressResolver = resolver;
+  ownAddresses = new Set();
+  ownAddressesAt = 0;
+  if (resolver) void currentOwnAddresses().catch(() => undefined);
+}
+
+function normaliseAddress(addr: string): string {
+  if (!ipaddr.isValid(addr)) return addr.toLowerCase();
+  return normaliseEmbeddedIpv4(ipaddr.parse(addr)).toNormalizedString();
+}
+
+function refreshOwnAddresses(): Promise<void> {
+  const refresh = (async () => {
+    try {
+      ownAddresses = new Set(
+        (await ownAddressResolver!()).map(normaliseAddress),
+      );
+      ownAddressesAt = Date.now();
+    } catch (e) {
+      // Keep the last known set; before any success, callers fail closed.
+      console.warn(`[ssrf] own database addresses not refreshed: ${e}`);
+    }
+  })();
+  ownAddressRefresh = refresh;
+  void refresh.finally(() => {
+    if (ownAddressRefresh === refresh) ownAddressRefresh = undefined;
+  });
+  return refresh;
+}
+
+async function currentOwnAddresses(): Promise<Set<string>> {
+  if (Date.now() - ownAddressesAt > OWN_ADDRESS_TTL_MS) {
+    const refresh = ownAddressRefresh ?? refreshOwnAddresses();
+    // Only the first load is waited on; slow DNS must not stall every query.
+    if (!ownAddressesAt) await refresh;
+  }
+  if (!ownAddressesAt) throw new Error('own database addresses unknown');
+  return ownAddresses;
+}
+
+/** A host literal that is one of NocoDB's own database addresses (or not yet known). */
+export function isOwnDbAddressLiteral(host: unknown): boolean {
+  if (!ownAddressResolver || typeof host !== 'string' || net.isIP(host) === 0) {
+    return false;
+  }
+  if (Date.now() - ownAddressesAt > OWN_ADDRESS_TTL_MS) {
+    void currentOwnAddresses().catch(() => undefined);
+  }
+  return !ownAddressesAt || ownAddresses.has(normaliseAddress(host));
+}
+
 /**
  * Drop-in replacement for dns.lookup that rejects any resolution landing in a
- * blocked range. Handles Happy-Eyeballs (`options.all === true` → array) and the
- * single-address form. Fails closed: if ANY returned address is blocked, the
- * whole lookup errors.
+ * blocked range, or on one of NocoDB's own database addresses (cloud). Handles
+ * Happy-Eyeballs (`options.all === true` → array) and the single-address form.
+ * Fails closed: if ANY returned address is blocked, the whole lookup errors.
  */
 export const validatingLookup: net.LookupFunction = (
   hostname,
@@ -132,7 +321,19 @@ export const validatingLookup: net.LookupFunction = (
       }
     }
 
-    callback(null, address, family);
+    if (!ownAddressResolver) return callback(null, address, family);
+    currentOwnAddresses().then(
+      (own) => {
+        if (records.some((r) => own.has(normaliseAddress(r.address)))) {
+          console.warn(
+            `[ssrf] blocked DB connection: ${hostname} resolved to a NocoDB database`,
+          );
+          return callback(blockedError(), '', 0);
+        }
+        callback(null, address, family);
+      },
+      () => callback(blockedError(), '', 0),
+    );
   });
 };
 
@@ -171,7 +372,7 @@ function pgStreamFactory(): () => net.Socket {
       if (
         typeof opts.host === 'string' &&
         net.isIP(opts.host) &&
-        isBlockedIp(opts.host)
+        (isBlockedIp(opts.host) || isOwnDbAddressLiteral(opts.host))
       ) {
         console.warn(
           `[ssrf] blocked DB connection: internal IP literal ${opts.host}`,
@@ -217,7 +418,7 @@ function mysql2StreamFactory(): (opts: Mysql2StreamOpts) => net.Socket {
     if (
       typeof cfg.host === 'string' &&
       net.isIP(cfg.host) &&
-      isBlockedIp(cfg.host)
+      (isBlockedIp(cfg.host) || isOwnDbAddressLiteral(cfg.host))
     ) {
       console.warn(
         `[ssrf] blocked DB connection: internal IP literal ${cfg.host}`,
@@ -257,7 +458,10 @@ function tediousConnector(): (
 ) => Promise<net.Socket> {
   return (opts, _lookup, signal) =>
     new Promise((resolve, reject) => {
-      if (net.isIP(opts.host) && isBlockedIp(opts.host)) {
+      if (
+        net.isIP(opts.host) &&
+        (isBlockedIp(opts.host) || isOwnDbAddressLiteral(opts.host))
+      ) {
         console.warn(
           `[ssrf] blocked DB connection: internal IP literal ${opts.host}`,
         );
@@ -400,4 +604,16 @@ export function applyDbSsrfProtection<
   if (stream) conn.stream = stream;
 
   return config;
+}
+
+/**
+ * Own DB addresses sent with each sql-executor request, which refuses them at
+ * connect time. undefined when the check is off (self-hosted). Throws while the
+ * set is still unknown, so the request fails closed.
+ */
+export async function ownDbAddressesForExecutor(): Promise<
+  string[] | undefined
+> {
+  if (!ownAddressResolver) return undefined;
+  return [...(await currentOwnAddresses())];
 }

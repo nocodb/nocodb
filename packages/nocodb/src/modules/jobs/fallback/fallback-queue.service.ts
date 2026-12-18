@@ -6,6 +6,7 @@ import { JobsEventService } from '~/modules/jobs/jobs-event.service';
 import { JobStatus } from '~/interface/Jobs';
 import { JobsMap } from '~/modules/jobs/jobs-map.service';
 import { ncTrace } from '~/helpers/ncTrace';
+import Noco from '~/Noco';
 
 export interface Job {
   id: string;
@@ -141,6 +142,9 @@ export class QueueService {
     data: any,
     opts?: { jobId?: string; delay?: number; repeat?: { cron: string } },
   ) {
+    // Every job reaches this queue, the recurring ones registered at start included.
+    if (!Noco.host.jobs) return null;
+
     // Bull's Queue#add supports the two-arg form add(data, opts), and the
     // repeat-job registrations (workflow + agent pollers) use it. On this
     // fallback the payload then lands in `name` and the options in `data`,

@@ -1,3 +1,4 @@
+import { Readable } from 'stream';
 import { Injectable, Logger } from '@nestjs/common';
 import { createMcpHandler, McpServer } from '@modelcontextprotocol/server';
 import { toNodeHandler } from '@modelcontextprotocol/node';
@@ -84,6 +85,11 @@ const INLINE_IMAGE_MIME_TYPES = [
   'image/webp',
 ];
 const MAX_INLINE_IMAGE_BYTES = 5 * 1024 * 1024;
+// readAttachment buffers each file it turns into text and answers with all of
+// that text, so the call is bounded: a file count, and a byte budget shared by
+// its text files.
+const MAX_READ_ATTACHMENT_FILES = 10;
+const MAX_TEXT_ATTACHMENT_BYTES = 20 * 1024 * 1024;
 
 // Null once the stream passes `maxBytes`; the stream is destroyed then.
 async function streamToBuffer(
@@ -592,7 +598,10 @@ export class McpService {
                   error: 'An attachment needs a `url` or a `path`',
                 }),
             )
-            .describe('Array of attachment objects from NocoDB'),
+            .max(MAX_READ_ATTACHMENT_FILES)
+            .describe(
+              `Array of attachment objects from NocoDB, at most ${MAX_READ_ATTACHMENT_FILES} per call`,
+            ),
         },
         annotations: {
           title: 'Read Attachments',
@@ -609,6 +618,11 @@ export class McpService {
           async (target) => {
             if (!files || files.length === 0) {
               NcError.badRequest('No attachments provided');
+            }
+            if (files.length > MAX_READ_ATTACHMENT_FILES) {
+              NcError.badRequest(
+                `At most ${MAX_READ_ATTACHMENT_FILES} attachments can be read per call`,
+              );
             }
 
             const storageAdapter = await NcPluginMgrv2.storageAdapter();
@@ -642,129 +656,160 @@ export class McpService {
                 : 'its attachment URL';
             };
 
-            const results = await Promise.all(
-              files.map(async (file) => {
-                try {
-                  if (!file.path && !file.url) {
-                    return {
-                      title: file.title || 'Unknown file',
-                      error: 'No path or URL available for this attachment',
-                    };
-                  }
+            let textBudget = MAX_TEXT_ATTACHMENT_BYTES;
 
-                  // Read and sign only the value checked below: `path` wins
-                  // when present, so an unrecorded path can't ride on a
-                  // recorded url.
-                  const source: { path?: string; url?: string } = file.path
-                    ? { path: file.path }
-                    : { url: file.url ?? undefined };
+            const readFile = async (
+              file: (typeof files)[number],
+            ): Promise<{
+              title: string;
+              mimeType?: string;
+              size?: number | null;
+              content?: string | null;
+              images?: unknown[];
+              image?: string;
+              error?: string | null;
+            }> => {
+              try {
+                if (!file.path && !file.url) {
+                  return {
+                    title: file.title || 'Unknown file',
+                    error: 'No path or URL available for this attachment',
+                  };
+                }
 
-                  const relativePath = await resolveReadableAttachmentPath(
-                    target.context,
-                    source,
-                    storageAdapter,
+                // Read and sign only the value checked below: `path` wins
+                // when present, so an unrecorded path can't ride on a
+                // recorded url.
+                const source: { path?: string; url?: string } = file.path
+                  ? { path: file.path }
+                  : { url: file.url ?? undefined };
+
+                const relativePath = await resolveReadableAttachmentPath(
+                  target.context,
+                  source,
+                  storageAdapter,
+                );
+
+                if (!relativePath) {
+                  return {
+                    title: file.title || 'Unknown file',
+                    error: 'Attachment is not accessible from this MCP context',
+                  };
+                }
+
+                const mimeType =
+                  file.mimeType || file.mimetype || 'application/octet-stream';
+
+                const isInlineImage =
+                  INLINE_IMAGE_MIME_TYPES.includes(mimeType);
+
+                const imageTooLarge = async () => ({
+                  title: file.title || 'Unknown file',
+                  mimeType,
+                  size: file.size,
+                  error:
+                    `Image is larger than ${
+                      MAX_INLINE_IMAGE_BYTES / (1024 * 1024)
+                    } MB and is not returned inline. ` +
+                    `Download it from: ${await downloadUrl(
+                      source,
+                      file.title,
+                      mimeType,
+                    )}`,
+                });
+
+                if (
+                  isInlineImage &&
+                  Number(file.size) > MAX_INLINE_IMAGE_BYTES
+                ) {
+                  return imageTooLarge();
+                }
+
+                const stream = await storageAdapter.fileReadByStream(
+                  relativePath,
+                );
+                if (!stream) {
+                  return {
+                    title: file.title || 'Unknown file',
+                    error: 'Failed to read file stream',
+                  };
+                }
+
+                // Images go back as image content. Serialized as text they
+                // come out as garbled UTF-8.
+                if (isInlineImage) {
+                  // `size` is client-supplied, so cap the read as well.
+                  const bytes = await streamToBuffer(
+                    stream,
+                    MAX_INLINE_IMAGE_BYTES,
                   );
+                  if (!bytes) return imageTooLarge();
+                  return {
+                    title: file.title || 'Unknown file',
+                    mimeType,
+                    size: file.size,
+                    image: bytes.toString('base64'),
+                    error: null,
+                  };
+                }
 
-                  if (!relativePath) {
-                    return {
-                      title: file.title || 'Unknown file',
-                      error:
-                        'Attachment is not accessible from this MCP context',
-                    };
-                  }
-
-                  const mimeType =
-                    file.mimeType ||
-                    file.mimetype ||
-                    'application/octet-stream';
-
-                  const isInlineImage =
-                    INLINE_IMAGE_MIME_TYPES.includes(mimeType);
-
-                  const imageTooLarge = async () => ({
+                const bytes = await streamToBuffer(stream, textBudget);
+                if (!bytes) {
+                  return {
                     title: file.title || 'Unknown file',
                     mimeType,
                     size: file.size,
                     error:
-                      `Image is larger than ${
-                        MAX_INLINE_IMAGE_BYTES / (1024 * 1024)
-                      } MB and is not returned inline. ` +
+                      `One call reads at most ${
+                        MAX_TEXT_ATTACHMENT_BYTES / (1024 * 1024)
+                      } MB of text files, and this file goes past that. ` +
                       `Download it from: ${await downloadUrl(
                         source,
                         file.title,
                         mimeType,
                       )}`,
-                  });
-
-                  if (
-                    isInlineImage &&
-                    Number(file.size) > MAX_INLINE_IMAGE_BYTES
-                  ) {
-                    return imageTooLarge();
-                  }
-
-                  const stream = await storageAdapter.fileReadByStream(
-                    relativePath,
-                  );
-                  if (!stream) {
-                    return {
-                      title: file.title || 'Unknown file',
-                      error: 'Failed to read file stream',
-                    };
-                  }
-
-                  // Images go back as image content. Serialized as text they
-                  // come out as garbled UTF-8.
-                  if (isInlineImage) {
-                    // `size` is client-supplied, so cap the read as well.
-                    const bytes = await streamToBuffer(
-                      stream,
-                      MAX_INLINE_IMAGE_BYTES,
-                    );
-                    if (!bytes) return imageTooLarge();
-                    return {
-                      title: file.title || 'Unknown file',
-                      mimeType,
-                      size: file.size,
-                      image: bytes.toString('base64'),
-                      error: null,
-                    };
-                  }
-
-                  const serialized = await serialize(
-                    mimeType,
-                    stream,
-                    `Could not process file: ${file.title || 'Unknown file'}`,
-                  );
-
-                  const hasContent =
-                    serialized.text &&
-                    serialized.text !== '@file_not_supported' &&
-                    !looksBinary(serialized.text);
-
-                  return {
-                    title: file.title || 'Unknown file',
-                    mimeType,
-                    size: file.size,
-                    content: hasContent ? serialized.text : null,
-                    images: serialized.images,
-                    error: hasContent
-                      ? null
-                      : `Could not extract text from this ${mimeType} file (binary content is not returned). ` +
-                        `Download it from: ${await downloadUrl(
-                          source,
-                          file.title,
-                          mimeType,
-                        )}`,
-                  };
-                } catch (error) {
-                  return {
-                    title: file.title || 'Unknown file',
-                    error: `Error processing file: ${error.message}`,
                   };
                 }
-              }),
-            );
+
+                textBudget -= bytes.length;
+
+                const serialized = await serialize(
+                  mimeType,
+                  Readable.from([bytes]),
+                  `Could not process file: ${file.title || 'Unknown file'}`,
+                );
+
+                const hasContent =
+                  serialized.text &&
+                  serialized.text !== '@file_not_supported' &&
+                  !looksBinary(serialized.text);
+
+                return {
+                  title: file.title || 'Unknown file',
+                  mimeType,
+                  size: file.size,
+                  content: hasContent ? serialized.text : null,
+                  images: serialized.images,
+                  error: hasContent
+                    ? null
+                    : `Could not extract text from this ${mimeType} file (binary content is not returned). ` +
+                      `Download it from: ${await downloadUrl(
+                        source,
+                        file.title,
+                        mimeType,
+                      )}`,
+                };
+              } catch (error) {
+                return {
+                  title: file.title || 'Unknown file',
+                  error: `Error processing file: ${error.message}`,
+                };
+              }
+            };
+
+            // One at a time: the text budget is shared, and one raw file is held at once.
+            const results: Awaited<ReturnType<typeof readFile>>[] = [];
+            for (const file of files) results.push(await readFile(file));
 
             // Compile all content into one response
             const successfulResults = results.filter((r) => r.content);

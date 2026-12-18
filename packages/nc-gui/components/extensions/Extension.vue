@@ -107,11 +107,16 @@ onMounted(() => {
 
 // close fullscreen on escape key press
 useEventListener('keydown', (e) => {
+  if (e.key !== 'Escape') return
+
+  // A dialog or popup opened from the extension takes the press first
+  if (isEscapeHandledByModal(e) || isPortalledOverlayActive()) return
+
   // Check if the event target or its closest parent is an input, select, or textarea
   const isFormElement = (e?.target as HTMLElement)?.closest('input, select, textarea')
 
-  // If the target is not a form element and the key is 'Escape', close fullscreen
-  if (e.key === 'Escape' && !isFormElement) {
+  // If the target is not a form element, close fullscreen
+  if (!isFormElement) {
     fullscreen.value = false
   }
 })

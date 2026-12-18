@@ -121,6 +121,9 @@ importers:
       nocodb-sdk:
         specifier: file:../../nocodb-sdk
         version: file:../nocodb-sdk(vue@3.5.43(typescript@7.0.2))
+      undici:
+        specifier: ^7.30.1
+        version: 7.30.1
       zod:
         specifier: 4.6.6
         version: 4.6.6

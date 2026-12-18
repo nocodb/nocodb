@@ -132,6 +132,16 @@ export const FILTER_FROM_CONFIG: unique symbol = Symbol.for(
   'nc_filter_from_config',
 );
 
+// The source row a cross-table dynamic filter compares against, set by
+// replaceDynamicFieldWithValue. Symbol keys so request JSON can't pin a row.
+export const FILTER_CROSS_TABLE_ROW_ID: unique symbol = Symbol.for(
+  'nc_filter_cross_table_row_id',
+);
+// The unsaved source row's link values, when it has no pk yet.
+export const FILTER_CROSS_TABLE_ROW_DATA: unique symbol = Symbol.for(
+  'nc_filter_cross_table_row_data',
+);
+
 export function markConfigFilters<T extends Filter>(filters: T[]): T[] {
   for (const filter of filters ?? []) {
     if (!filter) continue;
@@ -147,6 +157,8 @@ export default class Filter implements FilterType {
   [FILTER_STORED_BASE]?: string;
   [FILTER_ENFORCED]?: boolean;
   [FILTER_FROM_CONFIG]?: boolean;
+  [FILTER_CROSS_TABLE_ROW_ID]?: string;
+  [FILTER_CROSS_TABLE_ROW_DATA]?: Record<string, any>;
 
   [FILTER_RAW_CLAUSE]?: FilterRawClause;
 
@@ -164,13 +176,6 @@ export default class Filter implements FilterType {
   fk_rls_policy_id?: string;
   fk_button_col_id?: string;
   fk_widget_id?: string;
-
-  // Set by replaceDynamicFieldWithValue (EE) when fk_value_col_id points to a
-  // cross-table column. Carries the source/parent row PK so conditionV2 can
-  // build an EXISTS subquery filtered to that specific row.
-  _crossTableRowId?: string;
-  // Unsaved source row (no PK yet): its link values, sent by the picker.
-  _crossTableRowData?: Record<string, any>;
   // Runtime-only: text eq/neq compares ignoring case. Set by the app-action
   // query path for caller-supplied filters, honoured only inside
   // `runWithCaseInsensitiveFilters`; never persisted.

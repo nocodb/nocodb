@@ -10,6 +10,7 @@ import {
 } from '~/utils/ssrf';
 import { isBlockedIp } from '~/helpers/dbSsrfLookup';
 import { isCloud } from '~/utils';
+import { getOwnDbConfigs } from '~/helpers/ownDbHosts';
 
 /** SSL config keys that point at a server-side file rather than inline contents. */
 const SSL_FILE_PATH_KEYS = [
@@ -224,10 +225,11 @@ function collectDbConnectionTargets(config: unknown): DbConnectionTargets {
     else targets.invalid = true;
   };
 
-  // pg-connection-string copies every query param onto the config and fills
-  // `host` from the URL only when no `host`/`hostaddr` param is present, so a
-  // param wins; `hostaddr` is the literal address pg dials. mysql/mssql take
-  // `socketPath`/`server` the same way. No host means the driver default.
+  // pg-connection-string copies every query param onto the config (the last
+  // of a repeated one wins) and fills `host` from the URL only when no `host`
+  // param is set; pg ignores `hostaddr`. Other drivers may read either, so
+  // every candidate is checked. mysql/mssql take `socketPath`/`server` the
+  // same way. No host means the driver default.
   const addDsn = (dsn: string) => {
     const trimmed = dsn.trim();
     if (trimmed.startsWith('/')) return addSocket(trimmed);
@@ -248,11 +250,11 @@ function collectDbConnectionTargets(config: unknown): DbConnectionTargets {
     } catch {
       targets.invalid = true;
     }
-    addHost(
-      params.get('hostaddr') ?? params.get('host') ?? (hostname || 'localhost'),
-    );
-    addHost(params.get('server'));
-    addSocket(params.get('socketPath'));
+    for (const key of ['host', 'hostaddr', 'server']) {
+      for (const value of params.getAll(key)) addHost(value);
+    }
+    addHost(hostname || 'localhost');
+    for (const value of params.getAll('socketPath')) addSocket(value);
   };
 
   // EZConnect (`[tcp[s]://]host[:port][/service][?https_proxy=…]`, comma lists)
@@ -438,8 +440,258 @@ export async function validateChangedDbConnectionTargets(
   incoming: unknown,
   stored: unknown,
 ): Promise<void> {
-  if (stored && !hasDbTargetChanged(stored, incoming)) return;
+  if (stored && !hasDbTargetChanged(stored, incoming)) {
+    // Neon's endpoint option and password prefix aren't target fields.
+    await validateNotOwnDb(incoming);
+    return;
+  }
   await validateDbConnectionTargets(incoming);
+}
+
+function normalizeDbHost(host: string): string {
+  return host
+    .trim()
+    .toLowerCase()
+    .replace(/^\[|\]$/g, '')
+    .replace(/\.$/, '');
+}
+
+/** `ep-foo-123` for `ep-foo-123[-pooler].<region>.aws.neon.tech`. */
+function neonEndpointId(host: string): string | undefined {
+  const h = normalizeDbHost(host);
+  if (!/\.neon\.(tech|build)$/.test(h)) return;
+  return h.split('.')[0].replace(/-pooler$/, '');
+}
+
+// Neon routes by `endpoint=<id>` (or its `project=` alias) in `options` or a
+// password prefix, whatever the host, so a user host can't pick the endpoint.
+const NEON_ENDPOINT_OPTION = /(endpoint|project)\s*(=|%3d)/i;
+const NEON_ENDPOINT_PASSWORD = /^\s*(endpoint|project)\s*=/i;
+
+/**
+ * TLS server names a config sets, checked as hosts. pg keeps a user
+ * `ssl.servername` when the host is an IP, and Neon routes by SNI, so the name
+ * picks the endpoint.
+ */
+function collectTlsServernames(config: unknown): {
+  names: string[];
+  invalid: boolean;
+} {
+  const result = { names: [] as string[], invalid: false };
+
+  const visit = (node: unknown, depth: number) => {
+    if (!node || typeof node !== 'object' || depth > 3) return;
+    const n = node as Record<string, any>;
+    const servername = n.ssl?.servername;
+    if (servername !== undefined && servername !== null && servername !== '') {
+      if (typeof servername === 'string') result.names.push(servername);
+      else result.invalid = true;
+    }
+    visit(n.connection, depth + 1);
+  };
+
+  visit((config as any)?.connection, 0);
+  return result;
+}
+
+/** True when a config sets `hostaddr`, as a field or a DSN param. */
+function hasHostaddr(config: unknown): boolean {
+  const visit = (node: unknown, depth: number): boolean => {
+    if (!node || depth > 3) return false;
+    if (typeof node === 'string') {
+      return !!parseDsn(node)?.searchParams.has('hostaddr');
+    }
+    if (typeof node !== 'object') return false;
+    const n = node as Record<string, any>;
+    return (
+      (n.hostaddr !== undefined && n.hostaddr !== null && n.hostaddr !== '') ||
+      (typeof n.connectionString === 'string' &&
+        visit(n.connectionString, depth)) ||
+      (typeof n.uri === 'string' && visit(n.uri, depth)) ||
+      visit(n.connection, depth + 1)
+    );
+  };
+  return visit((config as any)?.connection, 0);
+}
+
+function hasNeonEndpointOption(config: unknown): boolean {
+  const flagged = (options: unknown, password: unknown) =>
+    (typeof options === 'string' && NEON_ENDPOINT_OPTION.test(options)) ||
+    (typeof password === 'string' && NEON_ENDPOINT_PASSWORD.test(password));
+
+  const visitDsn = (dsn: string): boolean => {
+    const url = parseDsn(dsn);
+    if (url) {
+      let password = url.password;
+      try {
+        password = decodeURIComponent(password);
+      } catch {
+        // Keep the raw value.
+      }
+      if (flagged(url.searchParams.get('options'), password)) return true;
+    }
+    try {
+      const parsed = parseKnexConnection(dsn).connection as any;
+      return !!parsed && flagged(parsed.options, parsed.password);
+    } catch {
+      return NEON_ENDPOINT_OPTION.test(dsn);
+    }
+  };
+
+  const visit = (node: unknown, depth: number): boolean => {
+    if (!node || depth > 3) return false;
+    if (typeof node === 'string') return visitDsn(node);
+    if (typeof node !== 'object') return false;
+    const n = node as Record<string, any>;
+    return (
+      flagged(n.options, n.password) ||
+      (typeof n.connectionString === 'string' &&
+        visitDsn(n.connectionString)) ||
+      (typeof n.uri === 'string' && visitDsn(n.uri)) ||
+      visit(n.connection, depth + 1)
+    );
+  };
+
+  return visit((config as any)?.connection, 0);
+}
+
+/**
+ * Cloud only: reject connections to NocoDB's own databases (meta, data,
+ * satellites, tenant db servers) by host or Neon endpoint id, and any Neon
+ * `endpoint=` override. Not bypassed by the SSRF env switches.
+ */
+export async function validateNotOwnDb(config: unknown): Promise<void> {
+  if (!isCloud) return;
+
+  if (hasNeonEndpointOption(config) || hasHostaddr(config)) {
+    NcError.badRequest(internalDbHostBlockedMessage());
+  }
+
+  const servernames = collectTlsServernames(config);
+  if (servernames.invalid) {
+    NcError.badRequest(internalDbHostBlockedMessage());
+  }
+
+  if (
+    await isOwnDbHost([
+      ...extractDbConnectionHosts(config),
+      ...servernames.names,
+    ])
+  ) {
+    NcError.badRequest(internalDbHostBlockedMessage());
+  }
+}
+
+/** True when any host is one of NocoDB's own databases, by name or Neon endpoint id. */
+export async function isOwnDbHost(hosts: unknown[]): Promise<boolean> {
+  const userHosts = hosts
+    .flatMap((h) => (typeof h === 'string' ? h.split(',') : []))
+    .map(normalizeDbHost)
+    .filter(Boolean);
+  if (!userHosts.length) return false;
+
+  const ownHosts = new Set<string>();
+  const ownEndpoints = new Set<string>();
+  for (const own of await getOwnDbConfigs()) {
+    if (!own) continue;
+    for (const entry of extractDbConnectionHosts(own).flatMap((h) =>
+      h.split(','),
+    )) {
+      const host = normalizeDbHost(entry);
+      if (!host || host === 'localhost') continue;
+      ownHosts.add(host);
+      const endpoint = neonEndpointId(host);
+      if (endpoint) ownEndpoints.add(endpoint);
+    }
+  }
+
+  return userHosts.some((host) => {
+    const endpoint = neonEndpointId(host);
+    return ownHosts.has(host) || (!!endpoint && ownEndpoints.has(endpoint));
+  });
+}
+
+// Last addresses seen per own host, kept when a later lookup fails.
+const ownHostAddresses = new Map<string, string[]>();
+const ownHostWarnedAt = new Map<string, number>();
+const OWN_HOST_WARN_INTERVAL_MS = 10 * 60_000;
+// Bounds the first load, which connections wait on.
+const OWN_HOST_LOOKUP_TIMEOUT_MS = 5_000;
+
+function lookupOwnHost(host: string) {
+  let timer: NodeJS.Timeout | undefined;
+  const timeout = new Promise<never>((_, reject) => {
+    timer = setTimeout(
+      () => reject(new Error('lookup timed out')),
+      OWN_HOST_LOOKUP_TIMEOUT_MS,
+    );
+  });
+  return Promise.race([dns.lookup(host, { all: true }), timeout]).finally(() =>
+    clearTimeout(timer),
+  );
+}
+
+const SHARED_IP_HOST = /\.clickhouse\.cloud$/i;
+
+/**
+ * Addresses NocoDB's own database hosts resolve to, for the connect-time check.
+ * Neon and ClickHouse Cloud addresses are shared with other customers, so they
+ * are left out; the host name, endpoint and TLS server name checks cover those.
+ * Throws when no host resolves and none has a known address, so the caller
+ * keeps its last set.
+ */
+export async function resolveOwnDbAddresses(): Promise<string[]> {
+  const hosts = new Set<string>();
+  for (const own of await getOwnDbConfigs({ skipUnreadable: true })) {
+    if (!own) continue;
+    for (const entry of extractDbConnectionHosts(own).flatMap((h) =>
+      h.split(','),
+    )) {
+      const host = normalizeDbHost(entry);
+      if (
+        !host ||
+        host === 'localhost' ||
+        neonEndpointId(host) ||
+        SHARED_IP_HOST.test(host)
+      ) {
+        continue;
+      }
+      hosts.add(host);
+    }
+  }
+  for (const host of ownHostAddresses.keys()) {
+    if (!hosts.has(host)) ownHostAddresses.delete(host);
+  }
+  if (!hosts.size) return [];
+
+  await Promise.all(
+    [...hosts].map(async (host) => {
+      try {
+        const records = await lookupOwnHost(host);
+        ownHostAddresses.set(
+          host,
+          records.map((r) => r.address),
+        );
+      } catch (e) {
+        warnOwnHostLookup(host, e);
+      }
+    }),
+  );
+
+  // A host that never resolved is skipped, not failed closed: a stale
+  // nc_db_servers hostname must not take down every customer connection.
+  const known = [...hosts].filter((host) => ownHostAddresses.has(host));
+  if (!known.length) throw new Error('no NocoDB database host resolves');
+  return known.flatMap((host) => ownHostAddresses.get(host)!);
+}
+
+function warnOwnHostLookup(host: string, e: unknown): void {
+  const now = Date.now();
+  if (now - (ownHostWarnedAt.get(host) ?? 0) < OWN_HOST_WARN_INTERVAL_MS) {
+    return;
+  }
+  ownHostWarnedAt.set(host, now);
+  console.warn(`[ssrf] own database host ${host} not resolved: ${e}`);
 }
 
 // The clients SqlClientFactory (CE + EE) connects with; knex accepts more
@@ -492,6 +744,7 @@ export async function validateDbConnectionTargets(
   const connection = (config as any)?.connection;
   validateDbConnectionSslPaths(connection?.ssl);
   validateDbConnectionSslPaths(connection?.connection?.ssl);
+  await validateNotOwnDb(config);
 
   if (!isSsrfProtectionEnabled({ source: OperationSource.EXTERNAL_DBS }))
     return;

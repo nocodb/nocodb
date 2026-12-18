@@ -242,3 +242,46 @@ describe('DecimalHelper', () => {
     });
   });
 });
+
+describe('DecimalHelper.populateFillHandle', () => {
+  const helper = new DecimalHelper();
+  const column = (separator: SeparatorType) =>
+    ({ meta: JSON.stringify({ separator, precision: 2 }) } as any);
+  // the grid hands the fill handle the cells as display text ("1,000"),
+  // then saves each filled value through serializeValue
+  const fill = (
+    separator: SeparatorType,
+    values: number[],
+    numberOfRows: number
+  ) => {
+    const params = {
+      col: column(separator),
+      skipAbbreviation: true,
+      isMultipleCellPaste: true,
+    } as any;
+    return helper
+      .populateFillHandle({
+        column: params.col,
+        highlightedData: values.map((value) =>
+          helper.parseValue(value, params)
+        ),
+        numberOfRows,
+      })
+      .map((value) => helper.serializeValue(value, params));
+  };
+
+  it.each([
+    SeparatorType.NonePeriod,
+    SeparatorType.CommaPeriod,
+    SeparatorType.PeriodComma,
+    SeparatorType.SpaceComma,
+  ])('continues the series with separator %s', (separator) => {
+    expect(fill(separator, [1500.5, 3000], 5)).toEqual([4499.5, 5999, 7498.5]);
+  });
+
+  it('repeats a single value', () => {
+    expect(fill(SeparatorType.CommaPeriod, [1500.5], 3)).toEqual([
+      1500.5, 1500.5,
+    ]);
+  });
+});

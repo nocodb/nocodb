@@ -192,6 +192,32 @@ export function populateFillHandleStringNumber({
   return result;
 }
 
+// Number and Decimal cells reach the fill handle as display text ("1,000", "1.500,50").
+// Fill on the numeric values and write numbers back, so the separator does not matter.
+export function populateFillHandleNumber({
+  toNumber,
+  ...params
+}: {
+  column: ColumnType;
+  highlightedData: any[];
+  numberOfRows: number;
+  toNumber: (value: string) => unknown;
+}) {
+  const highlightedData = params.highlightedData.map((value) => {
+    if (typeof value !== 'string' || value === '') return value;
+    const numberValue = toNumber(value);
+    return ncIsNumber(numberValue) ? numberValue : value;
+  });
+  return populateFillHandleStringNumber({ ...params, highlightedData }).map(
+    // a plain "4499.5" would be misread by a column whose decimal separator is a comma;
+    // keep anything that does not round-trip (e.g. an integer past 2^53) as it is
+    (value) =>
+      typeof value === 'string' && String(Number(value)) === value
+        ? Number(value)
+        : value
+  );
+}
+
 // simply copy the value repeatedly
 export function populateFillHandleStrictCopy({
   highlightedData,

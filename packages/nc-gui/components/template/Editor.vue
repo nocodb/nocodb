@@ -584,7 +584,7 @@ function lossyNumberResult(value: unknown, column: ColumnType): { stored: unknow
   const text = String(value).trim()
   if (text === '') return
 
-  // Values JS reads as numbers can still change on import (1e3 → 13, 1.5 → 1 in a Number field)
+  // Values JS reads as numbers can still change on import (1.5 → 1 in a Number field)
   const stored = serializeImportValue(value, column)
   if (stored === null || stored === undefined) return { stored }
   if (!isNaN(+text) && +text === +stored) return

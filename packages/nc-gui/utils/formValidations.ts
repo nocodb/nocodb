@@ -103,6 +103,19 @@ export const requiredFieldValidatorFn = (value: unknown) => {
   return !!String(value).length
 }
 
+// Toast for a failed form submit: mention required fields only when a required check failed.
+export const getFormValidationErrorMessage = (errorFields: { errors?: string[] }[] = []) => {
+  const { t } = getI18n().global
+
+  const requiredFieldError = t('msg.error.fieldRequired')
+
+  if (errorFields.some((field) => field.errors?.includes(requiredFieldError))) {
+    return t('msg.error.someOfTheRequiredFieldsAreEmpty')
+  }
+
+  return t('msg.error.someFieldsHaveInvalidValues')
+}
+
 export const isEmptyValidatorValue = (v: Validation) => {
   if (v.type === StringValidationType.Regex) {
     return v.type && typeof v.regex === 'string' ? !v.regex.trim() : v.regex === null

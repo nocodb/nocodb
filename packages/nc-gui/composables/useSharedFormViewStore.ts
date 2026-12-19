@@ -556,7 +556,7 @@ const [useProvideSharedFormStore, useSharedFormStore] = useInjectionState((share
       console.error('Error occurred while validating all fields:', e)
 
       if (e?.errorFields?.length) {
-        message.error(t('msg.error.someOfTheRequiredFieldsAreEmpty'))
+        message.error(getFormValidationErrorMessage(e.errorFields))
         scrollToFirstInvalidField()
         return false
       }

@@ -435,7 +435,7 @@ async function submitForm() {
     console.error(e)
 
     if (e?.errorFields?.length) {
-      message.error(t('msg.error.someOfTheRequiredFieldsAreEmpty'))
+      message.error(getFormValidationErrorMessage(e.errorFields))
       isFormSubmitting.value = false
       return
     }

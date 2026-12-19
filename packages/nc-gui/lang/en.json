@@ -9774,6 +9774,7 @@
       "fieldToParseImageData": "Field to parse image data",
       "sharedFormDropImageFile": "Download the image and upload the file instead",
       "someOfTheRequiredFieldsAreEmpty": "Some of the required fields are empty",
+      "someFieldsHaveInvalidValues": "Some fields have invalid values",
       "columnVisibilityUpdateFailed": "Failed to update field visibility",
       "unsupportedCharacter": "Unsupported character: {char}",
       "unsupportedCharacters": "Unsupported characters: {char}",

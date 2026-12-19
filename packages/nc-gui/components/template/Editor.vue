@@ -679,6 +679,8 @@ function fieldsValidation(record: Record<string, any>, tn: string) {
               let input = r[record.srcCn]
               if (typeof input === 'string') {
                 input = input.replace(/["']/g, '').toLowerCase().trim()
+                // an empty cell is imported as unchecked
+                if (input === '') return false
                 return !(
                   input === 'false' ||
                   input === 'no' ||

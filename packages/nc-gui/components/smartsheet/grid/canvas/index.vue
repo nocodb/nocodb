@@ -3515,10 +3515,33 @@ async function duplicateRow(context: { row: number; col: number; path: Array<num
   const sourceRow = cachedRows.value.get(context.row)
   if (!sourceRow) return
 
+  // The cached row only holds the fields this view loads, so read the full
+  // record to also copy the fields hidden in this view. Cached values win, so
+  // the visible fields are copied exactly as shown.
+  let fullRow = sourceRow.row
+  if (!isPublicView.value && !interfacePageDataApi && !sourceRow.row.__nc_rls_hidden) {
+    const rowId = extractPkFromRow(sourceRow.row, meta.value?.columns as ColumnType[])
+    if (rowId) {
+      try {
+        const record = await $api.dbTableRow.read(
+          NOCO,
+          meta.value?.base_id ?? (base.value?.id as string),
+          meta.value?.id as string,
+          encodeURIComponent(rowId),
+          { getHiddenColumn: true },
+        )
+        fullRow = { ...record, ...sourceRow.row }
+      } catch (e: any) {
+        message.error(await extractSdkResponseErrorMsg(e))
+        return
+      }
+    }
+  }
+
   // Clone the record's values (identity markers + system columns stripped) so the
   // insert creates a brand-new record. Prompts when the record holds links the copy
   // can't share, and returns null if that prompt was dismissed.
-  const clonedRow = await prepareDuplicateRowData(sourceRow.row, meta.value?.columns as ColumnType[])
+  const clonedRow = await prepareDuplicateRowData(fullRow, meta.value?.columns as ColumnType[])
   if (!clonedRow) return
 
   // Insert immediately below the source row. `before` is the pk of the row

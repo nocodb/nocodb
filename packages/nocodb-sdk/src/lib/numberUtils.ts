@@ -16,6 +16,47 @@ export const numberize = (value?: string | number) => {
   }
 };
 
+/**
+ * The Latin digit of a Unicode decimal digit (`\p{Nd}`), found from its code point alone:
+ * a decimal digit block is ten consecutive code points starting at zero, so the value is the
+ * digit's offset inside the run of adjacent decimal digits that contains it. No table of
+ * blocks to fall out of date. The offset is cached per code point, so a long value costs one
+ * walk per distinct digit, not one per digit.
+ */
+const digitOffsets = new Map<number, number>();
+
+const latinDigit = (codePoint: number): string => {
+  // the common case is already ASCII
+  if (codePoint >= 0x30 && codePoint <= 0x39) return String(codePoint - 0x30);
+  let offset = digitOffsets.get(codePoint);
+  if (offset === undefined) {
+    let blockStart = codePoint;
+    while (
+      blockStart > 0 &&
+      /\p{Nd}/u.test(String.fromCodePoint(blockStart - 1))
+    ) {
+      blockStart -= 1;
+    }
+    offset = (codePoint - blockStart) % 10;
+    digitOffsets.set(codePoint, offset);
+  }
+  return String(offset);
+};
+
+/**
+ * Fold a value written with another locale's numbers to the ASCII form the parser reads:
+ * every Unicode decimal digit becomes its Latin digit (Arabic-Indic `١٢٣`, Persian `۱۲۳`,
+ * Bengali `১২৩`, …), and the Arabic decimal and thousands marks become `.` and `,`.
+ *
+ * `\d` and `Number()` only know Latin digits, so without this a pasted `١٢٬٣٤٥٫٦` was
+ * stripped to an empty string and the cell was left blank.
+ */
+export const normalizeLocalizedDigits = (value: string): string =>
+  value
+    .replace(/\p{Nd}/gu, (digit) => latinDigit(digit.codePointAt(0)!))
+    .replace(/\u066B/g, '.') // ARABIC DECIMAL SEPARATOR
+    .replace(/\u066C/g, ','); // ARABIC THOUSANDS SEPARATOR
+
 export const roundTo = (num: unknown, precision = 1) => {
   if (!num || Number.isNaN(num)) return num;
   const factor = 10 ** precision;

@@ -6,9 +6,10 @@ import {
   serializeIntValue,
   serializeTimeValue,
 } from './serializer';
-import { parseCurrencyValue } from './parser';
+import { parseCurrencyValue, parseDecimalValue } from './parser';
 import { SeparatorType } from './common';
 import UITypes from '~/lib/UITypes';
+import { NumberHelper } from '../columns/Number';
 
 function makeParams(separator: SeparatorType) {
   return {
@@ -259,6 +260,280 @@ describe('serializeDecimalValue', () => {
         },
       } as any;
       expect(serializeDecimalValue('1.23', undefined, params)).toBe(1.23);
+    });
+  });
+  describe('localized digits', () => {
+    // A value can arrive with any locale's digits and marks. Fold them to ASCII before the
+    // separators are applied, or `١٢٬٣٤٥٫٦` is stripped to an empty string and the cell is left
+    // blank. A folded value is read as ASCII whatever the column is set to, because folding is
+    // what turned its marks into ',' and '.'. A value that arrived in ASCII keeps the column's
+    // separators, which for the Locale separator means the host's, so those cases pin the host.
+    const RealNumberFormat = Intl.NumberFormat;
+    // a spy left behind by a failing assertion would pin the host for the tests after it
+    afterEach(() => jest.restoreAllMocks());
+    const pinHost = (locale: string) =>
+      jest
+        .spyOn(Intl, 'NumberFormat')
+        .mockImplementation(
+          (locales?: any, options?: any) =>
+            new RealNumberFormat(locales ?? locale, options)
+        );
+
+    it('reads Arabic-Indic digits and the Arabic decimal separator', () => {
+      expect(
+        serializeDecimalValue(
+          '١٢٬٣٤٥٫٦',
+          undefined,
+          makeParams(SeparatorType.Locale)
+        )
+      ).toBe(12345.6);
+    });
+
+    it('reads Persian digits', () => {
+      expect(
+        serializeDecimalValue(
+          '۱۲٬۳۴۵٫۶',
+          undefined,
+          makeParams(SeparatorType.Locale)
+        )
+      ).toBe(12345.6);
+    });
+
+    it('reads Bengali digits', () => {
+      expect(
+        serializeDecimalValue(
+          '১২,৩৪৫.৬',
+          undefined,
+          makeParams(SeparatorType.Locale)
+        )
+      ).toBe(12345.6);
+    });
+
+    it('reads the formatter’s own ar/fa output instead of gluing it', () => {
+      // 12,345.6 written with the Arabic marks; stripping them as noise gave 123456
+      expect(
+        serializeDecimalValue(
+          '12٬345٫6',
+          undefined,
+          makeParams(SeparatorType.Locale)
+        )
+      ).toBe(12345.6);
+    });
+
+    it('keeps a negative sign and a fraction', () => {
+      expect(
+        serializeDecimalValue(
+          '-١٢٬٣٤٥٫٦٧',
+          undefined,
+          makeParams(SeparatorType.Locale)
+        )
+      ).toBe(-12345.67);
+    });
+
+    it('keeps an integer past 2^53 exact', () => {
+      expect(
+        new NumberHelper().serializeValue(
+          '٩٬٠٠٧٬١٩٩٬٢٥٤٬٧٤٠٬٩٩٣',
+          makeParams(SeparatorType.Locale)
+        )
+      ).toBe('9007199254740993');
+    });
+
+    it('reads a value carrying the Arabic marks as ASCII whatever the column is set to', () => {
+      // the folded marks say where the decimal is, and the column's own marks are not in the
+      // value any more, so the column's separator setting cannot change the reading
+      for (const separator of [
+        SeparatorType.Locale,
+        SeparatorType.PeriodComma,
+        SeparatorType.NoneComma,
+        SeparatorType.NonePeriod,
+        SeparatorType.SpaceComma,
+      ]) {
+        expect(
+          serializeDecimalValue('١٢٬٣٤٥٫٦', undefined, makeParams(separator))
+        ).toBe(12345.6);
+        expect(
+          serializeDecimalValue('١٢٬٣٤٥', undefined, makeParams(separator))
+        ).toBe(12345);
+        // a decimal and no grouping: a PeriodComma column would read the folded `12.5` as 125
+        expect(
+          serializeDecimalValue('١٢٫٥', undefined, makeParams(separator))
+        ).toBe(12.5);
+      }
+
+      // the integer helper folds before it looks at the column's thousand separator, so a
+      // decimal value is not glued into a bigint
+      expect(
+        new NumberHelper().serializeValue(
+          '١٢٬٣٤٥٫٦',
+          makeParams(SeparatorType.PeriodComma)
+        )
+      ).toBe(12345);
+    });
+
+    it('reads another language’s digits with the column’s own marks', () => {
+      // only the digits were folded here; the marks are the column's own, so they still say
+      // where the decimal is. On a Locale column there are no marks of its own to prefer, so
+      // the value is read as ASCII, and `١٢,٥` -> 125 is the old defect, left as it was.
+      for (const separator of [
+        SeparatorType.PeriodComma,
+        SeparatorType.NoneComma,
+        SeparatorType.SpaceComma,
+      ]) {
+        expect(
+          serializeDecimalValue('١٢,٥', undefined, makeParams(separator))
+        ).toBe(12.5);
+        expect(
+          serializeDecimalValue('١٢,٣٤٥', undefined, makeParams(separator))
+        ).toBe(12.345);
+        expect(
+          serializeDecimalValue('١٢٣٤,٥', undefined, makeParams(separator))
+        ).toBe(1234.5);
+      }
+      expect(
+        serializeDecimalValue(
+          '١٢.٣٤٥,٦',
+          undefined,
+          makeParams(SeparatorType.PeriodComma)
+        )
+      ).toBe(12345.6);
+      // the same reading the ASCII `12345.6` gets in that column, which is the point of folding
+      expect(
+        serializeDecimalValue(
+          '١٢٣٤٥.٦',
+          undefined,
+          makeParams(SeparatorType.PeriodComma)
+        )
+      ).toBe(123456);
+      expect(
+        serializeDecimalValue(
+          '١٢,٥',
+          undefined,
+          makeParams(SeparatorType.Locale)
+        )
+      ).toBe(125);
+    });
+
+    it('reads an integer the same way the decimal path does', () => {
+      // localized digits and no Arabic mark: the two paths share one condition, so an Integer
+      // column cannot drift from the decimal one, and a grouped integer past 2^53 keeps every
+      // digit on every host instead of rounding through Number()
+      for (const value of ['١٢,٣٤٥', '১২,৩৪৫', '۱۲,۳۴۵']) {
+        expect(
+          new NumberHelper().serializeValue(
+            value,
+            makeParams(SeparatorType.Locale)
+          )
+        ).toBe(12345);
+      }
+      expect(
+        new NumberHelper().serializeValue(
+          '٩,٠٠٧,١٩٩,٢٥٤,٧٤٠,٩٩٣',
+          makeParams(SeparatorType.Locale)
+        )
+      ).toBe('9007199254740993');
+    });
+
+    it('reads a localized value on a host that reads another language', () => {
+      const spy = pinHost('de-DE');
+      try {
+        expect(
+          serializeDecimalValue(
+            '١٢٬٣٤٥٫٦',
+            undefined,
+            makeParams(SeparatorType.Locale)
+          )
+        ).toBe(12345.6);
+        expect(
+          serializeDecimalValue(
+            '١٢٬٣٤٥٫٦',
+            undefined,
+            makeParams(SeparatorType.PeriodComma)
+          )
+        ).toBe(12345.6);
+      } finally {
+        spy.mockRestore();
+      }
+    });
+
+    it('reads an ASCII value with the host’s separators, not the column’s', () => {
+      const spy = pinHost('en-US');
+      try {
+        for (const [value, expected] of [
+          ['1,234', 1234],
+          ['1,500', 1500],
+          ['0,001', 1],
+          ['1.234', 1.234],
+          ['12.345,6', 12.3456],
+          ['1,234.5', 1234.5],
+          ['12,345.6', 12345.6],
+        ] as [string, number][]) {
+          expect(
+            serializeDecimalValue(
+              value,
+              undefined,
+              makeParams(SeparatorType.Locale)
+            )
+          ).toBe(expected);
+        }
+        // an ASCII value keeps the column's own separators, exactly as before: in this column
+        // the dot is the thousands mark, so 12.345,6 is 12345.6 and 1.234 is 1234
+        expect(
+          serializeDecimalValue(
+            '12.345,6',
+            undefined,
+            makeParams(SeparatorType.PeriodComma)
+          )
+        ).toBe(12345.6);
+        expect(
+          serializeDecimalValue(
+            '1.234',
+            undefined,
+            makeParams(SeparatorType.PeriodComma)
+          )
+        ).toBe(1234);
+      } finally {
+        spy.mockRestore();
+      }
+    });
+
+    it('follows the host when the host reads another language', () => {
+      // the same ASCII values where the host groups with U+066C and marks the decimal with U+066B
+      const spy = pinHost('ar-EG');
+      try {
+        for (const [value, expected] of [
+          ['1,234', 1234],
+          ['1.234', 1234],
+          ['12.345,6', 123456],
+          ['12,345.6', 123456],
+        ] as [string, number][]) {
+          expect(
+            serializeDecimalValue(
+              value,
+              undefined,
+              makeParams(SeparatorType.Locale)
+            )
+          ).toBe(expected);
+        }
+      } finally {
+        spy.mockRestore();
+      }
+    });
+
+    it('reads back what the display formatter wrote', () => {
+      const col = {
+        meta: JSON.stringify({ separator: SeparatorType.Locale }),
+      } as any;
+      for (const locale of ['ar-EG', 'fa-IR', 'bn-IN']) {
+        const shown = parseDecimalValue(12345.6, col, { locale });
+        expect(
+          serializeDecimalValue(
+            shown as string,
+            undefined,
+            makeParams(SeparatorType.Locale)
+          )
+        ).toBe(12345.6);
+      }
     });
   });
 });

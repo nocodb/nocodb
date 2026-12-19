@@ -114,11 +114,17 @@ export class DateHelper extends AbstractColumnHelper {
       } else {
         if (ncIsUndefined(modifier)) {
           const modifierInDays = currentData.diff(lastData, 'day');
-          if (modifierInDays > 354) {
+          // compare the size of the gap so a decreasing series is handled too,
+          // and fall back to a smaller scale when the gap is not a whole unit
+          const absModifierInDays = Math.abs(modifierInDays);
+          if (absModifierInDays > 354) {
             setModifierForScaleIfRound(currentData, lastData, 'year');
-          } else if (modifierInDays > 28) {
+          }
+          // a calendar month can be as short as 28 days
+          if (ncIsUndefined(modifier) && absModifierInDays >= 28) {
             setModifierForScaleIfRound(currentData, lastData, 'month');
-          } else {
+          }
+          if (ncIsUndefined(modifier)) {
             modifier = modifierInDays;
             scale = 'D';
           }

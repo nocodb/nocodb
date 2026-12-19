@@ -247,69 +247,36 @@ const sqlite3 = {
   },
   DATEADD: async ({ fn, knex, pt }: MapFnArgs) => {
     const source = (await fn(pt.arguments[0])).builder;
-    const amountBuilder = (await fn(pt.arguments[1])).builder;
-    const dateIN = Number(
-      typeof amountBuilder === 'object' && amountBuilder.toQuery
-        ? amountBuilder.toQuery()
-        : amountBuilder,
-    );
-    // A field reference or expression isn't a literal number, so build the
-    // modifier's amount in SQL instead of inlining NaN
-    const isLiteralAmount = !Number.isNaN(dateIN);
-    const amountSql = knex.raw(`CAST(? AS TEXT) || ' '`, [amountBuilder]);
-
-    if (pt.arguments[2].type === 'Literal') {
-      let dateModifier = (await fn(pt.arguments[2])).builder;
-      if (typeof dateModifier === 'object' && dateModifier.toQuery) {
-        dateModifier = dateModifier.toQuery();
-      }
-      const unit = validateDateAddUnit(String(dateModifier));
-      if (!isLiteralAmount) {
-        const fullModifier = knex.raw(`? || '${unit}'`, [amountSql]);
-        return {
-          builder: knex.raw(
-            `CASE
-        WHEN ? LIKE '%:%' THEN
-          STRFTIME('%Y-%m-%dT%H:%M:%fZ', DATETIME(?, 'utc', ?))
-        ELSE
-          DATE(?, ?)
-        END`,
-            [source, source, fullModifier, source, fullModifier],
-          ),
-        };
-      }
-      const fullModifierRaw = `${dateIN > 0 ? '+' : ''}${dateIN} ${unit}`;
-
-      return {
-        builder: knex.raw(
-          `CASE
-        WHEN ? LIKE '%:%' THEN
-          STRFTIME('%Y-%m-%dT%H:%M:%fZ', DATETIME(?, 'utc', ?))
-        ELSE
-          DATE(?, ?)
-        END`,
-          [source, source, fullModifierRaw, source, fullModifierRaw],
-        ),
-      };
-    }
-
-    // Dynamic unit (field reference) — build modifier as a SQL expression
-    // with proper ? bindings so knex nests the Raw correctly
+    const amount = (await fn(pt.arguments[1])).builder;
     const unitBuilder = (await fn(pt.arguments[2])).builder;
-    const safeUnit = safeDateAddUnitSQL(knex, unitBuilder);
-    const fullModifier = isLiteralAmount
-      ? knex.raw(`'${dateIN > 0 ? '+' : ''}${dateIN} ' || ?`, [safeUnit])
-      : knex.raw(`? || ?`, [amountSql, safeUnit]);
+    const unit =
+      pt.arguments[2].type === 'Literal'
+        ? validateDateAddUnit(String(unitBuilder))
+        : safeDateAddUnitSQL(knex, unitBuilder);
 
+    // Bind each argument once so nested DATEADD calls don't duplicate SQL.
+    // Only whole months and years should preserve the day. If SQLite rolls
+    // into the next month, subtract the overflow days, keeping the time.
     return {
       builder: knex.raw(
-        `CASE
-      WHEN ? LIKE '%:%' THEN
-        STRFTIME('%Y-%m-%dT%H:%M:%fZ', DATETIME(?, 'utc', ?))
-      ELSE
-        DATE(?, ?)
-      END`,
-        [source, source, fullModifier, source, fullModifier],
+        `(WITH nc_args AS (SELECT ? AS src, ? AS amount, ? AS unit),
+          nc_shift AS (
+            SELECT unit, amount, src LIKE '%:%' AS has_time,
+              CASE WHEN src LIKE '%:%' THEN DATETIME(src, 'utc') ELSE DATE(src) END AS original,
+              CASE WHEN src LIKE '%:%' THEN DATETIME(src, 'utc', amount || ' ' || unit)
+                ELSE DATE(src, amount || ' ' || unit) END AS shifted
+            FROM nc_args
+          )
+          SELECT STRFTIME(
+            CASE WHEN has_time THEN '%Y-%m-%dT%H:%M:%fZ' ELSE '%Y-%m-%d' END,
+            shifted,
+            CASE WHEN unit IN ('month', 'year')
+              AND CAST(amount AS REAL) = CAST(amount AS INTEGER)
+              AND STRFTIME('%d', shifted) < STRFTIME('%d', original)
+            THEN '-' || STRFTIME('%d', shifted) || ' days'
+            ELSE '0 days' END
+          ) FROM nc_shift)`,
+        [source, amount, unit],
       ),
     };
   },

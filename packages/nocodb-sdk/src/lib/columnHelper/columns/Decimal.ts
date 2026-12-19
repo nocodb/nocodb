@@ -9,7 +9,7 @@ import {
 import AbstractColumnHelper, {
   SerializerOrParserFnProps,
 } from '../column.interface';
-import { populateFillHandleStringNumber } from '../utils/fill-handler';
+import { populateFillHandleNumber } from '../utils/fill-handler';
 import { ColumnType } from '~/lib/Api';
 import { ncIsNaN } from '~/lib/is';
 
@@ -65,12 +65,19 @@ export class DecimalHelper extends AbstractColumnHelper {
     }`;
   }
 
-  // using string number fill handler
+  // fill on the numeric values, whatever separator the cells are displayed with
   override populateFillHandle(params: {
     column: ColumnType;
     highlightedData: any[];
     numberOfRows: number;
   }): any[] {
-    return populateFillHandleStringNumber(params);
+    return populateFillHandleNumber({
+      ...params,
+      toNumber: (value) =>
+        this.serializeValue(value, {
+          col: params.column,
+          isMultipleCellPaste: true,
+        }),
+    });
   }
 }

@@ -54,3 +54,44 @@ describe('Number past 2^53', () => {
     ).not.toBe(BIG);
   });
 });
+
+describe('NumberHelper.populateFillHandle', () => {
+  const helper = new NumberHelper();
+  const column = (separator: SeparatorType) =>
+    ({ meta: JSON.stringify({ separator }) } as any);
+  // the grid hands the fill handle the cells as display text ("1,000"),
+  // then saves each filled value through serializeValue
+  const fill = (
+    separator: SeparatorType,
+    values: number[],
+    numberOfRows: number
+  ) => {
+    const params = {
+      col: column(separator),
+      skipAbbreviation: true,
+      isMultipleCellPaste: true,
+    } as any;
+    return helper
+      .populateFillHandle({
+        column: params.col,
+        highlightedData: values.map((value) =>
+          helper.parseValue(value, params)
+        ),
+        numberOfRows,
+      })
+      .map((value) => helper.serializeValue(value, params));
+  };
+
+  it.each([
+    SeparatorType.NonePeriod,
+    SeparatorType.CommaPeriod,
+    SeparatorType.PeriodComma,
+    SeparatorType.SpaceComma,
+  ])('continues the series with separator %s', (separator) => {
+    expect(fill(separator, [1000, 2000], 5)).toEqual([3000, 4000, 5000]);
+  });
+
+  it('repeats a single value', () => {
+    expect(fill(SeparatorType.CommaPeriod, [1000], 3)).toEqual([1000, 1000]);
+  });
+});

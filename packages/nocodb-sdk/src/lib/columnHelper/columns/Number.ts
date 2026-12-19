@@ -16,7 +16,7 @@ import {
   unsafeIntegerString,
 } from '~/lib/helperFunctions';
 import { ColumnType } from '~/lib/Api';
-import { populateFillHandleStringNumber } from '../utils/fill-handler';
+import { populateFillHandleNumber } from '../utils/fill-handler';
 import { ncIsNaN } from '~/lib/is';
 
 // '9,007,199,254,740,993' -> '9007199254740993', with the column's own separator
@@ -87,12 +87,19 @@ export class NumberHelper extends AbstractColumnHelper {
     }`;
   }
 
-  // using string number fill handler
+  // fill on the numeric values, whatever separator the cells are displayed with
   override populateFillHandle(params: {
     column: ColumnType;
     highlightedData: any[];
     numberOfRows: number;
   }): any[] {
-    return populateFillHandleStringNumber(params);
+    return populateFillHandleNumber({
+      ...params,
+      toNumber: (value) =>
+        this.serializeValue(value, {
+          col: params.column,
+          isMultipleCellPaste: true,
+        }),
+    });
   }
 }

@@ -1,5 +1,6 @@
 import {
   FormulaDataTypes,
+  formulaJsep,
   substituteColumnAliasWithIdInFormula,
   substituteColumnIdWithAliasInFormula,
   validateFormulaAndExtractTreeWithType,
@@ -640,6 +641,31 @@ describe('substituteColumnAliasWithIdInFormula', () => {
         columns
       )
     ).toBe('IF(AND({{id1}} >= 1, {{id1}} <= 2, {{id1}} != 3), "a=b", "")');
+  });
+});
+
+describe('formula id/alias substitution of string literals', () => {
+  const columns = [
+    { base_id, id: 'ct', title: 'T', uidt: UITypes.SingleLineText },
+  ];
+
+  it.each([
+    [String.raw`SUBSTITUTE({T}, '""', '"')`, ['""', '"']],
+    [String.raw`CONCAT('<a href="">', {T})`, ['<a href="">']],
+    [String.raw`CONCAT("''", {T})`, ["''"]],
+    [String.raw`CONCAT("say \"\"", {T})`, ['say ""']],
+    [String.raw`CONCAT('C:\\"', {T})`, ['C:\\"']],
+  ])('keeps the quotes of %s', async (formula, expected) => {
+    const literals = (f: string) =>
+      formulaJsep(f)
+        .arguments.filter((arg) => arg.type === 'Literal')
+        .map((arg) => arg.value);
+
+    const withId = await substituteColumnAliasWithIdInFormula(formula, columns);
+    expect(literals(withId)).toEqual(expected);
+    expect(
+      literals(substituteColumnIdWithAliasInFormula(withId, columns))
+    ).toEqual(expected);
   });
 });
 

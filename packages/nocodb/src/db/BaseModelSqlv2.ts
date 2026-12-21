@@ -11592,7 +11592,15 @@ class BaseModelSqlv2 implements IBaseModelSqlV2 {
           // convert error). Unlike DateTime (normalized via formatDate above),
           // Time has no offset-stripping on this update path — route it through
           // parseUserInput so the dialect's getTimeFormat() drops the offset.
-          ((this.isOracle || this.isMssql) && column.uidt === UITypes.Time))
+          ((this.isOracle || this.isMssql) && column.uidt === UITypes.Time) ||
+          // A DateTime string dayjs cannot read would be stored as is and
+          // read back as "Invalid Date". The handler reads it with the
+          // field's date_format, or rejects it with the column name.
+          (column.uidt === UITypes.DateTime &&
+            !extra?.skipPermissionCheck &&
+            typeof data[column.column_name] === 'string' &&
+            data[column.column_name] !== '' &&
+            !dayjs(data[column.column_name]).isValid()))
       ) {
         data[column.column_name] = (
           await FieldHandler.fromBaseModel(this).parseUserInput({

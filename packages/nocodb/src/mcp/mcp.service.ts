@@ -1622,8 +1622,14 @@ function formatFileSize(bytes?: number | null): string {
   if (bytes === undefined || bytes === null) return 'Unknown size';
 
   if (bytes < 1024) return `${bytes} bytes`;
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-  if (bytes < 1024 * 1024 * 1024)
-    return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
-  return `${(bytes / (1024 * 1024 * 1024)).toFixed(1)} GB`;
+
+  const units = ['KB', 'MB', 'GB'];
+  let value = bytes / 1024;
+  let i = 0;
+  // pick the unit after rounding, so 1048575 bytes reads "1.0 MB", not "1024.0 KB"
+  while (i < units.length - 1 && Number(value.toFixed(1)) >= 1024) {
+    value /= 1024;
+    i++;
+  }
+  return `${value.toFixed(1)} ${units[i]}`;
 }

@@ -80,3 +80,35 @@ describe('convertMS2Duration', () => {
     expect(convertMS2Duration(59.96, 10)).toBe(59.96);
   });
 });
+
+describe('convertDurationToSeconds', () => {
+  it.each<[string, number, number]>([
+    ['1:30.5', 2, 90.5],
+    ['1:30.5', 3, 90.5],
+    ['1:30.5', 4, 90.5],
+    ['1:30.12', 4, 90.12],
+    ['1:30.05', 3, 90.05],
+    ['1:30.05', 4, 90.05],
+    ['1:30.04', 2, 90],
+    ['1:30.012', 3, 90.01],
+  ])(
+    'reads the digits after the dot of %s as a decimal fraction for format %s',
+    (value, durationType, expected) => {
+      expect(convertDurationToSeconds(value, durationType)).toEqual({
+        _sec: expected,
+        _isValid: true,
+      });
+    }
+  );
+
+  it.each<[string, number, number]>([
+    ['1:30', 4, 90],
+    ['1:30.16', 2, 90.2],
+    ['1:30.96', 2, 91],
+    ['1:30.128', 3, 90.13],
+    ['1:30.145', 3, 90.15],
+    ['1:00:00.1235', 4, 3600.124],
+  ])('rounds %s to the digits format %s shows', (value, type, expected) => {
+    expect(convertDurationToSeconds(value, type)._sec).toBe(expected);
+  });
+});

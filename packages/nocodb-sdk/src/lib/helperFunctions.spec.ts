@@ -1,5 +1,6 @@
 import UITypes from './UITypes';
 import {
+  formatBytes,
   getAvailableRollupForColumn,
   isRollupAggregatableColumn,
 } from './helperFunctions';
@@ -66,5 +67,20 @@ describe('getAvailableRollupForColumn', () => {
         colOptions: { rollup_function: 'count' },
       })
     ).toContain('sum');
+  });
+});
+
+describe('formatBytes', () => {
+  it('formats sizes inside a unit', () => {
+    expect(formatBytes(1500)).toBe('1.50 KB');
+    expect(formatBytes(999)).toBe('999.00 Bytes');
+    expect(formatBytes(2048, 1, 1024)).toBe('2.0 KB');
+  });
+
+  it('moves to the next unit when rounding reaches it', () => {
+    expect(formatBytes(999999)).toBe('1.00 MB');
+    expect(formatBytes(999600, 0)).toBe('1 MB');
+    expect(formatBytes(1048575, 0, 1024)).toBe('1 MB');
+    expect(formatBytes(999499, 0)).toBe('999 KB');
   });
 });

@@ -98,7 +98,10 @@ export function formatFileSize(bytes?: number, decimals = 2): string {
 
   const k = 1024
   const sizes = ['Bytes', 'KB', 'MB', 'GB', 'TB', 'PB', 'EB', 'ZB', 'YB']
-  const i = Math.floor(Math.log(bytes) / Math.log(k))
+  let i = Math.floor(Math.log(bytes) / Math.log(k))
+
+  // 1048575 bytes would otherwise round to "1024 KB"
+  if (i < sizes.length - 1 && parseFloat((bytes / k ** i).toFixed(decimals)) >= k) i++
 
   const size = parseFloat((bytes / k ** i).toFixed(decimals))
 

@@ -340,7 +340,9 @@ export function extractImageSrcFromRawHtml(rawText: string) {
 }
 
 export const getReadableFileSize = (sizeInBytes: number) => {
-  const i = Math.min(Math.floor(Math.log(sizeInBytes) / Math.log(1024)), 4)
+  let i = Math.min(Math.floor(Math.log(sizeInBytes) / Math.log(1024)), 4)
+  // 1048575 bytes would otherwise round to "1024 KB"
+  if (i < 4 && Number((sizeInBytes / 1024 ** i).toFixed(2)) >= 1024) i++
   return `${(sizeInBytes / 1024 ** i).toFixed(2) * 1} ${['B', 'KB', 'MB', 'GB', 'TB'][i]}`
 }
 

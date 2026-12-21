@@ -503,7 +503,10 @@ export function formatBytes(bytes, decimals = 2, base = 1000) {
   const k = base;
   const dm = Math.max(0, decimals);
   const sizes = ['Bytes', 'KB', 'MB', 'GB', 'TB', 'PB', 'EB', 'ZB', 'YB'];
-  const i = Math.floor(Math.log(bytes) / Math.log(k));
+  let i = Math.floor(Math.log(bytes) / Math.log(k));
+
+  // 999999 bytes would otherwise round to "1000 KB"
+  if (i < sizes.length - 1 && Number((bytes / k ** i).toFixed(dm)) >= k) i++;
 
   return `${(bytes / k ** i).toFixed(dm)} ${sizes[i]}`;
 }

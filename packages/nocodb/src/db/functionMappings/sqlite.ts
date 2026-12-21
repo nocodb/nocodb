@@ -257,6 +257,11 @@ const sqlite3 = {
     // modifier's amount in SQL instead of inlining NaN
     const isLiteralAmount = !Number.isNaN(dateIN);
     const amountSql = knex.raw(`CAST(? AS TEXT) || ' '`, [amountBuilder]);
+    // SQLite's date modifiers have no 'week' (it returns NULL), so a week is
+    // added as 7 days
+    const weeksAsDaysSql = knex.raw(`CAST((?) * 7 AS TEXT) || ' '`, [
+      amountBuilder,
+    ]);
 
     if (pt.arguments[2].type === 'Literal') {
       let dateModifier = (await fn(pt.arguments[2])).builder;
@@ -264,8 +269,12 @@ const sqlite3 = {
         dateModifier = dateModifier.toQuery();
       }
       const unit = validateDateAddUnit(String(dateModifier));
+      const isWeek = unit === 'week';
+      const sqliteUnit = isWeek ? 'day' : unit;
       if (!isLiteralAmount) {
-        const fullModifier = knex.raw(`? || '${unit}'`, [amountSql]);
+        const fullModifier = knex.raw(`? || '${sqliteUnit}'`, [
+          isWeek ? weeksAsDaysSql : amountSql,
+        ]);
         return {
           builder: knex.raw(
             `CASE
@@ -278,7 +287,8 @@ const sqlite3 = {
           ),
         };
       }
-      const fullModifierRaw = `${dateIN > 0 ? '+' : ''}${dateIN} ${unit}`;
+      const amount = isWeek ? dateIN * 7 : dateIN;
+      const fullModifierRaw = `${amount > 0 ? '+' : ''}${amount} ${sqliteUnit}`;
 
       return {
         builder: knex.raw(
@@ -297,9 +307,13 @@ const sqlite3 = {
     // with proper ? bindings so knex nests the Raw correctly
     const unitBuilder = (await fn(pt.arguments[2])).builder;
     const safeUnit = safeDateAddUnitSQL(knex, unitBuilder);
-    const fullModifier = isLiteralAmount
+    const unitModifier = isLiteralAmount
       ? knex.raw(`'${dateIN > 0 ? '+' : ''}${dateIN} ' || ?`, [safeUnit])
       : knex.raw(`? || ?`, [amountSql, safeUnit]);
+    const fullModifier = knex.raw(
+      `CASE ? WHEN 'week' THEN ? || 'day' ELSE ? END`,
+      [safeUnit, weeksAsDaysSql, unitModifier],
+    );
 
     return {
       builder: knex.raw(

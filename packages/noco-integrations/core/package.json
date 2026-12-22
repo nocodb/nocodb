@@ -14,7 +14,7 @@
     "@ai-sdk/devtools": "1.0.40",
     "@ai-sdk/provider": "4.0.26",
     "ai": "7.0.137",
-    "axios": "^1.9.0",
+    "axios": "^1.21.0",
     "ipaddr.js": "^2.3.0",
     "isomorphic-dompurify": "^2.25.0",
     "nocodb-sdk": "file:../../nocodb-sdk",

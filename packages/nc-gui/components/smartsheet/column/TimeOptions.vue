@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import dayjs from 'dayjs'
 import { ColumnHelper, UITypes } from 'nocodb-sdk'
 
 const props = defineProps<{
@@ -9,45 +10,66 @@ const emit = defineEmits(['update:value'])
 
 const vModel = useVModel(props, 'value', emit)
 
+const { isSystem } = useColumnCreateStoreOrThrow()
+
+// Time fields store hours and minutes only, so the list is the two clocks
+const timeFormatOptions = [
+  { is12hr: false, token: 'HH:mm' },
+  { is12hr: true, token: 'hh:mm A' },
+]
+
+const now = dayjs()
+
 // set default value
 vModel.value.meta = {
   ...ColumnHelper.getColumnDefaultMeta(UITypes.Time),
   ...(vModel.value.meta ?? {}),
 }
-
-const { isSystem } = useColumnCreateStoreOrThrow()
 </script>
 
 <template>
-  <div class="flex flex-col gap-2">
-    <div class="flex items-center gap-2 children:flex-1">
-      <a-form-item>
-        <a-radio-group
-          v-if="vModel.meta"
-          v-model:value="vModel.meta.is12hrFormat"
-          class="nc-time-form-layout"
-          :disabled="isSystem"
-        >
-          <a-radio :value="true">{{ $t('labels.hours12') }}</a-radio>
-          <a-radio :value="false">{{ $t('labels.hours24') }}</a-radio>
-        </a-radio-group>
-      </a-form-item>
-    </div>
-  </div>
+  <a-form-item v-if="vModel.meta" :label="$t('labels.timeFormat')">
+    <NcTooltip :disabled="!isSystem" placement="right" class="w-full">
+      <template #title>{{ $t('labels.fieldEditor.systemFieldLocked') }}</template>
+      <a-select
+        v-model:value="vModel.meta.is12hrFormat"
+        :disabled="isSystem"
+        class="nc-time-select"
+        dropdown-class-name="nc-dropdown-time-format nc-field-editor-menu"
+      >
+        <template #suffixIcon>
+          <GeneralIcon icon="arrowDown" class="text-nc-content-gray-subtle" />
+        </template>
+
+        <a-select-option v-for="option of timeFormatOptions" :key="option.token" :value="option.is12hr">
+          <div class="w-full flex items-center gap-2" :data-testid="`nc-time-${option.token}`">
+            <span class="nc-check-gutter flex-none w-4 h-4 flex items-center justify-center">
+              <component
+                :is="iconMap.check"
+                v-if="!!vModel.meta.is12hrFormat === option.is12hr"
+                id="nc-selected-item-icon"
+                class="text-nc-content-brand w-4 h-4"
+              />
+            </span>
+            <span class="flex-1 min-w-0 truncate text-nc-content-gray">{{ now.format(option.token) }}</span>
+            <span class="nc-format-token flex-none">{{ option.token }}</span>
+          </div>
+        </a-select-option>
+      </a-select>
+    </NcTooltip>
+  </a-form-item>
 </template>
 
 <style lang="scss" scoped>
-:deep(.nc-time-form-layout) {
-  @apply flex justify-between gap-2 children:(flex-1 m-0 px-2 py-1 border-1 border-nc-border-gray-dark rounded-lg);
+.nc-format-token {
+  @apply text-nc-content-gray-muted text-captionSm font-mono;
+}
 
-  .ant-radio-wrapper {
-    @apply transition-all;
-    span {
-      @apply text-nc-content-gray;
-    }
-    &:not(.ant-radio-wrapper-disabled).ant-radio-wrapper-checked {
-      @apply border-nc-border-brand;
-    }
+// Closed select shows the example only; the token lives in the dropdown rows
+:deep(.ant-select-selection-item) {
+  .nc-check-gutter,
+  .nc-format-token {
+    display: none;
   }
 }
 </style>

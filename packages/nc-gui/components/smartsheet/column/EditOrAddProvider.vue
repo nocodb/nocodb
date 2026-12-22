@@ -43,7 +43,9 @@ const shouldKeepModalOpen = (): boolean => {
     isWebhookCreateModalOpen.value ||
     isAiButtonConfigModalOpen.value ||
     isConvertLinkV2ModalOpen.value ||
-    isUpgradeDialogOpen.value
+    isUpgradeDialogOpen.value ||
+    // The Smart text default value is edited in its modal, outside the dropdown
+    !!document.querySelector('.nc-smart-text-modal .ant-modal.active')
   )
 }
 

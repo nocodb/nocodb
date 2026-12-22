@@ -1,10 +1,29 @@
 import { type AuditV1OperationTypes } from 'nocodb-sdk';
+import type { Knex } from 'knex';
 import type { NcContext } from '~/interface/config';
 import Noco from '~/Noco';
 import { extractProps } from '~/helpers/extractProps';
 import { MetaTable, RootScopes } from '~/utils/globals';
 import { stringifyMetaProp } from '~/utils/modelUtils';
 import { PagedResponseImpl } from '~/helpers/PagedResponse';
+
+/** Asks for history rows with neither a user id nor an email. */
+export const RECORD_AUDIT_NO_USER = 'no-actor';
+
+export interface RecordAuditFilter {
+  /** Field ids, plus their titles for rows from before ids were recorded. */
+  fields?: string[];
+  /** User ids or emails. */
+  users?: string[];
+}
+
+export type RecordAuditPerson = Pick<Audit, 'fk_user_id' | 'user'>;
+
+export interface RecordAuditPeopleParams {
+  fk_model_id: string;
+  row_id: string;
+  since?: string;
+}
 
 export default class Audit {
   id?: string;
@@ -120,17 +139,72 @@ export default class Audit {
     }
   }
 
+  /** Narrows a record's history: any of the fields, by any of the users. */
+  protected static applyRecordAuditFilter(
+    query: Knex.QueryBuilder,
+    { fields, users }: RecordAuditFilter,
+  ) {
+    if (fields?.length) {
+      const find =
+        Noco.ncAudit.knex.client.config.client === 'pg' ? 'strpos' : 'instr';
+      // Details are JSON text; an update-all names unchanged fields too.
+      query.where((qb) => {
+        for (const field of fields) {
+          qb.orWhereRaw(`${find}(details, ?) > 0`, [JSON.stringify(field)]);
+        }
+      });
+    }
+
+    if (users?.length) {
+      query.where((qb) => {
+        qb.whereIn('fk_user_id', users).orWhereIn('user', users);
+        if (users.includes(RECORD_AUDIT_NO_USER)) {
+          qb.orWhere((none) => none.whereNull('fk_user_id').whereNull('user'));
+        }
+      });
+    }
+  }
+
+  /** Everyone in a record's history, latest change first. */
+  public static async recordAuditPeople(
+    context: NcContext,
+    { fk_model_id, row_id, since }: RecordAuditPeopleParams,
+  ): Promise<RecordAuditPerson[]> {
+    if (!context.base_id || !fk_model_id || !row_id) return [];
+
+    const query = Noco.ncAudit
+      .knex(MetaTable.AUDIT)
+      .select('fk_user_id', 'user')
+      .where('base_id', context.base_id)
+      .where('fk_model_id', fk_model_id)
+      .where('row_id', row_id)
+      .groupBy('fk_user_id', 'user')
+      .orderByRaw('max(created_at) desc');
+
+    if (context.workspace_id) {
+      query.where('fk_workspace_id', context.workspace_id);
+    }
+
+    if (since) {
+      query.where('created_at', '>=', since);
+    }
+
+    return await query;
+  }
+
   public static async recordAuditList(
     context: NcContext,
     {
       fk_model_id,
       row_id,
       cursor,
+      fields,
+      users,
     }: {
       fk_model_id: string;
       row_id: string;
       cursor?: string;
-    },
+    } & RecordAuditFilter,
   ): Promise<PagedResponseImpl<Audit>> {
     if (!context.base_id || !fk_model_id || !row_id) {
       return new PagedResponseImpl([], {}, { pageInfo: { isLastPage: true } });
@@ -149,6 +223,8 @@ export default class Audit {
       .where('fk_model_id', fk_model_id)
       .where('row_id', row_id)
       .orderBy('id', 'desc');
+
+    this.applyRecordAuditFilter(query, { fields, users });
 
     if (id) {
       query.where('id', '<', id);

@@ -12,6 +12,8 @@ const emit = defineEmits(['update:value'])
 
 const vModel = useVModel(props, 'value', emit)
 
+const { t } = useI18n()
+
 const allDateFormats = [...dateFormats, ...jalaliDateFormats]
 
 const { appInfo } = useGlobal()
@@ -35,6 +37,11 @@ const priorityTzs = computed(() => {
   return [...defaultSuggestedTzs, ...otherPriorityTzs]
 })
 
+const timezoneGroups = computed(() => [
+  { label: t('labels.suggested'), zones: priorityTzs.value },
+  { label: t('general.all'), zones: timezones },
+])
+
 // set default value
 vModel.value.meta = {
   ...ColumnHelper.getColumnDefaultMeta(UITypes.DateTime),
@@ -49,183 +56,152 @@ const isDisplayTimezone = computed({
   },
 })
 
-const useSameTimezoneForAll = computed({
-  get: () => !!vModel.value.meta?.useSameTimezoneForAll,
-  set: (value) => {
+// One select replaces the "same time zone for everyone" toggle + picker: the viewer's
+// local time is an option, any other choice pins that zone.
+const LOCAL_TIMEZONE = '__viewer_local__'
+
+const timezoneChoice = computed({
+  get: () => (vModel.value.meta?.useSameTimezoneForAll && vModel.value.meta?.timezone) || LOCAL_TIMEZONE,
+  set: (value: string) => {
     if (!vModel.value.meta) vModel.value.meta = {}
-    vModel.value.meta.useSameTimezoneForAll = value
-    if (!value) vModel.value.meta.timezone = undefined
-    else if (!vModel.value.meta.timezone) {
-      vModel.value.meta.timezone = priorityTzs.value[0]?.name
-    }
+    const isLocal = !value || value === LOCAL_TIMEZONE
+    vModel.value.meta.useSameTimezoneForAll = !isLocal
+    vModel.value.meta.timezone = isLocal ? undefined : value
   },
 })
 
 // Examples are rendered against the current date/time so users see what each format produces
 const today = dayjs()
 
+// 12h/24h is folded into the time format: each base format in both clocks
+const timeFormatOptions = [false, true].flatMap((is12hr) =>
+  timeFormats.map((format) => ({
+    key: `${format}|${is12hr ? 12 : 24}`,
+    format,
+    is12hr,
+    token: is12hr ? timeFormatsObj[format as keyof typeof timeFormatsObj] ?? format : format,
+  })),
+)
+
+const timeFormatKey = computed({
+  get: () => `${vModel.value.meta.time_format}|${vModel.value.meta.is12hrFormat ? 12 : 24}`,
+  set: (key: string) => {
+    const option = timeFormatOptions.find((o) => o.key === key)
+    if (!option) return
+    vModel.value.meta.time_format = option.format
+    vModel.value.meta.is12hrFormat = option.is12hr
+  },
+})
+
 function formatDateExample(format: string) {
   return today.format(format)
 }
-
-function formatTimeExample(format: string) {
-  const display = vModel.value.meta.is12hrFormat ? timeFormatsObj[format as keyof typeof timeFormatsObj] ?? format : format
-  return today.format(display)
-}
-
-const combinedPreview = computed(
-  () => `${formatDateExample(vModel.value.meta.date_format)} ${formatTimeExample(vModel.value.meta.time_format)}`,
-)
 </script>
 
 <template>
   <div class="flex flex-col gap-4">
-    <a-form-item>
-      <template #label>
-        <div class="flex items-center justify-between w-full gap-2">
-          <span class="flex-none">{{ $t('labels.dateFormat') }}</span>
-          <span class="flex items-center gap-1.5 min-w-0">
-            <span class="flex-none text-nc-content-gray-muted">{{ $t('labels.preview') }}</span>
-            <span class="truncate text-nc-content-gray font-weight-500">{{ combinedPreview }}</span>
-          </span>
-        </div>
-      </template>
-      <a-select
-        v-model:value="vModel.meta.date_format"
-        class="nc-date-select"
-        dropdown-class-name="nc-dropdown-date-format"
-        show-search
-      >
-        <template #suffixIcon>
-          <GeneralIcon icon="arrowDown" class="text-nc-content-gray-subtle" />
-        </template>
+    <div class="grid grid-cols-2 gap-3">
+      <a-form-item :label="$t('labels.dateFormat')">
+        <a-select
+          v-model:value="vModel.meta.date_format"
+          class="nc-date-select"
+          dropdown-class-name="nc-dropdown-date-format nc-field-editor-menu"
+          :dropdown-match-select-width="false"
+          show-search
+        >
+          <template #suffixIcon>
+            <GeneralIcon icon="arrowDown" class="text-nc-content-gray-subtle" />
+          </template>
 
-        <a-select-option v-for="(format, i) of allDateFormats" :key="i" :value="format">
-          <div class="w-full flex items-center gap-2">
-            <span class="nc-check-gutter flex-none w-4 h-4 flex items-center justify-center">
-              <component
-                :is="iconMap.check"
-                v-if="vModel.meta.date_format === format"
-                id="nc-selected-item-icon"
-                class="text-nc-content-brand w-4 h-4"
-              />
-            </span>
-            <span class="nc-format-example flex-1 min-w-0 truncate text-nc-content-gray">{{ formatDateExample(format) }}</span>
-            <span class="nc-format-token flex-none">{{ format }}</span>
-          </div>
-        </a-select-option>
-      </a-select>
-    </a-form-item>
-    <a-form-item>
-      <template #label>
-        <span>{{ $t('labels.timeFormat') }}</span>
-      </template>
-      <a-select v-model:value="vModel.meta.time_format" class="nc-time-select" dropdown-class-name="nc-dropdown-time-format">
-        <template #suffixIcon>
-          <GeneralIcon icon="arrowDown" class="text-nc-content-gray-subtle" />
-        </template>
+          <a-select-option v-for="(format, i) of allDateFormats" :key="i" :value="format">
+            <div class="nc-format-row w-full min-w-[300px] flex items-center gap-2">
+              <span class="nc-check-gutter flex-none w-4 h-4 flex items-center justify-center">
+                <component
+                  :is="iconMap.check"
+                  v-if="vModel.meta.date_format === format"
+                  id="nc-selected-item-icon"
+                  class="text-nc-content-brand w-4 h-4"
+                />
+              </span>
+              <span class="nc-format-example flex-1 min-w-0 truncate text-nc-content-gray">{{ formatDateExample(format) }}</span>
+              <span class="nc-format-token flex-none">{{ format }}</span>
+            </div>
+          </a-select-option>
+        </a-select>
+      </a-form-item>
 
-        <a-select-option v-for="(format, i) of timeFormats" :key="i" :value="format">
-          <div class="w-full flex items-center gap-2" :data-testid="`nc-time-${format}`">
-            <span class="nc-check-gutter flex-none w-4 h-4 flex items-center justify-center">
-              <component
-                :is="iconMap.check"
-                v-if="vModel.meta.time_format === format"
-                id="nc-selected-item-icon"
-                class="text-nc-content-brand w-4 h-4"
-              />
-            </span>
-            <span class="nc-format-example flex-1 min-w-0 truncate text-nc-content-gray">{{ formatTimeExample(format) }}</span>
-            <span class="nc-format-token flex-none">{{ format }}</span>
-          </div>
-        </a-select-option>
-      </a-select>
-    </a-form-item>
-    <a-form-item>
-      <a-radio-group v-if="vModel.meta" v-model:value="vModel.meta.is12hrFormat" class="nc-time-form-layout">
-        <a-radio :value="true">{{ $t('labels.hours12') }}</a-radio>
-        <a-radio :value="false">{{ $t('labels.hours24') }}</a-radio>
-      </a-radio-group>
-    </a-form-item>
+      <a-form-item :label="$t('labels.timeFormat')">
+        <a-select
+          v-model:value="timeFormatKey"
+          class="nc-time-select"
+          dropdown-class-name="nc-dropdown-time-format nc-field-editor-menu"
+          :dropdown-match-select-width="false"
+        >
+          <template #suffixIcon>
+            <GeneralIcon icon="arrowDown" class="text-nc-content-gray-subtle" />
+          </template>
+
+          <a-select-option v-for="option of timeFormatOptions" :key="option.key" :value="option.key">
+            <div class="nc-format-row w-full min-w-[220px] flex items-center gap-2" :data-testid="`nc-time-${option.token}`">
+              <span class="nc-check-gutter flex-none w-4 h-4 flex items-center justify-center">
+                <component
+                  :is="iconMap.check"
+                  v-if="timeFormatKey === option.key"
+                  id="nc-selected-item-icon"
+                  class="text-nc-content-brand w-4 h-4"
+                />
+              </span>
+              <span class="nc-format-example flex-1 min-w-0 truncate text-nc-content-gray">{{ today.format(option.token) }}</span>
+              <span class="nc-format-token flex-none">{{ option.token }}</span>
+            </div>
+          </a-select-option>
+        </a-select>
+      </a-form-item>
+    </div>
 
     <template v-if="appInfo.ee">
-      <a-form-item>
-        <NcTooltip :disabled="true">
-          <div class="flex items-center gap-1">
-            <NcSwitch v-model:checked="isDisplayTimezone">
-              <div class="text-sm text-nc-content-gray select-none">
-                {{ $t('labels.displayTimezone') }}
-              </div>
-            </NcSwitch>
-          </div>
-        </NcTooltip>
-      </a-form-item>
-      <a-form-item>
-        <NcTooltip :disabled="true">
-          <div class="flex items-center gap-1">
-            <NcSwitch v-model:checked="useSameTimezoneForAll">
-              <div class="text-sm text-nc-content-gray select-none">
-                {{ $t('labels.useSameTimezoneForAllMembers') }}
-              </div>
-            </NcSwitch>
-          </div>
-        </NcTooltip>
-      </a-form-item>
-      <a-form-item v-if="useSameTimezoneForAll">
+      <a-form-item :label="$t('labels.fieldEditor.timeZone')">
         <a-select
-          v-model:value="vModel.meta.timezone"
+          v-model:value="timezoneChoice"
           show-search
-          allow-clear
           :filter-option="(input, option) => antSelectFilterOption(input, option, ['key', 'data-abbreviation'])"
-          dropdown-class-name="nc-dropdown-timezone"
-          :placeholder="$t('placeholder.useSameTimezoneForAll')"
+          dropdown-class-name="nc-dropdown-timezone nc-field-editor-menu"
           class="nc-search-timezone"
         >
           <template #suffixIcon>
             <GeneralIcon icon="arrowDown" class="text-nc-content-gray-subtle" />
           </template>
 
-          <a-select-opt-group :label="$t('labels.suggested')">
+          <a-select-option :key="$t('labels.fieldEditor.viewersLocalTime')" :value="LOCAL_TIMEZONE">
+            <div class="flex gap-2 w-full justify-between items-center">
+              <span>{{ $t('labels.fieldEditor.viewersLocalTime') }}</span>
+              <component
+                :is="iconMap.check"
+                id="nc-selected-item-icon"
+                class="text-nc-content-brand w-4 h-4"
+                :class="{ invisible: timezoneChoice !== LOCAL_TIMEZONE }"
+              />
+            </div>
+          </a-select-option>
+
+          <a-select-opt-group v-for="group of timezoneGroups" :key="group.label" :label="group.label">
             <a-select-option
-              v-for="timezone of priorityTzs"
-              :key="timezone.name"
+              v-for="timezone of group.zones"
+              :key="`${group.label}-${timezone.name}`"
               :value="timezone.name"
               :data-abbreviation="timezone.abbreviation"
             >
               <div class="flex gap-2 w-full justify-between items-center">
-                <span>{{ timezone.name }}</span>
-                <div>
-                  <span class="text-nc-content-gray-muted text-[13px] mr-2">
+                <span class="truncate">{{ timezone.name }}</span>
+                <div class="flex-none flex items-center gap-2">
+                  <span class="text-nc-content-gray-muted text-[13px]">
                     {{ timezone.abbreviation }}
                   </span>
                   <component
                     :is="iconMap.check"
                     id="nc-selected-item-icon"
                     class="text-nc-content-brand w-4 h-4"
-                    :class="{ invisible: vModel.meta.timezone !== timezone.name }"
-                  />
-                </div>
-              </div>
-            </a-select-option>
-          </a-select-opt-group>
-          <a-select-opt-group :label="$t('general.all')">
-            <a-select-option
-              v-for="timezone of timezones"
-              :key="timezone.name"
-              :value="timezone.name"
-              :data-abbreviation="timezone.abbreviation"
-            >
-              <div class="flex gap-2 w-full justify-between items-center">
-                <span>{{ timezone.name }}</span>
-                <div>
-                  <span class="text-nc-content-gray-muted text-[13px] mr-2">
-                    {{ timezone.abbreviation }}
-                  </span>
-                  <component
-                    :is="iconMap.check"
-                    id="nc-selected-item-icon"
-                    class="text-nc-content-brand w-4 h-4"
-                    :class="{ invisible: vModel.meta.timezone !== timezone.name }"
+                    :class="{ invisible: timezoneChoice !== timezone.name }"
                   />
                 </div>
               </div>
@@ -233,6 +209,8 @@ const combinedPreview = computed(
           </a-select-opt-group>
         </a-select>
       </a-form-item>
+
+      <SmartsheetColumnOptionToggle v-model:checked="isDisplayTimezone" :label="$t('labels.displayTimezone')" />
     </template>
   </div>
 </template>
@@ -243,34 +221,16 @@ const combinedPreview = computed(
   @apply text-nc-content-gray-muted text-captionSm font-mono;
 }
 
-// The closed selector reuses the selected option's markup — render it as a clean
-// "example + format badge": drop the leading checkmark gutter, keep the example from
-// stretching so the badge sits next to it, and pill the token
+// The closed selector reuses the selected option's markup: show the example only.
+// The token stays in the dropdown rows, where there is room for it.
 :deep(.ant-select-selection-item) {
-  .nc-check-gutter {
-    display: none;
+  .nc-format-row {
+    min-width: 0 !important;
   }
 
-  .nc-format-example {
-    flex: 0 1 auto;
-  }
-
+  .nc-check-gutter,
   .nc-format-token {
-    @apply bg-nc-bg-gray-light rounded px-1.5 py-0.5 leading-tight;
-  }
-}
-
-:deep(.nc-time-form-layout) {
-  @apply flex justify-between gap-2 children:(flex-1 m-0 px-2 py-1 border-1 border-nc-border-gray-dark rounded-lg);
-
-  .ant-radio-wrapper {
-    @apply transition-all;
-    span {
-      @apply text-nc-content-gray;
-    }
-    &:not(.ant-radio-wrapper-disabled).ant-radio-wrapper-checked {
-      @apply border-nc-border-brand;
-    }
+    display: none;
   }
 }
 </style>

@@ -5,11 +5,14 @@ interface Props {
   value?: NumberAbbreviationType | boolean
   disabled?: boolean
   dropdownClassName?: string
+  // Narrow column: the closed select shows the name only
+  compact?: boolean
 }
 
 const props = withDefaults(defineProps<Props>(), {
   value: NumberAbbreviationType.None,
   disabled: false,
+  compact: false,
   dropdownClassName: 'nc-dropdown-abbreviation-format',
 })
 
@@ -24,12 +27,12 @@ const vModel = computed<NumberAbbreviationType>({
 })
 
 const abbreviationOptions = computed(() => [
-  { value: NumberAbbreviationType.None, label: t('general.none'), suffix: '' },
-  { value: NumberAbbreviationType.Auto, label: t('labels.abbreviationAuto'), suffix: 'K, M, B, T' },
-  { value: NumberAbbreviationType.Thousand, label: t('labels.abbreviationThousand'), suffix: 'K' },
-  { value: NumberAbbreviationType.Million, label: t('labels.abbreviationMillion'), suffix: 'M' },
-  { value: NumberAbbreviationType.Billion, label: t('labels.abbreviationBillion'), suffix: 'B' },
-  { value: NumberAbbreviationType.Trillion, label: t('labels.abbreviationTrillion'), suffix: 'T' },
+  { value: NumberAbbreviationType.None, label: t('general.none'), example: '' },
+  { value: NumberAbbreviationType.Auto, label: t('labels.abbreviationAuto'), example: 'K, M, B, T' },
+  { value: NumberAbbreviationType.Thousand, label: t('labels.abbreviationThousand'), example: '12.3K' },
+  { value: NumberAbbreviationType.Million, label: t('labels.abbreviationMillion'), example: '12.3M' },
+  { value: NumberAbbreviationType.Billion, label: t('labels.abbreviationBillion'), example: '12.3B' },
+  { value: NumberAbbreviationType.Trillion, label: t('labels.abbreviationTrillion'), example: '12.3T' },
 ])
 </script>
 
@@ -40,16 +43,22 @@ const abbreviationOptions = computed(() => [
       v-e="['c:column:abbreviation:change']"
       :disabled="disabled"
       option-label-prop="label"
-      :dropdown-class-name="dropdownClassName"
+      :dropdown-class-name="`${dropdownClassName} nc-field-editor-menu`"
+      :dropdown-match-select-width="!compact"
       data-testid="nc-abbreviation-select"
     >
       <template #suffixIcon>
         <GeneralIcon icon="arrowDown" class="text-nc-content-gray-subtle" />
       </template>
-      <a-select-option v-for="option of abbreviationOptions" :key="option.value" :value="option.value" :label="option.label">
-        <div class="flex w-full justify-between items-center">
+      <a-select-option
+        v-for="option of abbreviationOptions"
+        :key="option.value"
+        :value="option.value"
+        :label="option.example && !compact ? `${option.label} (${option.example})` : option.label"
+      >
+        <div class="flex w-full gap-4 justify-between items-center" :class="{ 'min-w-[160px]': compact }">
           <span>{{ option.label }}</span>
-          <span class="text-nc-content-gray-muted">{{ option.suffix }}</span>
+          <span class="text-nc-content-gray-muted">{{ option.example }}</span>
         </div>
       </a-select-option>
     </a-select>

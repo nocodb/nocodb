@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { type AuditType, PlanLimitTypes } from 'nocodb-sdk'
 import dayjs from 'dayjs'
-import { RECORD_AUDIT_UPDATE_OP_TYPES, getRecordAuditActorLabel } from '~/utils/recordAuditUtils'
+import { RECORD_AUDIT_UPDATE_OP_TYPES, getRecordAuditActorLabel, getRecordAuditFieldTitles } from '~/utils/recordAuditUtils'
 import type { IconMapKey } from '#imports'
 
 type TimelineEventKind = 'created' | 'trashed' | 'restored' | 'clicked'
@@ -20,7 +20,8 @@ const { t } = useI18n()
 const { primaryKey, consolidatedAudits, isAuditLoading, loadMoreAudits, resetAuditPages, hasMoreAudits, auditFilter } =
   useExpandedFormStoreOrThrow()
 
-const { isSyncedTable, visibleAudits, filteredAudits, clearFilter } = useRecordAuditFilter()
+const { isSyncedTable, visibleAudits, filteredAudits, isFiltered, fieldOptions, matchFields, clearFilter } =
+  useRecordAuditFilter()
 
 const { getPlanLimit } = useWorkspace()
 
@@ -49,10 +50,25 @@ const auditRetentionLimit = computed(() => {
   return null
 })
 
+// View cell history names its field; a filter the user set does not.
+const noMatchTitle = computed(() => {
+  const { fields, isCellHistory } = auditFilter.value
+  if (!isCellHistory) return t('labels.audit.noChangesMatch')
+
+  return t(hasMoreAudits.value ? 'labels.audit.noRecentChangesToField' : 'labels.audit.noChangesToField', {
+    field: fieldOptions.value.find(({ value }) => value === fields[0])?.label,
+  })
+})
+
 const auditsWrapperEl = ref<HTMLElement | null>(null)
 
 watch(primaryKey, () => {
   resetAuditPages()
+})
+
+// The comments feed and Discussion list the same changes, with no filter to clear.
+onBeforeUnmount(() => {
+  if (isFiltered.value) auditFilter.value = { fields: [], people: [] }
 })
 
 function scrollToLastAudit() {
@@ -203,8 +219,15 @@ const expandedInserts = ref<Record<string, boolean>>({})
 
 // The fields AuditMiniItem lists for the insert.
 function initialValueCount(audit: AuditType) {
-  const keys = Object.keys(safeJsonParse(audit.details as string)?.data || {})
-  return isSyncedTable.value ? keys.filter((key) => !isSyncSystemColumnTitle(key)).length : keys.length
+  const keys = [...getRecordAuditFieldTitles(audit, isSyncedTable.value ? isSyncSystemColumnTitle : undefined).keys()]
+  return isFiltered.value && auditFilter.value.fields.length
+    ? keys.filter((key) => matchFields.value.includes(key)).length
+    : keys.length
+}
+
+// Filtered to a field, its first value is what was asked for.
+function isInsertExpanded(id: string) {
+  return expandedInserts.value[id] ?? auditFilter.value.fields.length > 0
 }
 
 function eventText(kind: TimelineEventKind, audit: AuditType) {
@@ -231,12 +254,12 @@ function linkChanges(audit: AuditType) {
 
 <template>
   <div class="h-full">
-    <div v-if="isAuditLoading && consolidatedAudits.length === 0" class="flex flex-col items-center justify-center w-full h-full">
+    <div v-if="isAuditLoading && !filteredAudits.length" class="flex flex-col items-center justify-center w-full h-full">
       <GeneralLoader size="xlarge" />
     </div>
 
     <div v-else ref="auditsWrapperEl" class="flex flex-col h-full nc-scrollbar-thin pb-1">
-      <template v-if="visibleAudits.length === 0">
+      <template v-if="!visibleAudits.length && !isFiltered">
         <div class="flex flex-col text-center justify-center h-full">
           <div class="text-center text-3xl text-nc-content-gray-subtle2">
             <MdiHistory />
@@ -281,23 +304,58 @@ function linkChanges(audit: AuditType) {
             </div>
           </NcButton>
         </div>
-        <div v-if="hasMoreAudits" class="p-3 text-center">
-          <NcButton size="small" type="secondary" class="!font-normal" @click="initLoadMoreAudits()">
-            {{ $t('general.loadEarlier') }}
-          </NcButton>
-        </div>
+        <i18n-t
+          v-if="hasMoreAudits && filteredAudits.length"
+          keypath="labels.audit.showingRecentChanges"
+          tag="div"
+          scope="global"
+          class="p-3 text-center text-xs text-nc-content-gray-subtle2"
+        >
+          <template #link>
+            <button
+              type="button"
+              class="font-medium text-nc-content-brand hover:underline disabled:opacity-50"
+              :disabled="isAuditLoading"
+              data-testid="nc-audit-load-earlier"
+              @click="initLoadMoreAudits"
+            >
+              {{ $t('general.loadEarlier') }}
+            </button>
+          </template>
+        </i18n-t>
 
         <div
           v-if="!filteredAudits.length"
-          class="flex flex-col items-center gap-2 px-6 py-10 text-center"
+          class="flex-1 flex flex-col items-center justify-center px-6 py-10 text-center"
           data-testid="nc-audit-filter-no-match"
         >
-          <GeneralIcon icon="filter" class="w-8 h-8 text-nc-content-gray-subtle2" />
-          <div class="font-bold text-nc-content-gray-subtle2">{{ $t('labels.audit.noChangesMatch') }}</div>
-          <div class="text-nc-content-gray-subtle2">
-            {{ $t(hasMoreAudits ? 'labels.audit.noChangesMatchHint' : 'labels.audit.noChangesMatchAll') }}
+          <GeneralIcon icon="filter" class="w-10 h-10 text-nc-content-gray-muted opacity-40" />
+          <div class="mt-4 max-w-full break-words font-medium text-nc-content-gray-muted">
+            {{ noMatchTitle }}
           </div>
-          <NcButton type="secondary" size="small" class="mt-1" data-testid="nc-audit-filter-show-all" @click="clearFilter">
+          <i18n-t
+            v-if="hasMoreAudits"
+            keypath="labels.audit.mayHaveOlderChanges"
+            tag="div"
+            scope="global"
+            class="mt-2 text-xs text-balance text-nc-content-gray-subtle2"
+          >
+            <template #link>
+              <button
+                type="button"
+                class="font-medium text-nc-content-brand hover:underline disabled:opacity-50"
+                :disabled="isAuditLoading"
+                data-testid="nc-audit-load-earlier"
+                @click="initLoadMoreAudits"
+              >
+                {{ $t('general.loadEarlier') }}
+              </button>
+            </template>
+          </i18n-t>
+          <div v-else-if="!auditFilter.isCellHistory" class="mt-2 text-xs text-balance text-nc-content-gray-subtle2">
+            {{ $t('labels.audit.noChangesMatchAll') }}
+          </div>
+          <NcButton type="secondary" size="small" class="mt-4" data-testid="nc-audit-filter-show-all" @click="clearFilter">
             {{ $t('labels.audit.showAllChanges') }}
           </NcButton>
         </div>
@@ -343,10 +401,10 @@ function linkChanges(audit: AuditType) {
                   v-e="['c:audit:initial-values:toggle']"
                   type="button"
                   class="nc-audit-link-btn ml-8 mt-1 text-xs font-weight-600 text-nc-content-brand hover:text-nc-content-brand-disabled"
-                  @click="expandedInserts[item.key] = !expandedInserts[item.key]"
+                  @click="expandedInserts[item.key] = !isInsertExpanded(item.key)"
                 >
                   {{
-                    expandedInserts[item.key]
+                    isInsertExpanded(item.key)
                       ? $t('labels.audit.hideInitialValues')
                       : $t(
                           'labels.audit.showInitialValues',
@@ -355,8 +413,8 @@ function linkChanges(audit: AuditType) {
                         )
                   }}
                 </button>
-                <div v-if="expandedInserts[item.key]" class="nc-audit-card ml-8 mt-1.5 flex flex-col gap-3">
-                  <SmartsheetExpandedFormSidebarAuditMiniItem :audit="item.audit" />
+                <div v-if="isInsertExpanded(item.key)" class="nc-audit-card ml-8 mt-1.5 flex flex-col gap-3">
+                  <SmartsheetExpandedFormSidebarAuditMiniItem :audit="item.audit" :fields="matchFields" />
                 </div>
               </template>
             </div>
@@ -424,7 +482,7 @@ function linkChanges(audit: AuditType) {
                     <div v-if="audit?.op_type === 'DATA_CASCADE_UPDATE'" class="text-xs text-nc-content-gray-muted -mb-2">
                       {{ $t('labels.dateDependency.cascadeUpdateDescription') }}
                     </div>
-                    <SmartsheetExpandedFormSidebarAuditMiniItem :audit="audit" :fields="auditFilter.fields" />
+                    <SmartsheetExpandedFormSidebarAuditMiniItem :audit="audit" :fields="matchFields" />
                   </template>
                 </template>
               </div>

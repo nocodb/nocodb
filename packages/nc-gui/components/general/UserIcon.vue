@@ -14,6 +14,8 @@ const props = withDefaults(
     isDeleted?: boolean
     initialsLength?: 1 | 2
     placeholderIcon?: IconMapKey
+    /** A user known only by id (shared-base comments): a person icon tinted by it. */
+    anonymousSeed?: string | null
   }>(),
   {
     user: () => ({}),
@@ -110,6 +112,12 @@ const backgroundColor = computed(() => {
   return color || '#FFFFFF'
 })
 
+const anonymousColor = computed(() => {
+  if (props.disabled || props.isDeleted || !props.anonymousSeed) return null
+  if (user.value.display_name || user.value.email || userIcon.value.icon) return null
+  return stringToColor(props.anonymousSeed)
+})
+
 const usernameInitials = computed(() => {
   if (props.disabled || props.isDeleted) {
     return ''
@@ -129,11 +137,16 @@ const usernameInitials = computed(() => {
       'w-8 h-8': size === 'base',
       'w-20 h-20': size === 'large',
       'w-26 h-26': size === 'xlarge',
+      'nc-user-avatar-anonymous': !!anonymousColor,
     }"
-    :style="{
-      backgroundColor:
-        showPlaceholderIcon || (userIcon.icon && userIcon.iconType === IconType.IMAGE) ? undefined : backgroundColor,
-    }"
+    :style="
+      anonymousColor
+        ? { '--nc-user-avatar-anonymous': anonymousColor }
+        : {
+            backgroundColor:
+              showPlaceholderIcon || (userIcon.icon && userIcon.iconType === IconType.IMAGE) ? undefined : backgroundColor,
+          }
+    "
   >
     <div v-if="showPlaceholderIcon" class="border-1 border-nc-border-gray-medium rounded-full overflow-hidden">
       <img src="~assets/img/placeholder/avatar.png" class="!w-full h-full flex-none" />
@@ -194,6 +207,19 @@ const usernameInitials = computed(() => {
         '!opacity-50': isDeleted,
       }"
     />
+    <GeneralIcon
+      v-else-if="anonymousColor"
+      icon="ncUser"
+      class="flex-none"
+      :class="{
+        'w-[70%] h-[70%]': size === 'auto',
+        'w-2.5 h-2.5': size === 'small',
+        'w-3.5 h-3.5': size === 'medium',
+        'w-4.5 h-4.5': size === 'base',
+        'w-12 h-12': size === 'large',
+        'w-14 h-14': size === 'xlarge',
+      }"
+    />
     <div
       v-else-if="usernameInitials"
       class="font-semibold"
@@ -215,5 +241,15 @@ const usernameInitials = computed(() => {
 <style lang="scss" scoped>
 .nc-user-avatar {
   @apply flex-none rounded-full text-xs flex items-center justify-center uppercase overflow-hidden;
+}
+
+.nc-user-avatar-anonymous {
+  background-color: color-mix(in srgb, var(--nc-user-avatar-anonymous) 14%, var(--nc-bg-default));
+  color: var(--nc-user-avatar-anonymous);
+}
+
+:global(.dark) .nc-user-avatar-anonymous {
+  background-color: color-mix(in srgb, var(--nc-user-avatar-anonymous) 24%, var(--nc-bg-default));
+  color: color-mix(in srgb, var(--nc-user-avatar-anonymous) 50%, white);
 }
 </style>

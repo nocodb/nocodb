@@ -134,9 +134,7 @@ const [useProvideKanbanViewStore, useKanbanViewStore] = useInjectionState(
       // CE/OSS and on plans without it. When blocked, ignore any persisted filters so buttons always render.
       if (blockButtonVisibility.value) return []
       if (!meta.value?.columns) return []
-      return (meta.value as TableType).columns!.filter(
-        (col) => col.uidt === UITypes.Button && (col.colOptions as any)?.filters?.length,
-      )
+      return (meta.value as TableType).columns!.filter((col) => col.uidt === UITypes.Button && isButtonConditionsEnabled(col))
     })
 
     const evaluateButtonVisibility = (row: Record<string, any>): Record<string, boolean> | undefined => {

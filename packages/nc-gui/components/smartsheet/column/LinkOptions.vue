@@ -54,25 +54,17 @@ vModel.value.meta = {
 </script>
 
 <template>
-  <a-row :gutter="8">
-    <a-col :span="12">
-      <a-form-item v-bind="validateInfos['meta.singular']" :label="$t('labels.singularLabel')">
-        <a-input
-          v-model:value="vModel.meta.singular"
-          :placeholder="$t('general.link')"
-          class="!w-full nc-link-singular !rounded-md"
-        />
-      </a-form-item>
-    </a-col>
+  <div class="grid grid-cols-2 gap-3">
+    <a-form-item v-bind="validateInfos['meta.singular']" :label="$t('labels.singularLabel')">
+      <a-input
+        v-model:value="vModel.meta.singular"
+        :placeholder="$t('general.link')"
+        class="!w-full nc-link-singular !rounded-lg"
+      />
+    </a-form-item>
 
-    <a-col :span="12">
-      <a-form-item v-bind="validateInfos['meta.plural']" :label="$t('labels.pluralLabel')">
-        <a-input
-          v-model:value="vModel.meta.plural"
-          :placeholder="$t('general.links')"
-          class="!w-full nc-link-plural !rounded-md"
-        />
-      </a-form-item>
-    </a-col>
-  </a-row>
+    <a-form-item v-bind="validateInfos['meta.plural']" :label="$t('labels.pluralLabel')">
+      <a-input v-model:value="vModel.meta.plural" :placeholder="$t('general.links')" class="!w-full nc-link-plural !rounded-lg" />
+    </a-form-item>
+  </div>
 </template>

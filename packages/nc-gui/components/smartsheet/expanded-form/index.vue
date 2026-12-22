@@ -91,7 +91,7 @@ const reloadViewDataTrigger = inject(ReloadViewDataHookInj, createEventHook())
 
 const kanbanViewStore = useKanbanViewStore()
 
-const { isExpandedFormCommentMode } = storeToRefs(useConfigStore())
+const { isExpandedFormCommentMode, expandedFormHistoryRequest } = storeToRefs(useConfigStore())
 
 const { withLoading } = useLoadingTrigger()
 
@@ -220,9 +220,12 @@ const persistedViewMode =
     : ExpandedFormMode.FIELD
 
 // Discussion mode is hidden in shared bases (it interleaves blocked audit) —
-// fall back to Fields there, but keep other modes like Attachment.
+// fall back to Fields there, but keep other modes like Attachment. Same for a cell's
+// history: Discussion's sidebar has no Revision history.
 const activeViewMode = ref(
-  isSharedBase.value && persistedViewMode === ExpandedFormMode.DISCUSSION ? ExpandedFormMode.FIELD : persistedViewMode,
+  (isSharedBase.value || expandedFormHistoryRequest.value) && persistedViewMode === ExpandedFormMode.DISCUSSION
+    ? ExpandedFormMode.FIELD
+    : persistedViewMode,
 )
 
 watch(activeViewMode, async (v) => {
@@ -267,6 +270,8 @@ reloadViewDataTrigger.on(reloadViewDataListener)
 
 onBeforeUnmount(() => {
   reloadViewDataTrigger.off(reloadViewDataListener)
+  // Still set if the record closed or failed before it loaded
+  expandedFormHistoryRequest.value = null
 })
 
 const { isSqlView } = useProvideSmartsheetStore(ref({}) as Ref<ViewType>, meta)

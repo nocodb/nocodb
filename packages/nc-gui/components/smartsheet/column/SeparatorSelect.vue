@@ -6,12 +6,15 @@ interface Props {
   disabled?: boolean
   integer?: boolean
   dropdownClassName?: string
+  /** Narrow column: the closed select shows only the example, the menu keeps the names */
+  compact?: boolean
 }
 
 const props = withDefaults(defineProps<Props>(), {
   disabled: false,
   integer: false,
   dropdownClassName: 'nc-dropdown-separator-format',
+  compact: false,
 })
 
 const emit = defineEmits(['update:value'])
@@ -42,11 +45,24 @@ const separatorOptions = computed(() => {
 
   return all
 })
+
+// 1,000,000.00 → 1,000.00: still shows both marks, fits a narrow column
+function compactLabel(option: { value: SeparatorType; label: string; preview: string }) {
+  if (option.value === SeparatorType.Locale) return option.label
+  return option.preview.replace(/^1(\D?)000(?:\1)000/, (_, sep: string) => `1${sep}000`)
+}
 </script>
 
 <template>
   <a-form-item :label="$t('labels.separator')">
-    <a-select v-model:value="vModel" :disabled="disabled" option-label-prop="label" :dropdown-class-name="dropdownClassName">
+    <a-select
+      v-model:value="vModel"
+      :disabled="disabled"
+      option-label-prop="label"
+      :dropdown-class-name="`${dropdownClassName} nc-field-editor-menu`"
+      :dropdown-match-select-width="!compact"
+      :class="{ 'nc-separator-select-compact': compact }"
+    >
       <template #suffixIcon>
         <GeneralIcon icon="arrowDown" class="text-nc-content-gray-subtle" />
       </template>
@@ -54,9 +70,9 @@ const separatorOptions = computed(() => {
         v-for="option of separatorOptions"
         :key="option.value"
         :value="option.value"
-        :label="option.label ? `${option.label} (${option.preview})` : option.preview"
+        :label="compact ? compactLabel(option) : `${option.label} (${option.preview})`"
       >
-        <div class="flex w-full justify-between items-center">
+        <div class="flex w-full gap-4 justify-between items-center" :class="{ 'min-w-[220px]': compact }">
           <span>{{ option.label }}</span>
           <span class="text-nc-content-gray-muted">{{ option.preview }}</span>
         </div>
@@ -64,3 +80,10 @@ const separatorOptions = computed(() => {
     </a-select>
   </a-form-item>
 </template>
+
+<style lang="scss" scoped>
+// Keep the example clear of the chevron in narrow columns
+.nc-separator-select-compact :deep(.ant-select-selection-item) {
+  @apply block truncate !pr-4.5;
+}
+</style>

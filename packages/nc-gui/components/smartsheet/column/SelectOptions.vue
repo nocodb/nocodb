@@ -111,6 +111,10 @@ const isKanban = inject(IsKanbanInj, ref(false))
 
 const { t } = useI18n()
 
+const titleLockedReason = computed(() =>
+  isSyncedField.value ? t('msg.info.updateTitleSyncedCol') : isTitleLocked.value ? t('msg.info.schemaReadOnly') : '',
+)
+
 const isLoadingPredictOptions = ref<boolean>(false)
 
 const validators = {
@@ -610,238 +614,262 @@ defineExpose({
 
 <template>
   <div class="w-full">
-    <div v-if="!isKanbanStack" class="flex items-center justify-between mb-2">
-      <div class="flex items-center select-none">
-        <NcSwitch v-model:checked="isColorCodeEnabled" v-e="['c:field:select:color-code:toggle']" size="xsmall">
-          {{ $t('labels.colorCodeOptions') }}
-        </NcSwitch>
-      </div>
+    <div v-if="!isKanbanStack" class="flex items-center justify-between gap-2 mb-2 min-h-[18px]">
+      <span class="text-small leading-[18px] text-nc-content-gray-subtle">{{ $t('general.options') }}</span>
 
-      <div class="flex items-center">
-        <NcSwitch
-          v-if="!isDisplayFormat"
-          v-model:checked="isAlphabetized"
-          size="xsmall"
-          @change="(v) => $e('c:field:select:alphabetize:toggle', { enabled: v })"
+      <NcTooltip v-if="isAiFeaturesEnabled && aiIntegrationAvailable && !isDisplayFormat && !isTitleLocked" class="flex">
+        <template #title>
+          {{
+            !vModel.title?.trim() ? $t('tooltip.fieldNameIsRequriedToAutoSuggestOptions') : $t('tooltip.autoSuggestSelectOptions')
+          }}
+        </template>
+
+        <button
+          type="button"
+          class="nc-add-select-option-auto-suggest flex items-center gap-1 text-small leading-[18px] text-nc-content-purple-dark disabled:(text-nc-content-gray-disabled cursor-not-allowed)"
+          :disabled="isLoadingPredictOptions || !vModel.title?.trim()"
+          @click.stop="predictOptions()"
         >
-          {{ $t('labels.alphabetize') }}
-        </NcSwitch>
-      </div>
+          <GeneralLoader v-if="isLoadingPredictOptions" size="small" class="!text-current" />
+          <GeneralIcon v-else icon="ncAutoAwesome" class="h-3.5 w-3.5" />
+          {{ isLoadingPredictOptions ? $t('labels.suggesting') : $t('labels.autoSuggest') }}
+        </button>
+      </NcTooltip>
     </div>
 
     <div
-      ref="optionsWrapperDomRef"
-      class="nc-col-option-select-option"
       :class="{
-        'overflow-x-auto scrollbar-thin-dull rounded-lg': !isKanbanStack,
-        'border-1 border-nc-border-gray-medium': renderedOptions.length && !isKanbanStack,
+        'nc-select-options-box rounded-lg border-1 border-nc-border-gray-medium overflow-hidden': !isKanbanStack,
         'bg-nc-bg-default': isAiModeFieldModal,
       }"
-      :style="{
-        maxHeight: props.fromTableExplorer ? 'calc(100vh - (var(--topbar-height) * 3.6) - 320px)' : 'calc(min(30vh, 250px))',
-      }"
     >
-      <template v-if="isKanbanStack">
-        <div v-if="kanbanStackOption" class="flex items-center nc-select-option">
-          <div class="flex items-center w-full">
-            <NcDropdown
-              v-if="isColorCodeEnabled"
-              v-model:visible="colorMenus[kanbanStackOption.index!]"
-              :auto-close="false"
-              overlay-class-name="nc-select-option-color-picker"
-              :disabled="isLoadingPredictOptions"
-              use-backdrop
-            >
-              <div class="flex-none h-6 w-6 flex cursor-pointer mx-1">
-                <div
-                  class="h-6 w-6 rounded flex items-center"
-                  :class="{
-                    'justify-center': isLoadingPredictOptions,
-                  }"
-                  :style="{
-                    backgroundColor: getSelectTypeFieldOptionBgColor({ color: kanbanStackOption.color || '#ccc', isDark }),
-                    color: getSelectTypeFieldOptionTextColor({ color: kanbanStackOption.color || '#ccc', isDark, getColor }),
-                  }"
-                >
-                  <GeneralLoader v-if="isLoadingPredictOptions" size="regular" class="!text-current" />
-                  <GeneralIcon v-else icon="arrowDown" class="flex-none h-4 w-4 m-auto !text-current" />
+      <div
+        ref="optionsWrapperDomRef"
+        class="nc-col-option-select-option"
+        :class="{
+          'overflow-x-auto scrollbar-thin-dull': !isKanbanStack,
+          'bg-nc-bg-default': isAiModeFieldModal,
+        }"
+        :style="{
+          maxHeight: props.fromTableExplorer ? 'calc(100vh - (var(--topbar-height) * 3.6) - 320px)' : 'calc(min(30vh, 250px))',
+        }"
+      >
+        <template v-if="isKanbanStack">
+          <div v-if="kanbanStackOption" class="flex items-center nc-select-option">
+            <div class="flex items-center w-full">
+              <NcDropdown
+                v-if="isColorCodeEnabled"
+                v-model:visible="colorMenus[kanbanStackOption.index!]"
+                :auto-close="false"
+                overlay-class-name="nc-select-option-color-picker"
+                :disabled="isLoadingPredictOptions"
+                use-backdrop
+              >
+                <div class="flex-none h-6 w-6 flex cursor-pointer mx-1">
+                  <div
+                    class="h-6 w-6 rounded flex items-center"
+                    :class="{
+                      'justify-center': isLoadingPredictOptions,
+                    }"
+                    :style="{
+                      backgroundColor: getSelectTypeFieldOptionBgColor({ color: kanbanStackOption.color || '#ccc', isDark }),
+                      color: getSelectTypeFieldOptionTextColor({ color: kanbanStackOption.color || '#ccc', isDark, getColor }),
+                    }"
+                  >
+                    <GeneralLoader v-if="isLoadingPredictOptions" size="regular" class="!text-current" />
+                    <GeneralIcon v-else icon="arrowDown" class="flex-none h-4 w-4 m-auto !text-current" />
+                  </div>
                 </div>
-              </div>
 
-              <template #overlay>
-                <div>
-                  <LazyNcColorPanel
-                    v-if="isInterfaceContext"
-                    :model-value="kanbanStackOption.color"
-                    :preview-label="kanbanStackOption.title"
-                    @escape="colorMenus[kanbanStackOption.index!] = false"
-                    @update:model-value="(el: string) => {
+                <template #overlay>
+                  <div>
+                    <LazyNcColorPanel
+                      v-if="isInterfaceContext"
+                      :model-value="kanbanStackOption.color"
+                      :preview-label="kanbanStackOption.title"
+                      @escape="colorMenus[kanbanStackOption.index!] = false"
+                      @update:model-value="(el: string) => {
                       kanbanStackOption!.color = el
                       optionChanged(kanbanStackOption!)
                     }"
-                  />
-                  <LazyGeneralAdvanceColorPicker
-                    v-else
-                    v-model="kanbanStackOption.color"
-                    :is-open="colorMenus[kanbanStackOption.index!]"
-                    palette="chip"
-                    :preview-label="kanbanStackOption.title"
-                    invert-in-dark-mode
-                    show-text-icon
-                    @input="(el:string) => {
+                    />
+                    <LazyGeneralAdvanceColorPicker
+                      v-else
+                      v-model="kanbanStackOption.color"
+                      :is-open="colorMenus[kanbanStackOption.index!]"
+                      palette="chip"
+                      :preview-label="kanbanStackOption.title"
+                      invert-in-dark-mode
+                      show-text-icon
+                      @input="(el:string) => {
                       kanbanStackOption!.color = el
                       optionChanged(kanbanStackOption!)
                     }"
-                  ></LazyGeneralAdvanceColorPicker>
-                </div>
-              </template>
-            </NcDropdown>
+                    ></LazyGeneralAdvanceColorPicker>
+                  </div>
+                </template>
+              </NcDropdown>
 
-            <a-input
-              v-model:value="kanbanStackOption.title"
-              :placeholder="$t('placeholder.enterOptionName')"
-              class="caption !rounded-lg nc-select-col-option-select-option nc-kanban-stack-input !bg-transparent"
-              data-testid="nc-kanban-stack-title-input"
-              :disabled="isLoadingPredictOptions || isTitleLocked"
-              @keydown="onKanbanStackInputKeydown"
-              @change="() => {
+              <a-input
+                v-model:value="kanbanStackOption.title"
+                :placeholder="$t('placeholder.enterOptionName')"
+                class="caption !rounded-lg nc-select-col-option-select-option nc-kanban-stack-input !bg-transparent"
+                data-testid="nc-kanban-stack-title-input"
+                :disabled="isLoadingPredictOptions || isTitleLocked"
+                @keydown="onKanbanStackInputKeydown"
+                @change="() => {
                   kanbanStackOption!.status = undefined
                   optionChanged(kanbanStackOption!)
               }"
-            />
-          </div>
+              />
+            </div>
 
-          <div
-            v-if="isNewStack"
-            class="ml-1 hover:!text-nc-content-gray-subtle text-nc-content-gray-muted cursor-pointer hover:bg-nc-bg-gray-medium py-1 px-1.5 rounded-md h-7 flex items-center"
-            @click="emit('saveChanges', true, false)"
-          >
-            <component :is="iconMap.close" class="-mt-0.25 w-4 h-4" />
+            <div
+              v-if="isNewStack"
+              class="ml-1 hover:!text-nc-content-gray-subtle text-nc-content-gray-muted cursor-pointer hover:bg-nc-bg-gray-medium py-1 px-1.5 rounded-md h-7 flex items-center"
+              @click="emit('saveChanges', true, false)"
+            >
+              <component :is="iconMap.close" class="-mt-0.25 w-4 h-4" />
+            </div>
           </div>
-        </div>
-      </template>
-      <template v-else>
-        <Draggable
-          v-bind="getDraggableAutoScrollOptions({ scrollSensitivity: 45 })"
-          :list="renderedOptions"
-          item-key="id"
-          handle=".nc-child-draggable-icon"
-          :disabled="isAlphabetized"
-          @change="onDragReorder"
-        >
-          <template #item="{ element, index }">
-            <div class="flex py-1 items-center nc-select-option hover:bg-nc-bg-gray-light group">
-              <div
-                class="flex items-center w-full"
-                :data-testid="`select-column-option-${index}`"
-                :class="{ removed: element.status === 'remove' }"
-              >
+        </template>
+        <template v-else>
+          <Draggable
+            v-bind="getDraggableAutoScrollOptions({ scrollSensitivity: 45 })"
+            :list="renderedOptions"
+            item-key="id"
+            handle=".nc-child-draggable-icon"
+            :disabled="isAlphabetized"
+            @change="onDragReorder"
+          >
+            <template #item="{ element, index }">
+              <div class="flex py-1 items-center nc-select-option hover:bg-nc-bg-gray-light group">
                 <div
-                  v-if="!isKanban"
-                  class="nc-child-draggable-icon p-2 flex text-nc-content-gray-subtle"
-                  :class="isAlphabetized ? 'opacity-40 cursor-not-allowed' : 'cursor-pointer'"
-                  :data-testid="`select-option-column-handle-icon-${element.title}`"
+                  class="flex items-center w-full"
+                  :data-testid="`select-column-option-${index}`"
+                  :class="{ removed: element.status === 'remove' }"
                 >
-                  <component :is="iconMap.dragVertical" small class="handle" />
+                  <div
+                    v-if="!isKanban"
+                    class="nc-child-draggable-icon p-2 flex text-nc-content-gray-subtle"
+                    :class="isAlphabetized ? 'opacity-40 cursor-not-allowed' : 'cursor-pointer'"
+                    :data-testid="`select-option-column-handle-icon-${element.title}`"
+                  >
+                    <component :is="iconMap.dragVertical" small class="handle" />
+                  </div>
+
+                  <NcDropdown v-if="isColorCodeEnabled" v-model:visible="colorMenus[index]" :auto-close="false" use-backdrop>
+                    <div class="flex-none h-6 w-6 flex cursor-pointer mx-1">
+                      <div
+                        class="h-6 w-6 rounded flex items-center"
+                        :style="{
+                          backgroundColor: getSelectTypeFieldOptionBgColor({ color: element.color, isDark }),
+                          color: getSelectTypeFieldOptionTextColor({ color: element.color, isDark, getColor }),
+                        }"
+                      >
+                        <GeneralIcon icon="arrowDown" class="flex-none h-4 w-4 m-auto !text-current" />
+                      </div>
+                    </div>
+
+                    <template #overlay>
+                      <div>
+                        <LazyNcColorPanel
+                          v-if="isInterfaceContext"
+                          :model-value="element.color"
+                          :preview-label="element.title"
+                          @escape="colorMenus[index] = false"
+                          @update:model-value="(el: string) => {
+                          element.color = el
+                          optionChanged(element)
+                        }"
+                        />
+                        <LazyGeneralAdvanceColorPicker
+                          v-else
+                          v-model="element.color"
+                          :is-open="colorMenus[index]"
+                          palette="chip"
+                          :preview-label="element.title"
+                          invert-in-dark-mode
+                          show-text-icon
+                          @input="(el:string) => {
+                          element.color = el
+                          optionChanged(element)
+                        }"
+                        ></LazyGeneralAdvanceColorPicker>
+                      </div>
+                    </template>
+                  </NcDropdown>
+
+                  <NcTooltip :disabled="!titleLockedReason" placement="top" class="w-full">
+                    <template #title>{{ titleLockedReason }}</template>
+                    <a-input
+                      v-model:value="element.title"
+                      class="caption !rounded-lg nc-select-col-option-select-option !bg-transparent"
+                      :data-testid="`select-column-option-input-${index}`"
+                      :disabled="element.status === 'remove' || isTitleLocked"
+                      @keydown.enter.prevent="element.title?.trim() && addNewOption()"
+                      @change="optionChanged(element)"
+                    />
+                  </NcTooltip>
                 </div>
 
-                <NcDropdown v-if="isColorCodeEnabled" v-model:visible="colorMenus[index]" :auto-close="false" use-backdrop>
+                <div
+                  v-if="element.status !== 'remove' && !isTitleLocked"
+                  :data-testid="`select-column-option-remove-${index}`"
+                  class="mx-1 hover:!text-nc-content-gray-extreme-500 text-nc-content-gray-muted cursor-pointer hover:bg-nc-bg-gray-medium py-1 px-1.5 rounded-md h-7 flex items-center invisible group-hover:visible"
+                  @click="removeRenderedOption(index)"
+                >
+                  <component :is="iconMap.close" class="-mt-0.25 w-4 h-4" />
+                </div>
+                <div
+                  v-else-if="element.status === 'remove' && !isTitleLocked"
+                  :data-testid="`select-column-option-remove-undo-${index}`"
+                  class="mx-1 hover:!text-nc-content-gray-extreme-500 text-nc-content-gray-muted cursor-pointer hover:bg-nc-bg-gray-medium py-1 px-1.5 rounded-md h-7 flex items-center invisible group-hover:visible"
+                  @click="undoRemoveRenderedOption(index)"
+                >
+                  <MdiArrowULeftBottom
+                    class="hover:!text-nc-content-gray-extreme-500 text-nc-content-gray-muted cursor-pointer w-4 h-4"
+                    @click="undoRemoveRenderedOption(index)"
+                  />
+                </div>
+              </div>
+            </template>
+            <template v-if="isLoadingPredictOptions" #footer>
+              <div class="flex py-1 items-center nc-select-option hover:bg-nc-bg-gray-light group">
+                <div class="flex items-center w-full">
+                  <div class="p-2 flex !cursor-disabled">
+                    <component :is="iconMap.dragVertical" small class="handle opacity-75" />
+                  </div>
                   <div class="flex-none h-6 w-6 flex cursor-pointer mx-1">
                     <div
-                      class="h-6 w-6 rounded flex items-center"
+                      class="h-6 w-6 rounded flex items-center justify-center"
                       :style="{
-                        backgroundColor: getSelectTypeFieldOptionBgColor({ color: element.color, isDark }),
-                        color: getSelectTypeFieldOptionTextColor({ color: element.color, isDark, getColor }),
+                        backgroundColor: getSelectTypeFieldOptionBgColor({ color: getNextColor(), isDark }),
+                        color: getSelectTypeFieldOptionTextColor({ color: getNextColor(), isDark, getColor }),
                       }"
                     >
-                      <GeneralIcon icon="arrowDown" class="flex-none h-4 w-4 m-auto !text-current" />
+                      <GeneralLoader size="regular" class="!text-current" />
                     </div>
                   </div>
 
-                  <template #overlay>
-                    <div>
-                      <LazyNcColorPanel
-                        v-if="isInterfaceContext"
-                        :model-value="element.color"
-                        :preview-label="element.title"
-                        @escape="colorMenus[index] = false"
-                        @update:model-value="(el: string) => {
-                          element.color = el
-                          optionChanged(element)
-                        }"
-                      />
-                      <LazyGeneralAdvanceColorPicker
-                        v-else
-                        v-model="element.color"
-                        :is-open="colorMenus[index]"
-                        palette="chip"
-                        :preview-label="element.title"
-                        invert-in-dark-mode
-                        show-text-icon
-                        @input="(el:string) => {
-                          element.color = el
-                          optionChanged(element)
-                        }"
-                      ></LazyGeneralAdvanceColorPicker>
-                    </div>
-                  </template>
-                </NcDropdown>
-
-                <a-input
-                  v-model:value="element.title"
-                  class="caption !rounded-lg nc-select-col-option-select-option !bg-transparent"
-                  :data-testid="`select-column-option-input-${index}`"
-                  :disabled="element.status === 'remove' || isTitleLocked"
-                  @keydown.enter.prevent="element.title?.trim() && addNewOption()"
-                  @change="optionChanged(element)"
-                />
-              </div>
-
-              <div
-                v-if="element.status !== 'remove' && !isTitleLocked"
-                :data-testid="`select-column-option-remove-${index}`"
-                class="mx-1 hover:!text-nc-content-gray-extreme-500 text-nc-content-gray-muted cursor-pointer hover:bg-nc-bg-gray-medium py-1 px-1.5 rounded-md h-7 flex items-center invisible group-hover:visible"
-                @click="removeRenderedOption(index)"
-              >
-                <component :is="iconMap.close" class="-mt-0.25 w-4 h-4" />
-              </div>
-              <div
-                v-else-if="element.status === 'remove' && !isTitleLocked"
-                :data-testid="`select-column-option-remove-undo-${index}`"
-                class="mx-1 hover:!text-nc-content-gray-extreme-500 text-nc-content-gray-muted cursor-pointer hover:bg-nc-bg-gray-medium py-1 px-1.5 rounded-md h-7 flex items-center invisible group-hover:visible"
-                @click="undoRemoveRenderedOption(index)"
-              >
-                <MdiArrowULeftBottom
-                  class="hover:!text-nc-content-gray-extreme-500 text-nc-content-gray-muted cursor-pointer w-4 h-4"
-                  @click="undoRemoveRenderedOption(index)"
-                />
-              </div>
-            </div>
-          </template>
-          <template v-if="isLoadingPredictOptions" #footer>
-            <div class="flex py-1 items-center nc-select-option hover:bg-nc-bg-gray-light group">
-              <div class="flex items-center w-full">
-                <div class="p-2 flex !cursor-disabled">
-                  <component :is="iconMap.dragVertical" small class="handle opacity-75" />
+                  <div class="caption px-3">...</div>
                 </div>
-                <div class="flex-none h-6 w-6 flex cursor-pointer mx-1">
-                  <div
-                    class="h-6 w-6 rounded flex items-center justify-center"
-                    :style="{
-                      backgroundColor: getSelectTypeFieldOptionBgColor({ color: getNextColor(), isDark }),
-                      color: getSelectTypeFieldOptionTextColor({ color: getNextColor(), isDark, getColor }),
-                    }"
-                  >
-                    <GeneralLoader size="regular" class="!text-current" />
-                  </div>
-                </div>
-
-                <div class="caption px-3">...</div>
               </div>
-            </div>
-          </template>
-        </Draggable>
-      </template>
+            </template>
+          </Draggable>
+        </template>
+      </div>
+
+      <div
+        v-if="!isKanbanStack && !isTitleLocked"
+        class="nc-add-select-option-btn flex items-center gap-2 h-9 px-3 text-sm text-nc-content-brand cursor-pointer select-none hover:bg-nc-bg-gray-light"
+        :class="{ 'border-t-1 border-nc-border-gray-light': renderedOptions.length }"
+        data-testid="nc-add-select-option-btn"
+        @click.stop="addNewOption()"
+      >
+        <GeneralIcon icon="plus" class="flex-none w-4 h-4" />
+        {{ $t('labels.addOption') }}
+      </div>
     </div>
 
     <div
@@ -853,53 +881,20 @@ defineExpose({
     >
       {{ displayFormatError || validateInfos.colOptions.help[0][0] }}
     </div>
-    <div
-      v-if="!isKanbanStack && !isTitleLocked"
-      class="nc-add-select-option-btn-wrapper flex shadow-sm"
-      :class="{
-        'mt-2': renderedOptions.length,
-        'bg-nc-bg-default': isAiModeFieldModal,
-      }"
-    >
-      <NcButton
-        type="text"
-        class="nc-add-select-option-btn flex-1 caption"
-        size="small"
-        data-testid="nc-add-select-option-btn"
-        @click.stop="addNewOption()"
-      >
-        <template #icon>
-          <component :is="iconMap.plus" />
-        </template>
-
-        {{ $t('labels.addOption') }}
-      </NcButton>
-      <NcTooltip v-if="isAiFeaturesEnabled && aiIntegrationAvailable && !isDisplayFormat" class="w-1/2">
-        <template #title>
-          {{
-            !vModel.title?.trim() ? $t('tooltip.fieldNameIsRequriedToAutoSuggestOptions') : $t('tooltip.autoSuggestSelectOptions')
-          }}
-        </template>
-
-        <NcButton
-          type="secondary"
-          theme="ai"
-          class="nc-add-select-option-auto-suggest w-full caption"
-          size="small"
-          :bordered="false"
-          :disabled="isLoadingPredictOptions || !vModel.title?.trim()"
-          :loading="isLoadingPredictOptions"
-          @click.stop="predictOptions()"
-        >
-          <template #icon>
-            <GeneralIcon icon="ncAutoAwesome" class="h-4 w-4" />
-          </template>
-          <template #loading> {{ $t('labels.suggesting') }} </template>
-          {{ $t('labels.autoSuggest') }}
-        </NcButton>
-      </NcTooltip>
+    <div v-if="!isKanbanStack" class="grid grid-cols-2 gap-3 mt-3">
+      <SmartsheetColumnOptionToggle
+        v-model:checked="isColorCodeEnabled"
+        v-e="['c:field:select:color-code:toggle']"
+        :label="$t('labels.colorCodeOptions')"
+      />
+      <SmartsheetColumnOptionToggle
+        v-if="!isDisplayFormat"
+        v-model:checked="isAlphabetized"
+        :label="$t('labels.alphabetize')"
+        @change="(v: boolean) => $e('c:field:select:alphabetize:toggle', { enabled: v })"
+      />
     </div>
-    <div v-else-if="!kanbanStackOption?.id && !isTitleLocked" class="mt-2 pl-1">
+    <div v-if="isKanbanStack && !kanbanStackOption?.id && !isTitleLocked" class="mt-2 pl-1">
       <NcTooltip v-if="isAiFeaturesEnabled && aiIntegrationAvailable" class="w-full" placement="bottom">
         <template #title>
           {{ $t('tooltip.autoSuggestSelectOptions') }}
@@ -957,14 +952,7 @@ defineExpose({
   }
 }
 
-.nc-add-select-option-btn-wrapper {
-  @apply border-1 border-nc-border-gray-medium rounded-lg overflow-hidden;
-
-  .nc-add-select-option-btn {
-    @apply rounded-none;
-  }
-  .nc-add-select-option-auto-suggest {
-    @apply -my-[1px] h-[34px] rounded-none !border-l-1 !border-l-nc-border-gray-medium;
-  }
+.nc-select-options-box {
+  box-shadow: 0px 0px 4px 0px rgba(var(--rgb-base), 0.08);
 }
 </style>

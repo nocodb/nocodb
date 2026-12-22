@@ -11,6 +11,7 @@ const props = withDefaults(
     options: ColumnType[]
     showSelectedOption?: boolean
     inputBordered?: boolean
+    fitSearchPlaceholder?: boolean
   }>(),
   {
     inputBordered: true,
@@ -141,6 +142,7 @@ const fieldSearchBasisOptions = computed<NcListSearchBasisOptionType[]>(() => [
       'nc-field-list-sm': isSmallPicker,
     }"
     :search-input-placeholder="searchInputPlaceholder"
+    :fit-search-placeholder="fitSearchPlaceholder"
     :show-selected-option="showSelectedOption"
     option-label-key="title"
     option-value-key="id"

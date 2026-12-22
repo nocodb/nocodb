@@ -12,6 +12,7 @@ import { NcRequest } from '~/interface/config';
 import { NcError } from '~/helpers/catchError';
 import { getApiTokenFromHeader } from '~/helpers/apiHelpers';
 import { UsersService } from '~/services/users/users.service';
+import { isInstallId } from '~/models/UserRefreshToken';
 import { GlobalGuard } from '~/guards/global/global.guard';
 import { MetaApiLimiterGuard } from '~/guards/meta-api-limiter.guard';
 import { PublicApiLimiterGuard } from '~/guards/public-api-limiter.guard';
@@ -65,7 +66,12 @@ export class MobileAuthController {
     @Req() req: NcRequest,
     @Res() res: Response,
     @Body()
-    body: { code?: string; code_verifier?: string; redirect_uri?: string },
+    body: {
+      code?: string;
+      code_verifier?: string;
+      redirect_uri?: string;
+      device_id?: string;
+    },
   ) {
     req.user = await this.usersService.redeemMobileHandoff(
       req.context,
@@ -76,7 +82,12 @@ export class MobileAuthController {
     );
 
     // The only place a mobile session starts.
-    await this.usersService.setRefreshToken({ req, res, client: 'mobile' });
+    await this.usersService.setRefreshToken({
+      req,
+      res,
+      client: 'mobile',
+      installId: isInstallId(body?.device_id) ? body.device_id : undefined,
+    });
     const result = await this.usersService.login(req.user, req);
     this.usersService.notifyMobileSignIn(req);
     res.json(result);

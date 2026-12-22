@@ -24,16 +24,26 @@ if (!vModel.value.meta.separator) {
 </script>
 
 <template>
-  <SmartsheetColumnSeparatorSelect
-    v-model:value="vModel.meta.separator"
-    :disabled="isSystem"
-    integer
-    dropdown-class-name="nc-dropdown-number-separator-format"
-  />
+  <div class="grid grid-cols-2 gap-3">
+    <NcTooltip :disabled="!isSystem" placement="right" class="w-full">
+      <template #title>{{ $t('labels.fieldEditor.systemFieldLocked') }}</template>
+      <SmartsheetColumnAbbreviationSelect
+        v-model:value="vModel.meta.abbreviate"
+        :disabled="isSystem"
+        compact
+        dropdown-class-name="nc-dropdown-number-abbreviation-format"
+      />
+    </NcTooltip>
 
-  <SmartsheetColumnAbbreviationSelect
-    v-model:value="vModel.meta.abbreviate"
-    :disabled="isSystem"
-    dropdown-class-name="nc-dropdown-number-abbreviation-format"
-  />
+    <NcTooltip :disabled="!isSystem" placement="right" class="w-full">
+      <template #title>{{ $t('labels.fieldEditor.systemFieldLocked') }}</template>
+      <SmartsheetColumnSeparatorSelect
+        v-model:value="vModel.meta.separator"
+        :disabled="isSystem"
+        integer
+        compact
+        dropdown-class-name="nc-dropdown-number-separator-format"
+      />
+    </NcTooltip>
+  </div>
 </template>

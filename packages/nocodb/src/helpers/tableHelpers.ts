@@ -39,6 +39,7 @@ import {
 import { DriverClient } from '~/utils/nc-config';
 import { isEE } from '~/utils';
 import { isSharedViewAccess } from '~/helpers/accessSource';
+import { isDotPathColumn } from '~/db/formulav2/dot-path-column';
 import {
   DISPLAY_VALUE_LINK_MAX_DEPTH,
   getDisplayValueOfRefTable,
@@ -560,6 +561,25 @@ export async function lookupChainHops(
 ): Promise<
   { context: NcContext; link: LinkToAnotherRecordColumn; column: Column }[]
 > {
+  return (await lookupChain(context, column)).hops;
+}
+
+/**
+ * The hops of lookupChainHops, plus the field the chain ends on (e.g. a formula
+ * in the last linked table) and the context of its base.
+ */
+export async function lookupChain(
+  context: NcContext,
+  column: Column,
+): Promise<{
+  hops: {
+    context: NcContext;
+    link: LinkToAnotherRecordColumn;
+    column: Column;
+  }[];
+  end: Column | undefined;
+  endContext: NcContext;
+}> {
   const hops: {
     context: NcContext;
     link: LinkToAnotherRecordColumn;
@@ -585,13 +605,16 @@ export async function lookupChainHops(
     if (!link) break;
     hops.push({ context: hopContext, link, column: current });
 
-    // same target as getLookupColumn()/getRollupColumn(), without re-reading the link
-    current = await Column.get(link.getRelContext().refContext, {
-      colId:
-        current.uidt === UITypes.Lookup
-          ? (colOptions as LookupColumn).fk_lookup_column_id
-          : (colOptions as RollupColumn).fk_rollup_column_id,
-    });
+    // same target as getLookupColumn()/getRollupColumn(), without re-reading the link;
+    // a formula field path's next hop is in memory only, with no meta row
+    current = isDotPathColumn(current)
+      ? await (colOptions as LookupColumn).getLookupColumn()
+      : await Column.get(link.getRelContext().refContext, {
+          colId:
+            current.uidt === UITypes.Lookup
+              ? (colOptions as LookupColumn).fk_lookup_column_id
+              : (colOptions as RollupColumn).fk_rollup_column_id,
+        });
     hopContext = relatedBaseContext(hopContext, link);
   }
   // Past the last lookup, a link target reads the linked table and then follows that
@@ -628,7 +651,7 @@ export async function lookupChainHops(
     current = await getDisplayValueOfRefTable(hopContext, current);
     hopContext = relatedBaseContext(hopContext, link);
   }
-  return hops;
+  return { hops, end: current, endContext: hopContext };
 }
 
 function runRolesInBase(

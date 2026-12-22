@@ -77,12 +77,22 @@ export const MCP_DATA_PAYLOAD_LIMIT = Math.min(
   +process.env['NC_MCP_DATA_PAYLOAD_LIMIT'] || 100,
   V1_V2_DATA_PAYLOAD_LIMIT,
 );
+// Links one MCP link call writes in its single transaction, across all entries
+export const MCP_LINK_WRITE_LIMIT =
+  +process.env['NC_MCP_LINK_WRITE_LIMIT'] || 1000;
 
 // Max number of rows a user can select as a range in the grid UI (drag / shift-arrow).
 // Bounds client-side copy/paste/fill range size; surfaced to the frontend via appInfo.
 // Not related to V1_V2_DATA_PAYLOAD_LIMIT, which guards programmatic (api-token) bulk requests.
 export const NC_GRID_MAX_SELECTION_LIMIT =
   +process.env['NC_GRID_MAX_SELECTION_LIMIT'] || 1000;
+// Max link ids per link request, and per link field in a record body. Link ids
+// are cheap next to records, so api tokens get the session budget too: the
+// 100/10 record caps would break integrations that link in bulk.
+export const LINK_PAYLOAD_LIMIT = Math.max(
+  NC_GRID_MAX_SELECTION_LIMIT,
+  V1_V2_DATA_PAYLOAD_LIMIT,
+);
 // Terms per UNION ALL chain, which SQLite caps at 500
 // (SQLITE_MAX_COMPOUND_SELECT). knex compiles a multi-row INSERT on SQLite as
 // one, so it bounds those too.

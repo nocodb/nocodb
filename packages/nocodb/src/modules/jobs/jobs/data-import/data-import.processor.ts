@@ -239,6 +239,7 @@ export class DataImportProcessor {
         data.context?.permissions ??
         (await Permission.list(data.context, data.baseId)),
       clientIp: data.req?.clientIp,
+      ncMcpProvenance: data.req?.ncMcpProvenance,
       ncBaseId: data.baseId,
       ncSourceId: data.sourceId,
       ncParentAuditId: parentAuditId,

@@ -85,6 +85,9 @@ import {
 const MOBILE_HANDOFF_PURPOSE = 'mobile-handoff';
 const MOBILE_HANDOFF_TTL_SECONDS = 120;
 
+// Live sessions a user may hold per client kind: a phone and a tablet, one browser.
+const SESSION_LIMIT: Record<SessionClient, number> = { web: 1, mobile: 2 };
+
 export interface MobileHandoffRequest {
   challenge: unknown;
   /** Where the browser sends the code; absent when the code is the response itself. */
@@ -1138,10 +1141,13 @@ export class UsersService {
     res,
     req,
     client,
+    installId,
   }: {
     res: Response;
     req: NcRequest;
     client?: SessionClient;
+    /** The mobile app install signing in, when it says. */
+    installId?: string;
   }) {
     const userId = req.user?.id;
 
@@ -1154,12 +1160,33 @@ export class UsersService {
     client ??= req.user?.client ?? 'web';
     const refreshToken = randomTokenString();
 
-    // Single-session enforcement, per client kind: a sign-in ends the user's
-    // other sessions of its kind, whose JWTs die with their rows. API tokens
-    // are not sessions and are unaffected. The bypass conditions live in
-    // `shouldEnforceSingleSession`, which EE overrides.
+    // A re-issue (password change, sign-out of others) stays on the caller's
+    // install. Read before the sweep below can end the caller's session.
+    const deviceKey =
+      !installId && req.user?.sid
+        ? await UserRefreshToken.deviceKeyOfSession(user.id, req.user.sid)
+        : undefined;
+
+    // Session limit, per client kind: a sign-in ends the user's other sessions
+    // of its kind past the limit, least recently active first; their JWTs die
+    // with their rows. API tokens are not sessions and are unaffected. The
+    // bypass conditions live in `shouldEnforceSingleSession`, which EE overrides.
+    // Without the limit, a sign-in still ends the sessions its own install
+    // started: none of them is another device's.
     const swept = this.shouldEnforceSingleSession(req)
-      ? await UserRefreshToken.deleteAllUserTokenOfClient(user.id, client)
+      ? await UserRefreshToken.deleteAllUserTokenOfClient(user.id, client, {
+          keep: SESSION_LIMIT[client] - 1,
+          installId,
+        })
+      : installId
+      ? {
+          ended: await UserRefreshToken.endInstallSessions(
+            user.id,
+            client,
+            installId,
+          ),
+          legacy: false,
+        }
       : undefined;
 
     // Rotated for users that pre-date the column, and to end a JWT without a
@@ -1170,9 +1197,14 @@ export class UsersService {
         token_version: user.token_version,
       });
     }
-    // The handshake checks only at connect.
-    if (swept?.ended) {
+    // The handshake checks only at connect. A legacy JWT has no session to
+    // target, and the rotation above ended every JWT of the user anyway.
+    if (swept?.legacy) {
       await NocoSocket.disconnectUsers([user.id]);
+    } else {
+      for (const sid of swept?.ended ?? []) {
+        await NocoSocket.disconnectSession(user.id, sid);
+      }
     }
     // req.user can predate a rotation earlier in this request (password
     // change, sign-out of other sessions).
@@ -1186,6 +1218,8 @@ export class UsersService {
       client,
       meta: req.user?.extra,
       device: deviceLabel(req.headers?.['user-agent'], client),
+      installId,
+      deviceKey,
     });
 
     // The JWT minted next (login/genJwt) belongs to this session.

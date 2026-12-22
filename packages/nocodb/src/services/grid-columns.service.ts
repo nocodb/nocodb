@@ -10,9 +10,8 @@ import {
 } from '~/utils/view-webhook-manager';
 import { TraceCommand } from '~/decorators/trace-command.decorator';
 import { OperationName } from '~/command-registry/op-names';
-import { MetaTable } from '~/cli';
 import NocoCache from '~/cache/NocoCache';
-import { CacheDelDirection, CacheScope } from '~/utils/globals';
+import { CacheDelDirection, CacheScope, MetaTable } from '~/utils/globals';
 import { AppHooksService } from '~/services/app-hooks/app-hooks.service';
 import { validatePayload } from '~/helpers';
 import { NcError } from '~/helpers/catchError';

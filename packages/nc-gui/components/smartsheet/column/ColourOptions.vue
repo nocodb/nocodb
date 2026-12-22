@@ -30,9 +30,13 @@ const swatchStyleOptions = [
 </script>
 
 <template>
-  <div class="flex flex-col gap-4">
+  <div class="grid grid-cols-2 gap-3">
     <a-form-item :label="$t('labels.displayFormat')">
-      <a-select v-model:value="vModel.meta.displayFormat" class="w-full" dropdown-class-name="nc-dropdown-colour-display-format">
+      <a-select
+        v-model:value="vModel.meta.displayFormat"
+        class="w-full"
+        dropdown-class-name="nc-dropdown-colour-display-format nc-field-editor-menu"
+      >
         <template #suffixIcon>
           <GeneralIcon icon="arrowDown" class="text-nc-content-gray-subtle" />
         </template>
@@ -52,7 +56,11 @@ const swatchStyleOptions = [
     </a-form-item>
 
     <a-form-item :label="$t('labels.swatchStyle')">
-      <a-select v-model:value="vModel.meta.swatchStyle" class="w-full" dropdown-class-name="nc-dropdown-colour-swatch-style">
+      <a-select
+        v-model:value="vModel.meta.swatchStyle"
+        class="w-full"
+        dropdown-class-name="nc-dropdown-colour-swatch-style nc-field-editor-menu"
+      >
         <template #suffixIcon>
           <GeneralIcon icon="arrowDown" class="text-nc-content-gray-subtle" />
         </template>

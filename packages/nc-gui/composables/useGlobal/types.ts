@@ -178,6 +178,8 @@ export interface SignOutParams {
   signinUrl?: string
   skipRedirect?: boolean
   skipApiCall?: boolean
+  /** Stay on this page: a Cognito hosted-UI session is ended here, without the redirect to Cognito's logout. */
+  stayOnPage?: boolean
 }
 
 export interface Actions {

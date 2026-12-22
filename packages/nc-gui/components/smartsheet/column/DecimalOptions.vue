@@ -43,40 +43,53 @@ if (!vModel.value.meta.separator) {
 </script>
 
 <template>
-  <a-form-item :label="$t('placeholder.precision')">
-    <a-select
-      v-if="vModel.meta?.precision || vModel.meta?.precision === 0"
-      v-model:value="vModel.meta.precision"
-      :disabled="disableConfiguration"
-      dropdown-class-name="nc-dropdown-decimal-precision-format"
-      @change="onPrecisionChange"
-    >
-      <template #suffixIcon>
-        <GeneralIcon icon="arrowDown" class="text-nc-content-gray-subtle" />
-      </template>
-      <a-select-option v-for="(format, i) of precisionFormats" :key="i" :value="format">
-        <div class="flex gap-2 w-full justify-between items-center">
-          {{ (precisionFormatsDisplay as any)[format] }}
-          <component
-            :is="iconMap.check"
-            v-if="vModel.meta.precision === format"
-            id="nc-selected-item-icon"
-            class="text-nc-content-brand w-4 h-4"
-          />
-        </div>
-      </a-select-option>
-    </a-select>
-  </a-form-item>
+  <div class="grid grid-cols-3 gap-3">
+    <a-form-item :label="$t('placeholder.precision')">
+      <NcTooltip :disabled="!disableConfiguration" placement="right" class="w-full">
+        <template #title>{{ $t('msg.info.schemaReadOnly') }}</template>
+        <a-select
+          v-if="vModel.meta?.precision || vModel.meta?.precision === 0"
+          v-model:value="vModel.meta.precision"
+          :disabled="disableConfiguration"
+          dropdown-class-name="nc-dropdown-decimal-precision-format nc-field-editor-menu"
+          @change="onPrecisionChange"
+        >
+          <template #suffixIcon>
+            <GeneralIcon icon="arrowDown" class="text-nc-content-gray-subtle" />
+          </template>
+          <a-select-option v-for="(format, i) of precisionFormats" :key="i" :value="format">
+            <div class="flex gap-2 w-full justify-between items-center">
+              {{ (precisionFormatsDisplay as any)[format] }}
+              <component
+                :is="iconMap.check"
+                v-if="vModel.meta.precision === format"
+                id="nc-selected-item-icon"
+                class="text-nc-content-brand w-4 h-4"
+              />
+            </div>
+          </a-select-option>
+        </a-select>
+      </NcTooltip>
+    </a-form-item>
 
-  <SmartsheetColumnSeparatorSelect
-    v-model:value="vModel.meta.separator"
-    :disabled="disableConfiguration"
-    dropdown-class-name="nc-dropdown-decimal-separator-format"
-  />
+    <NcTooltip :disabled="!disableConfiguration" placement="right" class="w-full">
+      <template #title>{{ $t('msg.info.schemaReadOnly') }}</template>
+      <SmartsheetColumnAbbreviationSelect
+        v-model:value="vModel.meta.abbreviate"
+        :disabled="disableConfiguration"
+        compact
+        dropdown-class-name="nc-dropdown-decimal-abbreviation-format"
+      />
+    </NcTooltip>
 
-  <SmartsheetColumnAbbreviationSelect
-    v-model:value="vModel.meta.abbreviate"
-    :disabled="disableConfiguration"
-    dropdown-class-name="nc-dropdown-decimal-abbreviation-format"
-  />
+    <NcTooltip :disabled="!disableConfiguration" placement="right" class="w-full">
+      <template #title>{{ $t('msg.info.schemaReadOnly') }}</template>
+      <SmartsheetColumnSeparatorSelect
+        v-model:value="vModel.meta.separator"
+        :disabled="disableConfiguration"
+        compact
+        dropdown-class-name="nc-dropdown-decimal-separator-format"
+      />
+    </NcTooltip>
+  </div>
 </template>

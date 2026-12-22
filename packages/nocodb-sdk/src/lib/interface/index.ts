@@ -305,3 +305,4 @@ export * from './pageConfigs';
 export * from './vizFields';
 export * from './copyFromView';
 export * from './tablePageFilters';
+export * from './embedUrl';

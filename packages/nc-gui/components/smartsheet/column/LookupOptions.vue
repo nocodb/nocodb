@@ -282,7 +282,7 @@ watch(
   () => filterRef.value?.filters,
   (next) => {
     if (!vModel.value) return
-    vModel.value.filters = next ? [...next] : []
+    vModel.value.filters = next ? [...next] : pendingFilterDeletes(vModel.value.filters)
   },
   { deep: true },
 )
@@ -300,6 +300,49 @@ watch(
     vModel.value.sorts = next ? [...next] : []
   },
   { deep: true },
+)
+
+// Sort is a toggle like Filter and Limit. The builder stays mounted while off so it can
+// load persisted sorts and carry their deletion into the column body on save.
+const isSortEnabled = ref(false)
+
+const hasLookupSorts = computed(() => (sortRef.value?.sorts || []).some((s: { status?: string }) => s.status !== 'delete'))
+
+watch(hasLookupSorts, (has) => {
+  // Removing the last sort turns the option off
+  isSortEnabled.value = has
+})
+
+// Sorts as they were before the switch went off, so turning it back on before saving restores them
+const sortsBeforeOff = ref<Record<string, any>[] | null>(null)
+
+function onSortToggle(value: boolean) {
+  isSortEnabled.value = value
+  if (!sortRef.value) return
+
+  // On: bring back the sorts it was switched off with, else start with one sort, like filters
+  if (value) {
+    if (sortsBeforeOff.value) {
+      sortRef.value.sorts = sortsBeforeOff.value
+      sortsBeforeOff.value = null
+    }
+    if (!hasLookupSorts.value) sortRef.value.addSort()
+    return
+  }
+
+  // Off: persisted sorts are tagged for deletion, unsaved ones dropped
+  sortsBeforeOff.value = (sortRef.value.sorts || []).map((sort: Record<string, any>) => ({ ...sort }))
+  sortRef.value.sorts = (sortRef.value.sorts || [])
+    .filter((sort: { id?: string }) => sort.id)
+    .map((sort: Record<string, any>) => ({ ...sort, status: 'delete' }))
+}
+
+// The kept sorts point at the old target table
+watch(
+  () => vModel.value?.fk_relation_column_id,
+  () => {
+    sortsBeforeOff.value = null
+  },
 )
 
 const getNextColumnId = () => {
@@ -420,19 +463,16 @@ const handleScrollIntoView = () => {
     <NcTabs v-model:active-key="activeTabKey" class="nc-lookup-options-tabs">
       <a-tab-pane key="configuration">
         <template #tab>
-          <div class="tab" data-testid="nc-lookup-tab-configuration">{{ $t('labels.configuration') }}</div>
+          <div class="tab" data-testid="nc-lookup-tab-configuration">{{ $t('general.general') }}</div>
         </template>
-        <div class="w-full flex flex-col gap-4 pt-3">
-          <div class="w-full flex flex-row space-x-2">
-            <a-form-item
-              class="flex w-1/2 !max-w-[calc(50%_-_4px)]"
-              :label="`${$t('general.link')} ${$t('objects.field')}`"
-              v-bind="validateInfos.fk_relation_column_id"
-            >
+        <div class="w-full flex flex-col gap-4 pt-4">
+          <div class="grid grid-cols-2 gap-3">
+            <a-form-item :label="$t('labels.linkField')" v-bind="validateInfos.fk_relation_column_id">
               <a-select
                 v-model:value="vModel.fk_relation_column_id"
-                :placeholder="$t('placeholder.select')"
-                dropdown-class-name="!w-64 !rounded-md nc-dropdown-relation-table"
+                :placeholder="$t('labels.fieldEditor.selectAField')"
+                :dropdown-match-select-width="false"
+                dropdown-class-name="!w-80 !rounded-lg nc-dropdown-relation-table nc-field-editor-menu"
                 @change="onRelationColChange"
               >
                 <template #suffixIcon>
@@ -440,15 +480,15 @@ const handleScrollIntoView = () => {
                 </template>
                 <a-select-option v-for="(table, i) of refTables" :key="i" :value="table.col.fk_column_id">
                   <div class="flex gap-2 w-full justify-between truncate items-center">
-                    <div class="min-w-1/2 flex items-center gap-2">
+                    <div class="nc-relation-title flex-none max-w-[75%] min-w-0 flex items-center gap-2">
                       <SmartsheetHeaderIcon :column="table.column" class="!mx-0" color="text-nc-content-gray-subtle2" />
 
-                      <NcTooltip class="truncate min-w-[calc(100%_-_24px)]" show-on-truncate-only>
+                      <NcTooltip class="truncate min-w-0" show-on-truncate-only>
                         <template #title>{{ table.column.title }}</template>
                         {{ table.column.title }}
                       </NcTooltip>
                     </div>
-                    <div class="inline-flex items-center truncate gap-2">
+                    <div class="min-w-0 inline-flex items-center gap-2">
                       <div class="text-[0.65rem] leading-4 flex-1 truncate text-nc-content-gray-subtle2 nc-relation-details">
                         <NcTooltip class="truncate" show-on-truncate-only>
                           <template #title>{{ table.title || table.table_name }}</template>
@@ -468,18 +508,17 @@ const handleScrollIntoView = () => {
             </a-form-item>
 
             <a-form-item
-              class="flex w-1/2"
-              :label="`${$t('datatype.Lookup')} ${$t('objects.field')}`"
+              :label="$t('labels.fieldEditor.lookupField')"
               v-bind="vModel.fk_relation_column_id ? validateInfos.fk_lookup_column_id : undefined"
             >
               <a-select
                 v-model:value="vModel.fk_lookup_column_id"
                 name="fk_lookup_column_id"
-                :placeholder="$t('placeholder.select')"
+                :placeholder="$t('labels.fieldEditor.selectAField')"
                 :disabled="!vModel.fk_relation_column_id"
                 show-search
                 :filter-option="antSelectFilterOption"
-                dropdown-class-name="nc-dropdown-relation-column !rounded-md"
+                dropdown-class-name="nc-dropdown-relation-column !rounded-md nc-field-editor-menu"
                 @change="onDataTypeChange"
               >
                 <template #suffixIcon>
@@ -504,41 +543,30 @@ const handleScrollIntoView = () => {
               </a-select>
             </a-form-item>
           </div>
-          <div v-if="canUseRecursiveEvaluation" class="w-full flex flex-row space-x-2">
-            <a-form-item class="w-full">
-              <div class="flex items-center gap-2">
-                <NcSwitch v-model:checked="useRecursiveEvaluation">
-                  <NcTooltip>
-                    <template #title>
-                      {{ $t('msg.evaluateRecursivelyTooltip') }}
-                    </template>
-                    {{ $t('msg.evaluateRecursively') }}
-                    <GeneralIcon icon="info" class="h-4 w-4 text-nc-content-gray-disabled" />
-                  </NcTooltip>
-                </NcSwitch>
-              </div>
-            </a-form-item>
-          </div>
-          <div v-if="showEEFeatures" class="w-full flex flex-col gap-4">
-            <div class="flex flex-col gap-2">
+
+          <!-- Optional settings appear once a link field is picked -->
+          <div v-if="selectedTable && (canUseRecursiveEvaluation || showEEFeatures)" class="flex flex-col gap-3">
+            <SmartsheetColumnOptionToggle
+              v-if="canUseRecursiveEvaluation"
+              v-model:checked="useRecursiveEvaluation"
+              :label="$t('msg.evaluateRecursively')"
+              :helper="$t('labels.fieldEditor.evaluateRecursivelyHelper')"
+            />
+
+            <template v-if="showEEFeatures">
               <PaymentUpgradeBadgeProvider :feature="PlanFeatureTypes.FEATURE_LOOKUP_LIMIT_RECORDS_BY_FILTER">
                 <template #default="{ click }">
-                  <div class="flex gap-1 items-center whitespace-nowrap">
-                    <NcSwitch
-                      :checked="limitRecToCond"
-                      :disabled="!selectedTable"
-                      size="small"
-                      data-testid="nc-lookup-limit-record-filters"
-                      @change="
-                        (value) => {
-                          if (value && click(PlanFeatureTypes.FEATURE_LOOKUP_LIMIT_RECORDS_BY_FILTER)) return
-                          onFilterLabelClick()
-                        }
-                      "
-                    >
-                      {{ $t('labels.onlyIncludeLinkedRecordsThatMeetSpecificConditions') }}
-                    </NcSwitch>
-
+                  <SmartsheetColumnOptionToggle
+                    :checked="limitRecToCond"
+                    data-testid="nc-lookup-limit-record-filters"
+                    @change="
+                      (value: boolean) => {
+                        if (value && click(PlanFeatureTypes.FEATURE_LOOKUP_LIMIT_RECORDS_BY_FILTER)) return
+                        onFilterLabelClick()
+                      }
+                    "
+                  >
+                    {{ $t('labels.fieldEditor.filterRecords') }}
                     <LazyPaymentUpgradeBadge
                       v-if="!limitRecToCond"
                       :feature="PlanFeatureTypes.FEATURE_LOOKUP_LIMIT_RECORDS_BY_FILTER"
@@ -547,17 +575,19 @@ const handleScrollIntoView = () => {
                           plan: getMinPlanTitleForFeature(PlanFeatureTypes.FEATURE_LOOKUP_LIMIT_RECORDS_BY_FILTER),
                         })
                       "
-                      class="ml-1"
                     />
-                  </div>
+                  </SmartsheetColumnOptionToggle>
                 </template>
               </PaymentUpgradeBadgeProvider>
 
-              <div v-if="limitRecToCond" class="overflow-auto nc-scrollbar-thin">
+              <div v-if="limitRecToCond" class="nc-field-option-filters nc-scrollbar-thin">
                 <LazySmartsheetToolbarColumnFilter
                   ref="filterRef"
+                  :show-empty-placeholder="false"
+                  hide-checkbox
+                  add-filter-when-empty
                   :model-value="initialFilters"
-                  class="!pl-8 !p-0"
+                  class="!p-0"
                   :auto-save="false"
                   :show-loading="false"
                   link
@@ -566,104 +596,87 @@ const handleScrollIntoView = () => {
                   :show-dynamic-condition="false"
                   :root-meta="meta"
                   :link-col-id="vModel.id"
+                  @update:filters-length="(count: number) => !count && (limitRecToCond = false)"
                   @add-filter="handleScrollIntoView"
                   @add-filter-group="handleScrollIntoView"
                 />
               </div>
-            </div>
 
-            <!-- Lookup Sort + Limit (EE, licensed) — persisted to column meta.
-                 PG-only: the ordered/limited read lives in the PG query path
-                 (ee/dbQueryClient/pg.ts) and is a no-op on mysql/sqlite/oracle/
-                 external sources, so don't surface the option there. -->
-            <div v-if="isPg(meta?.source_id)" class="flex flex-col gap-2">
-              <!-- Limit the number of items shown -->
-              <PaymentUpgradeBadgeProvider :feature="PlanFeatureTypes.FEATURE_LOOKUP_SORT_LIMIT">
-                <template #default="{ click }">
-                  <div class="flex gap-1 items-center whitespace-nowrap">
-                    <NcSwitch
+              <!-- Lookup Sort + Limit (EE, licensed) — persisted to column meta.
+                   PG-only: the ordered/limited read lives in the PG query path
+                   (ee/dbQueryClient/pg.ts) and is a no-op on mysql/sqlite/oracle/
+                   external sources, so don't surface the option there. -->
+              <template v-if="isPg(meta?.source_id)">
+                <PaymentUpgradeBadgeProvider :feature="PlanFeatureTypes.FEATURE_LOOKUP_SORT_LIMIT">
+                  <template #default="{ click }">
+                    <SmartsheetColumnOptionToggle
                       :checked="lookupLimitEnabled"
-                      :disabled="!selectedTable"
-                      size="small"
                       data-testid="nc-lookup-limit-items"
                       @change="
-                        (value) => {
+                        (value: boolean) => {
                           if (value && click(PlanFeatureTypes.FEATURE_LOOKUP_SORT_LIMIT)) return
                           lookupLimitEnabled = value
                         }
                       "
                     >
-                      {{ $t('labels.limitNumberOfItemsShown') }}
-                    </NcSwitch>
-                    <LazyPaymentUpgradeBadge
-                      v-if="!lookupLimitEnabled"
-                      :feature="PlanFeatureTypes.FEATURE_LOOKUP_SORT_LIMIT"
-                      :content="
-                        $t('upgrade.upgradeToSortAndLimitLookupValues', {
-                          plan: getMinPlanTitleForFeature(PlanFeatureTypes.FEATURE_LOOKUP_SORT_LIMIT),
-                        })
-                      "
-                      class="ml-1"
-                    />
-                  </div>
-                </template>
-              </PaymentUpgradeBadgeProvider>
-              <div v-if="lookupLimitEnabled" class="flex items-center gap-2 pl-10">
-                <span class="text-nc-content-gray-subtle2">{{ $t('labels.limitToThe') }}</span>
-                <NcSelect
-                  v-model:value="lookupLimitType"
-                  class="!w-28 nc-lookup-limit-type"
-                  data-testid="nc-lookup-limit-type"
-                  dropdown-class-name="nc-dropdown-lookup-limit-type"
-                >
-                  <a-select-option value="first">{{ $t('general.first') }}</a-select-option>
-                  <a-select-option value="last">{{ $t('general.last') }}</a-select-option>
-                </NcSelect>
-                <div data-testid="nc-lookup-limit-value">
-                  <a-input-number v-model:value="lookupLimitValue" :min="1" class="!w-20 nc-lookup-limit-value" />
-                </div>
-              </div>
+                      {{ $t('labels.fieldEditor.limitRecords') }}
+                      <LazyPaymentUpgradeBadge
+                        v-if="!lookupLimitEnabled"
+                        :feature="PlanFeatureTypes.FEATURE_LOOKUP_SORT_LIMIT"
+                        :content="
+                          $t('upgrade.upgradeToSortAndLimitLookupValues', {
+                            plan: getMinPlanTitleForFeature(PlanFeatureTypes.FEATURE_LOOKUP_SORT_LIMIT),
+                          })
+                        "
+                      />
+                    </SmartsheetColumnOptionToggle>
+                    <div v-if="lookupLimitEnabled" class="flex items-center gap-2 pl-9 text-sm text-nc-content-gray">
+                      <span>{{ $t('labels.fieldEditor.showThe') }}</span>
+                      <NcSelect
+                        v-model:value="lookupLimitType"
+                        class="!w-24 nc-lookup-limit-type"
+                        data-testid="nc-lookup-limit-type"
+                        dropdown-class-name="nc-dropdown-lookup-limit-type nc-field-editor-menu"
+                      >
+                        <a-select-option value="first">{{ $t('general.first').toLowerCase() }}</a-select-option>
+                        <a-select-option value="last">{{ $t('general.last').toLowerCase() }}</a-select-option>
+                      </NcSelect>
+                      <div data-testid="nc-lookup-limit-value">
+                        <a-input-number v-model:value="lookupLimitValue" :min="1" class="!w-16 nc-lookup-limit-value" />
+                      </div>
+                    </div>
 
-              <!-- Sort records (lookup-scoped, backed by the Sort table). Held
-                   locally and persisted with the column on save — same flow as
-                   LTAR limit-by-filter — so it works in the create form too.
-                   Gated (like the limit toggle) behind FEATURE_LOOKUP_SORT_LIMIT:
-                   on an unlicensed workspace, interacting with the builder opens
-                   the upgrade flow instead of editing sorts. -->
-              <PaymentUpgradeBadgeProvider :feature="PlanFeatureTypes.FEATURE_LOOKUP_SORT_LIMIT">
-                <template #default="{ click }">
-                  <div class="flex gap-1 items-center whitespace-nowrap">
-                    <span class="text-nc-content-gray-subtle2">{{ $t('labels.sortRecords') }}</span>
-                    <LazyPaymentUpgradeBadge
-                      :feature="PlanFeatureTypes.FEATURE_LOOKUP_SORT_LIMIT"
-                      :content="
-                        $t('upgrade.upgradeToSortAndLimitLookupValues', {
-                          plan: getMinPlanTitleForFeature(PlanFeatureTypes.FEATURE_LOOKUP_SORT_LIMIT),
-                        })
-                      "
-                      class="ml-1"
-                    />
-                  </div>
-                  <div
-                    v-if="selectedTable"
-                    class="pl-10"
-                    @click.capture="
-                      (e) => {
-                        if (click(PlanFeatureTypes.FEATURE_LOOKUP_SORT_LIMIT)) {
-                          e.stopPropagation()
-                          e.preventDefault()
+                    <!-- Sort records (lookup-scoped, backed by the Sort table). Held
+                         locally and persisted with the column on save. Gated (like the
+                         limit toggle) behind FEATURE_LOOKUP_SORT_LIMIT. -->
+                    <SmartsheetColumnOptionToggle
+                      :checked="isSortEnabled"
+                      data-testid="nc-lookup-sort-records"
+                      @change="
+                        (value: boolean) => {
+                          if (value && click(PlanFeatureTypes.FEATURE_LOOKUP_SORT_LIMIT)) return
+                          onSortToggle(value)
                         }
-                      }
-                    "
-                  >
-                    <LazySmartsheetColumnLookupSort ref="sortRef" :column-id="vModel.id" :target-meta="lookupTargetMeta" />
-                  </div>
-                  <div v-else class="pl-10 text-nc-content-gray-subtle2 text-bodySm">
-                    {{ $t('labels.selectRelatedFieldToConfigureSort') }}
-                  </div>
-                </template>
-              </PaymentUpgradeBadgeProvider>
-            </div>
+                      "
+                    >
+                      {{ $t('labels.fieldEditor.sortRecords') }}
+                      <LazyPaymentUpgradeBadge
+                        v-if="!isSortEnabled"
+                        :feature="PlanFeatureTypes.FEATURE_LOOKUP_SORT_LIMIT"
+                        :content="
+                          $t('upgrade.upgradeToSortAndLimitLookupValues', {
+                            plan: getMinPlanTitleForFeature(PlanFeatureTypes.FEATURE_LOOKUP_SORT_LIMIT),
+                          })
+                        "
+                      />
+                    </SmartsheetColumnOptionToggle>
+                    <div v-show="isSortEnabled" class="pl-9">
+                      <LazySmartsheetColumnLookupSort ref="sortRef" :column-id="vModel.id" :target-meta="lookupTargetMeta" />
+                    </div>
+                  </template>
+                </PaymentUpgradeBadgeProvider>
+              </template>
+            </template>
           </div>
         </div>
       </a-tab-pane>
@@ -672,7 +685,7 @@ const handleScrollIntoView = () => {
         <template #tab>
           <div class="tab" data-testid="nc-lookup-tab-formatting">{{ $t('labels.formatting') }}</div>
         </template>
-        <div class="w-full flex flex-col gap-4 pt-3">
+        <div class="w-full flex flex-col gap-4 pt-4">
           <template v-if="isFormattable">
             <a-form-item class="!mb-0" :label="$t('general.format')">
               <NcSelect
@@ -682,11 +695,12 @@ const handleScrollIntoView = () => {
                 :placeholder="$t('labels.selectAFormatType')"
                 allow-clear
                 data-testid="nc-lookup-format-type"
+                dropdown-class-name="nc-field-editor-menu"
               >
                 <a-select-option v-for="option in displayTypeOptions" :key="option.value" :value="option.value">
                   <div class="flex w-full items-center gap-2 justify-between">
                     <div class="w-full flex items-center gap-2">
-                      <component :is="option.icon" class="w-4 h-4" color="text-nc-content-gray-subtle2" />
+                      <component :is="option.icon" class="nc-field-icon w-4 h-4" color="text-nc-content-gray-subtle2" />
                       {{ option.label }}
                     </div>
                     <component
@@ -749,6 +763,11 @@ const handleScrollIntoView = () => {
 </template>
 
 <style scoped lang="scss">
+// Details are hidden in the closed select, so the name can use the full width
+:deep(.ant-select-selector .ant-select-selection-item .nc-relation-title) {
+  @apply !max-w-full;
+}
+
 :deep(.ant-select-selector .ant-select-selection-item .nc-relation-details) {
   @apply hidden;
 }

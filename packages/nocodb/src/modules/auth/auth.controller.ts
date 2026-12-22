@@ -199,11 +199,15 @@ export class AuthController {
       ncError.forbidden('Not allowed');
     }
 
+    const { sid, client, extra } = req.user;
     const { sessionsRevoked } = await this.usersService.passwordChange({
       user: req['user'],
       req,
       body: req.body,
     });
+    // The audit hook swaps req.user for the stored user; the session
+    // re-issued below is still this one's. A copy: the stored user may be cached.
+    req.user = { ...req.user, sid, client, extra };
 
     // Re-issue the current device's session even if revoking the others
     // failed. Not login(): that would audit a sign-in that never happened.

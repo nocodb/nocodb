@@ -105,6 +105,13 @@ export const stripFilterApiBody = <T extends Record<string, any>>(filter: T): T 
   } as T
 }
 
+/**
+ * Saved filters marked for deletion, for a field editor whose filter panel was closed:
+ * the deletes still go out with the column save.
+ */
+export const pendingFilterDeletes = (filters?: Filter[] | null): Filter[] =>
+  (filters || []).filter((f) => f.status === 'delete' && f.id)
+
 export const isComparisonSubOpAllowed = (
   filter: ColumnFilterType,
   compOp: {

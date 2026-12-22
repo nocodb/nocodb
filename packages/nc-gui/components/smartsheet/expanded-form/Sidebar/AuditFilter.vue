@@ -1,17 +1,13 @@
 <script setup lang="ts">
-const { auditFilter, visibleAudits, filteredAudits, isFiltered, fieldOptions, personOptions, canFilter, setFilter, clearFilter } =
-  useRecordAuditFilter()
+const { auditFilter, isFiltered, fieldOptions, personOptions, setFilter, clearFilter } = useRecordAuditFilter()
+
+const { primaryKey } = useExpandedFormStoreOrThrow()
 
 const isOpen = ref(false)
 
 const isFieldsOpen = ref(false)
 
 const isPeopleOpen = ref(false)
-
-// A list is offered when there is something to choose between; a pick that is already set keeps its list.
-const showFields = computed(() => fieldOptions.value.length > 1 || auditFilter.value.fields.length > 0)
-
-const showPeople = computed(() => personOptions.value.length > 1 || auditFilter.value.people.length > 0)
 
 // What the boxes show: the picks, named as the lists name them.
 const pickedFields = computed(() =>
@@ -28,15 +24,15 @@ function removePick(key: 'fields' | 'people', value: string) {
   setFilter({ [key]: auditFilter.value[key].filter((picked) => picked !== value) })
 }
 
-// The button unmounts while a record's changes reload; don't come back open.
-watch(canFilter, (can) => {
-  if (!can) isOpen.value = isFieldsOpen.value = isPeopleOpen.value = false
+// Moving to another record closes the filter.
+watch(primaryKey, () => {
+  isOpen.value = isFieldsOpen.value = isPeopleOpen.value = false
 })
 </script>
 
 <template>
   <!-- Escape closes the open list first, then the popover. -->
-  <NcDropdown v-if="canFilter" v-model:visible="isOpen" placement="bottomRight" :auto-close="!isFieldsOpen && !isPeopleOpen">
+  <NcDropdown v-model:visible="isOpen" placement="bottomRight" :auto-close="!isFieldsOpen && !isPeopleOpen">
     <NcTooltip :title="$t('activity.filter')" placement="top" :arrow="false" :disabled="isOpen" class="flex">
       <NcButton
         type="text"
@@ -83,7 +79,7 @@ watch(canFilter, (can) => {
           </NcButton>
         </div>
 
-        <div v-if="showFields" class="flex flex-col gap-1.5">
+        <div class="flex flex-col gap-1.5">
           <span class="text-bodySm font-medium text-nc-content-gray-subtle">{{ $t('objects.field') }}</span>
           <NcListDropdown v-model:is-open="isFieldsOpen" default-slot-wrapper-class="w-full !pl-1.5">
             <SmartsheetExpandedFormSidebarAuditFilterPicks
@@ -120,7 +116,7 @@ watch(canFilter, (can) => {
           </NcListDropdown>
         </div>
 
-        <div v-if="showPeople" class="flex flex-col gap-1.5">
+        <div v-if="personOptions.length || auditFilter.people.length" class="flex flex-col gap-1.5">
           <span class="text-bodySm font-medium text-nc-content-gray-subtle">{{ $t('objects.users') }}</span>
           <NcListDropdown v-model:is-open="isPeopleOpen" default-slot-wrapper-class="w-full !pl-1.5">
             <SmartsheetExpandedFormSidebarAuditFilterPicks
@@ -155,12 +151,6 @@ watch(canFilter, (can) => {
               </NcList>
             </template>
           </NcListDropdown>
-        </div>
-
-        <div class="pt-2.5 border-t-1 border-nc-border-gray-light text-bodySm text-nc-content-gray-muted">
-          {{
-            $t('labels.audit.filterShowing', { shown: filteredAudits.length, total: visibleAudits.length }, visibleAudits.length)
-          }}
         </div>
       </div>
     </template>

@@ -153,10 +153,9 @@ const onToggleCustomDisplayField = (val: boolean) => {
   useCustomDisplayField.value = val
 }
 
-const onCustomDisplayLabelClick = () => {
-  if (!vModel.value.childId && !(vModel.value.is_custom_link && vModel.value.custom?.ref_model_id)) return
-  onToggleCustomDisplayField(!useCustomDisplayField.value)
-}
+const hasLinkedTable = computed(
+  () => !!vModel.value.childId || !!(vModel.value.is_custom_link && vModel.value.custom?.ref_model_id),
+)
 
 const advancedOptions = ref(false)
 
@@ -389,7 +388,7 @@ watch(
   () => filterRef.value?.filters,
   (next) => {
     if (!vModel.value) return
-    vModel.value.filters = next ? [...next] : []
+    vModel.value.filters = next ? [...next] : pendingFilterDeletes(vModel.value.filters)
   },
   { deep: true },
 )
@@ -522,13 +521,6 @@ const onCustomSwitchLabelClick = () => {
   onCustomSwitchToggle()
 }
 
-const onViewLabelClick = () => {
-  if (isSyncedField.value) return
-  if (!vModel.value.childId && !(vModel.value.is_custom_link && vModel.value.custom?.ref_model_id)) return
-
-  limitRecToView.value = !limitRecToView.value
-  return onLimitRecToViewChange()
-}
 const onFilterLabelClick = () => {
   if (isSyncedField.value) return
   if (!vModel.value.childId && !(vModel.value.is_custom_link && vModel.value.custom?.ref_model_id)) return
@@ -570,13 +562,6 @@ const onCrossBaseToggle = () => {
   }
 }
 
-const toggleCrossBase = () => {
-  if (isEdit.value) return
-
-  crossBase.value = !crossBase.value
-  onCrossBaseToggle()
-}
-
 const handleScrollIntoView = () => {
   filterRef.value?.$el?.scrollIntoView({
     behavior: 'smooth',
@@ -590,121 +575,124 @@ const handleScrollIntoView = () => {
   <div class="w-full flex flex-col gap-4">
     <div class="flex flex-col gap-4">
       <a-form-item :label="$t('labels.relationType')" class="nc-ltar-relation-type !mb-0">
-        <a-radio-group v-model:value="linkType" name="type" :disabled="isEdit" class="w-full">
-          <!-- Custom links use V1 relation types: MM, HM, OO -->
-          <template v-if="vModel.is_custom_link">
-            <a-row :gutter="[8, 8]" class="nc-links-3-col">
-              <a-col :span="8">
-                <a-radio value="mm" data-testid="Many to Many">
-                  <span class="nc-ltar-icon nc-mm-icon">
-                    <GeneralIcon icon="mm_solid" />
-                  </span>
-                  {{ $t('title.manyToMany') }}
-                </a-radio>
-              </a-col>
-              <a-col :span="8">
-                <a-radio value="hm" data-testid="Has Many">
-                  <span class="nc-ltar-icon nc-hm-icon">
-                    <GeneralIcon icon="hm_solid" />
-                  </span>
-                  {{ $t('title.hasMany') }}
-                </a-radio>
-              </a-col>
-              <a-col :span="8">
-                <a-radio value="oo" data-testid="One to One">
-                  <span class="nc-ltar-icon nc-oo-icon">
-                    <GeneralIcon icon="oneToOneSolid" />
-                  </span>
-                  {{ $t('title.oneToOne') }}
-                </a-radio>
-              </a-col>
-            </a-row>
-          </template>
-          <!-- V2 relation types: MM, OM, MO, OO -->
-          <template
-            v-else-if="vModel.uidt === UITypes.LinkToAnotherRecord || isUpgradeable || (vModel.colOptions as LinkToAnotherRecordType)?.version === LinksVersion.V2"
-          >
-            <a-row :gutter="[8, 8]">
-              <a-col :span="12">
-                <a-radio value="mm" data-testid="Many to Many">
-                  <span class="nc-ltar-icon nc-mm-icon">
-                    <GeneralIcon icon="mm_solid" />
-                  </span>
-                  {{ $t('title.manyToMany') }}
-                </a-radio>
-              </a-col>
-              <a-col :span="12">
-                <a-radio :value="RelationTypes.ONE_TO_MANY" data-testid="One to Many">
-                  <span class="nc-ltar-icon nc-om-icon">
-                    <GeneralIcon icon="hm_solid" />
-                  </span>
-                  {{ $t('title.oneToMany') }}
-                </a-radio>
-              </a-col>
-              <a-col :span="12">
-                <a-radio :value="RelationTypes.MANY_TO_ONE" data-testid="Many to One">
-                  <span class="nc-ltar-icon nc-mo-icon">
-                    <GeneralIcon icon="bt_solid" />
-                  </span>
-                  {{ $t('title.manyToOne') }}
-                </a-radio>
-              </a-col>
-              <a-col :span="12">
-                <a-radio value="oo" data-testid="One to One">
-                  <span class="nc-ltar-icon nc-oo-icon">
-                    <GeneralIcon icon="oneToOneSolid" />
-                  </span>
-                  {{ $t('title.oneToOne') }}
-                </a-radio>
-              </a-col>
-            </a-row>
-          </template>
-          <!-- Legacy Links (V1): MM, HM, OO -->
-          <template v-else>
-            <a-row :gutter="[8, 8]" class="nc-links-3-col">
-              <a-col :span="8">
-                <a-radio value="mm" data-testid="Many to Many">
-                  <span class="nc-ltar-icon nc-mm-icon">
-                    <GeneralIcon icon="mm_solid" />
-                  </span>
-                  {{ $t('title.manyToMany') }}
-                </a-radio>
-              </a-col>
-              <a-col :span="8">
-                <a-radio value="hm" data-testid="Has Many">
-                  <span class="nc-ltar-icon nc-hm-icon">
-                    <GeneralIcon icon="hm_solid" />
-                  </span>
-                  {{ $t('title.hasMany') }}
-                </a-radio>
-              </a-col>
-              <a-col :span="8">
-                <a-radio value="oo" data-testid="One to One">
-                  <span class="nc-ltar-icon nc-oo-icon">
-                    <GeneralIcon icon="oneToOneSolid" />
-                  </span>
-                  {{ $t('title.oneToOne') }}
-                </a-radio>
-              </a-col>
-            </a-row>
-          </template>
-        </a-radio-group>
+        <NcTooltip :disabled="!isEdit" placement="top" class="w-full">
+          <template #title>{{ $t('labels.fieldEditor.linkSetupLocked') }}</template>
+          <a-radio-group v-model:value="linkType" name="type" :disabled="isEdit" class="w-full">
+            <!-- Custom links use V1 relation types: MM, HM, OO -->
+            <template v-if="vModel.is_custom_link">
+              <a-row :gutter="[8, 8]" class="nc-links-3-col">
+                <a-col :span="8">
+                  <a-radio value="mm" data-testid="Many to Many">
+                    <span class="nc-ltar-icon nc-mm-icon">
+                      <GeneralIcon icon="mm_solid" />
+                    </span>
+                    {{ $t('labels.fieldEditor.manyToMany') }}
+                  </a-radio>
+                </a-col>
+                <a-col :span="8">
+                  <a-radio value="hm" data-testid="Has Many">
+                    <span class="nc-ltar-icon nc-hm-icon">
+                      <GeneralIcon icon="hm_solid" />
+                    </span>
+                    {{ $t('labels.fieldEditor.hasMany') }}
+                  </a-radio>
+                </a-col>
+                <a-col :span="8">
+                  <a-radio value="oo" data-testid="One to One">
+                    <span class="nc-ltar-icon nc-oo-icon">
+                      <GeneralIcon icon="oneToOneSolid" />
+                    </span>
+                    {{ $t('labels.fieldEditor.oneToOne') }}
+                  </a-radio>
+                </a-col>
+              </a-row>
+            </template>
+            <!-- V2 relation types: MM, OM, MO, OO -->
+            <template
+              v-else-if="vModel.uidt === UITypes.LinkToAnotherRecord || isUpgradeable || (vModel.colOptions as LinkToAnotherRecordType)?.version === LinksVersion.V2"
+            >
+              <a-row :gutter="[8, 8]">
+                <a-col :span="12">
+                  <a-radio value="mm" data-testid="Many to Many">
+                    <span class="nc-ltar-icon nc-mm-icon">
+                      <GeneralIcon icon="mm_solid" />
+                    </span>
+                    {{ $t('labels.fieldEditor.manyToMany') }}
+                  </a-radio>
+                </a-col>
+                <a-col :span="12">
+                  <a-radio :value="RelationTypes.ONE_TO_MANY" data-testid="One to Many">
+                    <span class="nc-ltar-icon nc-om-icon">
+                      <GeneralIcon icon="hm_solid" />
+                    </span>
+                    {{ $t('labels.fieldEditor.oneToMany') }}
+                  </a-radio>
+                </a-col>
+                <a-col :span="12">
+                  <a-radio :value="RelationTypes.MANY_TO_ONE" data-testid="Many to One">
+                    <span class="nc-ltar-icon nc-mo-icon">
+                      <GeneralIcon icon="bt_solid" />
+                    </span>
+                    {{ $t('labels.fieldEditor.manyToOne') }}
+                  </a-radio>
+                </a-col>
+                <a-col :span="12">
+                  <a-radio value="oo" data-testid="One to One">
+                    <span class="nc-ltar-icon nc-oo-icon">
+                      <GeneralIcon icon="oneToOneSolid" />
+                    </span>
+                    {{ $t('labels.fieldEditor.oneToOne') }}
+                  </a-radio>
+                </a-col>
+              </a-row>
+            </template>
+            <!-- Legacy Links (V1): MM, HM, OO -->
+            <template v-else>
+              <a-row :gutter="[8, 8]" class="nc-links-3-col">
+                <a-col :span="8">
+                  <a-radio value="mm" data-testid="Many to Many">
+                    <span class="nc-ltar-icon nc-mm-icon">
+                      <GeneralIcon icon="mm_solid" />
+                    </span>
+                    {{ $t('labels.fieldEditor.manyToMany') }}
+                  </a-radio>
+                </a-col>
+                <a-col :span="8">
+                  <a-radio value="hm" data-testid="Has Many">
+                    <span class="nc-ltar-icon nc-hm-icon">
+                      <GeneralIcon icon="hm_solid" />
+                    </span>
+                    {{ $t('labels.fieldEditor.hasMany') }}
+                  </a-radio>
+                </a-col>
+                <a-col :span="8">
+                  <a-radio value="oo" data-testid="One to One">
+                    <span class="nc-ltar-icon nc-oo-icon">
+                      <GeneralIcon icon="oneToOneSolid" />
+                    </span>
+                    {{ $t('labels.fieldEditor.oneToOne') }}
+                  </a-radio>
+                </a-col>
+              </a-row>
+            </template>
+          </a-radio-group>
+        </NcTooltip>
       </a-form-item>
     </div>
     <div
       v-if="isUpgradeable"
-      class="flex items-center justify-between bg-nc-orange-50 dark:bg-nc-orange-20 rounded-lg px-3 py-2 -mt-2"
+      class="flex items-center justify-between gap-3 bg-nc-orange-50 dark:bg-nc-orange-20 rounded-lg px-3 py-2 -mt-2"
       data-testid="nc-ltar-upgrade-banner"
     >
-      <div class="flex items-center gap-2">
+      <div class="flex items-center gap-2 min-w-0">
         <GeneralIcon icon="alertTriangle" class="flex-none h-4 w-4 text-orange-500" />
-        <span class="text-sm text-nc-content-gray">
+        <span class="text-bodyDefaultSm text-nc-content-gray truncate">
           {{ $t('msg.info.upgradeLinkFieldAvailable') }}
           <a
             href="https://nocodb.com/docs/product-docs/fields/field-types/links-based/link-to-another-record#upgrade-from-links-v1"
             target="_blank"
             rel="noopener noreferrer"
-            class="text-nc-content-brand underline ml-1"
+            class="text-nc-content-brand !no-underline hover:!underline ml-1"
             >{{ $t('msg.learnMore') }}</a
           >
         </span>
@@ -715,52 +703,30 @@ const handleScrollIntoView = () => {
         </NcButton>
       </GeneralSourceRestrictionTooltip>
     </div>
-    <div v-if="isFeatureEnabled(FEATURE_FLAG.CUSTOM_LINK) && isEeUI && !isEEFeatureBlocked">
-      <a-switch
-        v-model:checked="vModel.is_custom_link"
-        :disabled="isEdit"
-        :is-edit="isEdit"
-        size="small"
-        name="Custom"
-        @change="onCustomSwitchToggle"
-      />
-      <span
-        class="ml-3"
-        :class="{
-          'cursor-pointer': !isEdit,
-        }"
-        @click="onCustomSwitchLabelClick"
-        >{{ $t('labels.advancedLink') }}</span
-      >
-    </div>
+    <SmartsheetColumnOptionToggle
+      v-if="isFeatureEnabled(FEATURE_FLAG.CUSTOM_LINK) && isEeUI && !isEEFeatureBlocked"
+      v-model:checked="vModel.is_custom_link"
+      :disabled="isEdit"
+      :disabled-reason="$t('labels.fieldEditor.linkSetupLocked')"
+      :label="$t('labels.advancedLink')"
+      name="Custom"
+      @change="onCustomSwitchToggle"
+    />
     <div v-if="isEeUI && vModel.is_custom_link">
       <LazySmartsheetColumnLinkAdvancedOptions v-model:value="vModel" :is-edit="isEdit" :meta="meta" />
     </div>
     <template v-else>
       <template v-if="isFeatureEnabled(FEATURE_FLAG.CROSS_BASE_LINK)">
-        <div>
-          <a-switch
-            v-model:checked="crossBase"
-            :disabled="isEdit"
-            :is-edit="isEdit"
-            size="small"
-            name="crossBase"
-            @change="onCrossBaseToggle"
-          />
-
-          <a-tooltip>
-            <template v-if="!isEdit" #title>{{ $t('tooltip.crossBase') }}</template>
-            <span
-              class="ml-3"
-              :class="{
-                'cursor-pointer': !isEdit,
-              }"
-              @click="toggleCrossBase"
-              @dblclick="onCustomSwitchLabelClick"
-              >{{ $t('labels.crossBase') }}</span
-            >
-          </a-tooltip>
-        </div>
+        <SmartsheetColumnOptionToggle
+          v-model:checked="crossBase"
+          :disabled="isEdit"
+          :disabled-reason="$t('labels.fieldEditor.linkSetupLocked')"
+          :helper="isEdit ? undefined : $t('tooltip.crossBase')"
+          name="crossBase"
+          @change="onCrossBaseToggle"
+        >
+          <span @dblclick="onCustomSwitchLabelClick">{{ $t('labels.crossBase') }}</span>
+        </SmartsheetColumnOptionToggle>
 
         <LazySmartsheetColumnLinkCrossBaseOptions
           v-if="crossBase"
@@ -770,15 +736,15 @@ const handleScrollIntoView = () => {
           @base-change="onBaseChange"
         />
       </template>
-      <a-form-item class="flex w-full pb-2 nc-ltar-child-table" v-bind="validateInfos.childId">
-        <NcTooltip :disabled="!isLinkedTablePrivate" placement="right">
+      <a-form-item :label="$t('labels.fieldEditor.linkedTable')" class="nc-ltar-child-table" v-bind="validateInfos.childId">
+        <NcTooltip :disabled="!isEdit && !isLinkedTablePrivate" placement="right">
           <a-select
             v-model:value="referenceTableChildId"
             show-search
             :disabled="isEdit || isLinkedTablePrivate"
             :filter-option="(input, option) => antSelectFilterOption(input, option, ['data-label'])"
-            :placeholder="$t('placeholder.selectTableToLink')"
-            dropdown-class-name="nc-dropdown-ltar-child-table"
+            :placeholder="$t('labels.fieldEditor.selectATable')"
+            dropdown-class-name="nc-dropdown-ltar-child-table nc-field-editor-menu"
             @change="handleUpdateRefTable"
           >
             <template #suffixIcon>
@@ -807,216 +773,175 @@ const handleScrollIntoView = () => {
 
           <template #title>
             {{
-              $t('tooltip.notHaveAccess', {
-                context: $t('objects.table'),
-              })
+              isLinkedTablePrivate
+                ? $t('tooltip.notHaveAccess', {
+                    context: $t('objects.table'),
+                  })
+                : $t('labels.fieldEditor.linkSetupLocked')
             }}
           </template>
         </NcTooltip>
       </a-form-item>
     </template>
 
-    <div v-if="showEEFeatures && !hideAdvancedOptions" class="flex flex-col gap-2">
-      <div class="flex gap-2 items-center">
-        <a-switch
+    <!-- Optional settings appear once a table is picked -->
+    <div v-if="hasLinkedTable && !hideAdvancedOptions" class="flex flex-col gap-3">
+      <template v-if="showEEFeatures">
+        <SmartsheetColumnOptionToggle
           v-e="['c:link:custom-display-field', { status: useCustomDisplayField }]"
           :checked="useCustomDisplayField"
-          size="small"
-          :disabled="!vModel.childId && !(vModel.is_custom_link && vModel.custom?.ref_model_id)"
           @change="onToggleCustomDisplayField"
-        />
-        <span class="cursor-pointer" data-testid="nc-use-custom-display-field" @click="onCustomDisplayLabelClick">
-          {{ $t('labels.useCustomDisplayField') }}
-        </span>
-        <LazyPaymentUpgradeBadge
-          v-if="!useCustomDisplayField"
-          :feature-enabled-callback="() => !isEEFeatureBlocked"
-          class="ml-1"
-        />
-      </div>
-      <a-form-item v-if="useCustomDisplayField" class="!pl-8 flex w-full pb-2 mt-4 space-y-2">
-        <NcSelect
-          v-model:value="vModel.fk_display_value_column_id"
-          :placeholder="$t('labels.selectFieldAsDisplayName')"
-          show-search
-          :disabled="isEEFeatureBlocked"
-          :filter-option="(input, option) => antSelectFilterOption(input, option, ['data-label'])"
-          dropdown-class-name="nc-dropdown-ltar-display-value-field"
         >
-          <a-select-option v-for="field of eligibleDisplayFields" :key="field.id" :value="field.id" :data-label="field.title">
-            <div class="flex w-full items-center gap-2">
-              <div class="min-w-5 flex items-center justify-center">
-                <SmartsheetHeaderIcon :column="field" class="text-nc-content-gray-muted" />
-              </div>
-              <NcTooltip class="flex-1 truncate" show-on-truncate-only>
-                <template #title>{{ field.title }}</template>
-                <span>{{ field.title }}</span>
-              </NcTooltip>
-            </div>
-          </a-select-option>
-        </NcSelect>
-      </a-form-item>
-    </div>
-
-    <div v-if="!hideAdvancedOptions" class="flex flex-col gap-2">
-      <NcTooltip :disabled="!isSyncedField && !isLinkedViewPrivate" placement="right">
-        <div class="flex gap-2 items-center">
-          <a-switch
-            v-model:checked="limitRecToView"
-            v-e="['c:link:limit-record-by-view', { status: limitRecToView }]"
-            size="small"
-            :disabled="
-              (!vModel.childId && !(vModel.is_custom_link && vModel.custom?.ref_model_id)) ||
-              isSyncedField ||
-              isLinkedTablePrivate
-            "
-            @change="onLimitRecToViewChange"
-          />
-
-          <span
-            v-e="['c:link:limit-record-by-view', { status: limitRecToView }]"
-            class="cursor-pointer inline-flex items-center gap-1"
-            data-testid="nc-limit-record-view"
-            @click="onViewLabelClick"
-          >
-            {{ $t('labels.limitRecordSelectionToView') }}
-
-            <a
-              href="https://nocodb.com/docs/product-docs/fields/field-types/links-based/links#limit-by-view"
-              target="_blank"
-              class="flex text-nc-content-gray-disabled hover:text-nc-content-gray-subtle"
-              @click.stop
+          <span data-testid="nc-use-custom-display-field">{{ $t('labels.fieldEditor.useDifferentDisplayField') }}</span>
+          <LazyPaymentUpgradeBadge v-if="!useCustomDisplayField" :feature-enabled-callback="() => !isEEFeatureBlocked" />
+        </SmartsheetColumnOptionToggle>
+        <div v-if="useCustomDisplayField" class="pl-9">
+          <a-form-item class="!mb-0">
+            <NcSelect
+              v-model:value="vModel.fk_display_value_column_id"
+              :placeholder="$t('labels.fieldEditor.selectAField')"
+              show-search
+              :disabled="isEEFeatureBlocked"
+              :filter-option="(input, option) => antSelectFilterOption(input, option, ['data-label'])"
+              dropdown-class-name="nc-dropdown-ltar-display-value-field nc-field-editor-menu"
             >
-              <GeneralIcon icon="ncInfo" class="flex-none w-3.5 h-3.5" /> </a
-          ></span>
+              <a-select-option v-for="field of eligibleDisplayFields" :key="field.id" :value="field.id" :data-label="field.title">
+                <div class="flex w-full items-center gap-2">
+                  <div class="min-w-5 flex items-center justify-center">
+                    <SmartsheetHeaderIcon :column="field" class="text-nc-content-gray-muted" />
+                  </div>
+                  <NcTooltip class="flex-1 truncate" show-on-truncate-only>
+                    <template #title>{{ field.title }}</template>
+                    <span>{{ field.title }}</span>
+                  </NcTooltip>
+                </div>
+              </a-select-option>
+            </NcSelect>
+          </a-form-item>
         </div>
-        <template #title>
-          {{
-            isSyncedField
-              ? $t('tooltip.optionNotAvailableInSyncTable')
-              : $t('tooltip.notHaveAccess', {
+      </template>
+
+      <SmartsheetColumnOptionToggle
+        v-e="['c:link:limit-record-by-view', { status: limitRecToView }]"
+        :checked="limitRecToView"
+        :disabled="isSyncedField || isLinkedTablePrivate"
+        :disabled-reason="
+          isSyncedField
+            ? $t('tooltip.optionNotAvailableInSyncTable')
+            : $t('tooltip.notHaveAccess', {
+                context: $t('objects.table'),
+              })
+        "
+        @change="
+          (value: boolean) => {
+            limitRecToView = value
+            onLimitRecToViewChange(value)
+          }
+        "
+      >
+        <span data-testid="nc-limit-record-view">{{ $t('labels.fieldEditor.limitChoicesToView') }}</span>
+      </SmartsheetColumnOptionToggle>
+      <div v-if="limitRecToView" class="pl-9">
+        <a-form-item class="!mb-0 nc-ltar-child-view">
+          <NcTooltip :disabled="!isLinkedViewPrivate" placement="right">
+            <NcSelect
+              v-model:value="vModel.childViewId"
+              :placeholder="$t('labels.fieldEditor.selectAView')"
+              show-search
+              :disabled="isLinkedViewPrivate"
+              :filter-option="(input, option) => antSelectFilterOption(input, option, ['data-label'])"
+              dropdown-class-name="nc-dropdown-ltar-child-view nc-field-editor-menu"
+            >
+              <a-select-option
+                v-for="view of refViews"
+                :key="view.id"
+                :value="view.id"
+                :data-label="view.title"
+                :disabled="(view as any).is_private"
+              >
+                <div class="flex w-full items-center gap-2">
+                  <div class="min-w-5 flex items-center justify-center">
+                    <GeneralViewIcon
+                      v-if="(view as any).is_private"
+                      :meta="{type: ViewTypes.GRID} as any"
+                      class="!text-nc-content-gray-disabled"
+                    />
+                    <GeneralViewIcon v-else :meta="view" class="text-nc-content-gray-muted" />
+                  </div>
+                  <NcTooltip v-if="!(view as any).is_private" class="flex-1 truncate" show-on-truncate-only>
+                    <template #title>{{ view.title }}</template>
+                    <span>{{ view.title }}</span>
+                  </NcTooltip>
+                  <span v-else class="text-nc-content-gray-disabled">{{ $t('labels.privateView') }}</span>
+                </div>
+              </a-select-option>
+            </NcSelect>
+
+            <template #title>
+              {{
+                $t('tooltip.notHaveAccess', {
                   context: $t('objects.view'),
                 })
-          }}
-        </template>
-      </NcTooltip>
-      <a-form-item v-if="limitRecToView" class="!pl-8 flex w-full pb-2 mt-4 space-y-2 nc-ltar-child-view">
-        <NcTooltip :disabled="!isLinkedViewPrivate" placement="right">
-          <NcSelect
-            v-model:value="vModel.childViewId"
-            :placeholder="$t('labels.selectView')"
-            show-search
-            :disabled="isLinkedViewPrivate"
-            :filter-option="(input, option) => antSelectFilterOption(input, option, ['data-label'])"
-            dropdown-class-name="nc-dropdown-ltar-child-view"
-          >
-            <a-select-option
-              v-for="view of refViews"
-              :key="view.id"
-              :value="view.id"
-              :data-label="view.title"
-              :disabled="(view as any).is_private"
-            >
-              <div class="flex w-full items-center gap-2">
-                <div class="min-w-5 flex items-center justify-center">
-                  <GeneralViewIcon
-                    v-if="(view as any).is_private"
-                    :meta="{type: ViewTypes.GRID} as any"
-                    class="!text-nc-content-gray-disabled"
-                  />
-                  <GeneralViewIcon v-else :meta="view" class="text-nc-content-gray-muted" />
-                </div>
-                <NcTooltip v-if="!(view as any).is_private" class="flex-1 truncate" show-on-truncate-only>
-                  <template #title>{{ view.title }}</template>
-                  <span>{{ view.title }}</span>
-                </NcTooltip>
-                <span v-else class="text-nc-content-gray-disabled">{{ $t('labels.privateView') }}</span>
-              </div>
-            </a-select-option>
-          </NcSelect>
+              }}
+            </template>
+          </NcTooltip>
+        </a-form-item>
+      </div>
 
-          <template #title>
-            {{
-              $t('tooltip.notHaveAccess', {
-                context: $t('objects.view'),
-              })
-            }}
-          </template>
-        </NcTooltip>
-      </a-form-item>
+      <PaymentUpgradeBadgeProvider v-if="showEEFeatures" :feature="PlanFeatureTypes.FEATURE_LTAR_LIMIT_SELECTION_BY_FILTER">
+        <template #default="{ click }">
+          <SmartsheetColumnOptionToggle
+            v-e="['c:link:limit-record-by-filter', { status: limitRecToCond }]"
+            :checked="limitRecToCond"
+            :disabled="isSyncedField || isLinkedTablePrivate"
+            :disabled-reason="
+              isSyncedField
+                ? $t('tooltip.optionNotAvailableInSyncTable')
+                : $t('tooltip.notHaveAccess', {
+                    context: $t('objects.table'),
+                  })
+            "
+            @change="
+              (value: boolean) => {
+                if (value && click(PlanFeatureTypes.FEATURE_LTAR_LIMIT_SELECTION_BY_FILTER)) return
+                onFilterLabelClick()
+              }
+            "
+          >
+            <span data-testid="nc-limit-record-filters">{{ $t('labels.fieldEditor.limitChoicesByFilter') }}</span>
+            <LazyPaymentUpgradeBadge
+              v-if="!limitRecToCond"
+              :feature="PlanFeatureTypes.FEATURE_LTAR_LIMIT_SELECTION_BY_FILTER"
+              :content="
+                $t('upgrade.upgradeToAddLimitRecordSelection', {
+                  plan: getMinPlanTitleForFeature(PlanFeatureTypes.FEATURE_LTAR_LIMIT_SELECTION_BY_FILTER),
+                })
+              "
+            />
+          </SmartsheetColumnOptionToggle>
+          <div v-if="limitRecToCond && !isLinkedTablePrivate" class="nc-field-option-filters nc-scrollbar-thin">
+            <LazySmartsheetToolbarColumnFilter
+              ref="filterRef"
+              :show-empty-placeholder="false"
+              hide-checkbox
+              add-filter-when-empty
+              class="!p-0"
+              :auto-save="false"
+              :show-loading="false"
+              :link="true"
+              flush
+              hide-sole-where
+              :root-meta="meta"
+              :link-col-id="vModel.id"
+              @update:filters-length="(count: number) => !count && (limitRecToCond = false)"
+              @add-filter="handleScrollIntoView"
+              @add-filter-group="handleScrollIntoView"
+            />
+          </div>
+        </template>
+      </PaymentUpgradeBadgeProvider>
     </div>
 
-    <template v-if="showEEFeatures && !hideAdvancedOptions">
-      <div class="flex flex-col gap-2">
-        <PaymentUpgradeBadgeProvider :feature="PlanFeatureTypes.FEATURE_LTAR_LIMIT_SELECTION_BY_FILTER">
-          <template #default="{ click }">
-            <NcTooltip :disabled="!isSyncedField" placement="right">
-              <div class="flex gap-2 items-center">
-                <a-switch
-                  v-e="['c:link:limit-record-by-filter', { status: limitRecToCond }]"
-                  :checked="limitRecToCond"
-                  :disabled="
-                    (!vModel.childId && !(vModel.is_custom_link && vModel.custom?.ref_model_id)) ||
-                    isSyncedField ||
-                    isLinkedTablePrivate
-                  "
-                  size="small"
-                  @change="
-                    (value) => {
-                      if (value && click(PlanFeatureTypes.FEATURE_LTAR_LIMIT_SELECTION_BY_FILTER)) return
-
-                      onFilterLabelClick()
-                    }
-                  "
-                />
-                <span
-                  v-e="['c:link:limit-record-by-filter', { status: limitRecToCond }]"
-                  data-testid="nc-limit-record-filters"
-                  class="cursor-pointer inline-flex items-center gap-1"
-                  @click="click(PlanFeatureTypes.FEATURE_LTAR_LIMIT_SELECTION_BY_FILTER, () => onFilterLabelClick())"
-                >
-                  {{ $t('labels.limitRecordSelectionToFilters') }}
-
-                  <a
-                    href="https://nocodb.com/docs/product-docs/fields/field-types/links-based/links#limit-by-filter-"
-                    target="_blank"
-                    class="flex text-nc-content-gray-disabled hover:text-nc-content-gray-subtle"
-                    @click.stop
-                  >
-                    <GeneralIcon icon="ncInfo" class="flex-none w-3.5 h-3.5" />
-                  </a>
-                </span>
-                <LazyPaymentUpgradeBadge
-                  v-if="!limitRecToCond"
-                  :feature="PlanFeatureTypes.FEATURE_LTAR_LIMIT_SELECTION_BY_FILTER"
-                  :content="
-                    $t('upgrade.upgradeToAddLimitRecordSelection', {
-                      plan: getMinPlanTitleForFeature(PlanFeatureTypes.FEATURE_LTAR_LIMIT_SELECTION_BY_FILTER),
-                    })
-                  "
-                />
-              </div>
-              <template #title> {{ $t('tooltip.optionNotAvailableInSyncTable') }} </template>
-            </NcTooltip>
-          </template>
-        </PaymentUpgradeBadgeProvider>
-        <div v-if="limitRecToCond && !isLinkedTablePrivate" class="overflow-auto nc-scrollbar-thin">
-          <LazySmartsheetToolbarColumnFilter
-            ref="filterRef"
-            class="!pl-8 !p-0"
-            :auto-save="false"
-            :show-loading="false"
-            :link="true"
-            flush
-            hide-sole-where
-            :root-meta="meta"
-            :link-col-id="vModel.id"
-            @add-filter="handleScrollIntoView"
-            @add-filter-group="handleScrollIntoView"
-          />
-        </div>
-      </div>
-    </template>
     <template v-if="(!isXcdbBase && !isEdit) || isLinks">
       <div>
         <NcButton
@@ -1040,16 +965,16 @@ const handleScrollIntoView = () => {
         <template v-if="!isXcdbBase && !isEdit">
           <div class="flex flex-row">
             <a-form-item>
-              <div class="flex items-center gap-1">
-                <NcSwitch v-model:checked="vModel.virtual" :disabled="vModel.is_custom_link" @change="onDataTypeChange">
-                  <div class="text-sm text-nc-content-gray select-none">
-                    {{ $t('title.virtualRelation') }}
-                  </div>
-                </NcSwitch>
-              </div>
-              <div v-if="!vModel.virtual" class="mt-1 text-xs text-nc-content-gray-muted nc-link-fk-rule-info">
-                {{ $t('msg.info.linkForeignKeyNoAction') }}
-              </div>
+              <SmartsheetColumnOptionToggle
+                v-model:checked="vModel.virtual"
+                :disabled="vModel.is_custom_link"
+                :label="$t('title.virtualRelation')"
+                @change="onDataTypeChange"
+              >
+                <template v-if="!vModel.virtual" #helper>
+                  <span class="nc-link-fk-rule-info">{{ $t('msg.info.linkForeignKeyNoAction') }}</span>
+                </template>
+              </SmartsheetColumnOptionToggle>
             </a-form-item>
           </div>
         </template>
@@ -1073,7 +998,7 @@ const handleScrollIntoView = () => {
   }
 
   .ant-radio-wrapper {
-    @apply transition-all flex-row-reverse justify-between items-center py-1 pl-1 pr-3 m-0 px-2 border-1 border-nc-border-gray-medium rounded-lg flex-1;
+    @apply transition-all flex-row-reverse justify-between items-center h-9 py-0 pl-1.5 pr-3 m-0 border-1 border-nc-border-gray-medium rounded-lg flex-1;
 
     &.ant-radio-wrapper-checked {
       @apply border-nc-border-brand bg-nc-bg-brand-light;

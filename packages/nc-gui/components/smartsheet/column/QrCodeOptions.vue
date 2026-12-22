@@ -47,7 +47,7 @@ setAvoidShowingToastMsgForValidations({
 </script>
 
 <template>
-  <div class="flex flex-col gap-2">
+  <div class="flex flex-col gap-4">
     <a-form-item
       class="flex nc-qr-code-value-column-select"
       :label="`${$t('placeholder.value')} ${t('objects.field').toLowerCase()}`"
@@ -55,7 +55,8 @@ setAvoidShowingToastMsgForValidations({
     >
       <a-select
         v-model:value="vModel.fk_qr_value_column_id"
-        :placeholder="$t('placeholder.selectAColumnForTheQRCodeValue')"
+        :placeholder="$t('labels.fieldEditor.selectAField')"
+        dropdown-class-name="nc-field-editor-menu"
         @click.stop
       >
         <template #suffixIcon>

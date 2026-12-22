@@ -3,7 +3,22 @@ import knex from 'knex';
 import { NcError } from './NcError';
 import { decryptText, ENCRYPTED_PREFIX, encryptText } from './crypto';
 
-const { MetaTable } = require('../nocodb/cli');
+// Literal names: the EE meta tables this tool re-encrypts.
+const MetaTable = {
+  SOURCES: 'nc_sources_v2',
+  INTEGRATIONS: 'nc_integrations_v2',
+  SYNC_SOURCE: 'nc_sync_source_v2',
+  PLUGIN: 'nc_plugins_v2',
+  USERS: 'nc_users_v2',
+  DATA_REFLECTION: 'nc_data_reflection',
+  VAULTS: 'nc_vaults',
+  INTEGRATION_USER_CONFIGS: 'nc_integration_user_configs',
+  INTEGRATION_ENV_CONFIGS: 'nc_integration_env_configs',
+  BASE_VARIABLES: 'nc_base_variables',
+  BASE_VARIABLE_ENV_VALUES: 'nc_base_variable_env_values',
+  FACTORY_MACHINES: 'nc_factory_machines',
+  DB_SERVERS: 'nc_db_servers',
+} as const;
 
 /** Every column encrypted with NC_CONNECTION_ENCRYPT_KEY. */
 export const SECRET_COLUMNS: { table: string; column: string }[] = [

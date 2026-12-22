@@ -18,7 +18,7 @@ import type {
 } from '~/models';
 import type { ViewMetaRowColoring } from '~/models/View';
 import { View } from '~/models';
-import { MetaTable } from '~/cli';
+import { MetaTable } from '~/utils/globals';
 import { NcError } from '~/helpers/catchError';
 import RowColorCondition from '~/models/RowColorCondition';
 import Noco from '~/Noco';

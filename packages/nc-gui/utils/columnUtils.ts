@@ -649,6 +649,16 @@ const getValidRollupColumn = (c: ColumnType) => {
 }
 
 /**
+ * A button's visibility conditions apply when it has filters and they are not switched off.
+ * Off keeps the filters; buttons saved before the switch existed have no flag and stay on.
+ */
+export function isButtonConditionsEnabled(column?: ColumnType | null): boolean {
+  if (!(column?.colOptions as ButtonType | undefined)?.filters?.length) return false
+
+  return parseProp(column?.meta)?.enableConditions !== false
+}
+
+/**
  * Union a projected model's columns with a previously seeded copy of the same
  * model. Shared views and interface consumers receive differently-trimmed
  * projections of one table (view model vs `relatedMetas`, LIST `levelMetas`,

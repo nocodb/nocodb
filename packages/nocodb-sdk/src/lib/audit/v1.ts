@@ -903,6 +903,22 @@ export interface AuditWorkflowProvenance {
   execution_id?: string;
 }
 
+/**
+ * `details.mcp` on every row written through MCP. Credential ids only, never a
+ * secret; at most one of the three ids is set.
+ */
+export interface AuditMcpProvenance {
+  api_token_id?: string;
+  mcp_token_id?: string;
+  oauth_client_id?: string;
+  /** The OAuth app's registered name, e.g. `Claude`. */
+  oauth_client_name?: string;
+  /** Registered by an instance admin; only then may the UI show a vendor's mark. */
+  oauth_client_verified?: boolean;
+  /** Product from the caller's user agent. Self-reported: display only. */
+  client?: string;
+}
+
 /** Carries a Script button run's token on the calls the script makes. */
 export const NC_BUTTON_RUN_HEADER = 'xc-button-run';
 

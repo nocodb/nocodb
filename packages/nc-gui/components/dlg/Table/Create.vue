@@ -30,6 +30,8 @@ const dialogShow = useVModel(props, 'modelValue', emit)
 
 const { $e } = useNuxtApp()
 
+const { t } = useI18n()
+
 const isAdvanceOptVisible = ref(false)
 
 const inputEl = ref<HTMLInputElement>()
@@ -259,6 +261,8 @@ const removeDescription = () => {
 const validators = computed(() => {
   return {
     title: [
+      // validateTableName only rejects an empty name
+      { whitespace: true, message: t('msg.error.tableNameRequired') },
       validateTableName,
       {
         validator: (_: any, value: any) => {
@@ -320,6 +324,8 @@ const _createTable = async () => {
       e.errorFields.map((f: Record<string, any>) => message.error(f.errors.join(',')))
       return
     }
+
+    message.error(await extractSdkResponseErrorMsg(e))
   } finally {
     setTimeout(() => {
       creating.value = false

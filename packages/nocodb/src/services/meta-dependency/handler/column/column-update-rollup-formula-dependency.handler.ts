@@ -150,11 +150,13 @@ export class ColumnUpdateRollupFormulaDependencyHandler
       // A deleted field has no dependents left to walk, but a link that used
       // it as its display value was reset to the table's own: re-check them.
       if (param.eventType === MetaEventType.COLUMN_DELETED) {
-        const tableColumns = await Column.list(
-          context,
-          { fk_model_id: newCol.fk_model_id },
-          ncMeta,
-        );
+        const tableColumns =
+          param.tableColumns ??
+          (await Column.list(
+            context,
+            { fk_model_id: newCol.fk_model_id },
+            ncMeta,
+          ));
         for (const linkedCtx of await this.linkedContexts(
           context,
           tableColumns,
@@ -344,7 +346,10 @@ export class ColumnUpdateRollupFormulaDependencyHandler
     const contexts = [context];
     for (const col of tableColumns) {
       if (!isLinksOrLTAR(col.uidt)) continue;
-      const opts = await col.getColOptions<LinkToAnotherRecordColumn>(ncMeta);
+      // Column.list loads the options: read again only when missing.
+      const opts =
+        (col.colOptions as LinkToAnotherRecordColumn) ??
+        (await col.getColOptions<LinkToAnotherRecordColumn>(ncMeta));
       if (
         !opts?.fk_related_base_id ||
         contexts.some((c) => c.base_id === opts.fk_related_base_id)

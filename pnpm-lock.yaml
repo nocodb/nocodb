@@ -876,10 +876,13 @@ importers:
         version: 1.12.0
       knex:
         specifier: ^3.1.0
-        version: 3.1.0(mysql@2.18.1)(pg@8.16.0)(sqlite3@5.1.7)
+        version: 3.1.0(mysql2@3.24.3(@types/node@22.15.23))(mysql@2.18.1)(pg@8.16.0)(sqlite3@5.1.7)
       mysql:
         specifier: ^2.18.1
         version: 2.18.1
+      mysql2:
+        specifier: ^3.22.0
+        version: 3.24.3(@types/node@22.15.23)
       parse-database-url:
         specifier: ^0.3.0
         version: 0.3.0
@@ -922,7 +925,7 @@ importers:
         version: 5.0.8(eslint@8.57.1)(typescript@5.8.3)
       eslint-plugin-import:
         specifier: ^2.29.1
-        version: 2.31.0(@typescript-eslint/parser@6.21.0(eslint@8.57.1)(typescript@5.8.3))(eslint@8.57.1)
+        version: 2.31.0(@typescript-eslint/parser@5.62.0(eslint@8.57.1)(typescript@5.8.3))(eslint@8.57.1)
       eslint-plugin-prettier:
         specifier: ^4.2.1
         version: 4.2.1(eslint-config-prettier@8.10.0(eslint@8.57.1))(eslint@8.57.1)(prettier@2.8.8)
@@ -1255,7 +1258,7 @@ importers:
         version: 9.0.2
       knex:
         specifier: 3.1.0
-        version: 3.1.0(mysql2@3.24.3(@types/node@22.15.23))(pg@8.16.0)(sqlite3@5.1.7)
+        version: 3.1.0(mysql2@3.24.3(@types/node@22.15.23))(mysql@2.18.1)(pg@8.16.0)(sqlite3@5.1.7)
       list-github-dir-content:
         specifier: ^3.0.0
         version: 3.0.0(encoding@0.1.13)
@@ -35097,30 +35100,7 @@ snapshots:
 
   klona@2.0.6: {}
 
-  knex@3.1.0(mysql2@3.24.3(@types/node@22.15.23))(pg@8.16.0)(sqlite3@5.1.7):
-    dependencies:
-      colorette: 2.0.19
-      commander: 10.0.1
-      debug: 4.3.4
-      escalade: 3.2.0
-      esm: 3.2.25
-      get-package-type: 0.1.0
-      getopts: 2.3.0
-      interpret: 2.2.0
-      lodash: 4.18.1
-      pg-connection-string: 2.6.2
-      rechoir: 0.8.0
-      resolve-from: 5.0.0
-      tarn: 3.0.2
-      tildify: 2.0.0
-    optionalDependencies:
-      mysql2: 3.24.3(@types/node@22.15.23)
-      pg: 8.16.0
-      sqlite3: 5.1.7
-    transitivePeerDependencies:
-      - supports-color
-
-  knex@3.1.0(mysql@2.18.1)(pg@8.16.0)(sqlite3@5.1.7):
+  knex@3.1.0(mysql2@3.24.3(@types/node@22.15.23))(mysql@2.18.1)(pg@8.16.0)(sqlite3@5.1.7):
     dependencies:
       colorette: 2.0.19
       commander: 10.0.1
@@ -35138,6 +35118,7 @@ snapshots:
       tildify: 2.0.0
     optionalDependencies:
       mysql: 2.18.1
+      mysql2: 3.24.3(@types/node@22.15.23)
       pg: 8.16.0
       sqlite3: 5.1.7
     transitivePeerDependencies:

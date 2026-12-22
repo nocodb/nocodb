@@ -2,7 +2,7 @@ import { Logger } from '@nestjs/common';
 import { NcBaseError } from 'nocodb-sdk';
 import type { NcContext } from '~/interface/config';
 import { NcError } from '~/helpers/ncError';
-import { MetaTable } from '~/cli';
+import { MetaTable } from '~/utils/globals';
 import { extractProps } from '~/helpers/extractProps';
 import Noco from '~/Noco';
 import { isReplay } from '~/helpers/replayScope';

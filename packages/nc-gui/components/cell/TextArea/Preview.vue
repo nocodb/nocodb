@@ -22,6 +22,9 @@ const { rowHeight, isExpandedFormOpen, isForm, height, localRowHeight, isPageDes
 
 const baseUsers = computed(() => (meta.value?.base_id ? basesUser.value.get(meta.value.base_id) || [] : []))
 
+// The field editor's default value shows every block, not a grid row's worth
+const isEditColumn = inject(EditColumnInj, ref(false))
+
 const richTextContent = computedAsync(async () => {
   if (props.rich && props.value) {
     return Promise.resolve(
@@ -31,7 +34,7 @@ const richTextContent = computedAsync(async () => {
           enableMention: true,
           users: unref(baseUsers.value),
           currentUser: unref(user.value),
-          ...(isExpandedFormOpen.value || isPageDesignerPreviewPanel.value || props.interfaceSmartPreview
+          ...(isExpandedFormOpen.value || isPageDesignerPreviewPanel.value || props.interfaceSmartPreview || isEditColumn.value
             ? { maxBlockTokens: undefined }
             : { maxBlockTokens: rowHeight.value }),
         },

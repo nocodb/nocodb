@@ -30,9 +30,9 @@ vModel.value.meta = {
     <NcTabs v-if="supportsFieldTracking" v-model:active-key="activeTabKey" class="nc-lmt-options-tabs">
       <a-tab-pane key="fields">
         <template #tab>
-          <div class="tab" data-testid="nc-lmt-tab-fields">{{ $t('objects.fields') }}</div>
+          <div class="tab" data-testid="nc-lmt-tab-fields">{{ $t('general.general') }}</div>
         </template>
-        <div class="w-full pt-3">
+        <div class="w-full pt-4">
           <SmartsheetColumnTrackedFieldsOptions v-model:value="vModel" />
         </div>
       </a-tab-pane>
@@ -41,7 +41,7 @@ vModel.value.meta = {
         <template #tab>
           <div class="tab" data-testid="nc-lmt-tab-formatting">{{ $t('labels.formatting') }}</div>
         </template>
-        <div class="w-full pt-3">
+        <div class="w-full pt-4">
           <SmartsheetColumnDateTimeOptions v-model:value="vModel" />
         </div>
       </a-tab-pane>

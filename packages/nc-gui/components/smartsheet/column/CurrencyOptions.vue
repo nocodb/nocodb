@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ColumnHelper, UITypes } from 'nocodb-sdk'
+import { ColumnHelper, UITypes, formatCurrencyValue } from 'nocodb-sdk'
 
 const props = defineProps<{
   value: any
@@ -90,105 +90,109 @@ currencyLocales().then((locales) => {
 const onPrecisionChange = (value: number) => {
   vModel.value.dtxs = Math.max(value, vModel.value.dtxs)
 }
+
+const previewValue = computed(() => {
+  try {
+    return formatCurrencyValue(12345.6, vModel.value.meta)
+  } catch {
+    return ''
+  }
+})
 </script>
 
 <template>
-  <a-row :gutter="8">
-    <a-col :span="12">
-      <a-form-item v-bind="validateInfos['meta.currency_locale']" :label="$t('title.currencyLocale')">
-        <a-select
-          v-model:value="vModel.meta.currency_locale"
-          class="w-52"
-          show-search
-          :filter-option="filterOption"
-          :disabled="isMoney && isPg"
-          dropdown-class-name="nc-dropdown-currency-cell-locale"
-        >
-          <template #suffixIcon> <GeneralIcon icon="arrowDown" class="text-nc-content-gray-subtle" /> </template>
-
-          <a-select-option v-for="currencyLocale of currencyLocaleList" :key="currencyLocale.text" :value="currencyLocale.value">
-            <div class="flex gap-2 w-full truncate items-center">
-              <NcTooltip show-on-truncate-only class="flex-1 truncate">
-                <template #title>{{ currencyLocale.text }}</template>
-                {{ currencyLocale.text }}
-              </NcTooltip>
-
-              <component
-                :is="iconMap.check"
-                v-if="vModel.meta.currency_locale === currencyLocale.value"
-                id="nc-selected-item-icon"
-                class="text-nc-content-brand w-4 h-4"
-              />
-            </div>
-          </a-select-option>
-        </a-select>
-      </a-form-item>
-    </a-col>
-
-    <a-col :span="12">
-      <a-form-item v-bind="validateInfos['meta.currency_code']" :label="$t('title.currencyCode')">
-        <a-select
-          v-model:value="vModel.meta.currency_code"
-          class="w-52"
-          show-search
-          :filter-option="filterOption"
-          :disabled="isMoney && isPg"
-          dropdown-class-name="nc-dropdown-currency-cell-code"
-        >
-          <template #suffixIcon> <GeneralIcon icon="arrowDown" class="text-nc-content-gray-subtle" /> </template>
-
-          <a-select-option v-for="(currencyCode, i) of currencyList" :key="i" :value="currencyCode">
-            <div class="flex gap-2 w-full justify-between items-center">
-              {{ currencyCode }}
-              <component
-                :is="iconMap.check"
-                v-if="vModel.meta.currency_code === currencyCode"
-                id="nc-selected-item-icon"
-                class="text-nc-content-brand w-4 h-4"
-              />
-            </div>
-          </a-select-option>
-        </a-select>
-      </a-form-item>
-    </a-col>
-
-    <a-col :span="24" class="mt-4">
-      <a-form-item :label="$t('placeholder.precision')">
-        <a-select
-          v-if="vModel.meta?.precision || vModel.meta?.precision === 0"
-          v-model:value="vModel.meta.precision"
-          :disabled="isMoney && isPg"
-          dropdown-class-name="nc-dropdown-currency-precision-format"
-          @change="onPrecisionChange"
-        >
-          <template #suffixIcon>
-            <GeneralIcon icon="arrowDown" class="text-nc-content-gray-subtle" />
-          </template>
-          <a-select-option v-for="(format, i) of precisionFormats" :key="i" :value="format">
-            <div class="flex gap-2 w-full justify-between items-center">
-              {{ (precisionFormatsDisplay as any)[format] }}
-              <component
-                :is="iconMap.check"
-                v-if="vModel.meta.precision === format"
-                id="nc-selected-item-icon"
-                class="text-nc-content-brand w-4 h-4"
-              />
-            </div>
-          </a-select-option>
-        </a-select>
-      </a-form-item>
-    </a-col>
-
-    <a-col :span="24" class="mt-4">
-      <SmartsheetColumnAbbreviationSelect
-        v-model:value="vModel.meta.abbreviate"
+  <div class="grid grid-cols-3 gap-3">
+    <a-form-item v-bind="validateInfos['meta.currency_code']" :label="$t('labels.fieldEditor.currency')">
+      <a-select
+        v-model:value="vModel.meta.currency_code"
+        class="w-full"
+        show-search
+        :filter-option="filterOption"
         :disabled="isMoney && isPg"
-        dropdown-class-name="nc-dropdown-currency-abbreviation-format"
-      />
-    </a-col>
+        dropdown-class-name="nc-dropdown-currency-cell-code nc-field-editor-menu"
+        :dropdown-match-select-width="false"
+      >
+        <template #suffixIcon> <GeneralIcon icon="arrowDown" class="text-nc-content-gray-subtle" /> </template>
 
-    <a-col v-if="isMoney && isPg">
-      <span class="text-[#FB8C00]">{{ message }}</span>
-    </a-col>
-  </a-row>
+        <a-select-option v-for="(currencyCode, i) of currencyList" :key="i" :value="currencyCode">
+          <div class="flex gap-2 w-full min-w-[100px] justify-between items-center">
+            {{ currencyCode }}
+            <component
+              :is="iconMap.check"
+              v-if="vModel.meta.currency_code === currencyCode"
+              id="nc-selected-item-icon"
+              class="text-nc-content-brand w-4 h-4"
+            />
+          </div>
+        </a-select-option>
+      </a-select>
+    </a-form-item>
+
+    <a-form-item :label="$t('placeholder.precision')">
+      <a-select
+        v-if="vModel.meta?.precision || vModel.meta?.precision === 0"
+        v-model:value="vModel.meta.precision"
+        class="w-full"
+        :disabled="isMoney && isPg"
+        dropdown-class-name="nc-dropdown-currency-precision-format nc-field-editor-menu"
+        :dropdown-match-select-width="false"
+        @change="onPrecisionChange"
+      >
+        <template #suffixIcon>
+          <GeneralIcon icon="arrowDown" class="text-nc-content-gray-subtle" />
+        </template>
+        <a-select-option v-for="(format, i) of precisionFormats" :key="i" :value="format">
+          <div class="flex gap-2 w-full min-w-[100px] justify-between items-center">
+            {{ (precisionFormatsDisplay as any)[format] }}
+            <component
+              :is="iconMap.check"
+              v-if="vModel.meta.precision === format"
+              id="nc-selected-item-icon"
+              class="text-nc-content-brand w-4 h-4"
+            />
+          </div>
+        </a-select-option>
+      </a-select>
+    </a-form-item>
+
+    <SmartsheetColumnAbbreviationSelect
+      v-model:value="vModel.meta.abbreviate"
+      compact
+      :disabled="isMoney && isPg"
+      dropdown-class-name="nc-dropdown-currency-abbreviation-format"
+    />
+  </div>
+
+  <a-form-item v-bind="validateInfos['meta.currency_locale']" :label="$t('labels.fieldEditor.locale')">
+    <a-select
+      v-model:value="vModel.meta.currency_locale"
+      class="w-full"
+      show-search
+      :filter-option="filterOption"
+      :disabled="isMoney && isPg"
+      dropdown-class-name="nc-dropdown-currency-cell-locale nc-field-editor-menu"
+    >
+      <template #suffixIcon> <GeneralIcon icon="arrowDown" class="text-nc-content-gray-subtle" /> </template>
+
+      <a-select-option v-for="currencyLocale of currencyLocaleList" :key="currencyLocale.text" :value="currencyLocale.value">
+        <div class="flex gap-2 w-full truncate items-center">
+          <NcTooltip show-on-truncate-only class="flex-1 truncate">
+            <template #title>{{ currencyLocale.text }}</template>
+            {{ currencyLocale.text }}
+          </NcTooltip>
+
+          <component
+            :is="iconMap.check"
+            v-if="vModel.meta.currency_locale === currencyLocale.value"
+            id="nc-selected-item-icon"
+            class="text-nc-content-brand w-4 h-4"
+          />
+        </div>
+      </a-select-option>
+    </a-select>
+  </a-form-item>
+
+  <SmartsheetColumnOptionPreview v-if="previewValue">{{ previewValue }}</SmartsheetColumnOptionPreview>
+
+  <div v-if="isMoney && isPg" class="text-bodySm text-nc-content-orange-dark">{{ message }}</div>
 </template>

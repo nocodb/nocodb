@@ -3,16 +3,19 @@ import {
   type RecordAuditFilter,
   getRecordAuditActorLabel,
   getRecordAuditFilterOptions,
+  isRecordAuditField,
   isRecordAuditHiddenUpdate,
   matchesRecordAuditFilter,
   rekeyRecordAuditPeople,
   toRecordAuditEntries,
+  withRecordAuditFieldTitles,
 } from '~/utils/recordAuditUtils'
 
 /**
  * Narrows a record's revision history to the fields and people picked. The pick lives in the
- * expanded form store so the sidebar header's button and the history list share it; the filter
- * runs over the changes loaded so far, as the audit API has no field or user parameter.
+ * expanded form store so the sidebar header's button and the history list share it. The server filters
+ * what it loads; this drops what it can't rule out (an update-all names unchanged fields too), and does
+ * all the filtering on interface pages.
  */
 export function useRecordAuditFilter() {
   const { $e } = useNuxtApp()
@@ -21,7 +24,10 @@ export function useRecordAuditFilter() {
 
   const { user } = useGlobal()
 
-  const { consolidatedAudits, auditFilter: pickedFilter, meta } = useExpandedFormStoreOrThrow()
+  const { consolidatedAudits, auditFilter: pickedFilter, auditPeople, auditFields, meta } = useExpandedFormStoreOrThrow()
+
+  // An interface page can leave fields out, so there only fields seen in the history are named.
+  const isInterface = !!inject(InterfaceRecordSidebarInj, undefined)
 
   const isSyncedTable = computed(() => !!(meta.value as TableType | undefined)?.synced)
 
@@ -39,37 +45,66 @@ export function useRecordAuditFilter() {
 
   const isFiltered = computed(() => pickedFilter.value.fields.length + pickedFilter.value.people.length > 0)
 
-  // Parsed once per load, not on every pick.
-  const entries = computed(() => toRecordAuditEntries(visibleAudits.value, isHiddenField.value))
+  // Parsed once per load, not on every pick. People go first, so an email in a change finds its user id.
+  const allEntries = computed(() => toRecordAuditEntries([...auditPeople.value, ...visibleAudits.value], isHiddenField.value))
+
+  const entries = computed(() => allEntries.value.slice(auditPeople.value.length))
 
   // The picks as stored, with a person picked by email re-keyed once a loaded change pairs that email with a user id.
   const auditFilter = computed<RecordAuditFilter>(() => ({
     fields: pickedFilter.value.fields,
-    people: rekeyRecordAuditPeople(pickedFilter.value.people, entries.value),
+    people: rekeyRecordAuditPeople(pickedFilter.value.people, allEntries.value),
   }))
+
+  // The picked fields as rows key them: by id, or by title on rows from before ids were recorded.
+  const matchFields = computed(() => withRecordAuditFieldTitles(auditFilter.value.fields, meta.value?.columns as ColumnType[]))
 
   const filteredAudits = computed(() =>
     isFiltered.value
-      ? entries.value.filter((entry) => matchesRecordAuditFilter(entry, auditFilter.value)).map((entry) => entry.audit)
+      ? entries.value
+          .filter((entry) => matchesRecordAuditFilter(entry, { ...auditFilter.value, fields: matchFields.value }))
+          .map((entry) => entry.audit)
       : visibleAudits.value,
   )
 
   const options = computed(() => getRecordAuditFilterOptions(entries.value))
 
-  const columnsByTitle = computed(
-    () => new Map((meta.value?.columns ?? []).map((column: ColumnType) => [column.title, column] as const)),
-  )
+  // Every field history records, whether or not it has changed; plus ones seen in the history since deleted.
+  const fieldOptions = computed(() => {
+    const columns = new Map(((meta.value?.columns ?? []) as ColumnType[]).map((column) => [column.id!, column]))
+    const seen = new Map([...auditFields.value, ...options.value.fields])
+    // A row from before field ids keys a field by title; the live field's own option already matches it.
+    const titles = new Set([...columns.values()].map((column) => column.title))
+    const keys = new Set(
+      [...seen.keys()].filter((key) => !isHiddenField.value?.(seen.get(key)!) && (columns.has(key) || !titles.has(key))),
+    )
 
-  const fieldOptions = computed(() =>
-    options.value.fields.map((title) => ({
-      value: title,
-      label: title,
-      column: columnsByTitle.value.get(title),
-    })),
-  )
+    if (!isInterface) {
+      for (const [id, column] of columns) {
+        if (column.title && isRecordAuditField(column) && !isHiddenField.value?.(column.title)) keys.add(id)
+      }
+    }
+
+    return [...keys]
+      .map((key) => ({
+        value: key,
+        label: columns.get(key)?.title ?? seen.get(key) ?? key,
+        column: columns.get(key),
+      }))
+      .sort((a, b) => a.label.toLowerCase().localeCompare(b.label.toLowerCase()))
+  })
+
+  // Keeps the server's order, so picking a person doesn't move the list.
+  const people = computed(() => {
+    const loaded = options.value.people
+    const everyone = getRecordAuditFilterOptions(allEntries.value.slice(0, auditPeople.value.length)).people
+    const known = new Set(everyone.map(({ key }) => key))
+
+    return [...everyone, ...loaded.filter(({ key }) => !known.has(key))]
+  })
 
   const personOptions = computed(() =>
-    options.value.people.map(({ key, sample }) => ({
+    people.value.map(({ key, sample }) => ({
       value: key,
       label: getRecordAuditActorLabel(sample, user.value?.email, t),
       user: {
@@ -79,9 +114,6 @@ export function useRecordAuditFilter() {
       },
     })),
   )
-
-  // Offered only when there is something to choose between.
-  const canFilter = computed(() => fieldOptions.value.length > 1 || personOptions.value.length > 1 || isFiltered.value)
 
   function setFilter(next: Partial<RecordAuditFilter>) {
     pickedFilter.value = { ...auditFilter.value, ...next }
@@ -98,10 +130,10 @@ export function useRecordAuditFilter() {
     isSyncedTable,
     visibleAudits,
     filteredAudits,
+    matchFields,
     isFiltered,
     fieldOptions,
     personOptions,
-    canFilter,
     setFilter,
     clearFilter,
   }

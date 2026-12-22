@@ -8,6 +8,8 @@ export interface BaseDeleteLinkRef {
   field_title: string;
   /** The field's base is schema-locked (a managed-app install, or a production base with an open environment). */
   in_locked_base?: boolean;
+  /** The field's table is in the trash; it stays restorable without this link. */
+  in_trash?: boolean;
 }
 
 /**

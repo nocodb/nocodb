@@ -647,7 +647,7 @@ const menuEntries = computed<MenuEntry[]>(() => {
           :aria-label="$t('general.link')"
           @click="onToggleLink"
         >
-          <GeneralIcon v-if="isFormField" icon="link2" />
+          <GeneralIcon v-if="isFormField || isEditColumn" icon="link2" />
           <div v-else class="flex flex-row items-center px-0.5">
             <GeneralIcon icon="link2" />
             <div class="!text-xs !ml-1">{{ $t('general.link') }}</div>
@@ -763,6 +763,10 @@ const menuEntries = computed<MenuEntry[]>(() => {
 
 .bubble-menu.embed-mode:not(.nc-form-field-bubble-menu) {
   @apply border-transparent !shadow-none;
+}
+// The field editor popover is narrower than the full menu
+.bubble-menu.edit-column-mode:not(.embed-mode) {
+  @apply gap-x-0;
 }
 .bubble-menu.form-field-mode {
   @apply bg-transparent px-0;

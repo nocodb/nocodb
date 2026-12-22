@@ -53,72 +53,79 @@ const disableConfiguration = computed(
 
 <template>
   <a-form-item :label="$t('placeholder.precision')">
-    <a-select
-      v-if="vModel.meta?.precision || vModel.meta?.precision === 0"
-      v-model:value="vModel.meta.precision"
-      :disabled="disableConfiguration"
-      dropdown-class-name="nc-dropdown-percent-precision-format"
-      @change="onPrecisionChange"
-    >
-      <template #suffixIcon>
-        <GeneralIcon icon="arrowDown" class="text-nc-content-gray-subtle" />
-      </template>
-      <a-select-option v-for="(format, i) of precisionFormats" :key="i" :value="format">
-        <div class="flex gap-2 w-full justify-between items-center">
-          {{ (precisionFormatsDisplay as any)[format] }}
-          <component
-            :is="iconMap.check"
-            v-if="vModel.meta.precision === format"
-            id="nc-selected-item-icon"
-            class="text-nc-content-brand w-4 h-4"
-          />
-        </div>
-      </a-select-option>
-    </a-select>
-  </a-form-item>
-
-  <a-form-item>
-    <div class="flex items-center gap-1">
-      <NcSwitch v-if="vModel.meta" v-model:checked="vModel.meta.is_progress">
-        <div class="text-sm text-nc-content-gray select-none">{{ $t('labels.displayAsProgress') }}</div>
-      </NcSwitch>
-    </div>
-  </a-form-item>
-
-  <a-form-item v-if="vModel.meta?.is_progress" :label="$t('labels.progressBarShape')">
-    <a-select
-      v-model:value="vModel.meta.shape"
-      :disabled="disableConfiguration"
-      data-testid="nc-percent-progress-shape"
-      dropdown-class-name="nc-dropdown-percent-progress-shape"
-    >
-      <template #suffixIcon>
-        <GeneralIcon icon="arrowDown" class="text-nc-content-gray-subtle" />
-      </template>
-      <a-select-option
-        v-for="shape of progressBarShapes"
-        :key="shape"
-        :value="shape"
-        :data-testid="`nc-percent-progress-shape-${shape}`"
+    <NcTooltip :disabled="!disableConfiguration" placement="right" class="w-full">
+      <template #title>{{ $t('msg.info.schemaReadOnly') }}</template>
+      <a-select
+        v-if="vModel.meta?.precision || vModel.meta?.precision === 0"
+        v-model:value="vModel.meta.precision"
+        :disabled="disableConfiguration"
+        dropdown-class-name="nc-dropdown-percent-precision-format nc-field-editor-menu"
+        @change="onPrecisionChange"
       >
-        <div class="flex gap-2 w-full justify-between items-center">
-          {{ progressShapeLabels[shape] }}
-          <component
-            :is="iconMap.check"
-            v-if="vModel.meta.shape === shape"
-            id="nc-selected-item-icon"
-            class="text-nc-content-brand w-4 h-4"
-          />
-        </div>
-      </a-select-option>
-    </a-select>
+        <template #suffixIcon>
+          <GeneralIcon icon="arrowDown" class="text-nc-content-gray-subtle" />
+        </template>
+        <a-select-option v-for="(format, i) of precisionFormats" :key="i" :value="format">
+          <div class="flex gap-2 w-full justify-between items-center">
+            {{ (precisionFormatsDisplay as any)[format] }}
+            <component
+              :is="iconMap.check"
+              v-if="vModel.meta.precision === format"
+              id="nc-selected-item-icon"
+              class="text-nc-content-brand w-4 h-4"
+            />
+          </div>
+        </a-select-option>
+      </a-select>
+    </NcTooltip>
   </a-form-item>
 
-  <a-form-item v-if="isEeUI && vModel.meta?.is_progress" :label="$t('general.color')">
-    <SmartsheetColumnPercentColorOptions
-      :meta="vModel.meta"
-      :disabled="disableConfiguration"
-      @update:meta="(meta) => (vModel.meta = meta)"
-    />
-  </a-form-item>
+  <div v-if="vModel.meta" class="flex flex-col gap-3">
+    <SmartsheetColumnOptionToggle v-model:checked="vModel.meta.is_progress" :label="$t('labels.displayAsProgress')" />
+
+    <div v-if="vModel.meta.is_progress" class="pl-9 grid gap-3" :class="isEeUI ? 'grid-cols-2' : 'grid-cols-1'">
+      <a-form-item :label="$t('labels.progressBarShape')">
+        <NcTooltip :disabled="!disableConfiguration" placement="right" class="w-full">
+          <template #title>{{ $t('msg.info.schemaReadOnly') }}</template>
+          <a-select
+            v-model:value="vModel.meta.shape"
+            :disabled="disableConfiguration"
+            data-testid="nc-percent-progress-shape"
+            dropdown-class-name="nc-dropdown-percent-progress-shape nc-field-editor-menu"
+          >
+            <template #suffixIcon>
+              <GeneralIcon icon="arrowDown" class="text-nc-content-gray-subtle" />
+            </template>
+            <a-select-option
+              v-for="shape of progressBarShapes"
+              :key="shape"
+              :value="shape"
+              :data-testid="`nc-percent-progress-shape-${shape}`"
+            >
+              <div class="flex gap-2 w-full justify-between items-center">
+                {{ progressShapeLabels[shape] }}
+                <component
+                  :is="iconMap.check"
+                  v-if="vModel.meta.shape === shape"
+                  id="nc-selected-item-icon"
+                  class="text-nc-content-brand w-4 h-4"
+                />
+              </div>
+            </a-select-option>
+          </a-select>
+        </NcTooltip>
+      </a-form-item>
+
+      <a-form-item v-if="isEeUI" :label="$t('general.color')">
+        <NcTooltip :disabled="!disableConfiguration" placement="right" class="w-full">
+          <template #title>{{ $t('msg.info.schemaReadOnly') }}</template>
+          <SmartsheetColumnPercentColorOptions
+            :meta="vModel.meta"
+            :disabled="disableConfiguration"
+            @update:meta="(meta) => (vModel.meta = meta)"
+          />
+        </NcTooltip>
+      </a-form-item>
+    </div>
+  </div>
 </template>

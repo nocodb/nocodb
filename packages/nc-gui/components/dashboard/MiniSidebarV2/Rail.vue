@@ -517,6 +517,8 @@ useSidebarCommands({
 
     <!-- Bottom group -->
     <div class="nc-rail-bottom-group">
+      <GeneralHolidayMascot />
+
       <PaymentUpgradeRailItem v-if="isEeUI" />
 
       <DashboardRoadmapRailItem />

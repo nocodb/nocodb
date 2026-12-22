@@ -285,7 +285,7 @@ provide(CellEventHookInj, cellEventHook)
 
 provide(CurrentCellInj, activeCellElement)
 
-const { isExpandedFormCommentMode, expandedFormCommentFieldId } = storeToRefs(useConfigStore())
+const { isExpandedFormCommentMode, expandedFormCommentFieldId, expandedFormHistoryRequest } = storeToRefs(useConfigStore())
 
 const isExpandTableModalOpen = ref(false)
 // Injections
@@ -728,6 +728,15 @@ function expandCellComments() {
   if (isUIAllowed('commentEdit')) isExpandedFormCommentMode.value = true
   expandedFormCommentFieldId.value = state.column.id ?? null
   expandForm(state.row, undefined, false, state.path)
+}
+
+function openCellHistory({ row: rowIndex, col, path }: { row: number; col: number; path: Array<number> }) {
+  const row = getDataCache(path).cachedRows.value.get(rowIndex)
+  const fieldId = columns.value[col]?.columnObj?.id
+  const rowId = row && extractPkFromRow(row.row, meta.value?.columns as ColumnType[])
+  if (!rowId || !fieldId) return
+  expandedFormHistoryRequest.value = { rowId, fieldId }
+  expandForm(row, undefined, false, path)
 }
 
 /** Whether the table has attachment fields and data editing is allowed — gates the file drop zone */
@@ -4646,6 +4655,7 @@ watch(
               @bulk-update-dlg="bulkUpdataContext"
               @send-record="handleSendRecord"
               @comment-cell="onCommentCellFromMenu"
+              @view-cell-history="openCellHistory"
             />
           </template>
         </NcDropdown>

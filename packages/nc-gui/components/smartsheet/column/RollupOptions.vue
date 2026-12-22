@@ -182,7 +182,7 @@ watch(
   () => filterRef.value?.filters,
   (next) => {
     if (!vModel.value) return
-    vModel.value.filters = next ? [...next] : []
+    vModel.value.filters = next ? [...next] : pendingFilterDeletes(vModel.value.filters)
   },
   { deep: true },
 )
@@ -497,6 +497,17 @@ const enableFormattingOptions = computed(() => {
   return isIntegerUiType({ uidt } as ColumnType) || [UITypes.Decimal, UITypes.Currency, UITypes.Percent].includes(uidt as UITypes)
 })
 
+// Format, precision and separator sit on their own tab, as on Lookup
+const activeTabKey = ref<'configuration' | 'formatting'>('configuration')
+
+const hasFormattingOptions = computed(
+  () => (isFormulaMode.value && !!rollupFormulaFormats.value.length) || enableFormattingOptions.value,
+)
+
+watch(hasFormattingOptions, (has) => {
+  if (!has) activeTabKey.value = 'configuration'
+})
+
 watch(
   enableFormattingOptions,
   (enabled) => {
@@ -591,271 +602,279 @@ const handleScrollIntoView = () => {
 </script>
 
 <template>
-  <div v-if="refTables.length" class="flex flex-col gap-4">
-    <div class="w-full flex flex-row space-x-2">
-      <a-form-item
-        class="flex w-1/2 !max-w-[calc(50%_-_4px)] pb-2"
-        :label="`${$t('general.link')} ${$t('objects.field')}`"
-        v-bind="validateInfos.fk_relation_column_id"
-      >
-        <a-select
-          v-model:value="vModel.fk_relation_column_id"
-          :placeholder="$t('placeholder.select')"
-          dropdown-class-name="!w-64 nc-dropdown-relation-table !rounded-md"
-          @change="onRelationColChange"
-        >
-          <template #suffixIcon>
-            <GeneralIcon icon="arrowDown" class="text-nc-content-gray-subtle" />
-          </template>
-          <a-select-option v-for="(table, i) of refTables" :key="i" :value="table.col.fk_column_id">
-            <div class="flex gap-2 w-full justify-between truncate items-center">
-              <div class="min-w-1/2 flex items-center gap-2">
-                <SmartsheetHeaderIcon :column="table.column" class="!mx-0" color="text-nc-content-gray-subtle2" />
-
-                <NcTooltip class="truncate min-w-[calc(100%_-_24px)]" show-on-truncate-only>
-                  <template #title>{{ table.column.title }}</template>
-                  {{ table.column.title }}
-                </NcTooltip>
-              </div>
-              <div class="inline-flex items-center truncate gap-2">
-                <div class="text-[0.65rem] leading-4 flex-1 truncate text-nc-content-gray-subtle2 nc-relation-details">
-                  <NcTooltip class="truncate" show-on-truncate-only>
-                    <template #title>{{ table.title || table.table_name }}</template>
-                    {{ table.title || table.table_name }}
-                  </NcTooltip>
-                </div>
-
-                <component
-                  :is="iconMap.check"
-                  v-if="vModel.fk_relation_column_id === table.col.fk_column_id"
-                  id="nc-selected-item-icon"
-                  class="text-nc-content-brand w-4 h-4"
-                />
-              </div>
-            </div>
-          </a-select-option>
-        </a-select>
-      </a-form-item>
-
-      <a-form-item
-        class="flex w-1/2"
-        :label="`${$t('datatype.Rollup')} ${$t('objects.field')}`"
-        v-bind="vModel.fk_relation_column_id ? validateInfos.fk_rollup_column_id : undefined"
-      >
-        <a-select
-          v-model:value="vModel.fk_rollup_column_id"
-          name="fk_rollup_column_id"
-          :placeholder="$t('placeholder.select')"
-          :disabled="!vModel.fk_relation_column_id"
-          show-search
-          :filter-option="antSelectFilterOption"
-          dropdown-class-name="nc-dropdown-relation-column !rounded-xl"
-          @change="onDataTypeChange"
-        >
-          <template #suffixIcon>
-            <GeneralIcon icon="arrowDown" class="text-nc-content-gray-subtle" />
-          </template>
-          <a-select-option v-for="column of filteredColumns" :key="column.title" :value="column.id">
-            <div class="w-full flex gap-2 truncate items-center justify-between">
-              <div class="flex items-center gap-2 flex-1 truncate">
-                <SmartsheetHeaderIcon :column="column" class="!mx-0" color="text-nc-content-gray-subtle2" />
-
-                <div class="truncate flex-1">{{ column.title }}</div>
-              </div>
-              <component
-                :is="iconMap.check"
-                v-if="vModel.fk_rollup_column_id === column.id"
-                id="nc-selected-item-icon"
-                class="text-nc-content-brand w-4 h-4"
-              />
-            </div>
-          </a-select-option>
-        </a-select>
-      </a-form-item>
-    </div>
-
-    <a-form-item
-      :label="$t('labels.aggregateFunction')"
-      v-bind="vModel.fk_relation_column_id ? validateInfos.rollup_function : undefined"
-    >
-      <a-select
-        v-model:value="vModel.rollup_function"
-        :disabled="!vModel.fk_relation_column_id"
-        :placeholder="$t('placeholder.select')"
-        dropdown-class-name="nc-dropdown-rollup-function"
-        class="!mt-0.5"
-        @change="onRollupFunctionChange"
-      >
-        <template #suffixIcon>
-          <GeneralIcon icon="arrowDown" class="text-nc-content-gray-subtle" />
+  <div v-if="refTables.length" class="w-full">
+    <NcTabs v-model:active-key="activeTabKey" class="nc-rollup-options-tabs">
+      <a-tab-pane key="configuration">
+        <template #tab>
+          <div class="tab" data-testid="nc-rollup-tab-configuration">{{ $t('general.general') }}</div>
         </template>
-        <a-select-option v-for="(func, index) of aggFunctionsList" :key="index" :value="func.value">
-          <div class="w-full flex gap-2 justify-between items-center">
-            {{ func.text }}
-            <component
-              :is="iconMap.check"
-              v-if="vModel.rollup_function === func.value"
-              id="nc-selected-item-icon"
-              class="text-nc-content-brand w-4 h-4"
-            />
-          </div>
-        </a-select-option>
-      </a-select>
-    </a-form-item>
-    <div v-if="isFormulaMode && rollupTargetColumn" class="nc-rollup-formula-editor">
-      <SmartsheetColumnFormulaInputHelper
-        :key="rollupTargetColumn.id"
-        v-model:value="vModel.rollup_formula"
-        :label="$t('datatype.Formula')"
-        :rollup-values-column="rollupTargetColumn"
-        validate-key="rollup_formula"
-        :error="validateInfos.rollup_formula?.validateStatus === 'error'"
-        :editor-error="editorError"
-        :result-info="formulaParsedTree"
-        :can-submit="canSubmit"
-        @submit="emit('onSubmit')"
-      />
-    </div>
-    <template v-if="isFormulaMode && rollupFormulaFormats.length">
-      <a-form-item :label="$t('general.format')">
-        <NcSelect
-          v-model:value="vModel.meta.display_type"
-          class="w-full nc-select-shadow"
-          :placeholder="$t('labels.selectAFormatType')"
-          allow-clear
-          data-testid="nc-rollup-formula-format"
-          @change="onDisplayTypePick"
-        >
-          <a-select-option v-for="option in rollupFormulaFormats" :key="option.value" :value="option.value">
-            <div class="flex w-full items-center gap-2 justify-between">
-              <div class="w-full">
-                <component :is="option.icon" class="w-4 h-4" color="text-nc-content-gray-subtle2" />
-                {{ option.label }}
-              </div>
-              <component
-                :is="iconMap.check"
-                v-if="option.value === vModel.meta?.display_type"
-                id="nc-selected-item-icon"
-                class="text-nc-content-brand w-4 h-4"
-              />
-            </div>
-          </a-select-option>
-        </NcSelect>
-      </a-form-item>
-      <SmartsheetColumnCurrencyOptions
-        v-if="vModel.meta.display_type === UITypes.Currency"
-        :value="vModel.meta.display_column_meta"
-      />
-      <SmartsheetColumnDecimalOptions
-        v-else-if="vModel.meta.display_type === UITypes.Decimal"
-        :value="vModel.meta.display_column_meta"
-      />
-      <SmartsheetColumnPercentOptions
-        v-else-if="vModel.meta.display_type === UITypes.Percent"
-        :value="vModel.meta.display_column_meta"
-      />
-      <SmartsheetColumnRatingOptions
-        v-else-if="vModel.meta.display_type === UITypes.Rating"
-        :value="vModel.meta.display_column_meta"
-      />
-      <SmartsheetColumnTimeOptions
-        v-else-if="vModel.meta.display_type === UITypes.Time"
-        :value="vModel.meta.display_column_meta"
-      />
-      <SmartsheetColumnDateTimeOptions
-        v-else-if="vModel.meta.display_type === UITypes.DateTime"
-        :value="vModel.meta.display_column_meta"
-      />
-      <SmartsheetColumnDateOptions
-        v-else-if="vModel.meta.display_type === UITypes.Date"
-        :value="vModel.meta.display_column_meta"
-      />
-      <SmartsheetColumnCheckboxOptions
-        v-else-if="vModel.meta.display_type === UITypes.Checkbox"
-        :value="vModel.meta.display_column_meta"
-      />
-    </template>
-    <a-form-item v-if="enableFormattingOptions" :label="$t('placeholder.precision')">
-      <a-select
-        v-model:value="vModel.meta.precision"
-        dropdown-class-name="nc-dropdown-rollup-precision-format"
-        @change="onPrecisionChange"
-      >
-        <template #suffixIcon>
-          <GeneralIcon icon="arrowDown" class="text-nc-content-gray-subtle" />
-        </template>
-        <a-select-option v-for="(format, i) of precisionFormats" :key="i" :value="format">
-          <div class="flex gap-2 w-full justify-between items-center">
-            {{ (precisionFormatsDisplay as any)[format] }}
-            <component
-              :is="iconMap.check"
-              v-if="vModel.meta.precision === format"
-              id="nc-selected-item-icon"
-              class="text-nc-content-brand w-4 h-4"
-            />
-          </div>
-        </a-select-option>
-      </a-select>
-    </a-form-item>
-    <SmartsheetColumnSeparatorSelect
-      v-if="enableFormattingOptions"
-      v-model:value="vModel.meta.separator"
-      dropdown-class-name="nc-dropdown-rollup-separator-format"
-    />
-
-    <div v-if="showEEFeatures" class="w-full flex flex-col gap-4">
-      <div class="flex flex-col gap-2">
-        <PaymentUpgradeBadgeProvider :feature="PlanFeatureTypes.FEATURE_ROLLUP_LIMIT_RECORDS_BY_FILTER">
-          <template #default="{ click }">
-            <div class="flex gap-1 items-center whitespace-nowrap">
-              <NcSwitch
-                :checked="limitRecToCond"
-                :disabled="!selectedTable"
-                size="small"
-                data-testid="nc-rollup-limit-record-filters"
-                @change="
-                  (value) => {
-                    if (value && click(PlanFeatureTypes.FEATURE_ROLLUP_LIMIT_RECORDS_BY_FILTER)) return
-                    onFilterLabelClick()
-                  }
-                "
+        <div class="w-full flex flex-col gap-4 pt-4">
+          <div class="grid grid-cols-2 gap-3">
+            <a-form-item :label="$t('labels.linkField')" v-bind="validateInfos.fk_relation_column_id">
+              <a-select
+                v-model:value="vModel.fk_relation_column_id"
+                :placeholder="$t('labels.fieldEditor.selectAField')"
+                :dropdown-match-select-width="false"
+                dropdown-class-name="!w-80 !rounded-lg nc-dropdown-relation-table nc-field-editor-menu"
+                @change="onRelationColChange"
               >
-                {{ $t('labels.onlyIncludeLinkedRecordsThatMeetSpecificConditions') }}
-              </NcSwitch>
+                <template #suffixIcon>
+                  <GeneralIcon icon="arrowDown" class="text-nc-content-gray-subtle" />
+                </template>
+                <a-select-option v-for="(table, i) of refTables" :key="i" :value="table.col.fk_column_id">
+                  <div class="flex gap-2 w-full justify-between truncate items-center">
+                    <div class="nc-relation-title flex-none max-w-[75%] min-w-0 flex items-center gap-2">
+                      <SmartsheetHeaderIcon :column="table.column" class="!mx-0" color="text-nc-content-gray-subtle2" />
 
-              <LazyPaymentUpgradeBadge
-                v-if="!limitRecToCond"
-                :feature="PlanFeatureTypes.FEATURE_ROLLUP_LIMIT_RECORDS_BY_FILTER"
-                :content="
-                  $t('upgrade.upgradeToIncludeLinkedRecordsThatMeetSpecificConditions', {
-                    plan: getMinPlanTitleForFeature(PlanFeatureTypes.FEATURE_ROLLUP_LIMIT_RECORDS_BY_FILTER),
-                  })
-                "
-                class="ml-1"
+                      <NcTooltip class="truncate min-w-0" show-on-truncate-only>
+                        <template #title>{{ table.column.title }}</template>
+                        {{ table.column.title }}
+                      </NcTooltip>
+                    </div>
+                    <div class="min-w-0 inline-flex items-center gap-2">
+                      <div class="text-[0.65rem] leading-4 flex-1 truncate text-nc-content-gray-subtle2 nc-relation-details">
+                        <NcTooltip class="truncate" show-on-truncate-only>
+                          <template #title>{{ table.title || table.table_name }}</template>
+                          {{ table.title || table.table_name }}
+                        </NcTooltip>
+                      </div>
+
+                      <component
+                        :is="iconMap.check"
+                        v-if="vModel.fk_relation_column_id === table.col.fk_column_id"
+                        id="nc-selected-item-icon"
+                        class="text-nc-content-brand w-4 h-4"
+                      />
+                    </div>
+                  </div>
+                </a-select-option>
+              </a-select>
+            </a-form-item>
+
+            <a-form-item
+              :label="$t('labels.fieldEditor.rollupField')"
+              v-bind="vModel.fk_relation_column_id ? validateInfos.fk_rollup_column_id : undefined"
+            >
+              <a-select
+                v-model:value="vModel.fk_rollup_column_id"
+                name="fk_rollup_column_id"
+                :placeholder="$t('labels.fieldEditor.selectAField')"
+                :disabled="!vModel.fk_relation_column_id"
+                show-search
+                :filter-option="antSelectFilterOption"
+                dropdown-class-name="nc-dropdown-relation-column !rounded-xl nc-field-editor-menu"
+                @change="onDataTypeChange"
+              >
+                <template #suffixIcon>
+                  <GeneralIcon icon="arrowDown" class="text-nc-content-gray-subtle" />
+                </template>
+                <a-select-option v-for="column of filteredColumns" :key="column.title" :value="column.id">
+                  <div class="w-full flex gap-2 truncate items-center justify-between">
+                    <div class="flex items-center gap-2 flex-1 truncate">
+                      <SmartsheetHeaderIcon :column="column" class="!mx-0" color="text-nc-content-gray-subtle2" />
+
+                      <div class="truncate flex-1">{{ column.title }}</div>
+                    </div>
+                    <component
+                      :is="iconMap.check"
+                      v-if="vModel.fk_rollup_column_id === column.id"
+                      id="nc-selected-item-icon"
+                      class="text-nc-content-brand w-4 h-4"
+                    />
+                  </div>
+                </a-select-option>
+              </a-select>
+            </a-form-item>
+          </div>
+
+          <a-form-item
+            :label="$t('labels.aggregateFunction')"
+            v-bind="vModel.fk_relation_column_id ? validateInfos.rollup_function : undefined"
+          >
+            <a-select
+              v-model:value="vModel.rollup_function"
+              :disabled="!vModel.fk_relation_column_id"
+              :placeholder="$t('labels.fieldEditor.selectAFunction')"
+              dropdown-class-name="nc-dropdown-rollup-function nc-field-editor-menu"
+              @change="onRollupFunctionChange"
+            >
+              <template #suffixIcon>
+                <GeneralIcon icon="arrowDown" class="text-nc-content-gray-subtle" />
+              </template>
+              <a-select-option v-for="(func, index) of aggFunctionsList" :key="index" :value="func.value">
+                <div class="w-full flex gap-2 justify-between items-center">
+                  {{ func.text }}
+                  <component
+                    :is="iconMap.check"
+                    v-if="vModel.rollup_function === func.value"
+                    id="nc-selected-item-icon"
+                    class="text-nc-content-brand w-4 h-4"
+                  />
+                </div>
+              </a-select-option>
+            </a-select>
+          </a-form-item>
+          <div v-if="isFormulaMode && rollupTargetColumn" class="nc-rollup-formula-editor">
+            <SmartsheetColumnFormulaInputHelper
+              :key="rollupTargetColumn.id"
+              v-model:value="vModel.rollup_formula"
+              :label="$t('datatype.Formula')"
+              :rollup-values-column="rollupTargetColumn"
+              validate-key="rollup_formula"
+              :error="validateInfos.rollup_formula?.validateStatus === 'error'"
+              :editor-error="editorError"
+              :result-info="formulaParsedTree"
+              :can-submit="canSubmit"
+              @submit="emit('onSubmit')"
+            />
+          </div>
+          <div v-if="showEEFeatures && selectedTable" class="flex flex-col gap-3">
+            <PaymentUpgradeBadgeProvider :feature="PlanFeatureTypes.FEATURE_ROLLUP_LIMIT_RECORDS_BY_FILTER">
+              <template #default="{ click }">
+                <SmartsheetColumnOptionToggle
+                  :checked="limitRecToCond"
+                  data-testid="nc-rollup-limit-record-filters"
+                  @change="
+              (value: boolean) => {
+                if (value && click(PlanFeatureTypes.FEATURE_ROLLUP_LIMIT_RECORDS_BY_FILTER)) return
+                onFilterLabelClick()
+              }
+            "
+                >
+                  {{ $t('labels.fieldEditor.filterRecords') }}
+                  <LazyPaymentUpgradeBadge
+                    v-if="!limitRecToCond"
+                    :feature="PlanFeatureTypes.FEATURE_ROLLUP_LIMIT_RECORDS_BY_FILTER"
+                    :content="
+                      $t('upgrade.upgradeToIncludeLinkedRecordsThatMeetSpecificConditions', {
+                        plan: getMinPlanTitleForFeature(PlanFeatureTypes.FEATURE_ROLLUP_LIMIT_RECORDS_BY_FILTER),
+                      })
+                    "
+                  />
+                </SmartsheetColumnOptionToggle>
+              </template>
+            </PaymentUpgradeBadgeProvider>
+
+            <div v-if="limitRecToCond" class="nc-field-option-filters nc-scrollbar-thin">
+              <LazySmartsheetToolbarColumnFilter
+                ref="filterRef"
+                :show-empty-placeholder="false"
+                hide-checkbox
+                add-filter-when-empty
+                :model-value="initialFilters"
+                class="!p-0"
+                :auto-save="false"
+                :show-loading="false"
+                link
+                flush
+                hide-sole-where
+                :show-dynamic-condition="false"
+                :root-meta="meta"
+                :link-col-id="vModel.id"
+                @update:filters-length="(count: number) => !count && (limitRecToCond = false)"
+                @add-filter="handleScrollIntoView"
+                @add-filter-group="handleScrollIntoView"
               />
             </div>
-          </template>
-        </PaymentUpgradeBadgeProvider>
+          </div>
+        </div>
+      </a-tab-pane>
 
-        <div v-if="limitRecToCond" class="overflow-auto nc-scrollbar-thin">
-          <LazySmartsheetToolbarColumnFilter
-            ref="filterRef"
-            :model-value="initialFilters"
-            class="!pl-8 !p-0"
-            :auto-save="false"
-            :show-loading="false"
-            link
-            flush
-            hide-sole-where
-            :show-dynamic-condition="false"
-            :root-meta="meta"
-            :link-col-id="vModel.id"
-            @add-filter="handleScrollIntoView"
-            @add-filter-group="handleScrollIntoView"
+      <a-tab-pane key="formatting" :disabled="!hasFormattingOptions">
+        <template #tab>
+          <div class="tab" data-testid="nc-rollup-tab-formatting">{{ $t('labels.formatting') }}</div>
+        </template>
+        <div class="w-full flex flex-col gap-4 pt-4">
+          <template v-if="isFormulaMode && rollupFormulaFormats.length">
+            <a-form-item :label="$t('general.format')">
+              <NcSelect
+                v-model:value="vModel.meta.display_type"
+                class="w-full nc-select-shadow"
+                :placeholder="$t('labels.fieldEditor.selectAFormat')"
+                allow-clear
+                data-testid="nc-rollup-formula-format"
+                dropdown-class-name="nc-field-editor-menu"
+                @change="onDisplayTypePick"
+              >
+                <a-select-option v-for="option in rollupFormulaFormats" :key="option.value" :value="option.value">
+                  <div class="flex w-full items-center gap-2 justify-between">
+                    <div class="w-full">
+                      <component :is="option.icon" class="nc-field-icon w-4 h-4" color="text-nc-content-gray-subtle2" />
+                      {{ option.label }}
+                    </div>
+                    <component
+                      :is="iconMap.check"
+                      v-if="option.value === vModel.meta?.display_type"
+                      id="nc-selected-item-icon"
+                      class="text-nc-content-brand w-4 h-4"
+                    />
+                  </div>
+                </a-select-option>
+              </NcSelect>
+            </a-form-item>
+            <SmartsheetColumnCurrencyOptions
+              v-if="vModel.meta.display_type === UITypes.Currency"
+              :value="vModel.meta.display_column_meta"
+            />
+            <SmartsheetColumnDecimalOptions
+              v-else-if="vModel.meta.display_type === UITypes.Decimal"
+              :value="vModel.meta.display_column_meta"
+            />
+            <SmartsheetColumnPercentOptions
+              v-else-if="vModel.meta.display_type === UITypes.Percent"
+              :value="vModel.meta.display_column_meta"
+            />
+            <SmartsheetColumnRatingOptions
+              v-else-if="vModel.meta.display_type === UITypes.Rating"
+              :value="vModel.meta.display_column_meta"
+            />
+            <SmartsheetColumnTimeOptions
+              v-else-if="vModel.meta.display_type === UITypes.Time"
+              :value="vModel.meta.display_column_meta"
+            />
+            <SmartsheetColumnDateTimeOptions
+              v-else-if="vModel.meta.display_type === UITypes.DateTime"
+              :value="vModel.meta.display_column_meta"
+            />
+            <SmartsheetColumnDateOptions
+              v-else-if="vModel.meta.display_type === UITypes.Date"
+              :value="vModel.meta.display_column_meta"
+            />
+            <SmartsheetColumnCheckboxOptions
+              v-else-if="vModel.meta.display_type === UITypes.Checkbox"
+              :value="vModel.meta.display_column_meta"
+            />
+          </template>
+          <a-form-item v-if="enableFormattingOptions" :label="$t('placeholder.precision')">
+            <a-select
+              v-model:value="vModel.meta.precision"
+              dropdown-class-name="nc-dropdown-rollup-precision-format nc-field-editor-menu"
+              @change="onPrecisionChange"
+            >
+              <template #suffixIcon>
+                <GeneralIcon icon="arrowDown" class="text-nc-content-gray-subtle" />
+              </template>
+              <a-select-option v-for="(format, i) of precisionFormats" :key="i" :value="format">
+                <div class="flex gap-2 w-full justify-between items-center">
+                  {{ (precisionFormatsDisplay as any)[format] }}
+                  <component
+                    :is="iconMap.check"
+                    v-if="vModel.meta.precision === format"
+                    id="nc-selected-item-icon"
+                    class="text-nc-content-brand w-4 h-4"
+                  />
+                </div>
+              </a-select-option>
+            </a-select>
+          </a-form-item>
+          <SmartsheetColumnSeparatorSelect
+            v-if="enableFormattingOptions"
+            v-model:value="vModel.meta.separator"
+            dropdown-class-name="nc-dropdown-rollup-separator-format"
           />
         </div>
-      </div>
-    </div>
+      </a-tab-pane>
+    </NcTabs>
   </div>
   <div v-else>
     <a-alert type="warning" show-icon>
@@ -873,6 +892,29 @@ const handleScrollIntoView = () => {
 </template>
 
 <style scoped lang="scss">
+.nc-rollup-options-tabs {
+  :deep(.ant-tabs-nav) {
+    @apply !mb-0 !pl-0;
+  }
+
+  :deep(.ant-tabs-nav-wrap) {
+    @apply !pl-0;
+  }
+
+  :deep(.ant-tabs-tab) {
+    @apply !pt-1 !pb-0;
+  }
+
+  :deep(.ant-tabs-tab-btn) {
+    @apply !mb-1;
+  }
+}
+
+// Details are hidden in the closed select, so the name can use the full width
+:deep(.ant-select-selector .ant-select-selection-item .nc-relation-title) {
+  @apply !max-w-full;
+}
+
 :deep(.ant-select-selector .ant-select-selection-item .nc-relation-details) {
   @apply hidden;
 }

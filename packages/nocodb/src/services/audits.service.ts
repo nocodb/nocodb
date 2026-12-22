@@ -1,6 +1,9 @@
 import { Injectable } from '@nestjs/common';
+import dayjs from 'dayjs';
 import { UITypes } from 'nocodb-sdk';
 import type { NcContext } from '~/interface/config';
+import type { PagedResponseImpl } from '~/helpers/PagedResponse';
+import type { RecordAuditFilter, RecordAuditPerson } from '~/models/Audit';
 import { AppHooksListenerService } from '~/services/app-hooks-listener.service';
 import { Audit, Model, PresignedUrl, Source } from '~/models';
 import { AppHooksService } from '~/services/app-hooks/app-hooks.service';
@@ -21,9 +24,24 @@ export class AuditsService {
       fk_model_id: string;
       cursor?: string;
       retentionLimit?: number;
-    },
+      /** Adds everyone in the record's history to the first page. */
+      withPeople?: boolean;
+    } & RecordAuditFilter,
   ) {
-    const audits = await Audit.recordAuditList(context, param);
+    const audits: PagedResponseImpl<Audit> & { people?: RecordAuditPerson[] } =
+      await Audit.recordAuditList(context, param);
+
+    if (param.withPeople && !param.cursor) {
+      const { retentionLimit } = param;
+      audits.people = await Audit.recordAuditPeople(context, {
+        fk_model_id: param.fk_model_id,
+        row_id: param.row_id,
+        since: Number.isFinite(retentionLimit)
+          ? dayjs().subtract(retentionLimit, 'day').toISOString()
+          : undefined,
+      });
+    }
+
     const model = await Model.get(context, param.fk_model_id);
     const source = model
       ? await Source.get(context, model.source_id)

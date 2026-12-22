@@ -7,6 +7,7 @@ import type {
 } from '~/utils/internal-type';
 import { AuditsService } from '~/services/audits.service';
 import { NcError } from '~/helpers/catchError';
+import { normalizeArrayQueryParam } from '~/helpers/apiHelpers';
 
 @Injectable()
 export class RecordAuditListOperations
@@ -40,6 +41,9 @@ export class RecordAuditListOperations
       row_id: req.query.row_id as string,
       fk_model_id: req.query.fk_model_id as string,
       cursor: req.query.cursor as string,
+      fields: normalizeArrayQueryParam(req.query.filter_fields),
+      users: normalizeArrayQueryParam(req.query.filter_users),
+      withPeople: true,
     });
   }
 }

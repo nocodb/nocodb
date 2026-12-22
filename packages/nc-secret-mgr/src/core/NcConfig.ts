@@ -2,12 +2,12 @@ import * as path from 'path';
 import fs from 'fs';
 import { promisify } from 'util';
 import { NcError } from './NcError';
-const {
-  DriverClient,
+import {
+  DRIVER_SQLITE,
   getToolDir,
   metaUrlToDbConfig,
   prepareEnv,
-} = require('../nocodb/cli');
+} from './dbConfig';
 
 // JSON.parse errors quote the input, which holds the DB password.
 const parseJson = (text: string, message: string) => {
@@ -23,7 +23,7 @@ export class NcConfig {
     db: any;
   } = {
     db: {
-      client: DriverClient.SQLITE,
+      client: DRIVER_SQLITE,
       connection: {
         filename: 'noco.db',
       },

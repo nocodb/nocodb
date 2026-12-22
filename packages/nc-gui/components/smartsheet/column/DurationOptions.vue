@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ColumnHelper, UITypes } from 'nocodb-sdk'
+import { ColumnHelper, UITypes, convertMS2Duration, durationOptions } from 'nocodb-sdk'
 
 const props = defineProps<{
   value: any
@@ -9,12 +9,14 @@ const emit = defineEmits(['update:value'])
 
 const vModel = useVModel(props, 'value', emit)
 
-const durationOptionList =
-  durationOptions.map((o) => ({
-    ...o,
-    // h:mm:ss (e.g. 3:45, 1:23:40)
-    title: `${o.title}`,
-  })) || []
+// One sample (1 day 2:30:45.678) rendered in each format, so options compare at a glance
+const SAMPLE_SECONDS = 95445.678
+
+const durationOptionList = durationOptions.map((o) => ({
+  id: o.id,
+  token: o.title,
+  example: convertMS2Duration(SAMPLE_SECONDS, o.id),
+}))
 
 // set default value
 vModel.value.meta = {
@@ -24,29 +26,26 @@ vModel.value.meta = {
 </script>
 
 <template>
-  <a-row>
-    <a-col :span="24">
-      <a-form-item :label="$t('general.format')">
-        <a-select v-model:value="vModel.meta.duration" class="w-52" dropdown-class-name="nc-dropdown-duration-option">
-          <template #suffixIcon> <GeneralIcon icon="arrowDown" class="text-nc-content-gray-subtle" /> </template>
+  <a-form-item :label="$t('general.format')">
+    <a-select
+      v-model:value="vModel.meta.duration"
+      class="w-full"
+      dropdown-class-name="nc-dropdown-duration-option nc-field-editor-menu"
+    >
+      <template #suffixIcon> <GeneralIcon icon="arrowDown" class="text-nc-content-gray-subtle" /> </template>
 
-          <a-select-option v-for="(duration, i) of durationOptionList" :key="i" :value="duration.id">
-            <div class="flex gap-2 w-full truncate items-center" :data-testid="duration.title">
-              <NcTooltip show-on-truncate-only class="flex-1 truncate">
-                <template #title> {{ duration.title }}</template>
-                {{ duration.title }}
-              </NcTooltip>
-
-              <component
-                :is="iconMap.check"
-                v-if="vModel.meta.duration === duration.id"
-                id="nc-selected-item-icon"
-                class="text-nc-content-brand w-4 h-4"
-              />
-            </div>
-          </a-select-option>
-        </a-select>
-      </a-form-item>
-    </a-col>
-  </a-row>
+      <a-select-option v-for="duration of durationOptionList" :key="duration.id" :value="duration.id">
+        <div class="flex gap-2 w-full items-center" :data-testid="duration.token">
+          <span class="flex-1 truncate">{{ duration.example }}</span>
+          <span class="flex-none text-nc-content-gray-muted">{{ duration.token }}</span>
+          <component
+            :is="iconMap.check"
+            v-if="vModel.meta.duration === duration.id"
+            id="nc-selected-item-icon"
+            class="flex-none text-nc-content-brand w-4 h-4"
+          />
+        </div>
+      </a-select-option>
+    </a-select>
+  </a-form-item>
 </template>

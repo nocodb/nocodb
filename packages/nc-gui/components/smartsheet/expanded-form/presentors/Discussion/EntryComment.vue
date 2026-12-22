@@ -169,6 +169,8 @@ async function copyComment(comment: CommentType) {
           display_name: props.comment.displayName,
           meta: props.comment.created_by_meta,
         }"
+        :show-placeholder-icon="!props.comment.displayName && !props.comment.user && !props.comment.created_by"
+        :anonymous-seed="props.comment.created_by"
         size="base"
         class="w-[28px] h-[28px] !aspect-square !text-small"
       />

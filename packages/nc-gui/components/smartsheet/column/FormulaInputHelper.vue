@@ -1104,7 +1104,21 @@ const validationErrorDisplay = computed(() => {
 </script>
 
 <template>
-  <a-form-item :label="label" required v-bind="validationErrorDisplay">
+  <a-form-item required class="nc-formula-input-form-item" v-bind="validationErrorDisplay">
+    <!-- With a label, Formula Helper sits on the label's line instead of a row of its own -->
+    <template v-if="label" #label>
+      <div class="w-full flex items-center justify-between gap-2">
+        <span>{{ label }}</span>
+        <SmartsheetColumnFormulaHelperButton
+          v-if="isAiFeaturesEnabled && !isRollupMode && aiMode === AI_MODE.NONE"
+          size="xsmall"
+          :loading="aiLoading"
+          :is-error="fieldValidateInfo?.validateStatus === 'error'"
+          class="-my-1 !pr-0"
+          @click.prevent="enableAI"
+        />
+      </div>
+    </template>
     <div class="relative">
       <div
         ref="monacoRoot"
@@ -1233,21 +1247,13 @@ const validationErrorDisplay = computed(() => {
     </div>
   </div>
   <template v-if="isAiFeaturesEnabled && !isRollupMode">
-    <div v-if="aiMode === AI_MODE.NONE" class="w-full flex justify-end mt-2">
-      <NcButton size="small" type="text" class="-mr-1.75" :loading="aiLoading" @click="enableAI">
-        <template #icon>
-          <GeneralIcon icon="ncAutoAwesome" class="text-nc-content-purple-medium h-4 w-4" />
-        </template>
-        <template #loadingIcon>
-          <GeneralLoader class="!text-nc-content-purple-medium" size="regular" />
-        </template>
-        <div class="flex gap-2 items-center">
-          <span v-if="fieldValidateInfo?.validateStatus === 'error'" class="text-[13px] font-semibold">{{
-            $t('labels.fixFormula')
-          }}</span>
-          <span v-else class="text-[13px] font-semibold">{{ $t('labels.formulaHelper') }}</span>
-        </div>
-      </NcButton>
+    <div v-if="aiMode === AI_MODE.NONE && !label" class="w-full flex justify-end mt-2">
+      <SmartsheetColumnFormulaHelperButton
+        :loading="aiLoading"
+        :is-error="fieldValidateInfo?.validateStatus === 'error'"
+        class="-mr-1.75"
+        @click="enableAI"
+      />
     </div>
     <template v-else-if="aiMode === AI_MODE.PROMPT">
       <AiIntegrationNotFound v-if="!aiIntegrationAvailable" class="mt-4" />
@@ -1318,6 +1324,10 @@ const validationErrorDisplay = computed(() => {
 </template>
 
 <style scoped lang="scss">
+.nc-formula-input-form-item :deep(.ant-form-item-label > label) {
+  @apply w-full;
+}
+
 // top-right corner with equal top and right margins, over the gutter the editor reserves;
 // above Monaco's scrollbar strip (z-index 11), which covers that gutter
 .nc-formula-browse-btn-wrapper {

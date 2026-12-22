@@ -10,6 +10,7 @@ import type { ButtonColumn, LinkToAnotherRecordColumn } from '~/models';
 import { NcError } from '~/helpers/catchError';
 import { insertButtonInvokeAudit } from '~/helpers/buttonInvokeAudit';
 import { Column, Model, Source } from '~/models';
+import { parseMetaProp } from '~/utils/modelUtils';
 import { DatasService } from '~/services/datas.service';
 import { HooksService } from '~/services/hooks.service';
 
@@ -204,6 +205,10 @@ export class ButtonsService {
   ) {
     if (!button.filters?.length) return true;
     if (!(await this.isVisibilityEnforced(context))) return true;
+
+    // Conditions switched off in the field editor are kept but not applied
+    const column = await Column.get(context, { colId: button.fk_column_id });
+    if (parseMetaProp(column)?.enableConditions === false) return true;
 
     const columns = await model.getColumns();
     const source = await Source.get(context, model.source_id);

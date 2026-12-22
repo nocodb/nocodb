@@ -5,6 +5,7 @@ import { User, UserRefreshToken } from '~/models';
 import { UsersService } from '~/services/users/users.service';
 import { NcError } from '~/helpers/ncError';
 import Noco from '~/Noco';
+import { isServiceTokenLifetimeValid } from '~/helpers/serviceTokenLifetime';
 
 export const isGuardPrincipal = (p: any): boolean =>
   !!(
@@ -35,6 +36,14 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
     // No minted session JWT carries these flags, so a signed one claiming them
     // is forged (or an OAuth access token at the wrong door): never skip checks.
     if (isGuardPrincipal(jwtPayload)) {
+      NcError.get().unauthorized('Invalid token');
+    }
+
+    // passport-jwt accepts a token without `exp`; every minted one has it.
+    if (typeof jwtPayload?.exp !== 'number') {
+      NcError.get().unauthorized('Invalid token');
+    }
+    if (!isServiceTokenLifetimeValid(jwtPayload)) {
       NcError.get().unauthorized('Invalid token');
     }
 

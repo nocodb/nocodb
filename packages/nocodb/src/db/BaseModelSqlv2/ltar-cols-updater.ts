@@ -14,6 +14,7 @@ import type CustomKnex from '~/db/CustomKnex';
 import { Profiler } from '~/helpers/profiler';
 import { dataWrapper } from '~/helpers/dbHelpers';
 import { NcError } from '~/helpers/catchError';
+import { LINK_PAYLOAD_LIMIT } from '~/constants';
 import { Model } from '~/models';
 import { addOrRemoveLinks } from '~/db/BaseModelSqlv2/add-remove-links';
 import { assertLinkIdsExist } from '~/db/BaseModelSqlv2/assert-link-ids-exist';
@@ -22,6 +23,28 @@ import { assertLinkIdsExist } from '~/db/BaseModelSqlv2/assert-link-ids-exist';
 // never collide, unlike column_name.
 export const getLinkValue = (d: Record<string, any>, col: Column) =>
   col.title in d ? d[col.title] : d[col.id];
+
+export const assertLinkValueWithinLimit = (
+  context: NcContext,
+  value: unknown,
+) => {
+  if (Array.isArray(value) && value.length > LINK_PAYLOAD_LIMIT) {
+    NcError.get(context).maxPayloadLimitExceeded(LINK_PAYLOAD_LIMIT);
+  }
+};
+
+export const assertLinkValuesWithinLimit = (
+  context: NcContext,
+  datas: Record<string, any>[],
+  columns: Column[],
+) => {
+  for (const col of columns) {
+    if (!isLinksOrLTAR(col)) continue;
+    for (const d of datas) {
+      assertLinkValueWithinLimit(context, getLinkValue(d, col));
+    }
+  }
+};
 
 // A has-many / one-to-one target is held by one record at a time, so it cannot
 // go to two records in one request (as on EE). Checked on the requested ids, as
@@ -76,6 +99,12 @@ export const LTARColsUpdater = (param: {
     skipSourceBroadcast?: boolean;
   }) => {
     const profiler = Profiler.start(`base-model/updateLTARCols`);
+
+    assertLinkValuesWithinLimit(
+      baseModel.context,
+      datas,
+      baseModel.model.columns,
+    );
 
     // Same guard as the EE updater — EE falls back here for external sources.
     // No-op in CE, where checkPermission is a stub.

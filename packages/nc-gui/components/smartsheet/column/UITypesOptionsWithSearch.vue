@@ -170,11 +170,11 @@ const { isSystem } = useColumnCreateStoreOrThrow()
           <div class="flex flex-1 gap-2 items-center">
             <component
               :is="option.icon"
-              class="w-4 h-4"
+              class="nc-field-type-icon w-4 h-4"
               :class="isDisabledUIType(option.name) ? '!text-nc-content-gray-disabled' : 'text-nc-content-gray-subtle'"
             />
             <div
-              class="text-sm !text-nc-content-gray-subtle"
+              class="text-bodyDefaultSm !text-nc-content-gray-subtle"
               :class="{
                 'flex-1': !searchBasisInfoMap[option.name],
               }"

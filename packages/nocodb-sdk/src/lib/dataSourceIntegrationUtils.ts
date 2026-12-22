@@ -137,6 +137,48 @@ export function combinedSubTypeForClient(
   );
 }
 
+export const INVALID_SCHEMA_NAME_MESSAGE =
+  'Schema name cannot contain double quotes or control characters';
+
+// knex's pg dialect wraps each search_path entry in "…" without escaping, so
+// a `"` in a schema name ends the identifier and the rest runs as SQL.
+// eslint-disable-next-line no-control-regex
+const UNSAFE_SCHEMA_NAME_RE = /["\u0000-\u001f\u007f]/;
+
+/**
+ * Whether a schema name can be set as a knex search path. Only strings: knex
+ * stringifies anything else, so `[['x"; …']]` would carry the payload.
+ */
+export function isSafeSchemaName(name: unknown): boolean {
+  return typeof name === 'string' && !UNSAFE_SCHEMA_NAME_RE.test(name);
+}
+
+/** Whether a knex `searchPath` (absent, a string, or an array of strings) is safe. */
+export function isSafeSearchPath(searchPath: unknown): boolean {
+  if (searchPath == null) return true;
+  return Array.isArray(searchPath)
+    ? searchPath.every(isSafeSchemaName)
+    : isSafeSchemaName(searchPath);
+}
+
+/**
+ * Whether a stored connection config (knex shape, or the flat SQL auth shape)
+ * names only safe schemas.
+ */
+export function hasSafeSchemaNames(config: unknown): boolean {
+  if (!config || typeof config !== 'object') return true;
+  const cfg = config as Record<string, unknown>;
+  if (!isSafeSearchPath(cfg.searchPath)) return false;
+  // `schema` only counts on a SQL connection config; other integrations may use the key.
+  // A non-string `schema` never reaches knex (knexConfigFromSqlAuthConfig drops it).
+  const isSqlConfig = 'client' in cfg || 'connection' in cfg || 'host' in cfg;
+  return (
+    !isSqlConfig ||
+    typeof cfg.schema !== 'string' ||
+    isSafeSchemaName(cfg.schema)
+  );
+}
+
 /** Whether a knex client can read a combined integration's flat config. */
 export function isDataSourceAuthClient(client?: string | null): boolean {
   return (
@@ -223,6 +265,7 @@ export function knexConfigFromSqlAuthConfig(
 
   const schema = typeof cfg.schema === 'string' ? cfg.schema.trim() : '';
   if (schema && SCHEMA_CLIENTS.includes(client)) {
+    if (!isSafeSchemaName(schema)) throw new Error(INVALID_SCHEMA_NAME_MESSAGE);
     knexConfig.searchPath = [schema];
   }
 

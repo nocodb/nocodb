@@ -894,6 +894,7 @@ import NcPaintRoller from '~icons/nc-icons-v2/paint-roller.svg'
 import NcConditions from '~icons/nc-icons-v2/conditions.svg'
 import NcSun from '~icons/nc-icons-v2/sun.svg'
 import NcSunMoon from '~icons/nc-icons-v2/sun-moon.svg'
+import LucideSnowflake from '~icons/lucide/snowflake'
 
 import MdiNcCheckBold from '~icons/nc-icons/mdi-check-bold'
 import MdiNcCropSquare from '~icons/nc-icons/mdi-crop-square'
@@ -2049,6 +2050,7 @@ export const iconMap = {
   'ncGaugeWidget': h(NcGaugeWidget, { stroke: 'transparent' }),
   'ncSun': NcSun,
   'ncSunMoon': NcSunMoon,
+  'ncSnowflake': LucideSnowflake,
   'ncGraduationCap': NcGraduationCap,
   'ncSupportAgent': h(NcSupportAgent, { stroke: 'transparent' }),
   'ncBuilding': NcBuilding,

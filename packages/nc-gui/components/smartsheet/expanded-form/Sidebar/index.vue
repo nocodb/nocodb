@@ -22,7 +22,7 @@ const expandedFormStore = useExpandedFormStoreOrThrow()
 // blocks the read; offering an empty/forbidden feed makes no sense there.
 const { isAuditEnabled } = expandedFormStore
 
-const { isExpandedFormCommentMode, expandedFormCommentFieldId } = storeToRefs(useConfigStore())
+const { isExpandedFormCommentMode, expandedFormCommentFieldId, expandedFormHistoryRequest } = storeToRefs(useConfigStore())
 
 const { isSharedBase } = storeToRefs(useBase())
 
@@ -141,6 +141,20 @@ watch(
     if (!feed) return
     if (feed === 'comments' ? showCommentFilters.value : showAudits.value) setFeed(feed)
     expandedFormStore.requestedSidebarFeed.value = null
+  },
+  { immediate: true },
+)
+
+// Waits for the requested record: the store drops the filter whenever the open record changes.
+watch(
+  [expandedFormHistoryRequest, expandedFormStore.primaryKey],
+  ([request, rowId]) => {
+    if (!request || request.rowId !== rowId || !showAudits.value) return
+    expandedFormHistoryRequest.value = null
+    expandedFormStore.auditFilter.value = { fields: [request.fieldId], people: [], isCellHistory: true }
+    // Loaded pages can be another record's, or miss edits made in the grid since
+    expandedFormStore.resetAuditPages()
+    setFeed('audits')
   },
   { immediate: true },
 )

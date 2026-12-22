@@ -184,11 +184,19 @@ function onDeleteClick(commentItem: CommentTypeExtended) {
                 email: commentItem?.created_by_email,
                 meta: commentItem?.created_by_meta,
               }"
+              :show-placeholder-icon="!commentItem?.created_display_name && !commentItem?.created_by_email && !commentItem?.created_by"
+              :anonymous-seed="commentItem?.created_by"
               class="mt-0.5 flex-none"
               :size="commentItem === thread.root ? 'medium' : 'small'"
             />
             <div class="flex min-h-[24px] min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-0.5">
-              <NcDropdown placement="topLeft" :trigger="['hover']" class="min-w-0 max-w-full">
+              <!-- No card for an author known only by id (shared base): it would be empty. -->
+              <NcDropdown
+                placement="topLeft"
+                :trigger="['hover']"
+                :disabled="!commentItem?.created_display_name && !commentItem?.created_by_email"
+                class="min-w-0 max-w-full"
+              >
                 <div
                   class="nc-comment-author truncate text-nc-content-gray font-medium !text-small !leading-[18px] overflow-hidden"
                 >
@@ -205,6 +213,8 @@ function onDeleteClick(commentItem: CommentTypeExtended) {
                           email: commentItem?.created_by_email,
                           meta: commentItem?.created_by_meta,
                         }"
+                        :show-placeholder-icon="!commentItem?.created_display_name && !commentItem?.created_by_email && !commentItem?.created_by"
+                        :anonymous-seed="commentItem?.created_by"
                         size="base"
                       />
                       <div class="flex flex-col">
@@ -276,12 +286,18 @@ function onDeleteClick(commentItem: CommentTypeExtended) {
                 class="flex flex-none"
                 data-testid="nc-comment-resolved-badge"
               >
-                <template #title>{{ `${$t('activity.resolvedBy')} ${commentItem.resolved_display_name_short}` }}</template>
+                <template #title>{{
+                  `${$t('activity.resolvedBy')} ${commentItem.resolved_display_name_short || $t('labels.sharedSource')}`
+                }}</template>
                 <span
                   class="inline-flex items-center gap-1 rounded-md bg-nc-bg-green-light px-1.5 py-0.5 text-[11px] font-medium text-nc-content-green-dark"
                 >
                   <GeneralIcon icon="check" class="w-3 h-3" />
-                  {{ $t('activity.commentThread.resolvedByName', { name: commentItem.resolved_display_name_short }) }}
+                  {{
+                    $t('activity.commentThread.resolvedByName', {
+                      name: commentItem.resolved_display_name_short || $t('labels.sharedSource'),
+                    })
+                  }}
                 </span>
               </NcTooltip>
             </div>
@@ -554,6 +570,8 @@ function onDeleteClick(commentItem: CommentTypeExtended) {
                         email: replier.created_by_email,
                         meta: replier.created_by_meta,
                       }"
+                      :show-placeholder-icon="!replier.created_display_name && !replier.created_by_email && !replier.created_by"
+                      :anonymous-seed="replier.created_by"
                       size="small"
                       class="border-1 border-nc-bg-default rounded-full"
                     />

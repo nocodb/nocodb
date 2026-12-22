@@ -11,13 +11,16 @@ import { validatePayload } from 'src/helpers';
 import type { RecordWriteConditionInput } from '~/db/BaseModelSqlv2/record-write-condition';
 import type { NcApiVersion } from 'nocodb-sdk';
 import type { NcRequest } from 'nocodb-sdk';
+import type { Knex } from 'knex';
 import type { LtarDisplayValueContext } from '~/helpers/ltarDisplayValueResolver';
 import { DBQueryClient } from '~/dbQueryClient';
 import { NcContext } from '~/interface/config';
 import {
   assertLinkColOptions,
+  validateLinkPayloadLimit,
   validateV1V2DataPayloadLimit,
 } from '~/helpers/dataHelpers';
+import { LINK_PAYLOAD_LIMIT } from '~/constants';
 import { restrictNestedLinkQuery } from '~/helpers/nestedLinkQueryHelpers';
 import { LIST_ARG_ALIASES } from '~/helpers/listArgAliases';
 import { parseFilterArrJson } from '~/helpers/filterArrJsonHelper';
@@ -31,6 +34,10 @@ import {
 } from '~/decorators/trace-command.decorator';
 import { OperationName } from '~/command-registry/op-names';
 import { NcError } from '~/helpers/catchError';
+import {
+  runLinkWrite,
+  warmLinkWriteMeta,
+} from '~/helpers/linkWriteTransaction';
 import getAst from '~/helpers/getAst';
 import { PagedResponseImpl } from '~/helpers/PagedResponse';
 import NcConnectionMgrv2 from '~/utils/common/NcConnectionMgrv2';
@@ -819,6 +826,8 @@ export class DataTableService {
         | Record<string, any>[];
       rowId: string;
       user?: any;
+      /** Joins this transaction; the caller commits. */
+      trx?: Knex.Transaction;
     },
   ) {
     this.validateIds(context, param.refRowIds);
@@ -827,23 +836,34 @@ export class DataTableService {
 
     const source = await Source.get(context, model.source_id);
 
-    const baseModel = await Model.getBaseModelSQL(context, {
-      id: model.id,
-      viewId: view?.id,
-      dbDriver: await NcConnectionMgrv2.get(source),
-    });
-
     const column = await this.getColumn(context, param);
 
-    await baseModel.addLinks({
-      colId: column.id,
-      childIds: Array.isArray(param.refRowIds)
-        ? param.refRowIds
-        : [param.refRowIds],
-      rowId: param.rowId,
-      cookie: param.cookie,
-      triggerUpdateHooks: true,
-    });
+    await runLinkWrite(
+      {
+        context,
+        source,
+        trx: param.trx,
+        prepare: () => warmLinkWriteMeta(context, model.id, column),
+      },
+      async (trx) => {
+        const baseModel = await Model.getBaseModelSQL(context, {
+          id: model.id,
+          viewId: view?.id,
+          dbDriver: await NcConnectionMgrv2.get(source),
+          transaction: trx,
+        });
+
+        await baseModel.addLinks({
+          colId: column.id,
+          childIds: Array.isArray(param.refRowIds)
+            ? param.refRowIds
+            : [param.refRowIds],
+          rowId: param.rowId,
+          cookie: param.cookie,
+          triggerUpdateHooks: true,
+        });
+      },
+    );
     return true;
   }
 
@@ -899,8 +919,12 @@ export class DataTableService {
       refRowIds: string | string[] | number | number[] | Record<string, any>;
       rowId: string;
       user?: any;
+      /** Joins this transaction; the caller commits. */
+      trx?: Knex.Transaction;
     },
   ) {
+    validateLinkPayloadLimit(context, param.refRowIds);
+
     // Unlink is documented to ignore repeated ids, so drop them rather than reject.
     // Keyed as strings: `1` and `"1"` name the same record.
     const seen = new Set<string>();
@@ -920,21 +944,32 @@ export class DataTableService {
 
     const source = await Source.get(context, model.source_id);
 
-    const baseModel = await Model.getBaseModelSQL(context, {
-      id: model.id,
-      viewId: view?.id,
-      dbDriver: await NcConnectionMgrv2.get(source),
-    });
-
     const column = await this.getColumn(context, param);
 
-    await baseModel.removeLinks({
-      colId: column.id,
-      childIds: Array.isArray(refRowIds) ? refRowIds : [refRowIds],
-      rowId: param.rowId,
-      cookie: param.cookie,
-      triggerUpdateHooks: true,
-    });
+    await runLinkWrite(
+      {
+        context,
+        source,
+        trx: param.trx,
+        prepare: () => warmLinkWriteMeta(context, model.id, column),
+      },
+      async (trx) => {
+        const baseModel = await Model.getBaseModelSQL(context, {
+          id: model.id,
+          viewId: view?.id,
+          dbDriver: await NcConnectionMgrv2.get(source),
+          transaction: trx,
+        });
+
+        await baseModel.removeLinks({
+          colId: column.id,
+          childIds: Array.isArray(refRowIds) ? refRowIds : [refRowIds],
+          rowId: param.rowId,
+          cookie: param.cookie,
+          triggerUpdateHooks: true,
+        });
+      },
+    );
 
     return true;
   }
@@ -1439,6 +1474,19 @@ export class DataTableService {
       NcError.get(context).badRequest('Invalid bulk operation payload');
     }
 
+    // One entry per pasted cell: a full grid selection in every link column.
+    if (param.data.length > LINK_PAYLOAD_LIMIT) {
+      const { model } = await this.getModelAndView(context, param);
+      const linkColumnCount = (await model.getColumns()).filter((c) =>
+        isLinksOrLTAR(c),
+      ).length;
+      validateLinkPayloadLimit(
+        context,
+        param.data,
+        LINK_PAYLOAD_LIMIT * Math.max(linkColumnCount, 1),
+      );
+    }
+
     const results: { link: any[]; unlink: any[] }[] = [];
     const swapEntries: Array<{
       columnId: string;
@@ -1824,6 +1872,7 @@ export class DataTableService {
   }
 
   validateIds(context: NcContext, rowIds: any[] | any) {
+    validateLinkPayloadLimit(context, rowIds);
     if (Array.isArray(rowIds)) {
       const map = new Map<string, boolean>();
       const set = new Set<string>();

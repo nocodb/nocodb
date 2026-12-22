@@ -29,6 +29,11 @@ export function captureForTrace(_key: string, _value: unknown): void {
   // no-op in CE
 }
 
+/** Defers the active trace's record until `trx` commits. No-op in CE. */
+export function joinTraceTransaction(_trx: unknown): void {
+  // no-op in CE
+}
+
 /**
  * Read a previously-captured trace value. Returns `undefined` outside a
  * trace scope (e.g. during CE builds, untraced calls, or jobs).

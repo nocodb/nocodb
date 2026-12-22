@@ -15,6 +15,9 @@ export const useConfigStore = defineStore('configStore', () => {
   // A cell thread opened in the expanded record: its comments start filtered to this field
   const expandedFormCommentFieldId = ref<string | null>(null)
 
+  // A cell's history asked for from the grid: that record opens on its revision history, filtered to the field
+  const expandedFormHistoryRequest = ref<{ rowId: string; fieldId: string } | null>(null)
+
   const isMobileMode = breakpoints.smaller('sm')
 
   const _activeBp = breakpoints.active()
@@ -63,6 +66,7 @@ export const useConfigStore = defineStore('configStore', () => {
     projectPageTab,
     isExpandedFormCommentMode,
     expandedFormCommentFieldId,
+    expandedFormHistoryRequest,
     hideSharedBaseBtn,
   }
 })

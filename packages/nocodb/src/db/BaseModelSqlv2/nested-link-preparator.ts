@@ -12,6 +12,7 @@ import type { DisplacedRecord } from '~/command-registry/types';
 import type { IBaseModelSqlV2 } from '~/db/IBaseModelSqlV2';
 import { extractCorrespondingLinkColumn } from '~/db/BaseModelSqlv2/add-remove-links';
 import { assertLinkIdsExist } from '~/db/BaseModelSqlv2/assert-link-ids-exist';
+import { assertLinkValueWithinLimit } from '~/db/BaseModelSqlv2/ltar-cols-updater';
 import { NcError } from '~/helpers/catchError';
 import {
   dataWrapper,
@@ -237,6 +238,7 @@ export class NestedLinkPreparator {
         } catch {
           continue;
         }
+        assertLinkValueWithinLimit(baseModel.context, nestedData);
 
         // A belongs-to may reference a non-PK column; only PK targets are checked
         const isFkToParent =

@@ -407,7 +407,22 @@ const filterRef = ref()
 
 const isFilterSectionOpen = ref(false)
 
-const filtersCount = ref(0)
+// Off keeps the conditions saved but stops applying them
+function setConditionsEnabled(enabled: boolean) {
+  isFilterSectionOpen.value = enabled
+  vModel.value.meta = { ...parseProp(vModel.value.meta), enableConditions: enabled }
+}
+
+const buttonStyleLabel = computed(() => {
+  switch (vModel.value.theme ?? 'solid') {
+    case 'light':
+      return t('labels.fieldEditor.buttonStyleLight')
+    case 'text':
+      return t('labels.fieldEditor.buttonStyleText')
+    default:
+      return t('labels.fieldEditor.buttonStyleSolid')
+  }
+})
 
 if (isEdit.value) {
   const existingFilters = (vModel.value.colOptions as ButtonType)?.filters
@@ -420,179 +435,168 @@ if (isEdit.value) {
     }
   }
   if (Array.isArray(vModel.value.filters) && vModel.value.filters.length) {
-    isFilterSectionOpen.value = true
-    filtersCount.value = vModel.value.filters.filter((f: FilterType) => !f.is_group && f.fk_column_id).length
+    isFilterSectionOpen.value = parseProp(vModel.value.meta)?.enableConditions !== false
   }
 }
 </script>
 
 <template>
   <div class="relative flex flex-col gap-4">
-    <a-row :gutter="8">
-      <a-col :span="12">
-        <a-form-item v-bind="validateInfos.label" class="mt-4" :label="$t('general.label')">
-          <a-input
-            v-model:value="vModel.label"
-            class="nc-column-label-input nc-input-shadow !rounded-lg"
+    <a-form-item v-bind="validateInfos.label" :label="$t('general.label')">
+      <a-input
+        v-model:value="vModel.label"
+        class="nc-column-label-input nc-input-shadow !rounded-lg"
+        :class="{
+          'nc-ai-input': isAiMode,
+        }"
+        :placeholder="$t('datatype.Button')"
+      />
+    </a-form-item>
+    <div class="grid grid-cols-2 gap-3">
+      <a-form-item :label="$t('general.style')" v-bind="validateInfos.theme">
+        <NcDropdown v-model:visible="isDropdownOpen" class="nc-color-picker-dropdown-trigger">
+          <div
             :class="{
-              'nc-ai-input': isAiMode,
+              'nc-button-style-dropdown': isDropdownOpen,
+              '!border-nc-border-purple !shadow-selected-ai': isDropdownOpen && isAiMode,
+              '!border-nc-border-brand !shadow-selected': isDropdownOpen && !isAiMode,
             }"
-            :placeholder="$t('datatype.Button')"
-          />
-        </a-form-item>
-      </a-col>
-      <a-col :span="6">
-        <a-form-item :label="$t('general.style')" v-bind="validateInfos.theme">
-          <NcDropdown v-model:visible="isDropdownOpen" class="nc-color-picker-dropdown-trigger">
-            <div
-              :class="{
-                'nc-button-style-dropdown': isDropdownOpen,
-                '!border-nc-border-purple !shadow-selected-ai': isDropdownOpen && isAiMode,
-                '!border-nc-border-brand !shadow-selected': isDropdownOpen && !isAiMode,
-              }"
-              class="flex items-center justify-between border-1 h-8 px-[11px] border-nc-border-gray-dark !w-full transition-all cursor-pointer !rounded-lg"
-            >
-              <div
-                :style="{
-                  background: getButtonColors(vModel.theme ?? 'solid', vModel.color ?? 'brand', false, false, getColor)
-                    .background,
-                  color: getButtonColors(vModel.theme ?? 'solid', vModel.color ?? 'brand', false, false, getColor).text,
-                }"
-                :class="`${vModel.color ?? 'brand'} ${vModel.theme ?? 'solid'}`"
-                class="flex items-center justify-center nc-cell-button rounded h-5 w-5 gap-2"
-              >
-                <component :is="iconMap.cellText" class="w-3.5 h-3.5" />
-              </div>
-              <GeneralIcon icon="arrowDown" class="text-nc-content-gray-muted !w-4 !h-4" />
-            </div>
-            <template #overlay>
-              <div class="bg-nc-bg-default space-y-1.5 p-2 rounded-lg">
-                <div v-for="[type, colors] in Object.entries(buttonColorMap)" :key="type" class="flex gap-1.5">
-                  <div v-for="[name, color] in Object.entries(colors)" :key="name">
-                    <button
-                      :style="{
-                        background: getColor(color.base.background),
-                        color: getColor(color.base.text),
-                      }"
-                      :class="{
-                        '!border-transparent': type !== 'text',
-                      }"
-                      class="border-1 border-nc-border-gray-medium flex items-center justify-center rounded h-5 w-5"
-                      @click="updateButtonTheme(type, name)"
-                    >
-                      <component :is="iconMap.cellText" class="w-3 h-3" />
-                    </button>
-                  </div>
-                </div>
-              </div>
-            </template>
-          </NcDropdown>
-        </a-form-item>
-      </a-col>
-      <a-col :span="6">
-        <a-form-item :label="$t('labels.icon')" v-bind="validateInfos.icon">
-          <NcDropdown v-model:visible="isButtonIconDropdownOpen" class="nc-color-picker-dropdown-trigger">
-            <div
-              :class="{
-                'nc-button-style-dropdown ': isButtonIconDropdownOpen,
-                '!border-nc-border-purple !shadow-selected-ai': isButtonIconDropdownOpen && isAiMode,
-                '!border-nc-border-brand !shadow-selected': isButtonIconDropdownOpen && !isAiMode,
-              }"
-              class="flex items-center justify-center border-1 h-8 px-[11px] border-nc-border-gray-dark !w-full transition-all cursor-pointer !rounded-lg"
-            >
-              <div class="flex w-full items-center leading-5 justify-between gap-1">
-                <GeneralIcon v-if="vModel.icon" :icon="vModel.icon as any" class="w-4 h-4 text-nc-content-gray" />
-                <div v-else class="text-sm flex items-center leading-5 text-nc-content-gray-muted">
-                  {{ $t('labels.selectIcon') }}
-                </div>
-                <GeneralIcon icon="arrowDown" class="text-nc-content-gray-muted !w-4 !h-4" />
-              </div>
-            </div>
-            <template #overlay>
-              <div class="bg-nc-bg-default w-80 space-y-3 h-70 overflow-y-auto rounded-lg">
-                <div class="!sticky top-0 flex gap-2 bg-nc-bg-default px-2 py-2">
-                  <a-input
-                    ref="inputRef"
-                    v-model:value="iconSearchQuery"
-                    :placeholder="$t('placeholder.searchIcons')"
-                    class="nc-dropdown-search-unified-input z-10 nc-input-shadow"
-                    :class="{
-                      'nc-ai-input': isAiMode,
-                    }"
-                  >
-                    <template #prefix> <GeneralIcon icon="search" class="nc-search-icon h-3.5 w-3.5 mr-1" /> </template
-                  ></a-input>
-                  <NcButton size="small" class="!px-4" type="text" @click="removeIcon">
-                    <span class="text-[13px]">
-                      {{ $t('general.remove') }}
-                    </span>
-                  </NcButton>
-                </div>
-
-                <div class="grid px-3 auto-rows-max pb-2 nc-scrollbar-md gap-3 grid-cols-10">
-                  <component
-                    :is="icon"
-                    v-for="({ icon, name }, i) in icons"
-                    :key="i"
-                    :icon="icon"
-                    class="w-6 hover:bg-nc-bg-gray-light cursor-pointer rounded p-1 text-nc-content-gray-subtle h-6"
-                    @click="selectIcon(name)"
-                  />
-                </div>
-              </div>
-            </template>
-          </NcDropdown>
-        </a-form-item>
-      </a-col>
-    </a-row>
-    <a-row :gutter="8">
-      <a-col :span="24">
-        <a-form-item :label="$t('labels.onClick')" v-bind="validateInfos.type">
-          <a-select
-            :value="vModel.type"
-            class="w-52 nc-button-type-select nc-select-shadow"
-            :class="{
-              'nc-ai-input': isAiMode,
-            }"
-            dropdown-class-name="nc-dropdown-button-cell-type"
-            @change="handleUpdateActionType"
+            class="flex items-center gap-2 border-1 h-8 px-[11px] border-nc-border-gray-medium !w-full transition-all cursor-pointer !rounded-lg"
           >
-            <template #suffixIcon> <GeneralIcon icon="arrowDown" class="text-nc-content-gray-muted" /> </template>
-
-            <a-select-option v-for="(type, i) of buttonTypes" :key="i" :value="type.value">
-              <NcTooltip :disabled="!type.tooltip" placement="right" class="w-full" :title="type.tooltip">
-                <div class="flex gap-2 w-full capitalize text-nc-content-gray truncate items-center">
-                  <GeneralIcon :icon="type.icon" />
-                  <div class="flex-1">
-                    {{ type.label }}
-                  </div>
-                  <PaymentUpgradeBadge
-                    v-if="type.blocked"
-                    :feature="type.upgradeFeature"
-                    :feature-enabled-callback="() => !type.blocked"
-                    class="nc-select-hide-item"
-                    remove-click
-                  />
-                  <component
-                    :is="iconMap.check"
-                    v-if="vModel.type === type.value"
-                    id="nc-selected-item-icon"
-                    class="text-nc-content-brand w-4 h-4"
-                  />
+            <div
+              :style="{
+                background: getButtonColors(vModel.theme ?? 'solid', vModel.color ?? 'brand', false, false, getColor).background,
+                color: getButtonColors(vModel.theme ?? 'solid', vModel.color ?? 'brand', false, false, getColor).text,
+              }"
+              :class="`${vModel.color ?? 'brand'} ${vModel.theme ?? 'solid'}`"
+              class="flex items-center justify-center nc-cell-button rounded h-5 w-5 gap-2"
+            >
+              <component :is="iconMap.cellText" class="w-3.5 h-3.5" />
+            </div>
+            <span class="flex-1 min-w-0 truncate text-sm text-nc-content-gray">{{ buttonStyleLabel }}</span>
+            <GeneralIcon icon="arrowDown" class="flex-none text-nc-content-gray-subtle !w-4 !h-4" />
+          </div>
+          <template #overlay>
+            <div class="bg-nc-bg-default space-y-1.5 p-2 rounded-lg">
+              <div v-for="[type, colors] in Object.entries(buttonColorMap)" :key="type" class="flex gap-1.5">
+                <div v-for="[name, color] in Object.entries(colors)" :key="name">
+                  <button
+                    :style="{
+                      background: getColor(color.base.background),
+                      color: getColor(color.base.text),
+                    }"
+                    :class="{
+                      '!border-transparent': type !== 'text',
+                    }"
+                    class="border-1 border-nc-border-gray-medium flex items-center justify-center rounded h-5 w-5"
+                    @click="updateButtonTheme(type, name)"
+                  >
+                    <component :is="iconMap.cellText" class="w-3 h-3" />
+                  </button>
                 </div>
-              </NcTooltip>
-            </a-select-option>
-          </a-select>
-        </a-form-item>
-      </a-col>
-    </a-row>
+              </div>
+            </div>
+          </template>
+        </NcDropdown>
+      </a-form-item>
+      <a-form-item :label="$t('labels.icon')" v-bind="validateInfos.icon">
+        <NcDropdown v-model:visible="isButtonIconDropdownOpen" class="nc-color-picker-dropdown-trigger">
+          <div
+            :class="{
+              'nc-button-style-dropdown ': isButtonIconDropdownOpen,
+              '!border-nc-border-purple !shadow-selected-ai': isButtonIconDropdownOpen && isAiMode,
+              '!border-nc-border-brand !shadow-selected': isButtonIconDropdownOpen && !isAiMode,
+            }"
+            class="flex items-center justify-center border-1 h-8 px-[11px] border-nc-border-gray-medium !w-full transition-all cursor-pointer !rounded-lg"
+          >
+            <div class="flex w-full items-center leading-5 justify-between gap-1">
+              <GeneralIcon v-if="vModel.icon" :icon="vModel.icon as any" class="w-4 h-4 text-nc-content-gray" />
+              <div v-else class="text-sm flex items-center leading-5 text-nc-content-gray-muted">
+                {{ $t('labels.fieldEditor.noIcon') }}
+              </div>
+              <GeneralIcon icon="arrowDown" class="text-nc-content-gray-subtle !w-4 !h-4" />
+            </div>
+          </div>
+          <template #overlay>
+            <div class="bg-nc-bg-default w-80 space-y-3 h-70 overflow-y-auto rounded-lg">
+              <div class="!sticky top-0 flex gap-2 bg-nc-bg-default px-2 py-2">
+                <a-input
+                  ref="inputRef"
+                  v-model:value="iconSearchQuery"
+                  :placeholder="$t('placeholder.searchIcons')"
+                  class="nc-dropdown-search-unified-input z-10 nc-input-shadow"
+                  :class="{
+                    'nc-ai-input': isAiMode,
+                  }"
+                >
+                  <template #prefix> <GeneralIcon icon="search" class="nc-search-icon h-3.5 w-3.5 mr-1" /> </template
+                ></a-input>
+                <NcButton size="small" class="!px-4" type="text" @click="removeIcon">
+                  <span class="text-[13px]">
+                    {{ $t('general.remove') }}
+                  </span>
+                </NcButton>
+              </div>
+
+              <div class="grid px-3 auto-rows-max pb-2 nc-scrollbar-md gap-3 grid-cols-10">
+                <component
+                  :is="icon"
+                  v-for="({ icon, name }, i) in icons"
+                  :key="i"
+                  :icon="icon"
+                  class="w-6 hover:bg-nc-bg-gray-light cursor-pointer rounded p-1 text-nc-content-gray-subtle h-6"
+                  @click="selectIcon(name)"
+                />
+              </div>
+            </div>
+          </template>
+        </NcDropdown>
+      </a-form-item>
+    </div>
+    <a-form-item :label="$t('labels.onClick')" v-bind="validateInfos.type">
+      <a-select
+        :value="vModel.type"
+        class="w-full nc-button-type-select nc-select-shadow"
+        :class="{
+          'nc-ai-input': isAiMode,
+        }"
+        dropdown-class-name="nc-dropdown-button-cell-type nc-field-editor-menu"
+        @change="handleUpdateActionType"
+      >
+        <template #suffixIcon> <GeneralIcon icon="arrowDown" class="text-nc-content-gray-subtle" /> </template>
+
+        <a-select-option v-for="(type, i) of buttonTypes" :key="i" :value="type.value">
+          <NcTooltip :disabled="!type.tooltip" placement="right" class="w-full" :title="type.tooltip">
+            <div class="flex gap-2 w-full capitalize text-nc-content-gray truncate items-center">
+              <GeneralIcon :icon="type.icon" class="nc-field-icon" />
+              <div class="flex-1">
+                {{ type.label }}
+              </div>
+              <PaymentUpgradeBadge
+                v-if="type.blocked"
+                :feature="type.upgradeFeature"
+                :feature-enabled-callback="() => !type.blocked"
+                class="nc-select-hide-item"
+                remove-click
+              />
+              <component
+                :is="iconMap.check"
+                v-if="vModel.type === type.value"
+                id="nc-selected-item-icon"
+                class="text-nc-content-brand w-4 h-4"
+              />
+            </div>
+          </NcTooltip>
+        </a-select-option>
+      </a-select>
+    </a-form-item>
     <div v-if="vModel?.type === buttonActionsType.Url">
       <SmartsheetColumnFormulaInputHelper
         v-model:value="vModel.formula_raw"
         editor-height="50px"
         :disabled-formulas="['URL()', 'URLENCODE()']"
         :editor-error="editorError"
-        :label="$t('labels.urlFormula')"
+        :label="$t('labels.fieldEditor.urlFormula')"
         :error="validateInfos.formula_raw?.validateStatus === 'error'"
       />
     </div>
@@ -613,18 +617,20 @@ if (isEdit.value) {
 
     <PaymentUpgradeBadgeProvider v-if="showEEFeatures" :feature="PlanFeatureTypes.FEATURE_BUTTON_VISIBILITY">
       <template #default="{ click }">
-        <div class="nc-button-filter-section mt-2">
-          <div
-            class="flex items-center gap-2 cursor-pointer py-1 text-nc-content-gray-subtle hover:text-nc-content-gray"
-            @click="click(PlanFeatureTypes.FEATURE_BUTTON_VISIBILITY, () => (isFilterSectionOpen = !isFilterSectionOpen))"
+        <div class="nc-button-filter-section">
+          <SmartsheetColumnOptionToggle
+            :checked="isFilterSectionOpen"
+            @change="
+              (value: boolean) => {
+                if (!value) {
+                  setConditionsEnabled(false)
+                  return
+                }
+                click(PlanFeatureTypes.FEATURE_BUTTON_VISIBILITY, () => setConditionsEnabled(true))
+              }
+            "
           >
-            <GeneralIcon
-              icon="arrowDown"
-              class="transform transition-transform duration-150 !w-4 !h-4"
-              :class="{ '-rotate-90': !isFilterSectionOpen }"
-            />
-            <!-- Matches the "Add description" toggle below (small NcButton: 14px, medium). -->
-            <span class="text-sm font-medium select-none">{{ $t('labels.visibilityCondition') }}</span>
+            {{ $t('labels.visibilityCondition') }}
             <PaymentUpgradeBadge
               :feature="PlanFeatureTypes.FEATURE_BUTTON_VISIBILITY"
               :title="$t('upgrade.upgradeToUseButtonVisibility')"
@@ -634,19 +640,23 @@ if (isEdit.value) {
                 })
               "
             />
-          </div>
-          <div v-if="isFilterSectionOpen" class="mt-2 overflow-x-auto nc-scrollbar-thin">
+          </SmartsheetColumnOptionToggle>
+          <div v-if="isFilterSectionOpen" class="nc-field-option-filters nc-scrollbar-thin !mt-2">
             <SmartsheetToolbarColumnFilter
               ref="filterRef"
               v-model="vModel.filters"
+              flush
+              :show-empty-placeholder="false"
               :auto-save="false"
               :is-button="true"
               :button-col-id="vModel.id"
               :show-loading="false"
               :show-dynamic-condition="false"
               :hide-checkbox="true"
+              add-filter-when-empty
+              hide-sole-where
               class="!min-w-full !pl-0"
-              @update:filters-length="filtersCount = $event"
+              @update:filters-length="(count: number) => !count && setConditionsEnabled(false)"
             />
           </div>
         </div>
@@ -656,10 +666,6 @@ if (isEdit.value) {
 </template>
 
 <style scoped lang="scss">
-:deep(.ant-form-item-label > label) {
-  @apply !text-small !leading-[18px] mb-2 !text-nc-content-gray flex;
-}
-
 .mono-font {
   font-family: 'JetBrainsMono', monospace;
 }

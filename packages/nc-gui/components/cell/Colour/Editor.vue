@@ -77,6 +77,8 @@ const { isOpen, tempColor, pickerKey, openColorPicker, onColorChange, save, clos
   disabled: readOnly,
 })
 
+const isDefaultColourTab = ref(true)
+
 const onTextInput = (e: Event) => {
   const val = (e.target as HTMLInputElement).value.trim()
   if (!val) {
@@ -158,9 +160,14 @@ watch(isOpen, (open) => {
             :key="pickerKey"
             :model-value="tempColor || vModel"
             :is-open="isOpen"
+            open-on-default-tab
             @input="onColorChange"
+            @close-modal="save"
+            @tab-change="isDefaultColourTab = $event"
           />
+          <!-- A default colour applies on click; Save is for the custom spectrum -->
           <div
+            v-if="isInterfaceContext || !isDefaultColourTab"
             class="flex items-center justify-end gap-2 mt-3 p-2 border-t border-nc-border-gray-medium"
             @click.stop
             @mousedown.stop

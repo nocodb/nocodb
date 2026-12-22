@@ -1276,6 +1276,11 @@ interface NcListProps {
   closeOnSelect?: boolean
   /** Placeholder text for the search input */
   searchInputPlaceholder?: string
+  /**
+   * Cut the placeholder with an ellipsis to the input's width. A focused input drops CSS
+   * text-overflow, so a long placeholder would otherwise clip mid-word while typing.
+   */
+  fitSearchPlaceholder?: boolean
   /** Show search input box always */
   showSearchAlways?: boolean
   /** Whether to show the currently selected option */

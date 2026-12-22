@@ -34,6 +34,9 @@ const sorts = ref<LookupSort[]>([])
 // Rows shown in the UI (delete-tagged rows stay in `sorts` for the backend).
 const visibleSorts = computed<LookupSort[]>(() => sorts.value.filter((s) => s.status !== 'delete'))
 
+// Per-row checkboxes stay hidden unless a sort is already off, so it can be turned back on
+const hasDisabledSort = ref(false)
+
 // Non-system target columns, decorated with the same "not sortable" hints the
 // toolbar sort menu uses so the shared list renders identical disabled states.
 // Virtual columns (formula/rollup/lookup/LTAR, barcode/qr, button) are disabled:
@@ -140,6 +143,14 @@ const onMove = (event: { moved?: { newIndex: number; oldIndex: number } }) => {
   sorts.value = [...visible, ...sorts.value.filter((s) => s.status === 'delete')]
 }
 
+watch(
+  () => visibleSorts.value.some((s) => s.enabled === false),
+  (hasDisabled) => {
+    if (hasDisabled) hasDisabledSort.value = true
+  },
+  { immediate: true },
+)
+
 onMounted(loadSorts)
 
 // If the lookup's relation/target table changes, the existing sorts reference the
@@ -156,7 +167,7 @@ watch(
 )
 
 // Exposed to the field editor, which syncs it into vModel.value.sorts.
-defineExpose({ sorts })
+defineExpose({ sorts, addSort })
 </script>
 
 <template>
@@ -167,7 +178,7 @@ defineExpose({ sorts })
       :columns="sortableColumns"
       :meta="targetMeta || {}"
       draggable
-      show-enable-toggle
+      :show-enable-toggle="hasDisabledSort"
       disable-smartsheet
       @save-or-update="onSaveOrUpdate"
       @delete="onRemove"
@@ -180,7 +191,7 @@ defineExpose({ sorts })
         v-if="availableColumns.length"
         type="text"
         size="small"
-        class="-ml-1.75"
+        class="-ml-2"
         data-testid="nc-lookup-sort-add"
         @click.stop="addSort"
       >

@@ -943,7 +943,7 @@ export class WebhookInvoker {
                     },
                     Noco.getConfig(),
                     {
-                      expiresIn: '10m',
+                      expiresIn: '5m',
                     },
                   ),
                 },

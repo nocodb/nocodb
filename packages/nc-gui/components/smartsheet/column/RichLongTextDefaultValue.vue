@@ -76,7 +76,7 @@ const handleShowInput = () => {
     <div class="flex flex-row gap-2">
       <div
         ref="defaultValueWrapperRef"
-        class="nc-default-value-wrapper nc-rich-long-text-default-value border-1 relative pt-7 flex items-center w-full px-0 border-nc-border-gray-dark rounded-md max-h-70 pb-1 focus-within:(border-nc-border-brand shadow-selected) transition-all duration-0.3s"
+        class="nc-default-value-wrapper nc-rich-long-text-default-value border-1 relative flex items-center w-full px-0 border-nc-border-gray-dark rounded-md max-h-40 py-1 focus-within:(border-nc-border-brand shadow-selected) transition-all duration-0.3s"
         :class="{
           'bg-nc-bg-default': isAiModeFieldModal,
           'bg-nc-bg-gray-light opacity-60 pointer-events-none': vModel.unique,
@@ -84,35 +84,13 @@ const handleShowInput = () => {
       >
         <LazyCellRichText
           v-model:value="cdfValue"
-          class="border-t-1 border-nc-border-gray-light !max-h-80 !min-h-30 text-nc-content-gray-subtle2"
+          class="!max-h-38 !min-h-16 text-nc-content-gray-subtle2"
           :class="{
             'pointer-events-none': vModel.unique,
           }"
           :disabled="vModel.unique"
-          show-menu
         />
       </div>
     </div>
   </div>
 </template>
-
-<style lang="scss" scoped>
-.nc-rich-long-text-default-value {
-  :deep(.nc-rich-text) {
-    .bubble-menu.embed-mode.edit-column-mode {
-      @apply gap-x-0 p-0 h-7 border-0;
-
-      .nc-button {
-        @apply !mt-0 h-7 p-1 min-w-7;
-
-        svg {
-          @apply h-4 w-4;
-        }
-      }
-      .divider {
-        @apply !m-0 !h-7 border-nc-border-gray-light;
-      }
-    }
-  }
-}
-</style>

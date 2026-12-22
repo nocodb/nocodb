@@ -15,6 +15,8 @@ const { user, signOut, isMobileMode } = useGlobal()
 
 const { toggleTheme, isThemeEnabled, selectedTheme } = useTheme()
 
+const { isAvailable: isHolidayDecorAvailable, isHidden: isHolidayDecorHidden, toggle: toggleHolidayDecor } = useHolidayDecor()
+
 const { availableTours } = useTours()
 
 const { isExperimentalFeatureModalOpen, isFeatureEnabled } = useBetaFeatureToggle()
@@ -157,6 +159,20 @@ const openKeyboardShortcutDialog = () => {
         <span class="text-nc-content-gray-muted text-xs ml-auto">{{ themeLabel }}</span>
       </NcMenuItem>
 
+      <!-- Holiday lights and snow, in season and where they can show -->
+      <NcMenuItem
+        v-if="isHolidayDecorAvailable"
+        inner-class="w-full"
+        data-testid="nc-sidebar-user-holiday-decor"
+        @click="toggleHolidayDecor"
+      >
+        <GeneralIcon icon="ncSnowflake" class="menu-icon" />
+        <span class="menu-btn">{{ $t('labels.holidayDecorations') }}</span>
+        <span class="text-nc-content-gray-muted text-xs ml-auto">
+          {{ isHolidayDecorHidden ? $t('general.off') : $t('general.on') }}
+        </span>
+      </NcMenuItem>
+
       <!-- Language -->
       <a-popover
         key="language"
@@ -255,6 +271,19 @@ const openKeyboardShortcutDialog = () => {
           <span class="text-nc-content-gray-muted text-xs ml-auto">{{ themeLabel }}</span>
         </NcMenuItem>
       </template>
+
+      <NcMenuItem
+        v-if="isHolidayDecorAvailable"
+        inner-class="w-full"
+        data-testid="nc-sidebar-user-holiday-decor"
+        @click="toggleHolidayDecor"
+      >
+        <GeneralIcon icon="ncSnowflake" class="menu-icon" />
+        <span class="menu-btn">{{ $t('labels.holidayDecorations') }}</span>
+        <span class="text-nc-content-gray-muted text-xs ml-auto">
+          {{ isHolidayDecorHidden ? $t('general.off') : $t('general.on') }}
+        </span>
+      </NcMenuItem>
 
       <NcMenuItem @click="openExperimentationMenu">
         <GeneralIcon icon="bulb" class="menu-icon mt-0.5" />

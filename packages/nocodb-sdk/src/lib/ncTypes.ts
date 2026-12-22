@@ -1,7 +1,7 @@
 import type { Request } from 'express';
 import type { TableType, UserType } from '~/lib/Api';
 import type { AgentRoleCap } from './agent';
-import type { AuditButtonProvenance } from './audit/v1';
+import type { AuditButtonProvenance, AuditMcpProvenance } from './audit/v1';
 import { NcAccessSource, NcApiVersion, ProjectRoles } from './enums';
 
 export type NcContextTriggeredVia = 'undo' | 'redo' | 'environment-promote';
@@ -183,7 +183,7 @@ export interface NcRequest extends Partial<Request> {
    * this is merged into `details.mcp` — without it an audit row names the user
    * but not the token, and revoking the right one means guessing.
    */
-  ncMcpProvenance?: { api_token_id?: string; oauth_client_id?: string };
+  ncMcpProvenance?: AuditMcpProvenance;
   ncModel?: TableType;
   user: UserType & {
     base_roles?: Record<string, boolean>;

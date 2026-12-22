@@ -69,6 +69,7 @@ const emits = defineEmits([
   'update:selectedAllRecordsSkipPks',
   'sendRecord',
   'commentCell',
+  'viewCellHistory',
 ])
 
 const {
@@ -107,7 +108,7 @@ const { aiIntegrations } = useNocoAi()
 const { isAiRecordContextEnabled, setAiRecordContext } = useAiRecordContext()
 const { appInfo, isMobileMode } = useGlobal()
 const { paste } = usePaste()
-const { meta } = useSmartsheetStoreOrThrow()
+const { meta, isSqlView } = useSmartsheetStoreOrThrow()
 const { metas } = useMetas()
 const { ensureLinkedMetas } = useLinkedRecordMetas()
 
@@ -182,6 +183,19 @@ const contextMenuRowId = computed(() => {
   if (!row) return null
   return extractPkFromRow(row.row, meta.value?.columns)
 })
+
+const showCellHistory = computed(
+  () =>
+    !!contextMenuRowId.value &&
+    contextMenuCol.value !== null &&
+    selection.value.isSingleCell() &&
+    isRecordAuditField(columns.value[contextMenuCol.value]?.columnObj) &&
+    isUIAllowed('recordAuditList') &&
+    !isPublic.value &&
+    !isSharedBase.value &&
+    !isSqlView.value &&
+    !isMobileMode.value,
+)
 
 const disablePasteCell = computed(() => {
   return (
@@ -1021,12 +1035,37 @@ const execBulkAction = async (path: Array<number>) => {
               {{ $t('activity.cellComments.commentOnRecord') }}
             </div>
           </NcMenuItem>
+        </template>
+
+        <template v-if="showCellHistory">
+          <NcDivider v-if="!isUIAllowed('commentEdit')" />
           <NcMenuItem
-            v-if="appInfo.ee && contextMenuRowId && !isPublic && !isSharedBase"
-            key="send-record"
+            key="view-cell-history"
             class="nc-base-menu-item"
-            @click="emits('sendRecord', contextMenuRowId)"
+            data-testid="nc-grid-context-menu-cell-history"
+            @click="emits('viewCellHistory', { row: contextMenuRow, col: contextMenuCol, path: contextMenuPath })"
           >
+            <div v-e="['c:cell:history:open']" class="flex gap-2 items-center">
+              <GeneralIcon icon="ncHistory" class="h-4 w-4" />
+              {{ $t('activity.viewCellHistory') }}
+            </div>
+          </NcMenuItem>
+        </template>
+
+        <template
+          v-if="
+            appInfo.ee &&
+            contextMenuRowId &&
+            contextMenuCol !== null &&
+            selection.isSingleCell() &&
+            isUIAllowed('commentEdit') &&
+            !isPublic &&
+            !isSharedBase &&
+            !isMobileMode
+          "
+        >
+          <NcDivider />
+          <NcMenuItem key="send-record" class="nc-base-menu-item" @click="emits('sendRecord', contextMenuRowId)">
             <div class="flex gap-2 items-center">
               <GeneralIcon icon="mail" class="h-4 w-4" />
               {{ $t('activity.sendRecord') }}

@@ -59,6 +59,8 @@ interface Props {
   isColourFilter?: boolean
   isTempFilters?: boolean
   hideCheckbox?: boolean
+  /** Start an empty panel with one condition (first field, first operator), e.g. when a field option turns filters on */
+  addFilterWhenEmpty?: boolean
   /** Host supplies the padding: drops this component's min-width floor, outer padding and trailing space. */
   flush?: boolean
   /** Drop the "Where" prefix while there is a single condition, for narrow hosts. */
@@ -93,6 +95,7 @@ const props = withDefaults(defineProps<Props>(), {
   isColourFilter: false,
   isTempFilters: false,
   hideCheckbox: false,
+  addFilterWhenEmpty: false,
   flush: false,
   hideSoleWhere: false,
 })
@@ -323,7 +326,12 @@ const localNestedFilters = ref([])
 const wrapperDomRef = ref<HTMLElement>()
 const addFiltersRowDomRef = ref<HTMLElement>()
 
+const footerRowDomRef = ref<HTMLElement>()
+
 const isMounted = ref(false)
+
+// Hidden until the starting condition exists, so the add buttons don't flash alone and then jump
+const isSeedingFilter = ref(props.addFilterWhenEmpty && !initialModelValue?.some((f) => (f as Filter).status !== 'delete'))
 
 const isFilterUpdated = computed(() => {
   return _isFilterUpdated.value || localNestedFilters.value.some((filter) => filter?.isFilterUpdated)
@@ -552,6 +560,19 @@ const filtersCount = computed(() => {
   }, 0)
 })
 
+// A hidden checkbox would leave an already-off condition off with no way back: show them once one exists
+const hasDisabledFilter = ref(false)
+
+const showEnableCheckbox = computed(() => !props.hideCheckbox || hasDisabledFilter.value)
+
+watch(
+  () => filters.value?.some((f) => !f.is_group && f.enabled === false),
+  (hasDisabled) => {
+    if (hasDisabled) hasDisabledFilter.value = true
+  },
+  { immediate: true },
+)
+
 const applyChanges = async (hookOrColId?: string, nested = false, isConditionSupported = true) => {
   // if condition is not supported, delete all filters present
   // it's used for bulk webhooks with filters since bulk webhooks don't support conditions at the moment
@@ -646,7 +667,14 @@ const scrollToBottom = () => {
   })
 }
 
-const scrollDownIfNeeded = () => {
+const scrollDownIfNeeded = async () => {
+  // Embedded flush (e.g. field editor): the host scrolls, not this panel, so keep the add buttons in view
+  if (flush.value) {
+    await nextTick()
+    footerRowDomRef.value?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
+    return
+  }
+
   if (nested.value) {
     addFiltersRowDomRef?.value?.scrollIntoView({
       behavior: 'smooth',
@@ -676,7 +704,7 @@ const addFilter = async (filter?: Partial<FilterType>, isCopyFilter = false) => 
     selectFilterField(filters.value[filters.value.length - 1], filters.value.length - 1)
   }
 
-  if (!nested.value) {
+  if (!nested.value && !flush.value) {
     // if nested, scroll to bottom
     scrollToBottom()
   } else {
@@ -690,7 +718,7 @@ const addFilterGroup = async (filter?: Partial<FilterType>) => {
   const draft = levelId.value && !nested.value ? { ...(filter ?? {}), fk_level_id: levelId.value } : filter
   await _addFilterGroup(draft)
 
-  if (!nested.value) {
+  if (!nested.value && !flush.value) {
     // if nested, scroll to bottom
     scrollToBottom()
   } else {
@@ -773,24 +801,36 @@ watch(
 onMounted(async () => {
   eventBus?.on?.(eventBusHandler)
 
-  await Promise.all([
-    (async () => {
-      if (!props.queryFilter && !props.isTempFilters && !initialModelValue?.length)
-        await loadFilters({
-          hookId: hookId?.value,
-          rlsPolicyId: rlsPolicyId?.value,
-          isWebhook: webHook.value,
-          isWidget: widget.value,
-          widgetId: widgetId.value,
-          linkColId: unref(linkColId),
-          isLink: link.value,
-          isButton: isButton.value,
-        })
-    })(),
-    loadBtLookupTypes(),
-    loadRootLinkTargets(),
-  ])
+  try {
+    await Promise.all([
+      (async () => {
+        if (!props.queryFilter && !props.isTempFilters && !initialModelValue?.length)
+          await loadFilters({
+            hookId: hookId?.value,
+            rlsPolicyId: rlsPolicyId?.value,
+            isWebhook: webHook.value,
+            isWidget: widget.value,
+            widgetId: widgetId.value,
+            linkColId: unref(linkColId),
+            isLink: link.value,
+            isButton: isButton.value,
+          })
+      })(),
+      loadBtLookupTypes(),
+      loadRootLinkTargets(),
+    ])
+  } catch (e) {
+    // Don't leave the panel hidden when loading fails
+    isSeedingFilter.value = false
+    throw e
+  }
   isMounted.value = true
+
+  if (isSeedingFilter.value) {
+    if (!nested.value && !nonDeletedFilters.value.length) await addFilter()
+    await nextTick()
+    isSeedingFilter.value = false
+  }
 
   // A group's conditions are known only once loaded; register them (even none) so the menu can tell empty from unloaded.
   if (parentId?.value) allFilters.value[parentId.value] = [...nonDeletedFilters.value]
@@ -1338,6 +1378,7 @@ defineExpose({
     data-testid="nc-filter"
     class="menu-filter-dropdown"
     :class="{
+      'hidden': isSeedingFilter,
       'w-min': !isMobileMode && !flush,
       'w-full': isMobileMode || flush,
       'min-w-122 py-2 pl-4': !nested && !widget && !isMobileMode && !flush,
@@ -1485,7 +1526,7 @@ defineExpose({
 
                   <template #start>
                     <NcCheckbox
-                      v-if="appInfo.ee && !hideCheckbox"
+                      v-if="appInfo.ee && showEnableCheckbox"
                       :checked="filter.enabled !== false"
                       size="default"
                       :disabled="isLockedView || readOnly"
@@ -1578,7 +1619,7 @@ defineExpose({
 
           <div v-else class="flex xs:(items-start) items-center gap-2 w-full">
             <NcCheckbox
-              v-if="appInfo.ee && !hideCheckbox"
+              v-if="appInfo.ee && showEnableCheckbox"
               :checked="filter.enabled !== false"
               size="default"
               :disabled="isLockedView || readOnly"
@@ -2076,7 +2117,7 @@ defineExpose({
     </Draggable>
 
     <template v-if="!nested">
-      <div class="nc-filter-footer-row flex items-center">
+      <div ref="footerRowDomRef" class="nc-filter-footer-row flex items-center">
         <template v-if="appInfo.ee && !isPublic">
           <div
             v-if="!readOnly && filtersCount < getPlanLimit(PlanLimitTypes.LIMIT_FILTER_PER_VIEW) && !hiddenAddNewFilter"

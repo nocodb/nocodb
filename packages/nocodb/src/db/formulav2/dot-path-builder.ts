@@ -1,4 +1,10 @@
-import { getMemberPath, isLinksOrLTAR, UITypes } from 'nocodb-sdk';
+import {
+  formulaJsep,
+  getMemberPath,
+  isLinksOrLTAR,
+  NcErrorType,
+  UITypes,
+} from 'nocodb-sdk';
 import type { NcContext } from 'nocodb-sdk';
 import type CustomKnex from '~/db/CustomKnex';
 import type {
@@ -39,7 +45,12 @@ export async function resolveDotPathColumns(
       );
     }
     const relation = await column.getColOptions<LinkToAnotherRecordColumn>();
-    const relatedTable = await relation.getRelatedTable();
+    const relatedTable = await relation?.getRelatedTable();
+    if (!relatedTable) {
+      NcError.get(context).formulaError(
+        `Table linked by ${column.title} is no longer available`,
+      );
+    }
     hopColumns = await relatedTable.getColumns();
   }
 
@@ -98,6 +109,59 @@ export function buildDotPathLookupColumn(path: Column[]): Column {
   }
 
   return target;
+}
+
+// Field-id paths (`{Link}.{…}.{Field}`) a formula reads.
+function formulaFieldPaths(options: {
+  formula?: string;
+  getParsedTree?: () => unknown;
+}): string[][] {
+  let tree = options.getParsedTree?.();
+  if (!tree && options.formula) {
+    try {
+      tree = formulaJsep(options.formula);
+    } catch {
+      return [];
+    }
+  }
+  const paths: string[][] = [];
+  const walk = (node: unknown) => {
+    if (!node || typeof node !== 'object') return;
+    if (Array.isArray(node)) return node.forEach(walk);
+    if ((node as { type?: string }).type === 'MemberExpression') {
+      const path = getMemberPath(node);
+      if (path) {
+        paths.push(path.map((n) => n.name));
+        return;
+      }
+    }
+    Object.values(node).forEach(walk);
+  };
+  walk(tree);
+  return paths;
+}
+
+/**
+ * The in-memory lookups a formula's field paths compile to, for checks that
+ * must see what a path reads. A stale path fails to compile and is skipped.
+ */
+export async function formulaPathLookupColumns(
+  context: NcContext,
+  columns: Column[],
+  options: { formula?: string; getParsedTree?: () => unknown },
+): Promise<Column[]> {
+  const lookups: Column[] = [];
+  for (const ids of formulaFieldPaths(options)) {
+    if (ids.length < 2) continue;
+    const path = await resolveDotPathColumns(context, columns, ids).catch(
+      (e) => {
+        if (e?.error === NcErrorType.ERR_FORMULA) return null;
+        throw e;
+      },
+    );
+    if (path) lookups.push(buildDotPathLookupColumn(path));
+  }
+  return lookups;
 }
 
 export const dotPathBuilder =

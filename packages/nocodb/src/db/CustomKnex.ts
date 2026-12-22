@@ -10,6 +10,7 @@ import { NcError } from '~/helpers/catchError';
 import { isMuxEnabled } from '~/utils/envs';
 import { instrumentKnex } from '~/helpers/perf/perfTripwires';
 import { noteTransactionEnd } from '~/helpers/writeOutcome';
+import { assertSafeSchemaNames } from '~/helpers/schemaNameGuard';
 
 // refer : https://github.com/brianc/node-pg-types/blob/master/lib/builtins.js
 const pgTypes = {
@@ -1105,9 +1106,13 @@ interface ExtDbConfig {
   [key: string]: any;
 }
 
+// `awaited`: a link write waits for it before returning; other ops may run detached
+type AttachOptions = { awaited?: boolean };
+type TransactionOp = (() => unknown) & AttachOptions;
+
 type CustomKnex = Knex & {
-  attachToTransaction?: (fn: () => void) => void;
-  ops?: (() => void)[];
+  attachToTransaction?: (fn: () => void, opts?: AttachOptions) => void;
+  ops?: TransactionOp[];
   _cteGenerator?: CTEGenerator;
   cteGenerator?: (context?: NcContext) => CTEGenerator;
   applyCte?: (qb: Knex.QueryInterface) => void;
@@ -1116,8 +1121,8 @@ type CustomKnex = Knex & {
 };
 
 type CustomTransaction = Knex.Transaction & {
-  attachToTransaction?: (fn: () => void) => void;
-  ops?: (() => void)[];
+  attachToTransaction?: (fn: () => void, opts?: AttachOptions) => void;
+  ops?: TransactionOp[];
   _nested?: number;
   _aborted?: boolean;
 };
@@ -1129,6 +1134,9 @@ function CustomKnex(
   if (arg?.client === 'sqlite3') {
     arg.useNullAsDefault = true;
   }
+
+  if (typeof arg === 'object') assertSafeSchemaNames(arg);
+  assertSafeSchemaNames(extDb);
 
   const kn: CustomKnex = knex(arg);
   instrumentKnex(kn);
@@ -1271,11 +1279,11 @@ function CustomKnex(
           attachToTransaction: {
             enumerable: true,
             configurable: true,
-            value: (fn: () => void) => {
+            value: (fn: () => void, opts?: AttachOptions) => {
               if (!trx.isTransaction) {
                 return fn();
               }
-              trx.ops.push(async () => {
+              const op: TransactionOp = async () => {
                 try {
                   return await fn();
                 } catch (error) {
@@ -1284,7 +1292,9 @@ function CustomKnex(
                     error,
                   );
                 }
-              });
+              };
+              op.awaited = opts?.awaited;
+              trx.ops.push(op);
             },
           },
 
@@ -1393,11 +1403,11 @@ function CustomKnex(
     attachToTransaction: {
       enumerable: true,
       configurable: true,
-      value: (fn: () => void) => {
+      value: (fn: () => void, opts?: AttachOptions) => {
         if (!kn.isTransaction) {
           return fn();
         }
-        kn.ops.push(async () => {
+        const op: TransactionOp = async () => {
           try {
             return await fn();
           } catch (error) {
@@ -1406,7 +1416,9 @@ function CustomKnex(
               error,
             );
           }
-        });
+        };
+        op.awaited = opts?.awaited;
+        kn.ops.push(op);
       },
     },
 
@@ -1725,4 +1737,4 @@ const parseConditionv2 = (_obj: Filter | FilterType, qb: Knex.QueryBuilder) => {
 
 export default CustomKnex;
 export { Knex, CustomKnex as XKnex };
-export type { ExtDbConfig };
+export type { ExtDbConfig, CustomTransaction };

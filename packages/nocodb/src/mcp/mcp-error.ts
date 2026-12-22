@@ -1,3 +1,4 @@
+import { HttpException } from '@nestjs/common';
 import { NcApiVersion } from 'nocodb-sdk';
 import { mapExceptionToResponse } from '~/filters/global-exception/exception-mapper';
 
@@ -53,5 +54,30 @@ export function serializeMcpError(e: unknown): McpErrorResult {
   return mcpErrorResult(
     messageOf(mapped.body) + conflictRecordsOf(mapped.body),
     mapped.status,
+  );
+}
+
+/**
+ * One entry's error as the whole call's: same status, message naming the
+ * entry by its index. `rolledBack` is false where the call had no transaction.
+ */
+export function entryFailedError(
+  index: number,
+  id: string | number,
+  e: unknown,
+  rolledBack: boolean,
+): HttpException {
+  const { status, body } = mapExceptionToResponse(e, NcApiVersion.V3);
+  const { msg: _msg, ...rest } = body ?? {};
+  const message = messageOf(body).replace(/\.?$/, '.');
+  const outcome = rolledBack
+    ? 'Nothing in this call was saved.'
+    : 'Entries before it were saved; it and later entries were not.';
+  return new HttpException(
+    {
+      ...rest,
+      message: `Entry ${index} (record ${id}) failed: ${message} ${outcome}`,
+    },
+    status,
   );
 }

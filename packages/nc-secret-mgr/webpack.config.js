@@ -21,7 +21,7 @@ module.exports = {
 
   optimization: {
     minimize: true,
-    minimizer: [new TerserPlugin()],
+    minimizer: [new TerserPlugin({ extractComments: false })],
     nodeEnv: false
   },
   externals: [nodeExternals()],
@@ -43,6 +43,4 @@ module.exports = {
   ],
 
   target: 'node',
-  // The nocodb bundle holds UMD modules; webpack's AMD shim breaks them.
-  amd: false,
 };

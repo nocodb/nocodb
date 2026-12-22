@@ -30,6 +30,7 @@ import {
   resolveListArgAlias,
 } from '~/helpers/listArgAliases';
 import {
+  LINK_PAYLOAD_LIMIT,
   NC_GRID_MAX_SELECTION_LIMIT,
   V1_V2_DATA_PAYLOAD_LIMIT,
 } from '~/constants';
@@ -544,6 +545,16 @@ export const validateV1V2DataPayloadLimit = (
     : Math.max(NC_GRID_MAX_SELECTION_LIMIT, V1_V2_DATA_PAYLOAD_LIMIT);
 
   if (param.body.length > limit) {
+    NcError.get(context).maxPayloadLimitExceeded(limit);
+  }
+};
+
+export const validateLinkPayloadLimit = (
+  context: NcContext,
+  ids: unknown,
+  limit = LINK_PAYLOAD_LIMIT,
+) => {
+  if (Array.isArray(ids) && ids.length > limit) {
     NcError.get(context).maxPayloadLimitExceeded(limit);
   }
 };

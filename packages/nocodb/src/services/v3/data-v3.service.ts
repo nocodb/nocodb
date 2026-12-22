@@ -12,6 +12,7 @@ import {
 import { Injectable, Logger } from '@nestjs/common';
 import { LTARColsUpdater } from 'src/db/BaseModelSqlv2/ltar-cols-updater';
 import type { ModelMeta } from 'nocodb-sdk';
+import type { Knex } from 'knex';
 import type {
   DataDeleteParams,
   DataInsertParams,
@@ -31,6 +32,10 @@ import type { ReusableParams } from '~/utils';
 import type { RecordWriteConditionInput } from '~/db/BaseModelSqlv2/record-write-condition';
 import { captureLinkHookRowsForColumn } from '~/db/BaseModelSqlv2/add-remove-links';
 import { runIdempotent } from '~/helpers/idempotency';
+import {
+  runLinkWrite,
+  warmLinkWriteMeta,
+} from '~/helpers/linkWriteTransaction';
 import {
   conflictSummary,
   RecordWriteConflict,
@@ -2164,23 +2169,19 @@ export class DataV3Service {
       query?: any;
       cookie?: any;
       viewId?: string;
+      /** Joins this transaction; the caller commits. */
+      trx?: Knex.Transaction;
     },
   ): Promise<{ success: boolean }> {
+    this.dataTableService.validateIds(context, param.refRowIds);
+
     // Normalize the input to the expected format
     const normalizedRefRowIds = this.normalizeRefRowIds(param.refRowIds);
-
-    this.dataTableService.validateIds(context, param.refRowIds);
     const { model, view } = await this.dataTableService.getModelAndView(
       context,
       param,
     );
     const source = await Source.get(context, model.source_id);
-
-    const baseModel = await Model.getBaseModelSQL(context, {
-      id: model.id,
-      viewId: view?.id,
-      dbDriver: await NcConnectionMgrv2.get(source),
-    });
 
     const column = await this.dataTableService.getColumn(context, param);
 
@@ -2203,37 +2204,55 @@ export class DataV3Service {
       );
     }
 
-    await baseModel.model.getColumns();
-
-    const fireLinkHooks = await captureLinkHookRowsForColumn({
-      baseModel,
-      column,
-      rowId: param.rowId,
-      refRowIds: normalizedRefRowIds,
-      linkedRefRowIds: normalizedRefRowIds,
-      req: param.cookie,
-    });
-
-    await LTARColsUpdater({
-      baseModel,
-      logger: this.logger,
-    }).updateLTARCol({
-      linkDataPayload: {
-        data: [
-          {
-            rowId: param.rowId,
-            links: Array.isArray(normalizedRefRowIds)
-              ? normalizedRefRowIds
-              : [normalizedRefRowIds],
-          },
-        ],
+    await runLinkWrite(
+      {
+        context,
+        source,
+        trx: param.trx,
+        prepare: () => warmLinkWriteMeta(context, model.id, column),
       },
-      col: column,
-      cookie: param.cookie,
-      trx: baseModel.dbDriver,
-    });
+      async (trx) => {
+        const baseModel = await Model.getBaseModelSQL(context, {
+          id: model.id,
+          viewId: view?.id,
+          dbDriver: await NcConnectionMgrv2.get(source),
+          transaction: trx,
+        });
 
-    fireLinkHooks();
+        await baseModel.model.getColumns();
+
+        const fireLinkHooks = await captureLinkHookRowsForColumn({
+          baseModel,
+          column,
+          rowId: param.rowId,
+          refRowIds: normalizedRefRowIds,
+          linkedRefRowIds: normalizedRefRowIds,
+          req: param.cookie,
+        });
+
+        await LTARColsUpdater({
+          baseModel,
+          logger: this.logger,
+        }).updateLTARCol({
+          linkDataPayload: {
+            data: [
+              {
+                rowId: param.rowId,
+                links: Array.isArray(normalizedRefRowIds)
+                  ? normalizedRefRowIds
+                  : [normalizedRefRowIds],
+              },
+            ],
+          },
+          col: column,
+          cookie: param.cookie,
+          trx: baseModel.dbDriver,
+        });
+
+        // Waits for the commit when in a transaction
+        fireLinkHooks();
+      },
+    );
 
     return { success: true };
   }
@@ -2254,6 +2273,8 @@ export class DataV3Service {
       query?: any;
       cookie?: any;
       viewId?: string;
+      /** Joins this transaction; the caller commits. */
+      trx?: Knex.Transaction;
     },
   ): Promise<{ success: boolean }> {
     // Normalize the input to the expected format
@@ -2267,6 +2288,7 @@ export class DataV3Service {
       query: param.query || {},
       cookie: param.cookie,
       viewId: param.viewId,
+      trx: param.trx,
     });
 
     return { success: true };

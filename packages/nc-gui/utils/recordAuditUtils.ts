@@ -1,3 +1,5 @@
+import { type ColumnType, isAllowedLmtTrackedField, isSmartText } from 'nocodb-sdk'
+
 export interface RecordUpdateAuditDetails {
   old_data?: Record<string, unknown>
   data?: Record<string, unknown>
@@ -45,15 +47,23 @@ export const mergeRecordUpdateAuditDetails = (prev: RecordUpdateAuditDetails, ne
   }
 }
 
+/** Fields whose edits history records: ones a user can change, except Smart Text. */
+export const isRecordAuditField = (column?: ColumnType) => !!column && isAllowedLmtTrackedField(column) && !isSmartText(column)
+
 export const RECORD_AUDIT_UPDATE_OP_TYPES = ['DATA_UPDATE', 'DATA_BULK_UPDATE', 'DATA_BULK_ALL_UPDATE', 'DATA_CASCADE_UPDATE']
+
+const RECORD_AUDIT_INSERT_OP_TYPES = ['DATA_INSERT', 'DATA_BULK_INSERT']
 
 const RECORD_AUDIT_LINK_OP_TYPES = ['DATA_LINK', 'DATA_UNLINK']
 
 /** What a record's revision history is narrowed to: any of the fields, by any of the people. Empty restricts nothing. */
 export interface RecordAuditFilter {
+  /** Field keys, see `getRecordAuditFieldTitles`. */
   fields: string[]
   /** Actor keys, see `getRecordAuditActor`. */
   people: string[]
+  /** Set by View cell history; dropped once the user changes the filter. */
+  isCellHistory?: boolean
 }
 
 interface RecordAuditLike {
@@ -82,16 +92,29 @@ const getRecordAuditDataTitles = (details: unknown): string[] => {
   return data && typeof data === 'object' ? Object.keys(data) : []
 }
 
-/** The fields a change touched: an update's changed fields, or the link field of a link / unlink. */
-export const getRecordAuditFields = (audit: RecordAuditLike, isHiddenField?: (title: string) => boolean): string[] => {
+/**
+ * The fields a change touched, as key -> title at the time: an update's changed fields, a created record's
+ * first values, or the link field of a link / unlink. The key is the field id, so a renamed field stays one
+ * field; a row without ids falls back to the title.
+ */
+export const getRecordAuditFieldTitles = (
+  audit: RecordAuditLike,
+  isHiddenField?: (title: string) => boolean,
+): Map<string, string> => {
+  const details = parseRecordAuditDetails(audit.details)
+
   if (RECORD_AUDIT_LINK_OP_TYPES.includes(audit.op_type ?? '')) {
-    const title = parseRecordAuditDetails(audit.details).link_field_title
-    return typeof title === 'string' && title ? [title] : []
+    const { link_field_id: id, link_field_title: title } = details
+    return new Map(typeof title === 'string' && title ? [[id || title, title]] : [])
   }
 
-  if (!RECORD_AUDIT_UPDATE_OP_TYPES.includes(audit.op_type ?? '')) return []
+  if (![...RECORD_AUDIT_UPDATE_OP_TYPES, ...RECORD_AUDIT_INSERT_OP_TYPES].includes(audit.op_type ?? '')) return new Map()
 
-  return getRecordAuditDataTitles(audit.details).filter((title) => !isHiddenField?.(title))
+  return new Map(
+    getRecordAuditDataTitles(details)
+      .filter((title) => !isHiddenField?.(title))
+      .map((title) => [details.column_meta?.[title]?.id ?? title, title]),
+  )
 }
 
 /** Stands in for a change with neither an email nor a user id. */
@@ -116,7 +139,7 @@ export const isRecordAuditHiddenUpdate = (audit: RecordAuditLike, isHiddenField:
 /** A change with its fields and actor read once, so filtering and counting never re-parse its details. */
 export interface RecordAuditEntry<T extends RecordAuditLike = RecordAuditLike> {
   audit: T
-  fields: string[]
+  fields: Map<string, string>
   actor: string
 }
 
@@ -131,7 +154,7 @@ export const toRecordAuditEntries = <T extends RecordAuditLike>(
 
   return audits.map((audit) => ({
     audit,
-    fields: [...new Set(getRecordAuditFields(audit, isHiddenField))],
+    fields: getRecordAuditFieldTitles(audit, isHiddenField),
     actor: getRecordAuditActor(audit, idByEmail),
   }))
 }
@@ -146,20 +169,25 @@ export const rekeyRecordAuditPeople = (people: string[], entries: RecordAuditEnt
   return [...new Set(people.map((key) => actorByEmail.get(key) ?? key))]
 }
 
+/** Field ids with their current titles: rows from before ids were recorded name a field by its title. */
+export const withRecordAuditFieldTitles = (fields: string[], columns: ColumnType[] = []) => [
+  ...new Set(fields.flatMap((key) => [key, columns.find((column) => column.id === key)?.title ?? key])),
+]
+
 export const matchesRecordAuditFilter = (entry: RecordAuditEntry, filter: RecordAuditFilter) =>
-  (!filter.fields.length || entry.fields.some((title) => filter.fields.includes(title))) &&
+  (!filter.fields.length || filter.fields.some((key) => entry.fields.has(key))) &&
   (!filter.people.length || filter.people.includes(entry.actor))
 
 /**
- * What the filter offers: the fields and people the changes have. Fields A to Z, people with the most
- * changes first. `sample` is that person's latest change, for their current name and email.
+ * The fields and people the changes have: fields as key -> latest title, people with the most changes first.
+ * `sample` is that person's latest change, for their current name and email.
  */
 export const getRecordAuditFilterOptions = <T extends RecordAuditLike>(entries: RecordAuditEntry<T>[]) => {
-  const fields = new Set<string>()
+  const fields = new Map<string, string>()
   const people = new Map<string, { key: string; changes: number; sample: T }>()
 
   for (const entry of entries) {
-    for (const title of entry.fields) fields.add(title)
+    for (const [key, title] of entry.fields) fields.set(key, title)
 
     const person = people.get(entry.actor)
     if (person) {
@@ -171,7 +199,7 @@ export const getRecordAuditFilterOptions = <T extends RecordAuditLike>(entries: 
   }
 
   return {
-    fields: [...fields].sort((a, b) => a.toLowerCase().localeCompare(b.toLowerCase())),
+    fields,
     people: [...people.values()].sort((a, b) => b.changes - a.changes),
   }
 }

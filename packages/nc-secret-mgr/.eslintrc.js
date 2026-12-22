@@ -26,7 +26,6 @@ module.exports = {
     'dist',
     'nc',
     '.eslintrc.js',
-    'src/nocodb/cli.js',
   ],
   rules: {
     '@typescript-eslint/explicit-module-boundary-types': 'off',

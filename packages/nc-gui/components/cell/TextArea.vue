@@ -244,6 +244,11 @@ const isInterfaceSmartPreview = computed(
 
 const isRichPreview = computed(() => isRichMode.value || (isSmartMode.value && !isForm.value) || isInterfaceSmartPreview.value)
 
+// The field editor's SmartText default value is edited in the SmartText modal as a local draft
+const isSmartDefaultValue = computed(() => isSmartMode.value && isEditColumn.value)
+
+const defaultValueDraft = ref<Record<string, any> | null>(null)
+
 const startInterfaceSmartEdit = async () => {
   if (!isInterfaceSmartPreview.value || readOnly.value) return
 
@@ -261,7 +266,7 @@ const isSmartTextModalOpen = ref(false)
 
 const onExpand = () => {
   if (isSmartMode.value) {
-    if (isExpandedFormOpen.value) {
+    if (isExpandedFormOpen.value || isSmartDefaultValue.value) {
       isSmartTextModalOpen.value = true
     }
     // Outside the expanded form (gallery / kanban card) the SmartText modal
@@ -295,7 +300,7 @@ const onRichPreviewClick = (e: MouseEvent) => {
     if (!(e.target as HTMLElement | null)?.closest('a')) startInterfaceSmartEdit()
     return
   }
-  if (isExpandedFormOpen.value) onExpand()
+  if (isExpandedFormOpen.value || isSmartDefaultValue.value) onExpand()
 }
 
 const onSmartTextSaved = (markdown: string | null) => {
@@ -413,6 +418,16 @@ const pmToText = (pm: Record<string, any> | null): string => {
 // survives modal close and can be flushed to the backend on record create /
 // form save, and mirror a markdown preview into the cell value meanwhile.
 const onSmartTextDraftUpdate = (pm: Record<string, any> | null) => {
+  if (isSmartDefaultValue.value) {
+    defaultValueDraft.value = pm
+    try {
+      vModel.value = pmToMarkdown(pm) || null
+    } catch {
+      vModel.value = pmToText(pm) || null
+    }
+    return
+  }
+
   if (!currentRow.value || !column?.value?.id) return
 
   if (!currentRow.value.rowMeta) currentRow.value.rowMeta = {}
@@ -1095,7 +1110,7 @@ useResizeObserver(inputWrapperRef, () => {
     </a-modal>
 
     <CellSmartTextModal
-      v-if="isEeUI && isSmartMode && isExpandedFormOpen"
+      v-if="isEeUI && isSmartMode && (isExpandedFormOpen || isSmartDefaultValue)"
       v-model:visible="isSmartTextModalOpen"
       :table-id="meta?.id"
       :row-id="rowId"
@@ -1103,9 +1118,9 @@ useResizeObserver(inputWrapperRef, () => {
       :column-title="column?.title"
       :column="column"
       :read-only="readOnly"
-      :is-new-record="isNewRecord"
-      :draft-content="smartTextDraft"
-      :initial-markdown="smartTextInitialMarkdown"
+      :is-new-record="isNewRecord || isSmartDefaultValue"
+      :draft-content="isSmartDefaultValue ? defaultValueDraft : smartTextDraft"
+      :initial-markdown="isSmartDefaultValue ? vModel || null : smartTextInitialMarkdown"
       :defer-save="!isNewRecord"
       @saved="onSmartTextSaved"
       @update:draft-content="onSmartTextDraftUpdate"

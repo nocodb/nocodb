@@ -62,16 +62,18 @@ const showBarcodeValueColumnInfoIcon = computed(() => !columnsAllowedAsBarcodeVa
 </script>
 
 <template>
-  <div class="flex flex-col gap-4">
+  <div class="grid grid-cols-2 gap-3">
     <a-form-item
-      class="flex pb-2 nc-barcode-value-column-select flex-row"
+      class="nc-barcode-value-column-select"
       :label="`${$t('placeholder.value')} ${t('objects.field').toLowerCase()}`"
       v-bind="validateInfos.fk_barcode_value_column_id"
     >
       <div class="flex flex-row items-center">
         <a-select
           v-model:value="vModel.fk_barcode_value_column_id"
-          :placeholder="$t('placeholder.barcodeColumn')"
+          class="flex-1 min-w-0"
+          dropdown-class-name="nc-field-editor-menu"
+          :placeholder="$t('labels.fieldEditor.selectAField')"
           :not-found-content="$t('placeholder.notFoundContent')"
           @click.stop
         >
@@ -106,11 +108,12 @@ const showBarcodeValueColumnInfoIcon = computed(() => !columnsAllowedAsBarcodeVa
         </div>
       </div>
     </a-form-item>
-    <a-form-item class="flexp nc-barcode-format-select" :label="$t('general.format')" v-bind="validateInfos.barcode_format">
+    <a-form-item class="nc-barcode-format-select" :label="$t('general.format')" v-bind="validateInfos.barcode_format">
       <a-select
         v-model:value="vModel.meta.barcodeFormat"
+        dropdown-class-name="nc-field-editor-menu"
         :options="supportedBarcodeFormats"
-        :placeholder="$t('placeholder.selectBarcodeFormat')"
+        :placeholder="$t('labels.fieldEditor.selectAFormat')"
         @click.stop
       >
         <template #suffixIcon> <GeneralIcon icon="arrowDown" class="text-nc-content-gray-subtle" /> </template

@@ -193,7 +193,7 @@ const route = useRoute()
 // scroll/highlight + URL cleanup itself once it mounts. In single-pane state the
 // sidebar isn't rendered — bump the panel to dual-pane width so it becomes
 // visible.
-const { isExpandedFormCommentMode } = storeToRefs(useConfigStore())
+const { isExpandedFormCommentMode, expandedFormHistoryRequest } = storeToRefs(useConfigStore())
 
 watch(
   [isOpen, () => route.query.commentId],
@@ -204,6 +204,17 @@ watch(
         panelWidth.value = DUAL_PANE_THRESHOLD
       }
     }
+  },
+  { immediate: true },
+)
+
+// A cell's history needs the sidebar, and a layout whose sidebar has Revision history.
+watch(
+  [expandedFormHistoryRequest, activeRowId],
+  ([request, rowId]) => {
+    if (!request || request.rowId !== rowId) return
+    if (activeViewMode.value === ExpandedFormMode.DISCUSSION) activeViewMode.value = ExpandedFormMode.FIELD
+    if (!isFullscreen.value && panelWidth.value < DUAL_PANE_THRESHOLD) panelWidth.value = DUAL_PANE_THRESHOLD
   },
   { immediate: true },
 )
@@ -391,7 +402,10 @@ onBeforeUnmount(() => {
 // or Save & Continue clears the pending action — otherwise a later prompt
 // would reuse stale state.
 watch(showDiscardModal, (v) => {
-  if (!v) pendingAction.value = null
+  if (v) return
+  pendingAction.value = null
+  // The switch to the requested record was called off
+  if (expandedFormHistoryRequest.value?.rowId !== activeRowId.value) expandedFormHistoryRequest.value = null
 })
 
 const discardAndNavigate = () => {
@@ -689,6 +703,7 @@ watch(isOpen, (v) => {
   if (!v) {
     searchQuery.value = ''
     hideBlankFields.value = false
+    expandedFormHistoryRequest.value = null
   }
 })
 

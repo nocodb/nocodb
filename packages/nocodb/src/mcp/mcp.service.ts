@@ -7,6 +7,7 @@ import { extractRolesObj, NcApiVersion, UITypes } from 'nocodb-sdk';
 import type { FetchLikeMcpHandler } from '@modelcontextprotocol/node';
 import type { McpToolMode, NcContext, NcRequest, UserType } from 'nocodb-sdk';
 import type { Request, Response } from 'express';
+import type { Knex } from 'knex';
 import type { McpToolRegisterCtx } from '~/mcp/tools/tool-helpers';
 import type {
   DataDeleteRequest,
@@ -15,9 +16,20 @@ import type {
 } from '~/services/v3/data-v3.types';
 import type { Column, LinkToAnotherRecordColumn } from '~/models';
 import { NcError } from '~/helpers/catchError';
+import {
+  isLinkLockError,
+  linkWriteSource,
+  runLinkWrite,
+  warmLinkWriteMeta,
+} from '~/helpers/linkWriteTransaction';
+import { entryFailedError } from '~/mcp/mcp-error';
 import PresignedUrl from '~/models/PresignedUrl';
 import { resolveReadableAttachmentPath } from '~/mcp/attachment-read';
-import { MCP_DATA_PAYLOAD_LIMIT, V3_DATA_PAYLOAD_LIMIT } from '~/constants';
+import {
+  MCP_DATA_PAYLOAD_LIMIT,
+  MCP_LINK_WRITE_LIMIT,
+  V3_DATA_PAYLOAD_LIMIT,
+} from '~/constants';
 import { unitsForBulk } from '~/mcp/tools/tool-units';
 import { BasesV3Service } from '~/services/v3/bases-v3.service';
 import { TablesV3Service } from '~/services/v3/tables-v3.service';
@@ -1232,9 +1244,8 @@ export class McpService {
     // it). Multi-parent so an import links N parents in one call instead of
     // one REST request per parent.
     //
-    // One `nestedLink`/`nestedUnlink` per parent, with no transaction spanning
-    // them — so report per entry instead of failing the batch on one bad row.
-    // Matches the AI link_records tool: one bad pairing does not sink the rest.
+    // One `nestedLink`/`nestedUnlink` per parent, all in one transaction: a
+    // failing entry rolls back the call and its error names the entry.
     const runLinkOps = async (
       target: { context: NcContext; req: NcRequest },
       tableId: string,
@@ -1245,6 +1256,7 @@ export class McpService {
         rowId: string;
         refRowIds: { id: string | number }[];
         target: { context: NcContext; req: NcRequest };
+        trx?: Knex.Transaction;
       }) => Promise<unknown>,
     ) => {
       if (records.length > MCP_DATA_PAYLOAD_LIMIT) {
@@ -1253,44 +1265,67 @@ export class McpService {
         );
       }
       const column = await resolveLinkField(target.context, tableId, fieldId);
+      const source = await linkWriteSource(target.context, tableId);
 
-      const results: Record<string, any>[] = [];
-      let succeeded = 0;
-      let failed = 0;
-
-      for (let i = 0; i < records.length; i++) {
-        const { id } = records[i];
-        // Duplicate ids in one entry link once; the count reports what was sent.
-        const links = [
-          ...new Map(records[i].links.map((l) => [String(l.id), l])).values(),
-        ];
-        try {
-          await apply({
-            columnId: column.id,
-            rowId: String(id),
-            refRowIds: links,
-            target,
-          });
-          succeeded++;
-          results.push({
-            index: i,
-            id: String(id),
-            links: links.length,
-            ok: true,
-          });
-        } catch (e) {
-          failed++;
-          results.push({
-            index: i,
-            id: String(id),
-            ok: false,
-            error: (e as Error).message,
-          });
-        }
+      let linkCount = 0;
+      for (const r of records) linkCount += r.links.length;
+      if (linkCount > MCP_LINK_WRITE_LIMIT) {
+        NcError.get(target.context).maxPayloadLimitExceeded(
+          MCP_LINK_WRITE_LIMIT,
+          {
+            customMessage: `This call has ${linkCount} links; at most ${MCP_LINK_WRITE_LIMIT} are allowed per call. Split it into calls with fewer links.`,
+          },
+        );
       }
 
+      const results: Record<string, any>[] = [];
+
+      // All or nothing: the first failing entry rolls back the ones before it
+      await runLinkWrite(
+        {
+          context: target.context,
+          source,
+          prepare: () => warmLinkWriteMeta(target.context, tableId, column),
+        },
+        async (trx) => {
+          // A deadlock reruns this on a fresh transaction
+          results.length = 0;
+          for (let i = 0; i < records.length; i++) {
+            const { id } = records[i];
+            // Duplicate ids in one entry link once; the count reports what was sent.
+            const links = [
+              ...new Map(
+                records[i].links.map((l) => [String(l.id), l]),
+              ).values(),
+            ];
+            try {
+              await apply({
+                columnId: column.id,
+                rowId: String(id),
+                refRowIds: links,
+                target,
+                trx,
+              });
+            } catch (e) {
+              if (isLinkLockError(e)) throw e;
+              throw entryFailedError(i, id, e, !!trx);
+            }
+            results.push({
+              index: i,
+              id: String(id),
+              links: links.length,
+              ok: true,
+            });
+          }
+        },
+      );
+
       return {
-        summary: { records: records.length, succeeded, failed },
+        summary: {
+          records: records.length,
+          succeeded: records.length,
+          failed: 0,
+        },
         results,
       };
     };
@@ -1443,7 +1478,7 @@ export class McpService {
         )
         .max(MCP_DATA_PAYLOAD_LIMIT)
         .describe(
-          `One entry per record on this table. At most ${MCP_DATA_PAYLOAD_LIMIT} entries per call.`,
+          `One entry per record on this table. At most ${MCP_DATA_PAYLOAD_LIMIT} entries and ${MCP_LINK_WRITE_LIMIT} links per call.`,
         ),
     };
 
@@ -1460,7 +1495,9 @@ export class McpService {
           'and one target replaces any existing link on that record. A ' +
           'one-to-one or has-many target already linked elsewhere is moved, ' +
           'and its previous link is removed without a warning. ' +
-          'Reports per-record ok/error — one bad record does not fail the rest.',
+          'All or nothing: if any entry fails, no link in the call is saved ' +
+          'and the error names the entry by its index in `records` (on ' +
+          'SQLite and external sources, earlier entries stay saved).',
         annotations: {
           title: 'Link Records',
           readOnlyHint: false,
@@ -1491,6 +1528,7 @@ export class McpService {
                 refRowIds: op.refRowIds,
                 query: {},
                 cookie: op.target.req,
+                trx: op.trx,
               }),
             ),
         ),
@@ -1504,7 +1542,9 @@ export class McpService {
           'Remove specific links from records in this table through a link ' +
           'field. Links not named are kept. A link the record does not have ' +
           'is named in `warnings`; other links still unlink. ' +
-          'Reports per-record ok/error — one bad record does not fail the rest.',
+          'All or nothing: if any entry fails, no link in the call is removed ' +
+          'and the error names the entry by its index in `records` (on ' +
+          'SQLite and external sources, earlier entries stay removed).',
         annotations: {
           title: 'Unlink Records',
           readOnlyHint: false,
@@ -1556,6 +1596,7 @@ export class McpService {
                   refRowIds: op.refRowIds,
                   query: {},
                   cookie: op.target.req,
+                  trx: op.trx,
                 }),
             );
             return unlinked.length

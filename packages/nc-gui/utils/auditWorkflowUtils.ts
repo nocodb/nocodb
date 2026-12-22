@@ -1,4 +1,11 @@
-import type { AuditButtonProvenance, AuditType, AuditWorkflowProvenance, DataButtonInvokePayload, WorkflowType } from 'nocodb-sdk'
+import type {
+  AuditButtonProvenance,
+  AuditMcpProvenance,
+  AuditType,
+  AuditWorkflowProvenance,
+  DataButtonInvokePayload,
+  WorkflowType,
+} from 'nocodb-sdk'
 
 function auditDetails(audit: Pick<AuditType, 'details'> | null | undefined): Record<string, unknown> | undefined {
   try {
@@ -44,7 +51,13 @@ export const auditButton = (
   }
 }
 
-/** Edits made through a different agent, workflow run or button run never share a group with each other or with direct ones. */
+/** The MCP connection that wrote this audit row, if one did. */
+export const auditMcp = (audit: Pick<AuditType, 'details'> | null | undefined): AuditMcpProvenance | undefined => {
+  const mcp = auditDetails(audit)?.mcp
+  return mcp && typeof mcp === 'object' ? (mcp as AuditMcpProvenance) : undefined
+}
+
+/** Edits made through a different agent, workflow run, button run or MCP client never share a group with each other or with direct ones. */
 export const auditOriginKey = (audit: Pick<AuditType, 'details'> | null | undefined): string => {
   const details = auditDetails(audit) as
     | {
@@ -53,9 +66,10 @@ export const auditOriginKey = (audit: Pick<AuditType, 'details'> | null | undefi
         button?: { id?: unknown; execution_id?: unknown }
       }
     | undefined
+  const mcp = auditMcp(audit)
   return `${details?.agent?.id ?? ''}|${details?.workflow?.execution_id ?? details?.workflow?.id ?? ''}|${
     details?.button?.execution_id ?? details?.button?.id ?? ''
-  }`
+  }|${mcp ? mcp.oauth_client_id ?? mcp.mcp_token_id ?? mcp.api_token_id ?? mcp.client ?? 'mcp' : ''}`
 }
 
 /** The button click a DATA_BUTTON_INVOKE row records. */

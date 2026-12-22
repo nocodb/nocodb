@@ -81,6 +81,11 @@ const searchBasisInfoMap = ref<Record<string, string>>({})
 
 const inputRef = ref()
 
+// The native input, for fitting the placeholder: set from the DOM once the list renders it.
+const searchInputEl = ref<HTMLInputElement>()
+
+const { width: searchInputWidth } = useElementSize(searchInputEl)
+
 const activeOptionIndex = ref(-1)
 
 const showHoverEffectOnSelectedOption = ref(true)
@@ -92,6 +97,22 @@ const isSearchEnabled = computed(
     slots.headerExtraRight ||
     (props.list?.length ?? 0) > props.minItemsForSearch,
 )
+
+let placeholderMeasureCtx: CanvasRenderingContext2D | null | undefined
+
+const visibleSearchPlaceholder = computed(() => {
+  const text = props.searchInputPlaceholder
+  const input = searchInputEl.value
+  if (!props.fitSearchPlaceholder || !text || !input || !searchInputWidth.value) return text
+
+  placeholderMeasureCtx ??= document.createElement('canvas').getContext('2d')
+  if (!placeholderMeasureCtx) return text
+
+  const style = getComputedStyle(input, '::placeholder')
+  placeholderMeasureCtx.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`
+
+  return fitTextToWidth(placeholderMeasureCtx, text, searchInputWidth.value)
+})
 
 const keyDown = ref(false)
 
@@ -485,6 +506,18 @@ const handleSearchInput = () => {
   handleResetHoverEffect(false, firstMatch)
 }
 
+watch(
+  [vOpen, isSearchEnabled, () => props.fitSearchPlaceholder],
+  () => {
+    if (!props.fitSearchPlaceholder) return
+    nextTick(() => {
+      searchInputEl.value =
+        listRef.value?.querySelector<HTMLInputElement>('input.nc-list-search-input, .nc-list-search-input input') ?? undefined
+    })
+  },
+  { immediate: true },
+)
+
 watch(searchQuery, () => {
   if (activeOptionIndex.value === -1) return
 
@@ -518,6 +551,20 @@ const handleResetHoverEffectOnMouseLeave = () => {
 
   handleResetHoverEffect(true, -1)
 }
+
+function fitTextToWidth(ctx: CanvasRenderingContext2D, text: string, maxWidth: number) {
+  if (ctx.measureText(text).width <= maxWidth) return text
+
+  let low = 0
+  let high = text.length
+  while (low < high) {
+    const mid = Math.ceil((low + high) / 2)
+    if (ctx.measureText(`${text.slice(0, mid).trimEnd()}…`).width <= maxWidth) low = mid
+    else high = mid - 1
+  }
+
+  return `${text.slice(0, low).trimEnd()}…`
+}
 </script>
 
 <template>
@@ -548,7 +595,7 @@ const handleResetHoverEffectOnMouseLeave = () => {
         <a-input
           ref="inputRef"
           v-model:value="searchQuery"
-          :placeholder="searchInputPlaceholder"
+          :placeholder="visibleSearchPlaceholder"
           class="nc-list-search-input nc-toolbar-dropdown-search-field-input !pl-2 !pr-1.5 flex-1"
           :class="`nc-theme-${theme}`"
           allow-clear

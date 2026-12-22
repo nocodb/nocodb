@@ -204,17 +204,68 @@ const isSmartTextEligible = computed(() => isXcdbBase.value && isPg.value && app
 
 const smartTextDisableReason = computed(() => {
   // Gate only *enabling* SmartText on eligibility. An already-enabled column must
-  // stay toggleable so it can be turned off where SmartText isn't available (e.g.
+  // stay switchable so it can be turned off where SmartText isn't available (e.g.
   // unlicensed on-prem) — otherwise the column is locked to SmartText with no way back.
-  if (!isSmartTextEligible.value && !smartMode.value) return t('labels.smartText.disableReason.notInternalPg')
-  if (richMode.value) return t('labels.smartText.disableReason.mutuallyExclusiveRichText')
+  if (smartMode.value) return ''
+  if (!isSmartTextEligible.value) return t('labels.smartText.disableReason.notInternalPg')
   if (isEnabledGenerateText.value) return t('labels.smartText.disableReason.mutuallyExclusiveAi')
-  if (isPvColumn.value && !smartMode.value)
-    return t('tooltip.fieldCannotBeUsedAsDisplayValueField', { field: getUidtI18nName('SmartText', t, te) })
+  if (isPvColumn.value) return t('tooltip.fieldCannotBeUsedAsDisplayValueField', { field: getUidtI18nName('SmartText', t, te) })
   return ''
 })
 
-const isSmartTextDisabled = computed(() => !!smartTextDisableReason.value)
+const editorMode = computed<string>({
+  get: () => (smartMode.value ? 'smart' : richMode.value ? 'rich' : 'plain'),
+  set: (mode) => {
+    richMode.value = mode === 'rich'
+    smartMode.value = mode === 'smart'
+  },
+})
+
+const richTextDisableReason = computed(() => {
+  if (richMode.value) return ''
+  if (isEnabledGenerateText.value) return t('labels.smartText.richTextDisabledWhenAi')
+  if (isPvColumn.value) return t('tooltip.fieldCannotBeUsedAsDisplayValueField', { field: getUidtI18nName('RichText', t, te) })
+  return ''
+})
+
+const editorOptions = computed(() => [
+  { value: 'plain', label: t('labels.plainText') },
+  {
+    value: 'rich',
+    label: t('datatype.RichText'),
+    disabled: !!richTextDisableReason.value,
+    tooltip: richTextDisableReason.value || undefined,
+  },
+  ...(isSmartTextEligible.value || smartMode.value
+    ? [
+        {
+          value: 'smart',
+          label: t('labels.fieldEditor.smartText'),
+          disabled: !!smartTextDisableReason.value,
+          tooltip: smartTextDisableReason.value || undefined,
+        },
+      ]
+    : []),
+])
+
+const editorHelper = computed(() => {
+  switch (editorMode.value) {
+    case 'rich':
+      return t('labels.fieldEditor.richTextHelper')
+    case 'smart':
+      return t('labels.fieldEditor.smartTextHelper')
+    default:
+      return t('labels.fieldEditor.plainTextHelper')
+  }
+})
+
+const aiDisableReason = computed(() => {
+  if (isEnabledGenerateText.value) return ''
+  if (isSyncedField.value) return t('msg.info.cannotGenerateInSyncedField')
+  if (richMode.value || smartMode.value) return t('labels.fieldEditor.aiNeedsPlainText')
+  if (isPvColumn.value) return t('tooltip.fieldCannotBeUsedAsDisplayValueField', { field: getUidtI18nName('AIPrompt', t, te) })
+  return ''
+})
 
 const handleDisableSubmitBtn = () => {
   updateFieldName()
@@ -234,10 +285,6 @@ const handleDisableSubmitBtn = () => {
   }
 }
 
-watch(richMode, () => {
-  vModel.value.cdf = null
-})
-
 watch(isPreviewEnabled, handleDisableSubmitBtn, {
   immediate: true,
 })
@@ -245,105 +292,50 @@ watch(isPreviewEnabled, handleDisableSubmitBtn, {
 
 <template>
   <div class="flex flex-col gap-4">
-    <a-form-item>
-      <NcTooltip :disabled="!(isEnabledGenerateText || smartMode || (isPvColumn && !richMode))">
-        <template #title>
-          {{
-            isPvColumn && !richMode
-              ? $t('tooltip.fieldCannotBeUsedAsDisplayValueField', { field: getUidtI18nName('RichText', t, te) })
-              : smartMode
-              ? $t('labels.smartText.richTextDisabledWhenSmart')
-              : $t('labels.smartText.richTextDisabledWhenAi')
-          }}
-        </template>
-        <div class="flex items-center gap-1">
-          <NcSwitch v-model:checked="richMode" :disabled="isEnabledGenerateText || smartMode || (isPvColumn && !richMode)">
-            <div class="text-sm text-nc-content-gray select-none">
-              {{ $t('labels.enableRichText') }}
-            </div>
-          </NcSwitch>
-        </div>
-      </NcTooltip>
-    </a-form-item>
+    <div>
+      <div class="text-small leading-[18px] text-nc-content-gray-subtle mb-2">{{ $t('labels.fieldEditor.editor') }}</div>
+      <NcSegmented
+        v-model:value="editorMode"
+        class="nc-long-text-editor-mode"
+        :options="editorOptions"
+        :aria-label="$t('labels.fieldEditor.editor')"
+        data-testid="nc-long-text-editor-mode"
+      />
+      <div class="text-bodySm text-nc-content-gray-muted mt-1.5">{{ editorHelper }}</div>
+    </div>
 
-    <a-form-item v-if="isSmartTextEligible || smartMode">
-      <NcTooltip :disabled="!isSmartTextDisabled">
-        <template #title>{{ smartTextDisableReason }}</template>
-        <div class="flex items-center gap-1">
-          <NcSwitch v-model:checked="smartMode" :disabled="isSmartTextDisabled" data-testid="nc-long-text-smart-mode-toggle">
-            <div class="text-sm text-nc-content-gray select-none">{{ $t('labels.enableSmartText') }}</div>
-          </NcSwitch>
-          <NcTooltip class="ml-1 flex cursor-pointer">
-            <template #title>
-              {{ $t('labels.smartText.description') }}
-            </template>
-            <GeneralIcon
-              icon="info"
-              class="text-nc-content-gray-muted hover:text-nc-content-gray-subtle opacity-70 w-3.5 h-3.5"
-            />
-          </NcTooltip>
-        </div>
-      </NcTooltip>
-    </a-form-item>
+    <div v-if="isPromptEnabled" class="flex items-start justify-between gap-2">
+      <SmartsheetColumnOptionToggle
+        v-model:checked="isEnabledGenerateText"
+        :disabled="!!aiDisableReason"
+        :disabled-reason="aiDisableReason"
+        class="nc-ai-field-generate-text nc-ai-input"
+        @change="handleDisableSubmitBtn"
+      >
+        {{ $t('labels.fieldEditor.generateWithAi') }}
+        <GeneralIcon icon="ncAutoAwesome" class="h-3.5 w-3.5 text-nc-content-purple-dark" />
+      </SmartsheetColumnOptionToggle>
 
-    <div v-if="isPromptEnabled" class="relative">
-      <a-form-item class="flex items-center">
-        <NcTooltip :disabled="!(richMode || (isPvColumn && !isEnabledGenerateText) || isSyncedField)" class="flex items-center">
-          <template #title>
-            {{
-              isSyncedField
-                ? $t('msg.info.cannotGenerateInSyncedField')
-                : isPvColumn && !isEnabledGenerateText
-                ? $t('tooltip.fieldCannotBeUsedAsDisplayValueField', { field: getUidtI18nName('AIPrompt', t, te) })
-                : $t('msg.info.generateTextNotSupportedWithRichText')
-            }}</template
-          >
-
-          <NcSwitch
-            v-model:checked="isEnabledGenerateText"
-            :disabled="richMode || (isPvColumn && !isEnabledGenerateText) || isSyncedField"
-            class="nc-ai-field-generate-text nc-ai-input"
-            @change="handleDisableSubmitBtn"
-          >
-            <span
-              class="text-sm font-semibold pl-1"
-              :class="{
-                'text-nc-content-purple-dark': isEnabledGenerateText,
-                'text-nc-content-gray': !isEnabledGenerateText,
-              }"
-            >
-              {{ $t('labels.generateTextUsingAi') }}
-            </span>
-          </NcSwitch>
-        </NcTooltip>
-        <NcTooltip class="ml-2 mr-[40px] flex cursor-pointer">
-          <template #title> {{ $t('tooltip.useAiToGenerateContent') }} </template>
-          <GeneralIcon icon="info" class="text-nc-content-gray-muted hover:text-nc-content-gray-subtle opacity-70 w-3.5 h-3.5" />
-        </NcTooltip>
-        <div class="flex-1"></div>
-
-        <!-- Todo @rameshmane7218 remove hidden after enabling other integrations, hidden for now as we allow only nocoai -->
-        <div
-          class="absolute right-0"
-          :class="{
-            hidden: appInfo.env !== 'development' && appInfo.ee,
-          }"
+      <!-- Todo @rameshmane7218 remove hidden after enabling other integrations, hidden for now as we allow only nocoai -->
+      <div
+        :class="{
+          hidden: appInfo.env !== 'development' && appInfo.ee,
+        }"
+      >
+        <AiSettings
+          v-model:fk-integration-id="vModel.fk_integration_id"
+          v-model:model="vModel.model"
+          v-model:randomness="vModel.randomness"
+          :workspace-id="activeWorkspaceId"
+          :show-tooltip="false"
+          :is-edit-column="isEdit"
+          placement="bottomRight"
         >
-          <AiSettings
-            v-model:fk-integration-id="vModel.fk_integration_id"
-            v-model:model="vModel.model"
-            v-model:randomness="vModel.randomness"
-            :workspace-id="activeWorkspaceId"
-            :show-tooltip="false"
-            :is-edit-column="isEdit"
-            placement="bottomRight"
-          >
-            <NcButton size="xs" theme="ai" class="!px-1" type="text">
-              <GeneralIcon icon="settings" />
-            </NcButton>
-          </AiSettings>
-        </div>
-      </a-form-item>
+          <NcButton size="xs" theme="ai" class="!px-1" type="text">
+            <GeneralIcon icon="settings" />
+          </NcButton>
+        </AiSettings>
+      </div>
     </div>
     <template v-if="isPromptEnabled && (!isEdit ? aiIntegrationAvailable && isEnabledGenerateText : isEnabledGenerateText)">
       <a-form-item class="flex">
@@ -449,6 +441,19 @@ watch(isPreviewEnabled, handleDisableSubmitBtn, {
 <style lang="scss" scoped>
 :deep(.ant-form-item-control-input-content) {
   @apply flex items-center;
+}
+
+// Editor choice spans the popover: equal-width segments
+.nc-long-text-editor-mode {
+  @apply flex w-full;
+
+  > :deep(*) {
+    @apply flex-1 min-w-0;
+  }
+
+  :deep(.nc-segmented-option) {
+    @apply w-full;
+  }
 }
 
 .nc-prompt-input-wrapper {

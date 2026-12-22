@@ -75,6 +75,9 @@ const isDropdownOpen = ref(false)
 // The field picker was opened by typing "@" in the empty box.
 let isPickerFromAt = false
 
+// The level was picked in this box's field picker, not in another toolbar menu.
+let isSearchLevelSwitch = false
+
 const isInlineBox = computed(() => isMobileMode.value || !!props.inline || !!props.topbar)
 
 // Compact hosts (interface toolbar): the selected-field chip shows the label only.
@@ -158,6 +161,24 @@ const columns = computed(() => {
   }
   return (meta.value as TableType)?.columns?.filter((column) => isSearchableField(column)) ?? []
 })
+
+// Nested list: the box searches one level at a time, picked in the field picker.
+const isNestedList = computed(() => isList.value && (listViewStore?.levels.value.length ?? 0) > 1)
+
+// Top level first, as the list shows them.
+const levelOptions = computed(() =>
+  (listViewStore?.displayLevels.value ?? [])
+    .filter((level) => !!level.id)
+    .map((level) => ({ id: level.id as string, title: getTableTitle(level.fk_model_id) })),
+)
+
+const activeLevelId = computed(() => listViewStore?.selectedLevel.value?.id)
+
+const activeLevelTitle = computed(() => getTableTitle(listViewStore?.selectedLevel.value?.fk_model_id))
+
+const fieldSearchPlaceholder = computed(() =>
+  isNestedList.value ? t('placeholder.searchLevelFields', { level: activeLevelTitle.value }) : t('placeholder.searchFields'),
+)
 
 const isAllFieldsSearchAvailable = computed(() => isAllFieldsSearchSupported.value)
 
@@ -284,9 +305,18 @@ watch(
 if (isList.value && listViewStore) {
   watch(
     () => listViewStore!.selectedLevelId.value,
-    () => {
+    (_levelId, prevLevelId) => {
+      const isFromSearch = isSearchLevelSwitch
+      isSearchLevelSwitch = false
+      // First level picked on load or after levels are set up again: keep a field that belongs to it.
+      if (!prevLevelId) {
+        if (search.value.field && !columns.value.some((column) => column.id === search.value.field)) search.value.field = ''
+        return
+      }
       search.value.field = ''
-      search.value.query = ''
+      // Picked here: the query stays and runs on the new level's default field. Elsewhere it is cleared.
+      if (!isFromSearch) search.value.query = ''
+      else if (search.value.query?.trim()) nextTick(onPressEnter)
     },
   )
 }
@@ -384,6 +414,8 @@ const displayColumnLabel = computed(() => {
 })
 
 const searchPlaceholder = computed(() => {
+  // The level tag already names the field.
+  if (isNestedList.value) return t('general.search')
   if (!isAllFieldsSelected.value) return t('placeholder.searchField', { field: displayColumn.value?.title ?? '' })
   return props.topbar ? t('placeholder.searchInView') : t('placeholder.searchAllFields')
 })
@@ -426,6 +458,21 @@ const onSelectOption = (column: ColumnType) => {
 
 // Top bar: a picked field shows as a chip; ✕ goes back to all fields where that is available.
 const isFieldChipVisible = computed(() => !!props.topbar && !isAllFieldsSelected.value && !!displayColumn.value)
+
+const levelFieldLabel = computed(() => `${activeLevelTitle.value} › ${displayColumnLabel.value ?? ''}`)
+
+function onSelectLevel(levelId: string) {
+  if (!listViewStore || listViewStore.selectedLevel.value?.id === levelId) return
+  isSearchLevelSwitch = true
+  listViewStore.setSelectedLevel(levelId)
+}
+
+// The tag is outside the picker's trigger: while the picker is open, ant would take a press on it as an outside
+// click and close the picker before the click toggles it. Otherwise the press goes on, to close other menus.
+function onLevelTagPointerDown(e: Event) {
+  if (e.type === 'mousedown') e.preventDefault()
+  if (isDropdownOpen.value) e.stopPropagation()
+}
 
 function clearFieldPick() {
   onSelectOption(allFieldsOption.value)
@@ -632,23 +679,6 @@ useSearchCommands({
           'border-1 rounded-lg border-nc-border-gray-medium focus-within:(border-primary shadow-selected)': isInlineBox,
         }"
       >
-        <div
-          v-if="isList && listViewStore && listViewStore.levels.value.length > 1"
-          class="flex items-center gap-1 px-2 py-1 border-b-1 border-nc-border-gray-medium"
-        >
-          <div
-            v-for="(level, index) in listViewStore.levels.value"
-            :key="level.id || index"
-            class="px-1.5 py-0.5 rounded text-[11px] font-medium cursor-pointer transition-colors truncate"
-            :class="{
-              'bg-nc-bg-brand text-nc-content-brand': listViewStore.selectedLevelId.value === level.id,
-              'text-nc-content-gray-muted hover:bg-nc-bg-gray-medium': listViewStore.selectedLevelId.value !== level.id,
-            }"
-            @click="listViewStore.setSelectedLevel(level.id ?? null)"
-          >
-            {{ getTableTitle(level.fk_model_id) }}
-          </div>
-        </div>
         <div class="flex flex-row relative" :class="props.inline && !isMobileMode ? 'h-6' : 'h-8'">
           <div class="flex items-center pl-2" :class="{ 'pr-2': props.topbar }">
             <div
@@ -674,7 +704,16 @@ useSearchCommands({
                   <GeneralIcon v-if="isAllFieldsSelected" icon="fields" class="!w-3.5 !h-3.5 flex-none" />
                   <SmartsheetHeaderIcon v-else :column="displayColumn" class="!w-3.5 !h-3.5 !mx-0" />
                 </template>
-                <div v-if="!isMobileMode" class="w-16 text-bodyDefaultSm font-medium truncate">
+                <SmartsheetToolbarSearchDataLevelFieldTag
+                  v-if="isNestedList"
+                  :level="activeLevelTitle"
+                  :field="displayColumnLabel ?? ''"
+                  :label="levelFieldLabel"
+                  :tooltip-disabled="isDropdownOpen"
+                  class="text-bodySm"
+                  :class="isMobileMode ? 'max-w-[120px]' : 'max-w-[112px]'"
+                />
+                <div v-else-if="!isMobileMode" class="w-16 text-bodyDefaultSm font-medium truncate">
                   {{ displayColumnLabel ?? '' }}
                 </div>
 
@@ -688,19 +727,49 @@ useSearchCommands({
               </div>
             </div>
             <template #overlay>
-              <SmartsheetToolbarFieldListWithSearch
-                :is-parent-open="isDropdownOpen"
-                :selected-option-id="search.field"
-                show-selected-option
-                :options="fieldOptions"
-                :input-bordered="false"
-                :search-input-placeholder="$t('placeholder.searchFields')"
-                toolbar-menu="globalSearch"
-                @selected="onSelectOption"
-              />
+              <div :class="{ 'w-80 max-w-[calc(100vw-24px)]': isNestedList }">
+                <!-- Outside the keyed list, so a level switch doesn't remount it (its tooltip would show again). -->
+                <div v-if="isNestedList" class="px-2 pt-2 pb-1" @click.stop>
+                  <SmartsheetToolbarSearchDataLevelSwitch
+                    :levels="levelOptions"
+                    :selected-id="activeLevelId"
+                    @select="onSelectLevel"
+                  />
+                </div>
+                <!-- Keyed by level: a remount resets the highlighted row to the new level's selected field. -->
+                <SmartsheetToolbarFieldListWithSearch
+                  :key="activeLevelId"
+                  :is-parent-open="isDropdownOpen"
+                  :selected-option-id="search.field"
+                  show-selected-option
+                  :options="fieldOptions"
+                  :input-bordered="false"
+                  :search-input-placeholder="fieldSearchPlaceholder"
+                  :fit-search-placeholder="isNestedList"
+                  toolbar-menu="globalSearch"
+                  :class="{ '!w-full !pt-1': isNestedList }"
+                  @selected="onSelectOption"
+                />
+              </div>
             </template>
           </NcDropdown>
-          <div v-if="isFieldChipVisible" class="flex-none flex items-center pr-2">
+          <div
+            v-if="isNestedList && props.topbar"
+            class="flex-none flex items-center pr-2 cursor-pointer"
+            data-testid="nc-search-level-field-tag"
+            @mousedown="onLevelTagPointerDown"
+            @touchstart="onLevelTagPointerDown"
+            @click="toggleFieldPicker"
+          >
+            <SmartsheetToolbarSearchDataLevelFieldTag
+              :level="activeLevelTitle"
+              :field="displayColumnLabel ?? ''"
+              :label="levelFieldLabel"
+              :tooltip-disabled="isDropdownOpen"
+              class="h-5 px-1.5 rounded-md text-bodySm text-nc-content-brand bg-nc-bg-brand-inverted max-w-[112px]"
+            />
+          </div>
+          <div v-else-if="isFieldChipVisible" class="flex-none flex items-center pr-2">
             <span
               class="h-5 flex items-center gap-0.5 pl-1.5 pr-0.5 rounded-md text-bodySm text-nc-content-brand bg-nc-bg-brand-inverted select-none"
               data-testid="nc-search-field-chip"
@@ -860,16 +929,30 @@ useSearchCommands({
               </NcTooltip>
             </div>
             <template #overlay>
-              <SmartsheetToolbarFieldListWithSearch
-                :is-parent-open="isDropdownOpen"
-                :selected-option-id="search.field"
-                show-selected-option
-                :options="columns"
-                :input-bordered="false"
-                :search-input-placeholder="$t('placeholder.searchFields')"
-                toolbar-menu="globalSearch"
-                @selected="onSelectOption"
-              />
+              <div :class="{ 'w-80 max-w-[calc(100vw-24px)]': isNestedList }">
+                <!-- Outside the keyed list, so a level switch doesn't remount it (its tooltip would show again). -->
+                <div v-if="isNestedList" class="px-2 pt-2 pb-1" @click.stop>
+                  <SmartsheetToolbarSearchDataLevelSwitch
+                    :levels="levelOptions"
+                    :selected-id="activeLevelId"
+                    @select="onSelectLevel"
+                  />
+                </div>
+                <!-- Keyed by level: a remount resets the highlighted row to the new level's selected field. -->
+                <SmartsheetToolbarFieldListWithSearch
+                  :key="activeLevelId"
+                  :is-parent-open="isDropdownOpen"
+                  :selected-option-id="search.field"
+                  show-selected-option
+                  :options="columns"
+                  :input-bordered="false"
+                  :search-input-placeholder="fieldSearchPlaceholder"
+                  :fit-search-placeholder="isNestedList"
+                  toolbar-menu="globalSearch"
+                  :class="{ '!w-full !pt-1': isNestedList }"
+                  @selected="onSelectOption"
+                />
+              </div>
             </template>
           </NcDropdown>
         </div>

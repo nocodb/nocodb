@@ -158,6 +158,8 @@ function onNavClick(item: NavItem) {
           </template>
         </NcDropdown>
 
+        <GeneralHolidayMascot size="small" />
+
         <!-- Notification bell -->
         <NcDropdown v-model:visible="isNotificationOpen" :trigger="['click']" placement="topRight" overlay-class-name="!min-w-80">
           <NcTooltip placement="top" :arrow="false" :disabled="isNotificationOpen">

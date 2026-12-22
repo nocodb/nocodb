@@ -137,8 +137,9 @@ const isFilterConditionMet = computed(() => {
   // CE/OSS and on plans without it. When blocked, ignore any persisted filters so the button always renders.
   if (blockButtonVisibility.value) return true
 
-  const filters = column.value.colOptions?.filters as FilterType[] | undefined
-  if (!filters || !filters.length) return true
+  if (!isButtonConditionsEnabled(column.value)) return true
+
+  const filters = column.value.colOptions?.filters as FilterType[]
 
   const rowData = currentRow.value?.row
   if (!rowData) return true

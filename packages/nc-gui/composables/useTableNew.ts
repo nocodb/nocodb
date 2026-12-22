@@ -145,6 +145,7 @@ export function useTableNew(param: {
     }
   }
 
+  /** Rejects when the table was not created; the caller shows the error. */
   const createTable = async () => {
     const { onTableCreate, baseId } = param
 
@@ -160,13 +161,14 @@ export function useTableNew(param: {
 
     if (!sourceId) {
       sourceId = bases.value.get(baseId)?.sources?.[0].id
-      if (!sourceId) throw new Error('Source not found')
+      if (!sourceId) throw new Error(t('msg.error.sourceNotFound'))
     }
 
     const sqlUi = await basesStore.getSqlUi(baseId, sourceId)
     const source = bases.value.get(baseId)?.sources?.find((s) => s.id === sourceId)
 
-    if (!sqlUi) return
+    if (!sqlUi) throw new Error(t('msg.error.sourceNotFound'))
+
     const columns = sqlUi
       ?.getNewTableColumns()
       .filter((col: ColumnType) => {
@@ -188,15 +190,16 @@ export function useTableNew(param: {
         return column
       })
 
-    try {
-      const tableMeta = await $api.source.tableCreate(baseId, sourceId!, {
-        ...table,
-        columns,
-      })
-      $e('a:table:create')
-      onTableCreate?.(tableMeta)
-      refreshCommandPalette()
+    const tableMeta = await $api.source.tableCreate(baseId, sourceId!, {
+      ...table,
+      columns,
+    })
+    $e('a:table:create')
+    onTableCreate?.(tableMeta)
+    refreshCommandPalette()
 
+    // The table exists by now, so failing to open it must not reject: a retry would create a duplicate.
+    try {
       await openTable(tableMeta)
     } catch (e: any) {
       message.error(await extractSdkResponseErrorMsg(e))

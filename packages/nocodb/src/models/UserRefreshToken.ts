@@ -29,9 +29,16 @@ const HANDOFF_CLIENT = 'handoff';
 // An ended session kept until it would have expired, for its refresh to say so.
 const SUPERSEDED_CLIENT = 'superseded';
 
-// What a tombstone's `meta` holds: why the session ended.
-const endedMeta = (endReason: SessionEndReason) =>
-  JSON.stringify({ endReason });
+// The install a mobile session started on, as a hash in its meta: not part of the JWT's `extra`.
+const DEVICE_KEY = 'device_key';
+
+// What a tombstone's `meta` holds: why the session ended, and the install it
+// was on, for the session re-issued after it.
+const endedMeta = (endReason: SessionEndReason, deviceKey?: string) =>
+  JSON.stringify({
+    endReason,
+    ...(deviceKey ? { [DEVICE_KEY]: deviceKey } : {}),
+  });
 
 // A device back after this long gets the plain invalid-token error.
 const SUPERSEDED_TTL_DAYS = 7;
@@ -105,6 +112,13 @@ const openSuccessor = (oldToken: string, sealed: unknown): string | null => {
     return null;
   }
 };
+
+/** A mobile app install's id, as the app sends it at sign-in. */
+export const isInstallId = (value: unknown): value is string =>
+  typeof value === 'string' && /^[A-Za-z0-9-]{16,64}$/.test(value);
+
+const deviceKeyOf = (row: { meta?: unknown }): string | undefined =>
+  parseMetaProp(row)?.[DEVICE_KEY];
 
 export default class UserRefreshToken {
   fk_user_id: string;
@@ -464,12 +478,86 @@ export default class UserRefreshToken {
       client: SessionClient;
       meta?: SessionExtra;
       device?: string;
+      installId?: string;
+      /** The install key of the session this one replaces, from {@link deviceKeyOfSession}. */
+      deviceKey?: string;
     },
     ncMeta = Noco.ncMeta,
   ): Promise<string> {
+    const { installId, deviceKey, ...row } = param;
+    const key = installId ? sha256Hex(installId) : deviceKey;
     const session_id = randomBytes(16).toString('hex');
-    await this.insert({ ...param, session_id }, ncMeta);
+    await this.insert(
+      {
+        ...row,
+        session_id,
+        ...(key ? { meta: { ...row.meta, [DEVICE_KEY]: key } } : {}),
+      },
+      ncMeta,
+    );
     return session_id;
+  }
+
+  /** The install a session of the user started on, live or ended. */
+  static async deviceKeyOfSession(
+    userId: string,
+    sid: string,
+    ncMeta = Noco.ncMeta,
+  ): Promise<string | undefined> {
+    if (!userId || !sid) return undefined;
+    const row = await ncMeta.metaGet2(
+      RootScopes.ROOT,
+      RootScopes.ROOT,
+      MetaTable.USER_REFRESH_TOKENS,
+      { fk_user_id: userId, session_id: sid },
+    );
+    return row ? deviceKeyOf(row) : undefined;
+  }
+
+  /**
+   * Ends the user's live sessions of `client` that `installId` started, and
+   * nothing else: no other device's session, nor one without a session id.
+   */
+  static async endInstallSessions(
+    userId: string,
+    client: SessionClient,
+    installId: string,
+    ncMeta = Noco.ncMeta,
+  ): Promise<string[]> {
+    const key = sha256Hex(installId);
+    const rows = await ncMeta.metaList2(
+      RootScopes.ROOT,
+      RootScopes.ROOT,
+      MetaTable.USER_REFRESH_TOKENS,
+      {
+        condition: { fk_user_id: userId },
+        xcCondition: {
+          _and: [
+            clientCondition(client),
+            { expires_at: { gt: dayjs().toDate() } },
+          ],
+        },
+      },
+    );
+    const ended = rows
+      .filter((row) => row.session_id && deviceKeyOf(row) === key)
+      .map((row) => row.session_id as string);
+    if (!ended.length) return ended;
+
+    await ncMeta.metaUpdate(
+      RootScopes.ROOT,
+      RootScopes.ROOT,
+      MetaTable.USER_REFRESH_TOKENS,
+      {
+        client: SUPERSEDED_CLIENT,
+        meta: endedMeta('signed_in_elsewhere', key),
+      },
+      { fk_user_id: userId },
+      { _and: [clientCondition(client), { session_id: { in: ended } }] },
+    );
+    await this.pruneSuperseded(userId, ncMeta);
+    await this.forgetActiveSessions(userId);
+    return ended;
   }
 
   /** The user's live sessions, newest first. */
@@ -547,14 +635,18 @@ export default class UserRefreshToken {
   }
 
   /**
-   * Ends the user's sessions of one client kind, leaving the other's.
-   * `legacy`: one had no session id, so its JWT outlives its row.
+   * Ends the user's live sessions of one client kind, leaving the other's and
+   * the `keep` most recently active of its own. Returns the ended session ids.
+   * `legacy`: one ended had no session id, so its JWT outlives its row.
+   * `installId`: the sessions that install started all end, so a stolen one
+   * that keeps refreshing can't outrank its own device's next sign-in.
    */
   static async deleteAllUserTokenOfClient(
     userId: string,
     client: SessionClient,
+    { keep = 0, installId }: { keep?: number; installId?: string } = {},
     ncMeta = Noco.ncMeta,
-  ): Promise<{ ended: number; legacy: boolean }> {
+  ): Promise<{ ended: string[]; legacy: boolean }> {
     const rows = await ncMeta.metaList2(
       RootScopes.ROOT,
       RootScopes.ROOT,
@@ -562,8 +654,32 @@ export default class UserRefreshToken {
       {
         condition: { fk_user_id: userId },
         xcCondition: clientCondition(client),
+        // MySQL ties on whole seconds; the stable sort below keeps this order.
+        orderBy: { created_at: 'desc' },
       },
     );
+    const time = (value: unknown) => dayjs(value as string).valueOf();
+    const live = rows.filter((row) => dayjs(row.expires_at).isAfter(dayjs()));
+    const ownKey = installId ? sha256Hex(installId) : undefined;
+    const kept = live
+      .filter(
+        (row) => row.session_id && (!ownKey || deviceKeyOf(row) !== ownKey),
+      )
+      .sort(
+        (a, b) =>
+          time(b.updated_at ?? b.created_at) -
+            time(a.updated_at ?? a.created_at) ||
+          time(b.created_at) - time(a.created_at),
+      )
+      .slice(0, keep)
+      .map((row) => row.session_id as string);
+    const endedRows = live.filter((row) => !kept.includes(row.session_id));
+    const ended = endedRows
+      .map((row) => row.session_id)
+      .filter((sid): sid is string => !!sid);
+    const legacy = endedRows.some((row) => !row.session_id);
+    if (!endedRows.length) return { ended, legacy };
+
     // The row stops being a session, so its JWT and rotation grace die with
     // it; the tombstone lets its refresh say why.
     await ncMeta.metaUpdate(
@@ -572,11 +688,19 @@ export default class UserRefreshToken {
       MetaTable.USER_REFRESH_TOKENS,
       { client: SUPERSEDED_CLIENT, meta: endedMeta('signed_in_elsewhere') },
       { fk_user_id: userId },
-      clientCondition(client),
+      // Only the rows read: a session started since then is not ended.
+      {
+        _and: [
+          clientCondition(client),
+          {
+            _or: [{ session_id: { eq: null } }, { session_id: { in: ended } }],
+          },
+        ],
+      },
     );
     await this.pruneSuperseded(userId, ncMeta);
     await this.forgetActiveSessions(userId);
-    return { ended: rows.length, legacy: rows.some((r) => !r.session_id) };
+    return { ended, legacy };
   }
 
   /**
@@ -588,6 +712,17 @@ export default class UserRefreshToken {
     reason: SessionEndReason,
     ncMeta = Noco.ncMeta,
   ) {
+    const installs = (
+      await ncMeta.metaList2(
+        RootScopes.ROOT,
+        RootScopes.ROOT,
+        MetaTable.USER_REFRESH_TOKENS,
+        {
+          condition: { fk_user_id: userId, client: 'mobile' },
+          fields: ['session_id', 'meta'],
+        },
+      )
+    ).filter((row) => row.session_id && deviceKeyOf(row));
     await ncMeta.metaUpdate(
       RootScopes.ROOT,
       RootScopes.ROOT,
@@ -596,6 +731,20 @@ export default class UserRefreshToken {
       { fk_user_id: userId },
       isSessionRow,
     );
+    // The caller's re-issued session carries its install on from here.
+    for (const row of installs) {
+      await ncMeta.metaUpdate(
+        RootScopes.ROOT,
+        RootScopes.ROOT,
+        MetaTable.USER_REFRESH_TOKENS,
+        { meta: endedMeta(reason, deviceKeyOf(row)) },
+        {
+          fk_user_id: userId,
+          session_id: row.session_id,
+          client: SUPERSEDED_CLIENT,
+        },
+      );
+    }
     // Pending hand-offs are not sessions; nothing to tell.
     await ncMeta.metaDelete(
       RootScopes.ROOT,
@@ -724,7 +873,13 @@ export default class UserRefreshToken {
     userToken.token = token;
     delete userToken.token_hash;
 
-    userToken.meta = parseMetaProp(userToken);
+    const meta = parseMetaProp(userToken);
+    if (meta && typeof meta === 'object' && DEVICE_KEY in meta) {
+      const { [DEVICE_KEY]: _deviceKey, ...extra } = meta;
+      userToken.meta = extra;
+    } else {
+      userToken.meta = meta;
+    }
 
     return userToken;
   }

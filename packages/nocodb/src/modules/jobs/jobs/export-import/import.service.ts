@@ -19,7 +19,6 @@ import {
 } from 'nocodb-sdk';
 import hash from 'object-hash';
 import papaparse from 'papaparse';
-import { MetaTable } from 'src/cli';
 import PQueue from 'p-queue';
 import { elapsedTime, initTime } from '../../helpers';
 import type { ColumnWebhookManager } from '~/utils/column-webhook-manager';
@@ -31,6 +30,7 @@ import type {
   AttachmentHolder,
   SkippedViews,
 } from '~/helpers/exportImportHelpers';
+import { MetaTable } from '~/utils/globals';
 import { getCustomLinkParam } from '~/helpers/linkHelpers';
 import { validateImportSchema } from '~/utils/modelUtils';
 import { RowColorViewHelpers } from '~/helpers/rowColorViewHelpers';

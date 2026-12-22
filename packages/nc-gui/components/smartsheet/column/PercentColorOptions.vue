@@ -257,20 +257,24 @@ const onOperatorChange = (rule: ProgressColorRule, conditionId: string, op: Prog
                           $t('labels.where')
                         }}</span>
                         <!-- One operator per rule: only the second row edits it, later rows mirror it. -->
-                        <NcSelect
-                          v-else
-                          :value="rule.logical_op ?? 'and'"
-                          :disabled="index > 1"
-                          class="w-full nc-select-shadow"
-                          data-testid="nc-percent-color-logical-op"
-                          @change="(v: 'and' | 'or') => patchRule(rule.id, { logical_op: v })"
-                        >
-                          <a-select-option value="and">{{ $t('general.and').toLowerCase() }}</a-select-option>
-                          <a-select-option value="or">{{ $t('general.or').toLowerCase() }}</a-select-option>
-                        </NcSelect>
+                        <NcTooltip v-else :disabled="index <= 1" placement="top" class="w-full">
+                          <template #title>{{ $t('labels.fieldEditor.logicalOpSetOnSecondRule') }}</template>
+                          <NcSelect
+                            dropdown-class-name="nc-field-editor-menu"
+                            :value="rule.logical_op ?? 'and'"
+                            :disabled="index > 1"
+                            class="w-full nc-select-shadow"
+                            data-testid="nc-percent-color-logical-op"
+                            @change="(v: 'and' | 'or') => patchRule(rule.id, { logical_op: v })"
+                          >
+                            <a-select-option value="and">{{ $t('general.and').toLowerCase() }}</a-select-option>
+                            <a-select-option value="or">{{ $t('general.or').toLowerCase() }}</a-select-option>
+                          </NcSelect>
+                        </NcTooltip>
                       </div>
 
                       <NcSelect
+                        dropdown-class-name="nc-field-editor-menu"
                         :value="condition.comparison_op"
                         class="w-16 flex-none nc-select-shadow"
                         data-testid="nc-percent-color-op"
@@ -360,18 +364,21 @@ const onOperatorChange = (rule: ProgressColorRule, conditionId: string, op: Prog
             </div>
 
             <div class="px-2 pb-2 flex items-center gap-1 border-t-1 border-nc-border-gray-light pt-2">
-              <NcButton
-                size="small"
-                type="text"
-                :disabled="hasIncomplete"
-                data-testid="nc-percent-color-add-rule"
-                @click="addRule"
-              >
-                <div class="flex items-center gap-1">
-                  <GeneralIcon icon="plus" class="w-4 h-4" />
-                  {{ $t('labels.addColor') }}
-                </div>
-              </NcButton>
+              <NcTooltip :disabled="!hasIncomplete" placement="top">
+                <template #title>{{ $t('labels.fieldEditor.completeRuleFirst') }}</template>
+                <NcButton
+                  size="small"
+                  type="text"
+                  :disabled="hasIncomplete"
+                  data-testid="nc-percent-color-add-rule"
+                  @click="addRule"
+                >
+                  <div class="flex items-center gap-1">
+                    <GeneralIcon icon="plus" class="w-4 h-4" />
+                    {{ $t('labels.addColor') }}
+                  </div>
+                </NcButton>
+              </NcTooltip>
               <NcButton
                 v-if="!meta.progress_color"
                 size="small"

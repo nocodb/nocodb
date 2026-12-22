@@ -181,7 +181,9 @@ const [useProvideCommentThreadList, useCommentThreadList] = useInjectionState((o
   }
 
   function firstName(commentItem: CommentTypeExtended) {
-    return createdBy(commentItem).split(' ')[0]
+    const name = createdBy(commentItem)
+    // The "Shared source" fallback stays whole.
+    return name === t('labels.sharedSource') ? name : name.split(' ')[0]
   }
 
   /* annotations */

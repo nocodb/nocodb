@@ -5,6 +5,8 @@ import { chipPaletteColors, fullPaletteColors } from '../../utils/colorsUtils'
 interface Props {
   modelValue?: string | any
   isOpen?: boolean
+  /** Open on Default colours every time, instead of the tab holding the current colour */
+  openOnDefaultTab?: boolean
   includeBlackAndWhiteAsDefaultColors?: boolean
   invertInDarkMode?: boolean
   showTextIcon?: boolean
@@ -33,7 +35,7 @@ const props = withDefaults(defineProps<Props>(), {
   palette: 'full',
 })
 
-const emit = defineEmits(['input', 'closeModal'])
+const emit = defineEmits(['input', 'closeModal', 'tabChange'])
 
 const { isOpen } = toRefs(props)
 
@@ -55,8 +57,8 @@ const swatches = computed<string[][]>(() => (props.palette === 'chip' ? chipPale
 /** Swatch renders as a labelled chip only when there is a label to put in it. */
 const swatchLabel = computed(() => (props.palette === 'chip' ? props.previewLabel?.trim() || '' : ''))
 
-/** 24px square, or a 48px chip once it carries a label — plus 4px padding each side. */
-const cellWidth = computed(() => (swatchLabel.value ? 56 : 32))
+/** 20px square, or a 48px chip once it carries a label — plus its padding each side. */
+const cellWidth = computed(() => (swatchLabel.value ? 56 : 26))
 
 const localIsDefaultColorTab = ref<'true' | 'false'>('true')
 
@@ -108,6 +110,9 @@ const selectColor = (color: string, closeModal = false) => {
   picked.value = color
 
   if (closeModal) {
+    // Emit now: the picked watcher runs after this handler, too late for a parent that saves on close
+    vModel.value = color
+
     emit('closeModal')
   }
 }
@@ -118,6 +123,8 @@ const compare = (colorA: string, colorB: string) => {
   return colorA.toLowerCase() === colorB.toLowerCase() || colorA.toLowerCase() === tinycolor(colorB).toHex8String().toLowerCase()
 }
 
+watch(isDefaultColorTab, (val) => emit('tabChange', val === 'true'), { immediate: true })
+
 watch(picked, (n, _o) => {
   vModel.value = n
 })
@@ -125,9 +132,15 @@ watch(picked, (n, _o) => {
 watch(
   isOpen,
   (newValue) => {
-    if (newValue) {
-      showActiveColorTab.value = true
+    if (!newValue) return
+
+    if (props.openOnDefaultTab) {
+      showActiveColorTab.value = false
+      localIsDefaultColorTab.value = 'true'
+      return
     }
+
+    showActiveColorTab.value = true
   },
   {
     immediate: true,
@@ -152,8 +165,8 @@ watch(
               <div
                 v-for="(color, j) of colorGroup"
                 :key="`color-${i}-${j}`"
-                class="p-1 flex h-8"
-                :class="swatchLabel ? 'rounded-full' : 'rounded-md hover:bg-nc-bg-gray-medium'"
+                class="flex"
+                :class="swatchLabel ? 'p-1 h-8 rounded-full' : 'p-[3px] h-[26px] rounded hover:bg-nc-bg-gray-medium'"
               >
                 <button
                   class="color-selector"
@@ -208,7 +221,7 @@ watch(
   @apply flex flex-row space-x-1;
 }
 .color-selector {
-  @apply h-6 w-6 rounded;
+  @apply h-5 w-5 rounded;
   -webkit-text-stroke-width: 1px;
   -webkit-text-stroke-color: var(--nc-bg-default);
 }
@@ -216,7 +229,7 @@ watch(
 // Labelled variant: a real chip at the size the grid renders one, so the swatch
 // previews the option instead of standing in for it.
 .color-selector.is-labelled {
-  @apply w-12 rounded-xl flex items-center justify-center overflow-hidden px-1.5;
+  @apply h-6 w-12 rounded-xl flex items-center justify-center overflow-hidden px-1.5;
   -webkit-text-stroke-width: 0;
 }
 

@@ -448,6 +448,8 @@ export class UtilsService {
       inviteOnlySignup: settings.invite_only_signup,
       restrictWorkspaceCreation: settings.restrict_workspace_creation,
       allowEmailSigninWithSso: settings.allow_email_signin_with_sso,
+      // Serves /mobile-signout, which the mobile app opens to end the browser's session at sign-out.
+      mobileSignout: true,
       allowReportingAbuse: settings.allow_reporting_abuse,
       samlProviderName,
       samlAuthEnabled,

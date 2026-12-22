@@ -272,6 +272,8 @@ watch([isChatPanelExpanded, isEnvironmentDrawerOpen], () => {
 
 <template>
   <div class="h-full flex items-stretch">
+    <GeneralHolidayDecor />
+
     <DashboardMiniSidebarV2 v-if="isMiniSidebarVisible" />
 
     <div

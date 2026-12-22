@@ -19,7 +19,7 @@ import MailerSendConfig from '~/plugins/mailerSend';
 import ScalewayPluginConfig from '~/plugins/scaleway';
 import SESPluginConfig from '~/plugins/ses';
 import R2PluginConfig from '~/plugins/r2';
-import { MetaTable } from '~/cli';
+import { MetaTable } from '~/utils/globals';
 
 const defaultPlugins = [
   SlackPluginConfig,

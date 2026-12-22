@@ -34,6 +34,7 @@ import { MetaTable, RootScopes } from '~/utils/globals';
 import Noco from '~/Noco';
 import { extractProps } from '~/helpers/extractProps';
 import { NcError } from '~/helpers/catchError';
+import { assertSafeSchemaNames } from '~/helpers/schemaNameGuard';
 import {
   setMetadataAddressReporter,
   setOwnDbAddressResolver,
@@ -475,6 +476,7 @@ export default class Integration implements IntegrationType {
   }
 
   protected static encryptConfigIfRequired(obj: Record<string, unknown>) {
+    assertSafeSchemaNames(obj.config);
     obj.config = encryptPropIfRequired({ data: obj });
     obj.is_encrypted = isEncryptionRequired();
   }

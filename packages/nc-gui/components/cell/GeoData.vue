@@ -566,7 +566,8 @@ onBeforeUnmount(() => {
       <div
         v-if="!isLocationSet"
         :class="{
-          '!justify-start !ml-0 ': isExpandedForm || isForm,
+          '!justify-start !ml-0 ': isExpandedForm || isForm || isEditColumn,
+          '!max-w-full': isEditColumn,
           'mt-0.5': isForm && !isPublic,
           '!-mt-0.25': isForm && isPublic,
         }"
@@ -575,12 +576,13 @@ onBeforeUnmount(() => {
         <NcButton
           v-if="(activeCell && !readonly) || isForm || isEditColumn"
           size="xsmall"
-          type="secondary"
+          :type="isEditColumn ? 'text' : 'secondary'"
+          :class="{ '!px-1 -ml-1': isEditColumn }"
           data-testid="nc-geo-data-set-location-button"
         >
-          <div class="flex items-center px-2 gap-2">
+          <div class="flex items-center gap-2" :class="{ 'px-2': !isEditColumn }">
             <GeneralIcon class="text-nc-content-gray-muted h-3.5 w-3.5" icon="ncMapPin" />
-            <span class="text-tiny">
+            <span :class="isEditColumn ? 'text-sm' : 'text-tiny'">
               {{ latLongStr }}
             </span>
           </div>

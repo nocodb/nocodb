@@ -99,7 +99,7 @@ watch(isWebhookModal, (newVal) => {
           <NcListWithSearch
             v-if="isWebHookSelectionDropdownOpen"
             :is-parent-open="isWebHookSelectionDropdownOpen"
-            :search-input-placeholder="$t('placeholder.searchFields')"
+            :search-input-placeholder="$t('title.searchWebhook')"
             :option-config="{ selectOptionEvent: ['c:actions:webhook'], optionClassName: '' }"
             :options="manualHooks"
             :selected-option-id="selectedWebhook?.id"

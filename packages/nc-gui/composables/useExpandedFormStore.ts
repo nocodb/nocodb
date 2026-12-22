@@ -25,7 +25,13 @@ import {
 import type { Ref } from 'vue'
 import dayjs from 'dayjs'
 import { dataEventSubscriptionKey } from '~/utils/realtimeUtils'
-import { type RecordAuditFilter, dropNoopRecordAuditFields, mergeRecordUpdateAuditDetails } from '~/utils/recordAuditUtils'
+import {
+  type RecordAuditFilter,
+  dropNoopRecordAuditFields,
+  getRecordAuditFieldTitles,
+  mergeRecordUpdateAuditDetails,
+  withRecordAuditFieldTitles,
+} from '~/utils/recordAuditUtils'
 import { ltarCellCount, ltarCellShapeOf, resolveDeferredCellValue } from '~/utils/ltarDeferredOps'
 import { createLtarBlueprints, foldFkOnRowLtarOps, splitLtarBlueprints, validateLtarBlueprints } from '~/utils/dataUtils'
 
@@ -66,6 +72,11 @@ const [useProvideExpandedFormStore, useExpandedFormStore] = useInjectionState(
 
     // What the revision history is narrowed to; reset when the record changes.
     const auditFilter = ref<RecordAuditFilter>({ fields: [], people: [] })
+
+    // Everyone in the record's history, and the fields seen in it (key -> title): a filtered list no longer
+    // has them all. Empty on interface pages, which filter in the browser.
+    const auditPeople = ref<Array<AuditTypeExtended>>([])
+    const auditFields = ref(new Map<string, string>())
 
     const isAuditLoading = ref(false)
 
@@ -310,12 +321,30 @@ const [useProvideExpandedFormStore, useExpandedFormStore] = useInjectionState(
       isRecordDeleted.value = false
       localOnlyChanges.value = {}
       auditFilter.value = { fields: [], people: [] }
+      auditPeople.value = []
+      auditFields.value = new Map()
     })
 
     const currentAuditCursor = ref('')
     const hasMoreAudits = ref(false)
     // The record whose history `audits` holds; set once a page has loaded, even an empty one.
     const loadedAuditsRowId = ref<string | null>(null)
+
+    // An interface page's history is filtered in the browser: the server strips its hidden fields after paging.
+    const auditFilterParams = computed(() => {
+      const { fields, people } = auditFilter.value
+      if (ifaceSidebar) return {}
+
+      // Changes from before user ids were recorded have only an email.
+      const emails = auditPeople.value.filter((it) => it.fk_user_id && people.includes(it.fk_user_id)).map((it) => it.user)
+
+      return {
+        ...(fields.length ? { filter_fields: withRecordAuditFieldTitles(fields, meta.value.columns) } : {}),
+        ...(people.length ? { filter_users: [...new Set([...people, ...emails])].filter(Boolean) } : {}),
+      }
+    })
+
+    const auditFilterKey = computed(() => JSON.stringify(auditFilterParams.value))
 
     const requestAudits = (rowId: string, cursor: string) =>
       ifaceSidebar
@@ -325,6 +354,7 @@ const [useProvideExpandedFormStore, useExpandedFormStore] = useInjectionState(
             fk_model_id: meta.value.id as string,
             row_id: rowId,
             cursor,
+            ...auditFilterParams.value,
           })
 
     const withAuditUser = (audit: AuditTypeExtended): AuditTypeExtended => {
@@ -341,6 +371,24 @@ const [useProvideExpandedFormStore, useExpandedFormStore] = useInjectionState(
       }
     }
 
+    const rememberAuditOptions = (people: AuditTypeExtended[] = [], list: AuditTypeExtended[] = []) => {
+      if (ifaceSidebar) return
+
+      const known = new Map<string, AuditTypeExtended>()
+      for (const { fk_user_id, user } of [...people, ...auditPeople.value, ...list]) {
+        const key = JSON.stringify([fk_user_id, user])
+        if (!known.has(key)) known.set(key, withAuditUser({ fk_user_id, user } as AuditTypeExtended))
+      }
+      auditPeople.value = [...known.values()]
+
+      // Newest first, so a field keeps its latest title
+      for (const audit of list) {
+        for (const [key, title] of getRecordAuditFieldTitles(audit)) {
+          if (!auditFields.value.has(key)) auditFields.value.set(key, title)
+        }
+      }
+    }
+
     const fetchAudits = async (_rowId?: string, showLoading = true) => {
       // No audit in public/shared bases — the backend 403s recordAuditList
       // there, and the audit tab + discussion entries are hidden accordingly.
@@ -352,12 +400,22 @@ const [useProvideExpandedFormStore, useExpandedFormStore] = useInjectionState(
 
       if (!rowId || !meta.value.base_id) return
 
+      const cursor = currentAuditCursor.value
+      const filterKey = auditFilterKey.value
+      // The filter or the open record can change meanwhile; that has its own request.
+      const isStale = () =>
+        filterKey !== auditFilterKey.value || (!!primaryKey.value && String(primaryKey.value) !== String(rowId))
+
       try {
         if (showLoading) {
           isAuditLoading.value = true
         }
 
-        const response = await requestAudits(rowId, currentAuditCursor.value)
+        const response = await requestAudits(rowId, cursor)
+
+        if (isStale()) return
+
+        rememberAuditOptions(response.people, response.list)
 
         const lastRecord = response.list?.[response.list.length - 1]
 
@@ -369,10 +427,12 @@ const [useProvideExpandedFormStore, useExpandedFormStore] = useInjectionState(
 
         const res = response.list?.reverse?.() || []
 
-        audits.value.unshift(...res.map(withAuditUser))
+        audits.value = [...res.map(withAuditUser), ...(cursor ? audits.value : [])]
         loadedAuditsRowId.value = String(rowId)
       } catch (e: any) {
         console.error(e)
+        if (isStale()) return
+
         const errorInfo = await extractSdkResponseErrorMsgv2(e)
 
         if (isPaymentEnabled.value && errorInfo.error === NcErrorType.ERR_PLAN_LIMIT_EXCEEDED) {
@@ -391,8 +451,6 @@ const [useProvideExpandedFormStore, useExpandedFormStore] = useInjectionState(
         } else {
           message.error(errorInfo.message)
         }
-      } finally {
-        isAuditLoading.value = false
       }
     }
 
@@ -401,11 +459,14 @@ const [useProvideExpandedFormStore, useExpandedFormStore] = useInjectionState(
 
     const loadAudits = (_rowId?: string, showLoading = true) => {
       const pk = _rowId ?? (row.value ? extractPkFromRow(row.value.row, meta.value?.columns as ColumnType[]) : undefined)
-      const key = `${pk ?? ''}|${currentAuditCursor.value}`
+      const key = `${pk ?? ''}|${currentAuditCursor.value}|${auditFilterKey.value}`
       if (auditLoadInFlight?.key === key) return auditLoadInFlight.promise
 
       const promise = fetchAudits(_rowId, showLoading).finally(() => {
-        if (auditLoadInFlight?.promise === promise) auditLoadInFlight = null
+        // A newer request still shows as loading
+        if (auditLoadInFlight?.promise !== promise) return
+        auditLoadInFlight = null
+        isAuditLoading.value = false
       })
       auditLoadInFlight = { key, promise }
       return promise
@@ -445,12 +506,19 @@ const [useProvideExpandedFormStore, useExpandedFormStore] = useInjectionState(
       await loadAudits()
     }
 
+    // Keeps the shown changes until the filtered ones arrive.
+    watch(auditFilterKey, () => {
+      currentAuditCursor.value = ''
+      hasMoreAudits.value = false
+      loadAudits()
+    })
+
     /**
      * Appends history newer than what's shown (a button click changes no field, so nothing
      * else reloads it). Keeps older pages and shows no spinner; only when this record's
-     * history has loaded.
+     * history has loaded. Resolves to the number of entries added, or undefined when skipped.
      */
-    const loadNewerAudits = async () => {
+    const loadNewerAudits = async (): Promise<number | undefined> => {
       const rowId = row.value ? extractPkFromRow(row.value.row, meta.value.columns as ColumnType[]) : undefined
       if (!rowId || loadedAuditsRowId.value !== String(rowId)) return
 
@@ -460,6 +528,7 @@ const [useProvideExpandedFormStore, useExpandedFormStore] = useInjectionState(
         // Newest first from the API; the list is oldest first.
         const newer = (response.list ?? []).filter((audit) => !shown.has(audit.id)).reverse()
         if (newer.length) audits.value.push(...newer.map(withAuditUser))
+        return newer.length
       } catch (e) {
         console.error(e)
       }
@@ -714,6 +783,11 @@ const [useProvideExpandedFormStore, useExpandedFormStore] = useInjectionState(
           if (commentsDrawer.value) {
             await Promise.all([loadComments()])
           }
+
+          // The server writes the history entry without waiting for it, so look once more if it isn't there yet.
+          loadNewerAudits().then((added) => {
+            if (added === 0) setTimeout(loadNewerAudits, 1000)
+          })
         } else {
           // No columns to update
           message.info(t('msg.info.noColumnsToUpdate'))
@@ -1265,6 +1339,8 @@ const [useProvideExpandedFormStore, useExpandedFormStore] = useInjectionState(
       comments,
       audits,
       auditFilter,
+      auditPeople,
+      auditFields,
       isAuditLoading,
       clearColumns,
       auditCommentGroups,

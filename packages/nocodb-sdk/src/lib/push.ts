@@ -11,7 +11,11 @@ export const PUSH_ENVIRONMENTS: readonly PushEnvironment[] = [
   'production',
 ];
 
-/** `pushDeviceRegister` body: this app install's token, for the current session. */
+/**
+ * `pushDeviceRegister` body: this app install's device token, for the current
+ * session. A self-hosted server takes only a handle the app had NocoDB Cloud
+ * seal to its installation (see {@link PushStatusType.relay}).
+ */
 export interface PushDeviceRegisterReq {
   platform: PushPlatform;
   environment: PushEnvironment;
@@ -41,25 +45,6 @@ export interface PushStatusType {
 
 export interface PushRelayType {
   installation_id: string;
-}
-
-/** `POST <NocoDB Cloud>/api/v2/public/push/handles`, no session. */
-export interface PushHandleReq {
-  token: string;
-  platform: PushPlatform;
-  environment: PushEnvironment;
-  installation_id: string;
-}
-
-export interface PushHandleResponse {
-  /** Register this as the device token; renew before `expires_at`. */
-  handle: string;
-  expires_at: string;
-}
-
-/** `POST <NocoDB Cloud>/api/v2/public/push/handles/revoke` on sign-out. */
-export interface PushHandleRevokeReq {
-  handle: string;
 }
 
 /**

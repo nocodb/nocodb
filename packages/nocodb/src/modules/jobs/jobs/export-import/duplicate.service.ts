@@ -11,7 +11,7 @@ import {
 import { Base, Column, Model, Source } from '~/models';
 import { DuplicateModelUtils } from '~/utils/duplicate-model.utils';
 import Noco from '~/Noco';
-import { MetaTable } from '~/cli';
+import { MetaTable } from '~/utils/globals';
 import { generateUniqueName } from '~/helpers/exportImportHelpers';
 import { JobTypes } from '~/interface/Jobs';
 import { AppHooksService } from '~/services/app-hooks/app-hooks.service';

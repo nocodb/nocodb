@@ -231,6 +231,15 @@ const onDisplayTypeChange = (value: UITypes | undefined) => {
   }
 }
 
+// '' is the "None" option: the result shows as computed
+const displayType = computed<string>({
+  get: () => vModel.value.meta?.display_type || '',
+  set: (value) => {
+    vModel.value.meta.display_type = value || undefined
+    onDisplayTypeChange((value || undefined) as UITypes | undefined)
+  },
+})
+
 const displaySelectOptions = computed<SelectOptionType[]>(() =>
   (vModel.value.meta.display_column_meta?.colOptions?.options ?? []).filter((op: SelectOptionType) => op.title),
 )
@@ -276,12 +285,13 @@ watch(
       <a-tab-pane key="formula">
         <template #tab>
           <div class="tab">
-            <div>{{ $t('datatype.Formula') }}</div>
+            <div>{{ $t('general.general') }}</div>
           </div>
         </template>
         <div class="px-0.5">
           <SmartsheetColumnFormulaInputHelper
             v-model:value="vModel.formula_raw"
+            :label="$t('datatype.Formula')"
             :error="validateInfos.formula_raw?.validateStatus === 'error'"
             :editor-error="editorError"
             :result-info="parsedTree"
@@ -298,19 +308,24 @@ watch(
           </div>
         </template>
         <div class="flex flex-col px-0.5 gap-4 pb-0.5">
-          <a-form-item class="mt-4" :label="$t('general.format')">
-            <NcSelect
-              v-model:value="vModel.meta.display_type"
-              class="w-full nc-select-shadow"
-              :placeholder="$t('labels.selectAFormatType')"
-              allow-clear
-              @change="onDisplayTypeChange"
-            >
+          <a-form-item :label="$t('general.format')">
+            <NcSelect v-model:value="displayType" class="w-full nc-select-shadow" dropdown-class-name="nc-field-editor-menu">
+              <a-select-option value="">
+                <div class="flex w-full items-center gap-2 justify-between">
+                  <span>{{ $t('general.none') }}</span>
+                  <component
+                    :is="iconMap.check"
+                    v-if="!displayType"
+                    id="nc-selected-item-icon"
+                    class="text-nc-content-brand w-4 h-4"
+                  />
+                </div>
+              </a-select-option>
               <a-select-option v-for="option in supportedFormulaAlias" :key="option.value" :value="option.value">
                 <div class="flex w-full items-center gap-2 justify-between">
-                  <div class="w-full">
-                    <component :is="option.icon" class="w-4 h-4" color="text-nc-content-gray-subtle2" />
-                    {{ option.label }}
+                  <div class="flex-1 min-w-0 flex items-center gap-2">
+                    <component :is="option.icon" class="nc-field-icon flex-none w-4 h-4" color="text-nc-content-gray-subtle2" />
+                    <span class="truncate">{{ option.label }}</span>
                   </div>
                   <component
                     :is="iconMap.check"
@@ -371,6 +386,7 @@ watch(
               <a-form-item :label="$t('labels.formulaSelectFallback')">
                 <NcSelect
                   v-model:value="displaySelectFallback"
+                  dropdown-class-name="nc-field-editor-menu"
                   class="w-full nc-select-shadow nc-formula-select-fallback"
                   data-testid="nc-formula-select-fallback"
                 >

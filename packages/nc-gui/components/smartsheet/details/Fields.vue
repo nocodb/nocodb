@@ -499,9 +499,14 @@ const onFieldUpdate = (state: TableExplorerColumn, skipLinkChecks = false) => {
 
   const pdiffs: Record<string, any> = diff(col, state)
 
-  // remove undefined values
+  // remove undefined values, and what the Lookup/Rollup editors fill in on mount (titles, empty defaults)
   const diffs = Object.fromEntries(
-    Object.entries(pdiffs).filter(([_, value]) => value !== undefined),
+    Object.entries(pdiffs).filter(
+      ([key, value]) =>
+        value !== undefined &&
+        !['rollupColumnTitle', 'lookupColumnTitle'].includes(key) &&
+        !((col as Record<string, any>)[key] == null && (value === null || (ncIsObject(value) && ncIsEmptyObject(value)))),
+    ),
   ) as Partial<TableExplorerColumn>
 
   // Opening a Button editor hydrates formState.filters from colOptions, which is not
@@ -509,6 +514,11 @@ const onFieldUpdate = (state: TableExplorerColumn, skipLinkChecks = false) => {
   // selecting the field marks it updated and enables Save.
   if ('filters' in diffs && !checkForFilterChange(state.filters || [])) {
     delete diffs.filters
+  }
+
+  // Same for the Lookup sorts its editor loads
+  if ('sorts' in diffs && !(state as Record<string, any>).sorts?.some?.((sort: { status?: string }) => sort.status)) {
+    delete (diffs as Record<string, any>).sorts
   }
 
   if (
@@ -1239,6 +1249,14 @@ const saveChanges = async () => {
 
     metaToLocal()
     onInit()
+
+    // Keep-alive editors still hold the pre-save filters and sorts (no ids yet): rebuild them from the saved meta
+    if (aliveFieldKeys.value.length) {
+      const activeId = activeField.value?.id
+      aliveFieldKeys.value = []
+      activeField.value = null
+      if (activeId) nextTick(() => changeField(fields.value.find((f) => f.id === activeId)))
+    }
 
     // Update views if column is used as cover image
     viewsStore.updateViewCoverImageColumnId({

@@ -165,7 +165,7 @@ const showDefaultValueInput = ref(false)
 
 const showHoverEffectOnSelectedType = ref(true)
 
-const onMouseOverUniqueValuesInfoIcon = ref(false)
+const uniqueConstraintState = computed(() => canEnableUniqueConstraint(formState.value, isXcdbBase(meta.value?.source_id)))
 
 const columnUidt = computed({
   get: () => {
@@ -202,15 +202,8 @@ const columnUidt = computed({
 
 const isVisibleDefaultValueInput = computed({
   get: () => {
-    if (column.value?.uidt === UITypes.Checkbox && isSyncedField.value) {
-      return false
-    }
-
-    if (isValidValue(formState.value.cdf) && !showDefaultValueInput.value) {
-      showDefaultValueInput.value = true
-    }
-
-    return isValidValue(formState.value.cdf) || showDefaultValueInput.value
+    // Default value is always shown as a labelled control
+    return !(column.value?.uidt === UITypes.Checkbox && isSyncedField.value)
   },
   set: (value: boolean) => {
     showDefaultValueInput.value = value
@@ -331,6 +324,20 @@ const acceptOnlyValidLabel = computed(() => {
       return t('msg.acceptOnlyValidPhoneNumber')
     default:
       return t('msg.acceptOnlyValid', { type: getUidtI18nName(formState.value.uidt, t, te) })
+  }
+})
+
+// What "valid" means for each type, shown in the toggle's info tooltip
+const acceptOnlyValidHelp = computed(() => {
+  switch (formState.value.uidt) {
+    case UITypes.Email:
+      return t('labels.fieldEditor.validEmailHelp')
+    case UITypes.URL:
+      return t('labels.fieldEditor.validUrlHelp')
+    case UITypes.PhoneNumber:
+      return t('labels.fieldEditor.validPhoneHelp')
+    default:
+      return undefined
   }
 })
 
@@ -567,6 +574,8 @@ watchEffect(() => {
           document.activeElement === null ||
           isGridImeProxy(document.activeElement) ||
           ['BUTTON', 'DIV'].includes(document.activeElement?.tagName)) &&
+        // A focused editor (e.g. the Smart text default value modal) keeps its focus
+        !(document.activeElement as HTMLElement | null)?.isContentEditable &&
         !props.disableTitleFocus
       ) {
         antInput.value?.focus()
@@ -741,10 +750,18 @@ const submitBtnLabel = computed(() => {
   return {
     label: aiAutoSuggestMode.value
       ? aiAutoSuggestModeLabel
-      : `${isEdit.value && !props.columnLabel ? t('general.update') : t('general.save')} ${columnLabel.value}`,
+      : props.columnLabel
+      ? `${t('general.save')} ${columnLabel.value}`
+      : isEdit.value
+      ? t('labels.fieldEditor.updateField')
+      : t('labels.fieldEditor.saveField'),
     loadingLabel: aiAutoSuggestMode.value
       ? aiAutoSuggestModeLabel
-      : `${isEdit.value && !props.columnLabel ? t('general.updating') : t('general.saving')} ${columnLabel.value}`,
+      : props.columnLabel
+      ? `${t('general.saving')} ${columnLabel.value}`
+      : isEdit.value
+      ? t('labels.fieldEditor.updatingField')
+      : t('labels.fieldEditor.savingField'),
   }
 })
 
@@ -785,6 +802,31 @@ const isFullUpdateAllowed = computed(() => {
   }
 
   return true
+})
+
+// Why the name can't be edited, shown as its tooltip
+const nameLockedReason = computed(() => {
+  if (isSyncedField.value) return t('msg.info.updateTitleSyncedCol')
+  if (isSystem.value) return t('labels.fieldEditor.systemFieldLocked')
+  if (!isFullUpdateAllowed.value) return t('msg.info.schemaReadOnly')
+  if (isKanban.value) return t('labels.fieldEditor.kanbanFieldTypeLocked')
+  return ''
+})
+
+// Why the type picker is locked, shown as its tooltip
+const typeLockedReason = computed(() => {
+  if (isSyncedField.value) return t('msg.info.updateTypeSyncedCol')
+  if (!isEdit.value && formState.value.uidt && formState.value?.ai_temp_id) return t('msg.info.cannotEditAiGeneratedFieldType')
+  if (isSystem.value) return t('labels.fieldEditor.systemFieldTypeLocked')
+  if (
+    isEdit.value &&
+    (!isFullUpdateAllowed.value || (isMetaReadOnly.value && !readonlyMetaAllowedTypes.includes(formState.value.uidt)))
+  )
+    return t('msg.info.schemaReadOnly')
+  if (isEdit.value && onlyNameUpdateOnEditColumns.includes(column?.value?.uidt as UITypes) && !canConvertLtarToText.value)
+    return t('labels.fieldEditor.fieldTypeLocked', { type: getColumnTypeI18nName(column?.value, t, te) })
+  if (isKanban.value) return t('labels.fieldEditor.kanbanFieldTypeLocked')
+  return ''
 })
 
 const onPredictFieldType = async () => {
@@ -878,8 +920,12 @@ const isLookupOrRollup = computed(() => {
   return formState.value.uidt === UITypes.Lookup || formState.value.uidt === UITypes.Rollup
 })
 
-// Limit-by-filter rows need the extra width to fit on one line
+// Filter rows need the extra width to fit on one line
 const recordFilterEnabled = computed(() => {
+  if (formState.value.uidt === UITypes.Button) {
+    return !!formState.value.filters?.length && parseProp(formState.value.meta)?.enableConditions !== false
+  }
+
   return (isLookupOrRollup.value || isLinksOrLTAR(formState.value.uidt)) && !!parseProp(formState.value?.meta)?.enableConditions
 })
 
@@ -908,9 +954,7 @@ const unique = computed({
     :class="{
       'bg-nc-bg-default max-h-[max(80vh,500px)]': !props.fromTableExplorer,
       'w-[416px]': !props.embedMode,
-      '!w-[500px]': isLinksOrLTAR(formState.uidt),
-      '!min-w-[600px]': recordFilterEnabled,
-      'min-w-[500px] !w-full': isLinksOrLTAR(formState.uidt) || isLookupOrRollup,
+      'nc-field-editor-has-filters !min-w-[500px]': recordFilterEnabled,
       'shadow-lg shadow-gray-300 dark:shadow-black/40 border-1 border-nc-border-gray-medium rounded-2xl p-5': !embedMode,
       'nc-ai-mode': isAiMode,
       'h-full': props.fromTableExplorer,
@@ -929,7 +973,7 @@ const unique = computed({
       name="column-create-or-edit"
       layout="vertical"
       data-testid="add-or-edit-column"
-      class="flex flex-col gap-4 h-full"
+      class="nc-field-editor-form flex flex-col gap-4 h-full"
     >
       <template v-if="!isEdit && !props.fromTableExplorer && (aiAutoSuggestMode || !formState.uidt)">
         <div
@@ -1156,7 +1200,9 @@ const unique = computed({
             ref="antInput"
             v-model="formState.title"
             :disabled="readOnly || !isFullUpdateAllowed || isSystem || isSyncedField"
-            :placeholder="`${$t('objects.field')} ${$t('general.name').toLowerCase()} ${isEdit ? '' : $t('labels.optional')}`"
+            :placeholder="`${$t('objects.field')} ${$t('general.name').toLowerCase()} ${
+              isEdit ? '' : $t('labels.optional').toLowerCase()
+            }`"
             class="flex flex-grow nc-fields-input nc-input-shadow text-sm font-semibold outline-none bg-inherit min-h-6"
             :class="{
               'nc-ai-input': isAiMode,
@@ -1173,9 +1219,9 @@ const unique = computed({
         :required="false"
         class="!mb-0"
       >
-        <NcTooltip :disabled="!isSyncedField" placement="right">
+        <NcTooltip :disabled="readOnly || !nameLockedReason" placement="right">
           <template #title>
-            {{ $t('msg.info.updateTitleSyncedCol') }}
+            {{ nameLockedReason }}
           </template>
           <a-input
             ref="antInput"
@@ -1184,7 +1230,9 @@ const unique = computed({
             :class="{
               'nc-ai-input': isAiMode,
             }"
-            :placeholder="`${$t('objects.field')} ${$t('general.name').toLowerCase()} ${isEdit ? '' : $t('labels.optional')}`"
+            :placeholder="`${$t('objects.field')} ${$t('general.name').toLowerCase()} ${
+              isEdit ? '' : $t('labels.optional').toLowerCase()
+            }`"
             :disabled="isKanban || readOnly || !isFullUpdateAllowed || isSystem || isSyncedField"
             @change="debouncedOnPredictFieldType"
             @input="onAlter(8)"
@@ -1208,9 +1256,9 @@ const unique = computed({
           @keydown.up.stop="handleResetHoverEffect"
           @keydown.down.stop="handleResetHoverEffect"
         >
-          <NcTooltip placement="right" :disabled="!isSyncedField && !(!isEdit && formState.uidt && !!formState?.ai_temp_id)">
+          <NcTooltip placement="right" :disabled="readOnly || !typeLockedReason">
             <template #title>
-              {{ isSyncedField ? $t('msg.info.updateTypeSyncedCol') : $t('msg.info.cannotEditAiGeneratedFieldType') }}
+              {{ typeLockedReason }}
             </template>
             <a-select
               v-model:open="isColumnTypeOpen"
@@ -1230,7 +1278,7 @@ const unique = computed({
                 isSystem ||
                 isSyncedField
               "
-              dropdown-class-name="nc-dropdown-column-type border-1 !rounded-lg !border-nc-border-gray-medium"
+              dropdown-class-name="nc-dropdown-column-type border-1 !rounded-lg !border-nc-border-gray-medium nc-field-editor-menu"
               :filter-option="filterOption"
               @dropdown-visible-change="onDropdownChange"
               @change="onSelectType($event)"
@@ -1427,18 +1475,16 @@ const unique = computed({
         />
       </template>
       <template v-if="formState.uidt">
-        <div v-if="formState.meta && columnToValidate.includes(formState.uidt)" class="flex items-center gap-1">
-          <NcSwitch v-model:checked="formState.meta.validate" size="small" class="nc-switch">
-            <div class="text-sm text-nc-content-gray">
-              {{ acceptOnlyValidLabel }}
-            </div>
-          </NcSwitch>
-        </div>
+        <SmartsheetColumnOptionToggle
+          v-if="formState.meta && columnToValidate.includes(formState.uidt)"
+          v-model:checked="formState.meta.validate"
+          :label="acceptOnlyValidLabel"
+          :helper="acceptOnlyValidHelp"
+        />
 
         <template v-if="!readOnly && isFullUpdateAllowed">
           <div class="nc-column-options-wrapper flex flex-col gap-4">
-            <!-- Unique Constraint Toggle -->
-            <div
+            <SmartsheetColumnOptionToggle
               v-if="
                 isXcdbBase(meta?.source_id) &&
                 !isVirtualCol(formState) &&
@@ -1448,53 +1494,20 @@ const unique = computed({
                 !isAutoNumber(formState) &&
                 showEEFeatures
               "
-              class="flex"
+              v-model:checked="unique"
+              :disabled="!uniqueConstraintState.canEnable"
+              :disabled-reason="uniqueConstraintState.reason"
+              :helper="$t('labels.fieldEditor.emptyValuesAllowed')"
             >
-              <NcTooltip
-                :disabled="
-                  canEnableUniqueConstraint(formState, isXcdbBase(meta?.source_id)).canEnable || onMouseOverUniqueValuesInfoIcon
-                "
-                placement="right"
-                class="flex gap-1 items-center"
-              >
-                <template #title>
-                  <div class="max-w-xs">
-                    {{ canEnableUniqueConstraint(formState, isXcdbBase(meta?.source_id)).reason }}
-                  </div>
-                </template>
-                <NcSwitch
-                  v-model:checked="unique"
-                  size="small"
-                  class="nc-switch"
-                  :disabled="!canEnableUniqueConstraint(formState, isXcdbBase(meta?.source_id)).canEnable"
-                >
-                  <div class="text-sm text-nc-content-gray inline-flex items-center gap-1">
-                    <span>{{ $t('labels.uniqueValuesOnly') }}</span>
-                    <NcTooltip placement="right">
-                      <template #title>
-                        <div class="max-w-xs">
-                          {{ $t('msg.info.uniqueConstraintTooltip') }}
-                        </div>
-                      </template>
-                      <GeneralIcon
-                        icon="info"
-                        class="h-3.5 w-3.5 text-nc-content-gray-muted"
-                        @mouseover="onMouseOverUniqueValuesInfoIcon = true"
-                        @mouseleave="onMouseOverUniqueValuesInfoIcon = false"
-                      />
-                    </NcTooltip>
-
-                    <PaymentUpgradeBadge
-                      v-if="blockUnique && !unique"
-                      :feature="PlanFeatureTypes.FEATURE_UNIQUE"
-                      size="sm"
-                      remove-click
-                      class="!font-normal !text-bodyDefaultSm"
-                    />
-                  </div>
-                </NcSwitch>
-              </NcTooltip>
-            </div>
+              {{ $t('labels.uniqueValuesOnly') }}
+              <PaymentUpgradeBadge
+                v-if="blockUnique && !unique"
+                :feature="PlanFeatureTypes.FEATURE_UNIQUE"
+                size="sm"
+                remove-click
+                class="!font-normal !text-bodyDefaultSm"
+              />
+            </SmartsheetColumnOptionToggle>
 
             <!--
             Default Value for JSON & LongText is not supported in MySQL  -->
@@ -1623,7 +1636,7 @@ const unique = computed({
             }"
           >
             <NcButton v-if="!isSystem" size="small" type="text" class="-ml-1.75" @click.stop="triggerDescriptionEnable">
-              <div class="flex !text-nc-content-gray-subtle items-center gap-2">
+              <div class="flex !text-nc-content-gray-subtle items-center gap-1">
                 <GeneralIcon icon="plus" class="h-4 w-4" />
 
                 <span class="first-letter:capitalize">
@@ -1648,7 +1661,7 @@ const unique = computed({
               class="-ml-1.75"
               @click.stop="triggerDescriptionEnable"
             >
-              <div class="flex !text-nc-content-gray-subtle items-center gap-2">
+              <div class="flex !text-nc-content-gray-subtle items-center gap-1">
                 <GeneralIcon icon="plus" class="h-4 w-4" />
 
                 <span class="first-letter:capitalize">
@@ -1714,6 +1727,84 @@ const unique = computed({
 </template>
 
 <style lang="scss">
+// Field, table and view icons in the field editor and its menus: 14px reads lighter beside 14px text
+.nc-field-editor-form,
+.nc-field-editor-menu {
+  .nc-cell-icon,
+  .nc-virtual-cell-icon,
+  .nc-field-type-icon,
+  .nc-field-icon,
+  .nc-table-icon,
+  .nc-view-icon,
+  .nc-ltar-icon svg {
+    width: 14px !important;
+    height: 14px !important;
+    font-size: 14px !important;
+  }
+}
+
+// Filters under a toggle: the add buttons' "+" lines up with the toggle label (36px),
+// the button's own 8px padding sitting in the indent.
+.nc-field-option-filters {
+  padding-left: 28px;
+  margin-top: -4px;
+  overflow-x: auto;
+
+  // Clears the editor's sticky footer when an added filter scrolls the add buttons into view
+  .nc-filter-footer-row {
+    scroll-margin-bottom: 80px;
+  }
+
+  // Copy earns no space in a field's conditions; it widens every row
+  .nc-filter-item-copy-btn {
+    display: none;
+  }
+
+  // Rows end flush with the fields above: no gutter kept for the toolbar's scrollbar
+  .nc-filter-grid {
+    padding-right: 0 !important;
+  }
+
+  // The value box takes what the row leaves; a minimum pushed it past the row's edge
+  .nc-filter-value-select {
+    min-width: 0 !important;
+  }
+
+  // With Copy hidden, Delete ends the row: drop its divider so the rounded edge shows
+  .nc-filter-item-remove-btn:has(+ .nc-filter-item-copy-btn:last-child) {
+    border-right-width: 0 !important;
+  }
+
+  .nc-filter-operation-select {
+    width: 120px !important;
+    min-width: 120px !important;
+    max-width: 120px !important;
+
+    // Flex text never ellipsizes and runs under the chevron; block text stops short of it
+    .ant-select-selection-item {
+      display: block !important;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+      padding-right: 18px !important;
+    }
+  }
+}
+
+// Date conditions add a sub-operator box: only then does the editor need 600px
+.nc-field-editor-has-filters:has(.nc-filter-sub_operation-select) {
+  min-width: 600px !important;
+}
+
+// Menu text in the field editor stays at 13px
+.nc-field-editor-menu .ant-select-item {
+  font-size: 13px;
+
+  .text-sm {
+    font-size: 13px;
+  }
+}
+
 .nc-dropdown-column-type {
   .ant-select-item-option-active-selected {
     @apply !bg-nc-bg-gray-light;

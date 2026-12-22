@@ -14,6 +14,7 @@ import SqlClient from './SqlClient';
 import type { Knex } from 'knex';
 import { T } from '~/utils';
 import { NcError } from '~/helpers/ncError';
+import { assertSafeSchemaNames } from '~/helpers/schemaNameGuard';
 
 const evt = new Emit();
 
@@ -145,6 +146,7 @@ abstract class KnexClient extends SqlClient {
 
   constructor(connectionConfig) {
     super(connectionConfig);
+    assertSafeSchemaNames(connectionConfig);
     this.validateInput();
     if (connectionConfig.connection && connectionConfig.connection.port)
       connectionConfig.connection.port = +connectionConfig.connection.port;

@@ -296,7 +296,9 @@ async function tryGoogleAuth(api: Api<any>, state: UseGlobalReturn) {
  */
 async function toTwoFactorChallenge(state: UseGlobalReturn, twoFactorToken: string) {
   // A session still in the tab bounces /signin back to `/`. signOut also clears 2FA state, so it runs first.
-  if (state.signedIn.value) await state.signOut({ skipApiCall: true })
+  // It ends on the server too, or its refresh cookie brings it back on the page load sign-out leads to; and
+  // it stays on this page, since Cognito's hosted-UI logout would leave it, and the TOTP step with it.
+  if (state.signedIn.value) await state.signOut({ stayOnPage: true })
   state.stageTwoFactorChallenge(twoFactorToken)
   return navigateTo('/signin')
 }

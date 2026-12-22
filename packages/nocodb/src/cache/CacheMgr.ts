@@ -125,7 +125,10 @@ export default abstract class CacheMgr {
             return Promise.resolve(o);
           }
         } catch (e) {
-          logger.error(`Bad value stored for key ${key} : ${res}`);
+          // A plain string read as a string isn't a bad value.
+          if (type !== CacheGetType.TYPE_STRING) {
+            logger.error(`Bad value stored for key ${key} : ${res}`);
+          }
           return Promise.resolve(res);
         }
       }

@@ -24,6 +24,7 @@ vModel.value.meta = {
       <a-form-item v-bind="validateInfos['meta.format']" :label="$t('labels.binaryEncodingFormat')">
         <a-select
           v-model:value="vModel.meta.format"
+          dropdown-class-name="nc-field-editor-menu"
           :placeholder="$t('labels.binaryEncodingFormat')"
           class="!w-full nc-link-singular"
         >

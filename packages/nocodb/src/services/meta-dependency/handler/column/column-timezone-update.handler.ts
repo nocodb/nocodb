@@ -7,7 +7,7 @@ import type {
   MetaEventHandler,
 } from '../../types';
 import { Filter } from '~/models';
-import { MetaTable } from '~/cli';
+import { MetaTable } from '~/utils/globals';
 import { parseMetaProp, stringifyMetaProp } from '~/utils/modelUtils';
 import Noco from '~/Noco';
 

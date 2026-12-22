@@ -76,7 +76,7 @@ import { DatasService } from '~/services/datas.service';
 import NcConnectionMgrv2 from '~/utils/common/NcConnectionMgrv2';
 import { parseMetaProp } from '~/utils/modelUtils';
 import { getWidgetHandler } from '~/db/widgets';
-import { getQueriedColumns } from '~/helpers/dbHelpers';
+import { getCompositePkValue, getQueriedColumns } from '~/helpers/dbHelpers';
 import { getFilterIdsToDrop } from '~/helpers/droppedColumnFilters';
 import {
   excelColumnFormat,
@@ -1707,8 +1707,6 @@ export class ExportService {
     let displayColumn =
       model.columns.find((c) => c.pv) ?? model.columns.find((c) => c.pk);
 
-    const pkColumn = model.columns.find((c) => c.pk);
-
     // Anonymous (public) export path only: narrow the description to the columns
     // the shared view actually shows, so a view-hidden column's values can't be
     // read out of the ICS feed. Stays null for authenticated exports.
@@ -1826,10 +1824,10 @@ export class ExportService {
           }
 
           // RFC 5545 requires UID to be globally unique. Use the primary key
-          // when present (guarding against an empty value, which `&&`/`??`
-          // would otherwise let through), else fall back to the page offset +
-          // row index.
-          const pkValue = pkColumn ? row[pkColumn.title] : undefined;
+          // (all columns of a composite one) when present (guarding against an
+          // empty value, which `&&`/`??` would otherwise let through), else
+          // fall back to the page offset + row index.
+          const pkValue = getCompositePkValue(model.primaryKeys, row);
           const hasRealPk =
             pkValue !== null && pkValue !== undefined && pkValue !== '';
           const recordId = hasRealPk ? pkValue : `${offset}-${i}`;

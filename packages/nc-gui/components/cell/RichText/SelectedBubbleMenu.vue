@@ -24,7 +24,7 @@ const emits = defineEmits(['close'])
 
 const { editor, embedMode, isFormField, hiddenOptions, enableCloseButton } = toRefs(props)
 
-const { appInfo } = useGlobal()
+const { appInfo, isMobileMode } = useGlobal()
 
 const { t } = useI18n()
 
@@ -647,7 +647,7 @@ const menuEntries = computed<MenuEntry[]>(() => {
           :aria-label="$t('general.link')"
           @click="onToggleLink"
         >
-          <GeneralIcon v-if="isFormField || isEditColumn" icon="link2" />
+          <GeneralIcon v-if="isFormField || isEditColumn || isMobileMode" icon="link2" />
           <div v-else class="flex flex-row items-center px-0.5">
             <GeneralIcon icon="link2" />
             <div class="!text-xs !ml-1">{{ $t('general.link') }}</div>

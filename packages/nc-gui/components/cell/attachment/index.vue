@@ -460,7 +460,7 @@ onUnmounted(() => {
         <div
           v-else
           data-testid="attachment-cell-file-picker-button"
-          class="flex-none w-full border-dashed border-2 border-transparent rounded-lg text-center justify-center flex items-center flex-col p-3 text-nc-content-gray-subtle2"
+          class="flex-none w-full border-dashed border-2 border-transparent rounded-lg text-center justify-center flex items-center flex-col p-3 text-nc-content-gray-subtle2 whitespace-normal"
           :class="{
             'cursor-not-allowed': !isEditAllowed,
             'cursor-pointer': isEditAllowed,
@@ -475,7 +475,15 @@ onUnmounted(() => {
               'text-nc-content-brand': isOverDropZone && isEditAllowed,
             }"
           />
-          <span class="py-3">
+          <span
+            v-if="isMobileMode"
+            :tabindex="0"
+            class="pt-3 font-semibold text-nc-content-brand focus:(!outline-none) focus-visible:(outline-none)"
+            @keydown.enter="openAttachmentModal"
+          >
+            {{ $t('labels.uploadFile') }}
+          </span>
+          <span v-else class="py-3">
             {{ $t('labels.clickTo') }}
 
             <span

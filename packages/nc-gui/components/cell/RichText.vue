@@ -727,7 +727,7 @@ onClickOutside(editorDom, (e) => {
         :class="{
           'flex rounded-tr-2xl overflow-hidden w-full': fullMode || isForm,
           'max-w-[calc(100%_-_198px)]': fullMode,
-          'justify-start !left-0 !right-0 !max-w-full !rounded-none': isForm,
+          'nc-rich-text-form-toolbar justify-start !left-0 !right-0 !max-w-full !rounded-none': isForm,
           'justify-end xs:hidden max-w-[calc(100%_-_2px)]': !isForm,
         }"
       >
@@ -881,6 +881,41 @@ onClickOutside(editorDom, (e) => {
 .nc-text-rich-scroll:hover {
   &::-webkit-scrollbar-thumb {
     @apply bg-nc-bg-gray-medium;
+  }
+}
+
+// Phones cannot fit the form toolbar on one line, so it wraps and sits above the text
+@media (max-width: 480px) {
+  .nc-rich-text-embed > .nc-rich-text-form-toolbar {
+    position: relative;
+    width: calc(100% + 4px);
+    max-width: none !important;
+    margin-left: -4px;
+    padding: 0 4px;
+    border-bottom: 1px solid var(--nc-border-gray-light);
+
+    > div {
+      width: 100%;
+    }
+
+    .bubble-menu.embed-mode {
+      display: grid;
+      grid-template-columns: repeat(8, minmax(0, 1fr));
+      gap: 0;
+      padding: 0 !important;
+
+      .divider {
+        display: none;
+      }
+
+      .nc-button {
+        width: 100%;
+        height: 2.75rem;
+        padding: 0;
+        margin-top: 0 !important;
+        vertical-align: top;
+      }
+    }
   }
 }
 

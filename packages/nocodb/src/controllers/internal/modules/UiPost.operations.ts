@@ -769,7 +769,13 @@ export class UiPostOperations
         return await this.bulkDataAliasService.bulkDataDeleteAll(context, {
           baseName: context.base_id,
           tableName: req.query.tableId!,
-          query: pickBulkAllQuery(req.query, ['where', 'viewId', 'skipPks']),
+          query: pickBulkAllQuery(req.query, [
+            'where',
+            'viewId',
+            'skipPks',
+            'search',
+            'searchTz',
+          ]),
           viewName: req.query.viewId,
           req,
         });

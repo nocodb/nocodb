@@ -1009,6 +1009,8 @@ export function useGridViewData(
             operation: 'bulkDataDeleteAll',
             tableId: meta.value.id!,
             where: where?.value,
+            // An all-fields search is not part of `where`
+            ...smartsheetStore?.searchQueryParams?.value,
             viewId: viewMeta.value?.id,
             skipPks,
           },

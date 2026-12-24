@@ -2,6 +2,7 @@
 import {
   PermissionEntity,
   PermissionKey,
+  SEARCH_COUNT_CAP,
   type TableType,
   type ViewType,
   isAIPromptCol,
@@ -108,7 +109,7 @@ const { aiIntegrations } = useNocoAi()
 const { isAiRecordContextEnabled, setAiRecordContext } = useAiRecordContext()
 const { appInfo, isMobileMode } = useGlobal()
 const { paste } = usePaste()
-const { meta, isSqlView } = useSmartsheetStoreOrThrow()
+const { meta, isSqlView, searchQueryParams, totalRowsWithSearchQuery } = useSmartsheetStoreOrThrow()
 const { metas } = useMetas()
 const { ensureLinkedMetas } = useLinkedRecordMetas()
 
@@ -226,9 +227,12 @@ async function deleteAllRecords() {
 
   const allSelectedRecordCount = totalRows.value - Object.keys(vSelectedAllRecordsSkipPks.value).length
 
+  // Past the cap the grid loads only the first matches, but the delete covers all of them
+  const isCountCapped = !!searchQueryParams.value.search && totalRowsWithSearchQuery.value > SEARCH_COUNT_CAP
+
   const { close } = useDialog(resolveComponent('DlgRecordDeleteAll'), {
     'modelValue': isDeleteAllRecordsModalOpen,
-    'rows': allSelectedRecordCount,
+    'rows': isCountCapped ? `${SEARCH_COUNT_CAP.toLocaleString()}+` : allSelectedRecordCount,
     'isSelectedAll': totalRows.value === allSelectedRecordCount,
     'onUpdate:modelValue': closeDlg,
     'onDeleteAll': async () => {

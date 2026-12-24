@@ -6488,6 +6488,8 @@ class BaseModelSqlv2 implements IBaseModelSqlV2 {
       filterArr?: Filter[];
       viewId?: string;
       skipPks?: string;
+      search?: string;
+      searchTz?: string;
       permanentDelete?: boolean;
     } = {},
     {

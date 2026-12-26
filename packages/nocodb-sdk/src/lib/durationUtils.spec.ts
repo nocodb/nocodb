@@ -80,3 +80,34 @@ describe('convertMS2Duration', () => {
     expect(convertMS2Duration(59.96, 10)).toBe(59.96);
   });
 });
+
+describe('convertDurationToSeconds', () => {
+  // the digits after the dot are a decimal fraction of a second
+  it.each<[string, number, number]>([
+    ['0:00:05.5', 2, 5.5],
+    ['0:00:05.5', 3, 5.5],
+    ['0:00:05.5', 4, 5.5],
+    ['0:00:05.25', 3, 5.25],
+    ['0:00:05.25', 4, 5.25],
+    ['0:00:05.05', 3, 5.05],
+    ['0:00:05.005', 4, 5.005],
+    ['0:00:05.123', 4, 5.123],
+    // extra digits round at the last place
+    ['0:00:05.1234', 2, 5.1],
+    ['0:00:05.1285', 3, 5.13],
+    ['0:00:05.1235', 4, 5.124],
+    ['0:00:05.05', 2, 5.1],
+    ['0:00:05.9996', 4, 6],
+  ])(
+    'reads %s as a fraction of a second for format %s',
+    (val, durationType, expected) => {
+      const res = convertDurationToSeconds(val, durationType);
+      expect(res._isValid).toBe(true);
+      expect(res._sec).toBeCloseTo(expected, 6);
+    }
+  );
+
+  it('reads a whole number of seconds when there is no fraction', () => {
+    expect(convertDurationToSeconds('0:00:05', 4)._sec).toBe(5);
+  });
+});

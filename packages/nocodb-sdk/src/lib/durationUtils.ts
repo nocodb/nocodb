@@ -146,50 +146,18 @@ export const convertDurationToSeconds = (val: any, durationType: number) => {
     } else if (durationType === 1) {
       // h:mm:ss
       res._sec = h * 3600 + mm * 60 + ss * 1;
-    } else if (durationType === 2) {
-      // h:mm:ss.s (deciseconds)
-      const ds = groups[4] || 0;
-      const len = (Math.log(ds) * Math.LOG10E + 1) | 0;
-      const ms =
-        // e.g. len = 4: 1234 -> 1, 1456 -> 1
-        // e.g. len = 3:  123 -> 1,  191 -> 2
-        // e.g. len = 2:   12 -> 1 ,  16 -> 2
-        (len === 4
-          ? Math.round(ds / 1000)
-          : len === 3
-          ? Math.round(ds / 100)
-          : len === 2
-          ? Math.round(ds / 10)
-          : // take whatever it is
-            ds) * 100;
-      res._sec = h * 3600 + mm * 60 + ss * 1 + ms / 1000;
-    } else if (durationType === 3) {
-      // h:mm:ss.ss (centiseconds)
-      const cs = groups[4] || 0;
-      const len = (Math.log(cs) * Math.LOG10E + 1) | 0;
-      const ms =
-        // e.g. len = 4: 1234 -> 12, 1285 -> 13
-        // e.g. len = 3:  123 -> 12,  128 -> 13
-        // check the third digit
-        (len === 4
-          ? Math.round(cs / 100)
-          : len === 3
-          ? Math.round(cs / 10)
-          : // take whatever it is
-            cs) * 10;
-      res._sec = h * 3600 + mm * 60 + ss * 1 + ms / 1000;
-    } else if (durationType === 4) {
-      // h:mm:ss.sss (milliseconds)
-      let ms = groups[4] || 0;
-      const len = (Math.log(ms) * Math.LOG10E + 1) | 0;
-      ms =
-        // e.g. 1235 -> 124
-        // e.g. 1234 -> 123
-        (len === 4
-          ? Math.round(ms / 10)
-          : // take whatever it is
-            ms) * 1;
-      res._sec = h * 3600 + mm * 60 + ss * 1 + ms / 1000;
+    } else if (durationType >= 2 && durationType <= 4) {
+      // h:mm:ss.s (1 place), h:mm:ss.ss (2 places), h:mm:ss.sss (3 places)
+      // the digits after the dot are a decimal fraction of a second,
+      // e.g. 5 -> .5, 25 -> .25, 05 -> .05
+      const places = durationType - 1;
+      // pad to one digit past the precision so that digit decides the rounding,
+      // e.g. places = 2: 5 -> 50.0 -> 50, 1285 -> 12.85 -> 13
+      const digits = (groups[4] || '').padEnd(places + 1, '0');
+      const units = Math.round(
+        Number(`${digits.slice(0, places)}.${digits.slice(places)}`)
+      );
+      res._sec = h * 3600 + mm * 60 + ss * 1 + units / 10 ** places;
     }
   } else {
     res._isValid = false;

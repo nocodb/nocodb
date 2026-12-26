@@ -202,11 +202,13 @@ const sqlite3 = {
     });
   },
   async REPEAT(args: MapFnArgs) {
+    const count = (await args.fn(args.pt.arguments[1])).builder;
+    // printf('%.0c') still prints one character, so a count of 0 needs its own case
     return {
       builder: args.knex.raw(
-        `replace(printf('%.' || ${
-          (await args.fn(args.pt.arguments[1])).builder
-        } || 'c', '/'),'/',${(await args.fn(args.pt.arguments[0])).builder})`,
+        `CASE WHEN ${count} = 0 THEN '' ELSE replace(printf('%.' || ${count} || 'c', '/'),'/',${
+          (await args.fn(args.pt.arguments[0])).builder
+        }) END`,
       ),
     };
   },

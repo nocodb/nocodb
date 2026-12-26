@@ -151,6 +151,9 @@ import * as nc_202612091430_idempotency_keys from './v0/nc_202612091430_idempote
 import * as nc_202612101000_app_repos from './v0/nc_202612101000_app_repos';
 import * as nc_202612141200_push_devices from './v0/nc_202612141200_push_devices';
 import * as nc_202612161800_data_reflection_encrypted from './v0/nc_202612161800_data_reflection_encrypted';
+import * as nc_202612241018_meta_times_and_automation_text from './v0/nc_202612241018_meta_times_and_automation_text';
+import * as nc_202612251200_abuse_labels from './v0/nc_202612251200_abuse_labels';
+import * as nc_202612251330_automation_execution_steps from './v0/nc_202612251330_automation_execution_steps';
 
 // Create a custom migration source class
 export default class XcMigrationSourcev0 {
@@ -313,6 +316,9 @@ export default class XcMigrationSourcev0 {
       'nc_202612101000_app_repos',
       'nc_202612141200_push_devices',
       'nc_202612161800_data_reflection_encrypted',
+      'nc_202612241018_meta_times_and_automation_text',
+      'nc_202612251200_abuse_labels',
+      'nc_202612251330_automation_execution_steps',
     ]);
   }
 
@@ -628,6 +634,12 @@ export default class XcMigrationSourcev0 {
         return nc_202612141200_push_devices;
       case 'nc_202612161800_data_reflection_encrypted':
         return nc_202612161800_data_reflection_encrypted;
+      case 'nc_202612241018_meta_times_and_automation_text':
+        return nc_202612241018_meta_times_and_automation_text;
+      case 'nc_202612251200_abuse_labels':
+        return nc_202612251200_abuse_labels;
+      case 'nc_202612251330_automation_execution_steps':
+        return nc_202612251330_automation_execution_steps;
     }
   }
 }

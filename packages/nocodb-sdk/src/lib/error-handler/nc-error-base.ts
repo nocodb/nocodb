@@ -720,12 +720,12 @@ export class NcErrorBase {
     );
   }
 
-  sourceDataReadOnly(name: string) {
-    this.forbidden(`Source '${name}' is read-only`);
+  sourceDataReadOnly(name?: string) {
+    this.forbidden(name ? `Source '${name}' is read-only` : 'The default source is read-only');
   }
 
-  sourceMetaReadOnly(name: string) {
-    this.forbidden(`Source '${name}' schema is read-only`);
+  sourceMetaReadOnly(name?: string) {
+    this.forbidden(name ? `Source '${name}' schema is read-only` : 'The default source schema is read-only');
   }
 
   systemFieldNonModifiable(): never {
@@ -972,6 +972,16 @@ export class NcErrorBase {
     throw this.errorCodex.generateError(NcErrorType.ERR_MFA_SETUP_REQUIRED, {
       params: ncWorkspaceId,
     });
+  }
+  clientUpgradeRequired(details: {
+    platform: 'ios' | 'android' | null;
+    minBuild: number | null;
+    minOs: string | null;
+  }): never {
+    throw this.errorCodex.generateError(
+      NcErrorType.ERR_CLIENT_UPGRADE_REQUIRED,
+      { details }
+    );
   }
   maxPayloadLimitExceeded(limit: number, args?: NcErrorArgs): never {
     throw this.errorCodex.generateError(

@@ -47,8 +47,9 @@ export default class LinksColumn
     context: NcContext,
     columnId: string,
     ncMeta = Noco.ncMeta,
+    cached?: Record<string, unknown> | null,
   ) {
-    const colData = await super.read(context, columnId, ncMeta);
+    const colData = await super.read(context, columnId, ncMeta, cached);
     if (!colData) return null;
     const instance = new LinksColumn(colData);
     setModelContext(instance, context);

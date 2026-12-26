@@ -28,6 +28,7 @@ import { isEE, T } from '~/utils';
 import { getAppUrl } from '~/utils/appUrl';
 import { DataReflection, Integration, Store } from '~/models';
 import { getRedisURL, NC_REDIS_TYPE } from '~/helpers/redisHelpers';
+import { abuseSignalScope } from '~/helpers/abuseSignals';
 import { logAdminCalls } from '~/helpers/securityEvent';
 import { ncStaticOptions } from '~/helpers/staticAssets';
 import { RedisIoAdapter } from '~/gateways/RedisIoAdapter';
@@ -318,6 +319,8 @@ export default class Noco {
       next();
     });
     nestApp.use(logAdminCalls);
+    // After clientIp: signals without a user are scored on it.
+    nestApp.use(abuseSignalScope);
     nestApp.use(cookieParser());
 
     if (this.host.sockets) {

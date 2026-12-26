@@ -165,8 +165,10 @@ export const useSidebarStore = defineStore('sidebarStore', () => {
       // App routes own their highlight via the rail App tiles — keep the main tabs (Data/Workflows/Settings) inactive.
       if (name.startsWith('index-typeOrId-baseId-index-apps')) return 'app'
 
+      // Apps home is served by the interfaces route, flagged with `?overview=1`. With AI apps off
+      // there is no Apps tile, so it lights Classic Apps.
       if (name.startsWith('index-typeOrId-baseId-index-interfaces')) {
-        return 'interfaces'
+        return route.value.query.overview === '1' && useAppStore().isAppsEnabled ? 'app' : 'interfaces'
       }
 
       if (name.startsWith('index-typeOrId-baseId-index-store')) return 'store'

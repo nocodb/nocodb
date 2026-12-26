@@ -72,6 +72,7 @@ export {
   resolveRollupResultUidt,
   isActionButtonCol,
   isSelectTypeCol,
+  NATIVE_SELECT_DATA_TYPES,
   isOrderCol,
   getUITypesForFormulaDataType,
   readonlyMetaAllowedTypes,

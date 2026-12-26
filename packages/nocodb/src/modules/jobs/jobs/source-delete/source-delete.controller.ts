@@ -28,7 +28,7 @@ export class SourceDeleteController {
     '/api/v1/db/meta/projects/:baseId/bases/:sourceId',
     '/api/v2/meta/bases/:baseId/sources/:sourceId',
   ])
-  @Acl('baseDelete')
+  @Acl('sourceDelete')
   async baseDelete(
     @TenantContext() context: NcContext,
     @Param('sourceId') sourceId: string,

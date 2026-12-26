@@ -279,6 +279,7 @@ export const permissionScopes = {
     'nestedListCopyPasteOrDeleteAll',
     'baseUserList',
     'sourceCreate',
+    'sourceDelete',
     'columnAdd',
     'searchIndexBuild',
     'searchIndexDrop',
@@ -712,6 +713,7 @@ const rolePermissions:
     exclude: {
       baseDelete: true,
       baseDeletePreview: true,
+      sourceDelete: true,
       migrateBase: true,
     },
   },
@@ -894,11 +896,13 @@ export const sourceRestrictions = {
     dataMove: true,
     dataUpsert: true,
     bulkDataInsert: true,
+    bulkDataUpsert: true,
     bulkDataUpdate: true,
     bulkDataUpdateAll: true,
     bulkDataDelete: true,
     bulkDataDeleteAll: true,
     relationDataRemove: true,
+    relationDataDelete: true,
     relationDataAdd: true,
     nestedDataListCopyPasteOrDeleteAll: true,
     nestedDataBulkCopyPasteOrDeleteAll: true,
@@ -1157,6 +1161,7 @@ const permissionDescriptions: Record<string, string> = {
   baseDelete: 'delete a base',
   baseDeletePreview: 'preview what deleting a base removes',
   sourceCreate: 'create a new source',
+  sourceDelete: 'remove a source',
 
   userInvite: 'invite a user',
 

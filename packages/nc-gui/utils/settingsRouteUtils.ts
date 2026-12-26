@@ -34,7 +34,6 @@ export const baseSettingsTabToSlug: Record<string, string> = {
   // App settings (EE) — one app per base, so its settings live alongside the
   // base's rather than behind a separate surface.
   'app-url': 'app-url',
-  'app-theme': 'app-theme',
   'app-access': 'app-access',
   'app-teams': 'app-teams',
   'app-public': 'app-public',
@@ -76,7 +75,6 @@ export const appSettingsNav: {
   { tab: 'app-access', label: 'labels.appAccess.membersTitle', icon: 'ncUsers', testId: 'app-access', installer: true },
   { tab: 'app-teams', label: 'labels.appAccess.teamsActionsTitle', icon: 'ncShield', testId: 'app-teams', installer: true },
   { tab: 'app-url', label: 'labels.appUrl', icon: 'ncGlobe', testId: 'app-url', installer: true },
-  { tab: 'app-theme', label: 'labels.appTheme', icon: 'ncPalette', testId: 'app-theme' },
   // The anonymous surface is its own subject: pages and the actions a visitor
   // may invoke are two halves of one answer, and neither belongs in a roster.
   { tab: 'app-public', label: 'labels.appPublic.title', icon: 'ncEye', testId: 'app-public', installer: true },

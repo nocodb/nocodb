@@ -22,9 +22,11 @@ import type { Knex } from 'knex';
 import type {
   ColumnType,
   FormulaColumnReqType,
+  LookupColumnReqType,
   NcApiVersion,
   NormalColumnRequestType,
   OperationSource,
+  RollupColumnReqType,
   TableReqType,
   TableType,
   UserType,
@@ -82,6 +84,7 @@ import {
 import { OperationName } from '~/command-registry/op-names';
 import { TraceCommand } from '~/decorators/trace-command.decorator';
 import { isReplay } from '~/helpers/replayScope';
+import { reportXssInDefault, reportXssInNames } from '~/helpers/xssSignals';
 import {
   canManageViewShare,
   tableForBroadcast,
@@ -116,6 +119,14 @@ export class TablesService {
     }
 
     const model = await Model.get(context, param.tableId);
+
+    reportXssInNames(
+      'table_name',
+      [param.table.table_name, param.table.title].filter(
+        (name) => name !== model?.table_name && name !== model?.title,
+      ),
+      { table_id: param.tableId },
+    );
 
     const base = await Base.getWithInfo(
       context,
@@ -1078,6 +1089,13 @@ export class TablesService {
       trimTableName?: boolean;
     },
   ) {
+    reportXssInNames('table_name', [param.table.title, param.table.table_name]);
+    reportXssInNames(
+      'column_name',
+      param.table.columns?.flatMap?.((c) => [c?.title, c?.column_name]) ?? [],
+    );
+    param.table.columns?.forEach?.((c) => reportXssInDefault(c));
+
     // before validating add title for columns if only column name is present
     if (param.table.columns) {
       param.table.columns.forEach((c) => {
@@ -1329,6 +1347,19 @@ export class TablesService {
       }
     }
 
+    // Same gate columnAdd applies; checked before the physical table exists.
+    for (const c of tableCreatePayLoad.columns ?? []) {
+      if (c.uidt !== UITypes.Lookup && c.uidt !== UITypes.Rollup) continue;
+      const relationColumnId = (c as LookupColumnReqType | RollupColumnReqType)
+        .fk_relation_column_id;
+      if (!relationColumnId) continue;
+      await this.columnsService.assertCanReadRelatedBase(
+        context,
+        relationColumnId,
+        param.req,
+      );
+    }
+
     tableCreatePayLoad.columns = await Promise.all(
       tableCreatePayLoad.columns
         // exclude alias columns from column list
@@ -1377,10 +1408,10 @@ export class TablesService {
           }
           return {
             ...props,
-            // never trust a client-supplied tree; it is rebuilt after insert
-            ...(c.uidt === UITypes.Formula
-              ? { parsed_tree: null, formula }
-              : {}),
+            // never trust a client-supplied tree (formula or rollup);
+            // it is rebuilt after insert or on read
+            parsed_tree: null,
+            ...(c.uidt === UITypes.Formula ? { formula } : {}),
             cdf: preservedCdf,
             unique:
               originalUnique !== undefined ? originalUnique : props.unique,

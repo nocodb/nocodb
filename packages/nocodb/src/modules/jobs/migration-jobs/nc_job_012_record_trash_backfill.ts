@@ -1,4 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
+import dayjs from 'dayjs';
+import utc from 'dayjs/plugin/utc';
 import debug from 'debug';
 import PQueue from 'p-queue';
 import { isDeletedCol, UITypes } from 'nocodb-sdk';
@@ -12,6 +14,8 @@ import {
   computeCleanupDueAt,
   parseTrashRetentionEnv,
 } from '~/helpers/trashHelpers';
+
+dayjs.extend(utc);
 
 /**
  * Backfill `nc_trash` with one record-type entry per pre-existing
@@ -315,10 +319,8 @@ export class RecordTrashBackfillMigration {
       for (const t of tuples) {
         const lmtVal = t[lmtCol.column_name];
         if (lmtVal == null) continue;
-        const deletedAtIso =
-          lmtVal instanceof Date
-            ? lmtVal.toISOString()
-            : new Date(lmtVal).toISOString();
+        // MySQL returns a zoneless UTC string.
+        const deletedAtIso = dayjs.utc(lmtVal).toISOString();
         const fkUserId = lmbCol ? t[lmbCol.column_name] ?? null : null;
         const resourceId = `${modelId}:${encodeEventId(
           fkUserId,
@@ -337,8 +339,8 @@ export class RecordTrashBackfillMigration {
           parent_id: modelId,
           parent_name: title,
           deleted_by: fkUserId,
-          deleted_at: deletedAtIso,
-          cleanup_due_at: cleanupDueAt,
+          deleted_at: ncMeta.formatDateTime(deletedAtIso),
+          cleanup_due_at: cleanupDueAt && ncMeta.formatDateTime(cleanupDueAt),
         });
       }
 

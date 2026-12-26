@@ -497,6 +497,11 @@ export const presetErrorCodexMap: Partial<
       'Two-factor authentication setup required for this workspace',
     code: 403,
   },
+  [NcErrorType.ERR_CLIENT_UPGRADE_REQUIRED]: {
+    message: () =>
+      'This version of the app is no longer supported. Please update it to continue',
+    code: 426,
+  },
   [NcErrorType.ERR_MAX_PAYLOAD_LIMIT_EXCEEDED]: {
     message: (limit: string) =>
       `Maximum ${limit} entities are allowed per request`,

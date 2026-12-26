@@ -3,6 +3,7 @@ import RedisMockCacheMgr from './RedisMockCacheMgr';
 import { isCacheBypassed } from './cacheBypassScope';
 import type { NcContext } from 'nocodb-sdk';
 import type CacheMgr from './CacheMgr';
+import type { Redis } from 'ioredis';
 import { CACHE_PREFIX, CacheGetType } from '~/utils/globals';
 import { getRedisURL } from '~/helpers/redisHelpers';
 
@@ -22,6 +23,11 @@ export default class NocoCache {
 
   public static get isCacheDisabled(): boolean {
     return this.cacheDisabled;
+  }
+
+  /** For what needs more than get and set. Undefined while the cache is off. */
+  public static get redis(): Redis | undefined {
+    return this.cacheDisabled ? undefined : this.client?.client;
   }
 
   public static async init() {
@@ -329,6 +335,20 @@ export default class NocoCache {
       `${this.prefix}:${cacheContext(context)}:${scope}`,
       subKeys,
       orderBy,
+    );
+  }
+
+  /** `getList` of each `subKeys` in `scope`, in two round trips. */
+  public static async getLists(
+    context: CacheContext,
+    scope: string,
+    subKeysList: string[][],
+  ): Promise<{ list: any[]; isNoneList: boolean }[]> {
+    if (this.cacheDisabled || isCacheBypassed())
+      return subKeysList.map(() => ({ list: [], isNoneList: false }));
+    const prefixed = `${this.prefix}:${cacheContext(context)}:${scope}`;
+    return this.client.getLists(
+      subKeysList.map((subKeys) => ({ scope: prefixed, subKeys })),
     );
   }
 

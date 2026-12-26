@@ -12,7 +12,7 @@
 /**
  * Workflow execution with full details
  */
-export interface WorkflowExecutionGetResponseV3Type {
+export type WorkflowExecutionV1V3Type = any & {
   /** Unique identifier for the execution */
   id: string;
   /** Unique identifier for the workflow */
@@ -50,46 +50,202 @@ export interface WorkflowExecutionGetResponseV3Type {
    * @format date-time
    */
   created_at?: string;
+};
+
+/**
+ * The `data` of one server-sent event. `step` events carry the step's seq as the event id.
+ */
+export type WorkflowRunStreamEventV3Type =
+  | {
+      type: any;
+      seq: number;
+      /** One step of a run. A step inside a loop has the loop's step as `parent_id` and its item index as `iteration`. */
+      step: WorkflowRunStepV3Type;
+    }
+  | {
+      type: any;
+      seq: number;
+      run: object;
+    }
+  | {
+      type: any;
+      seq: number;
+      /** A workflow run stored in the step format (`version: 2`). Its steps are paged from `GET .../executions/{executionId}/steps` or streamed from `GET .../executions/{executionId}/stream`. */
+      run: WorkflowRunV3Type;
+    }
+  | {
+      type: any;
+      seq: number;
+      /**
+       * Server time
+       * @format date-time
+       */
+      at: string;
+    };
+
+export interface WorkflowRunStepListV3Type {
+  list: WorkflowRunStepV3Type[];
+  /** Pass as `after_seq` for the next page; null on the last page */
+  next_after_seq: number | null;
 }
 
-export interface WorkflowExecutionListV3Type {
-  list: {
-    /** Unique identifier for the execution */
-    id: string;
-    /** Unique identifier for the workflow */
-    workflow_id: string;
-    /** Execution status. A new execution starts as `queued`; `completed`, `error`, `cancelled` and `skipped` are terminal. */
-    status:
-      | 'queued'
-      | 'running'
-      | 'waiting'
-      | 'paused'
-      | 'completed'
-      | 'error'
-      | 'cancelled'
-      | 'skipped';
-    /**
-     * Timestamp when the execution started
-     * @format date-time
-     */
-    started_at?: string | null;
-    /**
-     * Timestamp when the execution finished
-     * @format date-time
-     */
-    finished_at?: string | null;
-    /** The execution whose record write triggered this one; null when not triggered by a workflow */
-    parent_execution_id?: string | null;
-    /** Trigger hops (workflow or agent writes) that led to this execution; 0 when started by a person or a schedule */
-    execution_depth?: number;
-    /** ID of the person who started this execution: a manual run, retry, button click or record change. Null for schedules, webhooks, service accounts, agents and other workflows' writes. The execution still runs as the workflow's run-as identity. Below Creator, only executions the caller started are returned. */
-    triggered_by?: string | null;
-    /**
-     * Timestamp when the execution record was created
-     * @format date-time
-     */
-    created_at?: string;
+/**
+ * One step of a run. A step inside a loop has the loop's step as `parent_id` and its item index as `iteration`.
+ */
+export interface WorkflowRunStepV3Type {
+  id: string;
+  /** Run-wide and increasing; a step gets a new one each time it is written */
+  seq: number;
+  node_id: string;
+  parent_id: string | null;
+  iteration: number | null;
+  status: 'running' | 'success' | 'error' | 'skipped' | 'pending';
+  /** Epoch ms */
+  started_at?: number | null;
+  /** Epoch ms */
+  ended_at?: number | null;
+  input?: any;
+  output?: any;
+  error?: string | null;
+  /** Loop steps: iterations with at least one step so far */
+  child_count: number;
+  title?: string;
+  logs?: object[];
+  attempts?: object[];
+  /** e.g. AI token counts */
+  metrics?: Record<string, number>;
+  retryable?: boolean;
+  /** Loop steps: how many items the loop goes over */
+  total_iterations?: number;
+}
+
+/**
+ * A workflow run stored in the step format (`version: 2`). Its steps are paged from `GET .../executions/{executionId}/steps` or streamed from `GET .../executions/{executionId}/stream`.
+ */
+export interface WorkflowRunV3Type {
+  /** Unique identifier for the execution */
+  id: string;
+  /** Storage format of the run */
+  version: number;
+  /** Unique identifier for the workflow */
+  workflow_id: string;
+  base_id?: string;
+  status:
+    | 'queued'
+    | 'running'
+    | 'waiting'
+    | 'paused'
+    | 'completed'
+    | 'error'
+    | 'cancelled'
+    | 'skipped';
+  finished?: boolean;
+  /** @format date-time */
+  started_at?: string | null;
+  /** @format date-time */
+  finished_at?: string | null;
+  /**
+   * When a waiting run continues
+   * @format date-time
+   */
+  resume_at?: string | null;
+  /** Milliseconds from start to finish; null until the run has both */
+  duration_ms?: number | null;
+  /** @format date-time */
+  created_at?: string;
+  /** @format date-time */
+  updated_at?: string;
+  control?: 'pause' | 'cancel' | null;
+  /** The run this one retries */
+  retry_of_id?: string | null;
+  parent_execution_id?: string | null;
+  execution_depth?: number;
+  triggered_by?: string | null;
+  is_test?: boolean;
+  trigger?: {
+    node_id?: string | null;
+    /** What the trigger received */
+    inputs?: any;
+    /** The data the run started on, when it differs from `inputs` */
+    data?: any;
+  };
+  error?: {
+    code?: string | null;
+    message?: string | null;
+    /** The first failed step */
+    step_id?: string | null;
+    node_id?: string | null;
+  };
+  skip_reason?: string | null;
+  skipped_count?: number | null;
+  /** Seq of the run's latest step write; a stream resumes after it */
+  last_seq: number;
+  current_node_id?: string | null;
+  current_node_started_at?: number | null;
+  /** Where each loop the run is inside stands, outermost first */
+  active_loops?: {
+    node_id?: string;
+    step_id?: string | null;
+    index?: number;
+    total?: number | null;
   }[];
+  pending_retry?: object | null;
+  awaiting_run?: object | null;
+  hold?: object | null;
+  /** Get only: the graph the run executes, with its trigger */
+  workflow_data?: object;
+}
+
+/**
+ * A workflow execution. Runs stored in the step format carry `version: 2` and are a `WorkflowRun` whose steps are read from the steps endpoint; other runs carry their whole state in `execution_data`.
+ */
+export type WorkflowExecutionGetResponseV3Type =
+  | WorkflowExecutionV1V3Type
+  | WorkflowRunV3Type;
+
+/**
+ * A run in the original format, without `version`
+ */
+export type WorkflowExecutionListItemV3Type = any & {
+  /** Unique identifier for the execution */
+  id: string;
+  /** Unique identifier for the workflow */
+  workflow_id: string;
+  /** Execution status. A new execution starts as `queued`; `completed`, `error`, `cancelled` and `skipped` are terminal. */
+  status:
+    | 'queued'
+    | 'running'
+    | 'waiting'
+    | 'paused'
+    | 'completed'
+    | 'error'
+    | 'cancelled'
+    | 'skipped';
+  /**
+   * Timestamp when the execution started
+   * @format date-time
+   */
+  started_at?: string | null;
+  /**
+   * Timestamp when the execution finished
+   * @format date-time
+   */
+  finished_at?: string | null;
+  /** The execution whose record write triggered this one; null when not triggered by a workflow */
+  parent_execution_id?: string | null;
+  /** Trigger hops (workflow or agent writes) that led to this execution; 0 when started by a person or a schedule */
+  execution_depth?: number;
+  /** ID of the person who started this execution: a manual run, retry, button click or record change. Null for schedules, webhooks, service accounts, agents and other workflows' writes. The execution still runs as the workflow's run-as identity. Below Creator, only executions the caller started are returned. */
+  triggered_by?: string | null;
+  /**
+   * Timestamp when the execution record was created
+   * @format date-time
+   */
+  created_at?: string;
+};
+
+export interface WorkflowExecutionListV3Type {
+  list: (WorkflowExecutionListItemV3Type | WorkflowRunV3Type)[];
 }
 
 /**
@@ -9541,6 +9697,88 @@ export interface ScriptType {
   /** Creation time */
   created_at?: string;
 }
+
+/**
+ * A workflow run stored in the step format (`version: 2`), as the run list, run get and socket messages return it. Runs without `version` keep their state in `execution_data`.
+ */
+export interface WorkflowRunType {
+  id: string;
+  version: number;
+  workflow_id: string;
+  fk_workflow_id?: string;
+  status: string;
+  finished?: boolean;
+  started_at?: string | null;
+  finished_at?: string | null;
+  resume_at?: string | null;
+  duration_ms?: number | null;
+  trigger?: object | null;
+  error?: object | null;
+  skip_reason?: string | null;
+  skipped_count?: number | null;
+  last_seq: number;
+  current_node_id?: string | null;
+  current_node_started_at?: number | null;
+  active_loops?: object[];
+  pending_retry?: object | null;
+  awaiting_run?: object | null;
+  hold?: object | null;
+  workflow_data?: object;
+}
+
+/**
+ * One step of a version-2 run; `parent_id` is the loop step whose iteration holds it.
+ */
+export interface WorkflowRunStepType {
+  id: string;
+  seq: number;
+  node_id: string;
+  parent_id?: string | null;
+  iteration?: number | null;
+  status: string;
+  started_at?: number | null;
+  ended_at?: number | null;
+  input?: any;
+  output?: any;
+  error?: string | null;
+  child_count: number;
+}
+
+export interface WorkflowRunStepListType {
+  list: WorkflowRunStepType[];
+  next_after_seq: number | null;
+}
+
+/**
+ * The `data` of one event of a run's stream (`GET /api/v2/internal/{workspaceId}/{baseId}/workflows/{workflowId}/executions/{executionId}/stream`). `step` events carry the step's seq as the event id; `heartbeat` carries none, so Last-Event-ID stays on the last step.
+ */
+export type WorkflowRunStreamEventType =
+  | {
+      type: any;
+      seq: number;
+      /** One step of a version-2 run; `parent_id` is the loop step whose iteration holds it. */
+      step: WorkflowRunStepType;
+    }
+  | {
+      type: any;
+      seq: number;
+      run: object;
+    }
+  | {
+      type: any;
+      seq: number;
+      /** A workflow run stored in the step format (`version: 2`), as the run list, run get and socket messages return it. Runs without `version` keep their state in `execution_data`. */
+      run: WorkflowRunType;
+    }
+  | {
+      type: any;
+      seq: number;
+      /**
+       * Server time
+       * @format date-time
+       */
+      at: string;
+    };
 
 /**
  * Model for Workflow

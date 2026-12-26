@@ -269,12 +269,20 @@ export class NcError {
     return NcError._.insufficientPrivilege(message, args);
   }
 
-  static sourceDataReadOnly(name: string): never {
-    return NcError.forbidden(`Source '${name}' is read-only`);
+  static sourceDataReadOnly(name?: string): never {
+    return NcError.forbidden(
+      name
+        ? `Source '${name}' is read-only`
+        : 'The default source is read-only',
+    );
   }
 
-  static sourceMetaReadOnly(name: string): never {
-    return NcError.forbidden(`Source '${name}' schema is read-only`);
+  static sourceMetaReadOnly(name?: string): never {
+    return NcError.forbidden(
+      name
+        ? `Source '${name}' schema is read-only`
+        : 'The default source schema is read-only',
+    );
   }
 
   static integrationNotFound(id: string, args?: NcErrorArgs): never {

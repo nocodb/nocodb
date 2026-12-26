@@ -3303,7 +3303,8 @@ class PGClient extends KnexClient {
       defaultValue !== '' &&
       (['json', 'jsonb'].includes(n.dt) || [UITypes.JSON].includes(n.uidt))
     ) {
-      if (!defaultValue.startsWith("'")) {
+      // knex quotes a value containing a backslash as E'...'
+      if (!/^\s*E?'/.test(defaultValue)) {
         defaultValue = `'${defaultValue}'`;
       }
       defaultValue = `${defaultValue}::json`;

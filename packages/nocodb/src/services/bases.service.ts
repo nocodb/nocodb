@@ -24,6 +24,7 @@ import type {
 import type { Request } from 'express';
 import type { NcContext, NcRequest } from '~/interface/config';
 import { getDOMPurify } from '~/helpers/domPurify';
+import { pickBasePrefix } from '~/helpers/basePrefix';
 import { AppHooksService } from '~/services/app-hooks/app-hooks.service';
 import { populateMeta, validatePayload } from '~/helpers';
 import { NcError } from '~/helpers/catchError';
@@ -45,8 +46,6 @@ import { TablesService } from '~/services/tables.service';
 import { stringifyMetaProp } from '~/utils/modelUtils';
 import NocoSocket from '~/socket/NocoSocket';
 import { applyUserBaseOrder } from '~/helpers/baseUserOrder';
-
-const nanoid = customAlphabet('1234567890abcdefghijklmnopqrstuvwxyz_', 4);
 
 @Injectable()
 export class BasesService {
@@ -301,8 +300,6 @@ export class BasesService {
     baseBody.id = baseId;
 
     if (!baseBody.external) {
-      const ranId = nanoid();
-      baseBody.prefix = `nc_${ranId}__`;
       baseBody.is_meta = true;
       const dataConfig = await Noco.getConfig()?.meta?.db;
 
@@ -373,6 +370,8 @@ export class BasesService {
         // downstream dispatchers (`getSingleQueryReadFn`,
         // `DataOptService.read`) would route to the wrong dialect path.
         const db = await NcConnectionMgrv2.getDataConfig();
+        // These tables share the data DB with every other base's, told apart by the prefix.
+        baseBody.prefix = await pickBasePrefix(Noco.ncMeta.knex);
         baseBody.sources = [
           {
             type: db?.client as BaseReqType['type'],

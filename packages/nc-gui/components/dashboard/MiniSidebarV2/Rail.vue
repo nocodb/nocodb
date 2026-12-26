@@ -62,7 +62,7 @@ const { isAgentsOffered } = storeToRefs(useAgentStore())
 
 const { isAppsEnabled } = storeToRefs(useAppStore())
 
-const { openAppsHome, appsHomeRoute } = useAppsEntry()
+const { enterAiApp, baseAiApp } = useAppsEntry()
 
 const {
   blockAiChat,
@@ -82,8 +82,10 @@ const {
 // them where they'd be a pure upsell (blocked tier) — not via `showEEFeatures`.
 const showWorkflowsNav = computed(() => isEeUI && showUpgradeSurface(blockWorkflows.value))
 
-// One tile for AI and classic apps; it stays while either is reachable (classic via its upsell).
-const showAppsNav = computed(() => isEeUI && (isAppsEnabled.value || showUpgradeSurface(hideInterfaces.value)))
+const showAppsNav = computed(() => isEeUI && isAppsEnabled.value)
+
+// Stays visible below the tier — clicking upsells instead.
+const showInterfacesNav = computed(() => isEeUI && showUpgradeSurface(hideInterfaces.value))
 
 const isBookmarksFlyoutOpen = ref(false)
 
@@ -168,7 +170,7 @@ const onBackToWorkspace = (e: MouseEvent) => {
   navigateTo(path)
 }
 
-const onTabNewTabClick = (tabKey: 'workflows' | 'apps') => {
+const onTabNewTabClick = (tabKey: 'workflows' | 'apps' | 'interfaces') => {
   const basePath = getBasePath()
   if (!basePath) return
 
@@ -181,15 +183,19 @@ const onTabNewTabClick = (tabKey: 'workflows' | 'apps') => {
     return openInNewTab(`${basePath}/workflows`)
   }
 
-  if (hideInterfaces.value && !isAppsEnabled.value) {
-    showUpgradeForInterfaceFeature(PlanFeatureTypes.FEATURE_INTERFACES, 'minisidebar-apps')
-    return
+  if (tabKey === 'interfaces') {
+    if (hideInterfaces.value) {
+      showUpgradeForInterfaceFeature(PlanFeatureTypes.FEATURE_INTERFACES, 'minisidebar-interfaces')
+      return
+    }
+
+    return openInNewTab(`${basePath}/interfaces`)
   }
 
+  // `/apps` resolves to the base's AI app; a base without one opens Classic Apps instead.
   const baseId = (route.value.params.baseId as string) || resolvedProject.value?.id
-  const appsRoute = baseId ? appsHomeRoute(baseId, (route.value.params.typeOrId as string) || activeWorkspaceId.value) : undefined
 
-  if (appsRoute) return openInNewTab(appsRoute)
+  return openInNewTab(baseAiApp(baseId) ? `${basePath}/apps` : `${basePath}/interfaces`)
 }
 
 const onRailItemClick = (item: NavItem, e: MouseEvent) => {
@@ -243,18 +249,20 @@ const onTabClick = async (tabKey: string) => {
       return
     }
     await navigateTo(`${basePath}/agents`)
-  } else if (tabKey === 'apps') {
-    // Nothing to open below the tier: upsell instead of navigating (mirrors bookmarks)
-    if (hideInterfaces.value && !isAppsEnabled.value) {
-      showUpgradeForInterfaceFeature(PlanFeatureTypes.FEATURE_INTERFACES, 'minisidebar-apps')
+  } else if (tabKey === 'interfaces') {
+    // Below the tier: upsell instead of navigating (mirrors bookmarks)
+    if (hideInterfaces.value) {
+      showUpgradeForInterfaceFeature(PlanFeatureTypes.FEATURE_INTERFACES, 'minisidebar-interfaces')
       return
     }
 
+    await navigateTo(`${basePath}/interfaces`)
+  } else if (tabKey === 'apps') {
     const baseId = (route.value.params.baseId as string) || resolvedProject.value?.id
     if (!baseId) return
 
-    // The route decides the tab.
-    await openAppsHome({ baseId, workspaceId: (route.value.params.typeOrId as string) || activeWorkspaceId.value })
+    // The base's AI app: created on first use for a builder, opened after. The route decides the tab.
+    await enterAiApp({ baseId })
     return
   } else {
     await navigateTo(basePath)
@@ -311,10 +319,8 @@ useEventListener(document, 'keydown', (e: KeyboardEvent) => {
 // Only a slug the nav knows counts — `?settings=true` belongs to the agent panel.
 const isBaseSettingsOpen = computed(() => !!resolveBaseSettingsTab(route.value.query.settings))
 
-// Lit on every AI and classic app route, edit and preview; base settings over an app lights Settings.
-const isAppsRouteActive = computed(
-  () => ['interfaces', 'app'].includes(activeSidebarTab.value) && !isChatFullScreen.value && !isBaseSettingsOpen.value,
-)
+// The tile's key is `apps`, the tab `app`, so the default match misses it; base settings over an app lights Settings.
+const isAppsRouteActive = computed(() => activeSidebarTab.value === 'app' && !isChatFullScreen.value && !isBaseSettingsOpen.value)
 
 // ── Main nav items (add/remove/reorder here) ──
 const mainItems = computed<NavItem[]>(() =>
@@ -351,8 +357,23 @@ const mainItems = computed<NavItem[]>(() =>
               },
             ]
           : []),
-        // AI apps and classic apps (formerly Interfaces) share one tile. Paid-only, but
-        // the entry stays visible below the tier — clicking upsells (onTabClick) instead.
+        // Paid-only, but the entry stays visible below the tier — clicking upsells (onTabClick) instead.
+        ...(showInterfacesNav.value
+          ? [
+              {
+                key: 'interfaces',
+                icon: 'ncLayout',
+                label: t('labels.railClassicApps'),
+                disabled:
+                  !hasAvailableBases.value ||
+                  !isUIAllowed('interfaceList', {
+                    roles: resolvedProject.value?.project_role || extractBaseRoleFromWorkspaceRole(workspaceRoles.value),
+                  }),
+                onClick: () => onTabClick('interfaces'),
+                onNewTabClick: () => onTabNewTabClick('interfaces'),
+              },
+            ]
+          : []),
         ...(showAppsNav.value
           ? [
               {
@@ -360,12 +381,7 @@ const mainItems = computed<NavItem[]>(() =>
                 icon: 'ncApp',
                 label: t('objects.apps'),
                 active: isAppsRouteActive.value,
-                disabled:
-                  !hasAvailableBases.value ||
-                  (!isAppsEnabled.value &&
-                    !isUIAllowed('interfaceList', {
-                      roles: resolvedProject.value?.project_role || extractBaseRoleFromWorkspaceRole(workspaceRoles.value),
-                    })),
+                disabled: !hasAvailableBases.value,
                 onClick: () => onTabClick('apps'),
                 onNewTabClick: () => onTabNewTabClick('apps'),
               },
@@ -418,6 +434,54 @@ watch(
   },
   { immediate: true },
 )
+
+// One pill slides to the active main tile; the tiles' own indicators are hidden meanwhile.
+const railItemsWrapRef = ref<HTMLElement | null>(null)
+
+const railPill = reactive({ top: 0, edge: 0, visible: false, animate: false })
+
+const railItemKeys = computed(() => railItems.value.map((item) => item.key).join())
+
+const activeRailItemKey = computed(
+  () =>
+    railItems.value.find(
+      (item) => item.active ?? (activeSidebarTab.value === item.key && !isChatFullScreen.value && !isBaseSettingsOpen.value),
+    )?.key,
+)
+
+function updateRailPill() {
+  const wrap = railItemsWrapRef.value
+  const item = wrap?.querySelector<HTMLElement>('.nc-rail-item.active')
+  const chip = item?.querySelector<HTMLElement>('.nc-rail-item-chip')
+
+  if (!wrap || !item || !chip) {
+    railPill.visible = false
+    railPill.animate = false
+    return
+  }
+
+  const wrapRect = wrap.getBoundingClientRect()
+  // The tile's full-width wrapper, so the pill sits flush with the rail edge as each tile's own indicator does.
+  const itemRect = (item.offsetParent ?? item).getBoundingClientRect()
+  const chipRect = chip.getBoundingClientRect()
+
+  railPill.top = chipRect.top - wrapRect.top + chipRect.height / 2
+  railPill.edge = isRtl.value ? wrapRect.right - itemRect.right : itemRect.left - wrapRect.left
+
+  if (railPill.visible) return
+
+  // First placement jumps; only moves after it slide.
+  railPill.visible = true
+  requestAnimationFrame(() => {
+    railPill.animate = true
+  })
+}
+
+watch([activeRailItemKey, railItemKeys], updateRailPill, { flush: 'post' })
+
+useResizeObserver(railItemsWrapRef, updateRailPill)
+
+onMounted(updateRailPill)
 
 const handleOpenBookmarkPanel = () => {
   if (isEEFeatureBlocked.value) {
@@ -472,33 +536,40 @@ useSidebarCommands({
     <DashboardMiniSidebarV2AppTiles v-if="showAppOnlyInstallTile" variant="rail" />
 
     <!-- Main nav items: drag to reorder -->
-    <Draggable
-      v-if="railItems.length"
-      :model-value="railItems"
-      item-key="key"
-      class="nc-rail-items"
-      ghost-class="nc-rail-item-ghost"
-      :disabled="isMobileMode"
-      data-testid="nc-rail-items"
-      @change="onRailItemMoved"
-    >
-      <template #item="{ element: item }">
-        <div class="w-full">
-          <DashboardMiniSidebarV2AppsMovedTip :enabled="item.key === 'apps'">
-            <DashboardMiniSidebarV2RailItem
-              :icon="item.icon"
-              :label="item.label"
-              :panel-key="item.key"
-              :active="item.active ?? (activeSidebarTab === item.key && !isChatFullScreen && !isBaseSettingsOpen)"
-              :disabled="item.disabled"
-              :has-alert="item.hasAlert"
-              @click="onRailItemClick(item, $event)"
-              @middle-click="item.onNewTabClick?.()"
-            />
-          </DashboardMiniSidebarV2AppsMovedTip>
-        </div>
-      </template>
-    </Draggable>
+    <div v-if="railItems.length" ref="railItemsWrapRef" class="nc-rail-items-wrap">
+      <span
+        class="nc-rail-pill"
+        :class="{ 'is-visible': railPill.visible, 'is-animated': railPill.animate }"
+        :style="{ top: `${railPill.top}px`, [isRtl ? 'right' : 'left']: `${railPill.edge}px` }"
+      />
+
+      <Draggable
+        :model-value="railItems"
+        item-key="key"
+        class="nc-rail-items"
+        ghost-class="nc-rail-item-ghost"
+        :disabled="isMobileMode"
+        data-testid="nc-rail-items"
+        @change="onRailItemMoved"
+      >
+        <template #item="{ element: item }">
+          <div class="w-full">
+            <DashboardMiniSidebarV2AppsMovedTip :enabled="item.key === 'interfaces'">
+              <DashboardMiniSidebarV2RailItem
+                :icon="item.icon"
+                :label="item.label"
+                :panel-key="item.key"
+                :active="item.active ?? (activeSidebarTab === item.key && !isChatFullScreen && !isBaseSettingsOpen)"
+                :disabled="item.disabled"
+                :has-alert="item.hasAlert"
+                @click="onRailItemClick(item, $event)"
+                @middle-click="item.onNewTabClick?.()"
+              />
+            </DashboardMiniSidebarV2AppsMovedTip>
+          </div>
+        </template>
+      </Draggable>
+    </div>
 
     <NcDivider
       v-if="mainItems.length && !isActiveBaseAppOnlyInstall && !isTemplatesPageOpened"
@@ -595,6 +666,40 @@ useSidebarCommands({
 
 .nc-rail-items {
   @apply flex flex-col gap-2 items-center w-full;
+}
+
+.nc-rail-items-wrap {
+  @apply relative w-full;
+
+  :deep(.nc-rail-item-indicator) {
+    @apply hidden;
+  }
+}
+
+.nc-rail-pill {
+  @apply absolute left-0 w-[4px] h-[22px] -translate-y-1/2 opacity-0 pointer-events-none rounded-r-[3px] bg-nc-content-brand;
+
+  &.is-visible {
+    @apply opacity-100;
+  }
+
+  &.is-animated {
+    transition: top 0.25s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.2s;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &.is-animated {
+      transition: none;
+    }
+  }
+
+  @media (pointer: coarse) {
+    @apply h-[24px];
+  }
+}
+
+:global(.rtl) .nc-rail-pill {
+  border-radius: 3px 0 0 3px;
 }
 
 .nc-rail-item-ghost {

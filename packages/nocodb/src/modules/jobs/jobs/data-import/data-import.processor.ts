@@ -23,15 +23,19 @@ import type {
 } from 'nocodb-sdk';
 import type { DataImportJobData } from '~/interface/Jobs';
 import type { NcContext } from '~/interface/config';
+import type Column from '~/models/Column';
 import type { IBaseModelSqlV2 } from '~/db/IBaseModelSqlV2';
 import type { BaseModelSqlv2 } from '~/db/BaseModelSqlv2';
+import type { NewSelectOptions } from '~/modules/jobs/jobs/data-import/select-options';
 import { isDataConversionError } from '~/helpers/db-error/utils';
 import { describeRowError } from '~/modules/jobs/jobs/data-import/error-formatter';
+import { extractNotNullColumnName } from '~/helpers/notNullConstraintErrorHandler';
 import {
   deleteImportAttachment,
   openImportAttachmentStream,
 } from '~/modules/jobs/jobs/data-import/attachment-stream';
 import { getImportHandler } from '~/modules/jobs/jobs/data-import/handlers';
+import { ImportSelectGuard } from '~/modules/jobs/jobs/data-import/select-options';
 import { assertImportSchemaPermission } from '~/modules/jobs/jobs/data-import/schema-permission';
 import { formatExcelDate } from '~/modules/jobs/jobs/data-import/handlers/excel-import.handler';
 import { JobsLogService } from '~/modules/jobs/jobs/jobs-log.service';
@@ -71,7 +75,9 @@ import {
 
 const BATCH_SIZE = 1000;
 const MAX_ERROR_SAMPLES = 1000;
-const MAX_SYSTEM_ERRORS = 20;
+// Read at runtime; the env override is for tests, to reach the limit with few rows.
+const getMaxSystemErrors = () =>
+  Math.max(1, +process.env.NC_DATA_IMPORT_MAX_SYSTEM_ERRORS || 20);
 /** Distinct display values resolved per related-table lookup query. */
 const LINK_RESOLVE_CHUNK = 200;
 /** Parent rows linked in parallel during the link phase. */
@@ -101,7 +107,23 @@ const ROW_LEVEL_ERRORS = new Set<NcErrorType>([
   NcErrorType.ERR_INVALID_VALUE_FOR_FIELD,
   NcErrorType.ERR_INVALID_JSON,
   NcErrorType.ERR_INVALID_ATTACHMENT_JSON,
+  // A required (NOT NULL) column left empty, e.g. a select value left out.
+  NcErrorType.ERR_REQUIRED_FIELD_MISSING,
 ]);
+
+/** A required (NOT NULL) column left empty. */
+function isRequiredFieldError(err: unknown): boolean {
+  if (
+    err instanceof NcBaseErrorv2 &&
+    err.error === NcErrorType.ERR_REQUIRED_FIELD_MISSING
+  ) {
+    return true;
+  }
+  return (
+    extractNotNullColumnName(err) !== undefined ||
+    extractNotNullColumnName((err as { cause?: unknown })?.cause) !== undefined
+  );
+}
 
 /**
  * A batch error the per-row retry can isolate. On mux sources the driver error
@@ -111,9 +133,12 @@ export function isRowLevelImportError(err: unknown): boolean {
   if (err instanceof NcBaseErrorv2 && ROW_LEVEL_ERRORS.has(err.error)) {
     return true;
   }
+  const cause = (err as { cause?: unknown })?.cause;
   return (
     isDataConversionError(err) ||
-    isDataConversionError((err as { cause?: unknown })?.cause)
+    isDataConversionError(cause) ||
+    extractNotNullColumnName(err) !== undefined ||
+    extractNotNullColumnName(cause) !== undefined
   );
 }
 
@@ -186,6 +211,8 @@ interface SheetResult {
   valuesUnmatched: number;
   /** Links that matched a record but failed to attach (addLinks threw). */
   linksFailed: number;
+  /** Select values left out because they aren't options of their field. */
+  selectValuesSkipped: number;
   errors: Array<{ row: number; error: string }>;
 }
 
@@ -315,6 +342,10 @@ export class DataImportProcessor {
         0,
       );
       const linksFailed = results.reduce((s, r) => s + r.linksFailed, 0);
+      const selectValuesSkipped = results.reduce(
+        (s, r) => s + r.selectValuesSkipped,
+        0,
+      );
       const errorsCount = results.reduce((s, r) => s + r.errors.length, 0);
       const sampleError = results
         .flatMap((r) => r.errors)
@@ -335,6 +366,7 @@ export class DataImportProcessor {
           linksCreated,
           valuesUnmatched,
           linksFailed,
+          selectValuesSkipped,
           errorsCount,
           tableIds: results.map((r) => r.tableId),
           ...(sampleError ? { sampleError } : {}),
@@ -346,7 +378,10 @@ export class DataImportProcessor {
           (linksCreated || valuesUnmatched || linksFailed
             ? `, ${linksCreated} links created, ${valuesUnmatched} unmatched` +
               (linksFailed ? `, ${linksFailed} failed to link.` : '.')
-            : '.'),
+            : '.') +
+          (selectValuesSkipped
+            ? ` ${selectValuesSkipped} select value(s) weren't field options and were left out.`
+            : ''),
         true,
       );
 
@@ -356,6 +391,7 @@ export class DataImportProcessor {
         linksCreated,
         valuesUnmatched,
         linksFailed,
+        selectValuesSkipped,
         sheets: results,
       };
     } catch (e) {
@@ -566,6 +602,7 @@ export class DataImportProcessor {
         linksCreated: 0,
         valuesUnmatched: 0,
         linksFailed: 0,
+        selectValuesSkipped: 0,
         errors: [],
       };
     }
@@ -592,6 +629,7 @@ export class DataImportProcessor {
       model,
       colMap,
       ltarColMap,
+      createdColumnIds: new Set([...createdColumns.values()].map((c) => c.id)),
       req,
       log,
     }).finally(releaseSearchIndex);
@@ -614,6 +652,7 @@ export class DataImportProcessor {
       linksCreated: stats.linksCreated,
       valuesUnmatched: stats.valuesUnmatched,
       linksFailed: stats.linksFailed,
+      selectValuesSkipped: stats.selectValuesSkipped,
       errors: stats.errors.slice(0, 100),
     };
   }
@@ -733,6 +772,8 @@ export class DataImportProcessor {
     model: Model;
     colMap: Record<string, ColumnMapEntry>;
     ltarColMap: Record<string, LtarColMapEntry>;
+    /** Columns this import created on an existing table. */
+    createdColumnIds: Set<string>;
     req: NcRequest;
     log: (msg: string, verbose?: boolean) => void;
   }) {
@@ -749,9 +790,34 @@ export class DataImportProcessor {
       model,
       colMap,
       ltarColMap,
+      createdColumnIds,
       req,
       log,
     } = params;
+
+    let baseModel: IBaseModelSqlV2 | undefined;
+    const getBaseModel = async () =>
+      (baseModel ??= await Model.getBaseModelSQL(context, {
+        model,
+        dbDriver: await NcConnectionMgrv2.get(
+          await Source.get(context, model.source_id),
+        ),
+      }));
+
+    // Fields this import created took their options from a sample of the file,
+    // so the rest of the file may add more; existing fields only take new
+    // options when the user allowed it.
+    const selectGuard = await ImportSelectGuard.create(
+      Object.values(colMap).map((m) => ({
+        destCn: m.destCn,
+        col: m.col as Column,
+      })),
+      (col) =>
+        !!options.typecast ||
+        !options.importDataOnly ||
+        createdColumnIds.has(col.id),
+      getBaseModel,
+    );
 
     const readStream = await openImportAttachmentStream(
       importType,
@@ -820,6 +886,7 @@ export class DataImportProcessor {
       linksCreated: 0,
       valuesUnmatched: 0,
       linksFailed: 0,
+      selectValuesSkipped: 0,
       errors: [] as Array<{ row: number; error: string }>,
     };
     let batch: Record<string, any>[] = [];
@@ -834,6 +901,9 @@ export class DataImportProcessor {
     const linkAccum = new Map<string, LinkAccumEntry[]>();
     // Parallel to `batch`: each entry is the row's [colId, values][] or null.
     let batchLtar: Array<Array<[string, string[]]> | null> = [];
+    // Parallel to `batch`: each row's select values left out (counted once it
+    // lands) and new options (added once it lands).
+    let batchSelect: Array<ReturnType<ImportSelectGuard['apply']>> = [];
     // Number of {pk, values} entries currently held in `linkAccum` — drives the
     // periodic flush so memory stays bounded on large imports.
     let pendingLinkRows = 0;
@@ -848,21 +918,17 @@ export class DataImportProcessor {
     // written them, so listeners see the links. Other rows fire on insert.
     const deferHooks = !skipHooks && hasLtar;
     let deferredHookPks: (string | number)[] = [];
-    let hookModel: IBaseModelSqlV2 | undefined;
 
-    const fireInsertHooks = async (pks: (string | number)[]) => {
-      if (!deferHooks || !pks.length) return;
+    // dispatchInsertHooks reads rows back by pk, so a pk-less table can't defer.
+    const hasPk = !!model.primaryKeys?.length;
+
+    const dispatchHooks = async (pks: (string | number)[]) => {
+      if (!pks.length) return;
       // The rows are committed; a hook failure must not fail the import, and
       // one failing chunk must not skip the chunks after it.
       for (const chunk of chunkArray(pks.map(String), BATCH_SIZE)) {
         try {
-          hookModel ??= await Model.getBaseModelSQL(context, {
-            model,
-            dbDriver: await NcConnectionMgrv2.get(
-              await Source.get(context, model.source_id),
-            ),
-          });
-          await hookModel.dispatchInsertHooks(chunk, req);
+          await (await getBaseModel()).dispatchInsertHooks(chunk, req);
         } catch (e: any) {
           this.logger.error(
             `after-insert hooks failed on import for model ${model.id}: ${e?.message}`,
@@ -870,6 +936,10 @@ export class DataImportProcessor {
           );
         }
       }
+    };
+
+    const fireInsertHooks = async (pks: (string | number)[]) => {
+      if (deferHooks) await dispatchHooks(pks);
     };
 
     const fireDeferredInsertHooks = async () => {
@@ -929,21 +999,42 @@ export class DataImportProcessor {
       }
     };
 
-    const insert = (
+    const insert = async (
       rows: Record<string, any>[],
       onInsertedPks?: (pks: (string | number)[]) => void,
-    ) =>
-      this.bulkDataService.bulkDataInsert(context, {
-        baseName: baseId,
-        tableName: tableId,
-        body: rows,
-        cookie: req,
-        skip_hooks: skipHooks || deferHooks,
-        raw: true,
-        skipPayloadLimit: true,
-        ...(options.typecast ? { typecast: 'true' } : {}),
-        ...(onInsertedPks ? { onInsertedPks } : {}),
-      });
+      deferBatchHooks = false,
+    ) => {
+      // When pks are captured, bulkInsert (EE) reports them once the rows are
+      // committed: a later step failing (search index, stats) must not count
+      // them as failed. Batches that capture no pks keep the old behaviour.
+      let committed = false;
+      try {
+        await this.bulkDataService.bulkDataInsert(context, {
+          baseName: baseId,
+          tableName: tableId,
+          body: rows,
+          cookie: req,
+          skip_hooks: skipHooks || deferHooks || deferBatchHooks,
+          raw: true,
+          skipPayloadLimit: true,
+          ...(options.typecast ? { typecast: 'true' } : {}),
+          ...(onInsertedPks
+            ? {
+                onInsertedPks: (pks: (string | number)[]) => {
+                  committed = true;
+                  onInsertedPks(pks);
+                },
+              }
+            : {}),
+        });
+      } catch (e: any) {
+        if (!committed) throw e;
+        this.logger.error(
+          `Import insert failed after its rows were committed: ${e?.message}`,
+          e?.stack,
+        );
+      }
+    };
 
     const progressKey = spec.tableName || tableName;
 
@@ -964,24 +1055,44 @@ export class DataImportProcessor {
       if (!batch.length) return;
       const pending = batch;
       const pendingLtar = batchLtar;
+      const pendingSelect = batchSelect;
       batch = [];
       batchLtar = [];
+      batchSelect = [];
+      const batchStartRow = processedRows - pending.length + 1;
+      // Rows that landed with values that aren't options yet.
+      const landedNew: NewSelectOptions[] = [];
+      // Hooks see the new options: they fire once those are added.
+      const deferForOptions =
+        !skipHooks &&
+        !deferHooks &&
+        hasPk &&
+        pendingSelect.some((sel) => sel.newOptions);
+      const capturePks = hasLtar || deferForOptions;
+      // Pks whose insert hooks fire after the options are added.
+      const hookPks: (string | number)[] = [];
 
       try {
         let insertedPks: (string | number)[] = [];
         await insert(
           pending,
-          hasLtar ? (pks) => (insertedPks = pks) : undefined,
+          capturePks ? (pks) => (insertedPks = pks) : undefined,
+          deferForOptions,
         );
         stats.rowsInserted += pending.length;
+        if (deferForOptions) hookPks.push(...insertedPks);
+        for (let i = 0; i < pending.length; i++) {
+          stats.selectValuesSkipped += pendingSelect[i].removed;
+          if (pendingSelect[i].newOptions) {
+            landedNew.push(pendingSelect[i].newOptions);
+          }
+        }
         if (hasLtar) {
           // PG `returning` / mysql-sqlite one-by-one keep insertion order, so
           // insertedPks[i] corresponds to pending[i].
-          const fireNow: (string | number)[] = [];
           for (let i = 0; i < pendingLtar.length; i++) {
-            accumulateRow(insertedPks[i], pendingLtar[i], fireNow);
+            accumulateRow(insertedPks[i], pendingLtar[i], hookPks);
           }
-          await fireInsertHooks(fireNow);
         }
       } catch (err: any) {
         this.logger.error(
@@ -990,7 +1101,6 @@ export class DataImportProcessor {
         );
 
         const isRowLevel = isRowLevelImportError(err);
-        const batchStartRow = processedRows - pending.length + 1;
         if (!isRowLevel) {
           stats.rowsFailed += pending.length;
           // Surface the underlying message (DB constraint text, etc.) once
@@ -1002,24 +1112,38 @@ export class DataImportProcessor {
               error: describeRowError(err),
             });
           }
-          if (++systemErrorCount >= MAX_SYSTEM_ERRORS) throw err;
+          if (++systemErrorCount >= getMaxSystemErrors()) throw err;
           return;
         }
 
         // Retry one-by-one so well-formed rows in the batch still make it in.
-        const fireNow: (string | number)[] = [];
+        const insertedBefore = stats.rowsInserted;
+        // Rows that failed on a missing required value, and one such error: the
+        // reason a stop reports.
+        let requiredFailed = 0;
+        let requiredErr: unknown;
         for (let i = 0; i < pending.length; i++) {
           try {
             let rowPk: string | number | undefined;
             await insert(
               [pending[i]],
-              hasLtar ? (pks) => (rowPk = pks[0]) : undefined,
+              capturePks ? (pks) => (rowPk = pks[0]) : undefined,
+              deferForOptions,
             );
             stats.rowsInserted += 1;
-            if (hasLtar && rowPk !== undefined) {
-              accumulateRow(rowPk, pendingLtar[i], fireNow);
+            stats.selectValuesSkipped += pendingSelect[i].removed;
+            if (pendingSelect[i].newOptions) {
+              landedNew.push(pendingSelect[i].newOptions);
+            }
+            if (rowPk !== undefined) {
+              if (hasLtar) accumulateRow(rowPk, pendingLtar[i], hookPks);
+              else if (deferForOptions) hookPks.push(rowPk);
             }
           } catch (rowErr) {
+            if (isRequiredFieldError(rowErr)) {
+              requiredFailed++;
+              requiredErr ??= rowErr;
+            }
             stats.rowsFailed += 1;
             if (stats.errors.length < MAX_ERROR_SAMPLES) {
               // Pass the row so the formatter can match an embedded value
@@ -1031,7 +1155,46 @@ export class DataImportProcessor {
             }
           }
         }
-        await fireInsertHooks(fireNow);
+
+        // A batch that lands no row on retry, mostly because rows miss a
+        // required value, counts as a failed batch, as before such errors were
+        // retried: a file missing the value on most rows stops after the limit.
+        // (The batch error itself may be another row's, e.g. a bad number.)
+        if (
+          stats.rowsInserted === insertedBefore &&
+          requiredFailed * 2 > pending.length &&
+          ++systemErrorCount >= getMaxSystemErrors()
+        ) {
+          // Report the missing value, not the batch error (maybe another row's).
+          throw requiredErr;
+        }
+      }
+
+      // Only now: a refused insert must leave the fields' options unchanged.
+      let optionsError: any;
+      try {
+        await selectGuard.addOptions(landedNew);
+      } catch (optErr: any) {
+        optionsError = optErr;
+      }
+
+      // The rows are in either way, so their hooks fire.
+      if (deferHooks || deferForOptions) await dispatchHooks(hookPks);
+
+      if (optionsError) {
+        this.logger.error(
+          `Adding select options failed after rows ~${batchStartRow}-${processedRows}: ${optionsError.message}`,
+          optionsError.stack,
+        );
+        // The rows are in; stop rather than report a clean import.
+        NcError.get(context).internalServerError(
+          `Couldn't add new options to ${selectGuard
+            .fieldsWithNewValues(landedNew)
+            .map((t) => `"${t}"`)
+            .join(
+              ', ',
+            )}. Rows up to ${processedRows} were processed and those imported may hold values that aren't options yet: add those options to the field. Links in those rows may not have been created.`,
+        );
       }
     };
 
@@ -1077,6 +1240,8 @@ export class DataImportProcessor {
           );
         }
 
+        const select = selectGuard.apply(dbRow);
+
         // Extract link display values for the post-insert link phase.
         let rowLtar: Array<[string, string[]]> | null = null;
         if (hasLtar) {
@@ -1093,6 +1258,7 @@ export class DataImportProcessor {
 
         batch.push(dbRow);
         batchLtar.push(rowLtar);
+        batchSelect.push(select);
         processedRows++;
         if (batch.length >= BATCH_SIZE) {
           await flush();

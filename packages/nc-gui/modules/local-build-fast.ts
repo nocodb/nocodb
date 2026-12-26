@@ -2,9 +2,9 @@ import { defineNuxtModule, useLogger } from '@nuxt/kit'
 import type { Plugin } from 'vite'
 
 /**
- * Local production builds only, opt-in: `NC_DEV_FAST=true pnpm build:ee` skips Nuxt's import
+ * Local and PR environment builds, opt-in: `NC_DEV_FAST=true pnpm build:ee` skips Nuxt's import
  * protection, whose hooks run on every module from the single JS thread. Dev servers and
- * builds without the flag (CI, releases) keep it.
+ * builds without the flag (CI tests, releases) keep it.
  */
 
 const HOOKS = ['resolveId', 'load', 'transform'] as const

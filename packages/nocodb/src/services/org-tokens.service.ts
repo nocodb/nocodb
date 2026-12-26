@@ -6,6 +6,7 @@ import type { NcRequest } from '~/interface/config';
 import { withParsedIpAllowlist } from '~/helpers/ipAllowlist';
 import { AppHooksService } from '~/services/app-hooks/app-hooks.service';
 import { validatePayload } from '~/helpers';
+import { emitAbuseSignal } from '~/helpers/abuseSignals';
 import { NcError } from '~/helpers/catchError';
 import { PagedResponseImpl } from '~/helpers/PagedResponse';
 import { ApiToken } from '~/models';
@@ -77,14 +78,17 @@ export class OrgTokensService {
   async apiTokenDelete(param: { user: User; tokenId: string; req: NcRequest }) {
     const fk_user_id = param.user.id;
     const apiToken = await ApiToken.get(param.tokenId);
-    if (!apiToken) {
-      NcError.notFound('Token not found');
-    }
     if (
-      !extractRolesObj(param.user.roles)[OrgUserRoles.SUPER_ADMIN] &&
-      apiToken.fk_user_id !== fk_user_id
+      !apiToken ||
+      (!extractRolesObj(param.user.roles)[OrgUserRoles.SUPER_ADMIN] &&
+        apiToken.fk_user_id !== fk_user_id)
     ) {
-      NcError._.notFound('Token not found');
+      emitAbuseSignal({
+        kind: 'auth.token_enum',
+        target: param.tokenId,
+        evidence: { exists: !!apiToken },
+      });
+      NcError.notFound('Token not found');
     }
     const res = await ApiToken.delete(param.tokenId);
 

@@ -63,8 +63,10 @@ const userIcon = computed<{
     }
   }
 
-  const icon = parseProp(user.value.meta).icon || ''
-  const iconType = parseProp(user.value.meta).iconType || ''
+  const { icon: storedIcon, iconType: storedIconType } = parseProp(user.value.meta)
+  const iconType = storedIconType || ''
+  // Iconify renders an object's `body` as raw HTML, so only an image icon may be an object.
+  const icon = iconType === IconType.IMAGE || ncIsString(storedIcon) ? storedIcon || '' : ''
 
   if ((!icon || !iconType) && props.placeholderIcon) {
     return {

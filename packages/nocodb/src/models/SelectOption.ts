@@ -1,4 +1,4 @@
-import { enumColors } from 'nocodb-sdk';
+import { enumColors, NATIVE_SELECT_DATA_TYPES } from 'nocodb-sdk';
 import type { SelectOptionType } from 'nocodb-sdk';
 import type { NcContext } from '~/interface/config';
 import Noco from '~/Noco';
@@ -172,12 +172,14 @@ export default class SelectOption implements SelectOptionType {
     context: NcContext,
     fk_column_id: string,
     ncMeta = Noco.ncMeta,
+    // already read from the cache by `Column.list`
+    cached?: { list: any[]; isNoneList: boolean },
   ) {
-    const cachedList = await NocoCache.getList(
-      context,
-      CacheScope.COL_SELECT_OPTION,
-      [fk_column_id],
-    );
+    const cachedList =
+      cached ??
+      (await NocoCache.getList(context, CacheScope.COL_SELECT_OPTION, [
+        fk_column_id,
+      ]));
     let { list: options } = cachedList;
     const { isNoneList } = cachedList;
     if (!isNoneList && !options.length) {
@@ -277,7 +279,7 @@ export default class SelectOption implements SelectOptionType {
 
     // dtxp mirrors the option list for text-backed selects; enum/set/native-enum
     // dtxp describes the physical DB type and must not change here.
-    if (!['enum', 'set', 'USER-DEFINED'].includes(column.dt)) {
+    if (!NATIVE_SELECT_DATA_TYPES.includes(column.dt)) {
       const dtxp = options
         .map((o) => `'${o.title.replace(/'/g, "''")}'`)
         .join(',');

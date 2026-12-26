@@ -247,6 +247,21 @@ watchDebounced(
   },
 )
 
+// Escape dismisses an open or opening tooltip. Forgetting the hover also covers a trigger that
+// Escape moved out from under the pointer (e.g. a Teleport), which never gets a mouseleave.
+useEventListener(
+  () => (showTooltip.value || isElementHovering.value ? window : undefined),
+  'keydown',
+  (e: KeyboardEvent) => {
+    if (e.key !== 'Escape') return
+    isElementHovering.value = false
+    // The overlay hides without a mouseleave too.
+    isOverlayHovering.value = false
+    isHovering.value = false
+    showTooltip.value = false
+  },
+)
+
 const divStyles = computed(() => ({
   style: allAttrs.style as CSSProperties,
   class: allAttrs.class as string,

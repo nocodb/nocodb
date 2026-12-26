@@ -111,8 +111,8 @@ export default defineNuxtRouteMiddleware(async (to, from) => {
 
   await checkForRedirect()
 
-  /** if user isn't signed in and google auth is enabled, try to check if sign-in data is present */
-  if (!state.signedIn.value && state.appInfo.value.googleAuthEnabled) {
+  /** if user isn't signed in and Google, Claude or ChatGPT sign-in is enabled, check for a callback */
+  if (!state.signedIn.value && (state.appInfo.value.googleAuthEnabled || state.appInfo.value.aiAccountProviders?.length)) {
     const googleAuthRedirect = await tryGoogleAuth(api, state)
     if (googleAuthRedirect) return googleAuthRedirect
   }
@@ -230,11 +230,28 @@ export default defineNuxtRouteMiddleware(async (to, from) => {
   }
 })
 
+/** The provider a sign-in callback belongs to, by its state prefix; Google's carries none. */
+function callbackProvider(search: string): 'google' | 'github' | 'oidc' | 'claude' | 'chatgpt' {
+  if (search.includes('state=github')) return 'github'
+  if (search.includes('state=oidc')) return 'oidc'
+  if (search.includes('state=claude_')) return 'claude'
+  if (search.includes('state=chatgpt_')) return 'chatgpt'
+  return 'google'
+}
+
 /**
  * If present, try using google auth data to sign user in before navigating to the next page
  */
 async function tryGoogleAuth(api: Api<any>, state: UseGlobalReturn) {
   if (window.location.search && /\bscope=|\bstate=/.test(window.location.search) && /\bcode=/.test(window.location.search)) {
+    const authProvider = callbackProvider(window.location.search)
+    // Not this provider's to redeem (e.g. a Cognito hosted-UI return): leave the code in the URL for Amplify
+    const isEnabled =
+      authProvider === 'claude' || authProvider === 'chatgpt'
+        ? !!state.appInfo.value.aiAccountProviders?.includes(authProvider)
+        : !!state.appInfo.value.googleAuthEnabled
+    if (!isEnabled) return
+
     // The code is single-use: strip it before any await, or the guard for the next
     // navigation (e.g. the 2FA redirect) still sees it and exchanges it again.
     const callbackSearch = window.location.search
@@ -246,13 +263,6 @@ async function tryGoogleAuth(api: Api<any>, state: UseGlobalReturn) {
 
     let extraProps: any = {}
     try {
-      let authProvider: 'google' | 'github' | 'oidc' = 'google'
-      if (callbackSearch.includes('state=github')) {
-        authProvider = 'github'
-      } else if (callbackSearch.includes('state=oidc')) {
-        authProvider = 'oidc'
-      }
-
       // `extra` prop is used in our cloud implementation, so we are keeping it
       const { data } = await api.instance.post(`/auth/${authProvider}/genTokenByCode${callbackSearch}`)
 

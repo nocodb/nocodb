@@ -3003,11 +3003,13 @@
       "viaAnAutomation": "melalui sebuah otomatisasi",
       "viaButton": "melalui {button}",
       "viaAButton": "melalui sebuah tombol",
-      "filterShowing": "Menampilkan {shown} dari {total} perubahan yang dimuat | Menampilkan {shown} dari {total} perubahan yang dimuat",
       "noChangesMatch": "Tidak ada perubahan yang cocok",
-      "noChangesMatchHint": "Tidak ada perubahan yang dimuat yang cocok dengan filter ini. Muat perubahan sebelumnya, atau hapus filter.",
       "noChangesMatchAll": "Tidak ada perubahan yang cocok dengan filter ini. Hapus filter untuk melihat semuanya.",
-      "showAllChanges": "Tampilkan semua perubahan"
+      "showAllChanges": "Tampilkan semua perubahan",
+      "noChangesToField": "Tidak ada perubahan pada {field}",
+      "noRecentChangesToField": "Tidak ada perubahan terbaru pada {field}",
+      "mayHaveOlderChanges": "Mungkin ada yang lebih lama. {link}",
+      "showingRecentChanges": "Hanya menampilkan perubahan terbaru. {link}"
     },
     "appIsReady": "{app} sudah siap",
     "appBuilding": "Membangun…",
@@ -4550,7 +4552,13 @@
       "iterate": {
         "listPlaceholder": "Pilih array untuk diiterasi",
         "listHelp": "Pilih sebuah array dari langkah sebelumnya. Setiap item akan diproses secara berurutan.",
-        "notAList": "Memerlukan daftar item, tetapi nilai ini adalah {kind}."
+        "notAList": "Memerlukan daftar item, tetapi nilai ini adalah {kind}.",
+        "loopOver": "Ulangi pada",
+        "modeList": "Setiap item dalam daftar",
+        "modeCount": "Sejumlah kali",
+        "count": "Jumlah pengulangan",
+        "countPlaceholder": "Ketik angka atau pilih nilai",
+        "countHelp": "Hingga 4000. Nomor saat ini adalah nomor putaran, mulai dari 1."
       },
       "originalRun": "eksekusi asli",
       "duration": {
@@ -4627,6 +4635,18 @@
           "core_trigger_manual": {
             "text": "{bold}",
             "bold": "Secara manual"
+          },
+          "nocodb_trigger_record_created_or_updated": {
+            "text": "Catatan {bold}",
+            "bold": "dibuat atau diperbarui"
+          },
+          "nocodb_trigger_field_changed": {
+            "text": "Bidang {bold}",
+            "bold": "berubah"
+          },
+          "nocodb_trigger_workflow_completed": {
+            "text": "Alur kerja lain {bold}",
+            "bold": "selesai"
           }
         },
         "groups": {
@@ -4748,7 +4768,12 @@
           "fields": "Bidang",
           "meta": "Bidang sistem",
           "other": "Lainnya"
-        }
+        },
+        "iterateHint": "Untuk menggunakan bidang setiap item satu per satu, tambahkan langkah Iterasi.",
+        "baseVariables": "Variabel base",
+        "noBaseVariables": "Belum ada variabel base",
+        "addBaseVariables": "Tambahkan di pengaturan base",
+        "secret": "Rahasia"
       },
       "replayRun": "Putar ulang",
       "replayRunHint": "Menampilkan bagaimana eksekusi ini berjalan, langkah demi langkah. Tidak ada yang dijalankan ulang.",
@@ -4845,7 +4870,32 @@
           "months": "Bulan",
           "years": "Tahun"
         }
-      }
+      },
+      "runBy": "Dijalankan oleh",
+      "ownRunsOnly": "Hanya eksekusi yang Anda mulai yang ditampilkan di sini",
+      "calledRun": {
+        "runOf": "Eksekusi {workflow}",
+        "waitingFor": "Menunggu {workflow} (kedaluwarsa pada {time})",
+        "calledBy": "Dipanggil oleh {workflow}",
+        "anotherWorkflow": "alur kerja lain"
+      },
+      "listRecords": {
+        "returnSingle": "Kembalikan hanya catatan pertama",
+        "returnSingleDesc": "Langkah berikutnya menggunakan bidangnya secara langsung, bukan daftar"
+      },
+      "fieldChanged": {
+        "hint": "Pemicu ini akan berjalan ketika nilai berubah dari salah satu nilai Dari ke salah satu nilai Ke. Pemicu ini memantau satu bidang.",
+        "fromAnyOf": "Dari salah satu dari",
+        "toAnyOf": "Ke salah satu dari",
+        "selectValues": "-- Pilih nilai --",
+        "noSupportedFields": "Tabel ini tidak memiliki bidang pilihan tunggal, kotak centang, atau peringkat.",
+        "empty": "Kosong",
+        "checked": "Dicentang",
+        "unchecked": "Tidak dicentang",
+        "noRating": "Tanpa peringkat",
+        "stars": "{count} bintang | {count} bintang"
+      },
+      "respondNeedsWaitingWebhook": "Hanya membalas jika pemicunya adalah “Saat dipanggil oleh alur kerja lain”, atau “Saat webhook diterima” dengan “Tunggu respons” aktif."
     },
     "xAxis": "Sumbu X",
     "yAxisLeft": "Sumbu Y (kiri)",
@@ -7262,7 +7312,60 @@
     "noDataToShow": "Tidak ada data untuk ditampilkan",
     "noTextWidgetSelected": "Tidak ada widget teks yang dipilih",
     "scriptDocs": "Dokumentasi skrip",
-    "notFound": "Tidak ditemukan"
+    "notFound": "Tidak ditemukan",
+    "uploadNFiles": "Unggah {count} berkas | Unggah {count} berkas",
+    "vaultPermissionOrgAdmins": "Pemilik dan admin organisasi",
+    "licenseHealth": {
+      "checkNow": "Periksa sekarang",
+      "pendingTitle": "Pemeriksaan lisensi tertunda",
+      "pendingBody": "Tidak dapat menghubungi server lisensi sejak {time}. Semuanya tetap berjalan sementara NocoDB mencoba lagi setiap jam.",
+      "pendingBodyNoTime": "Tidak dapat menghubungi server lisensi. Semuanya tetap berjalan sementara NocoDB mencoba lagi setiap jam.",
+      "neededTitle": "Perlu pemeriksaan lisensi",
+      "neededBody": "Izinkan akses keluar ke {host}. Fitur Enterprise akan dijeda pada {time} jika tetap tidak dapat dijangkau.",
+      "pausedTitle": "Fitur Enterprise dijeda",
+      "pausedBody": "Tidak ada pemeriksaan lisensi selama 2 hari. Lisensi dan data Anda aman; fitur akan kembali pada pemeriksaan berhasil berikutnya.",
+      "panelTitle": "Pemeriksaan lisensi",
+      "healthy": "Sehat",
+      "retrying": "Mencoba lagi",
+      "paused": "Dijeda",
+      "lastSuccess": "Terakhir berhasil",
+      "nextAttempt": "Percobaan berikutnya",
+      "featuresOnUntil": "Fitur tetap aktif hingga",
+      "server": "Server lisensi"
+    },
+    "removeWorkspaceName": "Hapus {name}",
+    "removeInvalidWorkspaceName": "Hapus {name}. {error}",
+    "ssoInvitedUsersOnly": "Hanya pengguna yang diundang",
+    "thisDevice": "Perangkat ini",
+    "switchView": "Ganti tampilan",
+    "tabNavigation": "Navigasi tab",
+    "webhookDelivery": "Pengiriman",
+    "webhookRetries": "Percobaan ulang saat gagal",
+    "webhookRetryInterval": "Detik antar percobaan",
+    "webhookTimeout": "Batas waktu (detik)",
+    "useTodaysDate": "Gunakan tanggal hari ini",
+    "summarizeColumns": "Ringkas kolom",
+    "splitMultipleValuesIntoGroups": "Pisahkan beberapa nilai menjadi grup terpisah",
+    "sortOptionOrder": "Urutan opsi",
+    "searchLevel": "Tingkat pencarian",
+    "whoCanImport": "Siapa yang dapat mengimpor",
+    "resetConnectionPassword": "Atur ulang kata sandi",
+    "viewCode": "Lihat kode",
+    "sortByLeastUtilized": "Urutkan berdasarkan pemakaian paling sedikit",
+    "trustedIndustriesLine1": "Dipercaya di bidang pertahanan, keuangan,",
+    "trustedIndustriesLine2": "kesehatan & perusahaan publik",
+    "viewSource": "Lihat sumber",
+    "textWidget": "Widget teks",
+    "viewScript": "Lihat skrip",
+    "timelineRecordsPanel": {
+      "hiddenCount": "{count} catatan tanpa tanggal mulai atau selesai tidak ada di garis waktu | {count} catatan tanpa tanggal mulai atau selesai tidak ada di garis waktu",
+      "withoutDates": "Tanpa tanggal",
+      "withDates": "Dengan tanggal",
+      "allRecords": "Semua catatan",
+      "noStartDate": "Tidak ada tanggal mulai",
+      "noEndDate": "Tidak ada tanggal selesai",
+      "noDates": "Tidak ada tanggal"
+    }
   },
   "activity": {
     "useTemplate": "Gunakan templat",
@@ -7625,7 +7728,9 @@
     },
     "inviteNewUser": "Undang pengguna baru",
     "inviteAndAddToRecord": "Undang dan tambahkan ke catatan",
-    "updatedFieldCount": "memperbarui {fieldsChanged} bidang | memperbarui {fieldsChanged} bidang"
+    "updatedFieldCount": "memperbarui {fieldsChanged} bidang | memperbarui {fieldsChanged} bidang",
+    "viewCellHistory": "Lihat riwayat sel",
+    "createWorkspaces": "Buat {count} ruang kerja"
   },
   "tooltip": {
     "shiftClickWeekStep": "Tahan Shift untuk melangkah sejauh 1 minggu",

@@ -2,7 +2,9 @@ import { Injectable, Logger } from '@nestjs/common';
 import { nanoid } from 'nanoid';
 import type { MCPTokenType } from 'nocodb-sdk';
 import type { NcContext, NcRequest } from '~/interface/config';
+import { emitAbuseSignal } from '~/helpers/abuseSignals';
 import { NcError } from '~/helpers/catchError';
+import { isEmbeddedRequest } from '~/helpers/embeddedRequest';
 import { Base, MCPToken, Workspace } from '~/models';
 import { processConcurrently } from '~/utils/dataUtils';
 import { RootScopes } from '~/utils/globals';
@@ -10,6 +12,16 @@ import { RootScopes } from '~/utils/globals';
 @Injectable()
 export class McpTokenService {
   protected logger = new Logger(McpTokenService.name);
+
+  protected reportTokenProbe(tokenId: string, exists: boolean, req: NcRequest) {
+    // `mcpGet` is a GET, so an image in a page could name it.
+    if (isEmbeddedRequest(req)) return;
+    emitAbuseSignal({
+      kind: 'auth.token_enum',
+      target: tokenId,
+      evidence: { exists, mcp: true },
+    });
+  }
 
   async list(context: NcContext, req: NcRequest) {
     const userId = req.user.id;
@@ -28,6 +40,10 @@ export class McpTokenService {
 
     payload.title = payload.title?.trim();
 
+    // A base-level token gets the default grant; scoped permissions are set
+    // only through the account-level create.
+    delete (payload as { permissions?: unknown }).permissions;
+
     const mcp = await MCPToken.insert(context, payload);
 
     return {
@@ -45,10 +61,12 @@ export class McpTokenService {
   ) {
     const token = await MCPToken.get(context, tokenId);
     if (!token) {
+      this.reportTokenProbe(tokenId, false, req);
       NcError.get(context).notFound('MCP token not found');
     }
 
     if (token.fk_user_id !== req.user.id) {
+      this.reportTokenProbe(tokenId, true, req);
       NcError.get(context).forbidden('Not authorized to modify this token');
     }
 
@@ -69,10 +87,12 @@ export class McpTokenService {
     const token = await MCPToken.get(context, tokenId);
 
     if (!token) {
+      this.reportTokenProbe(tokenId, false, req);
       NcError.get(context).notFound('MCP token not found');
     }
 
     if (token.fk_user_id !== req.user.id) {
+      this.reportTokenProbe(tokenId, true, req);
       NcError.get(context).forbidden('Not authorized to delete this token');
     }
 
@@ -87,10 +107,12 @@ export class McpTokenService {
   async get(context: NcContext, tokenId: string, req: NcRequest) {
     const token = await MCPToken.get(context, tokenId);
     if (!token) {
+      this.reportTokenProbe(tokenId, false, req);
       NcError.get(context).notFound('MCP token not found');
     }
 
     if (token.fk_user_id !== req.user.id) {
+      this.reportTokenProbe(tokenId, true, req);
       NcError.get(context).forbidden('Not authorized to access this token');
     }
 

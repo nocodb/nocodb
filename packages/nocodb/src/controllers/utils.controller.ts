@@ -224,6 +224,7 @@ export class UtilsController {
     return await this.utilsService.appInfo({
       req: {
         ncSiteUrl: (req as any).ncSiteUrl,
+        headers: req.headers,
       },
     });
   }

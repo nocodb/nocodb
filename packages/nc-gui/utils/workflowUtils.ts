@@ -7,6 +7,7 @@ import type {
   WorkflowGeneralEdge,
   WorkflowGeneralNode,
   WorkflowNodeDefinition,
+  WorkflowRun,
   WorkflowType,
 } from 'nocodb-sdk'
 import {
@@ -17,6 +18,7 @@ import {
   WorkflowSkipReason,
   resolveWorkflowNodePorts,
 } from 'nocodb-sdk'
+import { parseStoredTime } from '~/utils/datetimeUtils'
 import { generateRandomUUID } from '~/utils/generateName'
 import type { IconMapKey } from '~/utils/iconUtils'
 import { getI18n } from '~/plugins/a.i18n'
@@ -478,7 +480,7 @@ const WORKFLOW_EXECUTION_STATUS_DISPLAY = {
 >
 
 function formatWorkflowResumeTime(value: number | string | Date) {
-  const time = dayjs(value)
+  const time = parseStoredTime(value)
   return time.isSame(dayjs(), 'day') ? time.format('h:mm A') : time.format('MMM D, h:mm A')
 }
 
@@ -489,21 +491,39 @@ function formatWorkflowDuration(ms?: number | null) {
   if (ms < 59_950) return t('labels.workflow.duration.seconds', { n: (ms / 1000).toFixed(1) })
   // Round to whole seconds first, so 119.7s reads "2m 0s" and not "1m 60s".
   const totalSeconds = Math.round(ms / 1000)
-  return t('labels.workflow.duration.minutesSeconds', { m: Math.floor(totalSeconds / 60), s: totalSeconds % 60 })
+  if (totalSeconds < 3600) {
+    return t('labels.workflow.duration.minutesSeconds', { m: Math.floor(totalSeconds / 60), s: totalSeconds % 60 })
+  }
+  const totalMinutes = Math.floor(totalSeconds / 60)
+  if (totalMinutes < 24 * 60) {
+    return t('labels.workflow.duration.hoursMinutes', { h: Math.floor(totalMinutes / 60), m: totalMinutes % 60 })
+  }
+  const totalHours = Math.floor(totalMinutes / 60)
+  return t('labels.workflow.duration.daysHours', { d: Math.floor(totalHours / 24), h: totalHours % 24 })
 }
 
+type StatusExecution =
+  | Pick<IWorkflowExecution, 'status' | 'control' | 'execution_data' | 'resume_at' | 'workflow_data'>
+  | WorkflowRun
+
+const isVersion2 = (execution: StatusExecution): execution is WorkflowRun => 'version' in execution && execution.version === 2
+
 /** Attempt numbers for a run waiting to retry a step; `total` is absent when the policy is unknown. */
-function getWorkflowPendingRetry(
-  execution?: Pick<IWorkflowExecution, 'status' | 'execution_data' | 'workflow_data'> | null,
-): { attempt: number; total?: number } | null {
-  const state = execution?.execution_data
-  if (execution?.status !== 'waiting' || !state?.pendingRetry) return null
+function getWorkflowPendingRetry(execution?: StatusExecution | null): { attempt: number; total?: number } | null {
+  if (execution?.status !== 'waiting') return null
+  const retry = isVersion2(execution)
+    ? execution.pending_retry && { nodeId: execution.pending_retry.node_id, attempts: execution.pending_retry.attempts }
+    : execution.execution_data?.pendingRetry && {
+        nodeId: execution.execution_data.nextNodeId,
+        attempts: execution.execution_data.pendingRetry.attempts,
+      }
+  if (!retry) return null
 
   const nodes: WorkflowGeneralNode[] | undefined = execution.workflow_data?.nodes
-  const node = nodes?.find((n) => n.id === state.nextNodeId)
+  const node = nodes?.find((n) => n.id === retry.nodeId)
 
   return {
-    attempt: state.pendingRetry.attempts.length + 1,
+    attempt: retry.attempts.length + 1,
     total: node ? (node.data?.retry?.retries ?? DEFAULT_STEP_RETRIES) + 1 : undefined,
   }
 }
@@ -513,44 +533,49 @@ function getWorkflowPendingRetry(
 const isWorkflowFailing = (workflow: Pick<WorkflowType, 'nodes' | 'enabled' | 'last_run'>) =>
   !!(workflow.nodes as unknown[] | undefined)?.length && !!workflow.enabled && workflow.last_run?.status === 'error'
 
-const getWorkflowExecutionStatusDisplay = (
-  execution?: Pick<IWorkflowExecution, 'status' | 'control' | 'execution_data' | 'resume_at' | 'workflow_data'> | null,
-): WorkflowExecutionStatusDisplay => {
+const getWorkflowExecutionStatusDisplay = (execution?: StatusExecution | null): WorkflowExecutionStatusDisplay => {
   const status = execution?.status
-  const state = execution?.execution_data
+  const run = execution && isVersion2(execution) ? execution : null
+  const state = execution && !isVersion2(execution) ? execution.execution_data : undefined
+  const errorCode = run ? run.error?.code : state?.errorCode
+  // A version-2 step failure stays on its step; only a run-level reason shows here.
+  const errorMessage = run ? (run.error?.step_id ? undefined : run.error?.message ?? undefined) : state?.errorMessage
+  const skipReason = run ? run.skip_reason : state?.skipReason
+  const skippedCount = run ? run.skipped_count : state?.skippedCount
+  const hold = run ? run.hold : state?.hold
 
   if (status === 'running' && execution?.control === 'cancel') return WORKFLOW_EXECUTION_STATUS_DISPLAY.stopping
   if (status === 'running' && execution?.control === 'pause') return WORKFLOW_EXECUTION_STATUS_DISPLAY.pausing
-  if (status === 'error' && state?.errorCode === 'INTERRUPTED') {
+  if (status === 'error' && errorCode === 'INTERRUPTED') {
     return WORKFLOW_EXECUTION_STATUS_DISPLAY.interrupted
   }
   // A run-level reason (invalid schedule, no steps to run, ...): no step carries it.
-  if (status === 'error' && state?.errorMessage) {
-    return { ...WORKFLOW_EXECUTION_STATUS_DISPLAY.error, detail: state.errorMessage }
+  if (status === 'error' && errorMessage) {
+    return { ...WORKFLOW_EXECUTION_STATUS_DISPLAY.error, detail: errorMessage }
   }
-  if (status === 'cancelled' && state?.errorCode === 'APP_SUSPENDED') {
-    return { ...WORKFLOW_EXECUTION_STATUS_DISPLAY.appSuspended, detail: state.errorMessage }
+  if (status === 'cancelled' && errorCode === 'APP_SUSPENDED') {
+    return { ...WORKFLOW_EXECUTION_STATUS_DISPLAY.appSuspended, detail: errorMessage }
   }
-  if (status === 'cancelled' && state?.errorCode === 'WORKSPACE_SUSPENDED') {
-    return { ...WORKFLOW_EXECUTION_STATUS_DISPLAY.workspaceSuspended, detail: state.errorMessage }
+  if (status === 'cancelled' && errorCode === 'WORKSPACE_SUSPENDED') {
+    return { ...WORKFLOW_EXECUTION_STATUS_DISPLAY.workspaceSuspended, detail: errorMessage }
   }
   // Stopped by the trigger loop guard.
-  if (status === 'skipped' && state?.skipReason) {
+  if (status === 'skipped' && skipReason) {
     const { t } = getI18n().global
     return {
       ...WORKFLOW_EXECUTION_STATUS_DISPLAY.notRun,
-      ...((state.skippedCount ?? 1) > 1
-        ? { label: 'labels.workflow.status.notRunRecords', labelParams: { count: state.skippedCount! } }
+      ...((skippedCount ?? 1) > 1
+        ? { label: 'labels.workflow.status.notRunRecords', labelParams: { count: skippedCount! } }
         : {}),
       detail:
-        state.skipReason === WorkflowSkipReason.SELF_TRIGGERED
+        skipReason === WorkflowSkipReason.SELF_TRIGGERED
           ? t('labels.workflow.skipReason.selfTriggered')
           : t('labels.workflow.skipReason.chainDepthExceeded', { limit: TRIGGER_MAX_CHAIN_DEPTH }),
     }
   }
 
   if (status === 'waiting') {
-    if (state?.hold) return { ...WORKFLOW_EXECUTION_STATUS_DISPLAY.onHold, detail: state.hold.reason }
+    if (hold) return { ...WORKFLOW_EXECUTION_STATUS_DISPLAY.onHold, detail: hold.reason }
 
     const resumeAt = execution?.resume_at ?? state?.resumeAt
     const retry = getWorkflowPendingRetry(execution)

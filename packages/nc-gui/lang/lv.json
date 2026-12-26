@@ -3003,11 +3003,13 @@
       "viaAnAutomation": "izmantojot automatizāciju",
       "viaButton": "izmantojot {button}",
       "viaAButton": "izmantojot pogu",
-      "filterShowing": "Tiek rādītas {shown} no {total} ielādētās izmaiņas | Tiek rādītas {shown} no {total} ielādētajām izmaiņām",
       "noChangesMatch": "Nav atbilstošu izmaiņu",
-      "noChangesMatchHint": "Nevienas no ielādētajām izmaiņām neatbilst šim filtram. Ielādējiet agrākas izmaiņas vai notīriet filtru.",
       "noChangesMatchAll": "Nevienas izmaiņas neatbilst šim filtram. Notīriet filtru, lai redzētu tās visas.",
-      "showAllChanges": "Rādīt visas izmaiņas"
+      "showAllChanges": "Rādīt visas izmaiņas",
+      "noChangesToField": "Nav izmaiņu laukā {field}",
+      "noRecentChangesToField": "Nav nesenu izmaiņu laukā {field}",
+      "mayHaveOlderChanges": "Var būt vēl vecākas. {link}",
+      "showingRecentChanges": "Tiek rādītas tikai nesenās izmaiņas. {link}"
     },
     "appIsReady": "{app} ir gatava",
     "appBuilding": "Notiek būvēšana…",
@@ -4552,7 +4554,13 @@
       "iterate": {
         "listPlaceholder": "Atlasiet masīvu, ko pārlūkot",
         "listHelp": "Atlasiet masīvu no iepriekšēja soļa. Katrs vienums tiks apstrādāts pēc kārtas.",
-        "notAList": "Nepieciešams vienumu saraksts, bet šī vērtība ir {kind}."
+        "notAList": "Nepieciešams vienumu saraksts, bet šī vērtība ir {kind}.",
+        "loopOver": "Iziet cauri",
+        "modeList": "Katrs saraksta elements",
+        "modeCount": "Noteiktu reižu skaitu",
+        "count": "Reižu skaits",
+        "countPlaceholder": "Ierakstiet skaitli vai izvēlieties vērtību",
+        "countHelp": "Līdz 4000. Pašreizējais numurs ir gājiena numurs, sākot no 1."
       },
       "originalRun": "sākotnējā izpilde",
       "duration": {
@@ -4629,6 +4637,18 @@
           "core_trigger_manual": {
             "text": "{bold}",
             "bold": "Manuāli"
+          },
+          "nocodb_trigger_record_created_or_updated": {
+            "text": "Ieraksts {bold}",
+            "bold": "tiek izveidots vai atjaunināts"
+          },
+          "nocodb_trigger_field_changed": {
+            "text": "Lauks {bold}",
+            "bold": "mainās"
+          },
+          "nocodb_trigger_workflow_completed": {
+            "text": "Cits workflow {bold}",
+            "bold": "tiek pabeigts"
           }
         },
         "groups": {
@@ -4751,7 +4771,12 @@
           "fields": "Lauki",
           "meta": "Sistēmas lauki",
           "other": "Cits"
-        }
+        },
+        "iterateHint": "Lai izmantotu katra elementa laukus pa vienam, pievienojiet soli Iterēt.",
+        "baseVariables": "Bāzes mainīgie",
+        "noBaseVariables": "Vēl nav bāzes mainīgo",
+        "addBaseVariables": "Pievienojiet tos bāzes iestatījumos",
+        "secret": "Noslēpums"
       },
       "replayRun": "Atskaņot",
       "replayRunHint": "Rāda soli pa solim, kā noritēja šī izpilde. Nekas netiek palaists atkārtoti.",
@@ -4848,7 +4873,32 @@
           "months": "Mēneši",
           "years": "Gadi"
         }
-      }
+      },
+      "runBy": "Izpildīja",
+      "ownRunsOnly": "Šeit tiek rādītas tikai jūsu sāktās izpildes",
+      "calledRun": {
+        "runOf": "{workflow} izpilde",
+        "waitingFor": "Gaida {workflow} (noildze plkst. {time})",
+        "calledBy": "Izsauca {workflow}",
+        "anotherWorkflow": "cits workflow"
+      },
+      "listRecords": {
+        "returnSingle": "Atgriezt tikai pirmo ierakstu",
+        "returnSingleDesc": "Nākamie soļi tieši izmanto tā laukus, nevis sarakstu"
+      },
+      "fieldChanged": {
+        "hint": "Šis izraisītājs nostrādās, kad vērtība mainīsies no jebkuras No vērtības uz jebkuru Uz vērtību. Tas uzrauga vienu lauku.",
+        "fromAnyOf": "No jebkuras no",
+        "toAnyOf": "Uz jebkuru no",
+        "selectValues": "-- Izvēlieties vērtības --",
+        "noSupportedFields": "Šajā tabulā nav vienas izvēles, izvēles rūtiņas vai vērtējuma lauku.",
+        "empty": "Tukšs",
+        "checked": "Atzīmēts",
+        "unchecked": "Nav atzīmēts",
+        "noRating": "Nav vērtējuma",
+        "stars": "{count} zvaigzne | {count} zvaigznes"
+      },
+      "respondNeedsWaitingWebhook": "Atbild tikai tad, ja izraisītājs ir „Kad izsauc cits workflow” vai „Kad saņemts webhook” ar ieslēgtu „Gaidīt atbildi”."
     },
     "xAxis": "X ass",
     "yAxisLeft": "Y ass (pa kreisi)",
@@ -7278,7 +7328,60 @@
     "noDataToShow": "Nav datu, ko rādīt",
     "noTextWidgetSelected": "Nav atlasīts teksta logrīks",
     "scriptDocs": "Skriptu dokumentācija",
-    "notFound": "Nav atrasts"
+    "notFound": "Nav atrasts",
+    "uploadNFiles": "Augšupielādēt {count} failu | Augšupielādēt {count} failus",
+    "vaultPermissionOrgAdmins": "Organizācijas īpašnieki un administratori",
+    "licenseHealth": {
+      "checkNow": "Pārbaudīt tagad",
+      "pendingTitle": "Licences pārbaude gaida",
+      "pendingBody": "Nevar sasniegt licenču serveri kopš {time}. Viss turpina darboties, kamēr NocoDB mēģina atkārtoti ik stundu.",
+      "pendingBodyNoTime": "Nevar sasniegt licenču serveri. Viss turpina darboties, kamēr NocoDB mēģina atkārtoti ik stundu.",
+      "neededTitle": "Nepieciešama licences pārbaude",
+      "neededBody": "Atļaujiet izejošo piekļuvi uz {host}. Enterprise funkcijas tiks apturētas {time}, ja tas joprojām nebūs sasniedzams.",
+      "pausedTitle": "Enterprise funkcijas apturētas",
+      "pausedBody": "Licence nav pārbaudīta 2 dienas. Jūsu licence un dati ir drošībā; funkcijas atgriezīsies pēc nākamās veiksmīgās pārbaudes.",
+      "panelTitle": "Licences pārbaude",
+      "healthy": "Kārtībā",
+      "retrying": "Mēģina atkārtoti",
+      "paused": "Apturēts",
+      "lastSuccess": "Pēdējā veiksmīgā",
+      "nextAttempt": "Nākamais mēģinājums",
+      "featuresOnUntil": "Funkcijas paliek ieslēgtas līdz",
+      "server": "Licenču serveris"
+    },
+    "removeWorkspaceName": "Noņemt {name}",
+    "removeInvalidWorkspaceName": "Noņemt {name}. {error}",
+    "ssoInvitedUsersOnly": "Tikai uzaicinātie lietotāji",
+    "thisDevice": "Šī ierīce",
+    "switchView": "Mainīt skatu",
+    "tabNavigation": "Navigācija ar cilnēm",
+    "webhookDelivery": "Piegāde",
+    "webhookRetries": "Atkārtoti mēģinājumi kļūdas gadījumā",
+    "webhookRetryInterval": "Sekundes starp mēģinājumiem",
+    "webhookTimeout": "Noildze (sekundes)",
+    "useTodaysDate": "Izmantot šodienas datumu",
+    "summarizeColumns": "Apkopot kolonnas",
+    "splitMultipleValuesIntoGroups": "Sadalīt vairākas vērtības atsevišķās grupās",
+    "sortOptionOrder": "Opciju secība",
+    "searchLevel": "Meklēšanas līmenis",
+    "whoCanImport": "Kas var importēt",
+    "resetConnectionPassword": "Atiestatīt paroli",
+    "viewCode": "Skatīt kodu",
+    "sortByLeastUtilized": "Kārtot pēc mazākā noslogojuma",
+    "trustedIndustriesLine1": "Uzticas aizsardzības, finanšu,",
+    "trustedIndustriesLine2": "veselības aprūpes nozare un biržā kotēti uzņēmumi",
+    "viewSource": "Skatīt pirmkodu",
+    "textWidget": "Teksta sīkrīks",
+    "viewScript": "Skatīt skriptu",
+    "timelineRecordsPanel": {
+      "hiddenCount": "{count} ieraksts bez sākuma vai beigu datuma nav laika joslā | {count} ieraksti bez sākuma vai beigu datuma nav laika joslā",
+      "withoutDates": "Bez datumiem",
+      "withDates": "Ar datumiem",
+      "allRecords": "Visi ieraksti",
+      "noStartDate": "Nav sākuma datuma",
+      "noEndDate": "Nav beigu datuma",
+      "noDates": "Nav datumu"
+    }
   },
   "activity": {
     "useTemplate": "Use template",
@@ -7641,7 +7744,9 @@
     },
     "inviteNewUser": "Uzaicināt jaunu lietotāju",
     "inviteAndAddToRecord": "Uzaicināt un pievienot ierakstam",
-    "updatedFieldCount": "atjaunināja {fieldsChanged} lauku | atjaunināja {fieldsChanged} laukus"
+    "updatedFieldCount": "atjaunināja {fieldsChanged} lauku | atjaunināja {fieldsChanged} laukus",
+    "viewCellHistory": "Skatīt šūnas vēsturi",
+    "createWorkspaces": "Izveidot {count} darbtelpas"
   },
   "tooltip": {
     "shiftClickWeekStep": "Hold Shift to step by 1 week",

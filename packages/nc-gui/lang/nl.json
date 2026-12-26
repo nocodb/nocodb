@@ -2998,11 +2998,13 @@
       "viaAnAutomation": "via een automatisering",
       "viaButton": "via {button}",
       "viaAButton": "via een knop",
-      "filterShowing": "{shown} van {total} geladen wijziging wordt weergegeven | {shown} van {total} geladen wijzigingen worden weergegeven",
       "noChangesMatch": "Geen overeenkomende wijzigingen",
-      "noChangesMatchHint": "Geen van de geladen wijzigingen voldoet aan dit filter. Laad eerdere wijzigingen of wis het filter.",
       "noChangesMatchAll": "Geen van de wijzigingen voldoet aan dit filter. Wis het filter om ze allemaal te zien.",
-      "showAllChanges": "Alle wijzigingen tonen"
+      "showAllChanges": "Alle wijzigingen tonen",
+      "noChangesToField": "Geen wijzigingen aan {field}",
+      "noRecentChangesToField": "Geen recente wijzigingen aan {field}",
+      "mayHaveOlderChanges": "Er kunnen oudere zijn. {link}",
+      "showingRecentChanges": "Alleen recente wijzigingen worden getoond. {link}"
     },
     "appIsReady": "{app} is klaar",
     "appBuilding": "Bezig met bouwen…",
@@ -4539,7 +4541,13 @@
       "iterate": {
         "listPlaceholder": "Selecteer een array om te doorlopen",
         "listHelp": "Selecteer een array uit een vorige stap. Elk item wordt achter elkaar verwerkt.",
-        "notAList": "Heeft een lijst met items nodig, maar deze waarde is {kind}."
+        "notAList": "Heeft een lijst met items nodig, maar deze waarde is {kind}.",
+        "loopOver": "Doorlopen",
+        "modeList": "Elk item in een lijst",
+        "modeCount": "Een aantal keren",
+        "count": "Aantal keren",
+        "countPlaceholder": "Typ een getal of selecteer een waarde",
+        "countHelp": "Tot 4000. Het huidige nummer is het doorloopnummer, vanaf 1."
       },
       "originalRun": "de oorspronkelijke uitvoering",
       "duration": {
@@ -4615,6 +4623,18 @@
           "core_trigger_manual": {
             "text": "{bold}",
             "bold": "Handmatig"
+          },
+          "nocodb_trigger_record_created_or_updated": {
+            "text": "Record wordt {bold}",
+            "bold": "aangemaakt of bijgewerkt"
+          },
+          "nocodb_trigger_field_changed": {
+            "text": "Veld {bold}",
+            "bold": "wijzigt"
+          },
+          "nocodb_trigger_workflow_completed": {
+            "text": "Een andere werkstroom {bold}",
+            "bold": "wordt voltooid"
           }
         },
         "groups": {
@@ -4735,7 +4755,12 @@
           "fields": "Velden",
           "meta": "Systeemvelden",
           "other": "Overig"
-        }
+        },
+        "iterateHint": "Om de velden van elk item één voor één te gebruiken, voeg je een Itereren-stap toe.",
+        "baseVariables": "Base-variabelen",
+        "noBaseVariables": "Nog geen base-variabelen",
+        "addBaseVariables": "Voeg ze toe in de base-instellingen",
+        "secret": "Geheim"
       },
       "replayRun": "Afspelen",
       "replayRunHint": "Laat stap voor stap zien hoe deze uitvoering is verlopen. Er wordt niets opnieuw uitgevoerd.",
@@ -4831,7 +4856,32 @@
           "months": "Maanden",
           "years": "Jaren"
         }
-      }
+      },
+      "runBy": "Uitgevoerd door",
+      "ownRunsOnly": "Hier worden alleen uitvoeringen getoond die jij hebt gestart",
+      "calledRun": {
+        "runOf": "Uitvoering van {workflow}",
+        "waitingFor": "Wachten op {workflow} (verloopt om {time})",
+        "calledBy": "Aangeroepen door {workflow}",
+        "anotherWorkflow": "een andere werkstroom"
+      },
+      "listRecords": {
+        "returnSingle": "Alleen het eerste record teruggeven",
+        "returnSingleDesc": "Latere stappen gebruiken de velden daarvan rechtstreeks in plaats van een lijst"
+      },
+      "fieldChanged": {
+        "hint": "Deze trigger wordt geactiveerd wanneer de waarde verandert van een van de Van-waarden naar een van de Naar-waarden. Hij bewaakt één veld.",
+        "fromAnyOf": "Van een van",
+        "toAnyOf": "Naar een van",
+        "selectValues": "-- Waarden selecteren --",
+        "noSupportedFields": "Deze tabel heeft geen velden van het type enkelvoudige selectie, selectievakje of beoordeling.",
+        "empty": "Leeg",
+        "checked": "Aangevinkt",
+        "unchecked": "Niet aangevinkt",
+        "noRating": "Geen beoordeling",
+        "stars": "{count} ster | {count} sterren"
+      },
+      "respondNeedsWaitingWebhook": "Antwoordt alleen wanneer de trigger ‘Wanneer aangeroepen door een andere werkstroom’ is, of ‘Wanneer webhook ontvangen’ met ‘Wachten op antwoord’ aan."
     },
     "xAxis": "X-as",
     "yAxisLeft": "Y-as (links)",
@@ -7216,7 +7266,60 @@
     "noDataToShow": "Geen gegevens om weer te geven",
     "noTextWidgetSelected": "Geen tekstwidget geselecteerd",
     "scriptDocs": "Scriptdocumentatie",
-    "notFound": "Niet gevonden"
+    "notFound": "Niet gevonden",
+    "uploadNFiles": "{count} bestand uploaden | {count} bestanden uploaden",
+    "vaultPermissionOrgAdmins": "Organisatie-eigenaren en -beheerders",
+    "licenseHealth": {
+      "checkNow": "Nu controleren",
+      "pendingTitle": "Licentiecontrole in behandeling",
+      "pendingBody": "De licentieserver is sinds {time} onbereikbaar. Alles blijft werken terwijl NocoDB het elk uur opnieuw probeert.",
+      "pendingBodyNoTime": "De licentieserver is onbereikbaar. Alles blijft werken terwijl NocoDB het elk uur opnieuw probeert.",
+      "neededTitle": "Licentiecontrole nodig",
+      "neededBody": "Sta uitgaande toegang tot {host} toe. Enterprise-functies worden op {time} gepauzeerd als de server onbereikbaar blijft.",
+      "pausedTitle": "Enterprise-functies gepauzeerd",
+      "pausedBody": "Al 2 dagen geen licentiecontrole. Je licentie en gegevens zijn veilig; de functies komen terug bij de eerstvolgende geslaagde controle.",
+      "panelTitle": "Licentiecontrole",
+      "healthy": "In orde",
+      "retrying": "Opnieuw aan het proberen",
+      "paused": "Gepauzeerd",
+      "lastSuccess": "Laatst geslaagd",
+      "nextAttempt": "Volgende poging",
+      "featuresOnUntil": "Functies blijven actief tot",
+      "server": "Licentieserver"
+    },
+    "removeWorkspaceName": "{name} verwijderen",
+    "removeInvalidWorkspaceName": "{name} verwijderen. {error}",
+    "ssoInvitedUsersOnly": "Alleen uitgenodigde gebruikers",
+    "thisDevice": "Dit apparaat",
+    "switchView": "Weergave wisselen",
+    "tabNavigation": "Tabnavigatie",
+    "webhookDelivery": "Aflevering",
+    "webhookRetries": "Nieuwe pogingen bij fouten",
+    "webhookRetryInterval": "Seconden tussen pogingen",
+    "webhookTimeout": "Time-out (seconden)",
+    "useTodaysDate": "De datum van vandaag gebruiken",
+    "summarizeColumns": "Kolommen samenvatten",
+    "splitMultipleValuesIntoGroups": "Meerdere waarden in afzonderlijke groepen splitsen",
+    "sortOptionOrder": "Volgorde van opties",
+    "searchLevel": "Zoekniveau",
+    "whoCanImport": "Wie mag importeren",
+    "resetConnectionPassword": "Wachtwoord opnieuw instellen",
+    "viewCode": "Code bekijken",
+    "sortByLeastUtilized": "Sorteren op laagste benutting",
+    "trustedIndustriesLine1": "Vertrouwd in defensie, financiën,",
+    "trustedIndustriesLine2": "gezondheidszorg en bij beursgenoteerde bedrijven",
+    "viewSource": "Bron bekijken",
+    "textWidget": "Tekstwidget",
+    "viewScript": "Script bekijken",
+    "timelineRecordsPanel": {
+      "hiddenCount": "{count} record zonder begin- of einddatum staat niet op de tijdlijn | {count} records zonder begin- of einddatum staan niet op de tijdlijn",
+      "withoutDates": "Zonder datums",
+      "withDates": "Met datums",
+      "allRecords": "Alle records",
+      "noStartDate": "Geen begindatum",
+      "noEndDate": "Geen einddatum",
+      "noDates": "Geen datums"
+    }
   },
   "activity": {
     "useTemplate": "Sjabloon gebruiken",
@@ -7576,7 +7679,9 @@
     },
     "inviteNewUser": "Een nieuwe gebruiker uitnodigen",
     "inviteAndAddToRecord": "Uitnodigen en aan record toevoegen",
-    "updatedFieldCount": "heeft {fieldsChanged} veld bijgewerkt | heeft {fieldsChanged} velden bijgewerkt"
+    "updatedFieldCount": "heeft {fieldsChanged} veld bijgewerkt | heeft {fieldsChanged} velden bijgewerkt",
+    "viewCellHistory": "Celgeschiedenis bekijken",
+    "createWorkspaces": "{count} werkruimtes aanmaken"
   },
   "tooltip": {
     "shiftClickWeekStep": "Houd Shift voor stap 1 week",

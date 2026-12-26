@@ -107,6 +107,7 @@ export enum JobTypes {
   ChatMessage = 'chat-message',
   AgentCronSchedule = 'agent-cron-schedule',
   ChatApproval = 'chat-approval',
+  AppBuildTurn = 'app-build-turn',
   BaseTrashCleanUp = 'base-trash-clean-up',
   DataImport = 'data-import',
   EnvironmentPromote = 'environment-promote',
@@ -116,6 +117,7 @@ export enum JobTypes {
   MailDispatch = 'mail-dispatch',
   MailOutboxRecovery = 'mail-outbox-recovery',
   AutomationEmailCleanup = 'automation-email-cleanup',
+  AbuseLabelSweep = 'abuse-label-sweep',
   MailScanner = 'mail-scanner',
   OperationCleanup = 'operation-cleanup',
   CreditReaper = 'credit-reaper',
@@ -173,9 +175,11 @@ export const SKIP_STORING_JOB_META = [
   JobTypes.ChatMessage,
   JobTypes.AgentCronSchedule,
   JobTypes.ChatApproval,
+  JobTypes.AppBuildTurn,
   JobTypes.MailDispatch,
   JobTypes.MailOutboxRecovery,
   JobTypes.AutomationEmailCleanup,
+  JobTypes.AbuseLabelSweep,
   JobTypes.MailScanner,
   JobTypes.TableSyncRun,
   JobTypes.HqRoadmapNotify,
@@ -685,6 +689,15 @@ export interface ChatApprovalJobData extends JobData {
   >;
   /** User's current UI navigation context (active table/view/dashboard/document). */
   uiContext?: ChatUIContext;
+}
+
+/** An App Builder turn started over MCP. */
+export interface AppBuildTurnJobData extends JobData {
+  sessionId: string;
+  appId: string;
+  message: string;
+  /** The user message this turn answers; also its journal's source turn id. */
+  messageId: string;
 }
 
 export interface MailDispatchJobData extends JobData {

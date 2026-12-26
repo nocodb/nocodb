@@ -49,6 +49,13 @@ import {
 import { supportsThumbnails } from '~/utils/attachmentUtils';
 import { NC_ATTACHMENT_FIELD_SIZE } from '~/constants';
 import { UseWorker } from '~/decorators/use-worker.decorator';
+import { abuseSignalsActive } from '~/helpers/abuseSignals';
+import { reportInternalUrlLiteral } from '~/helpers/ssrfSignals';
+import {
+  reportXssInSvgContent,
+  reportXssInSvgFile,
+} from '~/helpers/xssSignals';
+import Noco from '~/Noco';
 
 interface AttachmentObject {
   url?: string;
@@ -59,6 +66,35 @@ interface AttachmentObject {
   icon?: string;
   signedPath?: string;
   signedUrl?: string;
+}
+
+function reportUploadUrl(file: AttachmentReqType | undefined): void {
+  const url: unknown = file?.url;
+  if (typeof url !== 'string') return;
+  if (url.startsWith('data:')) {
+    const [metadata, content] = url.split(',', 2);
+    reportXssInSvgContent(content, {
+      mimetype: metadata.slice('data:'.length),
+      fileName: file.fileName,
+      encoding: 'base64',
+    });
+  } else if (Noco.host.workersRunJobs) {
+    // Otherwise the upload's own check reports it.
+    reportInternalUrlLiteral(url);
+  }
+}
+
+/** Goes above `@UseWorker`: signals need the request, which stays behind in this process. */
+function ReportUploadUrls(): MethodDecorator {
+  return (_target, _key, descriptor: PropertyDescriptor) => {
+    const upload = descriptor.value;
+    descriptor.value = function (param: { urls: AttachmentReqType[] }) {
+      if (abuseSignalsActive() && Array.isArray(param?.urls))
+        param.urls.forEach(reportUploadUrl);
+      return upload.call(this, param);
+    };
+    return descriptor;
+  };
 }
 
 @Injectable()
@@ -171,6 +207,12 @@ export class AttachmentsService {
             }
           }
 
+          // Before the adapter, which may move the temp file.
+          await reportXssInSvgFile(file.path, {
+            mimetype: file.mimetype,
+            fileName: originalName,
+          });
+
           const url = await storageAdapter.fileCreate(
             slash(path.join(destPath, fileName)),
             file,
@@ -250,6 +292,7 @@ export class AttachmentsService {
     return attachments;
   }
 
+  @ReportUploadUrls()
   @UseWorker()
   async uploadViaURL(param: {
     urls: AttachmentReqType[];
@@ -442,6 +485,10 @@ export class AttachmentsService {
 
             attachmentUrl = _attachmentUrl;
             file = _file;
+            reportXssInSvgContent(file, {
+              mimetype: mimeType,
+              fileName: fileNameWithExt,
+            });
           } else {
             attachmentUrl = await storageAdapter.fileCreateByStream(
               slash(path.join(fileDestPath, fileName)),

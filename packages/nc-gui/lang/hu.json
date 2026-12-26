@@ -3005,11 +3005,13 @@
       "viaAnAutomation": "automatizálással",
       "viaButton": "ezzel: {button}",
       "viaAButton": "gombbal",
-      "filterShowing": "{total} betöltött változásból {shown} látható | {total} betöltött változásból {shown} látható",
       "noChangesMatch": "Nincs egyező változás",
-      "noChangesMatchHint": "A betöltött változások egyike sem felel meg ennek a szűrőnek. Töltsön be korábbi változásokat, vagy törölje a szűrőt.",
       "noChangesMatchAll": "Egyik változás sem felel meg ennek a szűrőnek. Törölje a szűrőt, hogy mindet lássa.",
-      "showAllChanges": "Összes változás megjelenítése"
+      "showAllChanges": "Összes változás megjelenítése",
+      "noChangesToField": "Nincs változás ebben: {field}",
+      "noRecentChangesToField": "Nincs friss változás ebben: {field}",
+      "mayHaveOlderChanges": "Lehetnek régebbiek is. {link}",
+      "showingRecentChanges": "Csak a friss változások láthatók. {link}"
     },
     "appIsReady": "{app} készen áll",
     "appBuilding": "Build folyamatban…",
@@ -4556,7 +4558,13 @@
       "iterate": {
         "listPlaceholder": "Válasszon egy tömböt a bejáráshoz",
         "listHelp": "Válasszon egy tömböt egy korábbi lépésből. Minden elem egymás után kerül feldolgozásra.",
-        "notAList": "Elemek listájára van szükség, de ez az érték: {kind}."
+        "notAList": "Elemek listájára van szükség, de ez az érték: {kind}.",
+        "loopOver": "Végighaladás ezen",
+        "modeList": "Egy lista minden eleme",
+        "modeCount": "Megadott számú alkalommal",
+        "count": "Alkalmak száma",
+        "countPlaceholder": "Írj be egy számot, vagy válassz értéket",
+        "countHelp": "Legfeljebb 4000. Az aktuális szám a kör sorszáma, 1-től kezdve."
       },
       "originalRun": "az eredeti futtatás",
       "duration": {
@@ -4633,6 +4641,18 @@
           "core_trigger_manual": {
             "text": "{bold}",
             "bold": "Manuálisan"
+          },
+          "nocodb_trigger_record_created_or_updated": {
+            "text": "A rekord {bold}",
+            "bold": "létrejön vagy frissül"
+          },
+          "nocodb_trigger_field_changed": {
+            "text": "A mező {bold}",
+            "bold": "megváltozik"
+          },
+          "nocodb_trigger_workflow_completed": {
+            "text": "Egy másik munkafolyamat {bold}",
+            "bold": "befejeződik"
           }
         },
         "groups": {
@@ -4755,7 +4775,12 @@
           "fields": "Mezők",
           "meta": "Rendszermezők",
           "other": "Egyéb"
-        }
+        },
+        "iterateHint": "Ha az egyes elemek mezőit egyesével szeretnéd használni, adj hozzá egy Iterálás lépést.",
+        "baseVariables": "Bázisváltozók",
+        "noBaseVariables": "Még nincsenek bázisváltozók",
+        "addBaseVariables": "Add hozzá őket a bázis beállításaiban",
+        "secret": "Titok"
       },
       "replayRun": "Visszajátszás",
       "replayRunHint": "Lépésről lépésre megmutatja, hogyan zajlott ez a futtatás. Semmi sem fut le újra.",
@@ -4852,7 +4877,32 @@
           "months": "Hónap",
           "years": "Év"
         }
-      }
+      },
+      "runBy": "Futtatta",
+      "ownRunsOnly": "Itt csak az általad indított futtatások jelennek meg",
+      "calledRun": {
+        "runOf": "{workflow} futtatása",
+        "waitingFor": "Várakozás erre: {workflow} (időtúllépés ekkor: {time})",
+        "calledBy": "Meghívta: {workflow}",
+        "anotherWorkflow": "egy másik munkafolyamat"
+      },
+      "listRecords": {
+        "returnSingle": "Csak az első rekord visszaadása",
+        "returnSingleDesc": "A későbbi lépések közvetlenül a mezőit használják lista helyett"
+      },
+      "fieldChanged": {
+        "hint": "Ez a trigger akkor fut le, ha az érték a Honnan értékek bármelyikéről a Hová értékek bármelyikére változik. Egyetlen mezőt figyel.",
+        "fromAnyOf": "Bármelyikről ezek közül",
+        "toAnyOf": "Bármelyikre ezek közül",
+        "selectValues": "-- Válassz értékeket --",
+        "noSupportedFields": "Ebben a táblában nincs egyszeres választás, jelölőnégyzet vagy értékelés típusú mező.",
+        "empty": "Üres",
+        "checked": "Bejelölve",
+        "unchecked": "Nincs bejelölve",
+        "noRating": "Nincs értékelés",
+        "stars": "{count} csillag | {count} csillag"
+      },
+      "respondNeedsWaitingWebhook": "Csak akkor válaszol, ha a trigger „Amikor egy másik munkafolyamat meghívja”, vagy „Amikor webhook érkezik” bekapcsolt „Válaszra várás” beállítással."
     },
     "xAxis": "X tengely",
     "yAxisLeft": "Y tengely (bal)",
@@ -7279,7 +7329,60 @@
     "noDataToShow": "Nincs megjeleníthető adat",
     "noTextWidgetSelected": "Nincs kijelölt szöveges widget",
     "scriptDocs": "Szkriptdokumentáció",
-    "notFound": "Nem található"
+    "notFound": "Nem található",
+    "uploadNFiles": "{count} fájl feltöltése | {count} fájl feltöltése",
+    "vaultPermissionOrgAdmins": "Szervezeti tulajdonosok és adminok",
+    "licenseHealth": {
+      "checkNow": "Ellenőrzés most",
+      "pendingTitle": "Licencellenőrzés függőben",
+      "pendingBody": "A licencszerver {time} óta nem érhető el. Minden tovább működik, miközben a NocoDB óránként újrapróbálkozik.",
+      "pendingBodyNoTime": "A licencszerver nem érhető el. Minden tovább működik, miközben a NocoDB óránként újrapróbálkozik.",
+      "neededTitle": "Licencellenőrzés szükséges",
+      "neededBody": "Engedélyezd a kimenő hozzáférést a(z) {host} címhez. Az Enterprise funkciók {time} időpontban szünetelnek, ha továbbra sem érhető el.",
+      "pausedTitle": "Enterprise funkciók szüneteltetve",
+      "pausedBody": "2 napja nem volt licencellenőrzés. A licenced és az adataid biztonságban vannak; a funkciók a következő sikeres ellenőrzéskor visszatérnek.",
+      "panelTitle": "Licencellenőrzés",
+      "healthy": "Rendben",
+      "retrying": "Újrapróbálkozás",
+      "paused": "Szüneteltetve",
+      "lastSuccess": "Utolsó sikeres",
+      "nextAttempt": "Következő próbálkozás",
+      "featuresOnUntil": "A funkciók eddig maradnak bekapcsolva",
+      "server": "Licencszerver"
+    },
+    "removeWorkspaceName": "{name} eltávolítása",
+    "removeInvalidWorkspaceName": "{name} eltávolítása. {error}",
+    "ssoInvitedUsersOnly": "Csak meghívott felhasználók",
+    "thisDevice": "Ez az eszköz",
+    "switchView": "Nézet váltása",
+    "tabNavigation": "Lapfülös navigáció",
+    "webhookDelivery": "Kézbesítés",
+    "webhookRetries": "Újrapróbálkozások hiba esetén",
+    "webhookRetryInterval": "Másodpercek a próbálkozások között",
+    "webhookTimeout": "Időtúllépés (másodperc)",
+    "useTodaysDate": "A mai dátum használata",
+    "summarizeColumns": "Oszlopok összegzése",
+    "splitMultipleValuesIntoGroups": "Több érték szétbontása külön csoportokra",
+    "sortOptionOrder": "Opciók sorrendje",
+    "searchLevel": "Keresési szint",
+    "whoCanImport": "Ki importálhat",
+    "resetConnectionPassword": "Jelszó visszaállítása",
+    "viewCode": "Kód megtekintése",
+    "sortByLeastUtilized": "Rendezés a legkevésbé kihasznált szerint",
+    "trustedIndustriesLine1": "Megbízható a védelemben, a pénzügyben,",
+    "trustedIndustriesLine2": "az egészségügyben és tőzsdei vállalatoknál",
+    "viewSource": "Forrás megtekintése",
+    "textWidget": "Szöveges widget",
+    "viewScript": "Szkript megtekintése",
+    "timelineRecordsPanel": {
+      "hiddenCount": "{count} kezdő vagy záró dátum nélküli rekord nem jelenik meg az idővonalon | {count} kezdő vagy záró dátum nélküli rekord nem jelenik meg az idővonalon",
+      "withoutDates": "Dátum nélkül",
+      "withDates": "Dátummal",
+      "allRecords": "Összes rekord",
+      "noStartDate": "Nincs kezdő dátum",
+      "noEndDate": "Nincs záró dátum",
+      "noDates": "Nincs dátum"
+    }
   },
   "activity": {
     "useTemplate": "Sablon használata",
@@ -7642,7 +7745,9 @@
     },
     "inviteNewUser": "Új felhasználó meghívása",
     "inviteAndAddToRecord": "Meghívás és hozzáadás a rekordhoz",
-    "updatedFieldCount": "frissített {fieldsChanged} mezőt | frissített {fieldsChanged} mezőt"
+    "updatedFieldCount": "frissített {fieldsChanged} mezőt | frissített {fieldsChanged} mezőt",
+    "viewCellHistory": "Cella előzményeinek megtekintése",
+    "createWorkspaces": "{count} munkaterület létrehozása"
   },
   "tooltip": {
     "shiftClickWeekStep": "Tartsa a Shiftet 1 héttel a lépcsőzéshez",

@@ -1932,6 +1932,11 @@ export const relationDataFetcher = (param: {
       const targetView = await relColOptions.getChildView(
         isBt ? parentTable : childTable,
       );
+      const hasLimitedAccess = await hasLimitedRelatedTableAccess(
+        baseModel.context,
+        (isBt ? parentTable : childTable).id,
+      );
+      const pkAndPvOnly = relColOptions.isCrossBaseLink() || hasLimitedAccess;
       let listArgs: any = {};
       if (targetView) {
         const { dependencyFields } = await getAst(refContext, {
@@ -1939,8 +1944,10 @@ export const relationDataFetcher = (param: {
           // Honor explicit `fields` so a view-hidden requested column is still
           // returned. Limited-access still collapses to pk/pv below.
           query: { fields: (args as any)?.fields },
-          view: targetView,
+          view: pkAndPvOnly ? null : targetView,
           throwErrorIfInvalidParams: false,
+          // fieldsSet entries pass selectObject's pkAndPvOnly filter
+          extractOnlyPrimaries: pkAndPvOnly,
           allowRequestedHiddenFields: true,
         });
         listArgs = dependencyFields;
@@ -1970,16 +1977,11 @@ export const relationDataFetcher = (param: {
       await parentTable.getColumns();
       await childTable.getColumns();
 
-      const hasLimitedAccess = await hasLimitedRelatedTableAccess(
-        baseModel.context,
-        (isBt ? parentTable : childTable).id,
-      );
-
       await refModel.selectObject({
         qb,
         fieldsSet: listArgs.fieldsSet,
         viewId: targetView?.id,
-        pkAndPvOnly: relColOptions.isCrossBaseLink() || hasLimitedAccess,
+        pkAndPvOnly,
         fk_display_value_column_id: relColOptions.fk_display_value_column_id,
       });
 

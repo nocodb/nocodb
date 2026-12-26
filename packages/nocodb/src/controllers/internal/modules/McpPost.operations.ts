@@ -27,6 +27,9 @@ export class McpPostOperations
     'mcpDelete' as const,
   ];
 
+  // A leaked API token must not mint MCP tokens that outlive its revocation.
+  apiTokenBlockedOperations = [...this.operations];
+
   async handle(
     context: NcContext,
     {

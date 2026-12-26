@@ -3,6 +3,7 @@ import type { NcContext } from '~/interface/config';
 import { NcError } from '~/helpers/catchError';
 import { resolveAccessBaseId } from '~/helpers/environmentGuards';
 import { Integration, IntegrationLink } from '~/models';
+import Noco from '~/Noco';
 
 /**
  * A private integration's decrypted connection config may only be read or
@@ -38,33 +39,49 @@ export function isPrivateToOtherUser(
   );
 }
 
+type BaseAvailabilityIntegration = Pick<Integration, 'id' | 'is_restricted'> & {
+  is_global?: BoolType;
+};
+
 /**
- * A restricted integration may back a source only in a base linked to it.
+ * A restricted integration may be used only in a base linked to it.
  * `baseId` null is a base being created, which has no links yet.
  * Mirrors the availability check in base-integrations.service.ts.
  */
-export async function assertIntegrationAvailableToBase(
+export async function isIntegrationAvailableToBase(
   context: Pick<NcContext, 'workspace_id' | 'api_version'>,
-  integration: Pick<Integration, 'id' | 'is_restricted'> & {
-    is_global?: BoolType;
-  },
+  integration: BaseAvailabilityIntegration,
   baseId: string | null,
-): Promise<void> {
-  if (!integration.is_restricted || integration.is_global) return;
+  ncMeta = Noco.ncMeta,
+): Promise<boolean> {
+  if (!integration.is_restricted || integration.is_global) return true;
+  if (!baseId) return false;
 
-  if (baseId) {
-    const baseContext: NcContext = {
-      workspace_id: context.workspace_id,
-      base_id: baseId,
-      api_version: context.api_version,
-    };
-    const isAvailable = await IntegrationLink.isAvailable(baseContext, {
+  const baseContext: NcContext = {
+    workspace_id: context.workspace_id,
+    base_id: baseId,
+    api_version: context.api_version,
+  };
+  return IntegrationLink.isAvailable(
+    baseContext,
+    {
       fk_integration_id: integration.id,
       base_id: await resolveAccessBaseId(baseContext, baseId),
       is_restricted: true,
-    });
-    if (isAvailable) return;
-  }
+    },
+    ncMeta,
+  );
+}
+
+/** Bad request unless the integration is available to `baseId`. */
+export async function assertIntegrationAvailableToBase(
+  context: Pick<NcContext, 'workspace_id' | 'api_version'>,
+  integration: BaseAvailabilityIntegration,
+  baseId: string | null,
+  ncMeta = Noco.ncMeta,
+): Promise<void> {
+  if (await isIntegrationAvailableToBase(context, integration, baseId, ncMeta))
+    return;
 
   NcError.get(context).badRequest('Integration is not available to this base.');
 }

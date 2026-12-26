@@ -3005,11 +3005,13 @@
       "viaAnAutomation": "pomocou automatizácie",
       "viaButton": "pomocou {button}",
       "viaAButton": "pomocou tlačidla",
-      "filterShowing": "Zobrazuje sa {shown} z {total} načítanej zmeny | Zobrazuje sa {shown} z {total} načítaných zmien",
       "noChangesMatch": "Žiadne zodpovedajúce zmeny",
-      "noChangesMatchHint": "Tomuto filtru nezodpovedá žiadna z načítaných zmien. Načítajte staršie zmeny alebo vymažte filter.",
       "noChangesMatchAll": "Tomuto filtru nezodpovedá žiadna zmena. Vymažte filter a zobrazte ich všetky.",
-      "showAllChanges": "Zobraziť všetky zmeny"
+      "showAllChanges": "Zobraziť všetky zmeny",
+      "noChangesToField": "Žiadne zmeny v {field}",
+      "noRecentChangesToField": "Žiadne nedávne zmeny v {field}",
+      "mayHaveOlderChanges": "Môžu existovať staršie. {link}",
+      "showingRecentChanges": "Zobrazujú sa iba nedávne zmeny. {link}"
     },
     "appIsReady": "{app} je pripravená",
     "appBuilding": "Zostavuje sa…",
@@ -4555,7 +4557,13 @@
       "iterate": {
         "listPlaceholder": "Vyberte pole, ktoré sa má prechádzať",
         "listHelp": "Vyberte pole z predchádzajúceho kroku. Každá položka sa spracuje postupne.",
-        "notAList": "Vyžaduje zoznam položiek, ale táto hodnota je {kind}."
+        "notAList": "Vyžaduje zoznam položiek, ale táto hodnota je {kind}.",
+        "loopOver": "Prechádzať",
+        "modeList": "Každá položka v zozname",
+        "modeCount": "Určitý počet opakovaní",
+        "count": "Počet opakovaní",
+        "countPlaceholder": "Zadajte číslo alebo vyberte hodnotu",
+        "countHelp": "Až 4000. Aktuálne číslo je číslo prechodu, počnúc 1."
       },
       "originalRun": "pôvodné spustenie",
       "duration": {
@@ -4632,6 +4640,18 @@
           "core_trigger_manual": {
             "text": "{bold}",
             "bold": "Ručne"
+          },
+          "nocodb_trigger_record_created_or_updated": {
+            "text": "Záznam {bold}",
+            "bold": "je vytvorený alebo aktualizovaný"
+          },
+          "nocodb_trigger_field_changed": {
+            "text": "Pole {bold}",
+            "bold": "sa zmení"
+          },
+          "nocodb_trigger_workflow_completed": {
+            "text": "Iný workflow {bold}",
+            "bold": "sa dokončí"
           }
         },
         "groups": {
@@ -4753,7 +4773,12 @@
           "fields": "Polia",
           "meta": "Systémové polia",
           "other": "Iné"
-        }
+        },
+        "iterateHint": "Ak chcete použiť polia každej položky po jednom, pridajte krok Iterovať.",
+        "baseVariables": "Premenné bázy",
+        "noBaseVariables": "Zatiaľ žiadne premenné bázy",
+        "addBaseVariables": "Pridajte ich v nastaveniach bázy",
+        "secret": "Tajomstvo"
       },
       "replayRun": "Prehrať",
       "replayRunHint": "Ukazuje krok za krokom, ako toto spustenie prebehlo. Nič sa nespúšťa znova.",
@@ -4850,7 +4875,32 @@
           "months": "Mesiace",
           "years": "Roky"
         }
-      }
+      },
+      "runBy": "Spustil",
+      "ownRunsOnly": "Tu sa zobrazujú iba spustenia, ktoré ste začali vy",
+      "calledRun": {
+        "runOf": "Spustenie {workflow}",
+        "waitingFor": "Čaká sa na {workflow} (vyprší o {time})",
+        "calledBy": "Vyvolané z {workflow}",
+        "anotherWorkflow": "iný workflow"
+      },
+      "listRecords": {
+        "returnSingle": "Vrátiť iba prvý záznam",
+        "returnSingleDesc": "Ďalšie kroky použijú jeho polia priamo namiesto zoznamu"
+      },
+      "fieldChanged": {
+        "hint": "Tento spúšťač sa aktivuje, keď sa hodnota zmení z niektorej z hodnôt Z na niektorú z hodnôt Na. Sleduje jedno pole.",
+        "fromAnyOf": "Z ktorejkoľvek z",
+        "toAnyOf": "Na ktorúkoľvek z",
+        "selectValues": "-- Vyberte hodnoty --",
+        "noSupportedFields": "Táto tabuľka nemá žiadne polia typu jednoduchý výber, zaškrtávacie políčko ani hodnotenie.",
+        "empty": "Prázdne",
+        "checked": "Zaškrtnuté",
+        "unchecked": "Nezaškrtnuté",
+        "noRating": "Bez hodnotenia",
+        "stars": "{count} hviezdička | {count} hviezdičiek"
+      },
+      "respondNeedsWaitingWebhook": "Odpovedá iba vtedy, keď je spúšťačom „Pri vyvolaní iným workflow“ alebo „Pri prijatí webhooku“ so zapnutou možnosťou „Čakať na odpoveď“."
     },
     "xAxis": "Os X",
     "yAxisLeft": "Os Y (vľavo)",
@@ -7275,7 +7325,60 @@
     "noDataToShow": "Nie sú k dispozícii žiadne údaje",
     "noTextWidgetSelected": "Nie je vybratý žiadny textový widget",
     "scriptDocs": "Dokumentácia skriptov",
-    "notFound": "Nenájdené"
+    "notFound": "Nenájdené",
+    "uploadNFiles": "Nahrať {count} súbor | Nahrať {count} súborov",
+    "vaultPermissionOrgAdmins": "Vlastníci a správcovia organizácie",
+    "licenseHealth": {
+      "checkNow": "Skontrolovať teraz",
+      "pendingTitle": "Overenie licencie čaká",
+      "pendingBody": "Licenčný server je od {time} nedostupný. Všetko funguje ďalej a NocoDB to skúša každú hodinu znova.",
+      "pendingBodyNoTime": "Licenčný server je nedostupný. Všetko funguje ďalej a NocoDB to skúša každú hodinu znova.",
+      "neededTitle": "Je potrebné overiť licenciu",
+      "neededBody": "Povoľte odchádzajúci prístup k {host}. Funkcie Enterprise budú {time} pozastavené, ak zostane nedostupný.",
+      "pausedTitle": "Funkcie Enterprise pozastavené",
+      "pausedBody": "Licencia nebola overená 2 dni. Vaša licencia a údaje sú v bezpečí; funkcie sa vrátia po ďalšom úspešnom overení.",
+      "panelTitle": "Overenie licencie",
+      "healthy": "V poriadku",
+      "retrying": "Opakuje sa",
+      "paused": "Pozastavené",
+      "lastSuccess": "Posledné úspešné",
+      "nextAttempt": "Ďalší pokus",
+      "featuresOnUntil": "Funkcie zostanú aktívne do",
+      "server": "Licenčný server"
+    },
+    "removeWorkspaceName": "Odstrániť {name}",
+    "removeInvalidWorkspaceName": "Odstrániť {name}. {error}",
+    "ssoInvitedUsersOnly": "Iba pozvaní používatelia",
+    "thisDevice": "Toto zariadenie",
+    "switchView": "Prepnúť zobrazenie",
+    "tabNavigation": "Navigácia pomocou kariet",
+    "webhookDelivery": "Doručenie",
+    "webhookRetries": "Opakovania pri zlyhaní",
+    "webhookRetryInterval": "Sekundy medzi pokusmi",
+    "webhookTimeout": "Časový limit (sekundy)",
+    "useTodaysDate": "Použiť dnešný dátum",
+    "summarizeColumns": "Zhrnúť stĺpce",
+    "splitMultipleValuesIntoGroups": "Rozdeliť viac hodnôt do samostatných skupín",
+    "sortOptionOrder": "Poradie možností",
+    "searchLevel": "Úroveň vyhľadávania",
+    "whoCanImport": "Kto môže importovať",
+    "resetConnectionPassword": "Obnoviť heslo",
+    "viewCode": "Zobraziť kód",
+    "sortByLeastUtilized": "Zoradiť podľa najnižšieho využitia",
+    "trustedIndustriesLine1": "Dôverujú nám obrana, financie,",
+    "trustedIndustriesLine2": "zdravotníctvo a verejne obchodované spoločnosti",
+    "viewSource": "Zobraziť zdroj",
+    "textWidget": "Textový widget",
+    "viewScript": "Zobraziť skript",
+    "timelineRecordsPanel": {
+      "hiddenCount": "{count} záznam bez dátumu začiatku alebo konca nie je na časovej osi | {count} záznamov bez dátumu začiatku alebo konca nie je na časovej osi",
+      "withoutDates": "Bez dátumov",
+      "withDates": "S dátumami",
+      "allRecords": "Všetky záznamy",
+      "noStartDate": "Bez dátumu začiatku",
+      "noEndDate": "Bez dátumu konca",
+      "noDates": "Žiadne dátumy"
+    }
   },
   "activity": {
     "useTemplate": "Use template",
@@ -7638,7 +7741,9 @@
     },
     "inviteNewUser": "Pozvať nového používateľa",
     "inviteAndAddToRecord": "Pozvať a pridať k záznamu",
-    "updatedFieldCount": "aktualizoval(a) {fieldsChanged} pole | aktualizoval(a) {fieldsChanged} polí"
+    "updatedFieldCount": "aktualizoval(a) {fieldsChanged} pole | aktualizoval(a) {fieldsChanged} polí",
+    "viewCellHistory": "Zobraziť históriu bunky",
+    "createWorkspaces": "Vytvoriť {count} pracovných priestorov"
   },
   "tooltip": {
     "shiftClickWeekStep": "Hold Shift to step by 1 week",

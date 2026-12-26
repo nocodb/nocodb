@@ -41,7 +41,7 @@ onMounted(() => {
       <span class="nc-hl-bulb nc-hl-3" />
       <span class="nc-hl-bulb nc-hl-4" />
     </div>
-    <canvas ref="snowCanvas" aria-hidden="true" class="nc-holiday-snow" data-testid="nc-holiday-snow" />
+    <canvas ref="snowCanvas" aria-hidden="true" class="nc-holiday-snow" data-testid="nc-holiday-snow" data-openreplay-hidden />
     <div v-if="isSantaFlying" aria-hidden="true" class="nc-holiday-santa" @animationend="onSantaDone">
       <svg
         viewBox="0 0 220 56"

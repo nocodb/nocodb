@@ -4,6 +4,7 @@ import type { User } from '~/models';
 import type { ApiTokenReqType } from 'nocodb-sdk';
 import type { NcRequest } from '~/interface/config';
 import { AppHooksService } from '~/services/app-hooks/app-hooks.service';
+import { emitAbuseSignal } from '~/helpers/abuseSignals';
 import { NcError } from '~/helpers/catchError';
 import { validatePayload } from '~/helpers';
 import { ApiToken } from '~/models';
@@ -60,13 +61,16 @@ export class ApiTokensService {
 
   async apiTokenDelete(param: { tokenId: string; user: User; req: NcRequest }) {
     const apiToken = await ApiToken.get(param.tokenId);
-    if (!apiToken) {
-      NcError.notFound('Token not found');
-    }
     if (
-      !extractRolesObj(param.user.roles)[OrgUserRoles.SUPER_ADMIN] &&
-      apiToken.fk_user_id !== param.user.id
+      !apiToken ||
+      (!extractRolesObj(param.user.roles)[OrgUserRoles.SUPER_ADMIN] &&
+        apiToken.fk_user_id !== param.user.id)
     ) {
+      emitAbuseSignal({
+        kind: 'auth.token_enum',
+        target: param.tokenId,
+        evidence: { exists: !!apiToken },
+      });
       NcError.notFound('Token not found');
     }
 

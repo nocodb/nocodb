@@ -343,6 +343,7 @@ watch(
                   }"
                   :required="false"
                   :data-testid="`nc-form-input-${field.model}`"
+                  :data-nc-secret="field.vault || undefined"
                 >
                   <template v-if="![FormBuilderInputType.Switch, FormBuilderInputType.Checkbox].includes(field.type)" #label>
                     <div class="flex items-center gap-1 w-full">

@@ -1,4 +1,5 @@
 import { type AuditType, type UserType, type WorkspaceUserType } from 'nocodb-sdk'
+import { storeGetter } from '~/utils/storeUtils'
 
 const defaultAuditLogsQuery = {
   type: [],
@@ -80,7 +81,7 @@ export const useAuditsStore = defineStore('auditsStore', () => {
     loadBasesForWorkspace,
     loadUsersForWorkspace,
     onInit,
-    getUserName,
+    getUserName: storeGetter(getUserName),
     loadActionWorkspaceLogsOnly,
     hasMoreAudits,
     loadActionForBaseId,

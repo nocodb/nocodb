@@ -56,7 +56,7 @@ export default class HookLog implements HookLogType {
 
     if (!Noco.isEE()) {
       xcCondition.created_at = {
-        ge: dayjs().subtract(7, 'days').toISOString(),
+        ge: ncMeta.formatDateTime(dayjs().subtract(7, 'days').toISOString()),
       };
     }
 
@@ -157,7 +157,7 @@ export default class HookLog implements HookLogType {
       qb.where(
         `${MetaTable.HOOK_LOGS}.created_at`,
         '>=',
-        dayjs().subtract(7, 'days').toISOString(),
+        ncMeta.formatDateTime(dayjs().subtract(7, 'days').toISOString()),
       );
     }
 

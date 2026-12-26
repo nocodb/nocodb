@@ -10,6 +10,13 @@ const deepFlatten = (value) => {
     : value;
 };
 
+// True when `key` on `o` is only the built-in Object.prototype member, not data.
+const isObjectProtoMember = (o: any, key: string) =>
+  o != null &&
+  key in Object.prototype &&
+  !Object.prototype.hasOwnProperty.call(o, key) &&
+  o[key] === Object.prototype[key];
+
 export type ResolverObj =
   | {
       __proto__?: { __columnAliases?: { [key: string]: any } };
@@ -70,8 +77,21 @@ const nocoExecute = async (
     const key = path[0];
     const remainingPath = path.slice(1);
 
+    // Path segments are user-chosen field titles. `__proto__` is never a field;
+    // `constructor`/`prototype` are skipped only when no node holds real data
+    // for them, so a column with that title still resolves.
+    const inheritedOnCache = isObjectProtoMember(cacheNode, key);
+    if (
+      key === '__proto__' ||
+      (inheritedOnCache && isObjectProtoMember(sourceObj, key))
+    ) {
+      return Promise.resolve(null);
+    }
+    // An inherited built-in on the cache (e.g. Object) is not a cached value.
+    const cached = inheritedOnCache ? undefined : cacheNode[key];
+
     // Resolve the current key if not already cached
-    if (cacheNode[key] === undefined || cacheNode[key] === null) {
+    if (cached === undefined || cached === null) {
       if (typeof sourceObj[key] === 'function') {
         cacheNode[key] = sourceObj[key](args);
       } else if (typeof sourceObj[key] === 'object') {
@@ -87,11 +107,11 @@ const nocoExecute = async (
       } else if (typeof cacheNode === 'object') {
         cacheNode[key] = Promise.resolve(sourceObj[key]);
       }
-    } else if (typeof cacheNode[key] === 'function') {
+    } else if (typeof cached === 'function') {
       // Move function result to proto to avoid re-invocation
       cacheNode.__proto__ = {
         ...cacheNode.__proto__,
-        [key]: cacheNode[key](args),
+        [key]: cached.call(cacheNode, args),
       };
     }
 

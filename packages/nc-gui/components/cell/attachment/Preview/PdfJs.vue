@@ -253,6 +253,7 @@ const reloadRequested = new Set<string>()
         v-for="(size, index) in pageSizes"
         :key="index"
         :ref="(el) => setCanvasRef(el, index)"
+        data-openreplay-hidden
         :data-page-index="index"
         class="bg-white shadow-md flex-none"
         :style="{ width: `${pageWidth}px`, height: `${(pageWidth * size.height) / size.width}px` }"

@@ -220,6 +220,8 @@ interface WorkflowExecutionHold {
 
 type WorkflowExecutionRetryMode = 'from_failed' | 'from_start';
 
+type WorkflowExecutionVersion = 1 | 2;
+
 // Which graph a from_failed retry runs: what originally ran, or the current
 // published workflow (e.g. after fixing the failing node).
 type WorkflowExecutionRetryVersion = 'snapshot' | 'latest';
@@ -302,6 +304,9 @@ interface WorkflowExecutionState {
 
   // Times this run was resumed automatically after its worker died.
   autoResumes?: number;
+
+  // Counts progress saves, so a client knows which progress patch applies to it.
+  progressSeq?: number;
 
   // The run is parked on a Run workflow node waiting for the run it started.
   awaitingRun?: {
@@ -451,6 +456,7 @@ export {
   WorkflowExecutionHold,
   WorkflowExecutionRetryMode,
   WorkflowExecutionRetryVersion,
+  WorkflowExecutionVersion,
   WorkflowExecutionListFilter,
   WorkflowExecutionStats,
   ActiveLoopState,

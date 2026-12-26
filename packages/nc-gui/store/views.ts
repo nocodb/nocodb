@@ -25,6 +25,7 @@ import { getFormattedViewTabTitle } from '~/helpers/parsers/parserHelpers'
 import { DlgViewCopyViewConfigFromAnotherView, DlgViewCreate } from '#components'
 import { userLocalStorageInfoManager } from '#imports'
 import { getI18n } from '~/plugins/a.i18n'
+import { storeGetter } from '~/utils/storeUtils'
 
 // Types and Interfaces
 interface RecentView {
@@ -1676,11 +1677,11 @@ export const useViewsStore = defineStore('viewsStore', () => {
     setCurrentViewExpandedFormMode,
     setCurrentViewExpandedFormAttachmentColumn,
     onOpenViewCreateModal,
-    getViewReadableUrlSlug,
+    getViewReadableUrlSlug: storeGetter(getViewReadableUrlSlug),
     onOpenCopyViewConfigFromAnotherViewModal,
     copyViewConfigurationFromAnotherView,
-    isUserViewOwner,
-    getCopyViewConfigBtnAccessStatus,
+    isUserViewOwner: storeGetter(isUserViewOwner),
+    getCopyViewConfigBtnAccessStatus: storeGetter(getCopyViewConfigBtnAccessStatus),
     isShowEveryonePersonalViewsEnabled,
     isListViewEnabled,
     blockListView,

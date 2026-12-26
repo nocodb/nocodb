@@ -5,6 +5,7 @@ import { compareVersions, validate } from 'compare-versions';
 import { getCircularReplacer, OperationSource, ViewTypes } from 'nocodb-sdk';
 import { ConfigService } from '@nestjs/config';
 import dayjs from 'dayjs';
+import type { IncomingHttpHeaders } from 'http';
 import type { ErrorReportReqType } from 'nocodb-sdk';
 import type { AppConfig, NcRequest } from '~/interface/config';
 import { getFilteredAgents } from '~/utils/ssrf';
@@ -21,6 +22,7 @@ import { NcError } from '~/helpers/catchError';
 import { getInstanceCurrencyDefault } from '~/helpers/instanceCurrencyDefault';
 import { checkReadiness } from '~/helpers/healthCheck';
 import { fetchForDataImport } from '~/helpers/dataImportFetch';
+import { reportInternalUrlLiteral } from '~/helpers/ssrfSignals';
 import { Base, User } from '~/models';
 import Noco from '~/Noco';
 import { isCloud, isEE, isOnPrem, T } from '~/utils';
@@ -163,6 +165,7 @@ export class UtilsService {
     ) {
       return {};
     }
+    reportInternalUrlLiteral(parsed.href);
     const data = await fetchForDataImport({
       url: parsed.toString(),
       method: 'GET',
@@ -367,7 +370,9 @@ export class UtilsService {
     return await SqlMgrv2.testConnection(param.body, { requireDatabase: true });
   }
 
-  async appInfo(param: { req: { ncSiteUrl: string } }) {
+  async appInfo(param: {
+    req: { ncSiteUrl: string; headers?: IncomingHttpHeaders };
+  }) {
     const baseHasAdmin = !(await User.isFirst());
     const instance = await getInstance();
 

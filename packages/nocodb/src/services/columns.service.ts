@@ -201,6 +201,7 @@ export type {
   ReusableParams,
 } from '~/services/columns.service.type';
 import { isReplay } from '~/helpers/replayScope';
+import { reportXssInDefault, reportXssInNames } from '~/helpers/xssSignals';
 
 const deepClone = rfdc();
 
@@ -260,6 +261,35 @@ const hasDuplicateOptionTitles = (
     : titles;
   return compare.some(
     (item, _i, arr) => arr.indexOf(item) !== arr.lastIndexOf(item),
+  );
+};
+
+// Whether a field update changes stored cell values: a type change, a dropped
+// or renamed select option, or a multi-user field made single-user.
+const rewritesCells = (
+  column: Column,
+  incoming: Partial<Pick<ColumnReqType, 'uidt'>> & {
+    meta?: unknown;
+    colOptions?: { options?: { id?: string; title?: string }[] };
+  },
+): boolean => {
+  if (incoming.uidt && incoming.uidt !== column.uidt) {
+    return !isVirtualCol(column);
+  }
+  if ([UITypes.SingleSelect, UITypes.MultiSelect].includes(column.uidt)) {
+    const options = incoming.colOptions?.options;
+    if (!options) return false;
+    return (column.colOptions?.options ?? []).some((old: SelectOption) => {
+      const byId = options.find((o) => o.id === old.id);
+      return byId
+        ? byId.title !== old.title
+        : !options.some((o) => o.title === old.title);
+    });
+  }
+  return (
+    column.uidt === UITypes.User &&
+    !!parseProp(column.meta).is_multi &&
+    parseProp(incoming.meta).is_multi === false
   );
 };
 
@@ -1219,6 +1249,15 @@ export class ColumnsService implements IColumnsService {
       NcError.get(context).fieldNotFound(param.columnId);
     }
 
+    reportXssInNames(
+      'column_name',
+      [param.column?.title, param.column?.column_name].filter(
+        (name) => name !== column.title && name !== column.column_name,
+      ),
+      { table_id: column.fk_model_id, column_id: column.id },
+    );
+    reportXssInDefault(param.column, column);
+
     // The display value moves only through `columnSetAsPrimary`, which checks
     // eligibility and unsets the old one; writing `pv` here could leave two.
     if (param.column && 'pv' in param.column) {
@@ -1629,6 +1668,10 @@ export class ColumnsService implements IColumnsService {
       );
 
       return table;
+    }
+
+    if (source?.is_data_readonly && rewritesCells(column, param.column)) {
+      NcError.get(context).sourceDataReadOnly(source.alias);
     }
 
     const sqlClient = await reuseOrSave('sqlClient', reuse, async () =>
@@ -4745,6 +4788,11 @@ export class ColumnsService implements IColumnsService {
     ncMeta = Noco.ncMeta,
   ): Promise<T extends NcApiVersion.V3 ? Column : Model> {
     let savedColumn;
+    reportXssInNames('column_name', [
+      param.column.title,
+      param.column.column_name,
+    ]);
+    reportXssInDefault(param.column);
     // if column_name is defined and title is not defined, set title to column_name
     if (param.column.column_name && !param.column.title) {
       param.column.title = param.column.column_name;
@@ -9153,7 +9201,7 @@ export class ColumnsService implements IColumnsService {
 
   // A Lookup/Rollup over a cross-base link exposes the related base's data to
   // everyone who can read this table, so its author must be able to read it.
-  protected async assertCanReadRelatedBase(
+  async assertCanReadRelatedBase(
     context: NcContext,
     relationColumnId: string,
     req?: NcRequest,

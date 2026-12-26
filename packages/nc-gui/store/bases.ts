@@ -4,6 +4,7 @@ import { SqlUiFactory } from 'nocodb-sdk'
 import { isString } from '@vue/shared'
 import type Record from '~icons/*'
 import { extensionUserPrefsManager } from '~/helpers/extensionUserPrefsManager'
+import { storeGetter } from '~/utils/storeUtils'
 
 // todo: merge with base store
 export const useBases = defineStore('basesStore', () => {
@@ -418,11 +419,11 @@ export const useBases = defineStore('basesStore', () => {
     createProject,
     deleteProject,
     getProjectMetaInfo,
-    getProjectMeta,
+    getProjectMeta: storeGetter(getProjectMeta),
     setProject,
     clearBases,
-    isProjectEmpty,
-    isProjectPopulated,
+    isProjectEmpty: storeGetter(isProjectEmpty),
+    isProjectPopulated: storeGetter(isProjectPopulated),
     isProjectsLoading,
     isProjectsLoaded,
     setProjectsLoaded,

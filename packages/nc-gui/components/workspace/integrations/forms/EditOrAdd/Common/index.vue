@@ -592,6 +592,7 @@ const onTestConnection = async () => {
                 </div>
                 <a-textarea
                   v-model:value="importUrl"
+                  data-openreplay-hidden
                   class="!rounded-lg !min-h-[120px] !max-h-[250px] nc-scrollbar-thin"
                   data-testid="nc-integration-import-url-input"
                 />

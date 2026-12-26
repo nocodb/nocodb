@@ -1,6 +1,4 @@
 <script setup lang="ts">
-import dayjs from 'dayjs'
-
 interface Props {
   /** ISO string, epoch milliseconds or Date. A string without an offset (e.g. MySQL `2023-01-01 08:00:00`) is read as UTC. */
   value: string | number | Date
@@ -12,11 +10,7 @@ const now = useRelativeTimeNow()
 
 const localZone = Intl.DateTimeFormat().resolvedOptions().timeZone
 
-const date = computed(() => {
-  const value = props.value
-  if (ncIsString(value) && /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(value)) return dayjs(`${value}+00:00`)
-  return dayjs(value)
-})
+const date = computed(() => parseStoredTime(props.value))
 
 // Reads the shared clock so it recomputes on every tick.
 const relative = computed(() => (now.value && date.value.isValid() ? timeAgo(date.value.toISOString()) : ''))

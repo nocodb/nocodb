@@ -3003,11 +3003,13 @@
       "viaAnAutomation": "via en automatisering",
       "viaButton": "via {button}",
       "viaAButton": "via en knapp",
-      "filterShowing": "Viser {shown} av {total} innlastet endring | Viser {shown} av {total} innlastede endringer",
       "noChangesMatch": "Ingen endringer samsvarer",
-      "noChangesMatchHint": "Ingen av de innlastede endringene samsvarer med dette filteret. Last inn tidligere endringer, eller tøm filteret.",
       "noChangesMatchAll": "Ingen av endringene samsvarer med dette filteret. Tøm filteret for å se alle.",
-      "showAllChanges": "Vis alle endringer"
+      "showAllChanges": "Vis alle endringer",
+      "noChangesToField": "Ingen endringer i {field}",
+      "noRecentChangesToField": "Ingen nylige endringer i {field}",
+      "mayHaveOlderChanges": "Det kan finnes eldre. {link}",
+      "showingRecentChanges": "Viser bare nylige endringer. {link}"
     },
     "appIsReady": "{app} er klar",
     "appBuilding": "Bygger…",
@@ -4550,7 +4552,13 @@
       "iterate": {
         "listPlaceholder": "Velg et array å gå gjennom",
         "listHelp": "Velg et array fra et tidligere trinn. Hvert element behandles etter tur.",
-        "notAList": "Trenger en liste med elementer, men denne verdien er {kind}."
+        "notAList": "Trenger en liste med elementer, men denne verdien er {kind}.",
+        "loopOver": "Gå gjennom",
+        "modeList": "Hvert element i en liste",
+        "modeCount": "Et antall ganger",
+        "count": "Antall ganger",
+        "countPlaceholder": "Skriv inn et tall eller velg en verdi",
+        "countHelp": "Opptil 4000. Gjeldende nummer er gjennomløpsnummeret, fra 1."
       },
       "originalRun": "den opprinnelige kjøringen",
       "duration": {
@@ -4627,6 +4635,18 @@
           "core_trigger_manual": {
             "text": "{bold}",
             "bold": "Manuelt"
+          },
+          "nocodb_trigger_record_created_or_updated": {
+            "text": "Post {bold}",
+            "bold": "opprettes eller oppdateres"
+          },
+          "nocodb_trigger_field_changed": {
+            "text": "Felt {bold}",
+            "bold": "endres"
+          },
+          "nocodb_trigger_workflow_completed": {
+            "text": "En annen arbeidsflyt {bold}",
+            "bold": "fullføres"
           }
         },
         "groups": {
@@ -4748,7 +4768,12 @@
           "fields": "Felter",
           "meta": "Systemfelter",
           "other": "Annet"
-        }
+        },
+        "iterateHint": "Hvis du vil bruke feltene til hvert element ett om gangen, legger du til et Gjenta-trinn.",
+        "baseVariables": "Base-variabler",
+        "noBaseVariables": "Ingen base-variabler ennå",
+        "addBaseVariables": "Legg dem til i base-innstillingene",
+        "secret": "Hemmelighet"
       },
       "replayRun": "Spill av",
       "replayRunHint": "Viser trinn for trinn hvordan denne kjøringen gikk. Ingenting kjøres på nytt.",
@@ -4845,7 +4870,32 @@
           "months": "Måneder",
           "years": "År"
         }
-      }
+      },
+      "runBy": "Kjørt av",
+      "ownRunsOnly": "Her vises bare kjøringer du selv har startet",
+      "calledRun": {
+        "runOf": "Kjøring av {workflow}",
+        "waitingFor": "Venter på {workflow} (tidsavbrudd kl. {time})",
+        "calledBy": "Kalt av {workflow}",
+        "anotherWorkflow": "en annen arbeidsflyt"
+      },
+      "listRecords": {
+        "returnSingle": "Returner bare den første posten",
+        "returnSingleDesc": "Senere trinn bruker feltene dens direkte i stedet for en liste"
+      },
+      "fieldChanged": {
+        "hint": "Denne utløseren aktiveres når verdien endres fra en av Fra-verdiene til en av Til-verdiene. Den overvåker ett felt.",
+        "fromAnyOf": "Fra en av",
+        "toAnyOf": "Til en av",
+        "selectValues": "-- Velg verdier --",
+        "noSupportedFields": "Denne tabellen har ingen felt av typen enkeltvalg, avkrysningsboks eller vurdering.",
+        "empty": "Tom",
+        "checked": "Avkrysset",
+        "unchecked": "Ikke avkrysset",
+        "noRating": "Ingen vurdering",
+        "stars": "{count} stjerne | {count} stjerner"
+      },
+      "respondNeedsWaitingWebhook": "Svarer bare når utløseren er «Når kalt av en annen arbeidsflyt» eller «Når webhook mottas» med «Vent på svar» slått på."
     },
     "xAxis": "X-akse",
     "yAxisLeft": "Y-akse (venstre)",
@@ -7265,7 +7315,60 @@
     "noDataToShow": "Ingen data å vise",
     "noTextWidgetSelected": "Ingen tekstwidget valgt",
     "scriptDocs": "Skriptdokumentasjon",
-    "notFound": "Ikke funnet"
+    "notFound": "Ikke funnet",
+    "uploadNFiles": "Last opp {count} fil | Last opp {count} filer",
+    "vaultPermissionOrgAdmins": "Organisasjonseiere og -administratorer",
+    "licenseHealth": {
+      "checkNow": "Sjekk nå",
+      "pendingTitle": "Lisenssjekk venter",
+      "pendingBody": "Lisensserveren har ikke vært tilgjengelig siden {time}. Alt fortsetter å fungere mens NocoDB prøver igjen hver time.",
+      "pendingBodyNoTime": "Lisensserveren er ikke tilgjengelig. Alt fortsetter å fungere mens NocoDB prøver igjen hver time.",
+      "neededTitle": "Lisenssjekk kreves",
+      "neededBody": "Tillat utgående tilgang til {host}. Enterprise-funksjoner settes på pause {time} hvis den fortsatt ikke er tilgjengelig.",
+      "pausedTitle": "Enterprise-funksjoner satt på pause",
+      "pausedBody": "Ingen lisenssjekk på 2 dager. Lisensen og dataene dine er trygge; funksjonene kommer tilbake ved neste vellykkede sjekk.",
+      "panelTitle": "Lisenssjekk",
+      "healthy": "I orden",
+      "retrying": "Prøver igjen",
+      "paused": "Satt på pause",
+      "lastSuccess": "Sist vellykket",
+      "nextAttempt": "Neste forsøk",
+      "featuresOnUntil": "Funksjoner er aktive til",
+      "server": "Lisensserver"
+    },
+    "removeWorkspaceName": "Fjern {name}",
+    "removeInvalidWorkspaceName": "Fjern {name}. {error}",
+    "ssoInvitedUsersOnly": "Bare inviterte brukere",
+    "thisDevice": "Denne enheten",
+    "switchView": "Bytt visning",
+    "tabNavigation": "Fanenavigasjon",
+    "webhookDelivery": "Levering",
+    "webhookRetries": "Nye forsøk ved feil",
+    "webhookRetryInterval": "Sekunder mellom forsøk",
+    "webhookTimeout": "Tidsavbrudd (sekunder)",
+    "useTodaysDate": "Bruk dagens dato",
+    "summarizeColumns": "Oppsummer kolonner",
+    "splitMultipleValuesIntoGroups": "Del opp flere verdier i separate grupper",
+    "sortOptionOrder": "Rekkefølge på alternativer",
+    "searchLevel": "Søkenivå",
+    "whoCanImport": "Hvem kan importere",
+    "resetConnectionPassword": "Tilbakestill passord",
+    "viewCode": "Vis kode",
+    "sortByLeastUtilized": "Sorter etter lavest utnyttelse",
+    "trustedIndustriesLine1": "Brukt innen forsvar, finans,",
+    "trustedIndustriesLine2": "helse og børsnoterte selskaper",
+    "viewSource": "Vis kilde",
+    "textWidget": "Tekstwidget",
+    "viewScript": "Vis skript",
+    "timelineRecordsPanel": {
+      "hiddenCount": "{count} post uten start- eller sluttdato vises ikke på tidslinjen | {count} poster uten start- eller sluttdato vises ikke på tidslinjen",
+      "withoutDates": "Uten datoer",
+      "withDates": "Med datoer",
+      "allRecords": "Alle poster",
+      "noStartDate": "Ingen startdato",
+      "noEndDate": "Ingen sluttdato",
+      "noDates": "Ingen datoer"
+    }
   },
   "activity": {
     "useTemplate": "Bruk mal",
@@ -7628,7 +7731,9 @@
     },
     "inviteNewUser": "Inviter en ny bruker",
     "inviteAndAddToRecord": "Inviter og legg til i posten",
-    "updatedFieldCount": "oppdaterte {fieldsChanged} felt | oppdaterte {fieldsChanged} felter"
+    "updatedFieldCount": "oppdaterte {fieldsChanged} felt | oppdaterte {fieldsChanged} felter",
+    "viewCellHistory": "Vis cellehistorikk",
+    "createWorkspaces": "Opprett {count} arbeidsområder"
   },
   "tooltip": {
     "shiftClickWeekStep": "Hold skift til trinn i en uke",

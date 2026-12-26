@@ -254,6 +254,9 @@ export interface IBaseModelSqlV2 {
   /** Reads inserted rows back by pk (`___`-joined strings) and fires `afterBulkInsert` for them. */
   dispatchInsertHooks(pks: string[], req): Promise<void>;
 
+  /** Adds `titles` as options of a select column and broadcasts the change. */
+  addSelectOptions(column: Column, titles: string[]): Promise<void>;
+
   afterBulkDelete(
     data: any,
     req: any,

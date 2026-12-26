@@ -196,6 +196,7 @@ export class MetaService {
       [MetaTable.API_TOKENS]: 'tkn',
       [MetaTable.INVITE_LINKS]: 'invl',
       [MetaTable.ABUSE_REPORTS]: 'abr',
+      [MetaTable.ABUSE_LABELS]: 'abl',
       [MetaTable.AUTOMATION_EMAIL_SENDS]: 'aes',
       [MetaTable.IDEMPOTENCY_KEYS]: 'idk',
       [MetaTable.PUSH_DEVICES]: 'pshd',
@@ -242,6 +243,8 @@ export class MetaService {
       [MetaTable.GCP_MARKETPLACE_ENTITLEMENTS]: 'gcpe',
       [MetaTable.AUTOMATIONS]: 'aut',
       [MetaTable.AUTOMATION_EXECUTIONS]: 'auex',
+      [MetaTable.AUTOMATION_SNAPSHOTS]: 'ausn',
+      [MetaTable.AUTOMATION_STEPS]: 'aust',
       [MetaTable.MANAGED_APPS]: 'ma',
       [MetaTable.MANAGED_APP_VERSIONS]: 'mav',
       [MetaTable.MANAGED_APP_DEPLOYMENT_LOGS]: 'madl',
@@ -1187,8 +1190,9 @@ export class MetaService {
   }
 
   public formatDateTime(date: string): string {
-    return dayjs(date)
-      .utc()
+    // MySQL reads back zoneless UTC; plain dayjs() would take it as local time.
+    return dayjs
+      .utc(date)
       .format(
         this.isMySQL() ? 'YYYY-MM-DD HH:mm:ss' : 'YYYY-MM-DD HH:mm:ss.SSSZ',
       );

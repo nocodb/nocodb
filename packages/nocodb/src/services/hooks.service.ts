@@ -30,8 +30,14 @@ import {
 } from '~/helpers/populateSamplePayload';
 import { invokeWebhook, parseBody } from '~/helpers/webhookHelpers';
 import { isInternalUrl } from '~/utils/ssrf';
+import {
+  reportInternalUrlLiteral,
+  withoutSsrfSignals,
+  withSsrfSignalsUnless,
+} from '~/helpers/ssrfSignals';
 import { isEE } from '~/utils';
 import {
+  BaseUser,
   BaseVariable,
   ButtonColumn,
   Filter,
@@ -46,8 +52,12 @@ import { MetaDependencyEventHandler } from '~/services/meta-dependency/event-han
 import { isReplay } from '~/helpers/replayScope';
 import { withFilterOwner } from '~/helpers/filterOwnerHelpers';
 import { withScopedMetaCache } from '~/helpers/scopedMetaCache';
+import Noco from '~/Noco';
+import { MetaTable } from '~/utils/globals';
 
 const SUPPORTED_HOOK_VERSION = ['v3'];
+/** Longer than `last_active_at` can lag behind. */
+const LAST_ACTIVE_LAG_MS = 10 * 60 * 1000;
 
 function parseHttpUrl(target: string): URL | null {
   try {
@@ -102,12 +112,17 @@ export class HooksService {
   /**
    * `skipTargetCheck` skips the SSRF check: copies of stored hooks
    * (duplicate/import/replay) and updates that keep the url. Sends are still
-   * blocked by the filtering agent.
+   * blocked by the filtering agent. `tableId`, `userId`: a url one of its hooks
+   * already has isn't held against a colleague who tests or copies that hook.
    */
   async validateHookPayload(
     context: NcContext,
     notificationJsonOrObject: string | Record<string, any>,
-    { skipTargetCheck = false }: { skipTargetCheck?: boolean } = {},
+    {
+      skipTargetCheck = false,
+      tableId,
+      userId,
+    }: { skipTargetCheck?: boolean; tableId?: string; userId?: string } = {},
   ) {
     const notification = this.parseNotification(notificationJsonOrObject);
 
@@ -129,6 +144,13 @@ export class HooksService {
       NcError.get(context).badRequest('Invalid URL');
     }
 
+    await withSsrfSignalsUnless(
+      () => this.isSavedByAnother(context, tableId, path, userId),
+      () => this.validateHookTarget(context, target),
+    );
+  }
+
+  private async validateHookTarget(context: NcContext, target: string) {
     // Base variables render now; row data (`{{ data.x }}`) only exists at send time.
     const vars = context.base_id
       ? await BaseVariable.listAsMap(context, context.base_id)
@@ -139,17 +161,65 @@ export class HooksService {
     );
     const url = parseHttpUrl(rendered);
 
+    const hostFromVariable = urlTemplateOrigin(target).includes('{{');
+
     // A scheme/host from a variable that is not set here (e.g. another
     // environment) is checked when the hook sends.
-    if (!url && !urlTemplateOrigin(target).includes('{{')) {
+    if (!url && !hostFromVariable) {
+      // e.g. gopher://169.254.169.254
+      reportInternalUrlLiteral(rendered);
       NcError.get(context).badRequest(`Invalid URL: ${target}`);
     }
 
-    if (url && (await isInternalUrl(url.href, OperationSource.HOOKS))) {
+    const isInternal = () => isInternalUrl(url.href, OperationSource.HOOKS);
+    if (
+      url &&
+      (await (hostFromVariable ? withoutSsrfSignals(isInternal) : isInternal()))
+    ) {
       NcError.get(context).badRequest(
         'URL not allowed: private/link-local address',
       );
     }
+
+    // Catches metadata hostnames, which don't resolve from here.
+    if (url && !hostFromVariable) reportInternalUrlLiteral(url.href);
+  }
+
+  /**
+   * Hooks don't record who made them, so one is only surely the user's own when
+   * nobody else in the base used the app since: inviting somebody isn't enough.
+   */
+  private async isSavedByAnother(
+    context: NcContext,
+    tableId: string | undefined,
+    path: unknown,
+    userId: string | undefined,
+  ): Promise<boolean> {
+    if (!tableId) return false;
+    const hooks = await Hook.list(context, { fk_model_id: tableId });
+    const savedAt = hooks
+      .filter(
+        (hook) =>
+          this.parseNotification(hook.notification).payload?.path === path,
+      )
+      .map((hook) => new Date(hook.created_at).getTime());
+    if (!savedAt.length) return false;
+    const users = await BaseUser.getUsersList(context, {
+      base_id: context.base_id,
+      include_team_users: true,
+    });
+    const lastActive = await Noco.ncMeta
+      .knexConnection(MetaTable.USERS)
+      .whereIn(
+        'id',
+        users.map((user) => user.id).filter((id) => id !== userId),
+      )
+      .whereNotNull('last_active_at')
+      .pluck('last_active_at');
+    return lastActive.some(
+      (at) =>
+        new Date(at).getTime() >= Math.min(...savedAt) - LAST_ACTIVE_LAG_MS,
+    );
   }
 
   async hookList(context: NcContext, param: { tableId: string }) {
@@ -209,6 +279,8 @@ export class HooksService {
     this.validateCommentEvent(context, param.hook);
     await this.validateHookPayload(context, param.hook.notification, {
       skipTargetCheck: !!option?.isTableDuplicate || isReplay(),
+      tableId: param.tableId,
+      userId: param.req?.user?.id,
     });
 
     // if version is not in SUPPORTED_HOOK_VERSION, that means it's a duplicate table activity
@@ -509,7 +581,10 @@ export class HooksService {
       param.hookTest,
     );
 
-    await this.validateHookPayload(context, param.hookTest.hook?.notification);
+    await this.validateHookPayload(context, param.hookTest.hook?.notification, {
+      tableId: param.tableId,
+      userId: param.req?.user?.id,
+    });
 
     const model = await Model.getByIdOrName(context, { id: param.tableId });
 

@@ -250,6 +250,8 @@ export class DatasService {
     }
 
     const source = await Source.get(context, model.source_id);
+    if (source.is_data_readonly)
+      NcError.get(context).sourceDataReadOnly(source.alias);
 
     const baseModel = await Model.getBaseModelSQL(context, {
       id: model.id,
@@ -278,6 +280,8 @@ export class DatasService {
   ) {
     const { model, view } = await getViewAndModelByAliasOrId(context, param);
     const source = await Source.get(context, model.source_id);
+    if (source.is_data_readonly)
+      NcError.get(context).sourceDataReadOnly(source.alias);
 
     const baseModel = await Model.getBaseModelSQL(context, {
       id: model.id,
@@ -303,6 +307,8 @@ export class DatasService {
   ) {
     const { model, view } = await getViewAndModelByAliasOrId(context, param);
     const source = await Source.get(context, model.source_id);
+    if (source.is_data_readonly)
+      NcError.get(context).sourceDataReadOnly(source.alias);
     const baseModel = await Model.getBaseModelSQL(context, {
       model,
       viewId: view?.id,
@@ -1311,6 +1317,8 @@ export class DatasService {
     }
 
     const source = await Source.get(context, model.source_id);
+    if (source.is_data_readonly)
+      NcError.get(context).sourceDataReadOnly(source.alias);
 
     const baseModel = await Model.getBaseModelSQL(context, {
       id: model.id,
@@ -1336,6 +1344,8 @@ export class DatasService {
     if (!model) NcError.get(context).tableNotFound(param.viewId);
 
     const source = await Source.get(context, model.source_id);
+    if (source.is_data_readonly)
+      NcError.get(context).sourceDataReadOnly(source.alias);
 
     const baseModel = await Model.getBaseModelSQL(context, {
       id: model.id,
@@ -1365,6 +1375,8 @@ export class DatasService {
     if (!model) NcError.get(context).tableNotFound(param.viewId);
 
     const source = await Source.get(context, model.source_id);
+    if (source.is_data_readonly)
+      NcError.get(context).sourceDataReadOnly(source.alias);
 
     const baseModel = await Model.getBaseModelSQL(context, {
       id: model.id,
@@ -1395,6 +1407,8 @@ export class DatasService {
       NcError.get(context).tableNotFound(view?.fk_model_id || param.viewId);
 
     const source = await Source.get(context, model.source_id);
+    if (source.is_data_readonly)
+      NcError.get(context).sourceDataReadOnly(source.alias);
 
     const baseModel = await Model.getBaseModelSQL(context, {
       id: model.id,
@@ -1433,6 +1447,8 @@ export class DatasService {
       NcError.get(context).tableNotFound(view?.fk_model_id || param.viewId);
 
     const source = await Source.get(context, model.source_id);
+    if (source.is_data_readonly)
+      NcError.get(context).sourceDataReadOnly(source.alias);
 
     const baseModel = await Model.getBaseModelSQL(context, {
       id: model.id,

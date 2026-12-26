@@ -32,6 +32,7 @@ export const useAppsEntry = createSharedComposable(() => {
     openAppChooser: (_params: { baseId: string }) => {},
     openClassicWizard: (_params: { baseId: string; triggerSource?: string }) => {},
     openAiApp: async (_params: { baseId: string }) => {},
+    enterAiApp: async (_params: { baseId: string }) => {},
     appCreateRestriction: (_baseId?: string): string | null => null,
     baseAiApp: (_baseId?: string) => null,
     usableAiApp: (_baseId?: string) => null,

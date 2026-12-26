@@ -3005,11 +3005,13 @@
       "viaAnAutomation": "ಒಂದು ಸ್ವಯಂಚಾಲನೆ ಮೂಲಕ",
       "viaButton": "{button} ಮೂಲಕ",
       "viaAButton": "ಒಂದು ಬಟನ್ ಮೂಲಕ",
-      "filterShowing": "ಲೋಡ್ ಆದ {total} ಬದಲಾವಣೆಗಳಲ್ಲಿ {shown} ತೋರಿಸಲಾಗುತ್ತಿದೆ | ಲೋಡ್ ಆದ {total} ಬದಲಾವಣೆಗಳಲ್ಲಿ {shown} ತೋರಿಸಲಾಗುತ್ತಿದೆ",
       "noChangesMatch": "ಹೊಂದಿಕೆಯಾಗುವ ಬದಲಾವಣೆಗಳಿಲ್ಲ",
-      "noChangesMatchHint": "ಲೋಡ್ ಆದ ಬದಲಾವಣೆಗಳಲ್ಲಿ ಯಾವುದೂ ಈ ಫಿಲ್ಟರ್‌ಗೆ ಹೊಂದಿಕೆಯಾಗುತ್ತಿಲ್ಲ. ಹಿಂದಿನ ಬದಲಾವಣೆಗಳನ್ನು ಲೋಡ್ ಮಾಡಿ, ಅಥವಾ ಫಿಲ್ಟರ್ ತೆರವುಗೊಳಿಸಿ.",
       "noChangesMatchAll": "ಯಾವುದೇ ಬದಲಾವಣೆ ಈ ಫಿಲ್ಟರ್‌ಗೆ ಹೊಂದಿಕೆಯಾಗುತ್ತಿಲ್ಲ. ಎಲ್ಲವನ್ನೂ ನೋಡಲು ಫಿಲ್ಟರ್ ತೆರವುಗೊಳಿಸಿ.",
-      "showAllChanges": "ಎಲ್ಲಾ ಬದಲಾವಣೆಗಳನ್ನು ತೋರಿಸಿ"
+      "showAllChanges": "ಎಲ್ಲಾ ಬದಲಾವಣೆಗಳನ್ನು ತೋರಿಸಿ",
+      "noChangesToField": "{field} ನಲ್ಲಿ ಯಾವುದೇ ಬದಲಾವಣೆ ಇಲ್ಲ",
+      "noRecentChangesToField": "{field} ನಲ್ಲಿ ಇತ್ತೀಚಿನ ಯಾವುದೇ ಬದಲಾವಣೆ ಇಲ್ಲ",
+      "mayHaveOlderChanges": "ಇನ್ನೂ ಹಳೆಯವು ಇರಬಹುದು. {link}",
+      "showingRecentChanges": "ಇತ್ತೀಚಿನ ಬದಲಾವಣೆಗಳನ್ನು ಮಾತ್ರ ತೋರಿಸಲಾಗುತ್ತಿದೆ. {link}"
     },
     "appIsReady": "{app} ಸಿದ್ಧವಾಗಿದೆ",
     "appBuilding": "ನಿರ್ಮಿಸಲಾಗುತ್ತಿದೆ…",
@@ -4556,7 +4558,13 @@
       "iterate": {
         "listPlaceholder": "ಪುನರಾವರ್ತಿಸಲು ಒಂದು ಅರೇ ಆಯ್ಕೆಮಾಡಿ",
         "listHelp": "ಹಿಂದಿನ ಹಂತದಿಂದ ಒಂದು ಅರೇ ಆಯ್ಕೆಮಾಡಿ. ಪ್ರತಿ ಐಟಂ ಅನ್ನು ಕ್ರಮವಾಗಿ ಪ್ರಕ್ರಿಯೆಗೊಳಿಸಲಾಗುತ್ತದೆ.",
-        "notAList": "ಐಟಂಗಳ ಪಟ್ಟಿ ಬೇಕು, ಆದರೆ ಈ ಮೌಲ್ಯ {kind} ಆಗಿದೆ."
+        "notAList": "ಐಟಂಗಳ ಪಟ್ಟಿ ಬೇಕು, ಆದರೆ ಈ ಮೌಲ್ಯ {kind} ಆಗಿದೆ.",
+        "loopOver": "ಇದರ ಮೇಲೆ ಲೂಪ್ ಮಾಡಿ",
+        "modeList": "ಪಟ್ಟಿಯ ಪ್ರತಿ ಐಟಂ",
+        "modeCount": "ನಿರ್ದಿಷ್ಟ ಸಂಖ್ಯೆಯ ಬಾರಿ",
+        "count": "ಎಷ್ಟು ಬಾರಿ",
+        "countPlaceholder": "ಸಂಖ್ಯೆ ಬರೆಯಿರಿ ಅಥವಾ ಮೌಲ್ಯ ಆಯ್ಕೆಮಾಡಿ",
+        "countHelp": "ಗರಿಷ್ಠ 4000. ಪ್ರಸ್ತುತ ಸಂಖ್ಯೆ ಎಂದರೆ ಸುತ್ತಿನ ಸಂಖ್ಯೆ, 1 ರಿಂದ ಆರಂಭ."
       },
       "originalRun": "ಮೂಲ ರನ್",
       "duration": {
@@ -4633,6 +4641,18 @@
           "core_trigger_manual": {
             "text": "{bold}",
             "bold": "ಕೈಯಾರೆ"
+          },
+          "nocodb_trigger_record_created_or_updated": {
+            "text": "ದಾಖಲೆ {bold}",
+            "bold": "ರಚನೆಯಾದಾಗ ಅಥವಾ ನವೀಕರಣಗೊಂಡಾಗ"
+          },
+          "nocodb_trigger_field_changed": {
+            "text": "ಕ್ಷೇತ್ರ {bold}",
+            "bold": "ಬದಲಾದಾಗ"
+          },
+          "nocodb_trigger_workflow_completed": {
+            "text": "ಇನ್ನೊಂದು Workflow {bold}",
+            "bold": "ಪೂರ್ಣಗೊಂಡಾಗ"
           }
         },
         "groups": {
@@ -4754,7 +4774,12 @@
           "fields": "ಕ್ಷೇತ್ರಗಳು",
           "meta": "ಸಿಸ್ಟಂ ಕ್ಷೇತ್ರಗಳು",
           "other": "ಇತರೆ"
-        }
+        },
+        "iterateHint": "ಪ್ರತಿ ಐಟಂನ ಕ್ಷೇತ್ರಗಳನ್ನು ಒಂದೊಂದಾಗಿ ಬಳಸಲು, ಒಂದು ಇಟರೇಟ್ ಹಂತ ಸೇರಿಸಿ.",
+        "baseVariables": "ಬೇಸ್ ವೇರಿಯಬಲ್‌ಗಳು",
+        "noBaseVariables": "ಇನ್ನೂ ಬೇಸ್ ವೇರಿಯಬಲ್‌ಗಳಿಲ್ಲ",
+        "addBaseVariables": "ಅವುಗಳನ್ನು ಬೇಸ್ ಸೆಟ್ಟಿಂಗ್‌ಗಳಲ್ಲಿ ಸೇರಿಸಿ",
+        "secret": "ಸೀಕ್ರೆಟ್"
       },
       "replayRun": "ಮರುಪ್ಲೇ ಮಾಡಿ",
       "replayRunHint": "ಈ ರನ್ ಹಂತ ಹಂತವಾಗಿ ಹೇಗೆ ನಡೆಯಿತು ಎಂಬುದನ್ನು ತೋರಿಸುತ್ತದೆ. ಏನೂ ಮತ್ತೆ ಚಲಿಸುವುದಿಲ್ಲ.",
@@ -4851,7 +4876,32 @@
           "months": "ತಿಂಗಳುಗಳು",
           "years": "ವರ್ಷಗಳು"
         }
-      }
+      },
+      "runBy": "ಯಾರು ಚಲಾಯಿಸಿದರು",
+      "ownRunsOnly": "ಇಲ್ಲಿ ನೀವು ಪ್ರಾರಂಭಿಸಿದ ರನ್‌ಗಳನ್ನು ಮಾತ್ರ ತೋರಿಸಲಾಗುತ್ತದೆ",
+      "calledRun": {
+        "runOf": "{workflow} ನ ರನ್",
+        "waitingFor": "{workflow} ಗಾಗಿ ಕಾಯಲಾಗುತ್ತಿದೆ ({time} ಕ್ಕೆ ಸಮಯ ಮೀರುತ್ತದೆ)",
+        "calledBy": "{workflow} ಕರೆದಿದೆ",
+        "anotherWorkflow": "ಇನ್ನೊಂದು Workflow"
+      },
+      "listRecords": {
+        "returnSingle": "ಮೊದಲ ದಾಖಲೆಯನ್ನು ಮಾತ್ರ ಹಿಂತಿರುಗಿಸಿ",
+        "returnSingleDesc": "ಮುಂದಿನ ಹಂತಗಳು ಪಟ್ಟಿಯ ಬದಲು ಅದರ ಕ್ಷೇತ್ರಗಳನ್ನು ನೇರವಾಗಿ ಬಳಸುತ್ತವೆ"
+      },
+      "fieldChanged": {
+        "hint": "ಮೌಲ್ಯವು 'ಇಂದ' ಮೌಲ್ಯಗಳಲ್ಲಿ ಒಂದರಿಂದ 'ಗೆ' ಮೌಲ್ಯಗಳಲ್ಲಿ ಒಂದಕ್ಕೆ ಬದಲಾದಾಗ ಈ ಟ್ರಿಗರ್ ಚಾಲನೆಯಾಗುತ್ತದೆ. ಇದು ಒಂದೇ ಕ್ಷೇತ್ರವನ್ನು ಗಮನಿಸುತ್ತದೆ.",
+        "fromAnyOf": "ಇವುಗಳಲ್ಲಿ ಯಾವುದಾದರೂ ಒಂದರಿಂದ",
+        "toAnyOf": "ಇವುಗಳಲ್ಲಿ ಯಾವುದಾದರೂ ಒಂದಕ್ಕೆ",
+        "selectValues": "-- ಮೌಲ್ಯಗಳನ್ನು ಆಯ್ಕೆಮಾಡಿ --",
+        "noSupportedFields": "ಈ ಕೋಷ್ಟಕದಲ್ಲಿ ಏಕ ಆಯ್ಕೆ, ಚೆಕ್‌ಬಾಕ್ಸ್ ಅಥವಾ ರೇಟಿಂಗ್ ಕ್ಷೇತ್ರಗಳಿಲ್ಲ.",
+        "empty": "ಖಾಲಿ",
+        "checked": "ಗುರುತಿಸಲಾಗಿದೆ",
+        "unchecked": "ಗುರುತಿಸಿಲ್ಲ",
+        "noRating": "ರೇಟಿಂಗ್ ಇಲ್ಲ",
+        "stars": "{count} ನಕ್ಷತ್ರ | {count} ನಕ್ಷತ್ರಗಳು"
+      },
+      "respondNeedsWaitingWebhook": "ಟ್ರಿಗರ್ “ಇನ್ನೊಂದು Workflow ಕರೆದಾಗ” ಆಗಿದ್ದರೆ, ಅಥವಾ “ಪ್ರತಿಕ್ರಿಯೆಗಾಗಿ ಕಾಯಿರಿ” ಆನ್ ಇರುವ “webhook ಸ್ವೀಕರಿಸಿದಾಗ” ಆಗಿದ್ದರೆ ಮಾತ್ರ ಉತ್ತರಿಸುತ್ತದೆ."
     },
     "xAxis": "X ಅಕ್ಷ",
     "yAxisLeft": "Y ಅಕ್ಷ (ಎಡ)",
@@ -7265,7 +7315,61 @@
     "noDataToShow": "ತೋರಿಸಲು ಯಾವುದೇ ಡೇಟಾ ಇಲ್ಲ",
     "noTextWidgetSelected": "ಯಾವುದೇ ಪಠ್ಯ ವಿಜೆಟ್ ಆಯ್ಕೆಯಾಗಿಲ್ಲ",
     "scriptDocs": "ಸ್ಕ್ರಿಪ್ಟ್ ದಸ್ತಾವೇಜು",
-    "notFound": "ಸಿಗಲಿಲ್ಲ"
+    "notFound": "ಸಿಗಲಿಲ್ಲ",
+    "uploadNFiles": "{count} ಫೈಲ್ ಅಪ್‌ಲೋಡ್ ಮಾಡಿ | {count} ಫೈಲ್‌ಗಳನ್ನು ಅಪ್‌ಲೋಡ್ ಮಾಡಿ",
+    "vaultPermissionOrgAdmins": "ಸಂಸ್ಥೆಯ ಮಾಲೀಕರು ಮತ್ತು ನಿರ್ವಾಹಕರು",
+    "licenseHealth": {
+      "checkNow": "ಈಗಲೇ ಪರಿಶೀಲಿಸಿ",
+      "pendingTitle": "ಪರವಾನಗಿ ಪರಿಶೀಲನೆ ಬಾಕಿ ಇದೆ",
+      "pendingBody": "{time} ರಿಂದ ಪರವಾನಗಿ ಸರ್ವರ್ ತಲುಪಲು ಸಾಧ್ಯವಾಗಿಲ್ಲ. NocoDB ಪ್ರತಿ ಗಂಟೆಗೆ ಮರುಪ್ರಯತ್ನಿಸುವಾಗಲೂ ಎಲ್ಲವೂ ಕೆಲಸ ಮಾಡುತ್ತಿರುತ್ತದೆ.",
+      "pendingBodyNoTime": "ಪರವಾನಗಿ ಸರ್ವರ್ ತಲುಪಲು ಸಾಧ್ಯವಾಗಿಲ್ಲ. NocoDB ಪ್ರತಿ ಗಂಟೆಗೆ ಮರುಪ್ರಯತ್ನಿಸುವಾಗಲೂ ಎಲ್ಲವೂ ಕೆಲಸ ಮಾಡುತ್ತಿರುತ್ತದೆ.",
+      "neededTitle": "ಪರವಾನಗಿ ಪರಿಶೀಲನೆ ಅಗತ್ಯವಿದೆ",
+      "neededBody": "{host} ಗೆ ಹೊರಹೋಗುವ ಪ್ರವೇಶವನ್ನು ಅನುಮತಿಸಿ. ತಲುಪಲಾಗದಿದ್ದರೆ Enterprise ವೈಶಿಷ್ಟ್ಯಗಳು {time} ರಂದು ನಿಲ್ಲುತ್ತವೆ.",
+      "pausedTitle": "Enterprise ವೈಶಿಷ್ಟ್ಯಗಳನ್ನು ನಿಲ್ಲಿಸಲಾಗಿದೆ",
+      "pausedBody": "2 ದಿನಗಳಿಂದ ಪರವಾನಗಿ ಪರಿಶೀಲನೆ ಆಗಿಲ್ಲ. ನಿಮ್ಮ ಪರವಾನಗಿ ಮತ್ತು ಡೇಟಾ ಸುರಕ್ಷಿತವಾಗಿವೆ; ಮುಂದಿನ ಯಶಸ್ವಿ ಪರಿಶೀಲನೆಯ ನಂತರ ವೈಶಿಷ್ಟ್ಯಗಳು ಮರಳುತ್ತವೆ.",
+      "panelTitle": "ಪರವಾನಗಿ ಪರಿಶೀಲನೆ",
+      "healthy": "ಸರಿಯಾಗಿದೆ",
+      "retrying": "ಮರುಪ್ರಯತ್ನಿಸಲಾಗುತ್ತಿದೆ",
+      "paused": "ನಿಲ್ಲಿಸಲಾಗಿದೆ",
+      "lastSuccess": "ಕೊನೆಯ ಯಶಸ್ವಿ ಪರಿಶೀಲನೆ",
+      "nextAttempt": "ಮುಂದಿನ ಪ್ರಯತ್ನ",
+      "featuresOnUntil": "ವೈಶಿಷ್ಟ್ಯಗಳು ಈ ದಿನಾಂಕದವರೆಗೆ ಚಾಲ್ತಿಯಲ್ಲಿರುತ್ತವೆ",
+      "server": "ಪರವಾನಗಿ ಸರ್ವರ್"
+    },
+    "removeWorkspaceName": "{name} ತೆಗೆದುಹಾಕಿ",
+    "removeInvalidWorkspaceName": "{name} ತೆಗೆದುಹಾಕಿ. {error}",
+    "ssoInvitedUsersOnly": "ಆಹ್ವಾನಿತ ಬಳಕೆದಾರರು ಮಾತ್ರ",
+    "thisDevice": "ಈ ಸಾಧನ",
+    "webSession": "ವೆಬ್",
+    "switchView": "ನೋಟ ಬದಲಿಸಿ",
+    "tabNavigation": "ಟ್ಯಾಬ್ ನ್ಯಾವಿಗೇಶನ್",
+    "webhookDelivery": "ವಿತರಣೆ",
+    "webhookRetries": "ವಿಫಲವಾದಾಗ ಮರುಪ್ರಯತ್ನಗಳು",
+    "webhookRetryInterval": "ಪ್ರಯತ್ನಗಳ ನಡುವಿನ ಸೆಕೆಂಡುಗಳು",
+    "webhookTimeout": "ಸಮಯ ಮೀರಿಕೆ (ಸೆಕೆಂಡುಗಳು)",
+    "useTodaysDate": "ಇಂದಿನ ದಿನಾಂಕ ಬಳಸಿ",
+    "summarizeColumns": "ಕಾಲಮ್‌ಗಳ ಸಾರಾಂಶ ಮಾಡಿ",
+    "splitMultipleValuesIntoGroups": "ಹಲವು ಮೌಲ್ಯಗಳನ್ನು ಪ್ರತ್ಯೇಕ ಗುಂಪುಗಳಾಗಿ ವಿಭಜಿಸಿ",
+    "sortOptionOrder": "ಆಯ್ಕೆಗಳ ಕ್ರಮ",
+    "searchLevel": "ಹುಡುಕಾಟದ ಮಟ್ಟ",
+    "whoCanImport": "ಯಾರು ಆಮದು ಮಾಡಬಹುದು",
+    "resetConnectionPassword": "ಪಾಸ್‌ವರ್ಡ್ ಮರುಹೊಂದಿಸಿ",
+    "viewCode": "ಕೋಡ್ ನೋಡಿ",
+    "sortByLeastUtilized": "ಅತಿ ಕಡಿಮೆ ಬಳಕೆಯ ಪ್ರಕಾರ ವಿಂಗಡಿಸಿ",
+    "trustedIndustriesLine1": "ರಕ್ಷಣೆ, ಹಣಕಾಸು,",
+    "trustedIndustriesLine2": "ಆರೋಗ್ಯ ಸೇವೆ ಮತ್ತು ಷೇರುಪೇಟೆ ಕಂಪನಿಗಳಲ್ಲಿ ವಿಶ್ವಾಸಾರ್ಹ",
+    "viewSource": "ಮೂಲ ನೋಡಿ",
+    "textWidget": "ಪಠ್ಯ ವಿಜೆಟ್",
+    "viewScript": "ಸ್ಕ್ರಿಪ್ಟ್ ನೋಡಿ",
+    "timelineRecordsPanel": {
+      "hiddenCount": "ಪ್ರಾರಂಭ ಅಥವಾ ಅಂತ್ಯ ದಿನಾಂಕವಿಲ್ಲದ {count} ದಾಖಲೆ ಟೈಮ್‌ಲೈನ್‌ನಲ್ಲಿ ಇಲ್ಲ | ಪ್ರಾರಂಭ ಅಥವಾ ಅಂತ್ಯ ದಿನಾಂಕವಿಲ್ಲದ {count} ದಾಖಲೆಗಳು ಟೈಮ್‌ಲೈನ್‌ನಲ್ಲಿ ಇಲ್ಲ",
+      "withoutDates": "ದಿನಾಂಕಗಳಿಲ್ಲದೆ",
+      "withDates": "ದಿನಾಂಕಗಳೊಂದಿಗೆ",
+      "allRecords": "ಎಲ್ಲಾ ದಾಖಲೆಗಳು",
+      "noStartDate": "ಪ್ರಾರಂಭ ದಿನಾಂಕವಿಲ್ಲ",
+      "noEndDate": "ಅಂತ್ಯ ದಿನಾಂಕವಿಲ್ಲ",
+      "noDates": "ದಿನಾಂಕಗಳಿಲ್ಲ"
+    }
   },
   "activity": {
     "useTemplate": "Use template",
@@ -7628,7 +7732,9 @@
     },
     "inviteNewUser": "ಹೊಸ ಬಳಕೆದಾರರನ್ನು ಆಹ್ವಾನಿಸಿ",
     "inviteAndAddToRecord": "ಆಹ್ವಾನಿಸಿ ಮತ್ತು ದಾಖಲೆಗೆ ಸೇರಿಸಿ",
-    "updatedFieldCount": "{fieldsChanged} ಕ್ಷೇತ್ರವನ್ನು ನವೀಕರಿಸಿದರು | {fieldsChanged} ಕ್ಷೇತ್ರಗಳನ್ನು ನವೀಕರಿಸಿದರು"
+    "updatedFieldCount": "{fieldsChanged} ಕ್ಷೇತ್ರವನ್ನು ನವೀಕರಿಸಿದರು | {fieldsChanged} ಕ್ಷೇತ್ರಗಳನ್ನು ನವೀಕರಿಸಿದರು",
+    "viewCellHistory": "ಕೋಶದ ಇತಿಹಾಸ ನೋಡಿ",
+    "createWorkspaces": "{count} ಕಾರ್ಯಕ್ಷೇತ್ರಗಳನ್ನು ರಚಿಸಿ"
   },
   "tooltip": {
     "shiftClickWeekStep": "Hold Shift to step by 1 week",

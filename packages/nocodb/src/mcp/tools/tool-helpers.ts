@@ -125,6 +125,7 @@ const META_CACHED_OPS: ReadonlySet<string> = new Set([
   'dataList',
   'dataRead',
   'dataCount',
+  'dataAggregate',
   'dataInsert',
   'dataUpdate',
   'dataDelete',

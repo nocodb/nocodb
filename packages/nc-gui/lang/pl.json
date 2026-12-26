@@ -3004,11 +3004,13 @@
       "viaAnAutomation": "za pomocą automatyzacji",
       "viaButton": "za pomocą {button}",
       "viaAButton": "za pomocą przycisku",
-      "filterShowing": "Wyświetlanie {shown} z {total} wczytanej zmiany | Wyświetlanie {shown} z {total} wczytanych zmian",
       "noChangesMatch": "Brak pasujących zmian",
-      "noChangesMatchHint": "Żadna z wczytanych zmian nie pasuje do tego filtra. Wczytaj wcześniejsze zmiany lub wyczyść filtr.",
       "noChangesMatchAll": "Żadna ze zmian nie pasuje do tego filtra. Wyczyść filtr, aby zobaczyć wszystkie.",
-      "showAllChanges": "Pokaż wszystkie zmiany"
+      "showAllChanges": "Pokaż wszystkie zmiany",
+      "noChangesToField": "Brak zmian w {field}",
+      "noRecentChangesToField": "Brak ostatnich zmian w {field}",
+      "mayHaveOlderChanges": "Mogą istnieć starsze. {link}",
+      "showingRecentChanges": "Pokazywane są tylko ostatnie zmiany. {link}"
     },
     "appIsReady": "{app} jest gotowa",
     "appBuilding": "Budowanie…",
@@ -4554,7 +4556,13 @@
       "iterate": {
         "listPlaceholder": "Wybierz tablicę do przejścia",
         "listHelp": "Wybierz tablicę z poprzedniego kroku. Każdy element zostanie przetworzony po kolei.",
-        "notAList": "Wymaga listy elementów, ale ta wartość to {kind}."
+        "notAList": "Wymaga listy elementów, ale ta wartość to {kind}.",
+        "loopOver": "Iteruj po",
+        "modeList": "Każdy element listy",
+        "modeCount": "Określona liczba razy",
+        "count": "Liczba powtórzeń",
+        "countPlaceholder": "Wpisz liczbę lub wybierz wartość",
+        "countHelp": "Maksymalnie 4000. Bieżący numer to numer przebiegu, licząc od 1."
       },
       "originalRun": "pierwotne uruchomienie",
       "duration": {
@@ -4631,6 +4639,18 @@
           "core_trigger_manual": {
             "text": "{bold}",
             "bold": "Ręcznie"
+          },
+          "nocodb_trigger_record_created_or_updated": {
+            "text": "Rekord {bold}",
+            "bold": "zostanie utworzony lub zaktualizowany"
+          },
+          "nocodb_trigger_field_changed": {
+            "text": "Pole {bold}",
+            "bold": "zmieni się"
+          },
+          "nocodb_trigger_workflow_completed": {
+            "text": "Inny workflow {bold}",
+            "bold": "zakończy się"
           }
         },
         "groups": {
@@ -4752,7 +4772,12 @@
           "fields": "Pola",
           "meta": "Pola systemowe",
           "other": "Inne"
-        }
+        },
+        "iterateHint": "Aby używać pól każdego elementu pojedynczo, dodaj krok Iteruj.",
+        "baseVariables": "Zmienne bazy",
+        "noBaseVariables": "Brak zmiennych bazy",
+        "addBaseVariables": "Dodaj je w ustawieniach bazy",
+        "secret": "Sekret"
       },
       "replayRun": "Odtwórz",
       "replayRunHint": "Pokazuje krok po kroku, jak przebiegło to uruchomienie. Nic nie jest uruchamiane ponownie.",
@@ -4849,7 +4874,32 @@
           "months": "Miesiące",
           "years": "Lata"
         }
-      }
+      },
+      "runBy": "Uruchomione przez",
+      "ownRunsOnly": "Pokazywane są tutaj tylko uruchomienia rozpoczęte przez Ciebie",
+      "calledRun": {
+        "runOf": "Uruchomienie {workflow}",
+        "waitingFor": "Oczekiwanie na {workflow} (limit czasu o {time})",
+        "calledBy": "Wywołane przez {workflow}",
+        "anotherWorkflow": "inny workflow"
+      },
+      "listRecords": {
+        "returnSingle": "Zwróć tylko pierwszy rekord",
+        "returnSingleDesc": "Kolejne kroki korzystają bezpośrednio z jego pól zamiast z listy"
+      },
+      "fieldChanged": {
+        "hint": "Ten wyzwalacz zadziała, gdy wartość zmieni się z dowolnej z wartości Z na dowolną z wartości Na. Obserwuje jedno pole.",
+        "fromAnyOf": "Z dowolnej z",
+        "toAnyOf": "Na dowolną z",
+        "selectValues": "-- Wybierz wartości --",
+        "noSupportedFields": "Ta tabela nie ma pól typu pojedynczy wybór, pole wyboru ani ocena.",
+        "empty": "Puste",
+        "checked": "Zaznaczone",
+        "unchecked": "Niezaznaczone",
+        "noRating": "Brak oceny",
+        "stars": "{count} gwiazdka | {count} gwiazdek"
+      },
+      "respondNeedsWaitingWebhook": "Odpowiada tylko wtedy, gdy wyzwalaczem jest „Gdy wywołany przez inny workflow” lub „Gdy otrzymano webhook” z włączoną opcją „Czekaj na odpowiedź”."
     },
     "xAxis": "Oś X",
     "yAxisLeft": "Oś Y (lewa)",
@@ -7273,7 +7323,60 @@
     "noDataToShow": "Brak danych do wyświetlenia",
     "noTextWidgetSelected": "Nie wybrano widżetu tekstowego",
     "scriptDocs": "Dokumentacja skryptów",
-    "notFound": "Nie znaleziono"
+    "notFound": "Nie znaleziono",
+    "uploadNFiles": "Prześlij {count} plik | Prześlij {count} plików",
+    "vaultPermissionOrgAdmins": "Właściciele i administratorzy organizacji",
+    "licenseHealth": {
+      "checkNow": "Sprawdź teraz",
+      "pendingTitle": "Oczekuje na sprawdzenie licencji",
+      "pendingBody": "Nie można połączyć się z serwerem licencji od {time}. Wszystko działa dalej, a NocoDB ponawia próbę co godzinę.",
+      "pendingBodyNoTime": "Nie można połączyć się z serwerem licencji. Wszystko działa dalej, a NocoDB ponawia próbę co godzinę.",
+      "neededTitle": "Wymagane sprawdzenie licencji",
+      "neededBody": "Zezwól na połączenia wychodzące do {host}. Funkcje Enterprise zostaną wstrzymane {time}, jeśli serwer pozostanie nieosiągalny.",
+      "pausedTitle": "Funkcje Enterprise wstrzymane",
+      "pausedBody": "Brak sprawdzenia licencji od 2 dni. Twoja licencja i dane są bezpieczne; funkcje wrócą po następnym udanym sprawdzeniu.",
+      "panelTitle": "Sprawdzanie licencji",
+      "healthy": "Prawidłowo",
+      "retrying": "Ponawianie",
+      "paused": "Wstrzymane",
+      "lastSuccess": "Ostatnie powodzenie",
+      "nextAttempt": "Następna próba",
+      "featuresOnUntil": "Funkcje pozostają aktywne do",
+      "server": "Serwer licencji"
+    },
+    "removeWorkspaceName": "Usuń {name}",
+    "removeInvalidWorkspaceName": "Usuń {name}. {error}",
+    "ssoInvitedUsersOnly": "Tylko zaproszeni użytkownicy",
+    "thisDevice": "To urządzenie",
+    "switchView": "Zmień widok",
+    "tabNavigation": "Nawigacja kartami",
+    "webhookDelivery": "Dostarczanie",
+    "webhookRetries": "Ponowne próby po błędzie",
+    "webhookRetryInterval": "Sekundy między próbami",
+    "webhookTimeout": "Limit czasu (sekundy)",
+    "useTodaysDate": "Użyj dzisiejszej daty",
+    "summarizeColumns": "Podsumuj kolumny",
+    "splitMultipleValuesIntoGroups": "Podziel wiele wartości na osobne grupy",
+    "sortOptionOrder": "Kolejność opcji",
+    "searchLevel": "Poziom wyszukiwania",
+    "whoCanImport": "Kto może importować",
+    "resetConnectionPassword": "Zresetuj hasło",
+    "viewCode": "Zobacz kod",
+    "sortByLeastUtilized": "Sortuj według najmniejszego wykorzystania",
+    "trustedIndustriesLine1": "Zaufali nam sektor obronny, finansowy,",
+    "trustedIndustriesLine2": "ochrona zdrowia i spółki giełdowe",
+    "viewSource": "Zobacz źródło",
+    "textWidget": "Widżet tekstowy",
+    "viewScript": "Zobacz skrypt",
+    "timelineRecordsPanel": {
+      "hiddenCount": "{count} rekord bez daty początkowej lub końcowej nie jest na osi czasu | {count} rekordów bez daty początkowej lub końcowej nie ma na osi czasu",
+      "withoutDates": "Bez dat",
+      "withDates": "Z datami",
+      "allRecords": "Wszystkie rekordy",
+      "noStartDate": "Brak daty początkowej",
+      "noEndDate": "Brak daty końcowej",
+      "noDates": "Brak dat"
+    }
   },
   "activity": {
     "useTemplate": "Użyj szablonu",
@@ -7636,7 +7739,9 @@
     },
     "inviteNewUser": "Zaproś nowego użytkownika",
     "inviteAndAddToRecord": "Zaproś i dodaj do rekordu",
-    "updatedFieldCount": "zaktualizował(a) {fieldsChanged} pole | zaktualizował(a) {fieldsChanged} pól"
+    "updatedFieldCount": "zaktualizował(a) {fieldsChanged} pole | zaktualizował(a) {fieldsChanged} pól",
+    "viewCellHistory": "Zobacz historię komórki",
+    "createWorkspaces": "Utwórz {count} obszarów roboczych"
   },
   "tooltip": {
     "shiftClickWeekStep": "Przytrzymaj przejście do kroku o 1 tydzień",

@@ -1,11 +1,12 @@
-import { parseIntValue } from 'nocodb-sdk'
+import { UITypes, parseIntValue } from 'nocodb-sdk'
 import { renderSingleLineText, renderTagLabel } from '../utils/canvas'
 
 export const FloatCellRenderer: CellRenderer = {
   render: (ctx, props) => {
     const { value, x, y, width, height, pv, padding, textColor = themeV4Colors.gray['600'], getColor, column } = props
 
-    const numericValue = parseIntValue(value, column)
+    // A numeric formula result keeps its decimals, as the expanded record shows it
+    const numericValue = column?.uidt === UITypes.Formula ? value : parseIntValue(value, column)
     if (!isValidValue(numericValue)) {
       return {
         x,

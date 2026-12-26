@@ -85,11 +85,19 @@ onKeyStroke('Escape', () => {
 
 const overlayWrapperDomRef = ref<HTMLElement | null>(null)
 
-onClickOutside(overlayWrapperDomRef, () => {
-  if (!autoClose.value) return
+// `detectIframe`: a click inside an iframe (the app preview) never reaches this
+// document, so focus moving into one counts as the outside click. The ref is on
+// a slot and stays null, which makes VueUse fire for every dropdown — so only an
+// open one may act.
+onClickOutside(
+  overlayWrapperDomRef,
+  () => {
+    if (!autoClose.value || !isOpen.value) return
 
-  onVisibleUpdate(false)
-})
+    onVisibleUpdate(false)
+  },
+  { detectIframe: true },
+)
 
 /**
  * The only writer of open state. `visible` is the prop (undefined unless the call

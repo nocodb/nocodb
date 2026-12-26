@@ -50,6 +50,9 @@ const workspaceIcon = computed(() => {
     iconType = props.workspaceIcon?.iconType || ''
   }
 
+  // Iconify renders an object's `body` as raw HTML, so only an image icon may be an object.
+  if (iconType !== IconType.IMAGE && !ncIsString(icon)) icon = ''
+
   return {
     icon: iconType === IconType.IMAGE && ncIsObject(icon) ? getPossibleAttachmentSrc(icon) || '' : icon,
     iconType,

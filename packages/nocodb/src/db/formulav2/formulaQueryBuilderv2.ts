@@ -678,9 +678,10 @@ async function _formulaQueryBuilder(params: FormulaQueryBuilderBaseParams) {
       } else {
         query = rawFromBuilder(
           knex,
-          `${pt.operator}${(
+          // parenthesised so a nested minus can't become a `--` comment
+          `${pt.operator}(${(
             await fn(pt.argument, pt.operator)
-          ).builder.toQuery()}`,
+          ).builder.toQuery()})`,
         );
       }
 

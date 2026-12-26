@@ -3005,11 +3005,13 @@
       "viaAnAutomation": "通过自动化",
       "viaButton": "通过 {button}",
       "viaAButton": "通过按钮",
-      "filterShowing": "显示已加载的 {total} 项更改中的 {shown} 项 | 显示已加载的 {total} 项更改中的 {shown} 项",
       "noChangesMatch": "没有匹配的更改",
-      "noChangesMatchHint": "已加载的更改中没有符合此筛选条件的。请加载更早的更改，或清除筛选条件。",
       "noChangesMatchAll": "没有更改符合此筛选条件。清除筛选条件即可查看全部。",
-      "showAllChanges": "显示所有更改"
+      "showAllChanges": "显示所有更改",
+      "noChangesToField": "{field} 没有变更",
+      "noRecentChangesToField": "{field} 最近没有变更",
+      "mayHaveOlderChanges": "可能还有更早的记录。{link}",
+      "showingRecentChanges": "仅显示最近的变更。{link}"
     },
     "appIsReady": "{app} 已就绪",
     "appBuilding": "构建中…",
@@ -4556,7 +4558,13 @@
       "iterate": {
         "listPlaceholder": "选择要遍历的数组",
         "listHelp": "从上一步中选择一个数组。每个条目将按顺序处理。",
-        "notAList": "需要一个条目列表，但此值为 {kind}。"
+        "notAList": "需要一个条目列表，但此值为 {kind}。",
+        "loopOver": "循环遍历",
+        "modeList": "列表中的每一项",
+        "modeCount": "指定的次数",
+        "count": "次数",
+        "countPlaceholder": "输入数字或选择一个值",
+        "countHelp": "最多 4000 次。当前编号为循环次数，从 1 开始。"
       },
       "originalRun": "原始运行",
       "duration": {
@@ -4633,6 +4641,18 @@
           "core_trigger_manual": {
             "text": "{bold}",
             "bold": "手动"
+          },
+          "nocodb_trigger_record_created_or_updated": {
+            "text": "记录 {bold}",
+            "bold": "被创建或更新"
+          },
+          "nocodb_trigger_field_changed": {
+            "text": "字段 {bold}",
+            "bold": "发生变更"
+          },
+          "nocodb_trigger_workflow_completed": {
+            "text": "另一个工作流程 {bold}",
+            "bold": "完成"
           }
         },
         "groups": {
@@ -4755,7 +4775,12 @@
           "fields": "字段",
           "meta": "系统字段",
           "other": "其他"
-        }
+        },
+        "iterateHint": "若要逐一使用每一项的字段，请添加一个循环步骤。",
+        "baseVariables": "Base 变量",
+        "noBaseVariables": "暂无 Base 变量",
+        "addBaseVariables": "请在 Base 设置中添加",
+        "secret": "密钥"
       },
       "replayRun": "回放",
       "replayRunHint": "逐步显示此次运行的过程。不会重新运行任何内容。",
@@ -4852,7 +4877,32 @@
           "months": "月",
           "years": "年"
         }
-      }
+      },
+      "runBy": "运行者",
+      "ownRunsOnly": "此处仅显示您自己启动的运行",
+      "calledRun": {
+        "runOf": "{workflow} 的运行",
+        "waitingFor": "正在等待 {workflow}（将在 {time} 超时）",
+        "calledBy": "由 {workflow} 调用",
+        "anotherWorkflow": "另一个工作流程"
+      },
+      "listRecords": {
+        "returnSingle": "仅返回第一条记录",
+        "returnSingleDesc": "后续步骤直接使用它的字段，而不是列表"
+      },
+      "fieldChanged": {
+        "hint": "当值从“原值”中的任意一个变为“新值”中的任意一个时，此触发器将被触发。它只监视一个字段。",
+        "fromAnyOf": "原值为其中之一",
+        "toAnyOf": "新值为其中之一",
+        "selectValues": "-- 选择值 --",
+        "noSupportedFields": "此表格没有单选、复选框或评分字段。",
+        "empty": "为空",
+        "checked": "已勾选",
+        "unchecked": "未勾选",
+        "noRating": "无评分",
+        "stars": "{count} 星 | {count} 星"
+      },
+      "respondNeedsWaitingWebhook": "仅当触发器为“当被另一个工作流程调用时”，或开启了“等待响应”的“当收到 Webhook 时”才会回复。"
     },
     "xAxis": "X 轴",
     "yAxisLeft": "Y 轴（左）",
@@ -7297,7 +7347,61 @@
     "noDataToShow": "没有可显示的数据",
     "noTextWidgetSelected": "未选择文本小组件",
     "scriptDocs": "脚本文档",
-    "notFound": "未找到"
+    "notFound": "未找到",
+    "uploadNFiles": "上传 {count} 个文件 | 上传 {count} 个文件",
+    "vaultPermissionOrgAdmins": "组织所有者和管理员",
+    "licenseHealth": {
+      "checkNow": "立即检查",
+      "pendingTitle": "许可证检查待处理",
+      "pendingBody": "自 {time} 起无法连接许可证服务器。NocoDB 每小时重试一次，期间一切仍可正常使用。",
+      "pendingBodyNoTime": "无法连接许可证服务器。NocoDB 每小时重试一次，期间一切仍可正常使用。",
+      "neededTitle": "需要进行许可证检查",
+      "neededBody": "请允许对 {host} 的出站访问。如果仍然无法连接，Enterprise 功能将在 {time} 暂停。",
+      "pausedTitle": "Enterprise 功能已暂停",
+      "pausedBody": "已有 2 天未进行许可证签入。您的许可证和数据是安全的；下次检查成功后功能将恢复。",
+      "panelTitle": "许可证签入",
+      "healthy": "正常",
+      "retrying": "正在重试",
+      "paused": "已暂停",
+      "lastSuccess": "上次成功",
+      "nextAttempt": "下次尝试",
+      "featuresOnUntil": "功能保持启用至",
+      "server": "许可证服务器"
+    },
+    "removeWorkspaceName": "移除 {name}",
+    "removeInvalidWorkspaceName": "移除 {name}。{error}",
+    "ssoInvitedUsersOnly": "仅限受邀用户",
+    "thisDevice": "此设备",
+    "webSession": "网页",
+    "switchView": "切换视图",
+    "tabNavigation": "标签页导航",
+    "webhookDelivery": "投递",
+    "webhookRetries": "失败时重试次数",
+    "webhookRetryInterval": "重试间隔秒数",
+    "webhookTimeout": "超时（秒）",
+    "useTodaysDate": "使用今天的日期",
+    "summarizeColumns": "汇总列",
+    "splitMultipleValuesIntoGroups": "将多个值拆分为独立分组",
+    "sortOptionOrder": "选项顺序",
+    "searchLevel": "搜索级别",
+    "whoCanImport": "谁可以导入",
+    "resetConnectionPassword": "重置密码",
+    "viewCode": "查看代码",
+    "sortByLeastUtilized": "按使用率从低到高排序",
+    "trustedIndustriesLine1": "受到国防、金融、",
+    "trustedIndustriesLine2": "医疗及上市公司的信赖",
+    "viewSource": "查看源代码",
+    "textWidget": "文本小组件",
+    "viewScript": "查看脚本",
+    "timelineRecordsPanel": {
+      "hiddenCount": "有 {count} 条没有开始或结束日期的记录未显示在时间表上 | 有 {count} 条没有开始或结束日期的记录未显示在时间表上",
+      "withoutDates": "未设置日期",
+      "withDates": "有日期",
+      "allRecords": "所有记录",
+      "noStartDate": "无开始日期",
+      "noEndDate": "无结束日期",
+      "noDates": "无日期"
+    }
   },
   "activity": {
     "useTemplate": "使用模板",
@@ -7660,7 +7764,9 @@
     },
     "inviteNewUser": "邀请新用户",
     "inviteAndAddToRecord": "邀请并添加到记录",
-    "updatedFieldCount": "更新了 {fieldsChanged} 个字段 | 更新了 {fieldsChanged} 个字段"
+    "updatedFieldCount": "更新了 {fieldsChanged} 个字段 | 更新了 {fieldsChanged} 个字段",
+    "viewCellHistory": "查看单元格历史",
+    "createWorkspaces": "创建 {count} 个工作区"
   },
   "tooltip": {
     "shiftClickWeekStep": "按住 Shift 步进1 周",

@@ -80,3 +80,38 @@ describe('convertMS2Duration', () => {
     expect(convertMS2Duration(59.96, 10)).toBe(59.96);
   });
 });
+
+describe('convertDurationToSeconds', () => {
+  it.each([0, 1, 2, 3, 4, 5, 6, 7, 8, 9])(
+    'rejects non-duration text for format %s',
+    (durationType) => {
+      for (const value of ['banana', 'abc', 'n/a', '12abc', '1:2x', '']) {
+        expect(convertDurationToSeconds(value, durationType)._isValid).toBe(
+          false
+        );
+      }
+    }
+  );
+
+  it.each<[string, number, number]>([
+    ['1:23', 0, 4980],
+    ['360', 0, 21600],
+    ['30:', 1, 108000],
+    ['10:10', 1, 610],
+    ['1:23:40', 1, 5020],
+    ['3:34.6', 2, 214.6],
+    ['1:23:40.00', 3, 5020],
+    ['1:23:40.000', 4, 5020],
+    ['3600', 1, 3600],
+    ['1d 2h', 5, 93600],
+    ['2:30', 6, 9000],
+    ['2:30:45', 7, 9045],
+    ['2h 30m', 8, 9000],
+    ['2h 30m 45s', 9, 9045],
+  ])('parses %s with format %s as %s seconds', (value, durationType, sec) => {
+    expect(convertDurationToSeconds(value, durationType)).toEqual({
+      _sec: sec,
+      _isValid: true,
+    });
+  });
+});

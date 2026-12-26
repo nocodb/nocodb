@@ -11626,6 +11626,25 @@ class BaseModelSqlv2 implements IBaseModelSqlV2 {
         data[column.column_name] = null;
       }
 
+      // SQLite stores any text, so a DateTime string dayjs cannot read would
+      // read back as "Invalid Date". Refuse it instead of guessing the day from
+      // the field's date_format. Other databases read or refuse it themselves.
+      if (
+        this.isSqlite &&
+        this.context.api_version !== NcApiVersion.V3 &&
+        column.uidt === UITypes.DateTime &&
+        !extra?.skipPermissionCheck &&
+        typeof data[column.column_name] === 'string' &&
+        data[column.column_name] !== '' &&
+        !dayjs(data[column.column_name]).isValid()
+      ) {
+        NcError.get(this.context).invalidValueForField({
+          value: data[column.column_name],
+          column: column.title,
+          type: column.uidt,
+        });
+      }
+
       if (
         !ncIsUndefined(data[column.column_name]) &&
         !ncIsNull(data[column.column_name]) &&

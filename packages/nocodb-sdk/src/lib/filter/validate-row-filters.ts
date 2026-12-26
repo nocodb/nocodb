@@ -81,6 +81,14 @@ const isBlankValue = (value: any) =>
   value === undefined ||
   (Array.isArray(value) && value.length === 0);
 
+// The options of an allof/anyof/nallof/nanyof filter, trimmed, with empty
+// entries dropped — so an unset filter (null / '' / ' , ') yields [].
+const splitFilterOptions = (filterValue: any): string[] =>
+  ncToString(filterValue)
+    .split(',')
+    .map((item) => item.trim())
+    .filter((item) => item !== '');
+
 // Rating columns default to 0 and clearing a star writes 0, so 0 means unrated.
 export const isUnratedRating = (uidt: UITypes, value: any) =>
   uidt === UITypes.Rating && Number(value) === 0;
@@ -855,33 +863,25 @@ export class RowFilterValidator {
         res = value !== null;
         break;
       case 'allof':
-        res = (
-          ncToString(filter.value)
-            .split(',')
-            .map((item) => item.trim()) ?? []
-        ).every((item) => (ncToString(value).split(',') ?? []).includes(item));
-        break;
       case 'anyof':
-        res = (
-          ncToString(filter.value)
-            .split(',')
-            .map((item) => item.trim()) ?? []
-        ).some((item) => (ncToString(value).split(',') ?? []).includes(item));
-        break;
       case 'nallof':
-        res = !(
-          ncToString(filter.value)
-            .split(',')
-            .map((item) => item.trim()) ?? []
-        ).every((item) => (ncToString(value).split(',') ?? []).includes(item));
+      case 'nanyof': {
+        const filterItems = splitFilterOptions(filter.value);
+        // A select filter with no option picked yet constrains nothing: the
+        // server builds no membership clause for an empty list, so the row
+        // must not be treated as filtered out here either.
+        if (!filterItems.length) {
+          res = true;
+          break;
+        }
+        const cellItems = ncToString(value).split(',');
+        const matches =
+          op === 'allof' || op === 'nallof'
+            ? filterItems.every((item) => cellItems.includes(item))
+            : filterItems.some((item) => cellItems.includes(item));
+        res = op === 'allof' || op === 'anyof' ? matches : !matches;
         break;
-      case 'nanyof':
-        res = !(
-          ncToString(filter.value)
-            .split(',')
-            .map((item) => item.trim()) ?? []
-        ).some((item) => (ncToString(value).split(',') ?? []).includes(item));
-        break;
+      }
       case 'lt':
         res = +value < +filter.value;
         break;

@@ -2695,3 +2695,63 @@ describe('validateRowFilters missingColumnNeverMatches', () => {
     expect(run(orFilters, true)).toBe(true);
   });
 });
+
+describe('validateRowFilters select filters with no option picked', () => {
+  const selectColumns: ColumnType[] = [
+    { id: 's1', title: 'Status', uidt: UITypes.SingleSelect },
+    { id: 'm1', title: 'Tags', uidt: UITypes.MultiSelect },
+  ];
+  const run = (filters: FilterType[], data: Record<string, any>) =>
+    validateRowFilters({
+      filters,
+      data,
+      columns: selectColumns,
+      client: mockClient,
+      metas: {},
+    });
+
+  it.each(['anyof', 'allof', 'nanyof', 'nallof'])(
+    'ignores an empty multi select "%s" filter',
+    (op) => {
+      for (const value of [null, undefined, '', ' , ']) {
+        for (const Tags of ['a,b', null, '']) {
+          expect(
+            run([{ fk_column_id: 'm1', comparison_op: op as any, value }], {
+              Tags,
+            })
+          ).toBe(true);
+        }
+      }
+    }
+  );
+
+  it('keeps a row that matches the other filters next to an empty one', () => {
+    // issue #15312: single select filter + multi select filter left empty
+    const filters: FilterType[] = [
+      { fk_column_id: 's1', comparison_op: 'eq', value: 'Open' },
+      {
+        fk_column_id: 'm1',
+        comparison_op: 'anyof',
+        value: null,
+        logical_op: 'and',
+      },
+    ];
+    expect(run(filters, { Status: 'Open', Tags: 'x' })).toBe(true);
+    expect(run(filters, { Status: 'Open', Tags: null })).toBe(true);
+    expect(run(filters, { Status: 'Closed', Tags: 'x' })).toBe(false);
+  });
+
+  it('still applies a multi select filter once an option is picked', () => {
+    const filter = (op: string, value: string): FilterType[] => [
+      { fk_column_id: 'm1', comparison_op: op as any, value },
+    ];
+    expect(run(filter('anyof', 'a'), { Tags: 'a,b' })).toBe(true);
+    expect(run(filter('anyof', 'c'), { Tags: 'a,b' })).toBe(false);
+    expect(run(filter('allof', 'a, b'), { Tags: 'a,b' })).toBe(true);
+    expect(run(filter('allof', 'a,c'), { Tags: 'a,b' })).toBe(false);
+    expect(run(filter('nanyof', 'c'), { Tags: 'a,b' })).toBe(true);
+    expect(run(filter('nanyof', 'a'), { Tags: 'a,b' })).toBe(false);
+    expect(run(filter('nallof', 'a,c'), { Tags: 'a,b' })).toBe(true);
+    expect(run(filter('nallof', 'a,b'), { Tags: 'a,b' })).toBe(false);
+  });
+});

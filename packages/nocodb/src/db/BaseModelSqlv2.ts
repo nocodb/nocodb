@@ -11555,6 +11555,25 @@ class BaseModelSqlv2 implements IBaseModelSqlV2 {
         data[column.column_name] = null;
       }
 
+      // SQLite stores any text, so a DateTime string dayjs cannot read would
+      // read back as "Invalid Date". Refuse it instead of guessing the day from
+      // the field's date_format. Other databases read or refuse it themselves.
+      if (
+        this.isSqlite &&
+        this.context.api_version !== NcApiVersion.V3 &&
+        column.uidt === UITypes.DateTime &&
+        !extra?.skipPermissionCheck &&
+        typeof data[column.column_name] === 'string' &&
+        data[column.column_name] !== '' &&
+        !dayjs(data[column.column_name]).isValid()
+      ) {
+        NcError.get(this.context).invalidValueForField({
+          value: data[column.column_name],
+          column: column.title,
+          type: column.uidt,
+        });
+      }
+
       if (
         !ncIsUndefined(data[column.column_name]) &&
         !ncIsNull(data[column.column_name]) &&
@@ -11592,15 +11611,7 @@ class BaseModelSqlv2 implements IBaseModelSqlV2 {
           // convert error). Unlike DateTime (normalized via formatDate above),
           // Time has no offset-stripping on this update path — route it through
           // parseUserInput so the dialect's getTimeFormat() drops the offset.
-          ((this.isOracle || this.isMssql) && column.uidt === UITypes.Time) ||
-          // A DateTime string dayjs cannot read would be stored as is and
-          // read back as "Invalid Date". The handler reads it with the
-          // field's date_format, or rejects it with the column name.
-          (column.uidt === UITypes.DateTime &&
-            !extra?.skipPermissionCheck &&
-            typeof data[column.column_name] === 'string' &&
-            data[column.column_name] !== '' &&
-            !dayjs(data[column.column_name]).isValid()))
+          ((this.isOracle || this.isMssql) && column.uidt === UITypes.Time))
       ) {
         data[column.column_name] = (
           await FieldHandler.fromBaseModel(this).parseUserInput({

@@ -18,15 +18,32 @@ import {
 import { ColumnType } from '~/lib/Api';
 import { populateFillHandleNumber } from '../utils/fill-handler';
 import { ncIsNaN } from '~/lib/is';
+import { normalizeLocalizedDigits } from '~/lib/numberUtils';
 
-// '9,007,199,254,740,993' -> '9007199254740993', with the column's own separator
+// '9,007,199,254,740,993' -> '9007199254740993', with the column's own separator. A value
+// that came in another locale's digits folds to ASCII first, so it keeps every digit too.
 const stripDigitGroups = (value: unknown, col?: ColumnType) => {
   if (typeof value !== 'string') return value;
-  const { thousandSeparator } = getSeparatorChars(
-    resolveColumnSeparator(parseProp(col?.meta))
-  );
-  let text = value.replace(/\s/g, '');
-  if (thousandSeparator) text = text.split(thousandSeparator).join('');
+  const separator = resolveColumnSeparator(parseProp(col?.meta));
+  const { thousandSeparator } = getSeparatorChars(separator);
+  const plain = value.replace(/\s/g, '');
+  const normalized = normalizeLocalizedDigits(plain);
+  // true when the value carried another locale's digits or the Arabic marks
+  const wasLocalized = normalized !== plain;
+  // true when the value carried one of the two marks the fold rewrites
+  const hadArabicMarks = /[\u066B\u066C]/.test(plain);
+  // The same condition `serializeDecimalValue` uses, so the two paths cannot drift: the fold
+  // wrote the Arabic marks as the ASCII comma, and a Locale column has no marks of its own to
+  // prefer, so those groups are the ASCII ones and the column's own thousand separator is not
+  // in the value. In a PeriodComma column that separator is '.', which is the decimal point
+  // here, and stripping it first glued `12,345.6` into `123456`. A value whose marks were not
+  // rewritten keeps the column's separator as before.
+  let text = normalized;
+  if (hadArabicMarks || (separator === SeparatorType.Locale && wasLocalized)) {
+    text = text.split(',').join('');
+  } else if (thousandSeparator) {
+    text = text.split(thousandSeparator).join('');
+  }
   return text;
 };
 

@@ -53,6 +53,14 @@ export class SqliteDBErrorExtractor implements IClientDbErrorExtractor {
           _type = DBError.COLUMN_NOT_NULL;
           message = 'A value is required for this field.';
           if (column) _extra = { column };
+        } else if (
+          reason &&
+          reason !== error.message &&
+          reason !== 'constraint failed'
+        ) {
+          // the driver's own text with the SQL stripped: a trigger's RAISE()
+          // message, or a STRICT / virtual table violation
+          message = reason;
         } else {
           message = 'A database constraint was violated.';
         }

@@ -740,13 +740,13 @@ useResizeObserver(inputWrapperRef, () => {
         <div
           class="w-full relative w-full px-0"
           :class="{
-            'pt-11': !readOnly,
+            'pt-11 xs:pt-0': !readOnly,
           }"
         >
           <CellRichText
             v-model:value="vModel"
             :class="{
-              'border-t-1 border-nc-border-gray-light allow-vertical-resize': !readOnly,
+              'border-t-1 xs:border-t-0 border-nc-border-gray-light allow-vertical-resize': !readOnly,
             }"
             :autofocus="false"
             show-menu

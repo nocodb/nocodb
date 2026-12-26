@@ -179,17 +179,24 @@ const sqlite3 = {
   LEN: 'LENGTH',
   MIN: minMaxFn,
   MAX: minMaxFn,
+  // CAST truncates toward zero, so the comparison adds the step only when
+  // a fractional part was dropped; round(x +/- 0.5) moved integers too
+  // (CEILING(2) gave 3, FLOOR(-2) gave -3)
   async CEILING(args) {
+    const value = (await args.fn(args.pt.arguments[0])).builder;
     return {
       builder: args.knex.raw(
-        `round(${(await args.fn(args.pt.arguments[0])).builder} + 0.5)`,
+        `CAST(? AS INTEGER) + (? > CAST(? AS INTEGER))`,
+        [value, value, value],
       ),
     };
   },
   async FLOOR(args) {
+    const value = (await args.fn(args.pt.arguments[0])).builder;
     return {
       builder: args.knex.raw(
-        `round(${(await args.fn(args.pt.arguments[0])).builder} - 0.5)`,
+        `CAST(? AS INTEGER) - (? < CAST(? AS INTEGER))`,
+        [value, value, value],
       ),
     };
   },

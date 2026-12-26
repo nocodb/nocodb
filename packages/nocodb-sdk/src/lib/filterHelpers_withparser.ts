@@ -115,7 +115,7 @@ function innerExtractFilterFromXwhere(
 
     // If there's only one filter, return it directly
     if (filters.length === 1) {
-      return { filters: nestedFilters };
+      return { filters };
     }
 
     // Otherwise, wrap it in an AND group

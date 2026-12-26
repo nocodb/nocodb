@@ -706,6 +706,7 @@ const isMmTable = computed(() => !!table.value?.mm)
                   '!opacity-100 !inline-block': isOptionsOpen || isCreateViewMenuOpen,
                 }"
                 data-testid="nc-sidebar-table-context-menu"
+                :aria-label="$t('labels.moreOptions')"
                 type="text"
                 size="xxsmall"
                 @click.stop

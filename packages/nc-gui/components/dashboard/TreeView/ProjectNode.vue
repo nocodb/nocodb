@@ -616,6 +616,7 @@ defineExpose({
                     class="nc-sidebar-node-btn"
                     :class="{ '!text-nc-content-gray-extreme !opacity-100 !inline-block': isOptionsOpen }"
                     data-testid="nc-sidebar-context-menu"
+                    :aria-label="$t('labels.moreOptions')"
                     type="text"
                     :size="isProjectHeader ? 'small' : 'xxsmall'"
                     @click.stop

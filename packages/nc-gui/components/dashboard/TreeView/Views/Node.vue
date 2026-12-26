@@ -483,6 +483,7 @@ watch(isDropdownOpen, async () => {
           <NcDropdown v-model:visible="isDropdownOpen" overlay-class-name="!rounded-lg">
             <NcButton
               v-e="['c:view:option']"
+              :aria-label="$t('labels.moreOptions')"
               type="text"
               size="xxsmall"
               class="nc-sidebar-node-btn invisible !group-hover:(visible opacity-100) nc-sidebar-view-node-context-btn"

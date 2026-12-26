@@ -3,6 +3,7 @@ import {
   extractFilterFromXwhere,
   isLinksOrLTAR,
   NcApiVersion,
+  ncIsObject,
 } from 'nocodb-sdk';
 import type { FilterType } from 'nocodb-sdk';
 import type { NcContext } from '~/interface/config';
@@ -11,6 +12,7 @@ import { Column } from '~/models';
 import { hasLimitedRelatedTableAccess } from '~/helpers/tableHelpers';
 import { isSharedViewAccess } from '~/helpers/accessSource';
 import { LIST_ARG_ALIASES } from '~/helpers/listArgAliases';
+import { readJsonParamText } from '~/helpers/filterArrJsonHelper';
 
 /**
  * Pre-parsed filter/sort spellings `list()` also reads (`args.filterArr` /
@@ -282,11 +284,12 @@ export function sanitizeSortValue(
 
   // V3 — JSON array of `{ field, direction }`, as a JSON string or parsed array.
   if (apiVersion === NcApiVersion.V3) {
-    const wasString = typeof sort === 'string';
+    const text = readJsonParamText(sort);
+    const wasString = text !== undefined;
     let parsed: any = sort;
     if (wasString) {
       try {
-        parsed = JSON.parse(sort as string);
+        parsed = JSON.parse(text);
       } catch {
         parsed = sort;
       }
@@ -294,7 +297,10 @@ export function sanitizeSortValue(
     if (!Array.isArray(parsed)) parsed = [parsed];
 
     const kept = (parsed as { field?: string; direction?: string }[]).filter(
-      (s) => isExposedOrUnknown(aliasColObjMap[s?.field]?.id),
+      (s) =>
+        // A leftover `['[…]']` would parse as the text it holds.
+        (wasString || ncIsObject(s)) &&
+        isExposedOrUnknown(aliasColObjMap[s?.field]?.id),
     );
     if (!kept.length) return undefined;
     return wasString ? JSON.stringify(kept) : kept;
@@ -531,6 +537,17 @@ export async function restrictQueryToExposedColumns(
       exposedColumnIds,
       context.api_version,
     );
+  }
+
+  // One text form for the checks below and every later parse. An array that
+  // isn't text is already parsed.
+  for (const key of ['filterArrJson', 'sortArrJson']) {
+    const raw = query[key];
+    if (!raw) continue;
+    const text =
+      readJsonParamText(raw) ??
+      (Array.isArray(raw) ? JSON.stringify(raw) : undefined);
+    if (text !== undefined) query[key] = text;
   }
 
   // `filterArrJson` / `filterArr` — a pre-parsed tree keyed by `fk_column_id`,

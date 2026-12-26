@@ -21,7 +21,8 @@ const clearable = computed(() => {
 
 const isOpen = ref(false)
 
-const emojiRef = ref(initialEmoji || '')
+// Iconify renders an object's `body` as raw HTML, so stored data must be an icon name.
+const emojiRef = ref(ncIsString(initialEmoji) ? initialEmoji : '')
 
 function selectEmoji(_emoji: any) {
   emojiRef.value = _emoji.native

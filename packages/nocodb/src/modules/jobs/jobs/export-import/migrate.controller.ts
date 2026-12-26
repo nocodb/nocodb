@@ -18,6 +18,7 @@ import { MigrateService } from '~/modules/jobs/jobs/export-import/migrate.servic
 import { TenantContext } from '~/decorators/tenant-context.decorator';
 import { NcContext, NcRequest } from '~/interface/config';
 import { NcError } from '~/helpers/ncError';
+import { reportInternalUrlLiteral } from '~/helpers/ssrfSignals';
 
 @Controller()
 @UseGuards(MetaApiLimiterGuard, GlobalGuard)
@@ -71,6 +72,8 @@ export class MigrateController {
     if (!instanceUrl || !secret) {
       NcError.get(context).badRequest('Invalid migration url');
     }
+
+    reportInternalUrlLiteral(url.href);
 
     return await this.migrateService.migrateBase({
       context,

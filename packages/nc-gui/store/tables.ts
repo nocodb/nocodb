@@ -2,6 +2,7 @@ import { acceptHMRUpdate, defineStore } from 'pinia'
 import { type TableType } from 'nocodb-sdk'
 import type { SidebarTableNode } from '~/lib/types'
 import { DlgTableCreate } from '#components'
+import { storeGetter } from '~/utils/storeUtils'
 
 export const useTablesStore = defineStore('tablesStore', () => {
   const { includeM2M, ncNavigateTo } = useGlobal()
@@ -332,7 +333,7 @@ export const useTablesStore = defineStore('tablesStore', () => {
     updateTable,
     activeTableId,
     navigateToTable,
-    tableUrl,
+    tableUrl: storeGetter(tableUrl),
     reloadTableMeta,
     loadTableMeta,
     openTableCreateDialog,

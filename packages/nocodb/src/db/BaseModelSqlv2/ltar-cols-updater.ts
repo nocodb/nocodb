@@ -11,6 +11,7 @@ import type { NcContext, NcRequest } from 'nocodb-sdk';
 import type { IBaseModelSqlV2 } from '~/db/IBaseModelSqlV2';
 import type { Column, LinkToAnotherRecordColumn } from '~/models';
 import type CustomKnex from '~/db/CustomKnex';
+import { assertLinkSourceWritable } from '~/helpers/linkSourceHelpers';
 import { Profiler } from '~/helpers/profiler';
 import { dataWrapper } from '~/helpers/dbHelpers';
 import { NcError } from '~/helpers/catchError';
@@ -318,6 +319,8 @@ export const LTARColsUpdater = (param: {
       user: cookie?.user,
       req: cookie,
     });
+
+    await assertLinkSourceWritable(baseModel.context, col);
 
     for (const each of linkDataPayload.data) {
       await addOrRemoveLinks(baseModel).addLinks({

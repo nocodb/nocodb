@@ -5,7 +5,9 @@ import contentDisposition from 'content-disposition';
 import slash from 'slash';
 import {
   IconType,
+  ncIsNullOrUndefined,
   ncIsObject,
+  ncIsString,
   parseProp,
   PublicAttachmentScope,
   UITypes,
@@ -602,7 +604,7 @@ export async function assertNewAttachmentRefsOwned(
   return checked;
 }
 
-// The image icon of a user, workspace or org `meta`, which reads sign.
+// The icon of a user, workspace or org `meta`: an image is signed on read, any other type is a name.
 export async function assertMetaIconOwned(
   context: NcContext,
   param: { meta: unknown; previousMeta?: unknown; userId?: string },
@@ -612,6 +614,19 @@ export async function assertMetaIconOwned(
     const parsed = parseProp(meta);
     return parsed?.iconType === IconType.IMAGE ? parsed.icon : undefined;
   };
+  const next = parseProp(param.meta);
+  // Reads decode `meta` again, so a twice-encoded one would skip the checks below.
+  if (ncIsString(next)) {
+    NcError.get(context).unprocessableEntity('Invalid meta');
+  }
+  // The UI's icon library renders an object as raw markup.
+  if (
+    next?.iconType !== IconType.IMAGE &&
+    !ncIsNullOrUndefined(next?.icon) &&
+    !ncIsString(next.icon)
+  ) {
+    NcError.get(context).unprocessableEntity('Icon must be a string');
+  }
   await assertNewAttachmentRefsOwned(context, {
     value: imageIcon(param.meta),
     previous: imageIcon(param.previousMeta),
@@ -641,11 +656,44 @@ export async function holdAttachmentRefsInBase(
   }
 }
 
+const DOT_SEGMENT_RE = /(?:^|[/\\])\.{1,2}(?:[/\\]|$)/;
+
+// `.`/`..` segments in the ref or any decoding of it a storage adapter may apply.
+export function hasDotSegment(ref: string): boolean {
+  let value = ref;
+  for (let i = 0; i < 4; i++) {
+    if (DOT_SEGMENT_RE.test(value)) return true;
+    // Escape by escape: a lone `%` or bad UTF-8 can't stop the peeling.
+    const decoded = value.replace(/%([0-9a-f]{2})/gi, (_, hex) =>
+      String.fromCharCode(parseInt(hex, 16)),
+    );
+    if (decoded === value) return false;
+    value = decoded;
+  }
+  return true;
+}
+
+/**
+ * Whether a `path` is safe to join under `nc/uploads`: a plain relative key.
+ * The ownership gate reads a scheme as a link and matches refs exactly, so a
+ * url, a leading separator or a dot segment would open a key it never checked.
+ */
+export function isPlainStoragePath(ref: string): boolean {
+  return (
+    !/^[a-z][a-z0-9+.-]*:/i.test(ref) &&
+    !/^[/\\]/.test(ref) &&
+    !hasDotSegment(ref)
+  );
+}
+
 export function resolveAttachmentFilePath(attachment: {
   path?: string;
   url?: string;
 }): string {
   if (attachment.path) {
+    if (!isPlainStoragePath(attachment.path)) {
+      NcError.unprocessableEntity('Invalid attachment reference');
+    }
     return path.join(
       'nc',
       'uploads',

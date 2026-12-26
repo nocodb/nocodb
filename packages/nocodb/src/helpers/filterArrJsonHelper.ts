@@ -17,6 +17,13 @@ export function parseFilterArrJson(
   if (raw == null) return undefined;
   if (Array.isArray(raw)) return raw;
 
+  // e.g. a JSON object in a request body
+  if (typeof raw !== 'string') {
+    NcError.get(context).badRequest(
+      `Invalid filterArrJson${label ? ` for ${label}` : ''}`,
+    );
+  }
+
   const trimmed = raw.trim();
   if (!trimmed) return undefined;
 
@@ -36,4 +43,21 @@ export function parseFilterArrJson(
   }
 
   return parsed as Filter[];
+}
+
+/**
+ * The JSON text a `JSON.parse(raw)` would read, trimmed, or `undefined` when
+ * `raw` isn't text. `JSON.parse` stringifies its argument, so `['[…]']` (sent as
+ * `key[]=[…]`) parses as the text it holds: a check that only parses strings
+ * would miss it.
+ */
+export function readJsonParamText(raw: unknown): string | undefined {
+  if (typeof raw === 'string') return raw.trim();
+  try {
+    const text = String(raw).trim();
+    JSON.parse(text);
+    return text;
+  } catch {
+    return undefined;
+  }
 }

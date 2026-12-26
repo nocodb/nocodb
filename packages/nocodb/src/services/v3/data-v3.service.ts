@@ -1327,6 +1327,8 @@ export class DataV3Service {
 
     // 5. Get base model
     const source = await Source.get(context, model.source_id);
+    if (source.is_data_readonly)
+      NcError.get(context).sourceDataReadOnly(source.alias);
     const baseModel = await Model.getBaseModelSQL(context, {
       id: model.id,
       dbDriver: await NcConnectionMgrv2.get(source),
@@ -2182,6 +2184,8 @@ export class DataV3Service {
       param,
     );
     const source = await Source.get(context, model.source_id);
+    if (source.is_data_readonly)
+      NcError.get(context).sourceDataReadOnly(source.alias);
 
     const column = await this.dataTableService.getColumn(context, param);
 

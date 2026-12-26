@@ -9,6 +9,8 @@ import {
   restrictQueryToExposedColumns,
 } from '~/helpers/nestedLinkQueryHelpers';
 import { isSharedViewAccess } from '~/helpers/accessSource';
+import { NcError } from '~/helpers/catchError';
+import { readJsonParamText } from '~/helpers/filterArrJsonHelper';
 import { isExposedGroupByRef } from '~/helpers/sharedViewGroupByRef';
 import {
   LIST_ARG_ALIAS_KEYS,
@@ -238,6 +240,9 @@ export async function restrictSharedViewColumnReferences(
   // public group-by controller forwards the query verbatim. The value may name
   // several comma-joined columns; see `isExposedGroupByRef`.
   for (const key of GROUP_BY_QUERY_KEYS) {
+    if (query[key] && typeof query[key] !== 'string') {
+      NcError.get(context).badRequest(`${key} must be a string`);
+    }
     if (query[key] && !isExposedGroupByRef(query[key], { isExposed })) {
       rejected.push(query[key]);
       delete query[key];
@@ -248,11 +253,12 @@ export async function restrictSharedViewColumnReferences(
   // return raw values, so an unexposed target is stripped from the list.
   const raw = query.aggregation;
   if (raw) {
-    const wasString = typeof raw === 'string';
+    const text = readJsonParamText(raw);
+    const wasString = text !== undefined;
     let parsed: unknown = raw;
     if (wasString) {
       try {
-        parsed = JSON.parse(raw);
+        parsed = JSON.parse(text);
       } catch {
         parsed = null;
       }
@@ -266,7 +272,8 @@ export async function restrictSharedViewColumnReferences(
         return false;
       });
       if (kept.length !== entries.length) {
-        query.aggregation = wasString ? JSON.stringify(kept) : kept;
+        // Always text: a leftover `['[…]']` would parse as the text it holds.
+        query.aggregation = JSON.stringify(kept);
       }
     }
   }

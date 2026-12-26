@@ -13,6 +13,7 @@ import type { IBaseModelSqlV2 } from '~/db/IBaseModelSqlV2';
 import { extractCorrespondingLinkColumn } from '~/db/BaseModelSqlv2/add-remove-links';
 import { assertLinkIdsExist } from '~/db/BaseModelSqlv2/assert-link-ids-exist';
 import { assertLinkValueWithinLimit } from '~/db/BaseModelSqlv2/ltar-cols-updater';
+import { assertLinkSourceWritable } from '~/helpers/linkSourceHelpers';
 import { NcError } from '~/helpers/catchError';
 import {
   dataWrapper,
@@ -251,6 +252,9 @@ export class NestedLinkPreparator {
           RelationTypes.ONE_TO_MANY,
           RelationTypes.MANY_TO_MANY,
         ].includes(colOptions.type as RelationTypes);
+        if (Array.isArray(nestedData) || !linksFromListOnly) {
+          await assertLinkSourceWritable(baseModel.context, col);
+        }
         if (
           refModelPkCol &&
           (Array.isArray(nestedData) || !linksFromListOnly) &&

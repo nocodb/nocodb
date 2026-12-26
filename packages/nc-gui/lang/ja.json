@@ -3005,11 +3005,13 @@
       "viaAnAutomation": "オートメーション経由",
       "viaButton": "{button} 経由",
       "viaAButton": "ボタン経由",
-      "filterShowing": "読み込まれた {total} 件の変更のうち {shown} 件を表示中 | 読み込まれた {total} 件の変更のうち {shown} 件を表示中",
       "noChangesMatch": "一致する変更はありません",
-      "noChangesMatchHint": "読み込まれた変更のうち、このフィルタに一致するものはありません。以前の変更を読み込むか、フィルタをクリアしてください。",
       "noChangesMatchAll": "このフィルタに一致する変更はありません。フィルタをクリアするとすべて表示されます。",
-      "showAllChanges": "すべての変更を表示"
+      "showAllChanges": "すべての変更を表示",
+      "noChangesToField": "{field} に変更はありません",
+      "noRecentChangesToField": "{field} に最近の変更はありません",
+      "mayHaveOlderChanges": "さらに古いものがある場合があります。{link}",
+      "showingRecentChanges": "最近の変更のみを表示しています。{link}"
     },
     "appIsReady": "{app} の準備ができました",
     "appBuilding": "ビルド中…",
@@ -4556,7 +4558,13 @@
       "iterate": {
         "listPlaceholder": "繰り返す配列を選択",
         "listHelp": "前のステップから配列を選択してください。各項目が順番に処理されます。",
-        "notAList": "項目のリストが必要ですが、この値は{kind}です。"
+        "notAList": "項目のリストが必要ですが、この値は{kind}です。",
+        "loopOver": "繰り返す対象",
+        "modeList": "リスト内の各項目",
+        "modeCount": "指定した回数",
+        "count": "繰り返す回数",
+        "countPlaceholder": "数値を入力するか値を選択してください",
+        "countHelp": "最大 4000 回。現在の番号は 1 から始まる繰り返し回数です。"
       },
       "originalRun": "元の実行",
       "duration": {
@@ -4633,6 +4641,18 @@
           "core_trigger_manual": {
             "text": "{bold}",
             "bold": "手動で"
+          },
+          "nocodb_trigger_record_created_or_updated": {
+            "text": "レコードが {bold}",
+            "bold": "作成または更新されたとき"
+          },
+          "nocodb_trigger_field_changed": {
+            "text": "フィールドが {bold}",
+            "bold": "変更されたとき"
+          },
+          "nocodb_trigger_workflow_completed": {
+            "text": "別のワークフローが {bold}",
+            "bold": "完了したとき"
           }
         },
         "groups": {
@@ -4754,7 +4774,12 @@
           "fields": "フィールド",
           "meta": "システムフィールド",
           "other": "その他"
-        }
+        },
+        "iterateHint": "各項目のフィールドを 1 つずつ使うには、繰り返しステップを追加してください。",
+        "baseVariables": "ベースの変数",
+        "noBaseVariables": "ベースの変数はまだありません",
+        "addBaseVariables": "ベースの設定で追加してください",
+        "secret": "シークレット"
       },
       "replayRun": "再生",
       "replayRunHint": "この実行がどのように進んだかをステップごとに表示します。再実行はされません。",
@@ -4851,7 +4876,32 @@
           "months": "月",
           "years": "年"
         }
-      }
+      },
+      "runBy": "実行者",
+      "ownRunsOnly": "ここには自分が開始した実行のみが表示されます",
+      "calledRun": {
+        "runOf": "{workflow} の実行",
+        "waitingFor": "{workflow} を待機中（{time} にタイムアウト）",
+        "calledBy": "{workflow} から呼び出されました",
+        "anotherWorkflow": "別のワークフロー"
+      },
+      "listRecords": {
+        "returnSingle": "最初のレコードのみを返す",
+        "returnSingleDesc": "以降のステップでは、リストではなくそのフィールドを直接使用します"
+      },
+      "fieldChanged": {
+        "hint": "このトリガーは、値が変更元のいずれかの値から変更先のいずれかの値に変わったときに実行されます。1 つのフィールドを監視します。",
+        "fromAnyOf": "変更元（いずれか）",
+        "toAnyOf": "変更先（いずれか）",
+        "selectValues": "-- 値を選択 --",
+        "noSupportedFields": "このテーブルには単一選択、チェックボックス、レーティングのフィールドがありません。",
+        "empty": "空",
+        "checked": "チェック済み",
+        "unchecked": "チェックなし",
+        "noRating": "レーティングなし",
+        "stars": "{count} つ星 | {count} つ星"
+      },
+      "respondNeedsWaitingWebhook": "トリガーが「別のワークフローから呼び出されたとき」、または「応答を待つ」を有効にした「Webhook を受信したとき」の場合のみ応答します。"
     },
     "xAxis": "X軸",
     "yAxisLeft": "Y軸（左）",
@@ -7297,7 +7347,61 @@
     "noDataToShow": "表示するデータがありません",
     "noTextWidgetSelected": "テキストウィジェットが選択されていません",
     "scriptDocs": "スクリプトのドキュメント",
-    "notFound": "見つかりません"
+    "notFound": "見つかりません",
+    "uploadNFiles": "{count} 件のファイルをアップロード | {count} 件のファイルをアップロード",
+    "vaultPermissionOrgAdmins": "組織のオーナーと管理者",
+    "licenseHealth": {
+      "checkNow": "今すぐ確認",
+      "pendingTitle": "ライセンス確認は保留中です",
+      "pendingBody": "{time} からライセンスサーバーに接続できません。NocoDB が 1 時間ごとに再試行する間も、すべて動作し続けます。",
+      "pendingBodyNoTime": "ライセンスサーバーに接続できません。NocoDB が 1 時間ごとに再試行する間も、すべて動作し続けます。",
+      "neededTitle": "ライセンス確認が必要です",
+      "neededBody": "{host} への送信アクセスを許可してください。到達できないままの場合、Enterprise 機能は {time} に一時停止されます。",
+      "pausedTitle": "Enterprise 機能を一時停止しました",
+      "pausedBody": "2 日間ライセンスの確認が行われていません。ライセンスとデータは安全です。次回の確認が成功すると機能は戻ります。",
+      "panelTitle": "ライセンスのチェックイン",
+      "healthy": "正常",
+      "retrying": "再試行中",
+      "paused": "一時停止中",
+      "lastSuccess": "最後に成功した確認",
+      "nextAttempt": "次回の試行",
+      "featuresOnUntil": "機能が有効な期限",
+      "server": "ライセンスサーバー"
+    },
+    "removeWorkspaceName": "{name} を削除",
+    "removeInvalidWorkspaceName": "{name} を削除します。{error}",
+    "ssoInvitedUsersOnly": "招待されたユーザーのみ",
+    "thisDevice": "このデバイス",
+    "webSession": "ウェブ",
+    "switchView": "ビューを切り替える",
+    "tabNavigation": "タブナビゲーション",
+    "webhookDelivery": "配信",
+    "webhookRetries": "失敗時の再試行回数",
+    "webhookRetryInterval": "再試行の間隔（秒）",
+    "webhookTimeout": "タイムアウト（秒）",
+    "useTodaysDate": "今日の日付を使用",
+    "summarizeColumns": "列を集計する",
+    "splitMultipleValuesIntoGroups": "複数の値を個別のグループに分割",
+    "sortOptionOrder": "選択肢の順序",
+    "searchLevel": "検索レベル",
+    "whoCanImport": "インポートできるユーザー",
+    "resetConnectionPassword": "パスワードをリセット",
+    "viewCode": "コードを表示",
+    "sortByLeastUtilized": "使用率の低い順に並べ替え",
+    "trustedIndustriesLine1": "防衛、金融、",
+    "trustedIndustriesLine2": "医療、上場企業で採用",
+    "viewSource": "ソースを表示",
+    "textWidget": "テキストウィジェット",
+    "viewScript": "スクリプトを表示",
+    "timelineRecordsPanel": {
+      "hiddenCount": "開始日または終了日のないレコードが {count} 件、タイムラインに表示されていません | 開始日または終了日のないレコードが {count} 件、タイムラインに表示されていません",
+      "withoutDates": "日付未設定",
+      "withDates": "日付あり",
+      "allRecords": "すべてのレコード",
+      "noStartDate": "開始日なし",
+      "noEndDate": "終了日なし",
+      "noDates": "日付なし"
+    }
   },
   "activity": {
     "useTemplate": "テンプレートを使用",
@@ -7660,7 +7764,9 @@
     },
     "inviteNewUser": "新しいユーザーを招待",
     "inviteAndAddToRecord": "招待してレコードに追加",
-    "updatedFieldCount": "{fieldsChanged}個のフィールドを更新しました | {fieldsChanged}個のフィールドを更新しました"
+    "updatedFieldCount": "{fieldsChanged}個のフィールドを更新しました | {fieldsChanged}個のフィールドを更新しました",
+    "viewCellHistory": "セルの履歴を表示",
+    "createWorkspaces": "{count} 件のワークスペースを作成"
   },
   "tooltip": {
     "shiftClickWeekStep": "Shiftキーを押しながら1週間ずつステップ実行します",

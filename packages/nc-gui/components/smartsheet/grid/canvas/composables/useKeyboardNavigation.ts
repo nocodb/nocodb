@@ -121,6 +121,8 @@ export function useKeyboardNavigation({
   const meta = inject(MetaInj, ref())
 
   const _handleKeyDown = async (e: KeyboardEvent) => {
+    // Chromium autofill dispatches keydown events without a key
+    if (!e.key) return
     // Skip keyboard handling during IME composition (e.g. Japanese, Chinese, Korean input)
     if (e.isComposing) return
     // An IME is starting in the proxy textarea; its committed text opens the editor on compositionend

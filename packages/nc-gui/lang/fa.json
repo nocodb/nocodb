@@ -3005,11 +3005,13 @@
       "viaAnAutomation": "از طریق یک خودکارسازی",
       "viaButton": "از طریق {button}",
       "viaAButton": "از طریق یک دکمه",
-      "filterShowing": "نمایش {shown} از {total} تغییر بارگذاری‌شده | نمایش {shown} از {total} تغییر بارگذاری‌شده",
       "noChangesMatch": "تغییر مطابقی وجود ندارد",
-      "noChangesMatchHint": "هیچ‌یک از تغییرات بارگذاری‌شده با این فیلتر مطابقت ندارد. تغییرات قدیمی‌تر را بارگذاری کنید یا فیلتر را پاک کنید.",
       "noChangesMatchAll": "هیچ تغییری با این فیلتر مطابقت ندارد. فیلتر را پاک کنید تا همه را ببینید.",
-      "showAllChanges": "نمایش همهٔ تغییرات"
+      "showAllChanges": "نمایش همهٔ تغییرات",
+      "noChangesToField": "هیچ تغییری در {field} نیست",
+      "noRecentChangesToField": "هیچ تغییر اخیری در {field} نیست",
+      "mayHaveOlderChanges": "ممکن است موارد قدیمی‌تری وجود داشته باشد. {link}",
+      "showingRecentChanges": "فقط تغییرات اخیر نمایش داده می‌شود. {link}"
     },
     "appIsReady": "{app} آماده است",
     "appBuilding": "در حال ساخت…",
@@ -4556,7 +4558,13 @@
       "iterate": {
         "listPlaceholder": "یک آرایه برای پیمایش انتخاب کنید",
         "listHelp": "یک آرایه از گام قبلی انتخاب کنید. هر مورد به‌ترتیب پردازش می‌شود.",
-        "notAList": "به فهرستی از موارد نیاز دارد، اما این مقدار {kind} است."
+        "notAList": "به فهرستی از موارد نیاز دارد، اما این مقدار {kind} است.",
+        "loopOver": "حلقه روی",
+        "modeList": "هر مورد در یک فهرست",
+        "modeCount": "تعداد مشخصی دفعه",
+        "count": "تعداد دفعات",
+        "countPlaceholder": "یک عدد بنویسید یا مقداری انتخاب کنید",
+        "countHelp": "حداکثر 4000. شمارهٔ فعلی شمارهٔ دور است و از 1 آغاز می‌شود."
       },
       "originalRun": "اجرای اصلی",
       "duration": {
@@ -4633,6 +4641,18 @@
           "core_trigger_manual": {
             "text": "{bold}",
             "bold": "دستی"
+          },
+          "nocodb_trigger_record_created_or_updated": {
+            "text": "رکورد {bold}",
+            "bold": "ایجاد یا به‌روزرسانی شود"
+          },
+          "nocodb_trigger_field_changed": {
+            "text": "فیلد {bold}",
+            "bold": "تغییر کند"
+          },
+          "nocodb_trigger_workflow_completed": {
+            "text": "یک Workflow دیگر {bold}",
+            "bold": "کامل شود"
           }
         },
         "groups": {
@@ -4755,7 +4775,12 @@
           "fields": "فیلدها",
           "meta": "فیلدهای سیستمی",
           "other": "سایر"
-        }
+        },
+        "iterateHint": "برای استفاده از فیلدهای هر مورد به‌صورت تکی، یک مرحلهٔ تکرار اضافه کنید.",
+        "baseVariables": "متغیرهای پایگاه",
+        "noBaseVariables": "هنوز متغیری برای پایگاه وجود ندارد",
+        "addBaseVariables": "آن‌ها را در تنظیمات پایگاه اضافه کنید",
+        "secret": "راز"
       },
       "replayRun": "پخش مجدد",
       "replayRunHint": "نشان می‌دهد این اجرا مرحله به مرحله چگونه پیش رفته است. چیزی دوباره اجرا نمی‌شود.",
@@ -4852,7 +4877,32 @@
           "months": "ماه",
           "years": "سال"
         }
-      }
+      },
+      "runBy": "اجراکننده",
+      "ownRunsOnly": "فقط اجراهایی که خودتان آغاز کرده‌اید اینجا نمایش داده می‌شوند",
+      "calledRun": {
+        "runOf": "اجرای {workflow}",
+        "waitingFor": "در انتظار {workflow} (مهلت در {time})",
+        "calledBy": "فراخوانی‌شده توسط {workflow}",
+        "anotherWorkflow": "یک Workflow دیگر"
+      },
+      "listRecords": {
+        "returnSingle": "فقط نخستین رکورد بازگردانده شود",
+        "returnSingleDesc": "مرحله‌های بعدی به‌جای فهرست، مستقیماً از فیلدهای آن استفاده می‌کنند"
+      },
+      "fieldChanged": {
+        "hint": "این راه‌انداز زمانی اجرا می‌شود که مقدار از هر یک از مقادیر «از» به هر یک از مقادیر «به» تغییر کند. تنها یک فیلد را زیر نظر دارد.",
+        "fromAnyOf": "از هر یک از",
+        "toAnyOf": "به هر یک از",
+        "selectValues": "-- مقادیر را انتخاب کنید --",
+        "noSupportedFields": "این جدول هیچ فیلدی از نوع انتخاب تکی، چک‌باکس یا امتیاز ندارد.",
+        "empty": "خالی",
+        "checked": "علامت‌خورده",
+        "unchecked": "علامت‌نخورده",
+        "noRating": "بدون امتیاز",
+        "stars": "{count} ستاره | {count} ستاره"
+      },
+      "respondNeedsWaitingWebhook": "تنها زمانی پاسخ می‌دهد که راه‌انداز «هنگام فراخوانی توسط Workflow دیگر» باشد، یا «هنگام دریافت وب‌هوک» با فعال‌بودن «منتظر پاسخ بمان»."
     },
     "xAxis": "محور X",
     "yAxisLeft": "محور Y (چپ)",
@@ -7289,7 +7339,61 @@
     "noDataToShow": "داده‌ای برای نمایش وجود ندارد",
     "noTextWidgetSelected": "هیچ ابزارک متنی انتخاب نشده است",
     "scriptDocs": "مستندات اسکریپت",
-    "notFound": "یافت نشد"
+    "notFound": "یافت نشد",
+    "uploadNFiles": "بارگذاری {count} فایل | بارگذاری {count} فایل",
+    "vaultPermissionOrgAdmins": "مالکان و مدیران سازمان",
+    "licenseHealth": {
+      "checkNow": "اکنون بررسی کن",
+      "pendingTitle": "بررسی مجوز در انتظار است",
+      "pendingBody": "از {time} دسترسی به سرور مجوز ممکن نیست. همه‌چیز کار می‌کند و NocoDB هر ساعت دوباره تلاش می‌کند.",
+      "pendingBodyNoTime": "دسترسی به سرور مجوز ممکن نیست. همه‌چیز کار می‌کند و NocoDB هر ساعت دوباره تلاش می‌کند.",
+      "neededTitle": "بررسی مجوز لازم است",
+      "neededBody": "دسترسی خروجی به {host} را مجاز کنید. اگر همچنان در دسترس نباشد، قابلیت‌های Enterprise در {time} متوقف می‌شوند.",
+      "pausedTitle": "قابلیت‌های Enterprise متوقف شدند",
+      "pausedBody": "دو روز است که مجوز بررسی نشده است. مجوز و داده‌های شما امن هستند؛ قابلیت‌ها با نخستین بررسی موفق بازمی‌گردند.",
+      "panelTitle": "بررسی دوره‌ای مجوز",
+      "healthy": "سالم",
+      "retrying": "در حال تلاش دوباره",
+      "paused": "متوقف‌شده",
+      "lastSuccess": "آخرین بررسی موفق",
+      "nextAttempt": "تلاش بعدی",
+      "featuresOnUntil": "قابلیت‌ها تا این زمان فعال می‌مانند",
+      "server": "سرور مجوز"
+    },
+    "removeWorkspaceName": "حذف {name}",
+    "removeInvalidWorkspaceName": "حذف {name}. {error}",
+    "ssoInvitedUsersOnly": "فقط کاربران دعوت‌شده",
+    "thisDevice": "این دستگاه",
+    "webSession": "وب",
+    "switchView": "تغییر نما",
+    "tabNavigation": "پیمایش با زبانه‌ها",
+    "webhookDelivery": "تحویل",
+    "webhookRetries": "تلاش مجدد در صورت خطا",
+    "webhookRetryInterval": "ثانیه بین تلاش‌ها",
+    "webhookTimeout": "مهلت زمانی (ثانیه)",
+    "useTodaysDate": "استفاده از تاریخ امروز",
+    "summarizeColumns": "خلاصه‌سازی ستون‌ها",
+    "splitMultipleValuesIntoGroups": "تقسیم چند مقدار به گروه‌های جداگانه",
+    "sortOptionOrder": "ترتیب گزینه‌ها",
+    "searchLevel": "سطح جست‌وجو",
+    "whoCanImport": "چه کسانی می‌توانند وارد کنند",
+    "resetConnectionPassword": "بازنشانی گذرواژه",
+    "viewCode": "مشاهدهٔ کد",
+    "sortByLeastUtilized": "مرتب‌سازی بر اساس کمترین استفاده",
+    "trustedIndustriesLine1": "مورد اعتماد در دفاع، مالی،",
+    "trustedIndustriesLine2": "سلامت و شرکت‌های بورسی",
+    "viewSource": "مشاهدهٔ منبع",
+    "textWidget": "ابزارک متن",
+    "viewScript": "مشاهدهٔ اسکریپت",
+    "timelineRecordsPanel": {
+      "hiddenCount": "{count} رکورد بدون تاریخ شروع یا پایان در خط زمانی نیست | {count} رکورد بدون تاریخ شروع یا پایان در خط زمانی نیستند",
+      "withoutDates": "بدون تاریخ",
+      "withDates": "دارای تاریخ",
+      "allRecords": "همهٔ رکوردها",
+      "noStartDate": "بدون تاریخ شروع",
+      "noEndDate": "بدون تاریخ پایان",
+      "noDates": "تاریخی ندارد"
+    }
   },
   "activity": {
     "useTemplate": "Use template",
@@ -7652,7 +7756,9 @@
     },
     "inviteNewUser": "دعوت کاربر جدید",
     "inviteAndAddToRecord": "دعوت و افزودن به رکورد",
-    "updatedFieldCount": "{fieldsChanged} فیلد را به‌روزرسانی کرد | {fieldsChanged} فیلد را به‌روزرسانی کرد"
+    "updatedFieldCount": "{fieldsChanged} فیلد را به‌روزرسانی کرد | {fieldsChanged} فیلد را به‌روزرسانی کرد",
+    "viewCellHistory": "مشاهدهٔ تاریخچهٔ سلول",
+    "createWorkspaces": "ایجاد {count} فضای کاری"
   },
   "tooltip": {
     "shiftClickWeekStep": "Hold Shift to step by 1 week",

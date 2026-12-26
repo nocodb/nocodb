@@ -3005,11 +3005,13 @@
       "viaAnAutomation": "透過自動化",
       "viaButton": "透過 {button}",
       "viaAButton": "透過按鈕",
-      "filterShowing": "顯示已載入的 {total} 項變更中的 {shown} 項 | 顯示已載入的 {total} 項變更中的 {shown} 項",
       "noChangesMatch": "沒有符合的變更",
-      "noChangesMatchHint": "已載入的變更中沒有符合此篩選條件的。請載入更早的變更，或清除篩選條件。",
       "noChangesMatchAll": "沒有變更符合此篩選條件。清除篩選條件即可檢視全部。",
-      "showAllChanges": "顯示所有變更"
+      "showAllChanges": "顯示所有變更",
+      "noChangesToField": "{field} 沒有變更",
+      "noRecentChangesToField": "{field} 最近沒有變更",
+      "mayHaveOlderChanges": "可能還有更早的紀錄。{link}",
+      "showingRecentChanges": "僅顯示最近的變更。{link}"
     },
     "appIsReady": "{app} 已就緒",
     "appBuilding": "建置中…",
@@ -4556,7 +4558,13 @@
       "iterate": {
         "listPlaceholder": "選擇要逐一處理的陣列",
         "listHelp": "從上一個步驟選擇一個陣列。每個項目將依序處理。",
-        "notAList": "需要項目清單，但此值為 {kind}。"
+        "notAList": "需要項目清單，但此值為 {kind}。",
+        "loopOver": "迴圈遍歷",
+        "modeList": "清單中的每一項",
+        "modeCount": "指定的次數",
+        "count": "次數",
+        "countPlaceholder": "輸入數字或選擇一個值",
+        "countHelp": "最多 4000 次。目前編號為迴圈次數，從 1 開始。"
       },
       "originalRun": "原始執行",
       "duration": {
@@ -4633,6 +4641,18 @@
           "core_trigger_manual": {
             "text": "{bold}",
             "bold": "手動"
+          },
+          "nocodb_trigger_record_created_or_updated": {
+            "text": "記錄 {bold}",
+            "bold": "被建立或更新"
+          },
+          "nocodb_trigger_field_changed": {
+            "text": "欄位 {bold}",
+            "bold": "有所變更"
+          },
+          "nocodb_trigger_workflow_completed": {
+            "text": "另一個工作流程 {bold}",
+            "bold": "完成"
           }
         },
         "groups": {
@@ -4755,7 +4775,12 @@
           "fields": "欄位",
           "meta": "系統欄位",
           "other": "其他"
-        }
+        },
+        "iterateHint": "若要逐一使用每一項的欄位，請新增一個迴圈步驟。",
+        "baseVariables": "Base 變數",
+        "noBaseVariables": "尚無 Base 變數",
+        "addBaseVariables": "請在 Base 設定中新增",
+        "secret": "密鑰"
       },
       "replayRun": "重播",
       "replayRunHint": "逐步顯示此次執行的過程。不會重新執行任何內容。",
@@ -4852,7 +4877,32 @@
           "months": "月",
           "years": "年"
         }
-      }
+      },
+      "runBy": "執行者",
+      "ownRunsOnly": "這裡只會顯示您自己啟動的執行",
+      "calledRun": {
+        "runOf": "{workflow} 的執行",
+        "waitingFor": "正在等待 {workflow}（將於 {time} 逾時）",
+        "calledBy": "由 {workflow} 呼叫",
+        "anotherWorkflow": "另一個工作流程"
+      },
+      "listRecords": {
+        "returnSingle": "僅回傳第一筆記錄",
+        "returnSingleDesc": "後續步驟會直接使用它的欄位，而不是清單"
+      },
+      "fieldChanged": {
+        "hint": "當值從「原值」中的任一個變成「新值」中的任一個時，此觸發器就會觸發。它只監看一個欄位。",
+        "fromAnyOf": "原值為其中之一",
+        "toAnyOf": "新值為其中之一",
+        "selectValues": "-- 選擇值 --",
+        "noSupportedFields": "此表格沒有單選、核取方塊或評分欄位。",
+        "empty": "為空",
+        "checked": "已勾選",
+        "unchecked": "未勾選",
+        "noRating": "無評分",
+        "stars": "{count} 顆星 | {count} 顆星"
+      },
+      "respondNeedsWaitingWebhook": "僅當觸發器為「當被另一個工作流程呼叫時」，或開啟「等待回應」的「當收到 Webhook 時」才會回覆。"
     },
     "xAxis": "X 軸",
     "yAxisLeft": "Y 軸（左）",
@@ -7297,7 +7347,61 @@
     "noDataToShow": "沒有可顯示的資料",
     "noTextWidgetSelected": "未選取文字小工具",
     "scriptDocs": "指令碼文件",
-    "notFound": "找不到"
+    "notFound": "找不到",
+    "uploadNFiles": "上傳 {count} 個檔案 | 上傳 {count} 個檔案",
+    "vaultPermissionOrgAdmins": "組織擁有者與管理員",
+    "licenseHealth": {
+      "checkNow": "立即檢查",
+      "pendingTitle": "授權檢查待處理",
+      "pendingBody": "自 {time} 起無法連線授權伺服器。NocoDB 每小時重試一次，期間一切仍可正常使用。",
+      "pendingBodyNoTime": "無法連線授權伺服器。NocoDB 每小時重試一次，期間一切仍可正常使用。",
+      "neededTitle": "需要進行授權檢查",
+      "neededBody": "請允許對 {host} 的對外連線。若仍無法連線，Enterprise 功能將於 {time} 暫停。",
+      "pausedTitle": "Enterprise 功能已暫停",
+      "pausedBody": "已有 2 天未進行授權簽入。您的授權與資料都是安全的；下次檢查成功後功能即會恢復。",
+      "panelTitle": "授權簽入",
+      "healthy": "正常",
+      "retrying": "重試中",
+      "paused": "已暫停",
+      "lastSuccess": "上次成功",
+      "nextAttempt": "下次嘗試",
+      "featuresOnUntil": "功能保持啟用至",
+      "server": "授權伺服器"
+    },
+    "removeWorkspaceName": "移除 {name}",
+    "removeInvalidWorkspaceName": "移除 {name}。{error}",
+    "ssoInvitedUsersOnly": "僅限受邀使用者",
+    "thisDevice": "這部裝置",
+    "webSession": "網頁",
+    "switchView": "切換檢視",
+    "tabNavigation": "索引標籤導覽",
+    "webhookDelivery": "投遞",
+    "webhookRetries": "失敗時重試次數",
+    "webhookRetryInterval": "重試間隔秒數",
+    "webhookTimeout": "逾時（秒）",
+    "useTodaysDate": "使用今天的日期",
+    "summarizeColumns": "彙總欄位",
+    "splitMultipleValuesIntoGroups": "將多個值拆分為個別群組",
+    "sortOptionOrder": "選項順序",
+    "searchLevel": "搜尋層級",
+    "whoCanImport": "誰可以匯入",
+    "resetConnectionPassword": "重設密碼",
+    "viewCode": "檢視代碼",
+    "sortByLeastUtilized": "依使用率由低至高排序",
+    "trustedIndustriesLine1": "受到國防、金融、",
+    "trustedIndustriesLine2": "醫療與上市公司的信賴",
+    "viewSource": "檢視原始碼",
+    "textWidget": "文字小工具",
+    "viewScript": "檢視 Script",
+    "timelineRecordsPanel": {
+      "hiddenCount": "有 {count} 筆沒有開始或結束日期的記錄未顯示在時間軸上 | 有 {count} 筆沒有開始或結束日期的記錄未顯示在時間軸上",
+      "withoutDates": "未設定日期",
+      "withDates": "有日期",
+      "allRecords": "所有記錄",
+      "noStartDate": "無開始日期",
+      "noEndDate": "無結束日期",
+      "noDates": "無日期"
+    }
   },
   "activity": {
     "useTemplate": "使用範本",
@@ -7660,7 +7764,9 @@
     },
     "inviteNewUser": "邀請新使用者",
     "inviteAndAddToRecord": "邀請並新增至記錄",
-    "updatedFieldCount": "更新了 {fieldsChanged} 個欄位 | 更新了 {fieldsChanged} 個欄位"
+    "updatedFieldCount": "更新了 {fieldsChanged} 個欄位 | 更新了 {fieldsChanged} 個欄位",
+    "viewCellHistory": "檢視儲存格歷程",
+    "createWorkspaces": "建立 {count} 個工作區"
   },
   "tooltip": {
     "shiftClickWeekStep": "按住 Shift 鍵向前移動 1 周",

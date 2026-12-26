@@ -156,12 +156,20 @@ export class NcErrorV1 extends NcErrorBase {
     return this.badRequest(message);
   }
 
-  sourceDataReadOnly(name: string): never {
-    return this.forbidden(`Source '${name}' is read-only`);
+  sourceDataReadOnly(name?: string): never {
+    return this.forbidden(
+      name
+        ? `Source '${name}' is read-only`
+        : 'The default source is read-only',
+    );
   }
 
-  sourceMetaReadOnly(name: string): never {
-    return this.forbidden(`Source '${name}' schema is read-only`);
+  sourceMetaReadOnly(name?: string): never {
+    return this.forbidden(
+      name
+        ? `Source '${name}' schema is read-only`
+        : 'The default source schema is read-only',
+    );
   }
 
   schemaLocked(message?: string): never {

@@ -3005,11 +3005,13 @@
       "viaAnAutomation": "ผ่านระบบอัตโนมัติ",
       "viaButton": "ผ่าน {button}",
       "viaAButton": "ผ่านปุ่ม",
-      "filterShowing": "กำลังแสดง {shown} จาก {total} การเปลี่ยนแปลงที่โหลดแล้ว | กำลังแสดง {shown} จาก {total} การเปลี่ยนแปลงที่โหลดแล้ว",
       "noChangesMatch": "ไม่มีการเปลี่ยนแปลงที่ตรงกัน",
-      "noChangesMatchHint": "ไม่มีการเปลี่ยนแปลงที่โหลดแล้วรายการใดตรงกับตัวกรองนี้ โหลดการเปลี่ยนแปลงก่อนหน้า หรือล้างตัวกรอง",
       "noChangesMatchAll": "ไม่มีการเปลี่ยนแปลงใดตรงกับตัวกรองนี้ ล้างตัวกรองเพื่อดูทั้งหมด",
-      "showAllChanges": "แสดงการเปลี่ยนแปลงทั้งหมด"
+      "showAllChanges": "แสดงการเปลี่ยนแปลงทั้งหมด",
+      "noChangesToField": "ไม่มีการเปลี่ยนแปลงใน {field}",
+      "noRecentChangesToField": "ไม่มีการเปลี่ยนแปลงล่าสุดใน {field}",
+      "mayHaveOlderChanges": "อาจมีรายการที่เก่ากว่านี้ {link}",
+      "showingRecentChanges": "แสดงเฉพาะการเปลี่ยนแปลงล่าสุด {link}"
     },
     "appIsReady": "{app} พร้อมแล้ว",
     "appBuilding": "กำลังสร้าง…",
@@ -4556,7 +4558,13 @@
       "iterate": {
         "listPlaceholder": "เลือกอาร์เรย์ที่จะวนซ้ำ",
         "listHelp": "เลือกอาร์เรย์จากขั้นตอนก่อนหน้า แต่ละรายการจะถูกประมวลผลตามลำดับ",
-        "notAList": "ต้องใช้รายการของไอเทม แต่ค่านี้เป็น {kind}"
+        "notAList": "ต้องใช้รายการของไอเทม แต่ค่านี้เป็น {kind}",
+        "loopOver": "วนซ้ำบน",
+        "modeList": "แต่ละรายการในลิสต์",
+        "modeCount": "ตามจำนวนครั้งที่กำหนด",
+        "count": "จำนวนครั้ง",
+        "countPlaceholder": "พิมพ์ตัวเลขหรือเลือกค่า",
+        "countHelp": "สูงสุด 4000 ครั้ง หมายเลขปัจจุบันคือลำดับรอบ เริ่มจาก 1"
       },
       "originalRun": "การรันเดิม",
       "duration": {
@@ -4633,6 +4641,18 @@
           "core_trigger_manual": {
             "text": "{bold}",
             "bold": "ด้วยตนเอง"
+          },
+          "nocodb_trigger_record_created_or_updated": {
+            "text": "เรกคอร์ด {bold}",
+            "bold": "ถูกสร้างหรืออัปเดต"
+          },
+          "nocodb_trigger_field_changed": {
+            "text": "ฟิลด์ {bold}",
+            "bold": "เปลี่ยนแปลง"
+          },
+          "nocodb_trigger_workflow_completed": {
+            "text": "Workflow อื่น {bold}",
+            "bold": "เสร็จสิ้น"
           }
         },
         "groups": {
@@ -4755,7 +4775,12 @@
           "fields": "ฟิลด์",
           "meta": "ฟิลด์ระบบ",
           "other": "อื่น ๆ"
-        }
+        },
+        "iterateHint": "หากต้องการใช้ฟิลด์ของแต่ละรายการทีละรายการ ให้เพิ่มขั้นตอนวนซ้ำ",
+        "baseVariables": "ตัวแปรของ Base",
+        "noBaseVariables": "ยังไม่มีตัวแปรของ Base",
+        "addBaseVariables": "เพิ่มได้ในการตั้งค่า Base",
+        "secret": "ค่าลับ"
       },
       "replayRun": "เล่นซ้ำ",
       "replayRunHint": "แสดงทีละขั้นตอนว่าการรันนี้เป็นอย่างไร ไม่มีการรันซ้ำใด ๆ",
@@ -4852,7 +4877,32 @@
           "months": "เดือน",
           "years": "ปี"
         }
-      }
+      },
+      "runBy": "รันโดย",
+      "ownRunsOnly": "ที่นี่จะแสดงเฉพาะการรันที่คุณเริ่มเอง",
+      "calledRun": {
+        "runOf": "การรันของ {workflow}",
+        "waitingFor": "กำลังรอ {workflow} (หมดเวลาเมื่อ {time})",
+        "calledBy": "ถูกเรียกโดย {workflow}",
+        "anotherWorkflow": "Workflow อื่น"
+      },
+      "listRecords": {
+        "returnSingle": "คืนค่าเฉพาะรายการแรก",
+        "returnSingleDesc": "ขั้นตอนถัดไปจะใช้ฟิลด์ของรายการนั้นโดยตรงแทนลิสต์"
+      },
+      "fieldChanged": {
+        "hint": "ทริกเกอร์นี้จะทำงานเมื่อค่าเปลี่ยนจากค่าใดค่าหนึ่งในกลุ่ม จาก ไปเป็นค่าใดค่าหนึ่งในกลุ่ม เป็น โดยจะเฝ้าดูฟิลด์เดียว",
+        "fromAnyOf": "จากค่าใดค่าหนึ่งใน",
+        "toAnyOf": "ไปเป็นค่าใดค่าหนึ่งใน",
+        "selectValues": "-- เลือกค่า --",
+        "noSupportedFields": "ตารางนี้ไม่มีฟิลด์แบบเลือกค่าเดียว ช่องทำเครื่องหมาย หรือการจัดอันดับ",
+        "empty": "ว่าง",
+        "checked": "ติ๊กแล้ว",
+        "unchecked": "ยังไม่ได้ติ๊ก",
+        "noRating": "ไม่มีการจัดอันดับ",
+        "stars": "{count} ดาว | {count} ดาว"
+      },
+      "respondNeedsWaitingWebhook": "จะตอบกลับเฉพาะเมื่อทริกเกอร์คือ “เมื่อถูกเรียกโดย Workflow อื่น” หรือ “เมื่อได้รับ Webhook” ที่เปิด “รอการตอบกลับ” ไว้"
     },
     "xAxis": "แกน X",
     "yAxisLeft": "แกน Y (ซ้าย)",
@@ -7286,7 +7336,61 @@
     "noDataToShow": "ไม่มีข้อมูลที่จะแสดง",
     "noTextWidgetSelected": "ยังไม่ได้เลือกวิดเจ็ตข้อความ",
     "scriptDocs": "เอกสารสคริปต์",
-    "notFound": "ไม่พบ"
+    "notFound": "ไม่พบ",
+    "uploadNFiles": "อัปโหลด {count} ไฟล์ | อัปโหลด {count} ไฟล์",
+    "vaultPermissionOrgAdmins": "เจ้าของและผู้ดูแลองค์กร",
+    "licenseHealth": {
+      "checkNow": "ตรวจสอบตอนนี้",
+      "pendingTitle": "รอการตรวจสอบสิทธิ์การใช้งาน",
+      "pendingBody": "เชื่อมต่อเซิร์ฟเวอร์สิทธิ์การใช้งานไม่ได้ตั้งแต่ {time} ทุกอย่างยังทำงานต่อไปขณะที่ NocoDB ลองใหม่ทุกชั่วโมง",
+      "pendingBodyNoTime": "เชื่อมต่อเซิร์ฟเวอร์สิทธิ์การใช้งานไม่ได้ ทุกอย่างยังทำงานต่อไปขณะที่ NocoDB ลองใหม่ทุกชั่วโมง",
+      "neededTitle": "ต้องตรวจสอบสิทธิ์การใช้งาน",
+      "neededBody": "โปรดอนุญาตการเชื่อมต่อขาออกไปยัง {host} หากยังเชื่อมต่อไม่ได้ ฟีเจอร์ Enterprise จะถูกหยุดชั่วคราวในวันที่ {time}",
+      "pausedTitle": "ฟีเจอร์ Enterprise ถูกหยุดชั่วคราว",
+      "pausedBody": "ไม่มีการตรวจสอบสิทธิ์การใช้งานมา 2 วันแล้ว สิทธิ์การใช้งานและข้อมูลของคุณปลอดภัย ฟีเจอร์จะกลับมาใช้งานได้เมื่อตรวจสอบสำเร็จครั้งถัดไป",
+      "panelTitle": "การตรวจสอบสิทธิ์การใช้งาน",
+      "healthy": "ปกติ",
+      "retrying": "กำลังลองใหม่",
+      "paused": "หยุดชั่วคราว",
+      "lastSuccess": "สำเร็จครั้งล่าสุด",
+      "nextAttempt": "ความพยายามครั้งถัดไป",
+      "featuresOnUntil": "ฟีเจอร์ยังใช้งานได้จนถึง",
+      "server": "เซิร์ฟเวอร์สิทธิ์การใช้งาน"
+    },
+    "removeWorkspaceName": "ลบ {name} ออก",
+    "removeInvalidWorkspaceName": "ลบ {name} ออก {error}",
+    "ssoInvitedUsersOnly": "เฉพาะผู้ใช้ที่ได้รับเชิญ",
+    "thisDevice": "อุปกรณ์นี้",
+    "webSession": "เว็บ",
+    "switchView": "สลับมุมมอง",
+    "tabNavigation": "การนำทางด้วยแท็บ",
+    "webhookDelivery": "การส่ง",
+    "webhookRetries": "จำนวนครั้งที่ลองใหม่เมื่อล้มเหลว",
+    "webhookRetryInterval": "วินาทีระหว่างการลองใหม่",
+    "webhookTimeout": "หมดเวลา (วินาที)",
+    "useTodaysDate": "ใช้วันที่วันนี้",
+    "summarizeColumns": "สรุปคอลัมน์",
+    "splitMultipleValuesIntoGroups": "แยกหลายค่าออกเป็นกลุ่มแยกกัน",
+    "sortOptionOrder": "ลำดับตัวเลือก",
+    "searchLevel": "ระดับการค้นหา",
+    "whoCanImport": "ใครนำเข้าข้อมูลได้บ้าง",
+    "resetConnectionPassword": "รีเซ็ตรหัสผ่าน",
+    "viewCode": "ดูโค้ด",
+    "sortByLeastUtilized": "เรียงตามการใช้งานน้อยที่สุด",
+    "trustedIndustriesLine1": "ได้รับความไว้วางใจจากกลาโหม การเงิน",
+    "trustedIndustriesLine2": "สาธารณสุข และบริษัทจดทะเบียน",
+    "viewSource": "ดูซอร์ส",
+    "textWidget": "วิดเจ็ตข้อความ",
+    "viewScript": "ดูสคริปต์",
+    "timelineRecordsPanel": {
+      "hiddenCount": "มี {count} รายการที่ไม่มีวันเริ่มหรือวันสิ้นสุด จึงไม่แสดงบนไทม์ไลน์ | มี {count} รายการที่ไม่มีวันเริ่มหรือวันสิ้นสุด จึงไม่แสดงบนไทม์ไลน์",
+      "withoutDates": "ไม่ได้ระบุวันที่",
+      "withDates": "มีวันที่",
+      "allRecords": "บันทึกทั้งหมด",
+      "noStartDate": "ไม่มีวันเริ่ม",
+      "noEndDate": "ไม่มีวันสิ้นสุด",
+      "noDates": "ไม่มีวันที่"
+    }
   },
   "activity": {
     "useTemplate": "Use template",
@@ -7649,7 +7753,9 @@
     },
     "inviteNewUser": "เชิญผู้ใช้ใหม่",
     "inviteAndAddToRecord": "เชิญและเพิ่มลงในเรกคอร์ด",
-    "updatedFieldCount": "อัปเดต {fieldsChanged} ฟิลด์ | อัปเดต {fieldsChanged} ฟิลด์"
+    "updatedFieldCount": "อัปเดต {fieldsChanged} ฟิลด์ | อัปเดต {fieldsChanged} ฟิลด์",
+    "viewCellHistory": "ดูประวัติของเซลล์",
+    "createWorkspaces": "สร้างพื้นที่ทำงาน {count} รายการ"
   },
   "tooltip": {
     "shiftClickWeekStep": "Hold Shift to step by 1 week",

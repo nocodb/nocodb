@@ -1,6 +1,6 @@
 import { useSessionStorage, useStorage } from '@vueuse/core'
 
-export type AuthLastMethod = 'email' | 'google' | 'apple' | 'oidc' | 'saml' | 'sso'
+export type AuthLastMethod = 'email' | 'google' | 'apple' | 'claude' | 'chatgpt' | 'oidc' | 'saml' | 'sso'
 
 const lastMethod = useStorage<AuthLastMethod | ''>('nc-auth-last-method', '')
 

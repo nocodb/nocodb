@@ -8,6 +8,7 @@ import { IJobsService } from '~/modules/jobs/jobs-service.interface';
 import { AttachmentMigration } from '~/modules/jobs/migration-jobs/nc_job_001_attachment';
 import { ThumbnailMigration } from '~/modules/jobs/migration-jobs/nc_job_002_thumbnail';
 import {
+  areMigrationJobsHeld,
   getMigrationJobsState,
   setMigrationJobsStallInterval,
   updateMigrationJobsState,
@@ -216,6 +217,12 @@ export class InitMigrationJobs {
     );
 
     if (!migrations.length) {
+      return;
+    }
+
+    // the workers' repeat tick runs them once the rollout lifts the hold
+    if (await areMigrationJobsHeld()) {
+      this.log('Held until the rollout completes');
       return;
     }
 

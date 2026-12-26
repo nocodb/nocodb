@@ -112,7 +112,11 @@ onBeforeUnmount(() => {
       </div>
 
       <div v-show="capturedImage" class="flex group flex-col">
-        <canvas ref="canvasRef" class="mb-2 rounded-md w-full aspect-video max-w-md flex-1 object-contain"></canvas>
+        <canvas
+          ref="canvasRef"
+          data-openreplay-hidden
+          class="mb-2 rounded-md w-full aspect-video max-w-md flex-1 object-contain"
+        ></canvas>
 
         <div class="relative text-[12px] font-semibold text-nc-content-gray flex">
           <div class="flex-auto truncate line-height-4">

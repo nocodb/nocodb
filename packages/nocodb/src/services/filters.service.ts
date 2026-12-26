@@ -17,6 +17,8 @@ import { AppHooksService } from '~/services/app-hooks/app-hooks.service';
 import { MetaDependencyEventHandler } from '~/services/meta-dependency/event-handler.service';
 import { validatePayload } from '~/helpers';
 import { NcError } from '~/helpers/catchError';
+import { isReplay } from '~/helpers/replayScope';
+import { isTableVisible } from '~/helpers/tableHelpers';
 import { assertViewConfigEditable } from '~/helpers/viewLockHelpers';
 import { assertDateFiltersReadable } from '~/helpers/filterVerify';
 import { withFilterOwner } from '~/helpers/filterOwnerHelpers';
@@ -496,6 +498,16 @@ export class FiltersService {
     // `filter_update` still fire per row so listeners and other tabs see
     // each change individually.
     const view = await View.get(context, firstViewId, false, ncMeta);
+    // The filter ids name no table, so check the view's table as the
+    // single-filter routes do. A sandbox merge replays someone else's edit.
+    if (
+      !view ||
+      (param.req?.user &&
+        !isReplay() &&
+        !(await isTableVisible(context, view.fk_model_id, param.req.user)))
+    ) {
+      NcError.get(context).badRequest('Filter not found');
+    }
     assertViewConfigEditable(context, view, param.req);
     const sharedViewWebhookManager: ViewWebhookManager = (
       await (

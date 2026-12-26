@@ -3005,11 +3005,13 @@
       "viaAnAutomation": "एक ऑटोमेशन के ज़रिए",
       "viaButton": "{button} के ज़रिए",
       "viaAButton": "एक बटन के ज़रिए",
-      "filterShowing": "{total} लोड किए गए परिवर्तन में से {shown} दिखाए जा रहे हैं | {total} लोड किए गए परिवर्तनों में से {shown} दिखाए जा रहे हैं",
       "noChangesMatch": "कोई मेल खाता परिवर्तन नहीं",
-      "noChangesMatchHint": "लोड किए गए परिवर्तनों में से कोई भी इस फ़िल्टर से मेल नहीं खाता। पहले के परिवर्तन लोड करें, या फ़िल्टर हटाएँ।",
       "noChangesMatchAll": "कोई भी परिवर्तन इस फ़िल्टर से मेल नहीं खाता। सभी देखने के लिए फ़िल्टर हटाएँ।",
-      "showAllChanges": "सभी परिवर्तन दिखाएँ"
+      "showAllChanges": "सभी परिवर्तन दिखाएँ",
+      "noChangesToField": "{field} में कोई बदलाव नहीं",
+      "noRecentChangesToField": "{field} में हाल ही में कोई बदलाव नहीं",
+      "mayHaveOlderChanges": "इससे पुराने भी हो सकते हैं। {link}",
+      "showingRecentChanges": "केवल हाल के बदलाव दिखाए जा रहे हैं। {link}"
     },
     "appIsReady": "{app} तैयार है",
     "appBuilding": "बिल्ड हो रहा है…",
@@ -4556,7 +4558,13 @@
       "iterate": {
         "listPlaceholder": "दोहराने के लिए एक ऐरे चुनें",
         "listHelp": "पिछले चरण से एक ऐरे चुनें। हर आइटम क्रम से प्रोसेस होगा।",
-        "notAList": "आइटमों की सूची चाहिए, लेकिन यह मान {kind} है।"
+        "notAList": "आइटमों की सूची चाहिए, लेकिन यह मान {kind} है।",
+        "loopOver": "इस पर लूप करें",
+        "modeList": "सूची का प्रत्येक आइटम",
+        "modeCount": "निश्चित बार",
+        "count": "कितनी बार",
+        "countPlaceholder": "संख्या लिखें या कोई मान चुनें",
+        "countHelp": "अधिकतम 4000। वर्तमान संख्या चक्र संख्या है, जो 1 से शुरू होती है।"
       },
       "originalRun": "मूल रन",
       "duration": {
@@ -4633,6 +4641,18 @@
           "core_trigger_manual": {
             "text": "{bold}",
             "bold": "मैन्युअल रूप से"
+          },
+          "nocodb_trigger_record_created_or_updated": {
+            "text": "रिकॉर्ड {bold}",
+            "bold": "बनाया या अपडेट किया जाता है"
+          },
+          "nocodb_trigger_field_changed": {
+            "text": "फ़ील्ड {bold}",
+            "bold": "बदलता है"
+          },
+          "nocodb_trigger_workflow_completed": {
+            "text": "दूसरा कार्यप्रवाह {bold}",
+            "bold": "पूरा होता है"
           }
         },
         "groups": {
@@ -4754,7 +4774,12 @@
           "fields": "कॉलम",
           "meta": "सिस्टम कॉलम",
           "other": "अन्य"
-        }
+        },
+        "iterateHint": "प्रत्येक आइटम के फ़ील्ड एक-एक करके उपयोग करने के लिए, एक इटरेट चरण जोड़ें।",
+        "baseVariables": "बेस वेरिएबल",
+        "noBaseVariables": "अभी कोई बेस वेरिएबल नहीं",
+        "addBaseVariables": "उन्हें बेस सेटिंग्स में जोड़ें",
+        "secret": "सीक्रेट"
       },
       "replayRun": "फिर से चलाएँ",
       "replayRunHint": "दिखाता है कि यह रन चरण दर चरण कैसा रहा। कुछ भी दोबारा नहीं चलता।",
@@ -4851,7 +4876,32 @@
           "months": "महीने",
           "years": "वर्ष"
         }
-      }
+      },
+      "runBy": "किसने चलाया",
+      "ownRunsOnly": "यहाँ केवल आपके द्वारा शुरू किए गए रन दिखाए जाते हैं",
+      "calledRun": {
+        "runOf": "{workflow} का रन",
+        "waitingFor": "{workflow} की प्रतीक्षा ({time} पर समय समाप्त)",
+        "calledBy": "{workflow} द्वारा बुलाया गया",
+        "anotherWorkflow": "दूसरा कार्यप्रवाह"
+      },
+      "listRecords": {
+        "returnSingle": "केवल पहला रिकॉर्ड लौटाएँ",
+        "returnSingleDesc": "आगे के चरण सूची के बजाय सीधे उसके फ़ील्ड का उपयोग करते हैं"
+      },
+      "fieldChanged": {
+        "hint": "यह ट्रिगर तब चलेगा जब मान 'से' वाले मानों में से किसी एक से बदलकर 'तक' वाले मानों में से किसी एक में हो जाए। यह एक ही फ़ील्ड पर नज़र रखता है।",
+        "fromAnyOf": "इनमें से किसी से",
+        "toAnyOf": "इनमें से किसी में",
+        "selectValues": "-- मान चुनें --",
+        "noSupportedFields": "इस तालिका में एकल चयन, चेकबॉक्स या रेटिंग फ़ील्ड नहीं हैं।",
+        "empty": "खाली",
+        "checked": "चेक किया गया",
+        "unchecked": "चेक नहीं किया गया",
+        "noRating": "कोई रेटिंग नहीं",
+        "stars": "{count} तारा | {count} तारे"
+      },
+      "respondNeedsWaitingWebhook": "केवल तभी उत्तर देता है जब ट्रिगर “जब किसी अन्य कार्यप्रवाह द्वारा बुलाया जाए” हो, या “प्रतिक्रिया की प्रतीक्षा करें” चालू होने के साथ “जब webhook प्राप्त हो” हो।"
     },
     "xAxis": "X-अक्ष",
     "yAxisLeft": "Y-अक्ष (बाएँ)",
@@ -7286,7 +7336,61 @@
     "noDataToShow": "दिखाने के लिए कोई डेटा नहीं",
     "noTextWidgetSelected": "कोई टेक्स्ट विजेट चयनित नहीं",
     "scriptDocs": "स्क्रिप्ट दस्तावेज़",
-    "notFound": "नहीं मिला"
+    "notFound": "नहीं मिला",
+    "uploadNFiles": "{count} फ़ाइल अपलोड करें | {count} फ़ाइलें अपलोड करें",
+    "vaultPermissionOrgAdmins": "संगठन के स्वामी और प्रशासक",
+    "licenseHealth": {
+      "checkNow": "अभी जाँचें",
+      "pendingTitle": "लाइसेंस जाँच लंबित है",
+      "pendingBody": "{time} से लाइसेंस सर्वर तक नहीं पहुँचा जा सका। NocoDB हर घंटे पुनः प्रयास करता रहेगा और इस दौरान सब कुछ काम करता रहेगा।",
+      "pendingBodyNoTime": "लाइसेंस सर्वर तक नहीं पहुँचा जा सका। NocoDB हर घंटे पुनः प्रयास करता रहेगा और इस दौरान सब कुछ काम करता रहेगा।",
+      "neededTitle": "लाइसेंस जाँच आवश्यक है",
+      "neededBody": "{host} तक आउटबाउंड पहुँच की अनुमति दें। यदि यह अनुपलब्ध रहा तो Enterprise सुविधाएँ {time} को रोक दी जाएँगी।",
+      "pausedTitle": "Enterprise सुविधाएँ रोकी गईं",
+      "pausedBody": "2 दिनों से लाइसेंस की जाँच नहीं हुई है। आपका लाइसेंस और डेटा सुरक्षित हैं; अगली सफल जाँच पर सुविधाएँ वापस आ जाएँगी।",
+      "panelTitle": "लाइसेंस जाँच",
+      "healthy": "ठीक",
+      "retrying": "पुनः प्रयास हो रहा है",
+      "paused": "रोका गया",
+      "lastSuccess": "पिछली सफल जाँच",
+      "nextAttempt": "अगला प्रयास",
+      "featuresOnUntil": "सुविधाएँ इस तिथि तक चालू रहेंगी",
+      "server": "लाइसेंस सर्वर"
+    },
+    "removeWorkspaceName": "{name} हटाएँ",
+    "removeInvalidWorkspaceName": "{name} हटाएँ। {error}",
+    "ssoInvitedUsersOnly": "केवल आमंत्रित उपयोगकर्ता",
+    "thisDevice": "यह डिवाइस",
+    "webSession": "वेब",
+    "switchView": "दृश्य बदलें",
+    "tabNavigation": "टैब नेविगेशन",
+    "webhookDelivery": "डिलीवरी",
+    "webhookRetries": "विफलता पर पुनः प्रयास",
+    "webhookRetryInterval": "प्रयासों के बीच सेकंड",
+    "webhookTimeout": "समय समाप्ति (सेकंड)",
+    "useTodaysDate": "आज की तिथि का उपयोग करें",
+    "summarizeColumns": "कॉलम का सारांश बनाएँ",
+    "splitMultipleValuesIntoGroups": "एकाधिक मानों को अलग-अलग समूहों में बाँटें",
+    "sortOptionOrder": "विकल्पों का क्रम",
+    "searchLevel": "खोज स्तर",
+    "whoCanImport": "कौन आयात कर सकता है",
+    "resetConnectionPassword": "पासवर्ड रीसेट करें",
+    "viewCode": "कोड देखें",
+    "sortByLeastUtilized": "सबसे कम उपयोग के अनुसार क्रमबद्ध करें",
+    "trustedIndustriesLine1": "रक्षा, वित्त,",
+    "trustedIndustriesLine2": "स्वास्थ्य सेवा और सूचीबद्ध कंपनियों में भरोसेमंद",
+    "viewSource": "स्रोत देखें",
+    "textWidget": "टेक्स्ट विजेट",
+    "viewScript": "स्क्रिप्ट देखें",
+    "timelineRecordsPanel": {
+      "hiddenCount": "आरंभ या समाप्ति तिथि के बिना {count} रिकॉर्ड समयरेखा पर नहीं है | आरंभ या समाप्ति तिथि के बिना {count} रिकॉर्ड समयरेखा पर नहीं हैं",
+      "withoutDates": "तिथि रहित",
+      "withDates": "तिथि सहित",
+      "allRecords": "सभी रिकॉर्ड",
+      "noStartDate": "आरंभ तिथि नहीं",
+      "noEndDate": "समाप्ति तिथि नहीं",
+      "noDates": "कोई तिथि नहीं"
+    }
   },
   "activity": {
     "useTemplate": "टेम्पलेट का उपयोग करें",
@@ -7649,7 +7753,9 @@
     },
     "inviteNewUser": "नया उपयोगकर्ता आमंत्रित करें",
     "inviteAndAddToRecord": "आमंत्रित करें और रिकॉर्ड में जोड़ें",
-    "updatedFieldCount": "{fieldsChanged} फ़ील्ड अपडेट किया | {fieldsChanged} फ़ील्ड अपडेट किए"
+    "updatedFieldCount": "{fieldsChanged} फ़ील्ड अपडेट किया | {fieldsChanged} फ़ील्ड अपडेट किए",
+    "viewCellHistory": "सेल का इतिहास देखें",
+    "createWorkspaces": "{count} कार्यस्थान बनाएँ"
   },
   "tooltip": {
     "shiftClickWeekStep": "1 सप्ताह की छलांग लगाने के लिए Shift दबाए रखें।",

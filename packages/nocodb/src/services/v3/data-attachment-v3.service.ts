@@ -30,6 +30,7 @@ import {
 import { _wherePk, getBaseModelSqlFromModelId } from '~/helpers/dbHelpers';
 import { NcError } from '~/helpers/ncError';
 import NcPluginMgrv2 from '~/helpers/NcPluginMgrv2';
+import { reportXssInSvgContent } from '~/helpers/xssSignals';
 import { JobTypes } from '~/interface/Jobs';
 import { Audit, FileReference, PresignedUrl } from '~/models';
 import { IJobsService } from '~/modules/jobs/jobs-service.interface';
@@ -338,6 +339,11 @@ export class DataAttachmentV3Service {
     try {
       const storageAdapter = await NcPluginMgrv2.storageAdapter();
       const mimeType = attachment.contentType.split(';')[0].trim();
+      reportXssInSvgContent(attachment.file, {
+        mimetype: mimeType,
+        fileName: attachment.filename,
+        encoding: 'base64',
+      });
 
       let filename = attachment.filename;
       filename = scope

@@ -1,6 +1,7 @@
 import type { BaseType, WorkspaceType, WorkspaceUserRoles } from 'nocodb-sdk'
 import { acceptHMRUpdate, defineStore } from 'pinia'
 import { isString } from '@vue/shared'
+import { storeGetter } from '~/utils/storeUtils'
 
 export interface NcWorkspace extends WorkspaceType {}
 
@@ -425,7 +426,7 @@ export const useWorkspace = defineStore('workspaceStore', () => {
     isWorkspaceSettingsPageOpened,
     workspaceUserCount,
     workspaceOwnerCount,
-    getPlanLimit,
+    getPlanLimit: storeGetter(getPlanLimit),
     workspaceRole,
     moveToOrg,
     navigateToFeed,
@@ -451,7 +452,7 @@ export const useWorkspace = defineStore('workspaceStore', () => {
     updateTeam,
     loadTeams,
     getTeamById,
-    getTeamBreadcrumb,
+    getTeamBreadcrumb: storeGetter(getTeamBreadcrumb),
     addTeamMembers,
     removeTeamMembers,
     updateTeamMembers,

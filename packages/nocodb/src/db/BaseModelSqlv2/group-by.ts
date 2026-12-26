@@ -451,6 +451,13 @@ export const groupBy = (baseModel: IBaseModelSqlV2, logger: Logger) => {
     ];
   };
 
+  // A repeated or bracketed query key arrives as an array or object.
+  const assertColumnNameIsText = (columnName: unknown) => {
+    if (columnName != null && typeof columnName !== 'string') {
+      NcError.get(baseModel.context).badRequest('column_name must be a string');
+    }
+  };
+
   const list = async (args: {
     where?: string;
     column_name: string;
@@ -464,6 +471,7 @@ export const groupBy = (baseModel: IBaseModelSqlV2, logger: Logger) => {
     split_values?: boolean | string;
     search?: string;
   }) => {
+    assertColumnNameIsText(args.column_name);
     const { where, ...rest } = baseModel._getListArgs(args as any);
 
     args.column_name = args.column_name || '';
@@ -1191,6 +1199,7 @@ export const groupBy = (baseModel: IBaseModelSqlV2, logger: Logger) => {
     split_values?: boolean | string;
     search?: string;
   }) => {
+    assertColumnNameIsText(args.column_name);
     // Split groups: count the groups the split list returns, not the combinations.
     if (
       args.split_values &&

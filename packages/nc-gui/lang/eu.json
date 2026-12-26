@@ -3005,11 +3005,13 @@
       "viaAnAutomation": "automatizazio baten bidez",
       "viaButton": "{button} bidez",
       "viaAButton": "botoi baten bidez",
-      "filterShowing": "{total} kargatutako aldaketatik {shown} erakusten | {total} kargatutako aldaketatik {shown} erakusten",
       "noChangesMatch": "Ez dago bat datorren aldaketarik",
-      "noChangesMatchHint": "Kargatutako aldaketetako bat ere ez dator bat iragazki honekin. Kargatu lehenagoko aldaketak edo garbitu iragazkia.",
       "noChangesMatchAll": "Aldaketa bat ere ez dator bat iragazki honekin. Garbitu iragazkia guztiak ikusteko.",
-      "showAllChanges": "Erakutsi aldaketa guztiak"
+      "showAllChanges": "Erakutsi aldaketa guztiak",
+      "noChangesToField": "Ez dago aldaketarik {field} eremuan",
+      "noRecentChangesToField": "Ez dago azkenaldiko aldaketarik {field} eremuan",
+      "mayHaveOlderChanges": "Zaharragoak egon daitezke. {link}",
+      "showingRecentChanges": "Azkenaldiko aldaketak soilik erakusten dira. {link}"
     },
     "appIsReady": "{app} prest dago",
     "appBuilding": "Eraikitzen…",
@@ -4555,7 +4557,13 @@
       "iterate": {
         "listPlaceholder": "Hautatu zeharkatzeko array bat",
         "listHelp": "Hautatu array bat aurreko urrats batetik. Elementu bakoitza hurrenez hurren prozesatuko da.",
-        "notAList": "Elementu-zerrenda bat behar du, baina balio hau {kind} da."
+        "notAList": "Elementu-zerrenda bat behar du, baina balio hau {kind} da.",
+        "loopOver": "Begiztatu honen gainean",
+        "modeList": "Zerrenda bateko elementu bakoitza",
+        "modeCount": "Aldi kopuru bat",
+        "count": "Aldi kopurua",
+        "countPlaceholder": "Idatzi zenbaki bat edo hautatu balio bat",
+        "countHelp": "Gehienez 4000. Uneko zenbakia igarotze-zenbakia da, 1etik aurrera."
       },
       "originalRun": "jatorrizko exekuzioa",
       "duration": {
@@ -4632,6 +4640,18 @@
           "core_trigger_manual": {
             "text": "{bold}",
             "bold": "Eskuz"
+          },
+          "nocodb_trigger_record_created_or_updated": {
+            "text": "Erregistro bat {bold}",
+            "bold": "sortu edo eguneratzen denean"
+          },
+          "nocodb_trigger_field_changed": {
+            "text": "Eremua {bold}",
+            "bold": "aldatzen denean"
+          },
+          "nocodb_trigger_workflow_completed": {
+            "text": "Beste lan-fluxu bat {bold}",
+            "bold": "amaitzen denean"
           }
         },
         "groups": {
@@ -4753,7 +4773,12 @@
           "fields": "Eremuak",
           "meta": "Sistemaren eremuak",
           "other": "Bestelakoa"
-        }
+        },
+        "iterateHint": "Elementu bakoitzaren eremuak banan-banan erabiltzeko, gehitu Iteratu urrats bat.",
+        "baseVariables": "Basearen aldagaiak",
+        "noBaseVariables": "Oraindik ez dago Basearen aldagairik",
+        "addBaseVariables": "Gehitu itzazu Basearen ezarpenetan",
+        "secret": "Sekretua"
       },
       "replayRun": "Erreproduzitu",
       "replayRunHint": "Exekuzio hau nola joan den erakusten du, urratsez urrats. Ez da ezer berriro exekutatzen.",
@@ -4850,7 +4875,32 @@
           "months": "Hilabeteak",
           "years": "Urteak"
         }
-      }
+      },
+      "runBy": "Nork exekutatua",
+      "ownRunsOnly": "Hemen zuk abiarazitako exekuzioak soilik erakusten dira",
+      "calledRun": {
+        "runOf": "{workflow} fluxuaren exekuzioa",
+        "waitingFor": "{workflow} zain (denbora-muga: {time})",
+        "calledBy": "{workflow} fluxuak deitua",
+        "anotherWorkflow": "beste lan-fluxu bat"
+      },
+      "listRecords": {
+        "returnSingle": "Itzuli lehen erregistroa soilik",
+        "returnSingleDesc": "Ondorengo urratsek haren eremuak zuzenean erabiltzen dituzte zerrenda baten ordez"
+      },
+      "fieldChanged": {
+        "hint": "Abiarazle hau balioa Nondik balioetako edozeinetik Nora balioetako edozeinetara aldatzen denean exekutatuko da. Eremu bakarra zaintzen du.",
+        "fromAnyOf": "Hauetako edozeinetatik",
+        "toAnyOf": "Hauetako edozeinetara",
+        "selectValues": "-- Hautatu balioak --",
+        "noSupportedFields": "Taula honek ez du aukera bakarreko, kontrol-laukiko edo balorazioko eremurik.",
+        "empty": "Hutsik",
+        "checked": "Markatuta",
+        "unchecked": "Markatu gabe",
+        "noRating": "Baloraziorik ez",
+        "stars": "izar {count} | {count} izar"
+      },
+      "respondNeedsWaitingWebhook": "Abiarazlea «Beste lan-fluxu batek deitzean» edo «Webhook bat jasotzean» denean soilik erantzuten du, «Itxaron erantzuna» aktibatuta dagoela."
     },
     "xAxis": "X ardatza",
     "yAxisLeft": "Y ardatza (ezkerra)",
@@ -7279,7 +7329,60 @@
     "noDataToShow": "Ez dago erakusteko daturik",
     "noTextWidgetSelected": "Ez da testu-trepetarik hautatu",
     "scriptDocs": "Script-en dokumentazioa",
-    "notFound": "Ez da aurkitu"
+    "notFound": "Ez da aurkitu",
+    "uploadNFiles": "Igo {count} fitxategi | Igo {count} fitxategi",
+    "vaultPermissionOrgAdmins": "Erakundeko jabeak eta administratzaileak",
+    "licenseHealth": {
+      "checkNow": "Egiaztatu orain",
+      "pendingTitle": "Lizentziaren egiaztapena zain",
+      "pendingBody": "Ezin izan da lizentzia-zerbitzarira konektatu {time} geroztik. Dena funtzionatzen jarraitzen du NocoDB orduro berriro saiatzen den bitartean.",
+      "pendingBodyNoTime": "Ezin izan da lizentzia-zerbitzarira konektatu. Dena funtzionatzen jarraitzen du NocoDB orduro berriro saiatzen den bitartean.",
+      "neededTitle": "Lizentzia egiaztatu behar da",
+      "neededBody": "Baimendu {host} helbiderako irteerako sarbidea. Enterprise funtzioak {time} etenda geratuko dira eskuraezin jarraitzen badu.",
+      "pausedTitle": "Enterprise funtzioak etenda",
+      "pausedBody": "2 egun daramatza lizentzia egiaztatu gabe. Zure lizentzia eta datuak seguru daude; funtzioak hurrengo egiaztapen arrakastatsuan itzuliko dira.",
+      "panelTitle": "Lizentziaren egiaztapena",
+      "healthy": "Ondo",
+      "retrying": "Berriro saiatzen",
+      "paused": "Etenda",
+      "lastSuccess": "Azken arrakastatsua",
+      "nextAttempt": "Hurrengo saiakera",
+      "featuresOnUntil": "Funtzioak aktibo egongo dira data honetara arte",
+      "server": "Lizentzia-zerbitzaria"
+    },
+    "removeWorkspaceName": "Kendu {name}",
+    "removeInvalidWorkspaceName": "Kendu {name}. {error}",
+    "ssoInvitedUsersOnly": "Gonbidatutako erabiltzaileak soilik",
+    "thisDevice": "Gailu hau",
+    "switchView": "Aldatu ikuspegia",
+    "tabNavigation": "Fitxen bidezko nabigazioa",
+    "webhookDelivery": "Bidalketa",
+    "webhookRetries": "Errore-kasuan berriro saiatzeak",
+    "webhookRetryInterval": "Saiakeren arteko segundoak",
+    "webhookTimeout": "Denbora-muga (segundoak)",
+    "useTodaysDate": "Erabili gaurko data",
+    "summarizeColumns": "Laburtu zutabeak",
+    "splitMultipleValuesIntoGroups": "Banatu balio anitzak talde banatuetan",
+    "sortOptionOrder": "Aukeren ordena",
+    "searchLevel": "Bilaketa-maila",
+    "whoCanImport": "Nork inporta dezake",
+    "resetConnectionPassword": "Berrezarri pasahitza",
+    "viewCode": "Ikusi kodea",
+    "sortByLeastUtilized": "Ordenatu gutxien erabilitakoaren arabera",
+    "trustedIndustriesLine1": "Fidagarria defentsan, finantzetan,",
+    "trustedIndustriesLine2": "osasungintzan eta burtsan kotizatzen duten enpresetan",
+    "viewSource": "Ikusi iturburua",
+    "textWidget": "Testu-widgeta",
+    "viewScript": "Ikusi scripta",
+    "timelineRecordsPanel": {
+      "hiddenCount": "Hasiera- edo amaiera-datarik gabeko {count} erregistro ez dago denbora-lerroan | Hasiera- edo amaiera-datarik gabeko {count} erregistro ez daude denbora-lerroan",
+      "withoutDates": "Datarik gabe",
+      "withDates": "Datekin",
+      "allRecords": "Erregistro guztiak",
+      "noStartDate": "Hasiera-datarik ez",
+      "noEndDate": "Amaiera-datarik ez",
+      "noDates": "Datarik ez"
+    }
   },
   "activity": {
     "useTemplate": "Erabili txantiloia",
@@ -7642,7 +7745,9 @@
     },
     "inviteNewUser": "Gonbidatu erabiltzaile berri bat",
     "inviteAndAddToRecord": "Gonbidatu eta gehitu erregistrora",
-    "updatedFieldCount": "{fieldsChanged} eremu eguneratu du | {fieldsChanged} eremu eguneratu ditu"
+    "updatedFieldCount": "{fieldsChanged} eremu eguneratu du | {fieldsChanged} eremu eguneratu ditu",
+    "viewCellHistory": "Ikusi gelaren historia",
+    "createWorkspaces": "Sortu {count} lan-eremu"
   },
   "tooltip": {
     "shiftClickWeekStep": "H eutsi Shift sakatuta astebetez aurrera egiteko",

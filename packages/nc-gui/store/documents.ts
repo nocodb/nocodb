@@ -1,3 +1,4 @@
+import { storeGetter } from '~/utils/storeUtils'
 export const useDocumentsStore = defineStore('documentsStore', () => {
   const documents = ref(new Map())
 
@@ -62,9 +63,9 @@ export const useDocumentsStore = defineStore('documentsStore', () => {
     loadedParentIds,
     loadingParentIds,
     toggleCollapse,
-    isCollapsed,
+    isCollapsed: storeGetter(isCollapsed),
     expandDocument,
-    isLoadingChildren,
+    isLoadingChildren: storeGetter(isLoadingChildren),
     setActiveDocumentId,
     loadDocuments,
     loadChildren,
@@ -77,7 +78,7 @@ export const useDocumentsStore = defineStore('documentsStore', () => {
     deleteDocument,
     reorderDocument,
     moveDocument,
-    getDocumentAncestors,
+    getDocumentAncestors: storeGetter(getDocumentAncestors),
   }
 })
 

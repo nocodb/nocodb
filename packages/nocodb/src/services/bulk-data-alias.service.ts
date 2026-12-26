@@ -8,6 +8,7 @@ import {
   validateV1V2DataPayloadLimit,
 } from '~/helpers/dataHelpers';
 import { parseFilterArrJson } from '~/helpers/filterArrJsonHelper';
+import { NcError } from '~/helpers/catchError';
 import NcConnectionMgrv2 from '~/utils/common/NcConnectionMgrv2';
 import { Model, Source } from '~/models';
 import { TraceCommand } from '~/decorators/trace-command.decorator';
@@ -38,6 +39,10 @@ export class BulkDataAliasService {
     },
   ) {
     const { model, view, source } = await this.getModelViewBase(context, param);
+    // Every bulk operation writes; re-check the resolved source for callers
+    // that don't pass the REST source-restriction middleware (MCP, scripts).
+    if (source.is_data_readonly)
+      NcError.get(context).sourceDataReadOnly(source.alias);
     const baseModel = await Model.getBaseModelSQL(context, {
       id: model.id,
       viewId: view?.id,

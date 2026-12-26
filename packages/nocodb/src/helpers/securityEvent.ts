@@ -3,7 +3,13 @@ import { Logger } from '@nestjs/common';
 import type { NextFunction, Request, Response } from 'express';
 import { routePlaneForPath } from '~/helpers/routePlane';
 
-export type SecurityEvent = 'admin_api' | 'metadata_address' | 'bulk_delete';
+export type SecurityEvent =
+  | 'admin_api'
+  | 'metadata_address'
+  | 'bulk_delete'
+  | 'abuse_label'
+  | 'abuse_ip_labels_dropped'
+  | 'abuse_review_overdue';
 
 const logger = new Logger('SecurityEvent');
 

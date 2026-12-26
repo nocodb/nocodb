@@ -3004,11 +3004,13 @@
       "viaAnAutomation": "prek avtomatizacije",
       "viaButton": "prek {button}",
       "viaAButton": "prek gumba",
-      "filterShowing": "Prikazanih {shown} od {total} naložene spremembe | Prikazanih {shown} od {total} naloženih sprememb",
       "noChangesMatch": "Ni ujemajočih se sprememb",
-      "noChangesMatchHint": "Nobena od naloženih sprememb ne ustreza temu filtru. Naložite starejše spremembe ali počistite filter.",
       "noChangesMatchAll": "Nobena sprememba ne ustreza temu filtru. Počistite filter, da jih vidite vse.",
-      "showAllChanges": "Pokaži vse spremembe"
+      "showAllChanges": "Pokaži vse spremembe",
+      "noChangesToField": "Ni sprememb v {field}",
+      "noRecentChangesToField": "Ni nedavnih sprememb v {field}",
+      "mayHaveOlderChanges": "Morda obstajajo starejše. {link}",
+      "showingRecentChanges": "Prikazane so samo nedavne spremembe. {link}"
     },
     "appIsReady": "{app} je pripravljena",
     "appBuilding": "Gradnja…",
@@ -4554,7 +4556,13 @@
       "iterate": {
         "listPlaceholder": "Izberite polje za prehod",
         "listHelp": "Izberite polje iz prejšnjega koraka. Vsak element bo obdelan zaporedoma.",
-        "notAList": "Potrebuje seznam elementov, ta vrednost pa je {kind}."
+        "notAList": "Potrebuje seznam elementov, ta vrednost pa je {kind}.",
+        "loopOver": "Pojdi čez",
+        "modeList": "Vsak element na seznamu",
+        "modeCount": "Določeno število krat",
+        "count": "Število ponovitev",
+        "countPlaceholder": "Vnesite število ali izberite vrednost",
+        "countHelp": "Do 4000. Trenutna številka je številka prehoda, od 1 naprej."
       },
       "originalRun": "izvirna izvedba",
       "duration": {
@@ -4631,6 +4639,18 @@
           "core_trigger_manual": {
             "text": "{bold}",
             "bold": "Ročno"
+          },
+          "nocodb_trigger_record_created_or_updated": {
+            "text": "Zapis {bold}",
+            "bold": "je ustvarjen ali posodobljen"
+          },
+          "nocodb_trigger_field_changed": {
+            "text": "Polje {bold}",
+            "bold": "se spremeni"
+          },
+          "nocodb_trigger_workflow_completed": {
+            "text": "Drug potek dela {bold}",
+            "bold": "se dokonča"
           }
         },
         "groups": {
@@ -4752,7 +4772,12 @@
           "fields": "Polja",
           "meta": "Sistemska polja",
           "other": "Drugo"
-        }
+        },
+        "iterateHint": "Če želite polja vsakega elementa uporabljati eno za drugim, dodajte korak Iteriraj.",
+        "baseVariables": "Spremenljivke baze",
+        "noBaseVariables": "Še ni spremenljivk baze",
+        "addBaseVariables": "Dodajte jih v nastavitvah baze",
+        "secret": "Skrivnost"
       },
       "replayRun": "Predvajaj",
       "replayRunHint": "Pokaže korak za korakom, kako je potekala ta izvedba. Nič se ne izvede znova.",
@@ -4849,7 +4874,32 @@
           "months": "Meseci",
           "years": "Leta"
         }
-      }
+      },
+      "runBy": "Zagnal",
+      "ownRunsOnly": "Tukaj so prikazana samo izvajanja, ki ste jih zagnali vi",
+      "calledRun": {
+        "runOf": "Izvajanje {workflow}",
+        "waitingFor": "Čakanje na {workflow} (poteče ob {time})",
+        "calledBy": "Poklical {workflow}",
+        "anotherWorkflow": "drug potek dela"
+      },
+      "listRecords": {
+        "returnSingle": "Vrni samo prvi zapis",
+        "returnSingleDesc": "Kasnejši koraki uporabljajo njegova polja neposredno namesto seznama"
+      },
+      "fieldChanged": {
+        "hint": "Ta sprožilec se bo sprožil, ko se vrednost spremeni iz katere koli od vrednosti Iz v katero koli od vrednosti V. Spremlja eno polje.",
+        "fromAnyOf": "Iz katere koli od",
+        "toAnyOf": "V katero koli od",
+        "selectValues": "-- Izberite vrednosti --",
+        "noSupportedFields": "Ta tabela nima polj vrste enojna izbira, potrditveno polje ali ocena.",
+        "empty": "Prazno",
+        "checked": "Označeno",
+        "unchecked": "Ni označeno",
+        "noRating": "Brez ocene",
+        "stars": "{count} zvezdica | {count} zvezdic"
+      },
+      "respondNeedsWaitingWebhook": "Odgovori samo, kadar je sprožilec »Ko ga pokliče drug potek dela« ali »Ko je prejet webhook« z vklopljeno možnostjo »Počakaj na odgovor«."
     },
     "xAxis": "Os X",
     "yAxisLeft": "Os Y (levo)",
@@ -7275,7 +7325,60 @@
     "noDataToShow": "Ni podatkov za prikaz",
     "noTextWidgetSelected": "Noben besedilni gradnik ni izbran",
     "scriptDocs": "Dokumentacija skript",
-    "notFound": "Ni najdeno"
+    "notFound": "Ni najdeno",
+    "uploadNFiles": "Naloži {count} datoteko | Naloži {count} datotek",
+    "vaultPermissionOrgAdmins": "Lastniki in skrbniki organizacije",
+    "licenseHealth": {
+      "checkNow": "Preveri zdaj",
+      "pendingTitle": "Preverjanje licence čaka",
+      "pendingBody": "Licenčni strežnik je nedosegljiv od {time}. Vse deluje naprej, medtem ko NocoDB poskuša znova vsako uro.",
+      "pendingBodyNoTime": "Licenčni strežnik je nedosegljiv. Vse deluje naprej, medtem ko NocoDB poskuša znova vsako uro.",
+      "neededTitle": "Potrebno je preverjanje licence",
+      "neededBody": "Dovolite odhodni dostop do {host}. Funkcije Enterprise bodo {time} zaustavljene, če ostane nedosegljiv.",
+      "pausedTitle": "Funkcije Enterprise zaustavljene",
+      "pausedBody": "Licenca ni bila preverjena 2 dni. Vaša licenca in podatki so varni; funkcije se vrnejo po naslednjem uspešnem preverjanju.",
+      "panelTitle": "Preverjanje licence",
+      "healthy": "V redu",
+      "retrying": "Ponovni poskus",
+      "paused": "Zaustavljeno",
+      "lastSuccess": "Zadnja uspešna",
+      "nextAttempt": "Naslednji poskus",
+      "featuresOnUntil": "Funkcije ostanejo vklopljene do",
+      "server": "Licenčni strežnik"
+    },
+    "removeWorkspaceName": "Odstrani {name}",
+    "removeInvalidWorkspaceName": "Odstrani {name}. {error}",
+    "ssoInvitedUsersOnly": "Samo povabljeni uporabniki",
+    "thisDevice": "Ta naprava",
+    "switchView": "Zamenjaj pogled",
+    "tabNavigation": "Navigacija z zavihki",
+    "webhookDelivery": "Dostava",
+    "webhookRetries": "Ponovni poskusi ob napaki",
+    "webhookRetryInterval": "Sekund med poskusi",
+    "webhookTimeout": "Časovna omejitev (sekunde)",
+    "useTodaysDate": "Uporabi današnji datum",
+    "summarizeColumns": "Povzemi stolpce",
+    "splitMultipleValuesIntoGroups": "Razdeli več vrednosti v ločene skupine",
+    "sortOptionOrder": "Vrstni red možnosti",
+    "searchLevel": "Raven iskanja",
+    "whoCanImport": "Kdo lahko uvaža",
+    "resetConnectionPassword": "Ponastavi geslo",
+    "viewCode": "Prikaži kodo",
+    "sortByLeastUtilized": "Razvrsti po najmanjši izkoriščenosti",
+    "trustedIndustriesLine1": "Zaupajo nam obramba, finance,",
+    "trustedIndustriesLine2": "zdravstvo in javne delniške družbe",
+    "viewSource": "Prikaži izvorno kodo",
+    "textWidget": "Besedilni gradnik",
+    "viewScript": "Prikaži skripto",
+    "timelineRecordsPanel": {
+      "hiddenCount": "{count} zapis brez datuma začetka ali konca ni na časovnici | {count} zapisov brez datuma začetka ali konca ni na časovnici",
+      "withoutDates": "Brez datumov",
+      "withDates": "Z datumi",
+      "allRecords": "Vsi zapisi",
+      "noStartDate": "Ni datuma začetka",
+      "noEndDate": "Ni datuma konca",
+      "noDates": "Ni datumov"
+    }
   },
   "activity": {
     "useTemplate": "Use template",
@@ -7638,7 +7741,9 @@
     },
     "inviteNewUser": "Povabi novega uporabnika",
     "inviteAndAddToRecord": "Povabi in dodaj k zapisu",
-    "updatedFieldCount": "je posodobil(a) {fieldsChanged} polje | je posodobil(a) {fieldsChanged} polj"
+    "updatedFieldCount": "je posodobil(a) {fieldsChanged} polje | je posodobil(a) {fieldsChanged} polj",
+    "viewCellHistory": "Prikaži zgodovino celice",
+    "createWorkspaces": "Ustvari {count} delovnih prostorov"
   },
   "tooltip": {
     "shiftClickWeekStep": "Hold Shift to step by 1 week",

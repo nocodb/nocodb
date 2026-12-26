@@ -3,6 +3,7 @@ import type { Knex } from 'knex';
 import type { NcContext } from 'nocodb-sdk';
 import type { CustomTransaction } from '~/db/CustomKnex';
 import type { Column, LinkToAnotherRecordColumn } from '~/models';
+import { assertLinkSourceWritable } from '~/helpers/linkSourceHelpers';
 import { NcError } from '~/helpers/catchError';
 import { joinTraceTransaction } from '~/decorators/trace-command.decorator';
 import { isDeadlockError } from '~/helpers/db-error/utils';
@@ -153,6 +154,7 @@ export async function warmLinkWriteMeta(
     );
     return;
   }
+  await assertLinkSourceWritable(context, column);
   const { refContext } = await colOptions.getParentChildContext();
   const refModel = await Model.get(refContext, colOptions.fk_related_model_id);
   for (const [ctx, m] of [

@@ -2,6 +2,7 @@ import type { BaseType, SourceType, TableType } from 'nocodb-sdk'
 import { SqlUiFactory } from 'nocodb-sdk'
 import { isString } from '@vue/shared'
 import { acceptHMRUpdate, defineStore } from 'pinia'
+import { storeGetter } from '~/utils/storeUtils'
 
 export const useBase = defineStore('baseStore', () => {
   const { api, isLoading } = useApi()
@@ -334,15 +335,15 @@ export const useBase = defineStore('baseStore', () => {
     loadProject,
     updateProject,
     loadTables,
-    isMysql,
-    isPg,
-    isMssql,
-    isOracle,
-    isSqlite,
-    isSnowflake,
-    isDatabricks,
+    isMysql: storeGetter(isMysql),
+    isPg: storeGetter(isPg),
+    isMssql: storeGetter(isMssql),
+    isOracle: storeGetter(isOracle),
+    isSqlite: storeGetter(isSqlite),
+    isSnowflake: storeGetter(isSnowflake),
+    isDatabricks: storeGetter(isDatabricks),
     sqlUis,
-    getSqlUiBySourceId,
+    getSqlUiBySourceId: storeGetter(getSqlUiBySourceId),
     isSharedBase,
     isSharedErd,
     loadProjectMetaInfo,
@@ -353,11 +354,11 @@ export const useBase = defineStore('baseStore', () => {
     reset,
     isLoading,
     lastOpenedViewMap,
-    isXcdbBase,
+    isXcdbBase: storeGetter(isXcdbBase),
     hasEmptyOrNullFilters,
     setProject,
-    baseUrl,
-    getBaseType,
+    baseUrl: storeGetter(baseUrl),
+    getBaseType: storeGetter(getBaseType),
     navigateToProjectPage,
     idUserMap,
     isPrivateBase,

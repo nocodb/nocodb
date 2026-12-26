@@ -3005,11 +3005,13 @@
       "viaAnAutomation": "qua một tự động hóa",
       "viaButton": "qua {button}",
       "viaAButton": "qua một nút",
-      "filterShowing": "Đang hiển thị {shown} trong số {total} thay đổi đã tải | Đang hiển thị {shown} trong số {total} thay đổi đã tải",
       "noChangesMatch": "Không có thay đổi nào khớp",
-      "noChangesMatchHint": "Không có thay đổi nào đã tải khớp với bộ lọc này. Hãy tải các thay đổi trước đó hoặc xóa bộ lọc.",
       "noChangesMatchAll": "Không có thay đổi nào khớp với bộ lọc này. Xóa bộ lọc để xem tất cả.",
-      "showAllChanges": "Hiển thị tất cả thay đổi"
+      "showAllChanges": "Hiển thị tất cả thay đổi",
+      "noChangesToField": "Không có thay đổi nào ở {field}",
+      "noRecentChangesToField": "Không có thay đổi gần đây ở {field}",
+      "mayHaveOlderChanges": "Có thể còn những thay đổi cũ hơn. {link}",
+      "showingRecentChanges": "Chỉ hiển thị các thay đổi gần đây. {link}"
     },
     "appIsReady": "{app} đã sẵn sàng",
     "appBuilding": "Đang dựng…",
@@ -4556,7 +4558,13 @@
       "iterate": {
         "listPlaceholder": "Chọn một mảng để duyệt",
         "listHelp": "Chọn một mảng từ bước trước. Mỗi mục sẽ được xử lý lần lượt.",
-        "notAList": "Cần một danh sách các mục, nhưng giá trị này là {kind}."
+        "notAList": "Cần một danh sách các mục, nhưng giá trị này là {kind}.",
+        "loopOver": "Lặp qua",
+        "modeList": "Từng mục trong danh sách",
+        "modeCount": "Một số lần nhất định",
+        "count": "Số lần",
+        "countPlaceholder": "Nhập một số hoặc chọn một giá trị",
+        "countHelp": "Tối đa 4000. Số hiện tại là số lượt chạy, bắt đầu từ 1."
       },
       "originalRun": "lần chạy gốc",
       "duration": {
@@ -4633,6 +4641,18 @@
           "core_trigger_manual": {
             "text": "{bold}",
             "bold": "Thủ công"
+          },
+          "nocodb_trigger_record_created_or_updated": {
+            "text": "Bản ghi {bold}",
+            "bold": "được tạo hoặc cập nhật"
+          },
+          "nocodb_trigger_field_changed": {
+            "text": "Trường dữ liệu {bold}",
+            "bold": "thay đổi"
+          },
+          "nocodb_trigger_workflow_completed": {
+            "text": "Một workflow khác {bold}",
+            "bold": "hoàn tất"
           }
         },
         "groups": {
@@ -4753,7 +4773,12 @@
           "fields": "Trường dữ liệu",
           "meta": "Trường hệ thống",
           "other": "Khác"
-        }
+        },
+        "iterateHint": "Để dùng các trường dữ liệu của từng mục một, hãy thêm bước Lặp.",
+        "baseVariables": "Biến của base",
+        "noBaseVariables": "Chưa có biến nào của base",
+        "addBaseVariables": "Thêm chúng trong cài đặt base",
+        "secret": "Bí mật"
       },
       "replayRun": "Phát lại",
       "replayRunHint": "Hiển thị từng bước lượt chạy này đã diễn ra thế nào. Không có gì chạy lại.",
@@ -4850,7 +4875,32 @@
           "months": "Tháng",
           "years": "Năm"
         }
-      }
+      },
+      "runBy": "Chạy bởi",
+      "ownRunsOnly": "Chỉ hiển thị ở đây những lần chạy do bạn bắt đầu",
+      "calledRun": {
+        "runOf": "Lần chạy của {workflow}",
+        "waitingFor": "Đang chờ {workflow} (hết hạn lúc {time})",
+        "calledBy": "Được gọi bởi {workflow}",
+        "anotherWorkflow": "một workflow khác"
+      },
+      "listRecords": {
+        "returnSingle": "Chỉ trả về bản ghi đầu tiên",
+        "returnSingleDesc": "Các bước sau dùng trực tiếp các trường dữ liệu của nó thay vì một danh sách"
+      },
+      "fieldChanged": {
+        "hint": "Trình kích hoạt này sẽ chạy khi giá trị thay đổi từ bất kỳ giá trị Từ nào sang bất kỳ giá trị Đến nào. Nó theo dõi một trường dữ liệu.",
+        "fromAnyOf": "Từ bất kỳ giá trị nào trong",
+        "toAnyOf": "Đến bất kỳ giá trị nào trong",
+        "selectValues": "-- Chọn giá trị --",
+        "noSupportedFields": "Bảng này không có trường dữ liệu dạng chọn một, hộp kiểm hay xếp hạng.",
+        "empty": "Trống",
+        "checked": "Đã chọn",
+        "unchecked": "Chưa chọn",
+        "noRating": "Không có xếp hạng",
+        "stars": "{count} sao | {count} sao"
+      },
+      "respondNeedsWaitingWebhook": "Chỉ phản hồi khi trình kích hoạt là “Khi được gọi bởi một workflow khác”, hoặc “Khi nhận được webhook” có bật “Chờ phản hồi”."
     },
     "xAxis": "Trục X",
     "yAxisLeft": "Trục Y (trái)",
@@ -7279,7 +7329,60 @@
     "noDataToShow": "Không có dữ liệu để hiển thị",
     "noTextWidgetSelected": "Chưa chọn tiện ích văn bản",
     "scriptDocs": "Tài liệu tập lệnh",
-    "notFound": "Không tìm thấy"
+    "notFound": "Không tìm thấy",
+    "uploadNFiles": "Tải lên {count} tệp | Tải lên {count} tệp",
+    "vaultPermissionOrgAdmins": "Chủ sở hữu và quản trị viên tổ chức",
+    "licenseHealth": {
+      "checkNow": "Kiểm tra ngay",
+      "pendingTitle": "Đang chờ kiểm tra giấy phép",
+      "pendingBody": "Không kết nối được máy chủ giấy phép kể từ {time}. Mọi thứ vẫn hoạt động trong khi NocoDB thử lại mỗi giờ.",
+      "pendingBodyNoTime": "Không kết nối được máy chủ giấy phép. Mọi thứ vẫn hoạt động trong khi NocoDB thử lại mỗi giờ.",
+      "neededTitle": "Cần kiểm tra giấy phép",
+      "neededBody": "Hãy cho phép truy cập ra ngoài tới {host}. Các tính năng Enterprise sẽ tạm dừng vào {time} nếu vẫn không kết nối được.",
+      "pausedTitle": "Đã tạm dừng các tính năng Enterprise",
+      "pausedBody": "Chưa kiểm tra giấy phép trong 2 ngày. Giấy phép và dữ liệu của bạn vẫn an toàn; các tính năng sẽ trở lại sau lần kiểm tra thành công tiếp theo.",
+      "panelTitle": "Kiểm tra giấy phép",
+      "healthy": "Bình thường",
+      "retrying": "Đang thử lại",
+      "paused": "Đã tạm dừng",
+      "lastSuccess": "Lần thành công gần nhất",
+      "nextAttempt": "Lần thử tiếp theo",
+      "featuresOnUntil": "Các tính năng vẫn hoạt động đến",
+      "server": "Máy chủ giấy phép"
+    },
+    "removeWorkspaceName": "Xóa {name}",
+    "removeInvalidWorkspaceName": "Xóa {name}. {error}",
+    "ssoInvitedUsersOnly": "Chỉ người dùng được mời",
+    "thisDevice": "Thiết bị này",
+    "switchView": "Đổi dạng xem",
+    "tabNavigation": "Điều hướng bằng thẻ",
+    "webhookDelivery": "Gửi đi",
+    "webhookRetries": "Thử lại khi thất bại",
+    "webhookRetryInterval": "Số giây giữa các lần thử",
+    "webhookTimeout": "Thời gian chờ (giây)",
+    "useTodaysDate": "Dùng ngày hôm nay",
+    "summarizeColumns": "Tóm tắt các cột",
+    "splitMultipleValuesIntoGroups": "Tách nhiều giá trị thành các nhóm riêng",
+    "sortOptionOrder": "Thứ tự tùy chọn",
+    "searchLevel": "Cấp độ tìm kiếm",
+    "whoCanImport": "Ai có thể nhập dữ liệu",
+    "resetConnectionPassword": "Đặt lại mật khẩu",
+    "viewCode": "Xem mã",
+    "sortByLeastUtilized": "Sắp xếp theo mức sử dụng thấp nhất",
+    "trustedIndustriesLine1": "Được tin dùng trong quốc phòng, tài chính,",
+    "trustedIndustriesLine2": "y tế và các công ty niêm yết",
+    "viewSource": "Xem mã nguồn",
+    "textWidget": "Widget văn bản",
+    "viewScript": "Xem kịch bản",
+    "timelineRecordsPanel": {
+      "hiddenCount": "{count} bản ghi không có ngày bắt đầu hoặc ngày kết thúc nên không xuất hiện trên dòng thời gian | {count} bản ghi không có ngày bắt đầu hoặc ngày kết thúc nên không xuất hiện trên dòng thời gian",
+      "withoutDates": "Không có ngày",
+      "withDates": "Có ngày",
+      "allRecords": "Tất cả bản ghi",
+      "noStartDate": "Không có ngày bắt đầu",
+      "noEndDate": "Không có ngày kết thúc",
+      "noDates": "Thiếu ngày"
+    }
   },
   "activity": {
     "useTemplate": "Use template",
@@ -7642,7 +7745,9 @@
     },
     "inviteNewUser": "Mời người dùng mới",
     "inviteAndAddToRecord": "Mời và thêm vào bản ghi",
-    "updatedFieldCount": "đã cập nhật {fieldsChanged} trường | đã cập nhật {fieldsChanged} trường"
+    "updatedFieldCount": "đã cập nhật {fieldsChanged} trường | đã cập nhật {fieldsChanged} trường",
+    "viewCellHistory": "Xem lịch sử ô",
+    "createWorkspaces": "Tạo {count} không gian làm việc"
   },
   "tooltip": {
     "shiftClickWeekStep": "Hold Shift to step by 1 week",

@@ -79,6 +79,8 @@ enum MailEvent {
   ROADMAP_UPDATE = 'ROADMAP_UPDATE',
   // Seat pricing v2 move (cloud): announce, renewal and switch reminders.
   SEAT_PRICING_NOTICE = 'SEAT_PRICING_NOTICE',
+  // Automatic abuse suspension (cloud).
+  ACCOUNT_SUSPENDED = 'ACCOUNT_SUSPENDED',
 }
 
 interface CommentPayload {

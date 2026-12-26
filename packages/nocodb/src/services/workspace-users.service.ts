@@ -268,7 +268,7 @@ export class WorkspaceUsersService {
         );
       }
 
-      invite_token = signupToken;
+      const createdToken = signupToken;
 
       // Refresh only an outstanding invite: a password-less account may be OAuth/SSO.
       if (!signupToken && user.invite_token && !user.password) {
@@ -284,7 +284,7 @@ export class WorkspaceUsersService {
       }
 
       // Best-effort; mail failure must not fail the invite.
-      this.mailService
+      const sent = await this.mailService
         .sendMail({
           mailEvent: MailEvent.WORKSPACE_INVITE,
           payload: {
@@ -294,7 +294,14 @@ export class WorkspaceUsersService {
             token: signupToken,
           },
         })
-        .catch((e) => this.logger.error(e.message, e.stack));
+        .catch((e) => {
+          this.logger.error(e.message, e.stack);
+          return false;
+        });
+
+      // The signup token is a credential: hand it back only when the mail
+      // didn't go out, as the base invite does.
+      if (!sent) invite_token = createdToken;
     }
 
     if (emails.length === 1 && error.length === 0) {

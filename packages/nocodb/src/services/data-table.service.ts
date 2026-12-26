@@ -257,7 +257,8 @@ export class DataTableService {
     // source so a caller that reaches this service with a mismatched
     // authorization context (e.g. via the internal batch envelope) still cannot
     // write to a data-read-only source.
-    if (source.is_data_readonly) NcError.sourceDataReadOnly(source.alias);
+    if (source.is_data_readonly)
+      NcError.get(context).sourceDataReadOnly(source.alias);
 
     const baseModel = await Model.getBaseModelSQL(context, {
       id: model.id,
@@ -300,6 +301,8 @@ export class DataTableService {
     const { model, view } = await this.getModelAndView(context, param);
 
     const source = await Source.get(context, model.source_id);
+    if (source.is_data_readonly)
+      NcError.get(context).sourceDataReadOnly(source.alias);
 
     const baseModel = await Model.getBaseModelSQL(context, {
       id: model.id,
@@ -357,7 +360,8 @@ export class DataTableService {
 
     // Defense in depth — see dataInsert. Re-assert data-read-only against the
     // resolved target source regardless of how authorization was reached.
-    if (source.is_data_readonly) NcError.sourceDataReadOnly(source.alias);
+    if (source.is_data_readonly)
+      NcError.get(context).sourceDataReadOnly(source.alias);
 
     const baseModel = await Model.getBaseModelSQL(context, {
       id: model.id,
@@ -419,7 +423,8 @@ export class DataTableService {
 
     // Defense in depth — see dataInsert. Re-assert data-read-only against the
     // resolved target source regardless of how authorization was reached.
-    if (source.is_data_readonly) NcError.sourceDataReadOnly(source.alias);
+    if (source.is_data_readonly)
+      NcError.get(context).sourceDataReadOnly(source.alias);
 
     const baseModel = await Model.getBaseModelSQL(context, {
       id: model.id,
@@ -835,6 +840,8 @@ export class DataTableService {
     const { model, view } = await this.getModelAndView(context, param);
 
     const source = await Source.get(context, model.source_id);
+    if (source.is_data_readonly)
+      NcError.get(context).sourceDataReadOnly(source.alias);
 
     const column = await this.getColumn(context, param);
 
@@ -888,6 +895,8 @@ export class DataTableService {
     const { model, view } = await this.getModelAndView(context, param);
 
     const source = await Source.get(context, model.source_id);
+    if (source.is_data_readonly)
+      NcError.get(context).sourceDataReadOnly(source.alias);
 
     const baseModel = await Model.getBaseModelSQL(context, {
       id: model.id,
@@ -943,6 +952,8 @@ export class DataTableService {
     if (!model) NcError.get(context).tableNotFound(param.modelId);
 
     const source = await Source.get(context, model.source_id);
+    if (source.is_data_readonly)
+      NcError.get(context).sourceDataReadOnly(source.alias);
 
     const column = await this.getColumn(context, param);
 
@@ -1002,6 +1013,8 @@ export class DataTableService {
     if (isMMOrMMLike(column) && (link.length || unlink.length)) {
       const { model, view } = await this.getModelAndView(context, param);
       const source = await Source.get(context, model.source_id);
+      if (source.is_data_readonly)
+        NcError.get(context).sourceDataReadOnly(source.alias);
       const baseModel = await Model.getBaseModelSQL(context, {
         id: model.id,
         viewId: view?.id,
@@ -1343,6 +1356,8 @@ export class DataTableService {
     }
     const { model, view } = await this.getModelAndView(context, param);
     const source = await Source.get(context, model.source_id);
+    if (source.is_data_readonly)
+      NcError.get(context).sourceDataReadOnly(source.alias);
     const baseModel = await Model.getBaseModelSQL(context, {
       id: model.id,
       viewId: view?.id,
@@ -1559,6 +1574,8 @@ export class DataTableService {
     // Resolve main table once — all entries target the same parent table
     const { model, view } = await this.getModelAndView(context, param);
     const source = await Source.get(context, model.source_id);
+    if (source.is_data_readonly)
+      NcError.get(context).sourceDataReadOnly(source.alias);
     const baseModel = await Model.getBaseModelSQL(context, {
       id: model.id,
       viewId: view?.id,
@@ -1599,9 +1616,19 @@ export class DataTableService {
 
       const valueToPk = await this.resolveDisplayValuesToPks(groupCtx, entries);
 
+      // Same oracle the copy/paste path closes. Per-group copy: the sanitizer
+      // mutates, and each group has its own related table.
+      const groupQuery = param.query ? { ...param.query } : param.query;
+      await restrictNestedLinkQuery(
+        context,
+        groupCtx.colOptions,
+        groupCtx.relatedModel,
+        groupQuery,
+      );
+
       const { dependencyFields } = await getAst(groupCtx.refContext, {
         model: groupCtx.relatedModel,
-        query: param.query,
+        query: groupQuery,
         extractOnlyPrimaries: true,
         fk_display_value_column_id: (groupCtx.colOptions as any)
           .fk_display_value_column_id,

@@ -3005,11 +3005,13 @@
       "viaAnAutomation": "عبر أتمتة",
       "viaButton": "عبر {button}",
       "viaAButton": "عبر زر",
-      "filterShowing": "عرض {shown} من {total} تغيير تم تحميله | عرض {shown} من {total} تغييرات تم تحميلها",
       "noChangesMatch": "لا توجد تغييرات مطابقة",
-      "noChangesMatchHint": "لا يطابق أي من التغييرات المحمّلة هذا المرشّح. حمّل تغييرات أقدم أو امسح المرشّح.",
       "noChangesMatchAll": "لا يطابق أي تغيير هذا المرشّح. امسح المرشّح لعرضها كلها.",
-      "showAllChanges": "عرض كل التغييرات"
+      "showAllChanges": "عرض كل التغييرات",
+      "noChangesToField": "لا توجد تغييرات على {field}",
+      "noRecentChangesToField": "لا توجد تغييرات حديثة على {field}",
+      "mayHaveOlderChanges": "قد تكون هناك تغييرات أقدم. {link}",
+      "showingRecentChanges": "يتم عرض التغييرات الحديثة فقط. {link}"
     },
     "appIsReady": "{app} جاهز",
     "appBuilding": "جارٍ البناء…",
@@ -4556,7 +4558,13 @@
       "iterate": {
         "listPlaceholder": "اختر مصفوفة للتكرار عليها",
         "listHelp": "اختر مصفوفة من خطوة سابقة. ستتم معالجة كل عنصر بالتتابع.",
-        "notAList": "يحتاج إلى قائمة عناصر، لكن هذه القيمة هي {kind}."
+        "notAList": "يحتاج إلى قائمة عناصر، لكن هذه القيمة هي {kind}.",
+        "loopOver": "التكرار على",
+        "modeList": "كل عنصر في قائمة",
+        "modeCount": "عدد معين من المرات",
+        "count": "عدد المرات",
+        "countPlaceholder": "اكتب رقمًا أو اختر قيمة",
+        "countHelp": "حتى 4000. الرقم الحالي هو رقم الجولة، بدءًا من 1."
       },
       "originalRun": "التشغيل الأصلي",
       "duration": {
@@ -4633,6 +4641,18 @@
           "core_trigger_manual": {
             "text": "{bold}",
             "bold": "يدويًا"
+          },
+          "nocodb_trigger_record_created_or_updated": {
+            "text": "السجل {bold}",
+            "bold": "يتم إنشاؤه أو تحديثه"
+          },
+          "nocodb_trigger_field_changed": {
+            "text": "الحقل {bold}",
+            "bold": "يتغير"
+          },
+          "nocodb_trigger_workflow_completed": {
+            "text": "سير عمل آخر {bold}",
+            "bold": "يكتمل"
           }
         },
         "groups": {
@@ -4755,7 +4775,12 @@
           "fields": "الحقول",
           "meta": "حقول النظام",
           "other": "أخرى"
-        }
+        },
+        "iterateHint": "لاستخدام حقول كل عنصر واحدًا تلو الآخر، أضف خطوة تكرار.",
+        "baseVariables": "متغيرات القاعدة",
+        "noBaseVariables": "لا توجد متغيرات للقاعدة بعد",
+        "addBaseVariables": "أضفها في إعدادات القاعدة",
+        "secret": "سر"
       },
       "replayRun": "تشغيل التسجيل",
       "replayRunHint": "يعرض كيف سارت عملية التشغيل هذه، خطوة بخطوة. لا يتم تشغيل أي شيء من جديد.",
@@ -4852,7 +4877,32 @@
           "months": "أشهر",
           "years": "سنوات"
         }
-      }
+      },
+      "runBy": "تم التشغيل بواسطة",
+      "ownRunsOnly": "تظهر هنا عمليات التشغيل التي بدأتها أنت فقط",
+      "calledRun": {
+        "runOf": "تشغيل {workflow}",
+        "waitingFor": "في انتظار {workflow} (تنتهي المهلة في {time})",
+        "calledBy": "تم الاستدعاء من {workflow}",
+        "anotherWorkflow": "سير عمل آخر"
+      },
+      "listRecords": {
+        "returnSingle": "إرجاع أول سجل فقط",
+        "returnSingleDesc": "تستخدم الخطوات اللاحقة حقوله مباشرةً بدلًا من قائمة"
+      },
+      "fieldChanged": {
+        "hint": "سيعمل هذا المشغل عندما تتغير القيمة من أي من قيم «من» إلى أي من قيم «إلى». وهو يراقب حقلًا واحدًا.",
+        "fromAnyOf": "من أي من",
+        "toAnyOf": "إلى أي من",
+        "selectValues": "-- اختر القيم --",
+        "noSupportedFields": "لا يحتوي هذا الجدول على حقول من نوع اختيار واحد أو خانة اختيار أو تقييم.",
+        "empty": "فارغ",
+        "checked": "محدد",
+        "unchecked": "غير محدد",
+        "noRating": "بدون تقييم",
+        "stars": "{count} نجمة | {count} نجوم"
+      },
+      "respondNeedsWaitingWebhook": "يرد فقط عندما يكون المشغل «عند الاستدعاء من سير عمل آخر»، أو «عند استلام خطاف ويب» مع تفعيل «انتظار الرد»."
     },
     "xAxis": "المحور السيني",
     "yAxisLeft": "المحور الصادي (يسار)",
@@ -7291,7 +7341,61 @@
     "noDataToShow": "لا توجد بيانات لعرضها",
     "noTextWidgetSelected": "لم يتم تحديد أداة نص",
     "scriptDocs": "وثائق النصوص البرمجية",
-    "notFound": "غير موجود"
+    "notFound": "غير موجود",
+    "uploadNFiles": "رفع {count} ملف | رفع {count} ملفات",
+    "vaultPermissionOrgAdmins": "مالكو المؤسسة والمشرفون",
+    "licenseHealth": {
+      "checkNow": "تحقق الآن",
+      "pendingTitle": "التحقق من الترخيص قيد الانتظار",
+      "pendingBody": "تعذّر الوصول إلى خادم التراخيص منذ {time}. كل شيء يواصل العمل بينما يعيد NocoDB المحاولة كل ساعة.",
+      "pendingBodyNoTime": "تعذّر الوصول إلى خادم التراخيص. كل شيء يواصل العمل بينما يعيد NocoDB المحاولة كل ساعة.",
+      "neededTitle": "مطلوب التحقق من الترخيص",
+      "neededBody": "اسمح بالوصول الصادر إلى {host}. سيتم إيقاف ميزات Enterprise مؤقتًا في {time} إذا ظل غير متاح.",
+      "pausedTitle": "تم إيقاف ميزات Enterprise مؤقتًا",
+      "pausedBody": "لم يتم التحقق من الترخيص منذ يومين. ترخيصك وبياناتك آمنة؛ وستعود الميزات عند أول عملية تحقق ناجحة.",
+      "panelTitle": "التحقق الدوري من الترخيص",
+      "healthy": "سليم",
+      "retrying": "جارٍ إعادة المحاولة",
+      "paused": "متوقف مؤقتًا",
+      "lastSuccess": "آخر عملية ناجحة",
+      "nextAttempt": "المحاولة التالية",
+      "featuresOnUntil": "تظل الميزات مفعّلة حتى",
+      "server": "خادم التراخيص"
+    },
+    "removeWorkspaceName": "إزالة {name}",
+    "removeInvalidWorkspaceName": "إزالة {name}. {error}",
+    "ssoInvitedUsersOnly": "المستخدمون المدعوون فقط",
+    "thisDevice": "هذا الجهاز",
+    "webSession": "الويب",
+    "switchView": "تبديل العرض",
+    "tabNavigation": "التنقل بعلامات التبويب",
+    "webhookDelivery": "التسليم",
+    "webhookRetries": "إعادة المحاولة عند الفشل",
+    "webhookRetryInterval": "الثواني بين المحاولات",
+    "webhookTimeout": "المهلة (بالثواني)",
+    "useTodaysDate": "استخدام تاريخ اليوم",
+    "summarizeColumns": "تلخيص الأعمدة",
+    "splitMultipleValuesIntoGroups": "تقسيم القيم المتعددة إلى مجموعات منفصلة",
+    "sortOptionOrder": "ترتيب الخيارات",
+    "searchLevel": "مستوى البحث",
+    "whoCanImport": "من يمكنه الاستيراد",
+    "resetConnectionPassword": "إعادة تعيين كلمة المرور",
+    "viewCode": "عرض الكود",
+    "sortByLeastUtilized": "الترتيب حسب الأقل استخدامًا",
+    "trustedIndustriesLine1": "موضع ثقة في الدفاع والتمويل",
+    "trustedIndustriesLine2": "والرعاية الصحية والشركات المدرجة في البورصة",
+    "viewSource": "عرض المصدر",
+    "textWidget": "أداة النص",
+    "viewScript": "عرض السكريبت",
+    "timelineRecordsPanel": {
+      "hiddenCount": "{count} سجل بدون تاريخ بدء أو انتهاء لا يظهر في الخط الزمني | {count} سجلات بدون تاريخ بدء أو انتهاء لا تظهر في الخط الزمني",
+      "withoutDates": "من دون تواريخ",
+      "withDates": "مع تواريخ",
+      "allRecords": "جميع السجلات",
+      "noStartDate": "لا يوجد تاريخ بدء",
+      "noEndDate": "لا يوجد تاريخ انتهاء",
+      "noDates": "لا توجد تواريخ"
+    }
   },
   "activity": {
     "useTemplate": "استخدام القالب",
@@ -7654,7 +7758,9 @@
     },
     "inviteNewUser": "دعوة مستخدم جديد",
     "inviteAndAddToRecord": "دعوة وإضافة إلى السجل",
-    "updatedFieldCount": "حدّث {fieldsChanged} حقلاً | حدّث {fieldsChanged} حقول"
+    "updatedFieldCount": "حدّث {fieldsChanged} حقلاً | حدّث {fieldsChanged} حقول",
+    "viewCellHistory": "عرض سجل الخلية",
+    "createWorkspaces": "إنشاء {count} مساحات عمل"
   },
   "tooltip": {
     "shiftClickWeekStep": "اضغط على التحويل لخطوة قبل 1 أسبوع",

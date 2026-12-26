@@ -43,6 +43,7 @@ import { BaseModelSqlv2 } from '~/db/BaseModelSqlv2';
 import { FileReference } from '~/models';
 import { cleanCommandPaletteCache } from '~/helpers/commandPaletteHelpers';
 import {
+  dropNonStringIcon,
   parseMetaProp,
   prepareForDb,
   prepareForResponse,
@@ -286,6 +287,7 @@ export default class Model implements TableType {
     ]);
 
     insertObj.mm = !!insertObj.mm;
+    dropNonStringIcon(insertObj);
     if (insertObj.meta)
       insertObj.meta = withoutSearchIndexState(insertObj.meta);
 
@@ -1537,7 +1539,7 @@ export default class Model implements TableType {
       context.workspace_id,
       context.base_id,
       MetaTable.MODELS,
-      prepareForDb(updateObj),
+      prepareForDb(dropNonStringIcon(updateObj)),
       tableId,
       modelOrViewXcCondition,
     );
@@ -1594,7 +1596,7 @@ export default class Model implements TableType {
       context.workspace_id,
       context.base_id,
       MetaTable.MODELS,
-      prepareForDb(updateObj),
+      prepareForDb(dropNonStringIcon(updateObj)),
       { id: tableId, meta: expected },
       modelOrViewXcCondition,
     );

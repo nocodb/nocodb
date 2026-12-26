@@ -208,6 +208,19 @@ useEventListener(NcButton, 'mousedown', () => {
   }
 }
 
+// A dropdown's trigger while its dropdown is open: it keeps the focus look even
+// after a mouse click (which never sets `focused`). Set by the dropdown's owner.
+.nc-button.ant-btn.nc-dropdown-trigger-open {
+  border-color: var(--nc-fill-primary) !important;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--nc-fill-primary) 15%, transparent) !important;
+}
+
+// Text buttons have no border of their own; an inset ring draws one without resizing them.
+.nc-button.ant-btn-text.nc-dropdown-trigger-open {
+  @apply !text-nc-content-brand;
+  box-shadow: inset 0 0 0 1px var(--nc-fill-primary), 0 0 0 3px color-mix(in srgb, var(--nc-fill-primary) 15%, transparent) !important;
+}
+
 .nc-button.ant-btn {
   @apply rounded-lg font-medium;
 }

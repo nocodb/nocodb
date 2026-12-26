@@ -3005,11 +3005,13 @@
       "viaAnAutomation": "एउटा स्वचालनमार्फत",
       "viaButton": "{button} मार्फत",
       "viaAButton": "एउटा बटनमार्फत",
-      "filterShowing": "लोड गरिएका {total} परिवर्तनमध्ये {shown} देखाइँदै | लोड गरिएका {total} परिवर्तनमध्ये {shown} देखाइँदै",
       "noChangesMatch": "मिल्ने कुनै परिवर्तन छैन",
-      "noChangesMatchHint": "लोड गरिएका परिवर्तनमध्ये कुनै पनि यो फिल्टरसँग मिल्दैन। अघिल्ला परिवर्तन लोड गर्नुहोस्, वा फिल्टर हटाउनुहोस्।",
       "noChangesMatchAll": "कुनै पनि परिवर्तन यो फिल्टरसँग मिल्दैन। सबै हेर्न फिल्टर हटाउनुहोस्।",
-      "showAllChanges": "सबै परिवर्तन देखाउनुहोस्"
+      "showAllChanges": "सबै परिवर्तन देखाउनुहोस्",
+      "noChangesToField": "{field} मा कुनै परिवर्तन छैन",
+      "noRecentChangesToField": "{field} मा हालै कुनै परिवर्तन छैन",
+      "mayHaveOlderChanges": "अझ पुराना हुन सक्छन्। {link}",
+      "showingRecentChanges": "हालका परिवर्तनहरू मात्र देखाइँदैछ। {link}"
     },
     "appIsReady": "{app} तयार छ",
     "appBuilding": "बिल्ड हुँदैछ…",
@@ -4556,7 +4558,13 @@
       "iterate": {
         "listPlaceholder": "दोहोऱ्याउन एउटा एरे छान्नुहोस्",
         "listHelp": "अघिल्लो चरणबाट एउटा एरे छान्नुहोस्। प्रत्येक वस्तु क्रमैसँग प्रशोधन हुनेछ।",
-        "notAList": "वस्तुहरूको सूची चाहिन्छ, तर यो मान {kind} हो।"
+        "notAList": "वस्तुहरूको सूची चाहिन्छ, तर यो मान {kind} हो।",
+        "loopOver": "यसमा लुप गर्नुहोस्",
+        "modeList": "सूचीको प्रत्येक वस्तु",
+        "modeCount": "निश्चित पटक",
+        "count": "कति पटक",
+        "countPlaceholder": "संख्या लेख्नुहोस् वा मान छान्नुहोस्",
+        "countHelp": "अधिकतम 4000। हालको संख्या भनेको चक्रको क्रम संख्या हो, 1 बाट सुरु।"
       },
       "originalRun": "मूल रन",
       "duration": {
@@ -4633,6 +4641,18 @@
           "core_trigger_manual": {
             "text": "{bold}",
             "bold": "म्यानुअल रूपमा"
+          },
+          "nocodb_trigger_record_created_or_updated": {
+            "text": "रेकर्ड {bold}",
+            "bold": "सिर्जना वा अद्यावधिक हुँदा"
+          },
+          "nocodb_trigger_field_changed": {
+            "text": "क्षेत्र {bold}",
+            "bold": "परिवर्तन हुँदा"
+          },
+          "nocodb_trigger_workflow_completed": {
+            "text": "अर्को कार्यप्रवाह {bold}",
+            "bold": "पूरा हुँदा"
           }
         },
         "groups": {
@@ -4754,7 +4774,12 @@
           "fields": "क्षेत्रहरू",
           "meta": "प्रणाली क्षेत्रहरू",
           "other": "अन्य"
-        }
+        },
+        "iterateHint": "प्रत्येक वस्तुका क्षेत्रहरू एक-एक गरी प्रयोग गर्न इटरेट चरण थप्नुहोस्।",
+        "baseVariables": "बेस चरहरू",
+        "noBaseVariables": "अझै कुनै बेस चर छैन",
+        "addBaseVariables": "तिनलाई बेस सेटिङमा थप्नुहोस्",
+        "secret": "गोप्य मान"
       },
       "replayRun": "पुनः बजाउनुहोस्",
       "replayRunHint": "यो रन चरणबद्ध रूपमा कस्तो रह्यो देखाउँछ। केही पनि फेरि चल्दैन।",
@@ -4851,7 +4876,32 @@
           "months": "महिना",
           "years": "वर्ष"
         }
-      }
+      },
+      "runBy": "कसले चलायो",
+      "ownRunsOnly": "यहाँ तपाईंले सुरु गरेका रनहरू मात्र देखाइन्छ",
+      "calledRun": {
+        "runOf": "{workflow} को रन",
+        "waitingFor": "{workflow} को पर्खाइ ({time} मा समय समाप्त)",
+        "calledBy": "{workflow} द्वारा बोलाइएको",
+        "anotherWorkflow": "अर्को कार्यप्रवाह"
+      },
+      "listRecords": {
+        "returnSingle": "पहिलो रेकर्ड मात्र फर्काउनुहोस्",
+        "returnSingleDesc": "पछिका चरणहरूले सूचीको सट्टा सिधै यसका क्षेत्रहरू प्रयोग गर्छन्"
+      },
+      "fieldChanged": {
+        "hint": "मान 'बाट' समूहका कुनै एक मानबाट 'सम्म' समूहका कुनै एक मानमा बदलिँदा यो ट्रिगर चल्नेछ। यसले एउटा मात्र क्षेत्र हेर्छ।",
+        "fromAnyOf": "यीमध्ये कुनै एकबाट",
+        "toAnyOf": "यीमध्ये कुनै एकमा",
+        "selectValues": "-- मानहरू छान्नुहोस् --",
+        "noSupportedFields": "यो तालिकामा एकल छनोट, चेकबक्स वा रेटिङ क्षेत्र छैन।",
+        "empty": "खाली",
+        "checked": "चिन्ह लगाइएको",
+        "unchecked": "चिन्ह नलगाइएको",
+        "noRating": "कुनै रेटिङ छैन",
+        "stars": "{count} तारा | {count} तारा"
+      },
+      "respondNeedsWaitingWebhook": "ट्रिगर “अर्को कार्यप्रवाहले बोलाउँदा”, वा “प्रतिक्रिया पर्खनुहोस्” सक्रिय रहेको “webhook प्राप्त हुँदा” भएमा मात्र जवाफ दिन्छ।"
     },
     "xAxis": "X अक्ष",
     "yAxisLeft": "Y अक्ष (बायाँ)",
@@ -7286,7 +7336,61 @@
     "noDataToShow": "देखाउन कुनै डेटा छैन",
     "noTextWidgetSelected": "कुनै पाठ विजेट चयन गरिएको छैन",
     "scriptDocs": "स्क्रिप्ट कागजात",
-    "notFound": "फेला परेन"
+    "notFound": "फेला परेन",
+    "uploadNFiles": "{count} फाइल अपलोड गर्नुहोस् | {count} फाइल अपलोड गर्नुहोस्",
+    "vaultPermissionOrgAdmins": "संस्थाका मालिक र प्रशासक",
+    "licenseHealth": {
+      "checkNow": "अहिले जाँच्नुहोस्",
+      "pendingTitle": "इजाजतपत्र जाँच पर्खाइमा छ",
+      "pendingBody": "{time} देखि इजाजतपत्र सर्भरमा पुग्न सकिएन। NocoDB हरेक घण्टा पुनः प्रयास गर्दै गर्दा सबै कुरा काम गरिरहन्छ।",
+      "pendingBodyNoTime": "इजाजतपत्र सर्भरमा पुग्न सकिएन। NocoDB हरेक घण्टा पुनः प्रयास गर्दै गर्दा सबै कुरा काम गरिरहन्छ।",
+      "neededTitle": "इजाजतपत्र जाँच आवश्यक छ",
+      "neededBody": "{host} मा बहिर्गमन पहुँच अनुमति दिनुहोस्। पहुँच नभएमा Enterprise सुविधाहरू {time} मा रोकिनेछन्।",
+      "pausedTitle": "Enterprise सुविधाहरू रोकिए",
+      "pausedBody": "२ दिनदेखि इजाजतपत्र जाँच भएको छैन। तपाईंको इजाजतपत्र र डेटा सुरक्षित छ; अर्को सफल जाँचपछि सुविधाहरू फर्कनेछन्।",
+      "panelTitle": "इजाजतपत्र जाँच",
+      "healthy": "ठीक छ",
+      "retrying": "पुनः प्रयास गर्दै",
+      "paused": "रोकिएको",
+      "lastSuccess": "अन्तिम सफल जाँच",
+      "nextAttempt": "अर्को प्रयास",
+      "featuresOnUntil": "सुविधाहरू यति बेलासम्म सक्रिय रहन्छन्",
+      "server": "इजाजतपत्र सर्भर"
+    },
+    "removeWorkspaceName": "{name} हटाउनुहोस्",
+    "removeInvalidWorkspaceName": "{name} हटाउनुहोस्। {error}",
+    "ssoInvitedUsersOnly": "निम्तो पाएका प्रयोगकर्ता मात्र",
+    "thisDevice": "यो यन्त्र",
+    "webSession": "वेब",
+    "switchView": "दृश्य बदल्नुहोस्",
+    "tabNavigation": "ट्याब नेभिगेसन",
+    "webhookDelivery": "डेलिभरी",
+    "webhookRetries": "असफल हुँदा पुनः प्रयास",
+    "webhookRetryInterval": "प्रयासहरूबीचको सेकेन्ड",
+    "webhookTimeout": "समय समाप्ति (सेकेन्ड)",
+    "useTodaysDate": "आजको मिति प्रयोग गर्नुहोस्",
+    "summarizeColumns": "स्तम्भहरूको सारांश बनाउनुहोस्",
+    "splitMultipleValuesIntoGroups": "धेरै मानहरूलाई छुट्टाछुट्टै समूहमा विभाजन गर्नुहोस्",
+    "sortOptionOrder": "विकल्पको क्रम",
+    "searchLevel": "खोज तह",
+    "whoCanImport": "कसले आयात गर्न सक्छ",
+    "resetConnectionPassword": "पासवर्ड रिसेट गर्नुहोस्",
+    "viewCode": "कोड हेर्नुहोस्",
+    "sortByLeastUtilized": "सबैभन्दा कम प्रयोग अनुसार क्रमबद्ध गर्नुहोस्",
+    "trustedIndustriesLine1": "रक्षा, वित्त,",
+    "trustedIndustriesLine2": "स्वास्थ्य सेवा र सूचीकृत कम्पनीहरूमा भरपर्दो",
+    "viewSource": "स्रोत हेर्नुहोस्",
+    "textWidget": "पाठ विजेट",
+    "viewScript": "स्क्रिप्ट हेर्नुहोस्",
+    "timelineRecordsPanel": {
+      "hiddenCount": "सुरु वा अन्त्य मिति नभएका {count} रेकर्ड टाइमलाइनमा छैन | सुरु वा अन्त्य मिति नभएका {count} रेकर्ड टाइमलाइनमा छैनन्",
+      "withoutDates": "मिति बिना",
+      "withDates": "मिति सहित",
+      "allRecords": "सबै रेकर्ड",
+      "noStartDate": "सुरु मिति छैन",
+      "noEndDate": "अन्त्य मिति छैन",
+      "noDates": "कुनै मिति छैन"
+    }
   },
   "activity": {
     "useTemplate": "Use template",
@@ -7649,7 +7753,9 @@
     },
     "inviteNewUser": "नयाँ प्रयोगकर्तालाई निमन्त्रणा गर्नुहोस्",
     "inviteAndAddToRecord": "निमन्त्रणा गर्नुहोस् र रेकर्डमा थप्नुहोस्",
-    "updatedFieldCount": "{fieldsChanged} फिल्ड अद्यावधिक गर्नुभयो | {fieldsChanged} फिल्डहरू अद्यावधिक गर्नुभयो"
+    "updatedFieldCount": "{fieldsChanged} फिल्ड अद्यावधिक गर्नुभयो | {fieldsChanged} फिल्डहरू अद्यावधिक गर्नुभयो",
+    "viewCellHistory": "सेलको इतिहास हेर्नुहोस्",
+    "createWorkspaces": "{count} कार्यक्षेत्र सिर्जना गर्नुहोस्"
   },
   "tooltip": {
     "shiftClickWeekStep": "Hold Shift to step by 1 week",

@@ -109,6 +109,52 @@ export const updateMigrationJobsState = async (
   }
 };
 
+const MIGRATION_JOBS_HELD_UNTIL_KEY = 'NC_MIGRATION_JOBS_HELD_UNTIL';
+
+// Set by a rollout that starts new workers while old app copies still serve:
+// a data migration could break those. It expires, so a failed rollout can't block them for good.
+export const areMigrationJobsHeld = async (): Promise<boolean> => {
+  const row = await Noco.ncMeta.metaGet(
+    RootScopes.ROOT,
+    RootScopes.ROOT,
+    MetaTable.STORE,
+    { key: MIGRATION_JOBS_HELD_UNTIL_KEY },
+  );
+  return Number(row?.value) > Date.now();
+};
+
+export const holdMigrationJobs = async (minutes: number): Promise<number> => {
+  const ncMeta = Noco.ncMeta;
+  const heldUntil = minutes > 0 ? Date.now() + minutes * 60 * 1000 : 0;
+  const condition = { key: MIGRATION_JOBS_HELD_UNTIL_KEY };
+  const data = { value: String(heldUntil) };
+
+  const row = await ncMeta.metaGet(
+    RootScopes.ROOT,
+    RootScopes.ROOT,
+    MetaTable.STORE,
+    condition,
+  );
+  if (row) {
+    await ncMeta.metaUpdate(
+      RootScopes.ROOT,
+      RootScopes.ROOT,
+      MetaTable.STORE,
+      data,
+      condition,
+    );
+  } else {
+    await ncMeta.metaInsert2(
+      RootScopes.ROOT,
+      RootScopes.ROOT,
+      MetaTable.STORE,
+      { ...condition, ...data },
+      true,
+    );
+  }
+  return heldUntil;
+};
+
 export const setMigrationJobsStallInterval = () => {
   // update stall check every 5 mins
   const interval = setInterval(async () => {

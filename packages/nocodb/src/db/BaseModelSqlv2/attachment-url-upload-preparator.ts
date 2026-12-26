@@ -11,6 +11,7 @@ import {
   getFileNameFromUrl,
 } from '~/helpers/attachmentHelpers';
 import { extractProps } from '~/helpers/extractProps';
+import { reportInternalUrlLiteral } from '~/helpers/ssrfSignals';
 
 export class AttachmentUrlUploadPreparator {
   async prepareAttachmentUrlUpload(
@@ -65,6 +66,8 @@ export class AttachmentUrlUploadPreparator {
         attachmentData = await Promise.all(
           attachmentData.map(async (attr) => {
             if (attr.id?.startsWith('temp_')) {
+              // The download runs in a job, which isn't scored.
+              reportInternalUrlLiteral(attr.url);
               const filePaths = constructFilePath(baseModel.context, {
                 columnId: col.id,
                 modelId: baseModel.model.id,

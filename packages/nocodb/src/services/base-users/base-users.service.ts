@@ -53,10 +53,14 @@ export class BaseUsersService {
     context: NcContext,
     param: { baseId: string; mode?: 'full' | 'viewer' },
   ) {
-    const baseUsers = await BaseUser.getUsersList(context, {
-      base_id: param.baseId,
-      mode: param.mode,
-    });
+    // Copies: a cached context shares the list with its other readers, and
+    // this changes the users.
+    const baseUsers = (
+      await BaseUser.getUsersList(context, {
+        base_id: param.baseId,
+        mode: param.mode,
+      })
+    ).map((u) => ({ ...u }));
 
     // Signup with a matching token resets the password, and SSO accounts keep
     // a stale token with no password, so no token may reach the roster.
@@ -140,6 +144,7 @@ export class BaseUsersService {
     }
 
     await this.assertNoExistingMembers(context, param.baseId, emails, ncMeta);
+    await this.assertNoHigherMembers(context, param, emails, ncMeta);
 
     return { emails };
   }
@@ -511,6 +516,47 @@ export class BaseUsersService {
     );
   }
 
+  /**
+   * Refuses to invite members who outrank the inviter. One whose role comes
+   * from the workspace or a team has no base row yet, and the row an invite
+   * writes would override that role.
+   */
+  protected async assertNoHigherMembers(
+    context: NcContext,
+    param: { baseId: string; req: NcRequest },
+    emails: string[],
+    ncMeta = Noco.ncMeta,
+  ) {
+    for (const email of emails) {
+      const user = await User.getByCanonicalEmail(email, ncMeta);
+      if (!user) continue;
+
+      const baseUser = await BaseUser.get(
+        context,
+        param.baseId,
+        user.id,
+        ncMeta,
+      );
+      // An explicit role is never overwritten: the invite reports it instead.
+      if (!baseUser || (baseUser.is_mapped && baseUser.roles)) continue;
+
+      const target = await User.getWithRoles(
+        context,
+        user.id,
+        {
+          user,
+          baseId: param.baseId,
+          workspaceId: context.workspace_id,
+        },
+        ncMeta,
+      );
+
+      if (getProjectRolePower(target) > getProjectRolePower(param.req.user)) {
+        NcError.get(context).forbidden('Insufficient privilege to update user');
+      }
+    }
+  }
+
   protected getInheritedBaseRole({
     base,
     workspaceRole,
@@ -588,6 +634,7 @@ export class BaseUsersService {
       {
         user,
         baseId: param.baseId,
+        workspaceId: base.fk_workspace_id,
       },
       ncMeta,
     );
@@ -596,6 +643,20 @@ export class BaseUsersService {
       NcError.baseUserError(
         `User with id '${param.userId}' doesn't exist in this base`,
       );
+    }
+
+    const reverseOrderedProjectRoles = [...OrderedProjectRoles].reverse();
+    const newRolePower = reverseOrderedProjectRoles.indexOf(
+      param.baseUser.roles as ProjectRoles,
+    );
+
+    // Check if current user has sufficient privilege to assign this role
+    if (newRolePower > getProjectRolePower(param.req.user)) {
+      NcError.forbidden(`Insufficient privilege to assign this role`);
+    }
+
+    if (getProjectRolePower(targetUser) > getProjectRolePower(param.req.user)) {
+      NcError.forbidden(`Insufficient privilege to update user`);
     }
 
     // if old role is owner and there is only one owner then restrict update
@@ -618,19 +679,6 @@ export class BaseUsersService {
         },
         ncMeta,
       );
-    }
-    const reverseOrderedProjectRoles = [...OrderedProjectRoles].reverse();
-    const newRolePower = reverseOrderedProjectRoles.indexOf(
-      param.baseUser.roles as ProjectRoles,
-    );
-
-    // Check if current user has sufficient privilege to assign this role
-    if (newRolePower > getProjectRolePower(param.req.user)) {
-      NcError.forbidden(`Insufficient privilege to assign this role`);
-    }
-
-    if (getProjectRolePower(targetUser) > getProjectRolePower(param.req.user)) {
-      NcError.forbidden(`Insufficient privilege to update user`);
     }
 
     const oldBaseUser = await BaseUser.get(

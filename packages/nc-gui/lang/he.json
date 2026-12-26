@@ -3005,11 +3005,13 @@
       "viaAnAutomation": "דרך אוטומציה",
       "viaButton": "דרך {button}",
       "viaAButton": "דרך כפתור",
-      "filterShowing": "מוצגים {shown} מתוך {total} שינוי שנטען | מוצגים {shown} מתוך {total} שינויים שנטענו",
       "noChangesMatch": "אין שינויים תואמים",
-      "noChangesMatchHint": "אף אחד מהשינויים שנטענו אינו תואם למסנן הזה. טענו שינויים מוקדמים יותר, או נקו את המסנן.",
       "noChangesMatchAll": "אף שינוי אינו תואם למסנן הזה. נקו את המסנן כדי לראות את כולם.",
-      "showAllChanges": "הצג את כל השינויים"
+      "showAllChanges": "הצג את כל השינויים",
+      "noChangesToField": "אין שינויים ב־{field}",
+      "noRecentChangesToField": "אין שינויים אחרונים ב־{field}",
+      "mayHaveOlderChanges": "ייתכן שיש ישנים יותר. {link}",
+      "showingRecentChanges": "מוצגים רק השינויים האחרונים. {link}"
     },
     "appIsReady": "{app} מוכנה",
     "appBuilding": "בונה…",
@@ -4556,7 +4558,13 @@
       "iterate": {
         "listPlaceholder": "בחרו מערך לעבור עליו",
         "listHelp": "בחרו מערך משלב קודם. כל פריט יעובד בזה אחר זה.",
-        "notAList": "נדרשת רשימת פריטים, אבל הערך הזה הוא {kind}."
+        "notAList": "נדרשת רשימת פריטים, אבל הערך הזה הוא {kind}.",
+        "loopOver": "לולאה על",
+        "modeList": "כל פריט ברשימה",
+        "modeCount": "מספר פעמים מסוים",
+        "count": "מספר פעמים",
+        "countPlaceholder": "הקלד מספר או בחר ערך",
+        "countHelp": "עד 4000. המספר הנוכחי הוא מספר הסבב, החל מ־1."
       },
       "originalRun": "ההרצה המקורית",
       "duration": {
@@ -4633,6 +4641,18 @@
           "core_trigger_manual": {
             "text": "{bold}",
             "bold": "ידנית"
+          },
+          "nocodb_trigger_record_created_or_updated": {
+            "text": "רשומה {bold}",
+            "bold": "נוצרת או מתעדכנת"
+          },
+          "nocodb_trigger_field_changed": {
+            "text": "השדה {bold}",
+            "bold": "משתנה"
+          },
+          "nocodb_trigger_workflow_completed": {
+            "text": "זרימת עבודה אחרת {bold}",
+            "bold": "מסתיימת"
           }
         },
         "groups": {
@@ -4755,7 +4775,12 @@
           "fields": "שדות",
           "meta": "שדות מערכת",
           "other": "אחר"
-        }
+        },
+        "iterateHint": "כדי להשתמש בשדות של כל פריט בנפרד, הוסף שלב איטרציה.",
+        "baseVariables": "משתני הבסיס",
+        "noBaseVariables": "אין עדיין משתני בסיס",
+        "addBaseVariables": "הוסף אותם בהגדרות הבסיס",
+        "secret": "סוד"
       },
       "replayRun": "הפעלה חוזרת",
       "replayRunHint": "מציג שלב אחר שלב איך ההרצה הזו התנהלה. שום דבר לא רץ שוב.",
@@ -4852,7 +4877,32 @@
           "months": "חודשים",
           "years": "שנים"
         }
-      }
+      },
+      "runBy": "הורץ על ידי",
+      "ownRunsOnly": "כאן מוצגות רק הרצות שהתחלת בעצמך",
+      "calledRun": {
+        "runOf": "הרצה של {workflow}",
+        "waitingFor": "ממתין ל־{workflow} (פג בשעה {time})",
+        "calledBy": "נקרא על ידי {workflow}",
+        "anotherWorkflow": "זרימת עבודה אחרת"
+      },
+      "listRecords": {
+        "returnSingle": "החזר רק את הרשומה הראשונה",
+        "returnSingleDesc": "השלבים הבאים משתמשים בשדות שלה ישירות במקום ברשימה"
+      },
+      "fieldChanged": {
+        "hint": "טריגר זה יופעל כאשר הערך ישתנה מאחד מערכי ״מ־״ לאחד מערכי ״אל״. הוא עוקב אחר שדה אחד.",
+        "fromAnyOf": "מכל אחד מ־",
+        "toAnyOf": "אל אחד מ־",
+        "selectValues": "-- בחר ערכים --",
+        "noSupportedFields": "בטבלה זו אין שדות מסוג בחירה יחידה, תיבת סימון או דירוג.",
+        "empty": "ריק",
+        "checked": "מסומן",
+        "unchecked": "לא מסומן",
+        "noRating": "אין דירוג",
+        "stars": "{count} כוכב | {count} כוכבים"
+      },
+      "respondNeedsWaitingWebhook": "משיב רק כאשר הטריגר הוא ״כאשר נקרא על ידי זרימת עבודה אחרת״, או ״כאשר מתקבל webhook״ עם ״המתן לתשובה״ מופעל."
     },
     "xAxis": "ציר X",
     "yAxisLeft": "ציר Y (שמאל)",
@@ -7289,7 +7339,61 @@
     "noDataToShow": "אין נתונים להצגה",
     "noTextWidgetSelected": "לא נבחר יישומון טקסט",
     "scriptDocs": "תיעוד סקריפטים",
-    "notFound": "לא נמצא"
+    "notFound": "לא נמצא",
+    "uploadNFiles": "העלאת {count} קובץ | העלאת {count} קבצים",
+    "vaultPermissionOrgAdmins": "בעלים ומנהלי הארגון",
+    "licenseHealth": {
+      "checkNow": "בדוק עכשיו",
+      "pendingTitle": "בדיקת הרישיון ממתינה",
+      "pendingBody": "לא ניתן להגיע לשרת הרישיונות מאז {time}. הכול ממשיך לעבוד בזמן ש־NocoDB מנסה שוב כל שעה.",
+      "pendingBodyNoTime": "לא ניתן להגיע לשרת הרישיונות. הכול ממשיך לעבוד בזמן ש־NocoDB מנסה שוב כל שעה.",
+      "neededTitle": "נדרשת בדיקת רישיון",
+      "neededBody": "אפשר גישה יוצאת אל {host}. תכונות Enterprise יושהו בתאריך {time} אם הוא יישאר בלתי נגיש.",
+      "pausedTitle": "תכונות Enterprise הושהו",
+      "pausedBody": "לא בוצעה בדיקת רישיון כבר יומיים. הרישיון והנתונים שלך בטוחים; התכונות יחזרו בבדיקה המוצלחת הבאה.",
+      "panelTitle": "בדיקת רישיון תקופתית",
+      "healthy": "תקין",
+      "retrying": "מנסה שוב",
+      "paused": "מושהה",
+      "lastSuccess": "ההצלחה האחרונה",
+      "nextAttempt": "הניסיון הבא",
+      "featuresOnUntil": "התכונות יישארו פעילות עד",
+      "server": "שרת רישיונות"
+    },
+    "removeWorkspaceName": "הסרת {name}",
+    "removeInvalidWorkspaceName": "הסרת {name}. {error}",
+    "ssoInvitedUsersOnly": "משתמשים מוזמנים בלבד",
+    "thisDevice": "מכשיר זה",
+    "webSession": "ווב",
+    "switchView": "החלפת תצוגה",
+    "tabNavigation": "ניווט בלשוניות",
+    "webhookDelivery": "מסירה",
+    "webhookRetries": "ניסיונות חוזרים בעת כשל",
+    "webhookRetryInterval": "שניות בין הניסיונות",
+    "webhookTimeout": "פסק זמן (שניות)",
+    "useTodaysDate": "שימוש בתאריך של היום",
+    "summarizeColumns": "סיכום עמודות",
+    "splitMultipleValuesIntoGroups": "פיצול ערכים מרובים לקבוצות נפרדות",
+    "sortOptionOrder": "סדר האפשרויות",
+    "searchLevel": "רמת החיפוש",
+    "whoCanImport": "מי יכול לייבא",
+    "resetConnectionPassword": "איפוס סיסמה",
+    "viewCode": "הצגת הקוד",
+    "sortByLeastUtilized": "מיון לפי הניצול הנמוך ביותר",
+    "trustedIndustriesLine1": "זוכה לאמון בביטחון, בפיננסים,",
+    "trustedIndustriesLine2": "בבריאות ובחברות ציבוריות",
+    "viewSource": "הצגת המקור",
+    "textWidget": "ווידג'ט טקסט",
+    "viewScript": "הצגת הסקריפט",
+    "timelineRecordsPanel": {
+      "hiddenCount": "{count} רשומה ללא תאריך התחלה או סיום אינה מופיעה בציר הזמן | {count} רשומות ללא תאריך התחלה או סיום אינן מופיעות בציר הזמן",
+      "withoutDates": "בלי תאריכים",
+      "withDates": "עם תאריכים",
+      "allRecords": "כל הרשומות",
+      "noStartDate": "אין תאריך התחלה",
+      "noEndDate": "אין תאריך סיום",
+      "noDates": "ללא תאריכים"
+    }
   },
   "activity": {
     "useTemplate": "השתמש בתבנית",
@@ -7652,7 +7756,9 @@
     },
     "inviteNewUser": "הזמנת משתמש חדש",
     "inviteAndAddToRecord": "הזמנה והוספה לרשומה",
-    "updatedFieldCount": "עדכן {fieldsChanged} שדה | עדכן {fieldsChanged} שדות"
+    "updatedFieldCount": "עדכן {fieldsChanged} שדה | עדכן {fieldsChanged} שדות",
+    "viewCellHistory": "הצגת היסטוריית התא",
+    "createWorkspaces": "יצירת {count} מרחבי עבודה"
   },
   "tooltip": {
     "shiftClickWeekStep": "החזק את מקש Shift כדי לעבור שבוע אחר שבוע",

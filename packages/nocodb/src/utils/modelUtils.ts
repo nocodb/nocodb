@@ -35,6 +35,25 @@ export function stringifyMetaProp(
   }
 }
 
+/**
+ * Drops a `meta.icon` that isn't a string: the UI's icon library renders an
+ * object as raw HTML. Not for columns, where a rating's icon is an object.
+ */
+export function dropNonStringIcon<T extends { meta?: any }>(model: T): T {
+  let meta: any = model?.meta;
+  try {
+    // Reads may decode more than once, so a twice-encoded meta counts too.
+    while (typeof meta === 'string') meta = JSON.parse(meta);
+  } catch {
+    return model;
+  }
+  if (meta?.icon == null || typeof meta.icon === 'string') return model;
+
+  const { icon: _, ...rest } = meta;
+  model.meta = typeof model.meta === 'string' ? JSON.stringify(rest) : rest;
+  return model;
+}
+
 export function prepareForDb(model: any, props: string | string[] = 'meta') {
   if (!model) return model;
 

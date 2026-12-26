@@ -3003,11 +3003,13 @@
       "viaAnAutomation": "printr-o automatizare",
       "viaButton": "prin {button}",
       "viaAButton": "printr-un buton",
-      "filterShowing": "Se afișează {shown} din {total} modificare încărcată | Se afișează {shown} din {total} modificări încărcate",
       "noChangesMatch": "Nicio modificare nu corespunde",
-      "noChangesMatchHint": "Niciuna dintre modificările încărcate nu corespunde acestui filtru. Încarcă modificări anterioare sau șterge filtrul.",
       "noChangesMatchAll": "Nicio modificare nu corespunde acestui filtru. Șterge filtrul pentru a le vedea pe toate.",
-      "showAllChanges": "Afișează toate modificările"
+      "showAllChanges": "Afișează toate modificările",
+      "noChangesToField": "Nicio modificare la {field}",
+      "noRecentChangesToField": "Nicio modificare recentă la {field}",
+      "mayHaveOlderChanges": "Pot exista și mai vechi. {link}",
+      "showingRecentChanges": "Se afișează doar modificările recente. {link}"
     },
     "appIsReady": "{app} este gata",
     "appBuilding": "Se compilează…",
@@ -4543,7 +4545,13 @@
       "iterate": {
         "listPlaceholder": "Selectează un tablou de parcurs",
         "listHelp": "Selectează un tablou dintr-un pas anterior. Fiecare element va fi procesat pe rând.",
-        "notAList": "Are nevoie de o listă de elemente, dar această valoare este {kind}."
+        "notAList": "Are nevoie de o listă de elemente, dar această valoare este {kind}.",
+        "loopOver": "Parcurge",
+        "modeList": "Fiecare element dintr-o listă",
+        "modeCount": "De un anumit număr de ori",
+        "count": "Număr de repetări",
+        "countPlaceholder": "Scrie un număr sau selectează o valoare",
+        "countHelp": "Până la 4000. Numărul curent este numărul trecerii, începând de la 1."
       },
       "originalRun": "rularea originală",
       "duration": {
@@ -4620,6 +4628,18 @@
           "core_trigger_manual": {
             "text": "{bold}",
             "bold": "Manual"
+          },
+          "nocodb_trigger_record_created_or_updated": {
+            "text": "O înregistrare {bold}",
+            "bold": "este creată sau actualizată"
+          },
+          "nocodb_trigger_field_changed": {
+            "text": "Câmpul {bold}",
+            "bold": "se schimbă"
+          },
+          "nocodb_trigger_workflow_completed": {
+            "text": "Alt workflow {bold}",
+            "bold": "se finalizează"
           }
         },
         "groups": {
@@ -4742,7 +4762,11 @@
           "fields": "Câmpuri",
           "meta": "Câmpuri de sistem",
           "other": "Altele"
-        }
+        },
+        "iterateHint": "Pentru a folosi câmpurile fiecărui element pe rând, adaugă un pas Iterează.",
+        "baseVariables": "Variabilele bazei",
+        "noBaseVariables": "Încă nu există variabile ale bazei",
+        "addBaseVariables": "Adaugă-le în setările bazei"
       },
       "replayRun": "Redă",
       "replayRunHint": "Arată pas cu pas cum a decurs această rulare. Nimic nu se execută din nou.",
@@ -4839,7 +4863,32 @@
           "months": "Luni",
           "years": "Ani"
         }
-      }
+      },
+      "runBy": "Rulat de",
+      "ownRunsOnly": "Aici apar doar execuțiile pornite de tine",
+      "calledRun": {
+        "runOf": "Execuție a {workflow}",
+        "waitingFor": "Se așteaptă {workflow} (expiră la {time})",
+        "calledBy": "Apelat de {workflow}",
+        "anotherWorkflow": "alt workflow"
+      },
+      "listRecords": {
+        "returnSingle": "Returnează doar prima înregistrare",
+        "returnSingleDesc": "Pașii următori folosesc direct câmpurile acesteia în loc de o listă"
+      },
+      "fieldChanged": {
+        "hint": "Acest declanșator se va activa când valoarea se schimbă din oricare dintre valorile De la în oricare dintre valorile Către. Urmărește un singur câmp.",
+        "fromAnyOf": "Din oricare dintre",
+        "toAnyOf": "Către oricare dintre",
+        "selectValues": "-- Selectează valorile --",
+        "noSupportedFields": "Acest tabel nu are câmpuri de tip selecție unică, casetă de bifare sau evaluare.",
+        "empty": "Gol",
+        "checked": "Bifat",
+        "unchecked": "Nebifat",
+        "noRating": "Fără evaluare",
+        "stars": "{count} stea | {count} stele"
+      },
+      "respondNeedsWaitingWebhook": "Răspunde doar când declanșatorul este „Când este apelat de alt workflow” sau „Când se primește un webhook” cu „Așteaptă răspunsul” activat."
     },
     "xAxis": "Axa X",
     "yAxisLeft": "Axa Y (stânga)",
@@ -7259,7 +7308,60 @@
     "noDataToShow": "Nu există date de afișat",
     "noTextWidgetSelected": "Niciun widget de text selectat",
     "scriptDocs": "Documentația scripturilor",
-    "notFound": "Nu a fost găsit"
+    "notFound": "Nu a fost găsit",
+    "uploadNFiles": "Încarcă {count} fișier | Încarcă {count} fișiere",
+    "vaultPermissionOrgAdmins": "Proprietarii și administratorii organizației",
+    "licenseHealth": {
+      "checkNow": "Verifică acum",
+      "pendingTitle": "Verificarea licenței în așteptare",
+      "pendingBody": "Serverul de licențe este inaccesibil de la {time}. Totul continuă să funcționeze, iar NocoDB reîncearcă în fiecare oră.",
+      "pendingBodyNoTime": "Serverul de licențe este inaccesibil. Totul continuă să funcționeze, iar NocoDB reîncearcă în fiecare oră.",
+      "neededTitle": "Este necesară verificarea licenței",
+      "neededBody": "Permite accesul de ieșire către {host}. Funcțiile Enterprise vor fi suspendate pe {time} dacă rămâne inaccesibil.",
+      "pausedTitle": "Funcții Enterprise suspendate",
+      "pausedBody": "Licența nu a fost verificată de 2 zile. Licența și datele tale sunt în siguranță; funcțiile revin la următoarea verificare reușită.",
+      "panelTitle": "Verificarea licenței",
+      "healthy": "În regulă",
+      "retrying": "Se reîncearcă",
+      "paused": "Suspendat",
+      "lastSuccess": "Ultima reușită",
+      "nextAttempt": "Următoarea încercare",
+      "featuresOnUntil": "Funcțiile rămân active până la",
+      "server": "Server de licențe"
+    },
+    "removeWorkspaceName": "Elimină {name}",
+    "removeInvalidWorkspaceName": "Elimină {name}. {error}",
+    "ssoInvitedUsersOnly": "Doar utilizatorii invitați",
+    "thisDevice": "Acest dispozitiv",
+    "switchView": "Schimbă vizualizarea",
+    "tabNavigation": "Navigare cu file",
+    "webhookDelivery": "Livrare",
+    "webhookRetries": "Reîncercări la eșec",
+    "webhookRetryInterval": "Secunde între reîncercări",
+    "webhookTimeout": "Timp de expirare (secunde)",
+    "useTodaysDate": "Folosește data de azi",
+    "summarizeColumns": "Rezumă coloanele",
+    "splitMultipleValuesIntoGroups": "Împarte valorile multiple în grupuri separate",
+    "sortOptionOrder": "Ordinea opțiunilor",
+    "searchLevel": "Nivel de căutare",
+    "whoCanImport": "Cine poate importa",
+    "resetConnectionPassword": "Resetează parola",
+    "viewCode": "Vezi codul",
+    "sortByLeastUtilized": "Sortează după cea mai mică utilizare",
+    "trustedIndustriesLine1": "Ales în apărare, finanțe,",
+    "trustedIndustriesLine2": "sănătate și companii cotate la bursă",
+    "viewSource": "Vezi sursa",
+    "textWidget": "Widget text",
+    "viewScript": "Vezi scriptul",
+    "timelineRecordsPanel": {
+      "hiddenCount": "{count} înregistrare fără dată de început sau de sfârșit nu apare în cronologie | {count} înregistrări fără dată de început sau de sfârșit nu apar în cronologie",
+      "withoutDates": "Fără date calendaristice",
+      "withDates": "Cu date calendaristice",
+      "allRecords": "Toate înregistrările",
+      "noStartDate": "Fără dată de început",
+      "noEndDate": "Fără dată de sfârșit",
+      "noDates": "Nicio dată calendaristică"
+    }
   },
   "activity": {
     "useTemplate": "Folosește șablon",
@@ -7619,7 +7721,9 @@
     },
     "inviteNewUser": "Invită un utilizator nou",
     "inviteAndAddToRecord": "Invită și adaugă la înregistrare",
-    "updatedFieldCount": "a actualizat {fieldsChanged} câmp | a actualizat {fieldsChanged} câmpuri"
+    "updatedFieldCount": "a actualizat {fieldsChanged} câmp | a actualizat {fieldsChanged} câmpuri",
+    "viewCellHistory": "Vezi istoricul celulei",
+    "createWorkspaces": "Creează {count} spații de lucru"
   },
   "tooltip": {
     "shiftClickWeekStep": "Țineți treapta la pas cu 1 săptămână",

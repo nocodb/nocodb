@@ -3004,11 +3004,13 @@
       "viaAnAutomation": "através de uma automatização",
       "viaButton": "através de {button}",
       "viaAButton": "através de um botão",
-      "filterShowing": "A mostrar {shown} de {total} alteração carregada | A mostrar {shown} de {total} alterações carregadas",
       "noChangesMatch": "Nenhuma alteração corresponde",
-      "noChangesMatchHint": "Nenhuma das alterações carregadas corresponde a este filtro. Carregue alterações anteriores ou limpe o filtro.",
       "noChangesMatchAll": "Nenhuma das alterações corresponde a este filtro. Limpe o filtro para as ver todas.",
-      "showAllChanges": "Mostrar todas as alterações"
+      "showAllChanges": "Mostrar todas as alterações",
+      "noChangesToField": "Sem alterações em {field}",
+      "noRecentChangesToField": "Sem alterações recentes em {field}",
+      "mayHaveOlderChanges": "Podem existir outras mais antigas. {link}",
+      "showingRecentChanges": "A mostrar apenas as alterações recentes. {link}"
     },
     "appIsReady": "{app} está pronta",
     "appBuilding": "A compilar…",
@@ -4552,7 +4554,13 @@
       "iterate": {
         "listPlaceholder": "Selecione um array para percorrer",
         "listHelp": "Selecione um array de um passo anterior. Cada elemento será processado sequencialmente.",
-        "notAList": "Precisa de uma lista de elementos, mas este valor é {kind}."
+        "notAList": "Precisa de uma lista de elementos, mas este valor é {kind}.",
+        "loopOver": "Percorrer",
+        "modeList": "Cada item de uma lista",
+        "modeCount": "Um número de vezes",
+        "count": "Número de vezes",
+        "countPlaceholder": "Escreva um número ou selecione um valor",
+        "countHelp": "Até 4000. O número atual é o número da passagem, a partir de 1."
       },
       "originalRun": "a execução original",
       "duration": {
@@ -4629,6 +4637,18 @@
           "core_trigger_manual": {
             "text": "{bold}",
             "bold": "Manualmente"
+          },
+          "nocodb_trigger_record_created_or_updated": {
+            "text": "Um registro {bold}",
+            "bold": "é criado ou atualizado"
+          },
+          "nocodb_trigger_field_changed": {
+            "text": "O campo {bold}",
+            "bold": "muda"
+          },
+          "nocodb_trigger_workflow_completed": {
+            "text": "Outro workflow {bold}",
+            "bold": "termina"
           }
         },
         "groups": {
@@ -4751,7 +4771,12 @@
           "fields": "Campos",
           "meta": "Campos do sistema",
           "other": "Outro"
-        }
+        },
+        "iterateHint": "Para usar os campos de cada item um de cada vez, adicione um passo Iterar.",
+        "baseVariables": "Variáveis da base",
+        "noBaseVariables": "Ainda não há variáveis da base",
+        "addBaseVariables": "Adicione-as nas definições da base",
+        "secret": "Segredo"
       },
       "replayRun": "Reproduzir",
       "replayRunHint": "Mostra como correu esta execução, passo a passo. Nada é executado de novo.",
@@ -4848,7 +4873,32 @@
           "months": "Meses",
           "years": "Anos"
         }
-      }
+      },
+      "runBy": "Executado por",
+      "ownRunsOnly": "Aqui só são mostradas as execuções que iniciou",
+      "calledRun": {
+        "runOf": "Execução de {workflow}",
+        "waitingFor": "À espera de {workflow} (expira às {time})",
+        "calledBy": "Chamado por {workflow}",
+        "anotherWorkflow": "outro workflow"
+      },
+      "listRecords": {
+        "returnSingle": "Devolver apenas o primeiro registro",
+        "returnSingleDesc": "Os passos seguintes usam os campos dele diretamente em vez de uma lista"
+      },
+      "fieldChanged": {
+        "hint": "Este acionador é despoletado quando o valor muda de qualquer um dos valores De para qualquer um dos valores Para. Monitoriza apenas um campo.",
+        "fromAnyOf": "De qualquer um de",
+        "toAnyOf": "Para qualquer um de",
+        "selectValues": "-- Selecionar valores --",
+        "noSupportedFields": "Esta tabela não tem campos de seleção única, caixa de seleção ou avaliação.",
+        "empty": "Vazio",
+        "checked": "Marcado",
+        "unchecked": "Desmarcado",
+        "noRating": "Sem avaliação",
+        "stars": "{count} estrela | {count} estrelas"
+      },
+      "respondNeedsWaitingWebhook": "Só responde quando o acionador é «Quando chamado por outro workflow» ou «Quando um webhook é recebido» com «Aguardar resposta» ativado."
     },
     "xAxis": "Eixo X",
     "yAxisLeft": "Eixo Y (esquerda)",
@@ -7280,7 +7330,60 @@
     "noDataToShow": "Sem dados para mostrar",
     "noTextWidgetSelected": "Nenhum widget de texto selecionado",
     "scriptDocs": "Documentação dos scripts",
-    "notFound": "Não encontrado"
+    "notFound": "Não encontrado",
+    "uploadNFiles": "Carregar {count} ficheiro | Carregar {count} ficheiros",
+    "vaultPermissionOrgAdmins": "Proprietários e administradores da organização",
+    "licenseHealth": {
+      "checkNow": "Verificar agora",
+      "pendingTitle": "Verificação de licença pendente",
+      "pendingBody": "Não foi possível contactar o servidor de licenças desde {time}. Tudo continua a funcionar enquanto o NocoDB tenta novamente a cada hora.",
+      "pendingBodyNoTime": "Não foi possível contactar o servidor de licenças. Tudo continua a funcionar enquanto o NocoDB tenta novamente a cada hora.",
+      "neededTitle": "É necessário verificar a licença",
+      "neededBody": "Permita o acesso de saída a {host}. As funcionalidades Enterprise serão suspensas a {time} se continuar inacessível.",
+      "pausedTitle": "Funcionalidades Enterprise suspensas",
+      "pausedBody": "Sem registo de licença há 2 dias. A sua licença e os seus dados estão seguros; as funcionalidades voltam na próxima verificação bem-sucedida.",
+      "panelTitle": "Registo de licença",
+      "healthy": "Em bom estado",
+      "retrying": "A tentar novamente",
+      "paused": "Em pausa",
+      "lastSuccess": "Última verificação bem-sucedida",
+      "nextAttempt": "Próxima tentativa",
+      "featuresOnUntil": "Funcionalidades ativas até",
+      "server": "Servidor de licenças"
+    },
+    "removeWorkspaceName": "Remover {name}",
+    "removeInvalidWorkspaceName": "Remover {name}. {error}",
+    "ssoInvitedUsersOnly": "Apenas utilizadores convidados",
+    "thisDevice": "Este dispositivo",
+    "switchView": "Mudar de vista",
+    "tabNavigation": "Navegação por separadores",
+    "webhookDelivery": "Entrega",
+    "webhookRetries": "Novas tentativas em caso de falha",
+    "webhookRetryInterval": "Segundos entre tentativas",
+    "webhookTimeout": "Tempo limite (segundos)",
+    "useTodaysDate": "Usar a data de hoje",
+    "summarizeColumns": "Resumir colunas",
+    "splitMultipleValuesIntoGroups": "Dividir os valores múltiplos em grupos individuais",
+    "sortOptionOrder": "Ordem das opções",
+    "searchLevel": "Nível de pesquisa",
+    "whoCanImport": "Quem pode importar",
+    "resetConnectionPassword": "Repor palavra-passe",
+    "viewCode": "Ver código",
+    "sortByLeastUtilized": "Ordenar por menor utilização",
+    "trustedIndustriesLine1": "Com a confiança da defesa, das finanças,",
+    "trustedIndustriesLine2": "da saúde e de empresas cotadas em bolsa",
+    "viewSource": "Ver código-fonte",
+    "textWidget": "Widget de texto",
+    "viewScript": "Ver script",
+    "timelineRecordsPanel": {
+      "hiddenCount": "{count} registro sem data de início ou de fim não está no cronograma | {count} registros sem data de início ou de fim não estão no cronograma",
+      "withoutDates": "Sem datas",
+      "withDates": "Com datas",
+      "allRecords": "Todos os registros",
+      "noStartDate": "Sem data de início",
+      "noEndDate": "Sem data de fim",
+      "noDates": "Nenhuma data"
+    }
   },
   "activity": {
     "useTemplate": "Usar modelo",
@@ -7643,7 +7746,9 @@
     },
     "inviteNewUser": "Convidar um novo utilizador",
     "inviteAndAddToRecord": "Convidar e adicionar ao registo",
-    "updatedFieldCount": "atualizou {fieldsChanged} campo | atualizou {fieldsChanged} campos"
+    "updatedFieldCount": "atualizou {fieldsChanged} campo | atualizou {fieldsChanged} campos",
+    "viewCellHistory": "Ver histórico da célula",
+    "createWorkspaces": "Criar {count} espaços de trabalho"
   },
   "tooltip": {
     "shiftClickWeekStep": "Segure Shift para passo em 1 semana",

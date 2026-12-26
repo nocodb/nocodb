@@ -22,7 +22,7 @@ const workspaceStore = useWorkspace()
 
 const { activeWorkspace } = storeToRefs(workspaceStore)
 
-const { isEEFeatureBlocked, isPaymentEnabled, activePlanTitle } = useEeConfig()
+const { isEEFeatureBlocked, isPaymentEnabled, activePlanTitle, isPlanResolved } = useEeConfig()
 
 const { isWhiteLabelled, faviconUrl, productName } = useBranding()
 
@@ -202,7 +202,8 @@ watch(
         no-close-inset
       />
 
-      <div v-if="!isPaneAllowed || !workspaceId" class="flex-1 min-h-0 flex items-center justify-center">
+      <!-- Until the plan loads, plan gates read open and a paid pane would fetch into a 403. -->
+      <div v-if="!isPaneAllowed || !workspaceId || !isPlanResolved" class="flex-1 min-h-0 flex items-center justify-center">
         <GeneralLoader size="xlarge" />
       </div>
 

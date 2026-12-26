@@ -3004,11 +3004,13 @@
       "viaAnAutomation": "តាមរយៈស្វ័យប្រវត្តិកម្ម",
       "viaButton": "តាមរយៈ {button}",
       "viaAButton": "តាមរយៈប៊ូតុង",
-      "filterShowing": "កំពុងបង្ហាញ {shown} ក្នុងចំណោម {total} ការផ្លាស់ប្ដូរដែលបានផ្ទុក | កំពុងបង្ហាញ {shown} ក្នុងចំណោម {total} ការផ្លាស់ប្ដូរដែលបានផ្ទុក",
       "noChangesMatch": "គ្មានការផ្លាស់ប្ដូរដែលត្រូវគ្នា",
-      "noChangesMatchHint": "គ្មានការផ្លាស់ប្ដូរដែលបានផ្ទុកណាមួយត្រូវនឹងតម្រងនេះទេ។ ផ្ទុកការផ្លាស់ប្ដូរមុន ឬសម្អាតតម្រង។",
       "noChangesMatchAll": "គ្មានការផ្លាស់ប្ដូរណាមួយត្រូវនឹងតម្រងនេះទេ។ សម្អាតតម្រងដើម្បីមើលទាំងអស់។",
-      "showAllChanges": "បង្ហាញការផ្លាស់ប្ដូរទាំងអស់"
+      "showAllChanges": "បង្ហាញការផ្លាស់ប្ដូរទាំងអស់",
+      "noChangesToField": "គ្មានការផ្លាស់ប្ដូរក្នុង {field} ទេ",
+      "noRecentChangesToField": "គ្មានការផ្លាស់ប្ដូរថ្មីៗក្នុង {field} ទេ",
+      "mayHaveOlderChanges": "អាចមានរបស់ចាស់ជាងនេះ។ {link}",
+      "showingRecentChanges": "បង្ហាញតែការផ្លាស់ប្ដូរថ្មីៗប៉ុណ្ណោះ។ {link}"
     },
     "appIsReady": "{app} រួចរាល់ហើយ",
     "appBuilding": "កំពុងស្ថាបនា…",
@@ -4534,7 +4536,13 @@
       "iterate": {
         "listPlaceholder": "ជ្រើសរើសអារេដើម្បីធ្វើឡើងវិញ",
         "listHelp": "ជ្រើសរើសអារេពីជំហានមុន។ ធាតុនីមួយៗនឹងត្រូវដំណើរការតាមលំដាប់។",
-        "notAList": "ត្រូវការបញ្ជីធាតុ ប៉ុន្តែតម្លៃនេះគឺ {kind}។"
+        "notAList": "ត្រូវការបញ្ជីធាតុ ប៉ុន្តែតម្លៃនេះគឺ {kind}។",
+        "loopOver": "ធ្វើរង្វិលជុំលើ",
+        "modeList": "ធាតុនីមួយៗក្នុងបញ្ជី",
+        "modeCount": "ចំនួនដងជាក់លាក់",
+        "count": "ចំនួនដង",
+        "countPlaceholder": "វាយបញ្ចូលលេខ ឬជ្រើសតម្លៃមួយ",
+        "countHelp": "អតិបរមា 4000។ លេខបច្ចុប្បន្នគឺលេខជុំ ចាប់ពី 1។"
       },
       "originalRun": "ការដំណើរការដើម",
       "duration": {
@@ -4611,6 +4619,18 @@
           "core_trigger_manual": {
             "text": "{bold}",
             "bold": "ដោយដៃ"
+          },
+          "nocodb_trigger_record_created_or_updated": {
+            "text": "កំណត់ត្រា {bold}",
+            "bold": "ត្រូវបានបង្កើត ឬធ្វើបច្ចុប្បន្នភាព"
+          },
+          "nocodb_trigger_field_changed": {
+            "text": "វាល {bold}",
+            "bold": "ផ្លាស់ប្ដូរ"
+          },
+          "nocodb_trigger_workflow_completed": {
+            "text": "Workflow ផ្សេងទៀត {bold}",
+            "bold": "បញ្ចប់"
           }
         },
         "groups": {
@@ -4732,7 +4752,12 @@
           "fields": "វាល",
           "meta": "វាលប្រព័ន្ធ",
           "other": "ផ្សេងទៀត"
-        }
+        },
+        "iterateHint": "ដើម្បីប្រើវាលរបស់ធាតុនីមួយៗម្ដងមួយ សូមបន្ថែមជំហានរង្វិលជុំ។",
+        "baseVariables": "អថេររបស់ Base",
+        "noBaseVariables": "មិនទាន់មានអថេររបស់ Base ទេ",
+        "addBaseVariables": "បន្ថែមវានៅក្នុងការកំណត់ Base",
+        "secret": "សម្ងាត់"
       },
       "replayRun": "ចាក់ឡើងវិញ",
       "replayRunHint": "បង្ហាញពីរបៀបដែលការដំណើរការនេះបានទៅ ជាជំហានៗ។ គ្មានអ្វីដំណើរការឡើងវិញទេ។",
@@ -4829,7 +4854,32 @@
           "months": "ខែ",
           "years": "ឆ្នាំ"
         }
-      }
+      },
+      "runBy": "ដំណើរការដោយ",
+      "ownRunsOnly": "នៅទីនេះបង្ហាញតែការដំណើរការដែលអ្នកបានចាប់ផ្ដើមប៉ុណ្ណោះ",
+      "calledRun": {
+        "runOf": "ការដំណើរការរបស់ {workflow}",
+        "waitingFor": "កំពុងរង់ចាំ {workflow} (អស់ពេលនៅ {time})",
+        "calledBy": "ហៅដោយ {workflow}",
+        "anotherWorkflow": "Workflow ផ្សេងទៀត"
+      },
+      "listRecords": {
+        "returnSingle": "ត្រឡប់តែកំណត់ត្រាដំបូងប៉ុណ្ណោះ",
+        "returnSingleDesc": "ជំហានបន្តបន្ទាប់ប្រើវាលរបស់វាដោយផ្ទាល់ ជំនួសឱ្យបញ្ជី"
+      },
+      "fieldChanged": {
+        "hint": "ទ្រីហ្គ័រនេះនឹងដំណើរការ នៅពេលតម្លៃប្ដូរពីតម្លៃណាមួយក្នុងក្រុម ពី ទៅតម្លៃណាមួយក្នុងក្រុម ទៅ។ វាឃ្លាំមើលវាលតែមួយ។",
+        "fromAnyOf": "ពីតម្លៃណាមួយក្នុងចំណោម",
+        "toAnyOf": "ទៅតម្លៃណាមួយក្នុងចំណោម",
+        "selectValues": "-- ជ្រើសតម្លៃ --",
+        "noSupportedFields": "តារាងនេះគ្មានវាលប្រភេទជ្រើសតែមួយ ប្រអប់ធីក ឬការវាយតម្លៃទេ។",
+        "empty": "ទទេ",
+        "checked": "បានធីក",
+        "unchecked": "មិនបានធីក",
+        "noRating": "គ្មានការវាយតម្លៃ",
+        "stars": "{count} ផ្កាយ | {count} ផ្កាយ"
+      },
+      "respondNeedsWaitingWebhook": "ឆ្លើយតបតែនៅពេលទ្រីហ្គ័រជា “នៅពេលត្រូវបានហៅដោយ Workflow ផ្សេងទៀត” ឬ “នៅពេលទទួលបាន webhook” ដែលបើក “រង់ចាំការឆ្លើយតប”។"
     },
     "xAxis": "អ័ក្ស X",
     "yAxisLeft": "អ័ក្ស Y (ឆ្វេង)",
@@ -7210,7 +7260,61 @@
     "noDataToShow": "គ្មានទិន្នន័យដើម្បីបង្ហាញ",
     "noTextWidgetSelected": "មិនបានជ្រើសរើសធាតុអត្ថបទ",
     "scriptDocs": "ឯកសារស្គ្រីប",
-    "notFound": "រកមិនឃើញ"
+    "notFound": "រកមិនឃើញ",
+    "uploadNFiles": "ផ្ទុកឡើង {count} ឯកសារ | ផ្ទុកឡើង {count} ឯកសារ",
+    "vaultPermissionOrgAdmins": "ម្ចាស់ និងអ្នកគ្រប់គ្រងអង្គភាព",
+    "licenseHealth": {
+      "checkNow": "ពិនិត្យឥឡូវនេះ",
+      "pendingTitle": "ការពិនិត្យអាជ្ញាបណ្ណកំពុងរង់ចាំ",
+      "pendingBody": "មិនអាចភ្ជាប់ទៅម៉ាស៊ីនមេអាជ្ញាបណ្ណតាំងពី {time}។ អ្វីៗនៅតែដំណើរការ ខណៈ NocoDB ព្យាយាមម្ដងទៀតរៀងរាល់ម៉ោង។",
+      "pendingBodyNoTime": "មិនអាចភ្ជាប់ទៅម៉ាស៊ីនមេអាជ្ញាបណ្ណ។ អ្វីៗនៅតែដំណើរការ ខណៈ NocoDB ព្យាយាមម្ដងទៀតរៀងរាល់ម៉ោង។",
+      "neededTitle": "ត្រូវការពិនិត្យអាជ្ញាបណ្ណ",
+      "neededBody": "សូមអនុញ្ញាតការចូលប្រើចេញទៅ {host}។ ប្រសិនបើនៅតែមិនអាចភ្ជាប់បាន មុខងារ Enterprise នឹងត្រូវផ្អាកនៅ {time}។",
+      "pausedTitle": "មុខងារ Enterprise ត្រូវបានផ្អាក",
+      "pausedBody": "មិនមានការពិនិត្យអាជ្ញាបណ្ណអស់រយៈពេល 2 ថ្ងៃ។ អាជ្ញាបណ្ណ និងទិន្នន័យរបស់អ្នកមានសុវត្ថិភាព មុខងារនឹងត្រឡប់មកវិញនៅពេលពិនិត្យជោគជ័យបន្ទាប់។",
+      "panelTitle": "ការពិនិត្យអាជ្ញាបណ្ណ",
+      "healthy": "ប្រក្រតី",
+      "retrying": "កំពុងព្យាយាមម្ដងទៀត",
+      "paused": "បានផ្អាក",
+      "lastSuccess": "ជោគជ័យចុងក្រោយ",
+      "nextAttempt": "ការព្យាយាមបន្ទាប់",
+      "featuresOnUntil": "មុខងារនៅតែដំណើរការរហូតដល់",
+      "server": "ម៉ាស៊ីនមេអាជ្ញាបណ្ណ"
+    },
+    "removeWorkspaceName": "លុប {name}",
+    "removeInvalidWorkspaceName": "លុប {name}។ {error}",
+    "ssoInvitedUsersOnly": "តែអ្នកប្រើដែលបានអញ្ជើញប៉ុណ្ណោះ",
+    "thisDevice": "ឧបករណ៍នេះ",
+    "webSession": "វេប",
+    "switchView": "ប្ដូរទិដ្ឋភាព",
+    "tabNavigation": "ការរុករកតាមផ្ទាំង",
+    "webhookDelivery": "ការបញ្ជូន",
+    "webhookRetries": "ការព្យាយាមឡើងវិញពេលបរាជ័យ",
+    "webhookRetryInterval": "វិនាទីរវាងការព្យាយាម",
+    "webhookTimeout": "អស់ពេល (វិនាទី)",
+    "useTodaysDate": "ប្រើកាលបរិច្ឆេទថ្ងៃនេះ",
+    "summarizeColumns": "សង្ខេបជួរឈរ",
+    "splitMultipleValuesIntoGroups": "បំបែកតម្លៃច្រើនជាក្រុមដាច់ដោយឡែក",
+    "sortOptionOrder": "លំដាប់ជម្រើស",
+    "searchLevel": "កម្រិតស្វែងរក",
+    "whoCanImport": "អ្នកណាអាចនាំចូល",
+    "resetConnectionPassword": "កំណត់ពាក្យសម្ងាត់ឡើងវិញ",
+    "viewCode": "មើលកូដ",
+    "sortByLeastUtilized": "តម្រៀបតាមការប្រើប្រាស់តិចបំផុត",
+    "trustedIndustriesLine1": "ទទួលបានទំនុកចិត្តក្នុងវិស័យការពារជាតិ ហិរញ្ញវត្ថុ",
+    "trustedIndustriesLine2": "សុខាភិបាល និងក្រុមហ៊ុនចុះបញ្ជីក្នុងផ្សារហ៊ុន",
+    "viewSource": "មើលប្រភព",
+    "textWidget": "ធាតុក្រាហ្វិកអត្ថបទ",
+    "viewScript": "មើលស្គ្រីប",
+    "timelineRecordsPanel": {
+      "hiddenCount": "មាន {count} កំណត់ត្រាដែលគ្មានកាលបរិច្ឆេទចាប់ផ្ដើម ឬបញ្ចប់ មិនបង្ហាញលើបន្ទាត់ពេលវេលា | មាន {count} កំណត់ត្រាដែលគ្មានកាលបរិច្ឆេទចាប់ផ្ដើម ឬបញ្ចប់ មិនបង្ហាញលើបន្ទាត់ពេលវេលា",
+      "withoutDates": "ដោយគ្មានកាលបរិច្ឆេទ",
+      "withDates": "មានកាលបរិច្ឆេទ",
+      "allRecords": "កំណត់ត្រាទាំងអស់",
+      "noStartDate": "គ្មានកាលបរិច្ឆេទចាប់ផ្ដើម",
+      "noEndDate": "គ្មានកាលបរិច្ឆេទបញ្ចប់",
+      "noDates": "គ្មានកាលបរិច្ឆេទ"
+    }
   },
   "activity": {
     "useTemplate": "Use template",
@@ -7573,7 +7677,9 @@
     },
     "inviteNewUser": "អញ្ជើញអ្នកប្រើប្រាស់ថ្មី",
     "inviteAndAddToRecord": "អញ្ជើញ និងបន្ថែមទៅកំណត់ត្រា",
-    "updatedFieldCount": "បានធ្វើបច្ចុប្បន្នភាពវាល {fieldsChanged} | បានធ្វើបច្ចុប្បន្នភាពវាល {fieldsChanged}"
+    "updatedFieldCount": "បានធ្វើបច្ចុប្បន្នភាពវាល {fieldsChanged} | បានធ្វើបច្ចុប្បន្នភាពវាល {fieldsChanged}",
+    "viewCellHistory": "មើលប្រវត្តិរបស់ក្រឡា",
+    "createWorkspaces": "បង្កើតកន្លែងធ្វើការ {count}"
   },
   "tooltip": {
     "shiftClickWeekStep": "Hold Shift to step by 1 week",

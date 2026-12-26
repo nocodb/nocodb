@@ -5569,6 +5569,66 @@
         }
       }
     },
+    "/api/v3/meta/bases/{baseId}/workflows/{workflowId}/executions/{executionId}/steps": {
+      "get": {
+        "summary": "List Workflow Execution Steps",
+        "description": "Page through the steps of an execution with `version: 2`. Without `parent`, the top-level steps in run order; with `parent` (a loop step's id), that loop's steps ordered by iteration; add `iteration` for one iteration. Executions without `version` keep their steps in `execution_data` and get a 400.\n\n**Note**: Workflow APIs are available on cloud-hosted **Business** plans and above, and on licensed self-hosted deployments (**Business** plan and above).",
+        "operationId": "workflow-execution-steps-list",
+        "tags": ["Workflows"],
+        "parameters": [
+          { "schema": { "type": "string" }, "name": "baseId", "in": "path", "required": true },
+          { "schema": { "type": "string" }, "name": "workflowId", "in": "path", "required": true },
+          { "schema": { "type": "string" }, "name": "executionId", "in": "path", "required": true },
+          { "schema": { "type": "string" }, "name": "parent", "in": "query", "description": "A loop step's id" },
+          { "schema": { "type": "integer", "minimum": 0 }, "name": "iteration", "in": "query", "description": "With `parent`: one iteration's steps" },
+          { "schema": { "type": "integer", "minimum": 0 }, "name": "after_seq", "in": "query", "description": "The previous page's `next_after_seq`" },
+          { "schema": { "type": "integer", "default": 20, "minimum": 1, "maximum": 50 }, "name": "limit", "in": "query", "description": "Page size; at most 50" }
+        ],
+        "responses": {
+          "200": {
+            "description": "A page of steps.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/WorkflowRunStepList" }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/BadRequestV3" },
+          "403": { "$ref": "#/components/responses/ForbiddenV3" },
+          "404": { "$ref": "#/components/responses/NotFoundV3" },
+          "500": { "$ref": "#/components/responses/InternalServerErrorV3" }
+        }
+      }
+    },
+    "/api/v3/meta/bases/{baseId}/workflows/{workflowId}/executions/{executionId}/stream": {
+      "get": {
+        "summary": "Stream Workflow Execution",
+        "description": "Server-sent events for an execution with `version: 2`: every step written after `after_seq` (or the `Last-Event-ID` header), then live `step` and `status` events, then one `end` event when the run finishes. `step` events carry the step's seq as their id.\n\n**Note**: Workflow APIs are available on cloud-hosted **Business** plans and above, and on licensed self-hosted deployments (**Business** plan and above).",
+        "operationId": "workflow-execution-stream",
+        "tags": ["Workflows"],
+        "parameters": [
+          { "schema": { "type": "string" }, "name": "baseId", "in": "path", "required": true },
+          { "schema": { "type": "string" }, "name": "workflowId", "in": "path", "required": true },
+          { "schema": { "type": "string" }, "name": "executionId", "in": "path", "required": true },
+          { "schema": { "type": "integer", "default": 0, "minimum": 0 }, "name": "after_seq", "in": "query", "description": "Send steps written after this seq" },
+          { "schema": { "type": "string" }, "name": "Last-Event-ID", "in": "header", "description": "Resume after this seq; wins over `after_seq`" }
+        ],
+        "responses": {
+          "200": {
+            "description": "An event stream; each event's `data` is a WorkflowRunStreamEvent.",
+            "content": {
+              "text/event-stream": {
+                "schema": { "$ref": "#/components/schemas/WorkflowRunStreamEvent" }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/BadRequestV3" },
+          "403": { "$ref": "#/components/responses/ForbiddenV3" },
+          "404": { "$ref": "#/components/responses/NotFoundV3" },
+          "500": { "$ref": "#/components/responses/InternalServerErrorV3" }
+        }
+      }
+    },
     "/api/v3/data/{baseId}/{tableId}/records": {
       "parameters": [
         {
@@ -20762,58 +20822,217 @@
           "list": {
             "type": "array",
             "items": {
-              "type": "object",
-              "properties": {
-                "id": {
-                  "type": "string",
-                  "description": "Unique identifier for the execution"
-                },
-                "workflow_id": {
-                  "type": "string",
-                  "description": "Unique identifier for the workflow"
-                },
-                "status": {
-                  "type": "string",
-                  "description": "Execution status. A new execution starts as `queued`; `completed`, `error`, `cancelled` and `skipped` are terminal.",
-                  "enum": ["queued", "running", "waiting", "paused", "completed", "error", "cancelled", "skipped"]
-                },
-                "started_at": {
-                  "type": ["string", "null"],
-                  "format": "date-time",
-                  "description": "Timestamp when the execution started"
-                },
-                "finished_at": {
-                  "type": ["string", "null"],
-                  "format": "date-time",
-                  "description": "Timestamp when the execution finished"
-                },
-                "parent_execution_id": {
-                  "type": ["string", "null"],
-                  "description": "The execution whose record write triggered this one; null when not triggered by a workflow"
-                },
-                "execution_depth": {
-                  "type": "integer",
-                  "description": "Trigger hops (workflow or agent writes) that led to this execution; 0 when started by a person or a schedule"
-                },
-                "triggered_by": {
-                  "type": ["string", "null"],
-                  "description": "ID of the person who started this execution: a manual run, retry, button click or record change. Null for schedules, webhooks, service accounts, agents and other workflows' writes. The execution still runs as the workflow's run-as identity. Below Creator, only executions the caller started are returned."
-                },
-                "created_at": {
-                  "type": "string",
-                  "format": "date-time",
-                  "description": "Timestamp when the execution record was created"
-                }
-              },
-              "required": ["id", "workflow_id", "status"]
+              "oneOf": [
+                { "$ref": "#/components/schemas/WorkflowExecutionListItem" },
+                { "$ref": "#/components/schemas/WorkflowRun" }
+              ]
             }
           }
         },
         "required": ["list"]
       },
+      "WorkflowExecutionListItem": {
+        "description": "A run in the original format, without `version`",
+        "type": "object",
+        "not": { "required": ["version"] },
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Unique identifier for the execution"
+          },
+          "workflow_id": {
+            "type": "string",
+            "description": "Unique identifier for the workflow"
+          },
+          "status": {
+            "type": "string",
+            "description": "Execution status. A new execution starts as `queued`; `completed`, `error`, `cancelled` and `skipped` are terminal.",
+            "enum": ["queued", "running", "waiting", "paused", "completed", "error", "cancelled", "skipped"]
+          },
+          "started_at": {
+            "type": ["string", "null"],
+            "format": "date-time",
+            "description": "Timestamp when the execution started"
+          },
+          "finished_at": {
+            "type": ["string", "null"],
+            "format": "date-time",
+            "description": "Timestamp when the execution finished"
+          },
+          "parent_execution_id": {
+            "type": ["string", "null"],
+            "description": "The execution whose record write triggered this one; null when not triggered by a workflow"
+          },
+          "execution_depth": {
+            "type": "integer",
+            "description": "Trigger hops (workflow or agent writes) that led to this execution; 0 when started by a person or a schedule"
+          },
+          "triggered_by": {
+            "type": ["string", "null"],
+            "description": "ID of the person who started this execution: a manual run, retry, button click or record change. Null for schedules, webhooks, service accounts, agents and other workflows' writes. The execution still runs as the workflow's run-as identity. Below Creator, only executions the caller started are returned."
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Timestamp when the execution record was created"
+          }
+        },
+        "required": ["id", "workflow_id", "status"]
+      },
       "WorkflowExecutionGetResponse": {
+        "description": "A workflow execution. Runs stored in the step format carry `version: 2` and are a `WorkflowRun` whose steps are read from the steps endpoint; other runs carry their whole state in `execution_data`.",
+        "oneOf": [
+          { "$ref": "#/components/schemas/WorkflowExecutionV1" },
+          { "$ref": "#/components/schemas/WorkflowRun" }
+        ]
+      },
+      "WorkflowRun": {
+        "description": "A workflow run stored in the step format (`version: 2`). Its steps are paged from `GET .../executions/{executionId}/steps` or streamed from `GET .../executions/{executionId}/stream`.",
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "description": "Unique identifier for the execution" },
+          "version": { "type": "integer", "const": 2, "description": "Storage format of the run" },
+          "workflow_id": { "type": "string", "description": "Unique identifier for the workflow" },
+          "base_id": { "type": "string" },
+          "status": {
+            "type": "string",
+            "enum": ["queued", "running", "waiting", "paused", "completed", "error", "cancelled", "skipped"]
+          },
+          "finished": { "type": "boolean" },
+          "started_at": { "type": ["string", "null"], "format": "date-time" },
+          "finished_at": { "type": ["string", "null"], "format": "date-time" },
+          "resume_at": { "type": ["string", "null"], "format": "date-time", "description": "When a waiting run continues" },
+          "duration_ms": { "type": ["number", "null"], "description": "Milliseconds from start to finish; null until the run has both" },
+          "created_at": { "type": "string", "format": "date-time" },
+          "updated_at": { "type": "string", "format": "date-time" },
+          "control": { "type": ["string", "null"], "enum": ["pause", "cancel", null] },
+          "retry_of_id": { "type": ["string", "null"], "description": "The run this one retries" },
+          "parent_execution_id": { "type": ["string", "null"] },
+          "execution_depth": { "type": "integer" },
+          "triggered_by": { "type": ["string", "null"] },
+          "is_test": { "type": "boolean" },
+          "trigger": {
+            "type": ["object", "null"],
+            "properties": {
+              "node_id": { "type": ["string", "null"] },
+              "inputs": { "description": "What the trigger received" },
+              "data": { "description": "The data the run started on, when it differs from `inputs`" }
+            }
+          },
+          "error": {
+            "type": ["object", "null"],
+            "properties": {
+              "code": { "type": ["string", "null"] },
+              "message": { "type": ["string", "null"] },
+              "step_id": { "type": ["string", "null"], "description": "The first failed step" },
+              "node_id": { "type": ["string", "null"] }
+            }
+          },
+          "skip_reason": { "type": ["string", "null"] },
+          "skipped_count": { "type": ["integer", "null"] },
+          "last_seq": { "type": "integer", "description": "Seq of the run's latest step write; a stream resumes after it" },
+          "current_node_id": { "type": ["string", "null"] },
+          "current_node_started_at": { "type": ["number", "null"] },
+          "active_loops": {
+            "type": "array",
+            "description": "Where each loop the run is inside stands, outermost first",
+            "items": {
+              "type": "object",
+              "properties": {
+                "node_id": { "type": "string" },
+                "step_id": { "type": ["string", "null"] },
+                "index": { "type": "integer" },
+                "total": { "type": ["integer", "null"] }
+              }
+            }
+          },
+          "pending_retry": { "type": ["object", "null"] },
+          "awaiting_run": { "type": ["object", "null"] },
+          "hold": { "type": ["object", "null"] },
+          "workflow_data": { "type": "object", "description": "Get only: the graph the run executes, with its trigger" }
+        },
+        "required": ["id", "version", "workflow_id", "status", "last_seq"]
+      },
+      "WorkflowRunStep": {
+        "description": "One step of a run. A step inside a loop has the loop's step as `parent_id` and its item index as `iteration`.",
+        "type": "object",
+        "properties": {
+          "id": { "type": "string" },
+          "seq": { "type": "integer", "description": "Run-wide and increasing; a step gets a new one each time it is written" },
+          "node_id": { "type": "string" },
+          "parent_id": { "type": ["string", "null"] },
+          "iteration": { "type": ["integer", "null"] },
+          "status": { "type": "string", "enum": ["running", "success", "error", "skipped", "pending"] },
+          "started_at": { "type": ["number", "null"], "description": "Epoch ms" },
+          "ended_at": { "type": ["number", "null"], "description": "Epoch ms" },
+          "input": {},
+          "output": {},
+          "error": { "type": ["string", "null"] },
+          "child_count": { "type": "integer", "description": "Loop steps: iterations with at least one step so far" },
+          "title": { "type": "string" },
+          "logs": { "type": "array", "items": { "type": "object" } },
+          "attempts": { "type": "array", "items": { "type": "object" } },
+          "metrics": { "type": "object", "additionalProperties": { "type": "number" }, "description": "e.g. AI token counts" },
+          "retryable": { "type": "boolean" },
+          "total_iterations": { "type": "integer", "description": "Loop steps: how many items the loop goes over" }
+        },
+        "required": ["id", "seq", "node_id", "parent_id", "iteration", "status", "child_count"]
+      },
+      "WorkflowRunStepList": {
+        "type": "object",
+        "properties": {
+          "list": { "type": "array", "items": { "$ref": "#/components/schemas/WorkflowRunStep" } },
+          "next_after_seq": { "type": ["integer", "null"], "description": "Pass as `after_seq` for the next page; null on the last page" }
+        },
+        "required": ["list", "next_after_seq"]
+      },
+      "WorkflowRunStreamEvent": {
+        "description": "The `data` of one server-sent event. `step` events carry the step's seq as the event id.",
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "type": { "const": "step" },
+              "seq": { "type": "integer" },
+              "step": { "$ref": "#/components/schemas/WorkflowRunStep" }
+            },
+            "required": ["type", "seq", "step"]
+          },
+          {
+            "type": "object",
+            "description": "The run fields that changed, with `id` and `last_seq`",
+            "properties": {
+              "type": { "const": "status" },
+              "seq": { "type": "integer" },
+              "run": { "type": "object" }
+            },
+            "required": ["type", "seq", "run"]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": { "const": "end" },
+              "seq": { "type": "integer" },
+              "run": { "$ref": "#/components/schemas/WorkflowRun" }
+            },
+            "required": ["type", "seq", "run"]
+          },
+          {
+            "type": "object",
+            "description": "Sent every 15 s with no event id, so Last-Event-ID stays on the last step. `seq` is the last one sent on this stream.",
+            "properties": {
+              "type": { "const": "heartbeat" },
+              "seq": { "type": "integer" },
+              "at": { "type": "string", "format": "date-time", "description": "Server time" }
+            },
+            "required": ["type", "seq", "at"]
+          }
+        ]
+      },
+      "WorkflowExecutionV1": {
         "description": "Workflow execution with full details",
         "type": "object",
+        "not": { "required": ["version"] },
         "properties": {
           "id": {
             "type": "string",

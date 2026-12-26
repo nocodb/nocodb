@@ -3005,11 +3005,13 @@
       "viaAnAutomation": "একটি অটোমেশনের মাধ্যমে",
       "viaButton": "{button}-এর মাধ্যমে",
       "viaAButton": "একটি বোতামের মাধ্যমে",
-      "filterShowing": "লোড হওয়া {total}টি পরিবর্তনের মধ্যে {shown}টি দেখানো হচ্ছে | লোড হওয়া {total}টি পরিবর্তনের মধ্যে {shown}টি দেখানো হচ্ছে",
       "noChangesMatch": "মিলে যাওয়া কোনো পরিবর্তন নেই",
-      "noChangesMatchHint": "লোড হওয়া পরিবর্তনগুলির কোনোটিই এই ফিল্টারের সঙ্গে মেলে না। আগের পরিবর্তন লোড করুন, বা ফিল্টার মুছে দিন।",
       "noChangesMatchAll": "কোনো পরিবর্তনই এই ফিল্টারের সঙ্গে মেলে না। সবগুলি দেখতে ফিল্টার মুছে দিন।",
-      "showAllChanges": "সব পরিবর্তন দেখান"
+      "showAllChanges": "সব পরিবর্তন দেখান",
+      "noChangesToField": "{field}-এ কোনো পরিবর্তন নেই",
+      "noRecentChangesToField": "{field}-এ সাম্প্রতিক কোনো পরিবর্তন নেই",
+      "mayHaveOlderChanges": "আরও পুরোনো থাকতে পারে। {link}",
+      "showingRecentChanges": "শুধু সাম্প্রতিক পরিবর্তনগুলি দেখানো হচ্ছে। {link}"
     },
     "appIsReady": "{app} প্রস্তুত",
     "appBuilding": "বিল্ড হচ্ছে…",
@@ -4556,7 +4558,13 @@
       "iterate": {
         "listPlaceholder": "পুনরাবৃত্তি করার জন্য একটি অ্যারে বেছে নিন",
         "listHelp": "আগের কোনও ধাপ থেকে একটি অ্যারে বেছে নিন। প্রতিটি আইটেম পর্যায়ক্রমে প্রক্রিয়া করা হবে।",
-        "notAList": "আইটেমের একটি তালিকা দরকার, কিন্তু এই মানটি {kind}।"
+        "notAList": "আইটেমের একটি তালিকা দরকার, কিন্তু এই মানটি {kind}।",
+        "loopOver": "এর উপর লুপ করুন",
+        "modeList": "তালিকার প্রতিটি আইটেম",
+        "modeCount": "নির্দিষ্ট সংখ্যক বার",
+        "count": "কতবার",
+        "countPlaceholder": "একটি সংখ্যা লিখুন বা একটি মান নির্বাচন করুন",
+        "countHelp": "সর্বাধিক 4000। বর্তমান সংখ্যা হলো চক্রের ক্রমিক সংখ্যা, 1 থেকে শুরু।"
       },
       "originalRun": "মূল রান",
       "duration": {
@@ -4633,6 +4641,18 @@
           "core_trigger_manual": {
             "text": "{bold}",
             "bold": "ম্যানুয়ালি"
+          },
+          "nocodb_trigger_record_created_or_updated": {
+            "text": "রেকর্ড {bold}",
+            "bold": "তৈরি বা আপডেট হলে"
+          },
+          "nocodb_trigger_field_changed": {
+            "text": "ক্ষেত্র {bold}",
+            "bold": "পরিবর্তিত হলে"
+          },
+          "nocodb_trigger_workflow_completed": {
+            "text": "আরেকটি Workflow {bold}",
+            "bold": "সম্পন্ন হলে"
           }
         },
         "groups": {
@@ -4754,7 +4774,12 @@
           "fields": "ক্ষেত্র",
           "meta": "সিস্টেম ক্ষেত্র",
           "other": "অন্যান্য"
-        }
+        },
+        "iterateHint": "প্রতিটি আইটেমের ক্ষেত্রগুলি একে একে ব্যবহার করতে একটি ইটারেট ধাপ যোগ করুন।",
+        "baseVariables": "বেস ভেরিয়েবল",
+        "noBaseVariables": "এখনও কোনো বেস ভেরিয়েবল নেই",
+        "addBaseVariables": "বেস সেটিংসে সেগুলি যোগ করুন",
+        "secret": "সিক্রেট"
       },
       "replayRun": "পুনরায় চালান",
       "replayRunHint": "এই রানটি ধাপে ধাপে কেমন হয়েছিল তা দেখায়। কিছুই আবার চলে না।",
@@ -4851,7 +4876,32 @@
           "months": "মাস",
           "years": "বছর"
         }
-      }
+      },
+      "runBy": "কে চালিয়েছে",
+      "ownRunsOnly": "এখানে শুধু আপনার শুরু করা রানগুলি দেখানো হয়",
+      "calledRun": {
+        "runOf": "{workflow}-এর রান",
+        "waitingFor": "{workflow}-এর জন্য অপেক্ষা ({time}-এ সময় শেষ)",
+        "calledBy": "{workflow} দ্বারা আহ্বান করা হয়েছে",
+        "anotherWorkflow": "আরেকটি Workflow"
+      },
+      "listRecords": {
+        "returnSingle": "শুধু প্রথম রেকর্ডটি ফেরত দিন",
+        "returnSingleDesc": "পরবর্তী ধাপগুলি তালিকার বদলে সরাসরি এর ক্ষেত্রগুলি ব্যবহার করে"
+      },
+      "fieldChanged": {
+        "hint": "মান 'থেকে' তালিকার যেকোনো একটি থেকে 'পর্যন্ত' তালিকার যেকোনো একটিতে বদলালে এই ট্রিগার চালু হবে। এটি একটি ক্ষেত্রের উপর নজর রাখে।",
+        "fromAnyOf": "এগুলির যেকোনো একটি থেকে",
+        "toAnyOf": "এগুলির যেকোনো একটিতে",
+        "selectValues": "-- মান নির্বাচন করুন --",
+        "noSupportedFields": "এই টেবিলে একক নির্বাচন, চেকবক্স বা রেটিং ক্ষেত্র নেই।",
+        "empty": "খালি",
+        "checked": "চিহ্নিত",
+        "unchecked": "চিহ্নিত নয়",
+        "noRating": "কোনো রেটিং নেই",
+        "stars": "{count} তারা | {count} তারা"
+      },
+      "respondNeedsWaitingWebhook": "শুধু তখনই উত্তর দেয় যখন ট্রিগারটি “যখন অন্য Workflow আহ্বান করে”, অথবা “উত্তরের জন্য অপেক্ষা করুন” চালু রেখে “যখন webhook আসে” হয়।"
     },
     "xAxis": "X-অক্ষ",
     "yAxisLeft": "Y-অক্ষ (বাঁ দিকে)",
@@ -7286,7 +7336,61 @@
     "noDataToShow": "দেখানোর মতো কোনো ডেটা নেই",
     "noTextWidgetSelected": "কোনো টেক্সট উইজেট নির্বাচিত নয়",
     "scriptDocs": "স্ক্রিপ্ট নথি",
-    "notFound": "পাওয়া যায়নি"
+    "notFound": "পাওয়া যায়নি",
+    "uploadNFiles": "{count}টি ফাইল আপলোড করুন | {count}টি ফাইল আপলোড করুন",
+    "vaultPermissionOrgAdmins": "সংস্থার মালিক ও অ্যাডমিন",
+    "licenseHealth": {
+      "checkNow": "এখনই পরীক্ষা করুন",
+      "pendingTitle": "লাইসেন্স পরীক্ষা মুলতুবি আছে",
+      "pendingBody": "{time} থেকে লাইসেন্স সার্ভারে পৌঁছানো যাচ্ছে না। NocoDB প্রতি ঘণ্টায় আবার চেষ্টা করবে, এর মধ্যে সবকিছু কাজ করতে থাকবে।",
+      "pendingBodyNoTime": "লাইসেন্স সার্ভারে পৌঁছানো যাচ্ছে না। NocoDB প্রতি ঘণ্টায় আবার চেষ্টা করবে, এর মধ্যে সবকিছু কাজ করতে থাকবে।",
+      "neededTitle": "লাইসেন্স পরীক্ষা প্রয়োজন",
+      "neededBody": "{host}-এ বহির্মুখী অ্যাক্সেসের অনুমতি দিন। সংযোগ না পেলে {time}-এ Enterprise ফিচারগুলি সাময়িকভাবে বন্ধ হয়ে যাবে।",
+      "pausedTitle": "Enterprise ফিচারগুলি সাময়িকভাবে বন্ধ",
+      "pausedBody": "২ দিন ধরে কোনো লাইসেন্স চেক-ইন হয়নি। আপনার লাইসেন্স ও ডেটা নিরাপদ; পরবর্তী সফল পরীক্ষার পরে ফিচারগুলি ফিরে আসবে।",
+      "panelTitle": "লাইসেন্স চেক-ইন",
+      "healthy": "ঠিক আছে",
+      "retrying": "আবার চেষ্টা করা হচ্ছে",
+      "paused": "সাময়িকভাবে বন্ধ",
+      "lastSuccess": "শেষ সফল পরীক্ষা",
+      "nextAttempt": "পরবর্তী প্রচেষ্টা",
+      "featuresOnUntil": "ফিচারগুলি চালু থাকবে এই সময় পর্যন্ত",
+      "server": "লাইসেন্স সার্ভার"
+    },
+    "removeWorkspaceName": "{name} সরান",
+    "removeInvalidWorkspaceName": "{name} সরান। {error}",
+    "ssoInvitedUsersOnly": "শুধু আমন্ত্রিত ব্যবহারকারী",
+    "thisDevice": "এই ডিভাইস",
+    "webSession": "ওয়েব",
+    "switchView": "দৃশ্য পরিবর্তন করুন",
+    "tabNavigation": "ট্যাব নেভিগেশন",
+    "webhookDelivery": "ডেলিভারি",
+    "webhookRetries": "ব্যর্থ হলে পুনরায় চেষ্টা",
+    "webhookRetryInterval": "প্রচেষ্টার মধ্যে সেকেন্ড",
+    "webhookTimeout": "সময়সীমা (সেকেন্ড)",
+    "useTodaysDate": "আজকের তারিখ ব্যবহার করুন",
+    "summarizeColumns": "কলামের সারসংক্ষেপ করুন",
+    "splitMultipleValuesIntoGroups": "একাধিক মানকে আলাদা গ্রুপে ভাগ করুন",
+    "sortOptionOrder": "বিকল্পের ক্রম",
+    "searchLevel": "অনুসন্ধানের স্তর",
+    "whoCanImport": "কারা আমদানি করতে পারবেন",
+    "resetConnectionPassword": "পাসওয়ার্ড রিসেট করুন",
+    "viewCode": "কোড দেখুন",
+    "sortByLeastUtilized": "সবচেয়ে কম ব্যবহার অনুসারে সাজান",
+    "trustedIndustriesLine1": "প্রতিরক্ষা, অর্থ,",
+    "trustedIndustriesLine2": "স্বাস্থ্যসেবা ও তালিকাভুক্ত কোম্পানিতে বিশ্বস্ত",
+    "viewSource": "সোর্স দেখুন",
+    "textWidget": "টেক্সট উইজেট",
+    "viewScript": "স্ক্রিপ্ট দেখুন",
+    "timelineRecordsPanel": {
+      "hiddenCount": "শুরু বা শেষের তারিখ ছাড়া {count}টি রেকর্ড টাইমলাইনে নেই | শুরু বা শেষের তারিখ ছাড়া {count}টি রেকর্ড টাইমলাইনে নেই",
+      "withoutDates": "তারিখ ছাড়া",
+      "withDates": "তারিখ সহ",
+      "allRecords": "সব রেকর্ড",
+      "noStartDate": "শুরুর তারিখ নেই",
+      "noEndDate": "শেষের তারিখ নেই",
+      "noDates": "কোনো তারিখ নেই"
+    }
   },
   "activity": {
     "useTemplate": "টেমপ্লেট ব্যবহার করুন",
@@ -7649,7 +7753,9 @@
     },
     "inviteNewUser": "নতুন ব্যবহারকারীকে আমন্ত্রণ জানান",
     "inviteAndAddToRecord": "আমন্ত্রণ জানান এবং রেকর্ডে যোগ করুন",
-    "updatedFieldCount": "{fieldsChanged}টি ফিল্ড আপডেট করেছেন | {fieldsChanged}টি ফিল্ড আপডেট করেছেন"
+    "updatedFieldCount": "{fieldsChanged}টি ফিল্ড আপডেট করেছেন | {fieldsChanged}টি ফিল্ড আপডেট করেছেন",
+    "viewCellHistory": "সেলের ইতিহাস দেখুন",
+    "createWorkspaces": "{count}টি ওয়ার্কস্পেস তৈরি করুন"
   },
   "tooltip": {
     "shiftClickWeekStep": "১ সপ্তাহ করে এগোতে Shift চেপে ধরুন",

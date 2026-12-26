@@ -56,8 +56,9 @@ const teamIcon = computed<{
     }
   }
 
-  const icon = team.value.icon || ''
   const iconType = team.value.icon_type || ''
+  // Iconify renders an object's `body` as raw HTML, so only an image icon may be an object.
+  const icon = iconType === IconType.IMAGE || ncIsString(team.value.icon) ? team.value.icon : ''
 
   if ((!icon || !iconType) && props.placeholderIcon && props.showPlaceholderIcon) {
     isPlaceholderIconShown.value = true

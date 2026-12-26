@@ -786,6 +786,69 @@ export default class User implements UserType {
     await NocoSocket.disconnectUsers([userId]);
   }
 
+  /**
+   * `block`, unless already blocked: then false, and the existing reason stays.
+   * For automatic blocks, which must not overwrite a person's.
+   */
+  static async blockIfActive(
+    userId: string,
+    reason: string,
+    ncMeta = Noco.ncMeta,
+  ): Promise<boolean> {
+    let claimed: number;
+    try {
+      claimed = await ncMeta
+        .knexConnection(MetaTable.USERS)
+        .where({ id: userId })
+        .where((qb) => qb.where('blocked', false).orWhereNull('blocked'))
+        .update({
+          blocked: true,
+          blocked_reason: reason,
+          token_version: randomTokenString(),
+        });
+    } catch (e) {
+      // It can be stored all the same, and the cached row says not blocked.
+      await this.dropCached(userId, ncMeta).catch(() => undefined);
+      throw e;
+    }
+    if (!claimed) return false;
+
+    await this.endAccess(userId, ncMeta);
+    return true;
+  }
+
+  /** For an account that is blocked already. Tries each part before it throws. */
+  static async endAccess(userId: string, ncMeta = Noco.ncMeta): Promise<void> {
+    const failures: unknown[] = [];
+    for (const end of [
+      () => this.dropCached(userId, ncMeta),
+      () => UserRefreshToken.deleteAllUserToken(userId, ncMeta),
+      () => NocoSocket.disconnectUsers([userId]),
+    ]) {
+      try {
+        await end();
+      } catch (e) {
+        failures.push(e);
+      }
+    }
+    if (failures.length) throw failures[0];
+  }
+
+  /** `clearCache` without the member lists, which don't say who is blocked. */
+  private static async dropCached(userId: string, ncMeta = Noco.ncMeta) {
+    // First, as it needs no DB.
+    await NocoCache.del('root', `${CacheScope.USER}:${userId}`);
+    const row = await ncMeta
+      .knexConnection(MetaTable.USERS)
+      .where({ id: userId })
+      .first('email');
+    if (!row?.email) return;
+    await NocoCache.del('root', [
+      `${CacheScope.USER}:${row.email}`,
+      `${CacheScope.USER}:canonical:${normalizeEmail(row.email)}`,
+    ]);
+  }
+
   static async unblock(userId: string, ncMeta = Noco.ncMeta) {
     await this.update(userId, { blocked: false, blocked_reason: null }, ncMeta);
   }

@@ -103,7 +103,11 @@ export class AuthController {
       NcError.forbidden('Email authentication is disabled');
     }
     if (await this.sendMobileHandoff(req, res)) return;
-    await this.setRefreshToken({ req, res });
+    await this.setRefreshToken({
+      req,
+      res,
+      expectTokenVersion: req.user.token_version,
+    });
     const result = await this.usersService.login(req.user, req);
     setAuthCookie(res, result.token);
     res.json(result);
@@ -410,8 +414,16 @@ export class AuthController {
     res.redirect(`${dashboardUrl}/reset/${encodeURIComponent(tokenId)}`);
   }
 
-  async setRefreshToken({ res, req }) {
-    await this.usersService.setRefreshToken({ res, req });
+  async setRefreshToken({
+    res,
+    req,
+    expectTokenVersion,
+  }: {
+    res: Response;
+    req: NcRequest;
+    expectTokenVersion?: string;
+  }) {
+    await this.usersService.setRefreshToken({ res, req, expectTokenVersion });
   }
 
   /**

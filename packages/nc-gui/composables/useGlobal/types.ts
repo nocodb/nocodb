@@ -80,6 +80,9 @@ export interface AppInfo {
   templatesRootUrl?: string
   templateSourceOrigins?: string[]
   openReplayKey?: string | null
+  openReplayMobileKey?: string | null
+  openReplayIngestPoint?: string | null
+  openReplayCanvas?: boolean
   posthogKey?: string | null
   disableSupportChat: boolean
   disableOnboardingFlow: boolean
@@ -97,10 +100,11 @@ export interface AppInfo {
   hqRoadmapRewardAmount?: number
   /** Cloud NC_SEAT_PRICING_V2: Free counts on the v2 seat model. */
   seatPricingV2?: boolean
+  /** EE: "Continue with Claude / ChatGPT" providers whose client id and secret are set. */
+  aiAccountProviders?: AiAccountProvider[]
   /** EE Cognito client config; fields are empty when Cognito isn't set up. */
   cognito?: {
     aws_project_region?: string
-    aws_cognito_identity_pool_id?: string
     aws_cognito_region?: string
     aws_user_pools_id?: string
     aws_user_pools_web_client_id?: string
@@ -112,6 +116,8 @@ export interface AppInfo {
     apple_enabled?: boolean
   }
 }
+
+export type AiAccountProvider = 'claude' | 'chatgpt'
 
 export interface StoredState {
   token: string | null

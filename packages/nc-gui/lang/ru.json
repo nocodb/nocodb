@@ -3005,11 +3005,13 @@
       "viaAnAutomation": "через автоматизацию",
       "viaButton": "через {button}",
       "viaAButton": "через кнопку",
-      "filterShowing": "Показано {shown} из {total} загруженного изменения | Показано {shown} из {total} загруженных изменений",
       "noChangesMatch": "Нет подходящих изменений",
-      "noChangesMatchHint": "Ни одно из загруженных изменений не соответствует этому фильтру. Загрузите более ранние изменения или очистите фильтр.",
       "noChangesMatchAll": "Ни одно изменение не соответствует этому фильтру. Очистите фильтр, чтобы увидеть все.",
-      "showAllChanges": "Показать все изменения"
+      "showAllChanges": "Показать все изменения",
+      "noChangesToField": "Нет изменений в поле {field}",
+      "noRecentChangesToField": "Нет недавних изменений в поле {field}",
+      "mayHaveOlderChanges": "Могут быть более старые. {link}",
+      "showingRecentChanges": "Показаны только недавние изменения. {link}"
     },
     "appIsReady": "{app} готово",
     "appBuilding": "Сборка…",
@@ -4556,7 +4558,13 @@
       "iterate": {
         "listPlaceholder": "Выберите массив для перебора",
         "listHelp": "Выберите массив из предыдущего шага. Каждый элемент будет обработан по очереди.",
-        "notAList": "Нужен список элементов, но это значение — {kind}."
+        "notAList": "Нужен список элементов, но это значение — {kind}.",
+        "loopOver": "Перебрать",
+        "modeList": "Каждый элемент списка",
+        "modeCount": "Определённое количество раз",
+        "count": "Количество повторов",
+        "countPlaceholder": "Введите число или выберите значение",
+        "countHelp": "До 4000. Текущий номер — это номер прохода, начиная с 1."
       },
       "originalRun": "исходный запуск",
       "duration": {
@@ -4633,6 +4641,18 @@
           "core_trigger_manual": {
             "text": "{bold}",
             "bold": "Вручную"
+          },
+          "nocodb_trigger_record_created_or_updated": {
+            "text": "Запись {bold}",
+            "bold": "создана или обновлена"
+          },
+          "nocodb_trigger_field_changed": {
+            "text": "Поле {bold}",
+            "bold": "изменяется"
+          },
+          "nocodb_trigger_workflow_completed": {
+            "text": "Другой рабочий процесс {bold}",
+            "bold": "завершается"
           }
         },
         "groups": {
@@ -4755,7 +4775,12 @@
           "fields": "Поля",
           "meta": "Системные поля",
           "other": "Другое"
-        }
+        },
+        "iterateHint": "Чтобы использовать поля каждого элемента по очереди, добавьте шаг «Перебрать».",
+        "baseVariables": "Переменные базы",
+        "noBaseVariables": "Пока нет переменных базы",
+        "addBaseVariables": "Добавьте их в настройках базы",
+        "secret": "Секрет"
       },
       "replayRun": "Воспроизвести",
       "replayRunHint": "Показывает, как прошёл этот запуск, шаг за шагом. Ничего не запускается заново.",
@@ -4852,7 +4877,32 @@
           "months": "Месяцы",
           "years": "Годы"
         }
-      }
+      },
+      "runBy": "Запустил",
+      "ownRunsOnly": "Здесь показаны только запуски, начатые вами",
+      "calledRun": {
+        "runOf": "Запуск {workflow}",
+        "waitingFor": "Ожидание {workflow} (истекает в {time})",
+        "calledBy": "Вызван из {workflow}",
+        "anotherWorkflow": "другой рабочий процесс"
+      },
+      "listRecords": {
+        "returnSingle": "Возвращать только первую запись",
+        "returnSingleDesc": "Последующие шаги используют её поля напрямую вместо списка"
+      },
+      "fieldChanged": {
+        "hint": "Этот триггер сработает, когда значение изменится с любого из значений «Из» на любое из значений «В». Он отслеживает одно поле.",
+        "fromAnyOf": "Из любого из",
+        "toAnyOf": "В любое из",
+        "selectValues": "-- Выберите значения --",
+        "noSupportedFields": "В этой таблице нет полей типа «одиночный выбор», «чекбокс» или «рейтинг».",
+        "empty": "Пусто",
+        "checked": "Отмечено",
+        "unchecked": "Не отмечено",
+        "noRating": "Без рейтинга",
+        "stars": "{count} звезда | {count} звёзд"
+      },
+      "respondNeedsWaitingWebhook": "Отвечает только тогда, когда триггер — «При вызове другим рабочим процессом» или «При получении вебхука» с включённым «Ждать ответа»."
     },
     "xAxis": "Ось X",
     "yAxisLeft": "Ось Y (слева)",
@@ -7290,7 +7340,61 @@
     "noDataToShow": "Нет данных для отображения",
     "noTextWidgetSelected": "Текстовый виджет не выбран",
     "scriptDocs": "Документация по скриптам",
-    "notFound": "Не найдено"
+    "notFound": "Не найдено",
+    "uploadNFiles": "Загрузить {count} файл | Загрузить {count} файлов",
+    "vaultPermissionOrgAdmins": "Владельцы и администраторы организации",
+    "licenseHealth": {
+      "checkNow": "Проверить сейчас",
+      "pendingTitle": "Проверка лицензии ожидается",
+      "pendingBody": "Не удаётся связаться с сервером лицензий с {time}. Всё продолжает работать, пока NocoDB повторяет попытку каждый час.",
+      "pendingBodyNoTime": "Не удаётся связаться с сервером лицензий. Всё продолжает работать, пока NocoDB повторяет попытку каждый час.",
+      "neededTitle": "Требуется проверка лицензии",
+      "neededBody": "Разрешите исходящий доступ к {host}. Функции Enterprise будут приостановлены {time}, если он останется недоступным.",
+      "pausedTitle": "Функции Enterprise приостановлены",
+      "pausedBody": "Лицензия не проверялась 2 дня. Ваша лицензия и данные в безопасности; функции вернутся после следующей успешной проверки.",
+      "panelTitle": "Проверка лицензии",
+      "healthy": "В порядке",
+      "retrying": "Повтор попытки",
+      "paused": "Приостановлено",
+      "lastSuccess": "Последняя успешная",
+      "nextAttempt": "Следующая попытка",
+      "featuresOnUntil": "Функции работают до",
+      "server": "Сервер лицензий"
+    },
+    "removeWorkspaceName": "Удалить {name}",
+    "removeInvalidWorkspaceName": "Удалить {name}. {error}",
+    "ssoInvitedUsersOnly": "Только приглашённые пользователи",
+    "thisDevice": "Это устройство",
+    "webSession": "Веб",
+    "switchView": "Сменить представление",
+    "tabNavigation": "Навигация по вкладкам",
+    "webhookDelivery": "Доставка",
+    "webhookRetries": "Повторы при ошибке",
+    "webhookRetryInterval": "Секунд между повторами",
+    "webhookTimeout": "Таймаут (секунды)",
+    "useTodaysDate": "Использовать сегодняшнюю дату",
+    "summarizeColumns": "Свести столбцы",
+    "splitMultipleValuesIntoGroups": "Разделить несколько значений на отдельные группы",
+    "sortOptionOrder": "Порядок вариантов",
+    "searchLevel": "Уровень поиска",
+    "whoCanImport": "Кто может импортировать",
+    "resetConnectionPassword": "Сбросить пароль",
+    "viewCode": "Посмотреть код",
+    "sortByLeastUtilized": "Сортировать по наименьшей загруженности",
+    "trustedIndustriesLine1": "Нам доверяют оборона, финансы,",
+    "trustedIndustriesLine2": "здравоохранение и публичные компании",
+    "viewSource": "Посмотреть исходный код",
+    "textWidget": "Текстовый виджет",
+    "viewScript": "Посмотреть скрипт",
+    "timelineRecordsPanel": {
+      "hiddenCount": "{count} запись без даты начала или окончания не показана на хронологии | {count} записей без даты начала или окончания не показаны на хронологии",
+      "withoutDates": "Без дат",
+      "withDates": "С датами",
+      "allRecords": "Все записи",
+      "noStartDate": "Нет даты начала",
+      "noEndDate": "Нет даты окончания",
+      "noDates": "Даты не указаны"
+    }
   },
   "activity": {
     "useTemplate": "Использовать шаблон",
@@ -7653,7 +7757,9 @@
     },
     "inviteNewUser": "Пригласить нового пользователя",
     "inviteAndAddToRecord": "Пригласить и добавить к записи",
-    "updatedFieldCount": "обновил(а) {fieldsChanged} поле | обновил(а) {fieldsChanged} полей"
+    "updatedFieldCount": "обновил(а) {fieldsChanged} поле | обновил(а) {fieldsChanged} полей",
+    "viewCellHistory": "Посмотреть историю ячейки",
+    "createWorkspaces": "Создать {count} рабочих пространств"
   },
   "tooltip": {
     "shiftClickWeekStep": "Удерживайте Shift для перехода на 1 неделю",

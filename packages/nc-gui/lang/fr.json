@@ -2998,11 +2998,13 @@
       "viaAnAutomation": "via une automatisation",
       "viaButton": "via {button}",
       "viaAButton": "via un bouton",
-      "filterShowing": "Affichage de {shown} modification chargée sur {total} | Affichage de {shown} modifications chargées sur {total}",
       "noChangesMatch": "Aucune modification correspondante",
-      "noChangesMatchHint": "Aucune des modifications chargées ne correspond à ce filtre. Chargez des modifications antérieures ou effacez le filtre.",
       "noChangesMatchAll": "Aucune modification ne correspond à ce filtre. Effacez le filtre pour toutes les afficher.",
-      "showAllChanges": "Afficher toutes les modifications"
+      "showAllChanges": "Afficher toutes les modifications",
+      "noChangesToField": "Aucune modification de {field}",
+      "noRecentChangesToField": "Aucune modification récente de {field}",
+      "mayHaveOlderChanges": "Il peut y en avoir de plus anciennes. {link}",
+      "showingRecentChanges": "Seules les modifications récentes sont affichées. {link}"
     },
     "appIsReady": "{app} est prête",
     "appBuilding": "Compilation…",
@@ -4520,7 +4522,13 @@
       "iterate": {
         "listPlaceholder": "Sélectionnez un tableau à parcourir",
         "listHelp": "Sélectionnez un tableau issu d'une étape précédente. Chaque élément sera traité l'un après l'autre.",
-        "notAList": "Nécessite une liste d'éléments, mais cette valeur est de type {kind}."
+        "notAList": "Nécessite une liste d'éléments, mais cette valeur est de type {kind}.",
+        "loopOver": "Boucler sur",
+        "modeList": "Chaque élément d'une liste",
+        "modeCount": "Un certain nombre de fois",
+        "count": "Nombre de fois",
+        "countPlaceholder": "Saisissez un nombre ou sélectionnez une valeur",
+        "countHelp": "Jusqu'à 4000. Le numéro actuel correspond au numéro de passage, à partir de 1."
       },
       "originalRun": "l'exécution d'origine",
       "duration": {
@@ -4597,6 +4605,18 @@
           "core_trigger_manual": {
             "text": "{bold}",
             "bold": "Manuellement"
+          },
+          "nocodb_trigger_record_created_or_updated": {
+            "text": "Un enregistrement est {bold}",
+            "bold": "créé ou mis à jour"
+          },
+          "nocodb_trigger_field_changed": {
+            "text": "Le champ {bold}",
+            "bold": "change"
+          },
+          "nocodb_trigger_workflow_completed": {
+            "text": "Un autre workflow {bold}",
+            "bold": "se termine"
           }
         },
         "groups": {
@@ -4716,7 +4736,11 @@
           "fields": "Champs",
           "meta": "Champs système",
           "other": "Autre"
-        }
+        },
+        "iterateHint": "Pour utiliser les champs de chaque élément un par un, ajoutez une étape Itérer.",
+        "baseVariables": "Variables de la base",
+        "noBaseVariables": "Aucune variable de base pour l'instant",
+        "addBaseVariables": "Ajoutez-les dans les paramètres de la base"
       },
       "replayRun": "Relire",
       "replayRunHint": "Montre comment cette exécution s'est déroulée, étape par étape. Rien n'est réexécuté.",
@@ -4809,7 +4833,32 @@
           "months": "Mois",
           "years": "Années"
         }
-      }
+      },
+      "runBy": "Exécuté par",
+      "ownRunsOnly": "Seules les exécutions que vous avez lancées sont affichées ici",
+      "calledRun": {
+        "runOf": "Exécution de {workflow}",
+        "waitingFor": "En attente de {workflow} (expire à {time})",
+        "calledBy": "Appelé par {workflow}",
+        "anotherWorkflow": "un autre workflow"
+      },
+      "listRecords": {
+        "returnSingle": "Ne renvoyer que le premier enregistrement",
+        "returnSingleDesc": "Les étapes suivantes utilisent directement ses champs au lieu d'une liste"
+      },
+      "fieldChanged": {
+        "hint": "Ce déclencheur s'activera lorsque la valeur passera de l'une des valeurs De à l'une des valeurs Vers. Il surveille un seul champ.",
+        "fromAnyOf": "Depuis l'une de",
+        "toAnyOf": "Vers l'une de",
+        "selectValues": "-- Sélectionner des valeurs --",
+        "noSupportedFields": "Ce tableau ne contient aucun champ de type sélection unique, case à cocher ou évaluation.",
+        "empty": "Vide",
+        "checked": "Coché",
+        "unchecked": "Décoché",
+        "noRating": "Aucune évaluation",
+        "stars": "{count} étoile | {count} étoiles"
+      },
+      "respondNeedsWaitingWebhook": "Ne répond que lorsque le déclencheur est « Lorsqu'appelé par un autre workflow », ou « Lorsqu'un webhook est reçu » avec « Attendre la réponse » activé."
     },
     "xAxis": "Axe X",
     "yAxisLeft": "Axe Y (gauche)",
@@ -7212,7 +7261,60 @@
     "noDataToShow": "Aucune donnée à afficher",
     "noTextWidgetSelected": "Aucun widget texte sélectionné",
     "scriptDocs": "Documentation des scripts",
-    "notFound": "Introuvable"
+    "notFound": "Introuvable",
+    "uploadNFiles": "Téléverser {count} fichier | Téléverser {count} fichiers",
+    "vaultPermissionOrgAdmins": "Propriétaires et administrateurs de l'organisation",
+    "licenseHealth": {
+      "checkNow": "Vérifier maintenant",
+      "pendingTitle": "Vérification de licence en attente",
+      "pendingBody": "Le serveur de licences est injoignable depuis {time}. Tout continue de fonctionner pendant que NocoDB réessaie toutes les heures.",
+      "pendingBodyNoTime": "Le serveur de licences est injoignable. Tout continue de fonctionner pendant que NocoDB réessaie toutes les heures.",
+      "neededTitle": "Vérification de licence requise",
+      "neededBody": "Autorisez l'accès sortant vers {host}. Les fonctionnalités Enterprise seront suspendues le {time} s'il reste injoignable.",
+      "pausedTitle": "Fonctionnalités Enterprise suspendues",
+      "pausedBody": "Aucun enregistrement de licence depuis 2 jours. Votre licence et vos données sont en sécurité ; les fonctionnalités reviendront à la prochaine vérification réussie.",
+      "panelTitle": "Enregistrement de la licence",
+      "healthy": "Opérationnel",
+      "retrying": "Nouvelle tentative en cours",
+      "paused": "En pause",
+      "lastSuccess": "Dernière réussite",
+      "nextAttempt": "Prochaine tentative",
+      "featuresOnUntil": "Fonctionnalités actives jusqu'au",
+      "server": "Serveur de licences"
+    },
+    "removeWorkspaceName": "Supprimer {name}",
+    "removeInvalidWorkspaceName": "Supprimer {name}. {error}",
+    "ssoInvitedUsersOnly": "Utilisateurs invités uniquement",
+    "thisDevice": "Cet appareil",
+    "switchView": "Changer de vue",
+    "tabNavigation": "Navigation par onglets",
+    "webhookDelivery": "Livraison",
+    "webhookRetries": "Nouvelles tentatives en cas d'échec",
+    "webhookRetryInterval": "Secondes entre les tentatives",
+    "webhookTimeout": "Délai d'expiration (secondes)",
+    "useTodaysDate": "Utiliser la date du jour",
+    "summarizeColumns": "Résumer les colonnes",
+    "splitMultipleValuesIntoGroups": "Répartir les valeurs multiples en groupes distincts",
+    "sortOptionOrder": "Ordre des options",
+    "searchLevel": "Niveau de recherche",
+    "whoCanImport": "Qui peut importer",
+    "resetConnectionPassword": "Réinitialiser le mot de passe",
+    "viewCode": "Voir le code",
+    "sortByLeastUtilized": "Trier par utilisation la plus faible",
+    "trustedIndustriesLine1": "La confiance de la défense, de la finance,",
+    "trustedIndustriesLine2": "de la santé et des sociétés cotées en bourse",
+    "viewSource": "Voir la source",
+    "textWidget": "Widget Texte",
+    "viewScript": "Voir le script",
+    "timelineRecordsPanel": {
+      "hiddenCount": "{count} enregistrement sans date de début ou de fin n'apparaît pas sur l'échéancier | {count} enregistrements sans date de début ou de fin n'apparaissent pas sur l'échéancier",
+      "withoutDates": "Sans dates",
+      "withDates": "Avec dates",
+      "allRecords": "Tous les enregistrements",
+      "noStartDate": "Aucune date de début",
+      "noEndDate": "Aucune date de fin",
+      "noDates": "Aucune date"
+    }
   },
   "activity": {
     "useTemplate": "Utiliser le modèle",
@@ -7572,7 +7674,9 @@
     },
     "inviteNewUser": "Inviter un nouvel utilisateur",
     "inviteAndAddToRecord": "Inviter et ajouter à l'enregistrement",
-    "updatedFieldCount": "a mis à jour {fieldsChanged} champ | a mis à jour {fieldsChanged} champs"
+    "updatedFieldCount": "a mis à jour {fieldsChanged} champ | a mis à jour {fieldsChanged} champs",
+    "viewCellHistory": "Voir l'historique de la cellule",
+    "createWorkspaces": "Créer {count} espaces de travail"
   },
   "tooltip": {
     "shiftClickWeekStep": "Maintenir Maj à l'étape de 1 semaine",

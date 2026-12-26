@@ -21,6 +21,7 @@ import {
   setSsrfAllowlistEnabled,
   setSsrfCloudDefaults,
 } from '~/helpers/dbSsrfLookup';
+import { reportRefusedAddress } from '~/helpers/ssrfSignals';
 
 export { isLinkLocalOrMetadataIp };
 
@@ -281,12 +282,21 @@ export async function isInternalUrl(
   const isBlocked = localAllowed
     ? (addr: string) => !!checkLinkLocal(addr)
     : isBlockedIp;
-  if (isIP(host)) return isBlocked(host);
-  if (host === 'localhost' || host.endsWith('.localhost')) return !localAllowed;
+  if (isIP(host)) {
+    const blocked = isBlocked(host);
+    if (blocked) reportRefusedAddress(host);
+    return blocked;
+  }
+  if (host === 'localhost' || host.endsWith('.localhost')) {
+    if (!localAllowed) reportRefusedAddress(host);
+    return !localAllowed;
+  }
 
   try {
     const records = await dns.lookup(host, { all: true });
-    return records.some((record) => isBlocked(record.address));
+    const blocked = records.find((record) => isBlocked(record.address));
+    if (blocked) reportRefusedAddress(blocked.address, host);
+    return !!blocked;
   } catch {
     return false;
   }

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { ColumnType, TableType } from 'nocodb-sdk'
 import {
+  NATIVE_SELECT_DATA_TYPES,
   PermissionEntity,
   PermissionKey,
   RelationTypes,
@@ -189,6 +190,9 @@ const expansionPanel = ref<number[]>([])
 
 const autoInsertOption = ref<boolean>(false)
 
+// Interface imports never change field settings, so no new select options.
+const showAutoInsertOption = computed(() => !!appInfo.value.ee && !interfaceImport)
+
 const inputRefs = ref<HTMLInputElement[]>([])
 
 const isImporting = ref(false)
@@ -220,6 +224,24 @@ const data = reactive<{
   title: null,
   name: 'Project Name',
   tables: [],
+})
+
+// Native enum/set selects (MySQL) take no new options, so the toggle can't help there.
+// Only fields mapped by sheets included in the import count.
+const hasNativeSelectField = computed(() => {
+  const mapped = new Set(
+    data.tables
+      .filter((table) => table.selected !== false)
+      .flatMap((table) => srcDestMapping.value[table.table_name as string] ?? [])
+      .filter((m) => m.enabled && !m.createColumn && m.destCn)
+      .map((m) => m.destCn),
+  )
+  return (meta.value?.columns ?? []).some(
+    (c) =>
+      (mapped.has(c.title) || mapped.has(c.column_name)) &&
+      (c.uidt === UITypes.SingleSelect || c.uidt === UITypes.MultiSelect) &&
+      NATIVE_SELECT_DATA_TYPES.includes(c.dt ?? ''),
+  )
 })
 
 const validators = computed(() =>
@@ -720,18 +742,44 @@ interface ImportFinalStats {
   linksCreated?: number
   valuesUnmatched?: number
   linksFailed?: number
+  selectValuesSkipped?: number
   sampleError?: string
 }
 
 // Tables the last import wrote to, in sheet order — the first one is opened afterwards.
 const importedTableIds = ref<string[]>([])
 
+// Values left out of select fields. After a failed import, no toggle hint: it would invite a re-import.
+function warnSkippedSelectValues(stats: ImportFinalStats | undefined, allowHint = true) {
+  if (!stats?.selectValuesSkipped) return
+  // Title + short description: notifications clamp the description to two lines.
+  message.warning({
+    title: t(
+      'msg.warning.tableDataImportedSelectValuesSkippedTitle',
+      { skipped: stats.selectValuesSkipped },
+      stats.selectValuesSkipped,
+    ),
+    // The hint names the toggle by its translated label, as the checkbox shows it.
+    content: t(
+      allowHint && importDataOnly && showAutoInsertOption.value && !autoInsertOption.value && !hasNativeSelectField.value
+        ? 'msg.warning.tableDataImportedSelectValuesSkippedHint'
+        : 'msg.warning.tableDataImportedSelectValuesSkipped',
+      { label: t('labels.autoCreateMissingSelectionOptions') },
+    ),
+    duration: 10,
+  })
+}
+
 // Show a row-aware toast for the data-import job: success when everything
 // landed, a sticky error when nothing did, a warning for partial failures.
 // Default `message.success` here was masking DB-level rejections (date /
 // numeric / CHAR-width constraint errors etc.) because the poller treated
 // every 'completed' event as a success regardless of failed-row counts.
-function surfaceImportResult(stats: ImportFinalStats | undefined) {
+// `failed`: a later file's job failed; report what the finished files left out,
+// without success wording, the toggle hint or a success toast.
+function surfaceImportResult(stats: ImportFinalStats | undefined, failed = false) {
+  if (failed && !stats) return
+
   // Links can come up short two ways: a display value matched no record
   // (unmatched, skipped) or it matched but the link write failed (failed).
   // Surface each as a soft warning so the user knows links were only partially
@@ -739,10 +787,12 @@ function surfaceImportResult(stats: ImportFinalStats | undefined) {
   const warnLinkIssues = () => {
     if (stats?.valuesUnmatched) {
       message.warning({
-        content: t('msg.warning.tableDataImportedLinksUnmatched', {
-          links: stats.linksCreated ?? 0,
-          unmatched: stats.valuesUnmatched,
-        }),
+        content: failed
+          ? t('msg.warning.tableDataImportLinkValuesUnmatched', { unmatched: stats.valuesUnmatched })
+          : t('msg.warning.tableDataImportedLinksUnmatched', {
+              links: stats.linksCreated ?? 0,
+              unmatched: stats.valuesUnmatched,
+            }),
         duration: 10,
       })
     }
@@ -754,10 +804,26 @@ function surfaceImportResult(stats: ImportFinalStats | undefined) {
         duration: 10,
       })
     }
+    warnSkippedSelectValues(stats, !failed)
+  }
+
+  // The failing job may have committed rows too, so give no totals: only what
+  // the finished files couldn't import, as a warning beside the dialog's error.
+  if (failed) {
+    if (stats?.rowsFailed) {
+      // Count as the title, reason as the content: the content clamps to two lines.
+      message.warning({
+        title: t('msg.warning.tableDataImportEarlierRowsFailed', { failed: stats.rowsFailed }, stats.rowsFailed),
+        content: stats.sampleError,
+        duration: 10,
+      })
+    }
+    warnLinkIssues()
+    return
   }
 
   if (!stats || stats.rowsFailed === 0) {
-    if (stats?.valuesUnmatched || stats?.linksFailed) {
+    if (stats?.valuesUnmatched || stats?.linksFailed || stats?.selectValuesSkipped) {
       warnLinkIssues()
       return
     }
@@ -791,6 +857,28 @@ function surfaceImportResult(stats: ImportFinalStats | undefined) {
   warnLinkIssues()
 }
 
+// Shows what the import jobs wrote, after success or a failure partway.
+async function refreshAfterImport() {
+  if (!importDataOnly) {
+    await loadProjectTables(base.value.id, true)
+    return
+  }
+  // A data-only import can create new fields on the target table. Those are
+  // added by the backend job, so the open view's meta is stale — force a meta
+  // refresh (and notify view listeners) so the new columns appear without a
+  // manual page reload. Only when a create-field mapping ran.
+  const createdNewField = Object.values(srcDestMapping.value).some((rows) =>
+    (rows as Record<string, any>[]).some((r) => r.enabled && r.createColumn),
+  )
+  // With auto-create on, the job may add select options: don't rely on the socket alone.
+  const addedOptions = showAutoInsertOption.value && autoInsertOption.value
+  if ((createdNewField || addedOptions) && meta.value?.base_id && meta.value?.id) {
+    await getMeta({ baseId: meta.value.base_id, tableIdOrTitle: meta.value.id, force: true })
+    reloadMetaHook.trigger()
+  }
+  reloadHook.trigger()
+}
+
 // One import job per uploaded file. Each job carries all the sheets that
 // came from that file, so the file is opened and deleted exactly once.
 async function importViaJob() {
@@ -800,6 +888,8 @@ async function importViaJob() {
   let importFinalStats: ImportFinalStats | undefined
 
   importedTableIds.value = []
+  // A job that fails partway may have inserted rows: refresh anyway.
+  let jobStarted = false
 
   try {
     if (!importDataOnly) await validate()
@@ -898,6 +988,7 @@ async function importViaJob() {
             },
           )
       const jobId = (jobResult as any).id
+      jobStarted = true
       const baseName = (base.value?.title as string) ?? ''
 
       await new Promise<void>((resolve, reject) => {
@@ -920,13 +1011,18 @@ async function importViaJob() {
                 // Capture final counters so the toast below can distinguish
                 // success / partial / total failure — without this the UI
                 // always reports success even when the DB rejected rows.
+                // One job per file: add each file's counts to the earlier ones.
+                const prev = importFinalStats
+                const sum = (key: keyof Omit<ImportFinalStats, 'sampleError'>) =>
+                  (prev?.[key] ?? 0) + (Number(progress[key]) || 0)
                 importFinalStats = {
-                  rowsInserted: Number(progress.rowsInserted) || 0,
-                  rowsFailed: Number(progress.rowsFailed) || 0,
-                  linksCreated: Number(progress.linksCreated) || 0,
-                  valuesUnmatched: Number(progress.valuesUnmatched) || 0,
-                  linksFailed: Number(progress.linksFailed) || 0,
-                  sampleError: typeof progress.sampleError === 'string' ? progress.sampleError : undefined,
+                  rowsInserted: sum('rowsInserted'),
+                  rowsFailed: sum('rowsFailed'),
+                  linksCreated: sum('linksCreated'),
+                  valuesUnmatched: sum('valuesUnmatched'),
+                  linksFailed: sum('linksFailed'),
+                  selectValuesSkipped: sum('selectValuesSkipped'),
+                  sampleError: prev?.sampleError ?? (typeof progress.sampleError === 'string' ? progress.sampleError : undefined),
                 }
 
                 if (Array.isArray(progress.tableIds)) importedTableIds.value.push(...progress.tableIds)
@@ -939,28 +1035,24 @@ async function importViaJob() {
       })
     }
 
+    // The jobs succeeded: a failed refresh must not read as a failed import.
+    await refreshAfterImport().catch(() => {})
     if (importDataOnly) {
-      // A data-only import can now create new fields on the target table. Those
-      // are added by the backend job, so the open view's meta is stale — force a
-      // meta refresh (and notify view listeners) so the new columns appear
-      // without a manual page reload. Only when a create-field mapping ran.
-      const createdNewField = Object.values(srcDestMapping.value).some((rows) =>
-        (rows as Record<string, any>[]).some((r) => r.enabled && r.createColumn),
-      )
-      if (createdNewField && meta.value?.base_id && meta.value?.id) {
-        await getMeta({ baseId: meta.value.base_id, tableIdOrTitle: meta.value.id, force: true })
-        reloadMetaHook.trigger()
-      }
-      reloadHook.trigger()
       surfaceImportResult(importFinalStats)
     } else {
-      await loadProjectTables(base.value.id, true)
-      if (importFinalStats && importFinalStats.rowsFailed > 0) {
+      if (importFinalStats && (importFinalStats.rowsFailed > 0 || importFinalStats.selectValuesSkipped)) {
         surfaceImportResult(importFinalStats)
       } else {
         message.toast(t(`msg.success.${data.tables.length > 1 ? 'tableImportedPlural' : 'tableImported'}`))
       }
     }
+  } catch (e) {
+    if (jobStarted) {
+      await refreshAfterImport().catch(() => {})
+      // Files that finished before the failure still report what they left out.
+      surfaceImportResult(importFinalStats, true)
+    }
+    throw e
   } finally {
     isImporting.value = false
   }
@@ -1418,8 +1510,7 @@ function getErrorByTableName(tableName: string) {
         </a-collapse-panel>
       </a-collapse>
 
-      <!-- Interface imports never change field settings, so no new select options. -->
-      <div v-if="appInfo.ee && !interfaceImport" class="pt-4 pr-2">
+      <div v-if="showAutoInsertOption" class="pt-4 pr-2">
         <label class="flex">
           <NcCheckbox v-model:checked="autoInsertOption" :disabled="isImporting" />
           <span class="ml-2">{{ $t('labels.autoCreateMissingSelectionOptions') }}</span>

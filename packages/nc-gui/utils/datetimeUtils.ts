@@ -14,14 +14,12 @@ export function parseStringDateTime(v: string, dateTimeFormat = `${dateFormats[0
   return v
 }
 
+/** A time from the meta DB, in local time. One without a timezone (MySQL's `2023-01-01 08:00:00`) is UTC. */
+export const parseStoredTime = (value?: string | number | Date | null) =>
+  dayjs(typeof value === 'string' && /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(value) ? `${value}+00:00` : value)
+
 export const timeAgo = (date: string) => {
-  if (/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(date)) {
-    // if there is no timezone info, consider as UTC
-    // e.g. 2023-01-01 08:00:00 (MySQL)
-    date += '+00:00'
-  }
-  // show in local time
-  const diff = dayjs().diff(date)
+  const diff = dayjs().diff(parseStoredTime(date))
 
   const seconds = Math.floor(diff / 1000)
   const minutes = Math.floor(seconds / 60)
@@ -54,7 +52,7 @@ export const timeAgo = (date: string) => {
 }
 
 export const hookLogFormatter = (date: string) => {
-  return date && dayjs(date).format('HH:mm:ss • DD MMMM YYYY')
+  return date && parseStoredTime(date).format('HH:mm:ss • DD MMMM YYYY')
 }
 
 export function parseFlexibleDate(dateString: string) {

@@ -356,7 +356,29 @@ export class IntegrationsService {
         );
       }
 
+      // A restricted integration carries a base-isolation boundary; its
+      // decrypted credentials may be cloned only by its creator. Workspace
+      // admins reassign a restricted integration to bases via
+      // integrationUpdateLinkedBases, not by cloning someone else's. This gates
+      // both the workspace-scoped route and base-scoped createFromBase.
+      if (
+        integrationBody.is_restricted &&
+        integrationBody.created_by !== param.req.user?.id
+      ) {
+        NcError.get(context).insufficientPrivilege(
+          'This integration is restricted to specific bases. Ask its creator or a workspace admin to make it available.',
+        );
+      }
+
       integrationBody.config = await integrationBody.getConnectionConfig();
+
+      // The copy inherits the source row's fields, so an explicit flag from the
+      // request (e.g. base-scoped create forcing is_restricted:true) would be
+      // lost — carry it over so a base Creator's clone can't become
+      // workspace-wide by copying an unrestricted source.
+      if (param.integration.is_restricted !== undefined) {
+        integrationBody.is_restricted = param.integration.is_restricted;
+      }
     } else {
       integrationBody = param.integration;
       integrationBody.config = parseConfigPayload(

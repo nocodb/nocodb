@@ -3005,11 +3005,13 @@
       "viaAnAutomation": "자동화를 통해",
       "viaButton": "{button} 을 통해",
       "viaAButton": "버튼을 통해",
-      "filterShowing": "불러온 변경 사항 {total}개 중 {shown}개 표시 중 | 불러온 변경 사항 {total}개 중 {shown}개 표시 중",
       "noChangesMatch": "일치하는 변경 사항 없음",
-      "noChangesMatchHint": "불러온 변경 사항 중 이 필터와 일치하는 것이 없습니다. 이전 변경 사항을 불러오거나 필터를 지우세요.",
       "noChangesMatchAll": "이 필터와 일치하는 변경 사항이 없습니다. 필터를 지우면 모두 표시됩니다.",
-      "showAllChanges": "모든 변경 사항 표시"
+      "showAllChanges": "모든 변경 사항 표시",
+      "noChangesToField": "{field}에 변경 사항 없음",
+      "noRecentChangesToField": "{field}에 최근 변경 사항 없음",
+      "mayHaveOlderChanges": "더 오래된 항목이 있을 수 있습니다. {link}",
+      "showingRecentChanges": "최근 변경 사항만 표시하고 있습니다. {link}"
     },
     "appIsReady": "{app} 준비 완료",
     "appBuilding": "빌드 중…",
@@ -4556,7 +4558,13 @@
       "iterate": {
         "listPlaceholder": "반복할 배열 선택",
         "listHelp": "이전 단계에서 배열을 선택하세요. 각 항목이 순차적으로 처리됩니다.",
-        "notAList": "항목 목록이 필요하지만 이 값은 {kind}입니다."
+        "notAList": "항목 목록이 필요하지만 이 값은 {kind}입니다.",
+        "loopOver": "반복 대상",
+        "modeList": "목록의 각 항목",
+        "modeCount": "지정한 횟수만큼",
+        "count": "반복 횟수",
+        "countPlaceholder": "숫자를 입력하거나 값을 선택하세요",
+        "countHelp": "최대 4000회. 현재 번호는 1부터 시작하는 반복 회차입니다."
       },
       "originalRun": "원래 실행",
       "duration": {
@@ -4633,6 +4641,18 @@
           "core_trigger_manual": {
             "text": "{bold}",
             "bold": "수동으로"
+          },
+          "nocodb_trigger_record_created_or_updated": {
+            "text": "항목이 {bold}",
+            "bold": "생성되거나 업데이트되면"
+          },
+          "nocodb_trigger_field_changed": {
+            "text": "필드가 {bold}",
+            "bold": "변경되면"
+          },
+          "nocodb_trigger_workflow_completed": {
+            "text": "다른 워크플로가 {bold}",
+            "bold": "완료되면"
           }
         },
         "groups": {
@@ -4754,7 +4774,12 @@
           "fields": "필드",
           "meta": "시스템 필드",
           "other": "기타"
-        }
+        },
+        "iterateHint": "각 항목의 필드를 하나씩 사용하려면 반복 단계를 추가하세요.",
+        "baseVariables": "베이스 변수",
+        "noBaseVariables": "아직 베이스 변수가 없습니다",
+        "addBaseVariables": "베이스 설정에서 추가하세요",
+        "secret": "시크릿"
       },
       "replayRun": "다시 보기",
       "replayRunHint": "이 실행이 어떻게 진행되었는지 단계별로 보여줍니다. 다시 실행되지 않습니다.",
@@ -4851,7 +4876,32 @@
           "months": "개월",
           "years": "년"
         }
-      }
+      },
+      "runBy": "실행자",
+      "ownRunsOnly": "여기에는 직접 시작한 실행만 표시됩니다",
+      "calledRun": {
+        "runOf": "{workflow} 실행",
+        "waitingFor": "{workflow} 대기 중({time}에 시간 초과)",
+        "calledBy": "{workflow}에서 호출됨",
+        "anotherWorkflow": "다른 워크플로"
+      },
+      "listRecords": {
+        "returnSingle": "첫 번째 항목만 반환",
+        "returnSingleDesc": "이후 단계에서는 목록 대신 해당 필드를 직접 사용합니다"
+      },
+      "fieldChanged": {
+        "hint": "이 트리거는 값이 변경 전 값 중 하나에서 변경 후 값 중 하나로 바뀔 때 실행됩니다. 필드 하나를 감시합니다.",
+        "fromAnyOf": "변경 전(다음 중 하나)",
+        "toAnyOf": "변경 후(다음 중 하나)",
+        "selectValues": "-- 값 선택 --",
+        "noSupportedFields": "이 테이블에는 단일 선택, 체크박스, 평점 필드가 없습니다.",
+        "empty": "비어 있음",
+        "checked": "체크됨",
+        "unchecked": "체크 해제됨",
+        "noRating": "평점 없음",
+        "stars": "별 {count}개 | 별 {count}개"
+      },
+      "respondNeedsWaitingWebhook": "트리거가 “다른 워크플로에서 호출될 때”이거나, “응답 대기”가 켜진 “웹훅 수신 시”일 때만 응답합니다."
     },
     "xAxis": "X축",
     "yAxisLeft": "Y축(왼쪽)",
@@ -7294,7 +7344,61 @@
     "noDataToShow": "표시할 데이터가 없습니다",
     "noTextWidgetSelected": "선택된 텍스트 위젯이 없습니다",
     "scriptDocs": "스크립트 문서",
-    "notFound": "찾을 수 없음"
+    "notFound": "찾을 수 없음",
+    "uploadNFiles": "파일 {count}개 업로드 | 파일 {count}개 업로드",
+    "vaultPermissionOrgAdmins": "조직 소유자 및 관리자",
+    "licenseHealth": {
+      "checkNow": "지금 확인",
+      "pendingTitle": "라이선스 확인 대기 중",
+      "pendingBody": "{time}부터 라이선스 서버에 연결할 수 없습니다. NocoDB 인스턴스가 매시간 재시도하는 동안에도 모든 기능이 계속 동작합니다.",
+      "pendingBodyNoTime": "라이선스 서버에 연결할 수 없습니다. NocoDB 인스턴스가 매시간 재시도하는 동안에도 모든 기능이 계속 동작합니다.",
+      "neededTitle": "라이선스 확인 필요",
+      "neededBody": "{host}(으)로의 아웃바운드 액세스를 허용하세요. 계속 연결할 수 없으면 Enterprise 기능이 {time}에 일시 중지됩니다.",
+      "pausedTitle": "Enterprise 기능 일시 중지됨",
+      "pausedBody": "2일 동안 라이선스 체크인이 없었습니다. 라이선스와 데이터는 안전하며, 다음 확인이 성공하면 기능이 복구됩니다.",
+      "panelTitle": "라이선스 체크인",
+      "healthy": "정상",
+      "retrying": "재시도 중",
+      "paused": "일시 중지됨",
+      "lastSuccess": "마지막 성공",
+      "nextAttempt": "다음 시도",
+      "featuresOnUntil": "기능 사용 가능 기한",
+      "server": "라이선스 서버"
+    },
+    "removeWorkspaceName": "{name} 제거",
+    "removeInvalidWorkspaceName": "{name} 제거. {error}",
+    "ssoInvitedUsersOnly": "초대된 사용자만",
+    "thisDevice": "이 기기",
+    "webSession": "웹",
+    "switchView": "뷰 전환",
+    "tabNavigation": "탭 탐색",
+    "webhookDelivery": "전송",
+    "webhookRetries": "실패 시 재시도",
+    "webhookRetryInterval": "재시도 간격(초)",
+    "webhookTimeout": "제한 시간(초)",
+    "useTodaysDate": "오늘 날짜 사용",
+    "summarizeColumns": "열 요약",
+    "splitMultipleValuesIntoGroups": "여러 값을 개별 그룹으로 나누기",
+    "sortOptionOrder": "옵션 순서",
+    "searchLevel": "검색 범위",
+    "whoCanImport": "가져올 수 있는 사람",
+    "resetConnectionPassword": "비밀번호 재설정",
+    "viewCode": "코드 보기",
+    "sortByLeastUtilized": "사용률이 낮은 순으로 정렬",
+    "trustedIndustriesLine1": "국방, 금융,",
+    "trustedIndustriesLine2": "의료 및 상장 기업에서 신뢰",
+    "viewSource": "소스 보기",
+    "textWidget": "텍스트 위젯",
+    "viewScript": "스크립트 보기",
+    "timelineRecordsPanel": {
+      "hiddenCount": "시작일 또는 종료일이 없는 항목 {count}개가 타임라인에 표시되지 않습니다 | 시작일 또는 종료일이 없는 항목 {count}개가 타임라인에 표시되지 않습니다",
+      "withoutDates": "날짜 미지정",
+      "withDates": "날짜 있음",
+      "allRecords": "모든 항목",
+      "noStartDate": "시작일 없음",
+      "noEndDate": "종료일 없음",
+      "noDates": "날짜 없음"
+    }
   },
   "activity": {
     "useTemplate": "Use template",
@@ -7657,7 +7761,9 @@
     },
     "inviteNewUser": "새 사용자 초대",
     "inviteAndAddToRecord": "초대하고 항목에 추가",
-    "updatedFieldCount": "필드 {fieldsChanged}개를 업데이트했습니다 | 필드 {fieldsChanged}개를 업데이트했습니다"
+    "updatedFieldCount": "필드 {fieldsChanged}개를 업데이트했습니다 | 필드 {fieldsChanged}개를 업데이트했습니다",
+    "viewCellHistory": "셀 기록 보기",
+    "createWorkspaces": "워크스페이스 {count}개 만들기"
   },
   "tooltip": {
     "shiftClickWeekStep": "Hold Shift to step by 1 week",

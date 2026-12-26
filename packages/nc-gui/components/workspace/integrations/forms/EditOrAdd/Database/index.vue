@@ -821,6 +821,7 @@ watch(
                             }
                           "
                           v-model:value="importURL"
+                          data-openreplay-hidden
                           class="!rounded-lg !min-h-[120px] !max-h-[250px] nc-scrollbar-thin"
                         ></a-textarea>
 
@@ -1118,7 +1119,11 @@ watch(
                                 </a-col>
                                 <a-col :span="12">
                                   <div class="flex gap-2">
-                                    <a-input v-model:value="item.value" :placeholder="$t('placeholder.value')" />
+                                    <a-input
+                                      v-model:value="item.value"
+                                      :placeholder="$t('placeholder.value')"
+                                      data-openreplay-hidden
+                                    />
 
                                     <NcButton type="text" size="small" @click="removeParam(index)">
                                       <GeneralIcon icon="delete" class="flex-none text-gray-500" />

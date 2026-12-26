@@ -58,6 +58,7 @@ export default class Hook implements HookType {
   trigger_fields?: string[];
   comment_config?: HookType['comment_config'];
   deleted?: BoolType;
+  created_at?: string;
 
   constructor(
     hook: Partial<Hook | HookReqType> & {

@@ -483,7 +483,52 @@ export default abstract class CacheMgr {
 
     log(`${this.context}::getList: getting list with keys ${arr}`);
     const values = await this.client.mget(arr);
+    return this.resolveList(key, arr, values, isNoneList, orderBy);
+  }
 
+  /** `getList` for several lists in two round trips: their members, then every value. */
+  async getLists(
+    lists: { scope: string; subKeys: string[] }[],
+  ): Promise<{ list: any[]; isNoneList: boolean }[]> {
+    if (!lists.length) return [];
+    const keys = lists.map(({ scope, subKeys }) => {
+      const parts = subKeys.filter((k) => k);
+      return parts.length
+        ? `${scope}:${parts.join(':')}:list`
+        : `${scope}:list`;
+    });
+    const pipeline = this.client.pipeline();
+    for (const key of keys) pipeline.smembers(key);
+    const members = (await pipeline.exec()).map(([err, arr]) =>
+      err ? [] : (arr as string[]),
+    );
+    const isNone = members.map((arr) => arr.includes('NONE'));
+    const wanted = members.flatMap((arr, i) => (isNone[i] ? [] : arr));
+    const values = wanted.length ? await this.client.mget(wanted) : [];
+    let at = 0;
+    return Promise.all(
+      keys.map((key, i) => {
+        const arr = members[i];
+        if (isNone[i] || !arr.length) {
+          return { list: [], isNoneList: isNone[i] };
+        }
+        const own = values.slice(at, (at += arr.length));
+        return this.resolveList(key, arr, own, false);
+      }),
+    );
+  }
+
+  private async resolveList(
+    key: string,
+    arr: string[],
+    values: (string | null)[],
+    isNoneList: boolean,
+    orderBy?: {
+      key: string;
+      dir?: 'asc' | 'desc';
+      isString?: boolean;
+    },
+  ): Promise<{ list: any[]; isNoneList: boolean }> {
     if (values.some((v) => v === null)) {
       // FALLBACK: a list references a key that has since expired/been evicted.
       // Detected, handled and recovered from below (the stale list is

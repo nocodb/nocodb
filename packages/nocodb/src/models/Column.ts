@@ -73,6 +73,23 @@ const logger = new Logger('Column');
 
 const COLUMN_ID_PATTERN = /^[A-Za-z0-9_-]+$/;
 
+/** A column's options as `Column.list` read them from the cache: a key's value, or a select's list. */
+type CachedColOptions =
+  | { value: Record<string, unknown> | null }
+  | { list: { list: any[]; isNoneList: boolean } };
+
+// The cache key scope of each type whose options are one key (AI long text too).
+const COL_OPTIONS_SCOPE: Partial<Record<UITypes, CacheScope>> = {
+  [UITypes.Lookup]: CacheScope.COL_LOOKUP,
+  [UITypes.Rollup]: CacheScope.COL_ROLLUP,
+  [UITypes.LinkToAnotherRecord]: CacheScope.COL_RELATION,
+  [UITypes.Links]: CacheScope.COL_RELATION,
+  [UITypes.Formula]: CacheScope.COL_FORMULA,
+  [UITypes.Button]: CacheScope.COL_BUTTON,
+  [UITypes.QrCode]: CacheScope.COL_QRCODE,
+  [UITypes.Barcode]: CacheScope.COL_BARCODE,
+};
+
 const requiredColumnsToRecreate = {
   [UITypes.LinkToAnotherRecord]: [
     'type',
@@ -867,34 +884,44 @@ export default class Column<T = any> implements ColumnType {
       thisArg.colOptions = result;
     },
   })
-  public async getColOptions<U = T>(ncMeta = Noco.ncMeta): Promise<U> {
+  public async getColOptions<U = T>(
+    ncMeta = Noco.ncMeta,
+    cached?: CachedColOptions,
+  ): Promise<U> {
     const context = this.context;
     let res: any;
+    const value = cached && 'value' in cached ? cached.value : undefined;
+    const list = cached && 'list' in cached ? cached.list : undefined;
 
     switch (this.uidt) {
       case UITypes.Lookup:
-        res = await LookupColumn.read(context, this.id, ncMeta);
+        res = await LookupColumn.read(context, this.id, ncMeta, value);
         break;
       case UITypes.Rollup:
-        res = await RollupColumn.read(context, this.id, ncMeta);
+        res = await RollupColumn.read(context, this.id, ncMeta, value);
         break;
       case UITypes.LinkToAnotherRecord:
-        res = await LinkToAnotherRecordColumn.read(context, this.id, ncMeta);
+        res = await LinkToAnotherRecordColumn.read(
+          context,
+          this.id,
+          ncMeta,
+          value,
+        );
         break;
       case UITypes.Links:
-        res = await LinksColumn.read(context, this.id, ncMeta);
+        res = await LinksColumn.read(context, this.id, ncMeta, value);
         break;
       case UITypes.MultiSelect:
-        res = await SelectOption.read(context, this.id, ncMeta);
+        res = await SelectOption.read(context, this.id, ncMeta, list);
         break;
       case UITypes.SingleSelect:
-        res = await SelectOption.read(context, this.id, ncMeta);
+        res = await SelectOption.read(context, this.id, ncMeta, list);
         break;
       case UITypes.Formula:
-        res = await FormulaColumn.read(context, this.id, ncMeta);
+        res = await FormulaColumn.read(context, this.id, ncMeta, value);
         break;
       case UITypes.Button:
-        res = await ButtonColumn.read(context, this.id, ncMeta);
+        res = await ButtonColumn.read(context, this.id, ncMeta, value);
 
         // add default values if options are missing
         if (!res) {
@@ -910,14 +937,14 @@ export default class Column<T = any> implements ColumnType {
 
         break;
       case UITypes.QrCode:
-        res = await QrCodeColumn.read(context, this.id, ncMeta);
+        res = await QrCodeColumn.read(context, this.id, ncMeta, value);
         break;
       case UITypes.Barcode:
-        res = await BarcodeColumn.read(context, this.id, ncMeta);
+        res = await BarcodeColumn.read(context, this.id, ncMeta, value);
         break;
       case UITypes.LongText:
         if (this.meta?.[LongTextAiMetaProp] === true) {
-          res = await AIColumn.read(context, this.id, ncMeta);
+          res = await AIColumn.read(context, this.id, ncMeta, value);
         }
         break;
       // default:
@@ -1043,21 +1070,58 @@ export default class Column<T = any> implements ColumnType {
         (b.order != null ? b.order : Infinity),
     );
 
-    return Promise.all(
-      columnsList.map(async (m) => {
-        if (defaultViewColumns.length) {
-          m.meta = {
-            ...parseMetaProp(m),
-            defaultViewColOrder: defaultViewColumnMap[m.id]?.order,
-            defaultViewColVisibility: defaultViewColumnMap[m.id]?.show,
-          };
-        }
-        const column = new Column(m);
-        setModelContext(column, context);
-        await column.getColOptions(ncMeta);
-        return column;
-      }),
+    const columns = columnsList.map((m) => {
+      if (defaultViewColumns.length) {
+        m.meta = {
+          ...parseMetaProp(m),
+          defaultViewColOrder: defaultViewColumnMap[m.id]?.order,
+          defaultViewColVisibility: defaultViewColumnMap[m.id]?.show,
+        };
+      }
+      const column = new Column(m);
+      setModelContext(column, context);
+      return column;
+    });
+
+    // Every column's options in three Redis calls, not one or two per column.
+    const optionKey = (c: Column) => {
+      const scope =
+        c.uidt === UITypes.LongText
+          ? c.meta?.[LongTextAiMetaProp] === true
+            ? CacheScope.COL_LONG_TEXT
+            : undefined
+          : COL_OPTIONS_SCOPE[c.uidt];
+      return scope && `${scope}:${c.id}`;
+    };
+    const keyed = columns.filter((c) => optionKey(c));
+    const selects = columns.filter(
+      (c) => c.uidt === UITypes.SingleSelect || c.uidt === UITypes.MultiSelect,
     );
+    const [values, lists] = await Promise.all([
+      NocoCache.getMany(context, keyed.map(optionKey)),
+      NocoCache.getLists(
+        context,
+        CacheScope.COL_SELECT_OPTION,
+        selects.map((c) => [c.id]),
+      ),
+    ]);
+    const cached = new Map<string, CachedColOptions>([
+      ...keyed.map((c, i): [string, CachedColOptions] => [
+        c.id,
+        { value: values[i] ?? null },
+      ]),
+      ...selects.map((c, i): [string, CachedColOptions] => [
+        c.id,
+        { list: lists[i] },
+      ]),
+    ]);
+
+    await Promise.all(
+      columns.map((column) =>
+        column.getColOptions(ncMeta, cached.get(column.id)),
+      ),
+    );
+    return columns;
 
     /*const columns = ncMeta
       .knex('nc_models_v2 as tab')

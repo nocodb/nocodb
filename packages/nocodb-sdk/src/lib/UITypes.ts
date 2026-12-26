@@ -850,6 +850,12 @@ export const resolveRollupResultUidt = (
   return undefined;
 };
 
+/**
+ * Database types of select columns stored as native enum/set types. Their
+ * options are the DB type itself, so options can't be added in meta alone.
+ */
+export const NATIVE_SELECT_DATA_TYPES = ['enum', 'set', 'USER-DEFINED'];
+
 export const isSelectTypeCol = (
   colOrUidt: ColumnType | { uidt: UITypes | string } | UITypes | string
 ) => {

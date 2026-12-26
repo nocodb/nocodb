@@ -9,6 +9,10 @@ import {
   isSsrfProtectionEnabled,
 } from '~/utils/ssrf';
 import { isBlockedIp } from '~/helpers/dbSsrfLookup';
+import {
+  reportRefusedAddress,
+  withoutSsrfSignals,
+} from '~/helpers/ssrfSignals';
 import { isCloud } from '~/utils';
 import { getOwnDbConfigs } from '~/helpers/ownDbHosts';
 
@@ -439,13 +443,17 @@ export function hasDbTargetChanged(
 export async function validateChangedDbConnectionTargets(
   incoming: unknown,
   stored: unknown,
+  { savedByCaller = false } = {},
 ): Promise<void> {
   if (stored && !hasDbTargetChanged(stored, incoming)) {
     // Neon's endpoint option and password prefix aren't target fields.
     await validateNotOwnDb(incoming);
     return;
   }
-  await validateDbConnectionTargets(incoming);
+  await validateDbConnectionTargets(
+    incoming,
+    savedByCaller ? undefined : stored,
+  );
 }
 
 function normalizeDbHost(host: string): string {
@@ -733,10 +741,13 @@ function validateOraclePort(config: unknown): void {
  * Pre-flight for every external-DB write and connection test: reject
  * unsupported clients, internal hosts in every field the driver dials, unix
  * sockets, and (by policy) DSN certificate files. sqlite is left to the
- * filename guard.
+ * filename guard. Hosts already in `stored`, which somebody else saved, are
+ * checked but not held against the current user. Their own are: its DNS can have
+ * been pointed elsewhere since.
  */
 export async function validateDbConnectionTargets(
   config: unknown,
+  stored?: unknown,
 ): Promise<void> {
   validateDbClient(config);
   validateDbConnectionDsnSslPaths(config);
@@ -760,8 +771,13 @@ export async function validateDbConnectionTargets(
   if (targets.sockets.length) {
     NcError.badRequest(internalDbHostBlockedMessage());
   }
+  const storedHosts = new Set(stored ? extractDbConnectionHosts(stored) : []);
   for (const host of targets.hosts) {
-    await validateDbConnectionHost(host);
+    if (storedHosts.has(host)) {
+      await withoutSsrfSignals(() => validateDbConnectionHost(host));
+    } else {
+      await validateDbConnectionHost(host);
+    }
   }
 }
 
@@ -801,6 +817,8 @@ export async function validateDbConnectionHost(host: unknown): Promise<void> {
     trimmed === '::' ||
     /^localhost$/i.test(trimmed)
   ) {
+    // A socket path names no address.
+    if (!trimmed.startsWith('/')) reportRefusedAddress(trimmed.toLowerCase());
     NcError.badRequest(internalDbHostBlockedMessage());
   }
 
@@ -824,6 +842,7 @@ export async function validateDbConnectionHost(host: unknown): Promise<void> {
 
   for (const addr of resolvedIps) {
     if (isBlockedIp(addr)) {
+      reportRefusedAddress(addr, trimmed);
       NcError.badRequest(internalDbHostBlockedMessage());
     }
   }

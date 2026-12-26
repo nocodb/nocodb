@@ -3005,11 +3005,13 @@
       "viaAnAutomation": "bir otomasyon aracılığıyla",
       "viaButton": "{button} aracılığıyla",
       "viaAButton": "bir düğme aracılığıyla",
-      "filterShowing": "{total} yüklenen değişiklikten {shown} tanesi gösteriliyor | {total} yüklenen değişiklikten {shown} tanesi gösteriliyor",
       "noChangesMatch": "Eşleşen değişiklik yok",
-      "noChangesMatchHint": "Yüklenen değişikliklerin hiçbiri bu filtreyle eşleşmiyor. Daha eski değişiklikleri yükleyin veya filtreyi temizleyin.",
       "noChangesMatchAll": "Hiçbir değişiklik bu filtreyle eşleşmiyor. Hepsini görmek için filtreyi temizleyin.",
-      "showAllChanges": "Tüm değişiklikleri göster"
+      "showAllChanges": "Tüm değişiklikleri göster",
+      "noChangesToField": "{field} alanında değişiklik yok",
+      "noRecentChangesToField": "{field} alanında yakın zamanda değişiklik yok",
+      "mayHaveOlderChanges": "Daha eskileri olabilir. {link}",
+      "showingRecentChanges": "Yalnızca son değişiklikler gösteriliyor. {link}"
     },
     "appIsReady": "{app} hazır",
     "appBuilding": "Derleniyor…",
@@ -4556,7 +4558,13 @@
       "iterate": {
         "listPlaceholder": "Üzerinde yinelenecek bir dizi seçin",
         "listHelp": "Önceki bir adımdan bir dizi seçin. Her öğe sırayla işlenecek.",
-        "notAList": "Öğelerden oluşan bir liste gerekiyor, ancak bu değer {kind}."
+        "notAList": "Öğelerden oluşan bir liste gerekiyor, ancak bu değer {kind}.",
+        "loopOver": "Üzerinde döngü kur",
+        "modeList": "Bir listedeki her öge",
+        "modeCount": "Belirli sayıda kez",
+        "count": "Tekrar sayısı",
+        "countPlaceholder": "Bir sayı yazın veya bir değer seçin",
+        "countHelp": "En fazla 4000. Geçerli numara, 1'den başlayan geçiş numarasıdır."
       },
       "originalRun": "özgün çalıştırma",
       "duration": {
@@ -4633,6 +4641,18 @@
           "core_trigger_manual": {
             "text": "{bold}",
             "bold": "Elle"
+          },
+          "nocodb_trigger_record_created_or_updated": {
+            "text": "Kayıt {bold}",
+            "bold": "oluşturulduğunda veya güncellendiğinde"
+          },
+          "nocodb_trigger_field_changed": {
+            "text": "Alan {bold}",
+            "bold": "değiştiğinde"
+          },
+          "nocodb_trigger_workflow_completed": {
+            "text": "Başka bir iş akışı {bold}",
+            "bold": "tamamlandığında"
           }
         },
         "groups": {
@@ -4755,7 +4775,12 @@
           "fields": "Alanlar",
           "meta": "Sistem alanları",
           "other": "Diğer"
-        }
+        },
+        "iterateHint": "Her ögenin alanlarını teker teker kullanmak için bir Yinele adımı ekleyin.",
+        "baseVariables": "Base değişkenleri",
+        "noBaseVariables": "Henüz Base değişkeni yok",
+        "addBaseVariables": "Bunları Base ayarlarında ekleyin",
+        "secret": "Gizli anahtar"
       },
       "replayRun": "Oynat",
       "replayRunHint": "Bu çalıştırmanın adım adım nasıl gittiğini gösterir. Hiçbir şey yeniden çalıştırılmaz.",
@@ -4852,7 +4877,32 @@
           "months": "Ay",
           "years": "Yıl"
         }
-      }
+      },
+      "runBy": "Çalıştıran",
+      "ownRunsOnly": "Burada yalnızca sizin başlattığınız çalıştırmalar gösterilir",
+      "calledRun": {
+        "runOf": "{workflow} çalıştırması",
+        "waitingFor": "{workflow} bekleniyor ({time} tarihinde zaman aşımına uğrar)",
+        "calledBy": "{workflow} tarafından çağrıldı",
+        "anotherWorkflow": "başka bir iş akışı"
+      },
+      "listRecords": {
+        "returnSingle": "Yalnızca ilk kaydı döndür",
+        "returnSingleDesc": "Sonraki adımlar liste yerine doğrudan onun alanlarını kullanır"
+      },
+      "fieldChanged": {
+        "hint": "Bu tetikleyici, değer Kimden değerlerinden herhangi birinden Kime değerlerinden herhangi birine değiştiğinde çalışır. Tek bir alanı izler.",
+        "fromAnyOf": "Şunlardan herhangi birinden",
+        "toAnyOf": "Şunlardan herhangi birine",
+        "selectValues": "-- Değerleri seçin --",
+        "noSupportedFields": "Bu tabloda tekli seçim, onay kutusu veya değerlendirme türünde alan yok.",
+        "empty": "Boş",
+        "checked": "İşaretli",
+        "unchecked": "İşaretli değil",
+        "noRating": "Değerlendirme yok",
+        "stars": "{count} yıldız | {count} yıldız"
+      },
+      "respondNeedsWaitingWebhook": "Yalnızca tetikleyici “Başka bir iş akışı tarafından çağrıldığında” veya “Yanıt bekle” açıkken “Webhook alındığında” olduğunda yanıt verir."
     },
     "xAxis": "X ekseni",
     "yAxisLeft": "Y ekseni (sol)",
@@ -7276,7 +7326,60 @@
     "noDataToShow": "Gösterilecek veri yok",
     "noTextWidgetSelected": "Metin bileşeni seçilmedi",
     "scriptDocs": "Betik belgeleri",
-    "notFound": "Bulunamadı"
+    "notFound": "Bulunamadı",
+    "uploadNFiles": "{count} dosya yükle | {count} dosya yükle",
+    "vaultPermissionOrgAdmins": "Kuruluş sahipleri ve yöneticileri",
+    "licenseHealth": {
+      "checkNow": "Şimdi kontrol et",
+      "pendingTitle": "Lisans kontrolü bekleniyor",
+      "pendingBody": "{time} tarihinden beri lisans sunucusuna ulaşılamıyor. NocoDB her saat yeniden denerken her şey çalışmaya devam eder.",
+      "pendingBodyNoTime": "Lisans sunucusuna ulaşılamıyor. NocoDB her saat yeniden denerken her şey çalışmaya devam eder.",
+      "neededTitle": "Lisans kontrolü gerekiyor",
+      "neededBody": "{host} adresine giden erişime izin verin. Erişilemez kalırsa Enterprise özellikleri {time} tarihinde duraklatılır.",
+      "pausedTitle": "Enterprise özellikleri duraklatıldı",
+      "pausedBody": "2 gündür lisans kontrolü yapılmadı. Lisansınız ve verileriniz güvende; özellikler bir sonraki başarılı kontrolde geri gelir.",
+      "panelTitle": "Lisans kontrolü",
+      "healthy": "Sorunsuz",
+      "retrying": "Yeniden deneniyor",
+      "paused": "Duraklatıldı",
+      "lastSuccess": "Son başarılı",
+      "nextAttempt": "Sonraki deneme",
+      "featuresOnUntil": "Özellikler şu tarihe kadar açık kalır",
+      "server": "Lisans sunucusu"
+    },
+    "removeWorkspaceName": "{name} ögesini kaldır",
+    "removeInvalidWorkspaceName": "{name} ögesini kaldır. {error}",
+    "ssoInvitedUsersOnly": "Yalnızca davet edilen kullanıcılar",
+    "thisDevice": "Bu cihaz",
+    "switchView": "Görünümü değiştir",
+    "tabNavigation": "Sekme gezinmesi",
+    "webhookDelivery": "Teslim",
+    "webhookRetries": "Hata durumunda yeniden denemeler",
+    "webhookRetryInterval": "Denemeler arasındaki saniye",
+    "webhookTimeout": "Zaman aşımı (saniye)",
+    "useTodaysDate": "Bugünün tarihini kullan",
+    "summarizeColumns": "Sütunları özetle",
+    "splitMultipleValuesIntoGroups": "Birden çok değeri ayrı gruplara böl",
+    "sortOptionOrder": "Seçenek sırası",
+    "searchLevel": "Arama düzeyi",
+    "whoCanImport": "Kimler içe aktarabilir",
+    "resetConnectionPassword": "Şifreyi sıfırla",
+    "viewCode": "Kodu görüntüle",
+    "sortByLeastUtilized": "En az kullanılana göre sırala",
+    "trustedIndustriesLine1": "Savunma, finans,",
+    "trustedIndustriesLine2": "sağlık ve halka açık şirketlerin tercihi",
+    "viewSource": "Kaynağı görüntüle",
+    "textWidget": "Metin widget'ı",
+    "viewScript": "Script'i görüntüle",
+    "timelineRecordsPanel": {
+      "hiddenCount": "Başlangıç veya bitiş tarihi olmayan {count} kayıt zaman çizelgesinde yok | Başlangıç veya bitiş tarihi olmayan {count} kayıt zaman çizelgesinde yok",
+      "withoutDates": "Tarihsiz",
+      "withDates": "Tarihli",
+      "allRecords": "Tüm kayıtlar",
+      "noStartDate": "Başlangıç tarihi yok",
+      "noEndDate": "Bitiş tarihi yok",
+      "noDates": "Tarih yok"
+    }
   },
   "activity": {
     "useTemplate": "Şablon kullan",
@@ -7639,7 +7742,9 @@
     },
     "inviteNewUser": "Yeni bir kullanıcı davet et",
     "inviteAndAddToRecord": "Davet et ve kayda ekle",
-    "updatedFieldCount": "{fieldsChanged} alanı güncelledi | {fieldsChanged} alanı güncelledi"
+    "updatedFieldCount": "{fieldsChanged} alanı güncelledi | {fieldsChanged} alanı güncelledi",
+    "viewCellHistory": "Hücre geçmişini görüntüle",
+    "createWorkspaces": "{count} çalışma alanı oluştur"
   },
   "tooltip": {
     "shiftClickWeekStep": "1 hafta ilerlemek için Shift tuşunu basılı tutun",

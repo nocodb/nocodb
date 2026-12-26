@@ -3004,11 +3004,13 @@
       "viaAnAutomation": "via en automatisering",
       "viaButton": "via {button}",
       "viaAButton": "via en knapp",
-      "filterShowing": "Visar {shown} av {total} inläst ändring | Visar {shown} av {total} inlästa ändringar",
       "noChangesMatch": "Inga ändringar matchar",
-      "noChangesMatchHint": "Ingen av de inlästa ändringarna matchar det här filtret. Läs in tidigare ändringar eller rensa filtret.",
       "noChangesMatchAll": "Ingen av ändringarna matchar det här filtret. Rensa filtret för att se alla.",
-      "showAllChanges": "Visa alla ändringar"
+      "showAllChanges": "Visa alla ändringar",
+      "noChangesToField": "Inga ändringar i {field}",
+      "noRecentChangesToField": "Inga nyliga ändringar i {field}",
+      "mayHaveOlderChanges": "Det kan finnas äldre. {link}",
+      "showingRecentChanges": "Visar endast nyliga ändringar. {link}"
     },
     "appIsReady": "{app} är klar",
     "appBuilding": "Bygger…",
@@ -4550,7 +4552,13 @@
       "iterate": {
         "listPlaceholder": "Välj en array att gå igenom",
         "listHelp": "Välj en array från ett tidigare steg. Varje objekt bearbetas i tur och ordning.",
-        "notAList": "Behöver en lista med objekt, men det här värdet är {kind}."
+        "notAList": "Behöver en lista med objekt, men det här värdet är {kind}.",
+        "loopOver": "Loopa över",
+        "modeList": "Varje objekt i en lista",
+        "modeCount": "Ett antal gånger",
+        "count": "Antal gånger",
+        "countPlaceholder": "Skriv ett tal eller välj ett värde",
+        "countHelp": "Upp till 4000. Aktuellt nummer är varvnumret, från 1."
       },
       "originalRun": "den ursprungliga körningen",
       "duration": {
@@ -4627,6 +4635,18 @@
           "core_trigger_manual": {
             "text": "{bold}",
             "bold": "Manuellt"
+          },
+          "nocodb_trigger_record_created_or_updated": {
+            "text": "Post {bold}",
+            "bold": "skapas eller uppdateras"
+          },
+          "nocodb_trigger_field_changed": {
+            "text": "Fält {bold}",
+            "bold": "ändras"
+          },
+          "nocodb_trigger_workflow_completed": {
+            "text": "Ett annat arbetsflöde {bold}",
+            "bold": "slutförs"
           }
         },
         "groups": {
@@ -4748,7 +4768,12 @@
           "fields": "Fält",
           "meta": "Systemfält",
           "other": "Övrigt"
-        }
+        },
+        "iterateHint": "Om du vill använda varje objekts fält ett i taget lägger du till ett Iterera-steg.",
+        "baseVariables": "Base-variabler",
+        "noBaseVariables": "Inga base-variabler ännu",
+        "addBaseVariables": "Lägg till dem i base-inställningarna",
+        "secret": "Hemlighet"
       },
       "replayRun": "Spela upp",
       "replayRunHint": "Visar steg för steg hur den här körningen gick. Inget körs igen.",
@@ -4845,7 +4870,32 @@
           "months": "Månader",
           "years": "År"
         }
-      }
+      },
+      "runBy": "Körd av",
+      "ownRunsOnly": "Här visas endast körningar som du själv har startat",
+      "calledRun": {
+        "runOf": "Körning av {workflow}",
+        "waitingFor": "Väntar på {workflow} (tidsgräns kl. {time})",
+        "calledBy": "Anropad av {workflow}",
+        "anotherWorkflow": "ett annat arbetsflöde"
+      },
+      "listRecords": {
+        "returnSingle": "Returnera endast den första posten",
+        "returnSingleDesc": "Senare steg använder dess fält direkt i stället för en lista"
+      },
+      "fieldChanged": {
+        "hint": "Den här utlösaren aktiveras när värdet ändras från något av Från-värdena till något av Till-värdena. Den bevakar ett fält.",
+        "fromAnyOf": "Från något av",
+        "toAnyOf": "Till något av",
+        "selectValues": "-- Välj värden --",
+        "noSupportedFields": "Den här tabellen har inga fält av typen enkelval, kryssruta eller betyg.",
+        "empty": "Tom",
+        "checked": "Markerad",
+        "unchecked": "Omarkerad",
+        "noRating": "Inget betyg",
+        "stars": "{count} stjärna | {count} stjärnor"
+      },
+      "respondNeedsWaitingWebhook": "Svarar endast när utlösaren är ”När den anropas av ett annat arbetsflöde” eller ”När webhook tas emot” med ”Vänta på svar” påslaget."
     },
     "xAxis": "X-axel",
     "yAxisLeft": "Y-axel (vänster)",
@@ -7264,7 +7314,60 @@
     "noDataToShow": "Inga data att visa",
     "noTextWidgetSelected": "Ingen textwidget vald",
     "scriptDocs": "Skriptdokumentation",
-    "notFound": "Hittades inte"
+    "notFound": "Hittades inte",
+    "uploadNFiles": "Ladda upp {count} fil | Ladda upp {count} filer",
+    "vaultPermissionOrgAdmins": "Organisationsägare och administratörer",
+    "licenseHealth": {
+      "checkNow": "Kontrollera nu",
+      "pendingTitle": "Licenskontroll väntar",
+      "pendingBody": "Licensservern har inte gått att nå sedan {time}. Allt fortsätter att fungera medan NocoDB försöker igen varje timme.",
+      "pendingBodyNoTime": "Licensservern går inte att nå. Allt fortsätter att fungera medan NocoDB försöker igen varje timme.",
+      "neededTitle": "Licenskontroll krävs",
+      "neededBody": "Tillåt utgående åtkomst till {host}. Enterprise-funktioner pausas den {time} om den fortsatt inte går att nå.",
+      "pausedTitle": "Enterprise-funktioner pausade",
+      "pausedBody": "Ingen licenskontroll på 2 dagar. Din licens och dina data är säkra; funktionerna återkommer vid nästa lyckade kontroll.",
+      "panelTitle": "Licenskontroll",
+      "healthy": "I ordning",
+      "retrying": "Försöker igen",
+      "paused": "Pausad",
+      "lastSuccess": "Senast lyckade",
+      "nextAttempt": "Nästa försök",
+      "featuresOnUntil": "Funktioner är aktiva till",
+      "server": "Licensserver"
+    },
+    "removeWorkspaceName": "Ta bort {name}",
+    "removeInvalidWorkspaceName": "Ta bort {name}. {error}",
+    "ssoInvitedUsersOnly": "Endast inbjudna användare",
+    "thisDevice": "Den här enheten",
+    "switchView": "Byt vy",
+    "tabNavigation": "Flikbaserad navigering",
+    "webhookDelivery": "Leverans",
+    "webhookRetries": "Nya försök vid fel",
+    "webhookRetryInterval": "Sekunder mellan försök",
+    "webhookTimeout": "Tidsgräns (sekunder)",
+    "useTodaysDate": "Använd dagens datum",
+    "summarizeColumns": "Sammanfatta kolumner",
+    "splitMultipleValuesIntoGroups": "Dela upp flera värden i separata grupper",
+    "sortOptionOrder": "Ordning på alternativ",
+    "searchLevel": "Söknivå",
+    "whoCanImport": "Vem som får importera",
+    "resetConnectionPassword": "Återställ lösenord",
+    "viewCode": "Visa kod",
+    "sortByLeastUtilized": "Sortera efter lägst utnyttjande",
+    "trustedIndustriesLine1": "Betrodd inom försvar, finans,",
+    "trustedIndustriesLine2": "sjukvård och börsnoterade bolag",
+    "viewSource": "Visa källa",
+    "textWidget": "Textwidget",
+    "viewScript": "Visa script",
+    "timelineRecordsPanel": {
+      "hiddenCount": "{count} post utan start- eller slutdatum visas inte på tidslinjen | {count} poster utan start- eller slutdatum visas inte på tidslinjen",
+      "withoutDates": "Utan datum",
+      "withDates": "Med datum",
+      "allRecords": "Alla poster",
+      "noStartDate": "Inget startdatum",
+      "noEndDate": "Inget slutdatum",
+      "noDates": "Inga datum"
+    }
   },
   "activity": {
     "useTemplate": "Använd mall",
@@ -7627,7 +7730,9 @@
     },
     "inviteNewUser": "Bjud in en ny användare",
     "inviteAndAddToRecord": "Bjud in och lägg till i posten",
-    "updatedFieldCount": "uppdaterade {fieldsChanged} fält | uppdaterade {fieldsChanged} fält"
+    "updatedFieldCount": "uppdaterade {fieldsChanged} fält | uppdaterade {fieldsChanged} fält",
+    "viewCellHistory": "Visa cellhistorik",
+    "createWorkspaces": "Skapa {count} arbetsytor"
   },
   "tooltip": {
     "shiftClickWeekStep": "Håll Skift för att steg med 1 vecka",

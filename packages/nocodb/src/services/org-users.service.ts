@@ -196,7 +196,7 @@ export class OrgUsersService {
       await ncMeta
         .knexConnection(MetaTable.ORG_USERS)
         .where('fk_user_id', param.userId)
-        .update({ deleted: true, deleted_at: new Date().toISOString() });
+        .update({ deleted: true, deleted_at: ncMeta.now() });
 
       // delete refresh tokens
       await UserRefreshToken.deleteAllUserToken(param.userId, ncMeta);

@@ -3,6 +3,8 @@ import type { AttachmentReqType, FileImportType } from 'nocodb-sdk';
 import type { NcContext } from '~/interface/config';
 import type IStorageAdapterV2 from '~/types/nc-plugin/lib/IStorageAdapterV2';
 import {
+  hasDotSegment,
+  isPlainStoragePath,
   isStorageAttachmentRef,
   resolveAttachmentFilePath,
 } from '~/helpers/attachmentHelpers';
@@ -15,34 +17,7 @@ export interface ImportAttachmentOwner {
   userId?: string;
 }
 
-const DOT_SEGMENT_RE = /(?:^|[/\\])\.{1,2}(?:[/\\]|$)/;
-
-// `.`/`..` segments in the ref or any decoding of it a storage adapter may apply.
-export function hasDotSegment(ref: string): boolean {
-  let value = ref;
-  for (let i = 0; i < 4; i++) {
-    if (DOT_SEGMENT_RE.test(value)) return true;
-    const separators = value
-      .replace(/%2e/gi, '.')
-      .replace(/%2f/gi, '/')
-      .replace(/%5c/gi, '\\');
-    let decoded = separators;
-    try {
-      decoded = decodeURIComponent(separators);
-    } catch {
-      // a lone `%` is a valid file name character
-    }
-    if (decoded === value) return false;
-    value = decoded;
-  }
-  return true;
-}
-
-// A `path` is joined under `nc/uploads`, so it must be a plain relative key.
-const isPlainImportPath = (ref: string) =>
-  !/^[a-z][a-z0-9+.-]*:/i.test(ref) &&
-  !/^[/\\]/.test(ref) &&
-  !hasDotSegment(ref);
+export { hasDotSegment };
 
 /**
  * Imports take `path`/`url` from the request body, and the caller's role is
@@ -63,7 +38,7 @@ export async function resolveOwnedImportKey(
   if (typeof ref !== 'string' || !ref) refuse();
 
   if (attachment.path) {
-    if (!isPlainImportPath(ref)) refuse();
+    if (!isPlainStoragePath(ref)) refuse();
   } else if (hasDotSegment(ref) || !(await isStorageAttachmentRef(ref))) {
     // a url is read as a storage key, so a foreign url is refused
     refuse();

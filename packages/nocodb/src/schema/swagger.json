@@ -31398,6 +31398,108 @@
           "id": "4zvzrppfjxrqb"
         }
       },
+      "WorkflowRun": {
+        "description": "A workflow run stored in the step format (`version: 2`), as the run list, run get and socket messages return it. Runs without `version` keep their state in `execution_data`.",
+        "type": "object",
+        "properties": {
+          "id": { "type": "string" },
+          "version": { "type": "integer", "const": 2 },
+          "workflow_id": { "type": "string" },
+          "fk_workflow_id": { "type": "string" },
+          "status": { "type": "string" },
+          "finished": { "type": "boolean" },
+          "started_at": { "type": ["string", "null"] },
+          "finished_at": { "type": ["string", "null"] },
+          "resume_at": { "type": ["string", "null"] },
+          "duration_ms": { "type": ["number", "null"] },
+          "trigger": { "type": ["object", "null"] },
+          "error": { "type": ["object", "null"] },
+          "skip_reason": { "type": ["string", "null"] },
+          "skipped_count": { "type": ["integer", "null"] },
+          "last_seq": { "type": "integer" },
+          "current_node_id": { "type": ["string", "null"] },
+          "current_node_started_at": { "type": ["number", "null"] },
+          "active_loops": { "type": "array", "items": { "type": "object" } },
+          "pending_retry": { "type": ["object", "null"] },
+          "awaiting_run": { "type": ["object", "null"] },
+          "hold": { "type": ["object", "null"] },
+          "workflow_data": { "type": "object" }
+        },
+        "required": ["id", "version", "workflow_id", "status", "last_seq"]
+      },
+      "WorkflowRunStep": {
+        "description": "One step of a version-2 run; `parent_id` is the loop step whose iteration holds it.",
+        "type": "object",
+        "properties": {
+          "id": { "type": "string" },
+          "seq": { "type": "integer" },
+          "node_id": { "type": "string" },
+          "parent_id": { "type": ["string", "null"] },
+          "iteration": { "type": ["integer", "null"] },
+          "status": { "type": "string" },
+          "started_at": { "type": ["number", "null"] },
+          "ended_at": { "type": ["number", "null"] },
+          "input": {},
+          "output": {},
+          "error": { "type": ["string", "null"] },
+          "child_count": { "type": "integer" }
+        },
+        "required": ["id", "seq", "node_id", "status", "child_count"]
+      },
+      "WorkflowRunStepList": {
+        "type": "object",
+        "properties": {
+          "list": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/WorkflowRunStep" }
+          },
+          "next_after_seq": { "type": ["integer", "null"] }
+        },
+        "required": ["list", "next_after_seq"]
+      },
+      "WorkflowRunStreamEvent": {
+        "description": "The `data` of one event of a run's stream (`GET /api/v2/internal/{workspaceId}/{baseId}/workflows/{workflowId}/executions/{executionId}/stream`). `step` events carry the step's seq as the event id; `heartbeat` carries none, so Last-Event-ID stays on the last step.",
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "type": { "const": "step" },
+              "seq": { "type": "integer" },
+              "step": { "$ref": "#/components/schemas/WorkflowRunStep" }
+            },
+            "required": ["type", "seq", "step"]
+          },
+          {
+            "type": "object",
+            "description": "The run fields that changed, with `id` and `last_seq`",
+            "properties": {
+              "type": { "const": "status" },
+              "seq": { "type": "integer" },
+              "run": { "type": "object" }
+            },
+            "required": ["type", "seq", "run"]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": { "const": "end" },
+              "seq": { "type": "integer" },
+              "run": { "$ref": "#/components/schemas/WorkflowRun" }
+            },
+            "required": ["type", "seq", "run"]
+          },
+          {
+            "type": "object",
+            "description": "Sent every 15 s. `seq` is the last one sent on this stream.",
+            "properties": {
+              "type": { "const": "heartbeat" },
+              "seq": { "type": "integer" },
+              "at": { "type": "string", "format": "date-time", "description": "Server time" }
+            },
+            "required": ["type", "seq", "at"]
+          }
+        ]
+      },
       "Workflow": {
         "description": "Model for Workflow",
         "title": "Workflow Model",

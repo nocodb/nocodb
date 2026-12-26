@@ -89,6 +89,7 @@ import type { SignAttachmentParams } from '~/models/PresignedUrl';
 import type { ResolverObj } from '~/utils';
 import type { FormulaColumn, LinkToAnotherRecordColumn } from '~/models';
 import type { LinkHookChange } from '~/db/BaseModelSqlv2/add-remove-links';
+import { assertLinkSourceWritable } from '~/helpers/linkSourceHelpers';
 import { groupKeyOf } from '~/helpers/groupKeyHelpers';
 import {
   getLinkValue,
@@ -267,6 +268,8 @@ import {
   isTraceRecordable,
 } from '~/decorators/trace-command.decorator';
 import { isReplay } from '~/helpers/replayScope';
+import { abuseSignalsActive } from '~/helpers/abuseSignals';
+import { reportXssInRecord } from '~/helpers/xssSignals';
 import { pickChangedFieldsForUpdatePrev } from '~/utils/dataUtils';
 
 const debugCount = debug('nc:db:query:basemodel:count');
@@ -4271,6 +4274,8 @@ class BaseModelSqlv2 implements IBaseModelSqlV2 {
       const toUpdate = [];
 
       let existingRecords: Record<string, any>[] = [];
+      // Matched rows as sent, for the signal below: their stored values are known only later.
+      const sentUpdates: Record<string, any>[] = [];
 
       if (mergeColumns?.length) {
         // --- Merge-field-based matching ---
@@ -4328,7 +4333,10 @@ class BaseModelSqlv2 implements IBaseModelSqlV2 {
             for (const pk of this.model.primaryKeys) {
               data[pk.column_name] = existingRecord[pk.column_name];
             }
-            await this.prepareNocoData(data, false, cookie);
+            if (abuseSignalsActive()) sentUpdates.push({ ...data });
+            await this.prepareNocoData(data, false, cookie, undefined, {
+              skipXssSignal: true,
+            });
             toUpdate.push(data);
           } else {
             await this.prepareNocoData(data, true, cookie, null, {
@@ -4389,7 +4397,10 @@ class BaseModelSqlv2 implements IBaseModelSqlV2 {
 
         for (const { pk, data } of dataWithPks) {
           if (existingPkSet.has(pk)) {
-            await this.prepareNocoData(data, false, cookie);
+            if (abuseSignalsActive()) sentUpdates.push({ ...data });
+            await this.prepareNocoData(data, false, cookie, undefined, {
+              skipXssSignal: true,
+            });
             toUpdate.push(data);
           } else if (trashedPkSet.has(pk)) {
             // PK belongs to a trashed record — strip the PK and insert as a new record.
@@ -4420,6 +4431,8 @@ class BaseModelSqlv2 implements IBaseModelSqlV2 {
           existingRecords = dbRecords;
         }
       }
+
+      this.reportXssInUpserts(cookie, sentUpdates, existingRecords);
 
       // V3 accepts inline link fields on upsert. Inserted rows reuse the same
       // preparator `bulkInsert` uses; it mutates `insertObj` with the FK for
@@ -7518,6 +7531,17 @@ class BaseModelSqlv2 implements IBaseModelSqlV2 {
     }
   }
 
+  /** Adds `titles` as options of a select column and broadcasts the change. */
+  public async addSelectOptions(column: Column, titles: string[]) {
+    await this.appendSelectOptions(column, titles, false);
+    // The options are saved; telling open grids is best effort.
+    await this.broadcastSelectOptions(column).catch((e) =>
+      this.logger.warn(
+        `Broadcasting new options of column ${column.id} failed: ${e?.message}`,
+      ),
+    );
+  }
+
   /** Creates `titles` as options of `column` and refreshes what the request holds. */
   protected async appendSelectOptions(
     column: Column,
@@ -7555,8 +7579,11 @@ class BaseModelSqlv2 implements IBaseModelSqlV2 {
       }
     }
 
-    if (!broadcast) return;
+    if (broadcast) await this.broadcastSelectOptions(column);
+  }
 
+  /** Tells open grids that `column` has new options. */
+  protected async broadcastSelectOptions(column: Column) {
     const UpdatedColumn = await Column.get(this.context, {
       colId: column.id,
     });
@@ -7617,6 +7644,8 @@ class BaseModelSqlv2 implements IBaseModelSqlV2 {
     if (onlyUpdateAuditLogs && colOptions.type !== RelationTypes.BELONGS_TO) {
       return;
     }
+
+    await assertLinkSourceWritable(this.context, column);
 
     const relationManager = await RelationManager.getRelationManager(
       this,
@@ -8256,6 +8285,8 @@ class BaseModelSqlv2 implements IBaseModelSqlV2 {
       ![UITypes.LinkToAnotherRecord, UITypes.Links].includes(column.uidt)
     )
       NcError.get(this.context).fieldNotFound(colId);
+
+    await assertLinkSourceWritable(this.context, column);
 
     const relationManager = await RelationManager.getRelationManager(
       this,
@@ -10786,6 +10817,12 @@ class BaseModelSqlv2 implements IBaseModelSqlV2 {
     return Array.isArray(data) ? data.map(apply) : apply(data);
   }
 
+  private async assertLinkWritable(colId: string) {
+    await this.model.getColumns();
+    const column = this.model.columnsById[colId];
+    if (column) await assertLinkSourceWritable(this.context, column);
+  }
+
   async addLinks(params: {
     cookie: any;
     childIds: (string | number)[];
@@ -10800,6 +10837,8 @@ class BaseModelSqlv2 implements IBaseModelSqlV2 {
       user: params.cookie?.user,
       req: params.cookie,
     });
+
+    await this.assertLinkWritable(params.colId);
 
     return addOrRemoveLinks(this).addLinks(params);
   }
@@ -10819,6 +10858,8 @@ class BaseModelSqlv2 implements IBaseModelSqlV2 {
       req: params.cookie,
     });
 
+    await this.assertLinkWritable(params.colId);
+
     return addOrRemoveLinks(this).removeLinks(params);
   }
 
@@ -10836,6 +10877,8 @@ class BaseModelSqlv2 implements IBaseModelSqlV2 {
       user: params.cookie?.user,
       req: params.cookie,
     });
+
+    await this.assertLinkWritable(params.colId);
 
     return addOrRemoveLinks(this).reorderLink(params);
   }
@@ -11452,6 +11495,29 @@ class BaseModelSqlv2 implements IBaseModelSqlV2 {
     });
   }
 
+  /** A row whose stored version isn't among `storedRows` is skipped: it may be unchanged. */
+  protected reportXssInUpserts(
+    cookie: unknown,
+    sentRows: Record<string, any>[],
+    storedRows: Record<string, any>[],
+  ): void {
+    if (!abuseSignalsActive()) return;
+    try {
+      const stored = new Map(
+        storedRows.map((row) => [
+          String(this.extractPksValues(row, true)),
+          row,
+        ]),
+      );
+      for (const sent of sentRows) {
+        const row = stored.get(String(this.extractPksValues(sent, true)));
+        if (row) reportXssInRecord(cookie, this.model.columns, sent, row);
+      }
+    } catch {
+      // detection must not affect the write
+    }
+  }
+
   async prepareNocoData(
     data,
     isInsertData = false,
@@ -11474,8 +11540,13 @@ class BaseModelSqlv2 implements IBaseModelSqlV2 {
       // Keep incoming system CreatedTime/LastModifiedTime on insert. Trusted
       // snapshot copies only; not settable over HTTP.
       keepSystemTimestamps?: boolean;
+      // The caller inspects the row itself, once it has the stored one.
+      skipXssSignal?: boolean;
     },
   ): Promise<void> {
+    if (!extra?.skipXssSignal)
+      reportXssInRecord(cookie, this.model.columns, data, oldData);
+
     const runAfterForLoop = [];
     const updatedColIds = [];
 

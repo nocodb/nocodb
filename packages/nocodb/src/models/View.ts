@@ -81,6 +81,7 @@ import {
 } from '~/utils/globals';
 import Noco from '~/Noco';
 import {
+  dropNonStringIcon,
   parseMetaProp,
   prepareForDb,
   prepareForResponse,
@@ -413,7 +414,7 @@ export default class View implements ViewType {
         insertObj.meta = {};
       }
 
-      insertObj.meta = stringifyMetaProp(insertObj);
+      insertObj.meta = stringifyMetaProp(dropNonStringIcon(insertObj));
 
       const model = await Model.getByIdOrName(
         context,
@@ -2174,7 +2175,7 @@ export default class View implements ViewType {
       context.workspace_id,
       context.base_id,
       MetaTable.VIEWS,
-      prepareForDb(updateObj),
+      prepareForDb(dropNonStringIcon(updateObj)),
       viewId,
     );
 
@@ -3309,7 +3310,7 @@ export default class View implements ViewType {
       insertObj.meta = {};
     }
 
-    insertObj.meta = stringifyMetaProp(insertObj);
+    insertObj.meta = stringifyMetaProp(dropNonStringIcon(insertObj));
 
     // When duplicating a view, keep the copy inside the same section as the
     // source view. A caller-supplied value always wins — including `null`,

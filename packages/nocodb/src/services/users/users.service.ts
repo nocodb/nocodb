@@ -1142,12 +1142,15 @@ export class UsersService {
     req,
     client,
     installId,
+    expectTokenVersion,
   }: {
     res: Response;
     req: NcRequest;
     client?: SessionClient;
     /** The mobile app install signing in, when it says. */
     installId?: string;
+    /** token_version seen when the password was checked: a reset since then refuses the session. */
+    expectTokenVersion?: string;
   }) {
     const userId = req.user?.id;
 
@@ -1156,6 +1159,10 @@ export class UsersService {
     const user = await User.get(userId);
 
     if (!user) return;
+
+    if (expectTokenVersion && user.token_version !== expectTokenVersion) {
+      NcError.authenticationRequired();
+    }
 
     client ??= req.user?.client ?? 'web';
     const refreshToken = randomTokenString();
@@ -1221,6 +1228,16 @@ export class UsersService {
       installId,
       deviceKey,
     });
+
+    // A reset landing after the check above already swept sessions; this
+    // one was written later, so end it here.
+    if (expectTokenVersion) {
+      const current = await User.get(userId);
+      if (current?.token_version !== user.token_version) {
+        await UserRefreshToken.deleteSession(userId, sid);
+        NcError.authenticationRequired();
+      }
+    }
 
     // The JWT minted next (login/genJwt) belongs to this session.
     if (req.user) {

@@ -86,6 +86,7 @@ const filterOption = (input: string, option: Option) => option.value.toUpperCase
       <a-form-item class="form-item w-3/6">
         <a-input
           v-model:value="headerRow.value"
+          data-openreplay-hidden
           :disabled="disabled"
           :placeholder="$t('placeholder.value')"
           class="nc-webhook-header-value-input !border-x-0 hover:!border-x-0 !border-nc-border-gray-medium !rounded-none"

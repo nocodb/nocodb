@@ -1,5 +1,6 @@
 import { isBoxHovered } from '../../components/smartsheet/grid/canvas/utils/canvas'
 import type { RenderRectangleProps } from '../../components/smartsheet/grid/canvas/utils/types'
+import { storeGetter } from '~/utils/storeUtils'
 
 export interface TooltipPosition {
   x: number
@@ -22,8 +23,14 @@ export const useTooltipStore = defineStore('tooltip', () => {
 
   const targetRect = ref<Omit<DOMRect, 'toJSON'>>({ x: 0, y: 0, top: 0, left: 0, bottom: 0, right: 0, width: 0, height: 0 })
 
-  const hideTooltip = () => {
+  const clearTooltip = () => {
     tooltipText.value = ''
+  }
+
+  // The canvas calls hideTooltip on every mouse move and tryShowTooltip on every frame; both are
+  // getters, and go through an action only when the tooltip actually changes.
+  const hideTooltip = () => {
+    if (tooltipText.value !== '') useTooltipStore().clearTooltip()
   }
 
   const targetReference = computed(() => {
@@ -108,7 +115,7 @@ export const useTooltipStore = defineStore('tooltip', () => {
           ])
         : text
 
-    showTooltip({ text: tooltipWithDescription, rect, mousePosition, placement })
+    useTooltipStore().showTooltip({ text: tooltipWithDescription, rect, mousePosition, placement })
     return true
   }
 
@@ -116,9 +123,10 @@ export const useTooltipStore = defineStore('tooltip', () => {
     targetReference,
     tooltipText,
     placement,
-    tryShowTooltip,
+    tryShowTooltip: storeGetter(tryShowTooltip),
     showTooltip,
-    hideTooltip,
+    hideTooltip: storeGetter(hideTooltip),
+    clearTooltip,
   }
 })
 

@@ -98,14 +98,18 @@ export default class ButtonColumn {
     context: NcContext,
     columnId: string,
     ncMeta = Noco.ncMeta,
+    // already read from the cache by `Column.list`
+    cached?: Record<string, unknown> | null,
   ) {
     let column =
       columnId &&
-      (await NocoCache.get(
-        context,
-        `${CacheScope.COL_BUTTON}:${columnId}`,
-        CacheGetType.TYPE_OBJECT,
-      ));
+      (cached !== undefined
+        ? cached
+        : await NocoCache.get(
+            context,
+            `${CacheScope.COL_BUTTON}:${columnId}`,
+            CacheGetType.TYPE_OBJECT,
+          ));
     if (!column) {
       column = await ncMeta.metaGet2(
         context.workspace_id,

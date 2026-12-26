@@ -3005,11 +3005,13 @@
       "viaAnAutomation": "через автоматизацію",
       "viaButton": "через {button}",
       "viaAButton": "через кнопку",
-      "filterShowing": "Показано {shown} з {total} завантаженої зміни | Показано {shown} з {total} завантажених змін",
       "noChangesMatch": "Немає відповідних змін",
-      "noChangesMatchHint": "Жодна із завантажених змін не відповідає цьому фільтру. Завантажте давніші зміни або очистьте фільтр.",
       "noChangesMatchAll": "Жодна зміна не відповідає цьому фільтру. Очистьте фільтр, щоб побачити всі.",
-      "showAllChanges": "Показати всі зміни"
+      "showAllChanges": "Показати всі зміни",
+      "noChangesToField": "Немає змін у полі {field}",
+      "noRecentChangesToField": "Немає нещодавніх змін у полі {field}",
+      "mayHaveOlderChanges": "Можуть бути старіші. {link}",
+      "showingRecentChanges": "Показано лише нещодавні зміни. {link}"
     },
     "appIsReady": "{app} готовий",
     "appBuilding": "Збірка…",
@@ -4556,7 +4558,13 @@
       "iterate": {
         "listPlaceholder": "Виберіть масив для перебору",
         "listHelp": "Виберіть масив із попереднього кроку. Кожен елемент буде оброблено по черзі.",
-        "notAList": "Потрібен список елементів, але це значення — {kind}."
+        "notAList": "Потрібен список елементів, але це значення — {kind}.",
+        "loopOver": "Перебрати",
+        "modeList": "Кожен елемент списку",
+        "modeCount": "Певну кількість разів",
+        "count": "Кількість повторів",
+        "countPlaceholder": "Введіть число або виберіть значення",
+        "countHelp": "До 4000. Поточний номер — це номер проходу, починаючи з 1."
       },
       "originalRun": "початковий запуск",
       "duration": {
@@ -4633,6 +4641,18 @@
           "core_trigger_manual": {
             "text": "{bold}",
             "bold": "Вручну"
+          },
+          "nocodb_trigger_record_created_or_updated": {
+            "text": "Запис {bold}",
+            "bold": "створено або оновлено"
+          },
+          "nocodb_trigger_field_changed": {
+            "text": "Поле {bold}",
+            "bold": "змінюється"
+          },
+          "nocodb_trigger_workflow_completed": {
+            "text": "Інший workflow {bold}",
+            "bold": "завершується"
           }
         },
         "groups": {
@@ -4755,7 +4775,12 @@
           "fields": "Поля",
           "meta": "Системні поля",
           "other": "Інше"
-        }
+        },
+        "iterateHint": "Щоб використовувати поля кожного елемента по черзі, додайте крок «Перебрати».",
+        "baseVariables": "Змінні бази",
+        "noBaseVariables": "Поки немає змінних бази",
+        "addBaseVariables": "Додайте їх у налаштуваннях бази",
+        "secret": "Секрет"
       },
       "replayRun": "Відтворити",
       "replayRunHint": "Показує, як пройшов цей запуск, крок за кроком. Нічого не запускається повторно.",
@@ -4852,7 +4877,32 @@
           "months": "Місяці",
           "years": "Роки"
         }
-      }
+      },
+      "runBy": "Запустив",
+      "ownRunsOnly": "Тут показано лише запуски, розпочаті вами",
+      "calledRun": {
+        "runOf": "Запуск {workflow}",
+        "waitingFor": "Очікування {workflow} (спливає о {time})",
+        "calledBy": "Викликано з {workflow}",
+        "anotherWorkflow": "інший workflow"
+      },
+      "listRecords": {
+        "returnSingle": "Повертати лише перший запис",
+        "returnSingleDesc": "Подальші кроки використовують її поля напряму замість списку"
+      },
+      "fieldChanged": {
+        "hint": "Цей тригер спрацює, коли значення зміниться з будь-якого зі значень «З» на будь-яке зі значень «На». Він стежить за одним полем.",
+        "fromAnyOf": "З будь-якого з",
+        "toAnyOf": "На будь-яке з",
+        "selectValues": "-- Виберіть значення --",
+        "noSupportedFields": "У цій таблиці немає полів типу «одиночний вибір», «прапорець» або «рейтинг».",
+        "empty": "Порожньо",
+        "checked": "Позначено",
+        "unchecked": "Не позначено",
+        "noRating": "Без рейтингу",
+        "stars": "{count} зірка | {count} зірок"
+      },
+      "respondNeedsWaitingWebhook": "Відповідає лише тоді, коли тригер — «Коли викликано іншим workflow» або «Коли отримано вебхук» з увімкненим «Чекати на відповідь»."
     },
     "xAxis": "Вісь X",
     "yAxisLeft": "Вісь Y (ліворуч)",
@@ -7290,7 +7340,61 @@
     "noDataToShow": "Немає даних для відображення",
     "noTextWidgetSelected": "Текстовий віджет не вибрано",
     "scriptDocs": "Документація зі скриптів",
-    "notFound": "Не знайдено"
+    "notFound": "Не знайдено",
+    "uploadNFiles": "Завантажити {count} файл | Завантажити {count} файлів",
+    "vaultPermissionOrgAdmins": "Власники та адміністратори організації",
+    "licenseHealth": {
+      "checkNow": "Перевірити зараз",
+      "pendingTitle": "Перевірка ліцензії очікується",
+      "pendingBody": "Не вдається зв'язатися із сервером ліцензій з {time}. Усе продовжує працювати, поки NocoDB повторює спробу щогодини.",
+      "pendingBodyNoTime": "Не вдається зв'язатися із сервером ліцензій. Усе продовжує працювати, поки NocoDB повторює спробу щогодини.",
+      "neededTitle": "Потрібна перевірка ліцензії",
+      "neededBody": "Дозвольте вихідний доступ до {host}. Функції Enterprise буде призупинено {time}, якщо він залишиться недоступним.",
+      "pausedTitle": "Функції Enterprise призупинено",
+      "pausedBody": "Ліцензія не перевірялася 2 дні. Ваша ліцензія й дані в безпеці; функції повернуться після наступної успішної перевірки.",
+      "panelTitle": "Перевірка ліцензії",
+      "healthy": "У порядку",
+      "retrying": "Повторна спроба",
+      "paused": "Призупинено",
+      "lastSuccess": "Остання успішна",
+      "nextAttempt": "Наступна спроба",
+      "featuresOnUntil": "Функції працюють до",
+      "server": "Сервер ліцензій"
+    },
+    "removeWorkspaceName": "Видалити {name}",
+    "removeInvalidWorkspaceName": "Видалити {name}. {error}",
+    "ssoInvitedUsersOnly": "Лише запрошені користувачі",
+    "thisDevice": "Цей пристрій",
+    "webSession": "Веб",
+    "switchView": "Змінити подання",
+    "tabNavigation": "Навігація вкладками",
+    "webhookDelivery": "Доставка",
+    "webhookRetries": "Повтори в разі помилки",
+    "webhookRetryInterval": "Секунд між повторами",
+    "webhookTimeout": "Тайм-аут (секунди)",
+    "useTodaysDate": "Використати сьогоднішню дату",
+    "summarizeColumns": "Звести стовпці",
+    "splitMultipleValuesIntoGroups": "Розділити кілька значень на окремі групи",
+    "sortOptionOrder": "Порядок варіантів",
+    "searchLevel": "Рівень пошуку",
+    "whoCanImport": "Хто може імпортувати",
+    "resetConnectionPassword": "Скинути пароль",
+    "viewCode": "Переглянути код",
+    "sortByLeastUtilized": "Сортувати за найменшим використанням",
+    "trustedIndustriesLine1": "Нам довіряють оборона, фінанси,",
+    "trustedIndustriesLine2": "охорона здоров'я та публічні компанії",
+    "viewSource": "Переглянути джерельний код",
+    "textWidget": "Текстовий віджет",
+    "viewScript": "Переглянути скрипт",
+    "timelineRecordsPanel": {
+      "hiddenCount": "{count} запис без дати початку або завершення не показано на хронології | {count} записів без дати початку або завершення не показано на хронології",
+      "withoutDates": "Без дат",
+      "withDates": "З датами",
+      "allRecords": "Усі записи",
+      "noStartDate": "Немає дати початку",
+      "noEndDate": "Немає дати завершення",
+      "noDates": "Дати не вказано"
+    }
   },
   "activity": {
     "useTemplate": "Використовувати шаблон",
@@ -7653,7 +7757,9 @@
     },
     "inviteNewUser": "Запросити нового користувача",
     "inviteAndAddToRecord": "Запросити й додати до запису",
-    "updatedFieldCount": "оновив(ла) {fieldsChanged} поле | оновив(ла) {fieldsChanged} полів"
+    "updatedFieldCount": "оновив(ла) {fieldsChanged} поле | оновив(ла) {fieldsChanged} полів",
+    "viewCellHistory": "Переглянути історію комірки",
+    "createWorkspaces": "Створити {count} робочих областей"
   },
   "tooltip": {
     "shiftClickWeekStep": "Утримуйте Shift для кроку на 1 тиждень",

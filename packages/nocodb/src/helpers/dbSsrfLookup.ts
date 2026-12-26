@@ -100,7 +100,7 @@ export function isSsrfAllowlistActive(): boolean {
 
 // Metadata endpoints outside link-local ranges. Only the exact address:
 // 100.64.0.0/10 also carries Tailscale and other private overlays.
-const METADATA_IPS = new Set(
+export const METADATA_IPS: ReadonlySet<string> = new Set(
   [
     'fd00:ec2::254', // AWS, IPv6
     'fd00:ec2::23', // AWS EKS pod credentials, IPv6

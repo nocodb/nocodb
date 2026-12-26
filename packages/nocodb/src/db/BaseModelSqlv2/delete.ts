@@ -25,6 +25,8 @@ import {
 } from '~/helpers/dbHelpers';
 import { NcError } from '~/helpers/catchError';
 import conditionV2 from '~/db/conditionV2';
+import { runWithQueryGuard } from '~/db/queryGuard';
+import { getSearchFilters, hasSearchTerm } from '~/db/search';
 import { Column, FileReference, Filter, Model } from '~/models';
 
 export type ExecQueryType = (param: {
@@ -78,6 +80,8 @@ export class BaseModelDelete {
       filterArr?: Filter[];
       viewId?: string;
       skipPks?: string;
+      search?: string;
+      searchTz?: string;
       permanentDelete?: boolean;
     };
   }) {
@@ -135,6 +139,22 @@ export class BaseModelDelete {
       undefined,
       true,
     );
+
+    if (hasSearchTerm(args)) {
+      // `search` is ignored outside a search guard, which only read requests run
+      // under. Set it here, and refuse a term that adds no filter: dropping it
+      // would widen the delete to every row in the view.
+      const searchFilters = await runWithQueryGuard({ search: true }, () =>
+        getSearchFilters(this.baseModel, args),
+      );
+      if (!searchFilters.length) {
+        NcError.get(this.baseModel.context).badRequest(
+          'The search could not be applied to this delete',
+        );
+      }
+      await conditionV2(this.baseModel, searchFilters, qb, undefined, true);
+    }
+
     const execQueries: ExecQueryType[] = [];
 
     const metaQueries: MetaQueryType[] = [];
@@ -622,6 +642,8 @@ export class BaseModelDelete {
       filterArr?: Filter[];
       viewId?: string;
       skipPks?: string;
+      search?: string;
+      searchTz?: string;
       permanentDelete?: boolean;
     };
   }) {

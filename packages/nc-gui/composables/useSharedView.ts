@@ -174,7 +174,7 @@ export function useSharedView() {
         pageInfo: {},
       }
 
-    if (!param.offset) {
+    if (param.offset == null) {
       const page = paginationData.value.page || 1
       // For grouped loads, honor an explicit `param.limit` when the caller asks
       // for a specific size (e.g. Gantt/Timeline load the whole group via
@@ -225,7 +225,7 @@ export function useSharedView() {
         pageInfo: {},
       }
 
-    if (!param.offset) {
+    if (param.offset == null) {
       const page = paginationData.value.page || 1
       const pageSize = paginationData.value.pageSize || appInfoDefaultLimit
       param.offset = (page - 1) * pageSize

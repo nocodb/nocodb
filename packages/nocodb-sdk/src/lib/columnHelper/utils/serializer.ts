@@ -206,6 +206,12 @@ export const serializeCheckboxValue = (
     }
   }
 
+  // Excel and JSON imports hand over numbers, not strings
+  if (ncIsNumber(value)) {
+    if (value === 1) return true;
+    if (value === 0) return false;
+  }
+
   return null;
 };
 

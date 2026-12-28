@@ -4666,7 +4666,9 @@
         "cancelled": "Gestopt",
         "stoppedAppSuspended": "Gestopt — app opgeschort",
         "stoppedWorkspaceSuspended": "Gestopt — werkruimte opgeschort",
-        "skipped": "Overgeslagen"
+        "skipped": "Overgeslagen",
+        "notRun": "Niet uitgevoerd",
+        "notRunRecords": "Niet uitgevoerd ({count} records)"
       },
       "reason": "Reden",
       "stepResult": {
@@ -4728,7 +4730,24 @@
         "loopExit": "Wanneer klaar",
         "loopBodyHint": "Wordt voor elk item één keer uitgevoerd",
         "loopExitHint": "Wordt één keer uitgevoerd, nadat elk item klaar is",
-        "itemOf": "Item {current} van {total}"
+        "itemOf": "Item {current} van {total}",
+        "workflowCompleted": {
+          "completed": "Wanneer {workflow} slaagt",
+          "error": "Wanneer {workflow} mislukt",
+          "cancelled": "Wanneer {workflow} wordt geannuleerd",
+          "several": "Wanneer {workflow} eindigt"
+        },
+        "replyWith": "Antwoorden met {status}",
+        "waitsForReply": "Wacht tot {seconds} s op een antwoord",
+        "repeatTimes": "{count} keer herhalen | {count} keer herhalen",
+        "repeatFrom": "{source} keer herhalen",
+        "loopBodyCount": "Elke keer",
+        "loopBodyCountHint": "Wordt één keer uitgevoerd bij elke ronde door de lus",
+        "loopExitCountHint": "Wordt één keer uitgevoerd, na de laatste ronde",
+        "routerBranches": "{n} vertakking | {n} vertakkingen",
+        "routerBranchWhen": "Wordt uitgevoerd wanneer {condition}, tenzij een eerdere vertakking al paste",
+        "routerBranchWhenConditions": "Wordt uitgevoerd wanneer aan de voorwaarden is voldaan, tenzij een eerdere vertakking al paste",
+        "routerOtherwiseWhen": "Wordt uitgevoerd wanneer geen enkele vertakking past"
       },
       "stepStatus": {
         "testedSuccessfully": "Succesvol getest",
@@ -4882,7 +4901,51 @@
         "noRating": "Geen beoordeling",
         "stars": "{count} ster | {count} sterren"
       },
-      "respondNeedsWaitingWebhook": "Antwoordt alleen wanneer de trigger ‘Wanneer aangeroepen door een andere werkstroom’ is, of ‘Wanneer webhook ontvangen’ met ‘Wachten op antwoord’ aan."
+      "respondNeedsWaitingWebhook": "Antwoordt alleen wanneer de trigger ‘Wanneer aangeroepen door een andere werkstroom’ is, of ‘Wanneer webhook ontvangen’ met ‘Wachten op antwoord’ aan.",
+      "skipReason": {
+        "selfTriggered": "Geactiveerd door de eigen wijziging van deze workflow, dus hij is niet opnieuw uitgevoerd.",
+        "chainDepthExceeded": "Kettinglimiet van {limit} bereikt: workflows en agents die elkaar activeren stoppen na {limit} stappen."
+      },
+      "runByUser": "Uitgevoerd door {user}",
+      "workflowCompleted": {
+        "workflow": "Workflow",
+        "selectWorkflow": "Selecteer een workflow",
+        "turnedOff": "Uitgeschakeld",
+        "whenItsRun": "Wanneer hij wordt uitgevoerd",
+        "succeeds": "Slaagt",
+        "fails": "Mislukt",
+        "cancelled": "Wordt geannuleerd",
+        "inputsHint": "Kies waarden uit de stappen van {workflow} om in deze workflow te gebruiken. Stappen binnen een lus staan er niet bij: die hebben een resultaat per item.",
+        "noTestedSteps": "Test de stappen van {workflow} om hier hun waarden te kiezen.",
+        "inputPlaceholder": "Selecteer een waarde uit de andere workflow",
+        "stepMissing": "{workflow} heeft geen stap meer die ‘{step}’ heet, dus deze invoer blijft leeg. Kies de waarde opnieuw.",
+        "stepInLoop": "‘{step}’ draait binnen een lus in {workflow} en heeft dus geen enkele waarde om door te geven. Kies een stap buiten de lus.",
+        "issuesOnCard": "Een invoer leest een stap die er niet is",
+        "inLoopOnCard": "Een invoer leest een stap binnen een lus",
+        "watchedMissing": "De workflow die hij in de gaten houdt zit niet meer in deze base. Kies een andere.",
+        "watchedMissingOnCard": "De workflow die hij in de gaten houdt is weg",
+        "duplicateName": "Een andere invoer heeft deze naam al",
+        "nameRequired": "Geef deze invoer een naam",
+        "publishInLoop": "Leest {steps}, wat in deze versie binnen een lus draait, dus die invoer blijft leeg.",
+        "publishTitle": "Andere workflows draaien na deze",
+        "publishNote": "De workflow hieronder start wanneer deze eindigt. Publiceren verandert wat hij ontvangt. | De workflows hieronder starten wanneer deze eindigt. Publiceren verandert wat zij ontvangen.",
+        "publishBreaks": "Leest {steps}, wat deze versie niet heeft, dus die invoer blijft leeg."
+      },
+      "router": {
+        "branches": "Vertakkingen",
+        "firstMatchHint": "Vertakkingen worden van boven naar beneden gecontroleerd. De eerste waarvan de voorwaarden kloppen, wordt uitgevoerd.",
+        "untitledBranch": "Vertakking {n}",
+        "branchName": "Naam van vertakking",
+        "branchActions": "Acties voor vertakking",
+        "addBranch": "Vertakking toevoegen",
+        "moveUp": "Omhoog",
+        "moveDown": "Omlaag",
+        "deleteBranch": "Vertakking verwijderen",
+        "deleteBranchTitle": "{title} verwijderen?",
+        "deleteBranchBody": "{n} stap in deze vertakking wordt ook verwijderd. | {n} stappen in deze vertakking worden ook verwijderd.",
+        "otherwise": "Anders",
+        "otherwiseHint": "Wordt uitgevoerd als geen enkele vertakking past. Laat leeg om daar te stoppen."
+      }
     },
     "xAxis": "X-as",
     "yAxisLeft": "Y-as (links)",
@@ -7422,7 +7485,23 @@
       "kanbanFieldTypeLocked": "Dit veld groepeert de Kanban-weergave en kan hier niet worden gewijzigd.",
       "logicalOpSetOnSecondRule": "Stel en/of in op de tweede regel. Dit geldt voor elke regel.",
       "completeRuleFirst": "Maak eerst de huidige regel af.",
-      "linkSetupLocked": "Kan niet worden gewijzigd zodra de koppeling is gemaakt. Voeg in plaats daarvan een nieuw koppelingsveld toe."
+      "linkSetupLocked": "Kan niet worden gewijzigd zodra de koppeling is gemaakt. Voeg in plaats daarvan een nieuw koppelingsveld toe.",
+      "updateField": "Veld bijwerken",
+      "updatingField": "Veld wordt bijgewerkt",
+      "timeZone": "Tijdzone",
+      "viewersLocalTime": "De lokale tijd van elke kijker",
+      "smartTextHelper": "Blok-editor met afbeeldingen en tabellen, doorzoekbaar en filterbaar",
+      "smartText": "Slimme tekst",
+      "trackedFields": "Bijgehouden velden",
+      "trackedFieldsHelper": "Laat leeg om elk bewerkbaar veld bij te houden",
+      "sortRecords": "Records sorteren",
+      "useDifferentDisplayField": "Een ander weergaveveld gebruiken",
+      "urlFormula": "URL-formule",
+      "systemFieldTypeLocked": "Systeemvelden kunnen niet van type veranderen.",
+      "systemFieldLocked": "Systeemvelden kunnen niet worden gewijzigd.",
+      "validEmailHelp": "Een adres zoals naam{'@'}voorbeeld.com: één {'@'}, daarna een domein met een punt. Wordt gecontroleerd telkens als een waarde wordt toegevoegd of bewerkt; al opgeslagen waarden worden niet opnieuw gecontroleerd.",
+      "validUrlHelp": "Een webadres zoals example.com of https://example.com. Links met http, https, ftp, file, tel en mailto worden geaccepteerd. Wordt gecontroleerd telkens als een waarde wordt toegevoegd of bewerkt; al opgeslagen waarden worden niet opnieuw gecontroleerd.",
+      "validPhoneHelp": "Een mobiel nummer uit elk land. Spaties, streepjes, punten en haakjes worden genegeerd. Wordt gecontroleerd telkens als een waarde wordt toegevoegd of bewerkt; al opgeslagen waarden worden niet opnieuw gecontroleerd."
     },
     "appNoAiTitle": "Apps worden gebouwd met NocoAI",
     "appNoAiBody": "NocoAI is hier niet ingesteld, dus deze app kan nog niet gebouwd worden. Je kunt wel een klassieke app maken vanuit je weergaven.",
@@ -7432,7 +7511,11 @@
     "editAppUrl": "App-URL bewerken",
     "buildStepsLookedAt": "{count} scherm bekeken op desktop en telefoon | {count} schermen bekeken op desktop en telefoon",
     "appFirstLook": "Eerste indruk, uit de controle van de builder zelf. De live preview opent zodra de build klaar is.",
-    "appFirstBuildHint": "Een eerste build duurt meestal 10 tot 15 minuten."
+    "appFirstBuildHint": "Een eerste build duurt meestal 10 tot 15 minuten.",
+    "railClassicApps": "Klassieke apps",
+    "holidayDecorations": "Feestdagversiering",
+    "hideHolidayDecorations": "Feestdagversiering verbergen",
+    "showHolidayDecorations": "Feestdagversiering tonen"
   },
   "activity": {
     "useTemplate": "Sjabloon gebruiken",
@@ -8314,7 +8397,53 @@
       "hideThinking": "Verberg denken",
       "approveAllTools": "Alles goedkeuren",
       "denyAllTools": "Alles weigeren",
-      "pendingApprovalCount": "{count} actie vereist goedkeuring | {count} acties vereisen goedkeuring"
+      "pendingApprovalCount": "{count} actie vereist goedkeuring | {count} acties vereisen goedkeuring",
+      "allowTool": "Toestaan",
+      "approval": {
+        "approveAll": "Alle {count} goedkeuren",
+        "goesLive": "Gaat live",
+        "agentLive": "Geldt vanaf nu voor elke chat en elke run",
+        "agentNew": "Draait vanzelf zodra hij is gemaakt",
+        "gone": "Voorgoed verwijderd. Het kan niet worden hersteld uit de prullenbak.",
+        "access": "Toegang",
+        "codingMode": "Werkt op GitHub-repository's op zijn eigen machine en opent pull requests",
+        "counts": {
+          "views": "weergave | weergaven",
+          "fields": "veld | velden",
+          "pages": "pagina | pagina's"
+        },
+        "accessKey": {
+          "write_records": "Records wijzigen",
+          "documents": "Documenten lezen",
+          "web": "Op het web zoeken"
+        },
+        "delivery": {
+          "email": "Mailt je wat hij vindt",
+          "slack": "Plaatst wat hij vindt in Slack {channel}"
+        },
+        "action": {
+          "deleteTable": "Tabel verwijderen",
+          "deleteField": "Veld verwijderen",
+          "deleteView": "Weergave verwijderen",
+          "deleteRecords": "Record verwijderen | {count} records verwijderen",
+          "deleteDashboard": "Dashboard verwijderen",
+          "deleteWidget": "Widget verwijderen",
+          "deleteDocument": "Document verwijderen",
+          "deleteInterface": "Interface verwijderen",
+          "deleteInterfacePage": "Pagina verwijderen",
+          "publishWorkflow": "Publiceren",
+          "editAgent": "Wijzigingen toepassen",
+          "buildAgent": "Agent maken"
+        },
+        "heading": {
+          "deleteField": "Veld verwijderen",
+          "deleteDashboard": "Dashboard verwijderen",
+          "deleteDocument": "Document verwijderen",
+          "deleteInterface": "Interface verwijderen",
+          "deleteInterfacePage": "Interfacepagina verwijderen",
+          "buildAgent": "{title} maken"
+        }
+      }
     },
     "autoNumberFieldInfo": "Nummert nieuwe records op volgorde. Alleen-lezen.",
     "selectAttachmentFieldDescription": "Naar welk veld wilt u deze bestanden uploaden?",
@@ -9833,7 +9962,18 @@
     "skillPreviewUnavailable": "Kon de SKILL.md van deze vaardigheid niet laden.",
     "skillWebsiteInstallSoon": "Deze vaardigheid wordt op een eigen website gepubliceerd. Installeren vanaf websites komt binnenkort; vaardigheden op GitHub kun je vandaag al installeren.",
     "invalidColumnSourceRemoved": "Een veld waarvan dit afhankelijk is, is verwijderd of gewijzigd. Bewerk dit veld om het te herstellen, of verwijder het.",
-    "workspaceSkillsEmpty": "Er zijn nog geen vaardigheden geïnstalleerd voor deze werkruimte."
+    "workspaceSkillsEmpty": "Er zijn nog geen vaardigheden geïnstalleerd voor deze werkruimte.",
+    "acceptOnlyValidEmail": "Alleen geldige e-mails",
+    "acceptOnlyValidURL": "Alleen geldige URL's",
+    "acceptOnlyValidPhoneNumber": "Alleen geldige telefoonnummers",
+    "agentFiles": {
+      "typeNotAllowed": "{names}: voeg PDF-, Word-, Excel-, CSV-, tekst- of afbeeldingsbestanden toe.",
+      "tooLarge": "{names}: elk bestand mag tot {size} MB groot zijn.",
+      "tooMany": "Een agent kan tot {max} bestanden hebben."
+    },
+    "appGithubInstallUnavailable": "{provider}-synchronisatie is niet ingesteld op deze server. Daarvoor is een {provider} App-installatie nodig, en die is hier niet geconfigureerd.",
+    "agentCodeSubtitle": "Waar deze agent werkt en hoe hij het werk aan jou teruggeeft.",
+    "agentMachinesSubtitle": "Elke run start op een verse kopie van een machine, zodat runs elkaar nooit in de weg zitten. Nieuwe runs gebruiken de standaardmachine."
   },
   "trash": {
     "restore": "Herstellen",

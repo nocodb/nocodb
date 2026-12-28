@@ -4684,7 +4684,9 @@
         "cancelled": "Đã dừng",
         "stoppedAppSuspended": "Đã dừng — ứng dụng bị tạm ngưng",
         "stoppedWorkspaceSuspended": "Đã dừng — không gian làm việc bị tạm ngưng",
-        "skipped": "Đã bỏ qua"
+        "skipped": "Đã bỏ qua",
+        "notRun": "Chưa chạy",
+        "notRunRecords": "Chưa chạy ({count} bản ghi)"
       },
       "reason": "Lý do",
       "stepResult": {
@@ -4746,7 +4748,24 @@
         "loopExit": "Khi hoàn tất",
         "loopBodyHint": "Chạy một lần cho mỗi mục",
         "loopExitHint": "Chạy một lần, sau khi mọi mục đã hoàn tất",
-        "itemOf": "Mục {current} trên {total}"
+        "itemOf": "Mục {current} trên {total}",
+        "workflowCompleted": {
+          "completed": "Khi {workflow} thành công",
+          "error": "Khi {workflow} thất bại",
+          "cancelled": "Khi {workflow} bị hủy",
+          "several": "Khi {workflow} kết thúc"
+        },
+        "replyWith": "Trả lời {status}",
+        "waitsForReply": "Chờ phản hồi tối đa {seconds} giây",
+        "repeatTimes": "Lặp lại {count} lần | Lặp lại {count} lần",
+        "repeatFrom": "Lặp lại {source} lần",
+        "loopBodyCount": "Mỗi lần",
+        "loopBodyCountHint": "Chạy một lần ở mỗi vòng lặp",
+        "loopExitCountHint": "Chạy một lần, sau vòng cuối cùng",
+        "routerBranches": "{n} nhánh | {n} nhánh",
+        "routerBranchWhen": "Chạy khi {condition}, trừ khi một nhánh trước đó đã khớp",
+        "routerBranchWhenConditions": "Chạy khi các điều kiện của nó được đáp ứng, trừ khi một nhánh trước đó đã khớp",
+        "routerOtherwiseWhen": "Chạy khi không nhánh nào khớp"
       },
       "stepStatus": {
         "testedSuccessfully": "Đã kiểm tra thành công",
@@ -4901,7 +4920,51 @@
         "noRating": "Không có xếp hạng",
         "stars": "{count} sao | {count} sao"
       },
-      "respondNeedsWaitingWebhook": "Chỉ phản hồi khi trình kích hoạt là “Khi được gọi bởi một workflow khác”, hoặc “Khi nhận được webhook” có bật “Chờ phản hồi”."
+      "respondNeedsWaitingWebhook": "Chỉ phản hồi khi trình kích hoạt là “Khi được gọi bởi một workflow khác”, hoặc “Khi nhận được webhook” có bật “Chờ phản hồi”.",
+      "skipReason": {
+        "selfTriggered": "Được kích hoạt bởi chính thay đổi của quy trình này, nên nó không chạy lại.",
+        "chainDepthExceeded": "Đã đạt giới hạn chuỗi {limit}: các quy trình và tác nhân kích hoạt lẫn nhau sẽ dừng sau {limit} bước."
+      },
+      "runByUser": "Chạy bởi {user}",
+      "workflowCompleted": {
+        "workflow": "Quy trình làm việc",
+        "selectWorkflow": "Chọn một quy trình",
+        "turnedOff": "Đã tắt",
+        "whenItsRun": "Khi nó chạy",
+        "succeeds": "Thành công",
+        "fails": "Thất bại",
+        "cancelled": "Bị hủy",
+        "inputsHint": "Chọn giá trị từ các bước của {workflow} để dùng trong quy trình này. Các bước bên trong vòng lặp không được liệt kê: chúng có một kết quả cho mỗi mục.",
+        "noTestedSteps": "Hãy kiểm thử các bước của {workflow} để chọn giá trị của chúng tại đây.",
+        "inputPlaceholder": "Chọn một giá trị từ quy trình kia",
+        "stepMissing": "{workflow} không còn bước nào tên là “{step}”, nên đầu vào này sẽ trống. Hãy chọn lại giá trị.",
+        "stepInLoop": "“{step}” chạy bên trong một vòng lặp trong {workflow}, nên không có một giá trị duy nhất để truyền. Hãy chọn một bước bên ngoài vòng lặp.",
+        "issuesOnCard": "Một đầu vào đọc một bước không tồn tại",
+        "inLoopOnCard": "Một đầu vào đọc một bước bên trong vòng lặp",
+        "watchedMissing": "Quy trình mà nó theo dõi không còn trong cơ sở này. Hãy chọn quy trình khác.",
+        "watchedMissingOnCard": "Quy trình mà nó theo dõi đã biến mất",
+        "duplicateName": "Một đầu vào khác đã dùng tên này",
+        "nameRequired": "Hãy đặt tên cho đầu vào này",
+        "publishInLoop": "Đọc {steps}, thứ mà ở phiên bản này chạy bên trong một vòng lặp, nên đầu vào đó sẽ trống.",
+        "publishTitle": "Các quy trình khác chạy sau quy trình này",
+        "publishNote": "Quy trình bên dưới bắt đầu khi quy trình này kết thúc. Việc phát hành sẽ thay đổi những gì nó nhận được. | Các quy trình bên dưới bắt đầu khi quy trình này kết thúc. Việc phát hành sẽ thay đổi những gì chúng nhận được.",
+        "publishBreaks": "Đọc {steps}, thứ mà phiên bản này không có, nên đầu vào đó sẽ trống."
+      },
+      "router": {
+        "branches": "Các nhánh",
+        "firstMatchHint": "Các nhánh được kiểm tra từ trên xuống dưới. Nhánh đầu tiên có điều kiện khớp sẽ chạy.",
+        "untitledBranch": "Nhánh {n}",
+        "branchName": "Tên nhánh",
+        "branchActions": "Thao tác với nhánh",
+        "addBranch": "Thêm nhánh",
+        "moveUp": "Di chuyển lên",
+        "moveDown": "Di chuyển xuống",
+        "deleteBranch": "Xóa nhánh",
+        "deleteBranchTitle": "Xóa {title}?",
+        "deleteBranchBody": "{n} bước trong nhánh này cũng bị xóa. | {n} bước trong nhánh này cũng bị xóa.",
+        "otherwise": "Nếu không",
+        "otherwiseHint": "Chạy khi không nhánh nào khớp. Để trống để dừng ở đó."
+      }
     },
     "xAxis": "Trục X",
     "yAxisLeft": "Trục Y (trái)",
@@ -7486,7 +7549,23 @@
       "kanbanFieldTypeLocked": "Trường này nhóm dạng xem Kanban và không thể thay đổi tại đây.",
       "logicalOpSetOnSecondRule": "Đặt và/hoặc ở quy tắc thứ hai. Nó áp dụng cho mọi quy tắc.",
       "completeRuleFirst": "Hãy hoàn tất quy tắc hiện tại trước.",
-      "linkSetupLocked": "Không thể thay đổi sau khi liên kết được tạo. Hãy thêm một trường liên kết mới."
+      "linkSetupLocked": "Không thể thay đổi sau khi liên kết được tạo. Hãy thêm một trường liên kết mới.",
+      "updateField": "Cập nhật trường",
+      "updatingField": "Đang cập nhật trường",
+      "timeZone": "Múi giờ",
+      "viewersLocalTime": "Giờ địa phương của từng người xem",
+      "smartTextHelper": "Trình soạn thảo khối có hình ảnh và bảng, có thể tìm kiếm và lọc",
+      "smartText": "Văn bản thông minh",
+      "trackedFields": "Trường được theo dõi",
+      "trackedFieldsHelper": "Để trống để theo dõi mọi trường có thể chỉnh sửa",
+      "sortRecords": "Sắp xếp bản ghi",
+      "useDifferentDisplayField": "Dùng trường hiển thị khác",
+      "urlFormula": "Công thức URL",
+      "systemFieldTypeLocked": "Không thể thay đổi kiểu của trường hệ thống.",
+      "systemFieldLocked": "Không thể thay đổi trường hệ thống.",
+      "validEmailHelp": "Địa chỉ như ten{'@'}vidu.com: một dấu {'@'}, rồi đến tên miền có dấu chấm. Được kiểm tra mỗi khi thêm hoặc sửa giá trị; các giá trị đã lưu không được kiểm tra lại.",
+      "validUrlHelp": "Địa chỉ web như example.com hoặc https://example.com. Chấp nhận các liên kết http, https, ftp, file, tel và mailto. Được kiểm tra mỗi khi thêm hoặc sửa giá trị; các giá trị đã lưu không được kiểm tra lại.",
+      "validPhoneHelp": "Số di động của bất kỳ quốc gia nào. Dấu cách, dấu gạch ngang, dấu chấm và dấu ngoặc đều được bỏ qua. Được kiểm tra mỗi khi thêm hoặc sửa giá trị; các giá trị đã lưu không được kiểm tra lại."
     },
     "appNoAiTitle": "Ứng dụng được dựng bằng NocoAI",
     "appNoAiBody": "NocoAI chưa được thiết lập ở đây nên chưa thể dựng ứng dụng này. Bạn vẫn có thể tạo một ứng dụng cổ điển từ các dạng xem của mình.",
@@ -7496,7 +7575,11 @@
     "editAppUrl": "Sửa URL ứng dụng",
     "buildStepsLookedAt": "Đã xem {count} màn hình trên máy tính và điện thoại | Đã xem {count} màn hình trên máy tính và điện thoại",
     "appFirstLook": "Cái nhìn đầu tiên từ bước tự kiểm tra của trình dựng. Bản xem trước trực tiếp sẽ mở khi dựng xong.",
-    "appFirstBuildHint": "Lần dựng đầu tiên thường mất 10 đến 15 phút."
+    "appFirstBuildHint": "Lần dựng đầu tiên thường mất 10 đến 15 phút.",
+    "railClassicApps": "Ứng dụng cổ điển",
+    "holidayDecorations": "Trang trí ngày lễ",
+    "hideHolidayDecorations": "Ẩn trang trí ngày lễ",
+    "showHolidayDecorations": "Hiện trang trí ngày lễ"
   },
   "activity": {
     "useTemplate": "Use template",
@@ -8381,7 +8464,55 @@
       "hideThinking": "Hide thinking",
       "approveAllTools": "Approve All",
       "denyAllTools": "Deny All",
-      "pendingApprovalCount": "{count} action requires approval | {count} actions require approval"
+      "pendingApprovalCount": "{count} action requires approval | {count} actions require approval",
+      "allowTool": "Cho phép",
+      "approval": {
+        "approveAll": "Phê duyệt tất cả {count}",
+        "goesLive": "Bắt đầu hoạt động",
+        "agentLive": "Áp dụng cho mọi cuộc trò chuyện và mọi lần chạy từ bây giờ",
+        "agentNew": "Tự chạy sau khi được tạo",
+        "gone": "Đã xóa vĩnh viễn. Không thể khôi phục từ Thùng rác.",
+        "access": "Quyền truy cập",
+        "codingMode": "Làm việc trên các kho GitHub trên máy riêng của nó và mở pull request",
+        "counts": {
+          "records": "bản ghi | bản ghi",
+          "views": "chế độ xem | chế độ xem",
+          "fields": "trường | trường",
+          "widgets": "widget | widget",
+          "pages": "trang | trang"
+        },
+        "accessKey": {
+          "write_records": "Thay đổi bản ghi",
+          "documents": "Đọc tài liệu",
+          "web": "Tìm kiếm trên web"
+        },
+        "delivery": {
+          "email": "Gửi email cho bạn những gì nó tìm được",
+          "slack": "Đăng những gì nó tìm được lên Slack {channel}"
+        },
+        "action": {
+          "deleteTable": "Xóa bảng",
+          "deleteField": "Xóa trường",
+          "deleteView": "Xóa chế độ xem",
+          "deleteRecords": "Xóa bản ghi | Xóa {count} bản ghi",
+          "deleteDashboard": "Xóa bảng điều khiển",
+          "deleteWidget": "Xóa widget",
+          "deleteDocument": "Xóa tài liệu",
+          "deleteInterface": "Xóa giao diện",
+          "deleteInterfacePage": "Xóa trang",
+          "publishWorkflow": "Phát hành",
+          "editAgent": "Áp dụng thay đổi",
+          "buildAgent": "Tạo tác nhân"
+        },
+        "heading": {
+          "deleteField": "Xóa trường",
+          "deleteDashboard": "Xóa bảng điều khiển",
+          "deleteDocument": "Xóa tài liệu",
+          "deleteInterface": "Xóa giao diện",
+          "deleteInterfacePage": "Xóa trang giao diện",
+          "buildAgent": "Tạo {title}"
+        }
+      }
     },
     "autoNumberFieldInfo": "Đánh số bản ghi mới theo thứ tự. Chỉ đọc.",
     "selectAttachmentFieldDescription": "Which field would you like to upload these files to?",
@@ -9900,7 +10031,18 @@
     "skillPreviewUnavailable": "Không tải được tệp SKILL.md của kỹ năng này.",
     "skillWebsiteInstallSoon": "Kỹ năng này được xuất bản trên trang web riêng của nó. Việc cài đặt từ trang web sắp ra mắt; các kỹ năng trên GitHub đã cài đặt được ngay hôm nay.",
     "invalidColumnSourceRemoved": "Một trường mà trường này phụ thuộc vào đã bị xóa hoặc thay đổi. Hãy chỉnh sửa trường này để khắc phục, hoặc xóa nó.",
-    "workspaceSkillsEmpty": "Chưa có kỹ năng nào được cài đặt cho không gian làm việc này."
+    "workspaceSkillsEmpty": "Chưa có kỹ năng nào được cài đặt cho không gian làm việc này.",
+    "acceptOnlyValidEmail": "Chỉ email hợp lệ",
+    "acceptOnlyValidURL": "Chỉ URL hợp lệ",
+    "acceptOnlyValidPhoneNumber": "Chỉ số điện thoại hợp lệ",
+    "agentFiles": {
+      "typeNotAllowed": "{names}: hãy đính kèm tệp PDF, Word, Excel, CSV, văn bản hoặc hình ảnh.",
+      "tooLarge": "{names}: mỗi tệp có thể lên tới {size} MB.",
+      "tooMany": "Một tác nhân có thể có tối đa {max} tệp."
+    },
+    "appGithubInstallUnavailable": "Đồng bộ {provider} chưa được thiết lập trên máy chủ này. Nó cần một bản cài đặt App {provider}, và ở đây chưa cấu hình bản nào.",
+    "agentCodeSubtitle": "Tác nhân này làm việc ở đâu và bàn giao kết quả cho bạn thế nào.",
+    "agentMachinesSubtitle": "Mỗi lần chạy đều bắt đầu trên một bản sao máy mới, nên các lần chạy không bao giờ ảnh hưởng lẫn nhau. Các lần chạy mới dùng máy mặc định."
   },
   "trash": {
     "restore": "Restore",

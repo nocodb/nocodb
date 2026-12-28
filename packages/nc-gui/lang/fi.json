@@ -4686,7 +4686,9 @@
         "cancelled": "Pysäytetty",
         "stoppedAppSuspended": "Pysäytetty — sovellus keskeytetty",
         "stoppedWorkspaceSuspended": "Pysäytetty — työtila keskeytetty",
-        "skipped": "Ohitettu"
+        "skipped": "Ohitettu",
+        "notRun": "Ei suoritettu",
+        "notRunRecords": "Ei suoritettu ({count} tietuetta)"
       },
       "reason": "Syy",
       "stepResult": {
@@ -4748,7 +4750,24 @@
         "loopExit": "Kun valmis",
         "loopBodyHint": "Suoritetaan kerran jokaiselle kohteelle",
         "loopExitHint": "Suoritetaan kerran, kun jokainen kohde on valmis",
-        "itemOf": "Kohde {current} / {total}"
+        "itemOf": "Kohde {current} / {total}",
+        "workflowCompleted": {
+          "completed": "Kun {workflow} onnistuu",
+          "error": "Kun {workflow} epäonnistuu",
+          "cancelled": "Kun {workflow} peruutetaan",
+          "several": "Kun {workflow} päättyy"
+        },
+        "replyWith": "Vastaa {status}",
+        "waitsForReply": "Odottaa vastausta enintään {seconds} s",
+        "repeatTimes": "Toista {count} kerran | Toista {count} kertaa",
+        "repeatFrom": "Toista {source} kertaa",
+        "loopBodyCount": "Joka kerta",
+        "loopBodyCountHint": "Suoritetaan kerran jokaisella silmukan kierroksella",
+        "loopExitCountHint": "Suoritetaan kerran, viimeisen kierroksen jälkeen",
+        "routerBranches": "{n} haara | {n} haaraa",
+        "routerBranchWhen": "Suoritetaan, kun {condition}, ellei aiempi haara jo täsmännyt",
+        "routerBranchWhenConditions": "Suoritetaan, kun sen ehdot täyttyvät, ellei aiempi haara jo täsmännyt",
+        "routerOtherwiseWhen": "Suoritetaan, kun mikään haara ei täsmää"
       },
       "stepStatus": {
         "testedSuccessfully": "Testattu onnistuneesti",
@@ -4903,7 +4922,51 @@
         "noRating": "Ei luokitusta",
         "stars": "{count} tähti | {count} tähteä"
       },
-      "respondNeedsWaitingWebhook": "Vastaa vain, kun laukaisin on ”Kun toinen työnkulku kutsuu” tai ”Kun webhook vastaanotetaan” ja ”Odota vastausta” on käytössä."
+      "respondNeedsWaitingWebhook": "Vastaa vain, kun laukaisin on ”Kun toinen työnkulku kutsuu” tai ”Kun webhook vastaanotetaan” ja ”Odota vastausta” on käytössä.",
+      "skipReason": {
+        "selfTriggered": "Käynnistyi tämän työnkulun omasta muutoksesta, joten sitä ei suoritettu uudelleen.",
+        "chainDepthExceeded": "Ketjuraja {limit} saavutettu: toisiaan käynnistävät työnkulut ja agentit pysähtyvät {limit} vaiheen jälkeen."
+      },
+      "runByUser": "Suorittaja: {user}",
+      "workflowCompleted": {
+        "workflow": "Työnkulku",
+        "selectWorkflow": "Valitse työnkulku",
+        "turnedOff": "Pois käytöstä",
+        "whenItsRun": "Kun se suoritetaan",
+        "succeeds": "Onnistuu",
+        "fails": "Epäonnistuu",
+        "cancelled": "Peruutetaan",
+        "inputsHint": "Valitse arvoja työnkulun {workflow} vaiheista käytettäväksi tässä työnkulussa. Silmukan sisällä olevia vaiheita ei luetella: niillä on tulos kutakin kohdetta kohden.",
+        "noTestedSteps": "Testaa työnkulun {workflow} vaiheet, jotta voit valita niiden arvot tähän.",
+        "inputPlaceholder": "Valitse arvo toisesta työnkulusta",
+        "stepMissing": "Työnkulussa {workflow} ei ole enää vaihetta nimeltä ”{step}”, joten tämä syöte jää tyhjäksi. Valitse arvo uudelleen.",
+        "stepInLoop": "”{step}” suoritetaan silmukan sisällä työnkulussa {workflow}, joten sillä ei ole yhtä ainoaa välitettävää arvoa. Valitse silmukan ulkopuolinen vaihe.",
+        "issuesOnCard": "Syöte lukee vaihetta, jota ei ole",
+        "inLoopOnCard": "Syöte lukee silmukan sisällä olevaa vaihetta",
+        "watchedMissing": "Työnkulkua, jota se seuraa, ei ole enää tässä kannassa. Valitse toinen.",
+        "watchedMissingOnCard": "Työnkulku, jota se seuraa, on poissa",
+        "duplicateName": "Toisella syötteellä on jo tämä nimi",
+        "nameRequired": "Anna tälle syötteelle nimi",
+        "publishInLoop": "Lukee kohdetta {steps}, joka tässä versiossa suoritetaan silmukan sisällä, joten kyseinen syöte jää tyhjäksi.",
+        "publishTitle": "Muut työnkulut suoritetaan tämän jälkeen",
+        "publishNote": "Alla oleva työnkulku käynnistyy, kun tämä päättyy. Julkaiseminen muuttaa sitä, mitä se saa. | Alla olevat työnkulut käynnistyvät, kun tämä päättyy. Julkaiseminen muuttaa sitä, mitä ne saavat.",
+        "publishBreaks": "Lukee kohdetta {steps}, jota tässä versiossa ei ole, joten kyseinen syöte jää tyhjäksi."
+      },
+      "router": {
+        "branches": "Haarat",
+        "firstMatchHint": "Haarat tarkistetaan ylhäältä alas. Ensimmäinen, jonka ehdot täyttyvät, suoritetaan.",
+        "untitledBranch": "Haara {n}",
+        "branchName": "Haaran nimi",
+        "branchActions": "Haaran toiminnot",
+        "addBranch": "Lisää haara",
+        "moveUp": "Siirrä ylös",
+        "moveDown": "Siirrä alas",
+        "deleteBranch": "Poista haara",
+        "deleteBranchTitle": "Poistetaanko {title}?",
+        "deleteBranchBody": "{n} vaihe tässä haarassa poistetaan myös. | {n} vaihetta tässä haarassa poistetaan myös.",
+        "otherwise": "Muuten",
+        "otherwiseHint": "Suoritetaan, kun mikään haara ei täsmää. Jätä tyhjäksi, jotta suoritus päättyy siihen."
+      }
     },
     "xAxis": "X-akseli",
     "yAxisLeft": "Y-akseli (vasen)",
@@ -7490,7 +7553,23 @@
       "kanbanFieldTypeLocked": "Tämä kenttä ryhmittelee Kanban-näkymän, eikä sitä voi muuttaa täällä.",
       "logicalOpSetOnSecondRule": "Aseta ja/tai toiseen sääntöön. Se koskee kaikkia sääntöjä.",
       "completeRuleFirst": "Viimeistele ensin nykyinen sääntö.",
-      "linkSetupLocked": "Ei voi muuttaa, kun linkki on luotu. Lisää sen sijaan uusi linkkikenttä."
+      "linkSetupLocked": "Ei voi muuttaa, kun linkki on luotu. Lisää sen sijaan uusi linkkikenttä.",
+      "updateField": "Päivitä kenttä",
+      "updatingField": "Päivitetään kenttää",
+      "timeZone": "Aikavyöhyke",
+      "viewersLocalTime": "Kunkin katsojan paikallinen aika",
+      "smartTextHelper": "Lohkoeditori kuvilla ja taulukoilla, haettavissa ja suodatettavissa",
+      "smartText": "Älykäs teksti",
+      "trackedFields": "Seuratut kentät",
+      "trackedFieldsHelper": "Jätä tyhjäksi, jos haluat seurata jokaista muokattavaa kenttää",
+      "sortRecords": "Järjestä tietueet",
+      "useDifferentDisplayField": "Käytä toista näyttökenttää",
+      "urlFormula": "URL-kaava",
+      "systemFieldTypeLocked": "Järjestelmäkenttien tyyppiä ei voi muuttaa.",
+      "systemFieldLocked": "Järjestelmäkenttiä ei voi muuttaa.",
+      "validEmailHelp": "Osoite, kuten nimi{'@'}esimerkki.com: yksi {'@'}, sitten verkkotunnus pisteellä. Tarkistetaan aina, kun arvo lisätään tai sitä muokataan; jo tallennettuja arvoja ei tarkisteta uudelleen.",
+      "validUrlHelp": "Verkko-osoite, kuten example.com tai https://example.com. Linkit http, https, ftp, file, tel ja mailto hyväksytään. Tarkistetaan aina, kun arvo lisätään tai sitä muokataan; jo tallennettuja arvoja ei tarkisteta uudelleen.",
+      "validPhoneHelp": "Matkapuhelinnumero mistä tahansa maasta. Välilyönnit, viivat, pisteet ja sulkeet ohitetaan. Tarkistetaan aina, kun arvo lisätään tai sitä muokataan; jo tallennettuja arvoja ei tarkisteta uudelleen."
     },
     "appNoAiTitle": "Sovellukset rakennetaan NocoAI:lla",
     "appNoAiBody": "NocoAI:ta ei ole määritetty täällä, joten tätä sovellusta ei voi vielä rakentaa. Voit silti tehdä klassisen sovelluksen näkymistäsi.",
@@ -7500,7 +7579,11 @@
     "editAppUrl": "Muokkaa sovelluksen URL-osoitetta",
     "buildStepsLookedAt": "Tarkasteltiin {count} näyttöä tietokoneella ja puhelimella | Tarkasteltiin {count} näyttöä tietokoneella ja puhelimella",
     "appFirstLook": "Ensivaikutelma koostajan omasta tarkistuksesta. Live-esikatselu avautuu, kun koonti on valmis.",
-    "appFirstBuildHint": "Ensimmäinen koonti kestää yleensä 10–15 minuuttia."
+    "appFirstBuildHint": "Ensimmäinen koonti kestää yleensä 10–15 minuuttia.",
+    "railClassicApps": "Klassiset sovellukset",
+    "holidayDecorations": "Juhlakoristeet",
+    "hideHolidayDecorations": "Piilota juhlakoristeet",
+    "showHolidayDecorations": "Näytä juhlakoristeet"
   },
   "activity": {
     "useTemplate": "Käytä mallia",
@@ -8385,7 +8468,55 @@
       "hideThinking": "Piilota ajattelu",
       "approveAllTools": "Hyväksy Kaikki",
       "denyAllTools": "Estä Kaikki",
-      "pendingApprovalCount": "{count} toiminta edellyttää hyväksyntää | {count} toiminta edellyttää hyväksyntää"
+      "pendingApprovalCount": "{count} toiminta edellyttää hyväksyntää | {count} toiminta edellyttää hyväksyntää",
+      "allowTool": "Salli",
+      "approval": {
+        "approveAll": "Hyväksy kaikki {count}",
+        "goesLive": "Otetaan käyttöön",
+        "agentLive": "Koskee tästä lähtien jokaista keskustelua ja suoritusta",
+        "agentNew": "Suoritetaan itsestään, kun se on luotu",
+        "gone": "Poistettu lopullisesti. Sitä ei voi palauttaa roskakorista.",
+        "access": "Käyttöoikeus",
+        "codingMode": "Työskentelee GitHub-tietovarastoissa omalla koneellaan ja avaa pull requesteja",
+        "counts": {
+          "records": "tietue | tietuetta",
+          "views": "näkymä | näkymää",
+          "fields": "kenttä | kenttää",
+          "widgets": "widget | widgetiä",
+          "pages": "sivu | sivua"
+        },
+        "accessKey": {
+          "write_records": "Muuttaa tietueita",
+          "documents": "Lukea asiakirjoja",
+          "web": "Hakea verkosta"
+        },
+        "delivery": {
+          "email": "Lähettää sinulle sähköpostilla sen, mitä se löytää",
+          "slack": "Julkaisee Slack {channel} -kanavalla sen, mitä se löytää"
+        },
+        "action": {
+          "deleteTable": "Poista taulukko",
+          "deleteField": "Poista kenttä",
+          "deleteView": "Poista näkymä",
+          "deleteRecords": "Poista tietue | Poista {count} tietuetta",
+          "deleteDashboard": "Poista koontinäyttö",
+          "deleteWidget": "Poista widget",
+          "deleteDocument": "Poista asiakirja",
+          "deleteInterface": "Poista käyttöliittymä",
+          "deleteInterfacePage": "Poista sivu",
+          "publishWorkflow": "Julkaise",
+          "editAgent": "Ota muutokset käyttöön",
+          "buildAgent": "Luo agentti"
+        },
+        "heading": {
+          "deleteField": "Poista kenttä",
+          "deleteDashboard": "Poista koontinäyttö",
+          "deleteDocument": "Poista asiakirja",
+          "deleteInterface": "Poista käyttöliittymä",
+          "deleteInterfacePage": "Poista käyttöliittymäsivu",
+          "buildAgent": "Luo {title}"
+        }
+      }
     },
     "autoNumberFieldInfo": "Numeroi uudet tietueet järjestyksessä. Vain luku.",
     "selectAttachmentFieldDescription": "Mihin kenttään haluat ladata nämä tiedostot?",
@@ -9904,7 +10035,18 @@
     "skillPreviewUnavailable": "Tämän taidon SKILL.md-tiedostoa ei voitu ladata.",
     "skillWebsiteInstallSoon": "Tämä taito julkaistaan omalla verkkosivustollaan. Asentaminen verkkosivustoilta tulee pian; GitHub-palvelussa olevat taidot voi asentaa jo nyt.",
     "invalidColumnSourceRemoved": "Kenttä, josta tämä riippuu, poistettiin tai sitä muutettiin. Korjaa tilanne muokkaamalla tätä kenttää tai poista se.",
-    "workspaceSkillsEmpty": "Tähän työtilaan ei ole vielä asennettu taitoja."
+    "workspaceSkillsEmpty": "Tähän työtilaan ei ole vielä asennettu taitoja.",
+    "acceptOnlyValidEmail": "Vain kelvolliset sähköpostiosoitteet",
+    "acceptOnlyValidURL": "Vain kelvolliset URL-osoitteet",
+    "acceptOnlyValidPhoneNumber": "Vain kelvolliset puhelinnumerot",
+    "agentFiles": {
+      "typeNotAllowed": "{names}: liitä PDF-, Word-, Excel-, CSV-, teksti- tai kuvatiedostoja.",
+      "tooLarge": "{names}: kukin tiedosto voi olla enintään {size} Mt.",
+      "tooMany": "Agentilla voi olla enintään {max} tiedostoa."
+    },
+    "appGithubInstallUnavailable": "{provider}-synkronointia ei ole määritetty tällä palvelimella. Se vaatii {provider} App -asennuksen, eikä sellaista ole määritetty täällä.",
+    "agentCodeSubtitle": "Missä tämä agentti työskentelee ja miten se luovuttaa työn takaisin sinulle.",
+    "agentMachinesSubtitle": "Jokainen suoritus käynnistyy koneen tuoreessa kopiossa, joten suoritukset eivät koskaan häiritse toisiaan. Uudet suoritukset käyttävät oletuskonetta."
   },
   "trash": {
     "restore": "Palauta",

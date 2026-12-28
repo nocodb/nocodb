@@ -4686,7 +4686,9 @@
         "cancelled": "已停止",
         "stoppedAppSuspended": "已停止 — 應用程式已暫停",
         "stoppedWorkspaceSuspended": "已停止 — 工作區已暫停",
-        "skipped": "已略過"
+        "skipped": "已略過",
+        "notRun": "未執行",
+        "notRunRecords": "未執行（{count} 筆記錄）"
       },
       "reason": "原因",
       "stepResult": {
@@ -4748,7 +4750,24 @@
         "loopExit": "完成時",
         "loopBodyHint": "每一項執行一次",
         "loopExitHint": "在所有項目完成後執行一次",
-        "itemOf": "第 {current} 項，共 {total} 項"
+        "itemOf": "第 {current} 項，共 {total} 項",
+        "workflowCompleted": {
+          "completed": "當 {workflow} 成功時",
+          "error": "當 {workflow} 失敗時",
+          "cancelled": "當 {workflow} 被取消時",
+          "several": "當 {workflow} 結束時"
+        },
+        "replyWith": "回覆 {status}",
+        "waitsForReply": "最多等待 {seconds} 秒以取得回覆",
+        "repeatTimes": "重複 {count} 次 | 重複 {count} 次",
+        "repeatFrom": "重複 {source} 次",
+        "loopBodyCount": "每一次",
+        "loopBodyCountHint": "迴圈每跑一輪就執行一次",
+        "loopExitCountHint": "在最後一輪之後執行一次",
+        "routerBranches": "{n} 個分支 | {n} 個分支",
+        "routerBranchWhen": "當 {condition} 時執行，除非較早的分支已相符",
+        "routerBranchWhenConditions": "當其條件滿足時執行，除非較早的分支已相符",
+        "routerOtherwiseWhen": "當沒有分支相符時執行"
       },
       "stepStatus": {
         "testedSuccessfully": "測試成功",
@@ -4903,7 +4922,51 @@
         "noRating": "無評分",
         "stars": "{count} 顆星 | {count} 顆星"
       },
-      "respondNeedsWaitingWebhook": "僅當觸發器為「當被另一個工作流程呼叫時」，或開啟「等待回應」的「當收到 Webhook 時」才會回覆。"
+      "respondNeedsWaitingWebhook": "僅當觸發器為「當被另一個工作流程呼叫時」，或開啟「等待回應」的「當收到 Webhook 時」才會回覆。",
+      "skipReason": {
+        "selfTriggered": "由此工作流程本身的變更觸發，因此沒有再次執行。",
+        "chainDepthExceeded": "已達到 {limit} 的連鎖上限：互相觸發的工作流程與代理會在 {limit} 個步驟後停止。"
+      },
+      "runByUser": "執行者：{user}",
+      "workflowCompleted": {
+        "workflow": "工作流程",
+        "selectWorkflow": "選擇一個工作流程",
+        "turnedOff": "已關閉",
+        "whenItsRun": "當它執行時",
+        "succeeds": "成功",
+        "fails": "失敗",
+        "cancelled": "被取消",
+        "inputsHint": "從 {workflow} 的步驟中選擇要在此工作流程中使用的值。迴圈內的步驟不會列出：它們每個項目都有各自的結果。",
+        "noTestedSteps": "請測試 {workflow} 的步驟，以便在此選擇它們的值。",
+        "inputPlaceholder": "從另一個工作流程中選擇一個值",
+        "stepMissing": "{workflow} 中已不存在名為「{step}」的步驟，因此此輸入將為空。請重新選擇值。",
+        "stepInLoop": "「{step}」在 {workflow} 的迴圈內執行，因此沒有單一的值可傳遞。請選擇迴圈之外的步驟。",
+        "issuesOnCard": "有輸入讀取了不存在的步驟",
+        "inLoopOnCard": "有輸入讀取了迴圈內的步驟",
+        "watchedMissing": "它監看的工作流程已不在此資料庫中。請另選一個。",
+        "watchedMissingOnCard": "它監看的工作流程已消失",
+        "duplicateName": "另一個輸入已使用此名稱",
+        "nameRequired": "請為此輸入命名",
+        "publishInLoop": "讀取 {steps}，但在此版本中它在迴圈內執行，因此該輸入將為空。",
+        "publishTitle": "此工作流程之後還會執行其他工作流程",
+        "publishNote": "下方的工作流程會在此工作流程結束時啟動。發布會改變它接收的內容。 | 下方的工作流程會在此工作流程結束時啟動。發布會改變它們接收的內容。",
+        "publishBreaks": "讀取 {steps}，但此版本中沒有該步驟，因此該輸入將為空。"
+      },
+      "router": {
+        "branches": "分支",
+        "firstMatchHint": "分支會由上而下檢查。第一個條件相符的分支會執行。",
+        "untitledBranch": "分支 {n}",
+        "branchName": "分支名稱",
+        "branchActions": "分支操作",
+        "addBranch": "新增分支",
+        "moveUp": "上移",
+        "moveDown": "下移",
+        "deleteBranch": "刪除分支",
+        "deleteBranchTitle": "刪除 {title}？",
+        "deleteBranchBody": "此分支中的 {n} 個步驟也會一併刪除。 | 此分支中的 {n} 個步驟也會一併刪除。",
+        "otherwise": "否則",
+        "otherwiseHint": "當沒有分支相符時執行。留空即在此停止。"
+      }
     },
     "xAxis": "X 軸",
     "yAxisLeft": "Y 軸（左）",
@@ -7505,7 +7568,23 @@
       "kanbanFieldTypeLocked": "此欄位用於看板檢視分組，無法在此變更。",
       "logicalOpSetOnSecondRule": "在第二條規則上設定 and/or，會套用到所有規則。",
       "completeRuleFirst": "請先完成目前的規則。",
-      "linkSetupLocked": "連結建立後無法變更。請改為新增連結欄位。"
+      "linkSetupLocked": "連結建立後無法變更。請改為新增連結欄位。",
+      "updateField": "更新欄位",
+      "updatingField": "正在更新欄位",
+      "timeZone": "時區",
+      "viewersLocalTime": "每位檢視者的當地時間",
+      "smartTextHelper": "支援圖片與表格的區塊編輯器，可搜尋、可篩選",
+      "smartText": "智慧文字",
+      "trackedFields": "追蹤的欄位",
+      "trackedFieldsHelper": "留空即追蹤每個可編輯欄位",
+      "sortRecords": "排序記錄",
+      "useDifferentDisplayField": "使用其他顯示欄位",
+      "urlFormula": "URL 公式",
+      "systemFieldTypeLocked": "系統欄位無法變更類型。",
+      "systemFieldLocked": "系統欄位無法變更。",
+      "validEmailHelp": "類似 name{'@'}example.com 的位址：只有一個 {'@'} ，後面是帶點的網域。每次新增或編輯值時都會檢查；已儲存的值不會重新檢查。",
+      "validUrlHelp": "類似 example.com 或 https://example.com 的網址。支援 http、https、ftp、file、tel 與 mailto 連結。每次新增或編輯值時都會檢查；已儲存的值不會重新檢查。",
+      "validPhoneHelp": "任何國家或地區的行動電話號碼。空格、連字號、句點與括號會被忽略。每次新增或編輯值時都會檢查；已儲存的值不會重新檢查。"
     },
     "appNoAiTitle": "應用程式由 NocoAI 建置",
     "appNoAiBody": "這裡尚未設定 NocoAI，因此還無法建置此應用程式。你仍可以用現有檢視建立經典應用程式。",
@@ -7515,7 +7594,11 @@
     "editAppUrl": "編輯應用程式 URL",
     "buildStepsLookedAt": "已在桌面與手機上檢視 {count} 個畫面 | 已在桌面與手機上檢視 {count} 個畫面",
     "appFirstLook": "這是建置器自我檢查後的初步樣貌。建置完成後會開啟即時預覽。",
-    "appFirstBuildHint": "首次建置通常需要 10 到 15 分鐘。"
+    "appFirstBuildHint": "首次建置通常需要 10 到 15 分鐘。",
+    "railClassicApps": "經典應用程式",
+    "holidayDecorations": "節慶裝飾",
+    "hideHolidayDecorations": "隱藏節慶裝飾",
+    "showHolidayDecorations": "顯示節慶裝飾"
   },
   "activity": {
     "useTemplate": "使用範本",
@@ -8400,7 +8483,55 @@
       "hideThinking": "隱藏思考",
       "approveAllTools": "全部批准",
       "denyAllTools": "全部拒絕",
-      "pendingApprovalCount": "{count} 行動需要批准 | {count} 行動需要批准"
+      "pendingApprovalCount": "{count} 行動需要批准 | {count} 行動需要批准",
+      "allowTool": "允許",
+      "approval": {
+        "approveAll": "全部核准（{count}）",
+        "goesLive": "開始生效",
+        "agentLive": "從現在起適用於每次聊天與每次執行",
+        "agentNew": "建立後會自行執行",
+        "gone": "已永久刪除。無法從回收筒還原。",
+        "access": "存取權限",
+        "codingMode": "在自己的機器上操作 GitHub 儲存庫並提出拉取請求",
+        "counts": {
+          "records": "記錄 | 記錄",
+          "views": "檢視 | 檢視",
+          "fields": "欄位 | 欄位",
+          "widgets": "小工具 | 小工具",
+          "pages": "頁面 | 頁面"
+        },
+        "accessKey": {
+          "write_records": "變更記錄",
+          "documents": "讀取文件",
+          "web": "搜尋網路"
+        },
+        "delivery": {
+          "email": "把找到的內容以電子郵件寄給你",
+          "slack": "把找到的內容發布到 Slack {channel}"
+        },
+        "action": {
+          "deleteTable": "刪除表格",
+          "deleteField": "刪除欄位",
+          "deleteView": "刪除檢視",
+          "deleteRecords": "刪除記錄 | 刪除 {count} 筆記錄",
+          "deleteDashboard": "刪除儀表板",
+          "deleteWidget": "刪除小工具",
+          "deleteDocument": "刪除文件",
+          "deleteInterface": "刪除介面",
+          "deleteInterfacePage": "刪除頁面",
+          "publishWorkflow": "發布",
+          "editAgent": "套用變更",
+          "buildAgent": "建立代理"
+        },
+        "heading": {
+          "deleteField": "刪除欄位",
+          "deleteDashboard": "刪除儀表板",
+          "deleteDocument": "刪除文件",
+          "deleteInterface": "刪除介面",
+          "deleteInterfacePage": "刪除介面頁面",
+          "buildAgent": "建立 {title}"
+        }
+      }
     },
     "autoNumberFieldInfo": "依序為新記錄編號。唯讀。",
     "selectAttachmentFieldDescription": "您想將這些檔案上傳到哪個欄位？",
@@ -9919,7 +10050,18 @@
     "skillPreviewUnavailable": "無法載入此技能的 SKILL.md 。",
     "skillWebsiteInstallSoon": "此技能發布在自己的網站上。從網站安裝的功能即將推出； GitHub 上的技能現在就能安裝。",
     "invalidColumnSourceRemoved": "此欄位所依賴的欄位已被移除或變更。請編輯此欄位以修正，或將其刪除。",
-    "workspaceSkillsEmpty": "此工作區尚未安裝任何技能。"
+    "workspaceSkillsEmpty": "此工作區尚未安裝任何技能。",
+    "acceptOnlyValidEmail": "僅限有效的電子郵件地址",
+    "acceptOnlyValidURL": "僅限有效的 URL",
+    "acceptOnlyValidPhoneNumber": "僅限有效的電話號碼",
+    "agentFiles": {
+      "typeNotAllowed": "{names}：請附加 PDF、Word、Excel、CSV、文字或圖片檔案。",
+      "tooLarge": "{names}：每個檔案最大 {size} MB。",
+      "tooMany": "一個代理最多可擁有 {max} 個檔案。"
+    },
+    "appGithubInstallUnavailable": "此伺服器未設定 {provider} 同步。它需要安裝 {provider} App ，而這裡沒有設定任何安裝。",
+    "agentCodeSubtitle": "此代理在何處工作，以及它如何將成果交還給你。",
+    "agentMachinesSubtitle": "每次執行都在一台機器的全新副本上開始，因此多次執行互不干擾。新的執行會使用預設機器。"
   },
   "trash": {
     "restore": "還原",

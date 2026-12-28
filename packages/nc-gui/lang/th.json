@@ -4686,7 +4686,9 @@
         "cancelled": "หยุดแล้ว",
         "stoppedAppSuspended": "หยุดแล้ว — แอปถูกระงับ",
         "stoppedWorkspaceSuspended": "หยุดแล้ว — พื้นที่ทำงานถูกระงับ",
-        "skipped": "ข้ามแล้ว"
+        "skipped": "ข้ามแล้ว",
+        "notRun": "ไม่ได้ทำงาน",
+        "notRunRecords": "ไม่ได้ทำงาน ({count} ระเบียน)"
       },
       "reason": "เหตุผล",
       "stepResult": {
@@ -4748,7 +4750,24 @@
         "loopExit": "เมื่อเสร็จสิ้น",
         "loopBodyHint": "ทำงานหนึ่งครั้งต่อทุกรายการ",
         "loopExitHint": "ทำงานหนึ่งครั้ง หลังจากทุกรายการเสร็จสิ้น",
-        "itemOf": "รายการที่ {current} จาก {total}"
+        "itemOf": "รายการที่ {current} จาก {total}",
+        "workflowCompleted": {
+          "completed": "เมื่อ {workflow} สำเร็จ",
+          "error": "เมื่อ {workflow} ล้มเหลว",
+          "cancelled": "เมื่อ {workflow} ถูกยกเลิก",
+          "several": "เมื่อ {workflow} สิ้นสุด"
+        },
+        "replyWith": "ตอบ {status}",
+        "waitsForReply": "รอการตอบกลับนานสุด {seconds} วินาที",
+        "repeatTimes": "ทำซ้ำ {count} ครั้ง | ทำซ้ำ {count} ครั้ง",
+        "repeatFrom": "ทำซ้ำ {source} ครั้ง",
+        "loopBodyCount": "ทุกครั้ง",
+        "loopBodyCountHint": "ทำงานหนึ่งครั้งในทุกรอบของลูป",
+        "loopExitCountHint": "ทำงานหนึ่งครั้ง หลังจากรอบสุดท้าย",
+        "routerBranches": "{n} สาขา | {n} สาขา",
+        "routerBranchWhen": "ทำงานเมื่อ {condition} เว้นแต่สาขาก่อนหน้าจะตรงกันแล้ว",
+        "routerBranchWhenConditions": "ทำงานเมื่อเงื่อนไขเป็นจริง เว้นแต่สาขาก่อนหน้าจะตรงกันแล้ว",
+        "routerOtherwiseWhen": "ทำงานเมื่อไม่มีสาขาใดตรงกัน"
       },
       "stepStatus": {
         "testedSuccessfully": "ทดสอบสำเร็จ",
@@ -4903,7 +4922,51 @@
         "noRating": "ไม่มีการจัดอันดับ",
         "stars": "{count} ดาว | {count} ดาว"
       },
-      "respondNeedsWaitingWebhook": "จะตอบกลับเฉพาะเมื่อทริกเกอร์คือ “เมื่อถูกเรียกโดย Workflow อื่น” หรือ “เมื่อได้รับ Webhook” ที่เปิด “รอการตอบกลับ” ไว้"
+      "respondNeedsWaitingWebhook": "จะตอบกลับเฉพาะเมื่อทริกเกอร์คือ “เมื่อถูกเรียกโดย Workflow อื่น” หรือ “เมื่อได้รับ Webhook” ที่เปิด “รอการตอบกลับ” ไว้",
+      "skipReason": {
+        "selfTriggered": "ถูกเรียกใช้จากการเปลี่ยนแปลงของเวิร์กโฟลว์นี้เอง จึงไม่ได้ทำงานซ้ำ",
+        "chainDepthExceeded": "ถึงขีดจำกัดลูกโซ่ {limit} แล้ว เวิร์กโฟลว์และเอเจนต์ที่เรียกกันเองจะหยุดหลังจาก {limit} ขั้นตอน"
+      },
+      "runByUser": "เรียกใช้โดย {user}",
+      "workflowCompleted": {
+        "workflow": "เวิร์กโฟลว์",
+        "selectWorkflow": "เลือกเวิร์กโฟลว์",
+        "turnedOff": "ปิดอยู่",
+        "whenItsRun": "เมื่อมันทำงาน",
+        "succeeds": "สำเร็จ",
+        "fails": "ล้มเหลว",
+        "cancelled": "ถูกยกเลิก",
+        "inputsHint": "เลือกค่าจากขั้นตอนของ {workflow} เพื่อใช้ในเวิร์กโฟลว์นี้ ขั้นตอนที่อยู่ในลูปจะไม่ถูกแสดง เพราะแต่ละรายการมีผลลัพธ์ของตัวเอง",
+        "noTestedSteps": "ทดสอบขั้นตอนของ {workflow} เพื่อเลือกค่าของขั้นตอนเหล่านั้นที่นี่",
+        "inputPlaceholder": "เลือกค่าจากเวิร์กโฟลว์อีกอัน",
+        "stepMissing": "{workflow} ไม่มีขั้นตอนชื่อ “{step}” อีกแล้ว อินพุตนี้จึงจะว่างเปล่า เลือกค่าใหม่อีกครั้ง",
+        "stepInLoop": "“{step}” ทำงานอยู่ในลูปใน {workflow} จึงไม่มีค่าเดียวที่จะส่งต่อได้ เลือกขั้นตอนที่อยู่นอกลูป",
+        "issuesOnCard": "อินพุตหนึ่งอ่านขั้นตอนที่ไม่มีอยู่",
+        "inLoopOnCard": "อินพุตหนึ่งอ่านขั้นตอนที่อยู่ในลูป",
+        "watchedMissing": "เวิร์กโฟลว์ที่มันเฝ้าดูไม่อยู่ในฐานนี้แล้ว เลือกอันอื่น",
+        "watchedMissingOnCard": "เวิร์กโฟลว์ที่มันเฝ้าดูหายไปแล้ว",
+        "duplicateName": "อินพุตอื่นใช้ชื่อนี้ไปแล้ว",
+        "nameRequired": "ตั้งชื่อให้อินพุตนี้",
+        "publishInLoop": "อ่าน {steps} ซึ่งในเวอร์ชันนี้ทำงานอยู่ในลูป อินพุตนั้นจึงจะว่างเปล่า",
+        "publishTitle": "มีเวิร์กโฟลว์อื่นทำงานหลังจากเวิร์กโฟลว์นี้",
+        "publishNote": "เวิร์กโฟลว์ด้านล่างจะเริ่มเมื่อเวิร์กโฟลว์นี้สิ้นสุด การเผยแพร่จะเปลี่ยนสิ่งที่มันได้รับ | เวิร์กโฟลว์ด้านล่างจะเริ่มเมื่อเวิร์กโฟลว์นี้สิ้นสุด การเผยแพร่จะเปลี่ยนสิ่งที่พวกมันได้รับ",
+        "publishBreaks": "อ่าน {steps} ซึ่งเวอร์ชันนี้ไม่มี อินพุตนั้นจึงจะว่างเปล่า"
+      },
+      "router": {
+        "branches": "สาขา",
+        "firstMatchHint": "ระบบจะตรวจสอบสาขาจากบนลงล่าง สาขาแรกที่เงื่อนไขตรงกันจะทำงาน",
+        "untitledBranch": "สาขา {n}",
+        "branchName": "ชื่อสาขา",
+        "branchActions": "การดำเนินการกับสาขา",
+        "addBranch": "เพิ่มสาขา",
+        "moveUp": "ย้ายขึ้น",
+        "moveDown": "ย้ายลง",
+        "deleteBranch": "ลบสาขา",
+        "deleteBranchTitle": "ลบ {title} ไหม",
+        "deleteBranchBody": "{n} ขั้นตอนในสาขานี้จะถูกลบด้วย | {n} ขั้นตอนในสาขานี้จะถูกลบด้วย",
+        "otherwise": "มิฉะนั้น",
+        "otherwiseHint": "ทำงานเมื่อไม่มีสาขาใดตรงกัน เว้นว่างไว้เพื่อให้หยุดตรงนั้น"
+      }
     },
     "xAxis": "แกน X",
     "yAxisLeft": "แกน Y (ซ้าย)",
@@ -7494,7 +7557,23 @@
       "kanbanFieldTypeLocked": "ฟิลด์นี้ใช้จัดกลุ่มมุมมองคัมบัง จึงเปลี่ยนที่นี่ไม่ได้",
       "logicalOpSetOnSecondRule": "ตั้งค่า และ/หรือ ที่กฎข้อที่สอง ซึ่งจะมีผลกับทุกกฎ",
       "completeRuleFirst": "ทำกฎปัจจุบันให้เสร็จก่อน",
-      "linkSetupLocked": "เปลี่ยนไม่ได้เมื่อสร้างลิงก์แล้ว ให้เพิ่มฟิลด์ลิงก์ใหม่แทน"
+      "linkSetupLocked": "เปลี่ยนไม่ได้เมื่อสร้างลิงก์แล้ว ให้เพิ่มฟิลด์ลิงก์ใหม่แทน",
+      "updateField": "อัปเดตฟิลด์",
+      "updatingField": "กำลังอัปเดตฟิลด์",
+      "timeZone": "เขตเวลา",
+      "viewersLocalTime": "เวลาท้องถิ่นของผู้ชมแต่ละคน",
+      "smartTextHelper": "ตัวแก้ไขแบบบล็อกที่มีรูปภาพและตาราง ค้นหาและกรองได้",
+      "smartText": "ข้อความอัจฉริยะ",
+      "trackedFields": "ฟิลด์ที่ติดตาม",
+      "trackedFieldsHelper": "เว้นว่างไว้เพื่อติดตามทุกฟิลด์ที่แก้ไขได้",
+      "sortRecords": "เรียงลำดับระเบียน",
+      "useDifferentDisplayField": "ใช้ฟิลด์แสดงผลอื่น",
+      "urlFormula": "สูตร URL",
+      "systemFieldTypeLocked": "ไม่สามารถเปลี่ยนชนิดของฟิลด์ระบบได้",
+      "systemFieldLocked": "ไม่สามารถเปลี่ยนฟิลด์ระบบได้",
+      "validEmailHelp": "ที่อยู่อย่างเช่น name{'@'}example.com: มี {'@'} เพียงตัวเดียว แล้วตามด้วยโดเมนที่มีจุด ระบบจะตรวจสอบทุกครั้งที่เพิ่มหรือแก้ไขค่า ค่าที่บันทึกไว้แล้วจะไม่ถูกตรวจสอบซ้ำ",
+      "validUrlHelp": "ที่อยู่เว็บอย่างเช่น example.com หรือ https://example.com รองรับลิงก์ http, https, ftp, file, tel และ mailto ระบบจะตรวจสอบทุกครั้งที่เพิ่มหรือแก้ไขค่า ค่าที่บันทึกไว้แล้วจะไม่ถูกตรวจสอบซ้ำ",
+      "validPhoneHelp": "หมายเลขโทรศัพท์มือถือจากประเทศใดก็ได้ ระบบจะไม่สนใจช่องว่าง ขีดกลาง จุด และวงเล็บ ระบบจะตรวจสอบทุกครั้งที่เพิ่มหรือแก้ไขค่า ค่าที่บันทึกไว้แล้วจะไม่ถูกตรวจสอบซ้ำ"
     },
     "appNoAiTitle": "แอปสร้างขึ้นด้วย NocoAI",
     "appNoAiBody": "ที่นี่ยังไม่ได้ตั้งค่า NocoAI จึงยังสร้างแอปนี้ไม่ได้ คุณยังสร้างแอปแบบคลาสสิกจากมุมมองของคุณได้",
@@ -7504,7 +7583,11 @@
     "editAppUrl": "แก้ไข URL ของแอป",
     "buildStepsLookedAt": "ตรวจดู {count} หน้าจอบนเดสก์ท็อปและโทรศัพท์แล้ว | ตรวจดู {count} หน้าจอบนเดสก์ท็อปและโทรศัพท์แล้ว",
     "appFirstLook": "ภาพแรกจากการตรวจสอบของตัวสร้างเอง ตัวอย่างแบบสดจะเปิดขึ้นเมื่อสร้างเสร็จ",
-    "appFirstBuildHint": "การสร้างครั้งแรกมักใช้เวลา 10 ถึง 15 นาที"
+    "appFirstBuildHint": "การสร้างครั้งแรกมักใช้เวลา 10 ถึง 15 นาที",
+    "railClassicApps": "แอปคลาสสิก",
+    "holidayDecorations": "ของตกแต่งเทศกาล",
+    "hideHolidayDecorations": "ซ่อนของตกแต่งเทศกาล",
+    "showHolidayDecorations": "แสดงของตกแต่งเทศกาล"
   },
   "activity": {
     "useTemplate": "Use template",
@@ -8389,7 +8472,55 @@
       "hideThinking": "Hide thinking",
       "approveAllTools": "Approve All",
       "denyAllTools": "Deny All",
-      "pendingApprovalCount": "{count} action requires approval | {count} actions require approval"
+      "pendingApprovalCount": "{count} action requires approval | {count} actions require approval",
+      "allowTool": "อนุญาต",
+      "approval": {
+        "approveAll": "อนุมัติทั้งหมด {count} รายการ",
+        "goesLive": "เริ่มใช้งานจริง",
+        "agentLive": "มีผลกับทุกแชทและทุกการทำงานนับจากนี้",
+        "agentNew": "ทำงานเองหลังจากถูกสร้าง",
+        "gone": "ลบถาวรแล้ว ไม่สามารถกู้คืนจากถังขยะได้",
+        "access": "การเข้าถึง",
+        "codingMode": "ทำงานกับที่เก็บ GitHub บนเครื่องของตัวเองและเปิด pull request",
+        "counts": {
+          "records": "ระเบียน | ระเบียน",
+          "views": "มุมมอง | มุมมอง",
+          "fields": "ฟิลด์ | ฟิลด์",
+          "widgets": "วิดเจ็ต | วิดเจ็ต",
+          "pages": "หน้า | หน้า"
+        },
+        "accessKey": {
+          "write_records": "เปลี่ยนระเบียน",
+          "documents": "อ่านเอกสาร",
+          "web": "ค้นหาบนเว็บ"
+        },
+        "delivery": {
+          "email": "ส่งสิ่งที่พบให้คุณทางอีเมล",
+          "slack": "โพสต์สิ่งที่พบไปที่ Slack {channel}"
+        },
+        "action": {
+          "deleteTable": "ลบตาราง",
+          "deleteField": "ลบฟิลด์",
+          "deleteView": "ลบมุมมอง",
+          "deleteRecords": "ลบระเบียน | ลบ {count} ระเบียน",
+          "deleteDashboard": "ลบแดชบอร์ด",
+          "deleteWidget": "ลบวิดเจ็ต",
+          "deleteDocument": "ลบเอกสาร",
+          "deleteInterface": "ลบอินเทอร์เฟซ",
+          "deleteInterfacePage": "ลบหน้า",
+          "publishWorkflow": "เผยแพร่",
+          "editAgent": "ใช้การเปลี่ยนแปลง",
+          "buildAgent": "สร้างเอเจนต์"
+        },
+        "heading": {
+          "deleteField": "ลบฟิลด์",
+          "deleteDashboard": "ลบแดชบอร์ด",
+          "deleteDocument": "ลบเอกสาร",
+          "deleteInterface": "ลบอินเทอร์เฟซ",
+          "deleteInterfacePage": "ลบหน้าอินเทอร์เฟซ",
+          "buildAgent": "สร้าง {title}"
+        }
+      }
     },
     "autoNumberFieldInfo": "ใส่หมายเลขให้เรกคอร์ดใหม่ตามลำดับ อ่านอย่างเดียว",
     "selectAttachmentFieldDescription": "Which field would you like to upload these files to?",
@@ -9908,7 +10039,18 @@
     "skillPreviewUnavailable": "ไม่สามารถโหลดไฟล์ SKILL.md ของทักษะนี้ได้",
     "skillWebsiteInstallSoon": "ทักษะนี้เผยแพร่อยู่บนเว็บไซต์ของตัวเอง การติดตั้งจากเว็บไซต์กำลังจะมาเร็ว ๆ นี้ ส่วนทักษะที่อยู่บน GitHub ติดตั้งได้แล้ววันนี้",
     "invalidColumnSourceRemoved": "ฟิลด์ที่ฟิลด์นี้อ้างอิงอยู่ถูกลบหรือเปลี่ยนแปลงไป โปรดแก้ไขฟิลด์นี้เพื่อซ่อมแซม หรือลบทิ้ง",
-    "workspaceSkillsEmpty": "ยังไม่มีทักษะที่ติดตั้งสำหรับพื้นที่ทำงานนี้"
+    "workspaceSkillsEmpty": "ยังไม่มีทักษะที่ติดตั้งสำหรับพื้นที่ทำงานนี้",
+    "acceptOnlyValidEmail": "เฉพาะอีเมลที่ถูกต้อง",
+    "acceptOnlyValidURL": "เฉพาะ URL ที่ถูกต้อง",
+    "acceptOnlyValidPhoneNumber": "เฉพาะหมายเลขโทรศัพท์ที่ถูกต้อง",
+    "agentFiles": {
+      "typeNotAllowed": "{names}: แนบไฟล์ PDF, Word, Excel, CSV, ข้อความ หรือรูปภาพ",
+      "tooLarge": "{names}: แต่ละไฟล์มีขนาดได้ถึง {size} MB",
+      "tooMany": "เอเจนต์หนึ่งมีไฟล์ได้สูงสุด {max} ไฟล์"
+    },
+    "appGithubInstallUnavailable": "ยังไม่ได้ตั้งค่าการซิงก์ {provider} บนเซิร์ฟเวอร์นี้ ต้องมีการติดตั้ง {provider} App และที่นี่ยังไม่ได้กำหนดค่าไว้",
+    "agentCodeSubtitle": "เอเจนต์นี้ทำงานที่ไหน และส่งงานกลับมาให้คุณอย่างไร",
+    "agentMachinesSubtitle": "ทุกการทำงานจะเริ่มบนสำเนาใหม่ของเครื่อง การทำงานแต่ละครั้งจึงไม่รบกวนกัน การทำงานใหม่จะใช้เครื่องเริ่มต้น"
   },
   "trash": {
     "restore": "Restore",

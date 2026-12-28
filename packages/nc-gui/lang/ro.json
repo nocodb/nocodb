@@ -4673,7 +4673,9 @@
         "cancelled": "Oprit",
         "stoppedAppSuspended": "Oprit — aplicație suspendată",
         "stoppedWorkspaceSuspended": "Oprit — spațiu de lucru suspendat",
-        "skipped": "Omis"
+        "skipped": "Omis",
+        "notRun": "Neexecutat",
+        "notRunRecords": "Neexecutat ({count} înregistrări)"
       },
       "reason": "Motiv",
       "stepResult": {
@@ -4735,7 +4737,24 @@
         "loopExit": "Când este gata",
         "loopBodyHint": "Se execută o dată pentru fiecare element",
         "loopExitHint": "Se execută o dată, după ce fiecare element este gata",
-        "itemOf": "Elementul {current} din {total}"
+        "itemOf": "Elementul {current} din {total}",
+        "workflowCompleted": {
+          "completed": "Când {workflow} reușește",
+          "error": "Când {workflow} eșuează",
+          "cancelled": "Când {workflow} este anulat",
+          "several": "Când {workflow} se încheie"
+        },
+        "replyWith": "Răspunde {status}",
+        "waitsForReply": "Așteaptă un răspuns până la {seconds} s",
+        "repeatTimes": "Repetă de {count} dată | Repetă de {count} ori",
+        "repeatFrom": "Repetă de {source} ori",
+        "loopBodyCount": "De fiecare dată",
+        "loopBodyCountHint": "Se execută o dată la fiecare trecere prin buclă",
+        "loopExitCountHint": "Se execută o dată, după ultima trecere",
+        "routerBranches": "{n} ramură | {n} ramuri",
+        "routerBranchWhen": "Se execută când {condition}, dacă nu s-a potrivit o ramură anterioară",
+        "routerBranchWhenConditions": "Se execută când condițiile sale sunt îndeplinite, dacă nu s-a potrivit o ramură anterioară",
+        "routerOtherwiseWhen": "Se execută când nicio ramură nu se potrivește"
       },
       "stepStatus": {
         "testedSuccessfully": "Testat cu succes",
@@ -4889,7 +4908,51 @@
         "noRating": "Fără evaluare",
         "stars": "{count} stea | {count} stele"
       },
-      "respondNeedsWaitingWebhook": "Răspunde doar când declanșatorul este „Când este apelat de alt workflow” sau „Când se primește un webhook” cu „Așteaptă răspunsul” activat."
+      "respondNeedsWaitingWebhook": "Răspunde doar când declanșatorul este „Când este apelat de alt workflow” sau „Când se primește un webhook” cu „Așteaptă răspunsul” activat.",
+      "skipReason": {
+        "selfTriggered": "Declanșat de propria modificare a acestui flux de lucru, așa că nu s-a executat din nou.",
+        "chainDepthExceeded": "S-a atins limita de lanț de {limit}: fluxurile de lucru și agenții care se declanșează reciproc se opresc după {limit} pași."
+      },
+      "runByUser": "Executat de {user}",
+      "workflowCompleted": {
+        "workflow": "Flux de lucru",
+        "selectWorkflow": "Selectați un flux de lucru",
+        "turnedOff": "Oprit",
+        "whenItsRun": "Când este executat",
+        "succeeds": "Reușește",
+        "fails": "Eșuează",
+        "cancelled": "Este anulat",
+        "inputsHint": "Alegeți valori din pașii {workflow} pentru a le folosi în acest flux de lucru. Pașii din interiorul unei bucle nu sunt listați: au un rezultat pentru fiecare element.",
+        "noTestedSteps": "Testați pașii {workflow} pentru a le alege valorile aici.",
+        "inputPlaceholder": "Selectați o valoare din celălalt flux de lucru",
+        "stepMissing": "{workflow} nu mai are niciun pas numit „{step}”, așa că această intrare va fi goală. Alegeți din nou valoarea.",
+        "stepInLoop": "„{step}” rulează în interiorul unei bucle în {workflow}, așa că nu are o singură valoare de transmis. Alegeți un pas din afara buclei.",
+        "issuesOnCard": "O intrare citește un pas care nu există",
+        "inLoopOnCard": "O intrare citește un pas din interiorul unei bucle",
+        "watchedMissing": "Fluxul de lucru pe care îl urmărește nu mai este în această bază. Alegeți altul.",
+        "watchedMissingOnCard": "Fluxul de lucru pe care îl urmărește a dispărut",
+        "duplicateName": "O altă intrare are deja acest nume",
+        "nameRequired": "Dați un nume acestei intrări",
+        "publishInLoop": "Citește {steps}, care în această versiune rulează în interiorul unei bucle, așa că acea intrare va fi goală.",
+        "publishTitle": "Alte fluxuri de lucru se execută după acesta",
+        "publishNote": "Fluxul de lucru de mai jos pornește când acesta se încheie. Publicarea schimbă ce primește. | Fluxurile de lucru de mai jos pornesc când acesta se încheie. Publicarea schimbă ce primesc.",
+        "publishBreaks": "Citește {steps}, pe care această versiune nu îl are, așa că acea intrare va fi goală."
+      },
+      "router": {
+        "branches": "Ramuri",
+        "firstMatchHint": "Ramurile sunt verificate de sus în jos. Se execută prima ale cărei condiții se potrivesc.",
+        "untitledBranch": "Ramura {n}",
+        "branchName": "Numele ramurii",
+        "branchActions": "Acțiuni pentru ramură",
+        "addBranch": "Adaugă ramură",
+        "moveUp": "Mută în sus",
+        "moveDown": "Mută în jos",
+        "deleteBranch": "Șterge ramura",
+        "deleteBranchTitle": "Ștergeți {title}?",
+        "deleteBranchBody": "{n} pas din această ramură este șters și el. | {n} pași din această ramură sunt șterși și ei.",
+        "otherwise": "Altfel",
+        "otherwiseHint": "Se execută când nicio ramură nu se potrivește. Lăsați gol pentru a se opri acolo."
+      }
     },
     "xAxis": "Axa X",
     "yAxisLeft": "Axa Y (stânga)",
@@ -7464,7 +7527,23 @@
       "kanbanFieldTypeLocked": "Acest câmp grupează vizualizarea Kanban și nu poate fi schimbat aici.",
       "logicalOpSetOnSecondRule": "Setează și/sau pe a doua regulă. Se aplică tuturor regulilor.",
       "completeRuleFirst": "Termină mai întâi regula curentă.",
-      "linkSetupLocked": "Nu poate fi schimbat după ce legătura este creată. Adaugă în schimb un câmp de legătură nou."
+      "linkSetupLocked": "Nu poate fi schimbat după ce legătura este creată. Adaugă în schimb un câmp de legătură nou.",
+      "updateField": "Actualizează câmpul",
+      "updatingField": "Se actualizează câmpul",
+      "timeZone": "Fus orar",
+      "viewersLocalTime": "Ora locală a fiecărui privitor",
+      "smartTextHelper": "Editor pe blocuri cu imagini și tabele, cu căutare și filtrare",
+      "smartText": "Text inteligent",
+      "trackedFields": "Câmpuri urmărite",
+      "trackedFieldsHelper": "Lăsați gol pentru a urmări fiecare câmp editabil",
+      "sortRecords": "Sortează înregistrările",
+      "useDifferentDisplayField": "Folosește alt câmp de afișare",
+      "urlFormula": "Formulă URL",
+      "systemFieldTypeLocked": "Câmpurile de sistem nu își pot schimba tipul.",
+      "systemFieldLocked": "Câmpurile de sistem nu pot fi modificate.",
+      "validEmailHelp": "O adresă precum nume{'@'}exemplu.com: un singur {'@'}, apoi un domeniu cu punct. Se verifică de fiecare dată când o valoare este adăugată sau editată; valorile deja salvate nu sunt verificate din nou.",
+      "validUrlHelp": "O adresă web precum example.com sau https://example.com. Sunt acceptate linkuri http, https, ftp, file, tel și mailto. Se verifică de fiecare dată când o valoare este adăugată sau editată; valorile deja salvate nu sunt verificate din nou.",
+      "validPhoneHelp": "Un număr de mobil din orice țară. Spațiile, liniuțele, punctele și parantezele sunt ignorate. Se verifică de fiecare dată când o valoare este adăugată sau editată; valorile deja salvate nu sunt verificate din nou."
     },
     "appNoAiTitle": "Aplicațiile sunt construite cu NocoAI",
     "appNoAiBody": "NocoAI nu este configurat aici, așa că această aplicație nu poate fi construită încă. Poți totuși să creezi o aplicație clasică din vizualizările tale.",
@@ -7474,7 +7553,11 @@
     "editAppUrl": "Editează URL-ul aplicației",
     "buildStepsLookedAt": "A fost examinat {count} ecran pe desktop și pe telefon | Au fost examinate {count} ecrane pe desktop și pe telefon",
     "appFirstLook": "Prima impresie, din verificarea proprie a constructorului. Previzualizarea live se deschide când se termină construirea.",
-    "appFirstBuildHint": "O primă construire durează de obicei între 10 și 15 minute."
+    "appFirstBuildHint": "O primă construire durează de obicei între 10 și 15 minute.",
+    "railClassicApps": "Aplicații clasice",
+    "holidayDecorations": "Decorațiuni de sărbători",
+    "hideHolidayDecorations": "Ascunde decorațiunile de sărbători",
+    "showHolidayDecorations": "Afișează decorațiunile de sărbători"
   },
   "activity": {
     "useTemplate": "Folosește șablon",
@@ -8356,7 +8439,55 @@
       "hideThinking": "Ascunde gândirea",
       "approveAllTools": "Aprobă toate",
       "denyAllTools": "Refuză tot",
-      "pendingApprovalCount": "{count} action requires approval | {count} actions require approval"
+      "pendingApprovalCount": "{count} action requires approval | {count} actions require approval",
+      "allowTool": "Permite",
+      "approval": {
+        "approveAll": "Aprobă toate cele {count}",
+        "goesLive": "Intră în funcțiune",
+        "agentLive": "De acum înainte se aplică fiecărui chat și fiecărei execuții",
+        "agentNew": "Rulează singur după ce este creat",
+        "gone": "Șters definitiv. Nu poate fi restaurat din coșul de gunoi.",
+        "access": "Acces",
+        "codingMode": "Lucrează pe depozite GitHub pe propria mașină și deschide pull request-uri",
+        "counts": {
+          "records": "înregistrare | înregistrări",
+          "views": "vizualizare | vizualizări",
+          "fields": "câmp | câmpuri",
+          "widgets": "widget | widgeturi",
+          "pages": "pagină | pagini"
+        },
+        "accessKey": {
+          "write_records": "Modificarea înregistrărilor",
+          "documents": "Citirea documentelor",
+          "web": "Căutarea pe web"
+        },
+        "delivery": {
+          "email": "Vă trimite pe e-mail ce găsește",
+          "slack": "Publică pe Slack {channel} ce găsește"
+        },
+        "action": {
+          "deleteTable": "Șterge tabelul",
+          "deleteField": "Șterge câmpul",
+          "deleteView": "Șterge vizualizarea",
+          "deleteRecords": "Șterge înregistrarea | Șterge {count} înregistrări",
+          "deleteDashboard": "Șterge tabloul de bord",
+          "deleteWidget": "Șterge widgetul",
+          "deleteDocument": "Șterge documentul",
+          "deleteInterface": "Șterge interfața",
+          "deleteInterfacePage": "Șterge pagina",
+          "publishWorkflow": "Publică",
+          "editAgent": "Aplică modificările",
+          "buildAgent": "Creează agent"
+        },
+        "heading": {
+          "deleteField": "Șterge câmpul",
+          "deleteDashboard": "Șterge tabloul de bord",
+          "deleteDocument": "Șterge documentul",
+          "deleteInterface": "Șterge interfața",
+          "deleteInterfacePage": "Șterge pagina de interfață",
+          "buildAgent": "Creează {title}"
+        }
+      }
     },
     "autoNumberFieldInfo": "Numerotează înregistrările noi în ordine. Doar citire.",
     "selectAttachmentFieldDescription": "La care câmp doriți să încărcați aceste fișiere?",
@@ -9875,7 +10006,18 @@
     "skillPreviewUnavailable": "Fișierul SKILL.md al acestei competențe nu a putut fi încărcat.",
     "skillWebsiteInstallSoon": "Această competență este publicată pe propriul site web. Instalarea de pe site-uri web urmează în curând; competențele de pe GitHub pot fi instalate încă de azi.",
     "invalidColumnSourceRemoved": "Un câmp de care depinde acesta a fost eliminat sau modificat. Editați acest câmp pentru a-l repara sau ștergeți-l.",
-    "workspaceSkillsEmpty": "Nicio competență nu este încă instalată pentru acest spațiu de lucru."
+    "workspaceSkillsEmpty": "Nicio competență nu este încă instalată pentru acest spațiu de lucru.",
+    "acceptOnlyValidEmail": "Doar e-mailuri valide",
+    "acceptOnlyValidURL": "Doar URL-uri valide",
+    "acceptOnlyValidPhoneNumber": "Doar numere de telefon valide",
+    "agentFiles": {
+      "typeNotAllowed": "{names}: atașați fișiere PDF, Word, Excel, CSV, text sau imagine.",
+      "tooLarge": "{names}: fiecare fișier poate avea până la {size} MB.",
+      "tooMany": "Un agent poate avea până la {max} fișiere."
+    },
+    "appGithubInstallUnavailable": "Sincronizarea {provider} nu este configurată pe acest server. Necesită o instalare App {provider}, iar aici nu este configurată niciuna.",
+    "agentCodeSubtitle": "Unde lucrează acest agent și cum vă predă munca înapoi.",
+    "agentMachinesSubtitle": "Fiecare execuție pornește pe o copie nouă a unei mașini, astfel încât execuțiile să nu se încurce niciodată între ele. Execuțiile noi folosesc mașina implicită."
   },
   "trash": {
     "restore": "Restaurează",

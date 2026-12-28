@@ -4683,7 +4683,9 @@
         "cancelled": "Ustavljeno",
         "stoppedAppSuspended": "Ustavljeno — aplikacija začasno ustavljena",
         "stoppedWorkspaceSuspended": "Ustavljeno — delovni prostor začasno ustavljen",
-        "skipped": "Preskočeno"
+        "skipped": "Preskočeno",
+        "notRun": "Ni izvedeno",
+        "notRunRecords": "Ni izvedeno ({count} zapisov)"
       },
       "reason": "Razlog",
       "stepResult": {
@@ -4745,7 +4747,24 @@
         "loopExit": "Ko je končano",
         "loopBodyHint": "Izvede se enkrat za vsak element",
         "loopExitHint": "Izvede se enkrat, ko je vsak element končan",
-        "itemOf": "Element {current} od {total}"
+        "itemOf": "Element {current} od {total}",
+        "workflowCompleted": {
+          "completed": "Ko {workflow} uspe",
+          "error": "Ko {workflow} spodleti",
+          "cancelled": "Ko je {workflow} preklican",
+          "several": "Ko se {workflow} konča"
+        },
+        "replyWith": "Odgovori {status}",
+        "waitsForReply": "Čaka na odgovor do {seconds} s",
+        "repeatTimes": "Ponovi {count} krat | Ponovi {count} krat",
+        "repeatFrom": "Ponovi {source} krat",
+        "loopBodyCount": "Vsakič",
+        "loopBodyCountHint": "Izvede se enkrat ob vsakem prehodu zanke",
+        "loopExitCountHint": "Izvede se enkrat, po zadnjem prehodu",
+        "routerBranches": "{n} veja | {n} vej",
+        "routerBranchWhen": "Izvede se, ko {condition}, razen če se je ujemala prejšnja veja",
+        "routerBranchWhenConditions": "Izvede se, ko so njeni pogoji izpolnjeni, razen če se je ujemala prejšnja veja",
+        "routerOtherwiseWhen": "Izvede se, ko se nobena veja ne ujema"
       },
       "stepStatus": {
         "testedSuccessfully": "Uspešno preizkušeno",
@@ -4900,7 +4919,51 @@
         "noRating": "Brez ocene",
         "stars": "{count} zvezdica | {count} zvezdic"
       },
-      "respondNeedsWaitingWebhook": "Odgovori samo, kadar je sprožilec »Ko ga pokliče drug potek dela« ali »Ko je prejet webhook« z vklopljeno možnostjo »Počakaj na odgovor«."
+      "respondNeedsWaitingWebhook": "Odgovori samo, kadar je sprožilec »Ko ga pokliče drug potek dela« ali »Ko je prejet webhook« z vklopljeno možnostjo »Počakaj na odgovor«.",
+      "skipReason": {
+        "selfTriggered": "Sproženo z lastno spremembo tega delovnega toka, zato se ni znova izvedel.",
+        "chainDepthExceeded": "Dosežena omejitev verige {limit}: delovni tokovi in agenti, ki prožijo drug drugega, se ustavijo po {limit} korakih."
+      },
+      "runByUser": "Zagnal {user}",
+      "workflowCompleted": {
+        "workflow": "Delovni tok",
+        "selectWorkflow": "Izberite delovni tok",
+        "turnedOff": "Izklopljeno",
+        "whenItsRun": "Ko se izvede",
+        "succeeds": "Uspe",
+        "fails": "Spodleti",
+        "cancelled": "Je preklican",
+        "inputsHint": "Izberite vrednosti iz korakov {workflow} za uporabo v tem delovnem toku. Koraki znotraj zanke niso navedeni: imajo rezultat za vsak element.",
+        "noTestedSteps": "Preizkusite korake {workflow}, da tu izberete njihove vrednosti.",
+        "inputPlaceholder": "Izberite vrednost iz drugega delovnega toka",
+        "stepMissing": "{workflow} nima več koraka z imenom »{step}«, zato bo ta vhod prazen. Znova izberite vrednost.",
+        "stepInLoop": "»{step}« se izvaja znotraj zanke v {workflow}, zato nima ene same vrednosti za predajo. Izberite korak zunaj zanke.",
+        "issuesOnCard": "Vhod bere korak, ki ga ni",
+        "inLoopOnCard": "Vhod bere korak znotraj zanke",
+        "watchedMissing": "Delovnega toka, ki ga spremlja, ni več v tej bazi. Izberite drugega.",
+        "watchedMissingOnCard": "Delovni tok, ki ga spremlja, je izginil",
+        "duplicateName": "Drug vhod že ima to ime",
+        "nameRequired": "Poimenujte ta vhod",
+        "publishInLoop": "Bere {steps}, ki se v tej različici izvaja znotraj zanke, zato bo ta vhod prazen.",
+        "publishTitle": "Drugi delovni tokovi se izvedejo po tem",
+        "publishNote": "Delovni tok spodaj se zažene, ko se ta konča. Objava spremeni to, kar prejme. | Delovni tokovi spodaj se zaženejo, ko se ta konča. Objava spremeni to, kar prejmejo.",
+        "publishBreaks": "Bere {steps}, ki ga ta različica nima, zato bo ta vhod prazen."
+      },
+      "router": {
+        "branches": "Veje",
+        "firstMatchHint": "Veje se preverjajo od zgoraj navzdol. Izvede se prva, katere pogoji se ujemajo.",
+        "untitledBranch": "Veja {n}",
+        "branchName": "Ime veje",
+        "branchActions": "Dejanja veje",
+        "addBranch": "Dodaj vejo",
+        "moveUp": "Premakni navzgor",
+        "moveDown": "Premakni navzdol",
+        "deleteBranch": "Izbriši vejo",
+        "deleteBranchTitle": "Izbrisati {title}?",
+        "deleteBranchBody": "{n} korak v tej veji se prav tako izbriše. | {n} korakov v tej veji se prav tako izbriše.",
+        "otherwise": "Sicer",
+        "otherwiseHint": "Izvede se, ko se nobena veja ne ujema. Pustite prazno, da se tu ustavi."
+      }
     },
     "xAxis": "Os X",
     "yAxisLeft": "Os Y (levo)",
@@ -7482,7 +7545,23 @@
       "kanbanFieldTypeLocked": "To polje združuje pogled Kanban in ga tukaj ni mogoče spremeniti.",
       "logicalOpSetOnSecondRule": "Nastavite in/ali pri drugem pravilu. Velja za vsa pravila.",
       "completeRuleFirst": "Najprej dokončajte trenutno pravilo.",
-      "linkSetupLocked": "Po ustvarjanju povezave tega ni več mogoče spremeniti. Namesto tega dodajte novo polje povezave."
+      "linkSetupLocked": "Po ustvarjanju povezave tega ni več mogoče spremeniti. Namesto tega dodajte novo polje povezave.",
+      "updateField": "Posodobi polje",
+      "updatingField": "Posodabljanje polja",
+      "timeZone": "Časovni pas",
+      "viewersLocalTime": "Krajevni čas vsakega gledalca",
+      "smartTextHelper": "Urejevalnik blokov s slikami in tabelami, z iskanjem in filtriranjem",
+      "smartText": "Pametno besedilo",
+      "trackedFields": "Sledena polja",
+      "trackedFieldsHelper": "Pustite prazno, da sledite vsakemu uredljivemu polju",
+      "sortRecords": "Razvrsti zapise",
+      "useDifferentDisplayField": "Uporabi drugo prikazno polje",
+      "urlFormula": "Formula URL",
+      "systemFieldTypeLocked": "Sistemska polja ne morejo spremeniti vrste.",
+      "systemFieldLocked": "Sistemskih polj ni mogoče spremeniti.",
+      "validEmailHelp": "Naslov, kot je ime{'@'}primer.com: en {'@'}, nato domena s piko. Preveri se ob vsakem dodajanju ali urejanju vrednosti; že shranjene vrednosti se ne preverjajo znova.",
+      "validUrlHelp": "Spletni naslov, kot je example.com ali https://example.com. Sprejete so povezave http, https, ftp, file, tel in mailto. Preveri se ob vsakem dodajanju ali urejanju vrednosti; že shranjene vrednosti se ne preverjajo znova.",
+      "validPhoneHelp": "Mobilna številka iz katere koli države. Presledki, pomišljaji, pike in oklepaji se prezrejo. Preveri se ob vsakem dodajanju ali urejanju vrednosti; že shranjene vrednosti se ne preverjajo znova."
     },
     "appNoAiTitle": "Aplikacije gradi NocoAI",
     "appNoAiBody": "NocoAI tukaj ni nastavljen, zato te aplikacije še ni mogoče zgraditi. Kljub temu lahko iz svojih pogledov ustvarite klasično aplikacijo.",
@@ -7492,7 +7571,11 @@
     "editAppUrl": "Uredi URL aplikacije",
     "buildStepsLookedAt": "Pregledan {count} zaslon na računalniku in telefonu | Pregledanih {count} zaslonov na računalniku in telefonu",
     "appFirstLook": "Prvi vtis iz lastnega preverjanja graditelja. Predogled v živo se odpre, ko se gradnja konča.",
-    "appFirstBuildHint": "Prva gradnja običajno traja od 10 do 15 minut."
+    "appFirstBuildHint": "Prva gradnja običajno traja od 10 do 15 minut.",
+    "railClassicApps": "Klasične aplikacije",
+    "holidayDecorations": "Praznično okrasje",
+    "hideHolidayDecorations": "Skrij praznično okrasje",
+    "showHolidayDecorations": "Pokaži praznično okrasje"
   },
   "activity": {
     "useTemplate": "Use template",
@@ -8377,7 +8460,55 @@
       "hideThinking": "Hide thinking",
       "approveAllTools": "Approve All",
       "denyAllTools": "Deny All",
-      "pendingApprovalCount": "{count} action requires approval | {count} actions require approval"
+      "pendingApprovalCount": "{count} action requires approval | {count} actions require approval",
+      "allowTool": "Dovoli",
+      "approval": {
+        "approveAll": "Odobri vseh {count}",
+        "goesLive": "Gre v živo",
+        "agentLive": "Odslej velja za vsak klepet in vsak zagon",
+        "agentNew": "Po ustvarjanju teče sam",
+        "gone": "Izbrisano za vedno. Iz koša ga ni mogoče obnoviti.",
+        "access": "Dostop",
+        "codingMode": "Dela na repozitorijih GitHub na svojem stroju in odpira pull requeste",
+        "counts": {
+          "records": "zapis | zapisi",
+          "views": "pogled | pogledi",
+          "fields": "polje | polja",
+          "widgets": "gradnik | gradniki",
+          "pages": "stran | strani"
+        },
+        "accessKey": {
+          "write_records": "Spreminjanje zapisov",
+          "documents": "Branje dokumentov",
+          "web": "Iskanje po spletu"
+        },
+        "delivery": {
+          "email": "Pošlje vam po e-pošti, kar najde",
+          "slack": "Objavi na Slack {channel}, kar najde"
+        },
+        "action": {
+          "deleteTable": "Izbriši tabelo",
+          "deleteField": "Izbriši polje",
+          "deleteView": "Izbriši pogled",
+          "deleteRecords": "Izbriši zapis | Izbriši {count} zapisov",
+          "deleteDashboard": "Izbriši nadzorno ploščo",
+          "deleteWidget": "Izbriši gradnik",
+          "deleteDocument": "Izbriši dokument",
+          "deleteInterface": "Izbriši vmesnik",
+          "deleteInterfacePage": "Izbriši stran",
+          "publishWorkflow": "Objavi",
+          "editAgent": "Uporabi spremembe",
+          "buildAgent": "Ustvari agenta"
+        },
+        "heading": {
+          "deleteField": "Izbriši polje",
+          "deleteDashboard": "Izbriši nadzorno ploščo",
+          "deleteDocument": "Izbriši dokument",
+          "deleteInterface": "Izbriši vmesnik",
+          "deleteInterfacePage": "Izbriši stran vmesnika",
+          "buildAgent": "Ustvari {title}"
+        }
+      }
     },
     "autoNumberFieldInfo": "Nove zapise oštevilči po vrsti. Samo za branje.",
     "selectAttachmentFieldDescription": "Which field would you like to upload these files to?",
@@ -9896,7 +10027,18 @@
     "skillPreviewUnavailable": "Datoteke SKILL.md te veščine ni bilo mogoče naložiti.",
     "skillWebsiteInstallSoon": "Ta veščina je objavljena na svojem spletnem mestu. Nameščanje s spletnih mest prihaja kmalu; veščine na GitHub je mogoče namestiti že danes.",
     "invalidColumnSourceRemoved": "Polje, od katerega je to odvisno, je bilo odstranjeno ali spremenjeno. Uredite to polje, da ga popravite, ali ga izbrišite.",
-    "workspaceSkillsEmpty": "Za ta delovni prostor še ni nameščenih veščin."
+    "workspaceSkillsEmpty": "Za ta delovni prostor še ni nameščenih veščin.",
+    "acceptOnlyValidEmail": "Samo veljavni e-poštni naslovi",
+    "acceptOnlyValidURL": "Samo veljavni naslovi URL",
+    "acceptOnlyValidPhoneNumber": "Samo veljavne telefonske številke",
+    "agentFiles": {
+      "typeNotAllowed": "{names}: pripnite datoteke PDF, Word, Excel, CSV, besedilne ali slikovne.",
+      "tooLarge": "{names}: vsaka datoteka je lahko velika do {size} MB.",
+      "tooMany": "Agent ima lahko do {max} datotek."
+    },
+    "appGithubInstallUnavailable": "Sinhronizacija {provider} na tem strežniku ni nastavljena. Potrebuje namestitev aplikacije {provider}, tu pa nobena ni nastavljena.",
+    "agentCodeSubtitle": "Kje ta agent dela in kako vam delo preda nazaj.",
+    "agentMachinesSubtitle": "Vsak zagon se začne na sveži kopiji stroja, tako da si zagoni nikoli ne stopijo na prste. Novi zagoni uporabljajo privzetega."
   },
   "trash": {
     "restore": "Restore",

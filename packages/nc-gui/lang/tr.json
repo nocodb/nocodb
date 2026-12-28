@@ -4686,7 +4686,9 @@
         "cancelled": "Durduruldu",
         "stoppedAppSuspended": "Durduruldu — uygulama askıya alındı",
         "stoppedWorkspaceSuspended": "Durduruldu — çalışma alanı askıya alındı",
-        "skipped": "Atlandı"
+        "skipped": "Atlandı",
+        "notRun": "Çalıştırılmadı",
+        "notRunRecords": "Çalıştırılmadı ({count} kayıt)"
       },
       "reason": "Neden",
       "stepResult": {
@@ -4748,7 +4750,24 @@
         "loopExit": "Bittiğinde",
         "loopBodyHint": "Her öğe için bir kez çalışır",
         "loopExitHint": "Her öğe bittikten sonra bir kez çalışır",
-        "itemOf": "{total} öğeden {current}."
+        "itemOf": "{total} öğeden {current}.",
+        "workflowCompleted": {
+          "completed": "{workflow} başarılı olduğunda",
+          "error": "{workflow} başarısız olduğunda",
+          "cancelled": "{workflow} iptal edildiğinde",
+          "several": "{workflow} sona erdiğinde"
+        },
+        "replyWith": "{status} yanıtı ver",
+        "waitsForReply": "Yanıt için en fazla {seconds} sn bekler",
+        "repeatTimes": "{count} kez yinele | {count} kez yinele",
+        "repeatFrom": "{source} kez yinele",
+        "loopBodyCount": "Her seferinde",
+        "loopBodyCountHint": "Döngünün her turunda bir kez çalışır",
+        "loopExitCountHint": "Son turdan sonra bir kez çalışır",
+        "routerBranches": "{n} dal | {n} dal",
+        "routerBranchWhen": "{condition} olduğunda çalışır, daha önceki bir dal eşleşmediyse",
+        "routerBranchWhenConditions": "Koşulları sağlandığında çalışır, daha önceki bir dal eşleşmediyse",
+        "routerOtherwiseWhen": "Hiçbir dal eşleşmediğinde çalışır"
       },
       "stepStatus": {
         "testedSuccessfully": "Başarıyla test edildi",
@@ -4903,7 +4922,51 @@
         "noRating": "Değerlendirme yok",
         "stars": "{count} yıldız | {count} yıldız"
       },
-      "respondNeedsWaitingWebhook": "Yalnızca tetikleyici “Başka bir iş akışı tarafından çağrıldığında” veya “Yanıt bekle” açıkken “Webhook alındığında” olduğunda yanıt verir."
+      "respondNeedsWaitingWebhook": "Yalnızca tetikleyici “Başka bir iş akışı tarafından çağrıldığında” veya “Yanıt bekle” açıkken “Webhook alındığında” olduğunda yanıt verir.",
+      "skipReason": {
+        "selfTriggered": "Bu iş akışının kendi değişikliğiyle tetiklendi, bu yüzden yeniden çalışmadı.",
+        "chainDepthExceeded": "{limit} zincir sınırına ulaşıldı: birbirini tetikleyen iş akışları ve aracılar {limit} adımdan sonra durur."
+      },
+      "runByUser": "Çalıştıran: {user}",
+      "workflowCompleted": {
+        "workflow": "İş akışı",
+        "selectWorkflow": "Bir iş akışı seçin",
+        "turnedOff": "Kapalı",
+        "whenItsRun": "Çalıştırıldığında",
+        "succeeds": "Başarılı olur",
+        "fails": "Başarısız olur",
+        "cancelled": "İptal edilir",
+        "inputsHint": "{workflow} adımlarından bu iş akışında kullanılacak değerleri seçin. Döngü içindeki adımlar listelenmez: her öğe için ayrı bir sonuçları olur.",
+        "noTestedSteps": "Değerlerini burada seçebilmek için {workflow} adımlarını test edin.",
+        "inputPlaceholder": "Diğer iş akışından bir değer seçin",
+        "stepMissing": "{workflow} içinde artık “{step}” adlı bir adım yok, bu yüzden bu girdi boş kalacak. Değeri yeniden seçin.",
+        "stepInLoop": "“{step}”, {workflow} içinde bir döngüde çalışıyor, bu yüzden aktarılacak tek bir değeri yok. Döngü dışında bir adım seçin.",
+        "issuesOnCard": "Bir girdi, var olmayan bir adımı okuyor",
+        "inLoopOnCard": "Bir girdi, döngü içindeki bir adımı okuyor",
+        "watchedMissing": "İzlediği iş akışı artık bu tabanda yok. Başka birini seçin.",
+        "watchedMissingOnCard": "İzlediği iş akışı kayboldu",
+        "duplicateName": "Başka bir girdi bu ada zaten sahip",
+        "nameRequired": "Bu girdiye bir ad verin",
+        "publishInLoop": "{steps} okunuyor; bu sürümde bir döngü içinde çalışıyor, bu yüzden o girdi boş kalacak.",
+        "publishTitle": "Bundan sonra başka iş akışları çalışır",
+        "publishNote": "Aşağıdaki iş akışı, bu sona erdiğinde başlar. Yayımlamak, aldığı şeyi değiştirir. | Aşağıdaki iş akışları, bu sona erdiğinde başlar. Yayımlamak, aldıkları şeyi değiştirir.",
+        "publishBreaks": "{steps} okunuyor; bu sürümde yok, bu yüzden o girdi boş kalacak."
+      },
+      "router": {
+        "branches": "Dallar",
+        "firstMatchHint": "Dallar yukarıdan aşağıya denetlenir. Koşulları eşleşen ilk dal çalıştırılır.",
+        "untitledBranch": "{n}. dal",
+        "branchName": "Dal adı",
+        "branchActions": "Dal işlemleri",
+        "addBranch": "Dal ekle",
+        "moveUp": "Yukarı taşı",
+        "moveDown": "Aşağı taşı",
+        "deleteBranch": "Dalı sil",
+        "deleteBranchTitle": "{title} silinsin mi?",
+        "deleteBranchBody": "Bu daldaki {n} adım da silinir. | Bu daldaki {n} adım da silinir.",
+        "otherwise": "Aksi halde",
+        "otherwiseHint": "Hiçbir dal eşleşmediğinde çalışır. Orada durması için boş bırakın."
+      }
     },
     "xAxis": "X ekseni",
     "yAxisLeft": "Y ekseni (sol)",
@@ -7483,7 +7546,23 @@
       "kanbanFieldTypeLocked": "Bu alan Kanban görünümünü gruplar ve burada değiştirilemez.",
       "logicalOpSetOnSecondRule": "İkinci kuralda ve/veya ayarını belirleyin. Tüm kurallara uygulanır.",
       "completeRuleFirst": "Önce geçerli kuralı tamamlayın.",
-      "linkSetupLocked": "Bağlantı oluşturulduktan sonra değiştirilemez. Bunun yerine yeni bir bağlantı alanı ekleyin."
+      "linkSetupLocked": "Bağlantı oluşturulduktan sonra değiştirilemez. Bunun yerine yeni bir bağlantı alanı ekleyin.",
+      "updateField": "Alanı güncelle",
+      "updatingField": "Alan güncelleniyor",
+      "timeZone": "Saat dilimi",
+      "viewersLocalTime": "Her izleyicinin yerel saati",
+      "smartTextHelper": "Resimler ve tablolar içeren, aranabilir ve filtrelenebilir blok düzenleyici",
+      "smartText": "Akıllı metin",
+      "trackedFields": "İzlenen alanlar",
+      "trackedFieldsHelper": "Düzenlenebilir her alanı izlemek için boş bırakın",
+      "sortRecords": "Kayıtları sırala",
+      "useDifferentDisplayField": "Farklı bir görüntüleme alanı kullan",
+      "urlFormula": "URL formülü",
+      "systemFieldTypeLocked": "Sistem alanlarının türü değiştirilemez.",
+      "systemFieldLocked": "Sistem alanları değiştirilemez.",
+      "validEmailHelp": "ad{'@'}ornek.com gibi bir adres: bir tane {'@'}, ardından noktalı bir alan adı. Bir değer eklendiğinde veya düzenlendiğinde her seferinde denetlenir; önceden kaydedilmiş değerler yeniden denetlenmez.",
+      "validUrlHelp": "example.com veya https://example.com gibi bir web adresi. http, https, ftp, file, tel ve mailto bağlantıları kabul edilir. Bir değer eklendiğinde veya düzenlendiğinde her seferinde denetlenir; önceden kaydedilmiş değerler yeniden denetlenmez.",
+      "validPhoneHelp": "Herhangi bir ülkeden bir cep telefonu numarası. Boşluklar, tireler, noktalar ve parantezler yok sayılır. Bir değer eklendiğinde veya düzenlendiğinde her seferinde denetlenir; önceden kaydedilmiş değerler yeniden denetlenmez."
     },
     "appNoAiTitle": "Uygulamalar NocoAI ile derlenir",
     "appNoAiBody": "NocoAI burada kurulu değil, bu yüzden bu uygulama henüz derlenemiyor. Yine de görünümlerinizden klasik bir uygulama oluşturabilirsiniz.",
@@ -7493,7 +7572,11 @@
     "editAppUrl": "Uygulama URL'sini düzenle",
     "buildStepsLookedAt": "Masaüstü ve telefonda {count} ekran incelendi | Masaüstü ve telefonda {count} ekran incelendi",
     "appFirstLook": "Derleyicinin kendi kontrolünden gelen ilk görünüm. Derleme bittiğinde canlı önizleme açılır.",
-    "appFirstBuildHint": "İlk derleme genellikle 10 ila 15 dakika sürer."
+    "appFirstBuildHint": "İlk derleme genellikle 10 ila 15 dakika sürer.",
+    "railClassicApps": "Klasik uygulamalar",
+    "holidayDecorations": "Bayram süsleri",
+    "hideHolidayDecorations": "Bayram süslerini gizle",
+    "showHolidayDecorations": "Bayram süslerini göster"
   },
   "activity": {
     "useTemplate": "Şablon kullan",
@@ -8378,7 +8461,55 @@
       "hideThinking": "Düşünmeyi gizle",
       "approveAllTools": "Tümünü Onayla",
       "denyAllTools": "Tümünü Reddet",
-      "pendingApprovalCount": "{count} action requires approval | {count} actions require approval"
+      "pendingApprovalCount": "{count} action requires approval | {count} actions require approval",
+      "allowTool": "İzin ver",
+      "approval": {
+        "approveAll": "{count} öğenin tümünü onayla",
+        "goesLive": "Yayına alınır",
+        "agentLive": "Bundan sonra her sohbet ve her çalıştırma için geçerlidir",
+        "agentNew": "Oluşturulduktan sonra kendi kendine çalışır",
+        "gone": "Kalıcı olarak silindi. Çöp kutusundan geri getirilemez.",
+        "access": "Erişim",
+        "codingMode": "Kendi makinesinde GitHub depolarında çalışır ve pull request açar",
+        "counts": {
+          "records": "kayıt | kayıt",
+          "views": "görünüm | görünüm",
+          "fields": "alan | alan",
+          "widgets": "bileşen | bileşen",
+          "pages": "sayfa | sayfa"
+        },
+        "accessKey": {
+          "write_records": "Kayıtları değiştirme",
+          "documents": "Belgeleri okuma",
+          "web": "Web'de arama"
+        },
+        "delivery": {
+          "email": "Bulduklarını size e-postayla gönderir",
+          "slack": "Bulduklarını Slack {channel} kanalına gönderir"
+        },
+        "action": {
+          "deleteTable": "Tabloyu sil",
+          "deleteField": "Alanı sil",
+          "deleteView": "Görünümü sil",
+          "deleteRecords": "Kaydı sil | {count} kaydı sil",
+          "deleteDashboard": "Panoyu sil",
+          "deleteWidget": "Bileşeni sil",
+          "deleteDocument": "Belgeyi sil",
+          "deleteInterface": "Arayüzü sil",
+          "deleteInterfacePage": "Sayfayı sil",
+          "publishWorkflow": "Yayımla",
+          "editAgent": "Değişiklikleri uygula",
+          "buildAgent": "Aracı oluştur"
+        },
+        "heading": {
+          "deleteField": "Alanı sil",
+          "deleteDashboard": "Panoyu sil",
+          "deleteDocument": "Belgeyi sil",
+          "deleteInterface": "Arayüzü sil",
+          "deleteInterfacePage": "Arayüz sayfasını sil",
+          "buildAgent": "{title} oluştur"
+        }
+      }
     },
     "autoNumberFieldInfo": "Yeni kayıtları sırayla numaralandırır. Salt okunur.",
     "selectAttachmentFieldDescription": "Bu dosyaları hangi alana yüklemek istersiniz?",
@@ -9897,7 +10028,18 @@
     "skillPreviewUnavailable": "Bu becerinin SKILL.md dosyası yüklenemedi.",
     "skillWebsiteInstallSoon": "Bu beceri kendi web sitesinde yayımlanıyor. Web sitelerinden kurulum yakında geliyor; GitHub üzerindeki beceriler bugün kurulabiliyor.",
     "invalidColumnSourceRemoved": "Bunun bağlı olduğu bir alan kaldırıldı veya değiştirildi. Düzeltmek için bu alanı düzenleyin ya da silin.",
-    "workspaceSkillsEmpty": "Bu çalışma alanı için henüz beceri yüklenmedi."
+    "workspaceSkillsEmpty": "Bu çalışma alanı için henüz beceri yüklenmedi.",
+    "acceptOnlyValidEmail": "Yalnızca geçerli e-postalar",
+    "acceptOnlyValidURL": "Yalnızca geçerli URL'ler",
+    "acceptOnlyValidPhoneNumber": "Yalnızca geçerli telefon numaraları",
+    "agentFiles": {
+      "typeNotAllowed": "{names}: PDF, Word, Excel, CSV, metin veya resim dosyaları ekleyin.",
+      "tooLarge": "{names}: her dosya en fazla {size} MB olabilir.",
+      "tooMany": "Bir aracının en fazla {max} dosyası olabilir."
+    },
+    "appGithubInstallUnavailable": "{provider} eşitlemesi bu sunucuda ayarlanmamış. Bir {provider} App kurulumu gerekir ve burada hiçbiri yapılandırılmamış.",
+    "agentCodeSubtitle": "Bu aracının nerede çalıştığı ve işi size nasıl geri verdiği.",
+    "agentMachinesSubtitle": "Her çalıştırma bir makinenin yeni bir kopyasında başlar, böylece çalıştırmalar birbirinin ayağına basmaz. Yeni çalıştırmalar varsayılan makineyi kullanır."
   },
   "trash": {
     "restore": "Geri Yükle",

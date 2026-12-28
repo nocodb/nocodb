@@ -4649,7 +4649,9 @@
         "cancelled": "Arrêté",
         "stoppedAppSuspended": "Arrêté — application suspendue",
         "stoppedWorkspaceSuspended": "Arrêté — espace de travail suspendu",
-        "skipped": "Ignoré"
+        "skipped": "Ignoré",
+        "notRun": "Non exécuté",
+        "notRunRecords": "Non exécuté ({count} enregistrements)"
       },
       "reason": "Motif",
       "stepResult": {
@@ -4709,7 +4711,24 @@
         "loopExit": "Une fois terminé",
         "loopBodyHint": "S'exécute une fois pour chaque élément",
         "loopExitHint": "S'exécute une fois, après que tous les éléments sont terminés",
-        "itemOf": "Élément {current} sur {total}"
+        "itemOf": "Élément {current} sur {total}",
+        "workflowCompleted": {
+          "completed": "Quand {workflow} réussit",
+          "error": "Quand {workflow} échoue",
+          "cancelled": "Quand {workflow} est annulé",
+          "several": "Quand {workflow} se termine"
+        },
+        "replyWith": "Répondre {status}",
+        "waitsForReply": "Attend une réponse pendant {seconds} s maximum",
+        "repeatTimes": "Répéter {count} fois | Répéter {count} fois",
+        "repeatFrom": "Répéter {source} fois",
+        "loopBodyCount": "À chaque fois",
+        "loopBodyCountHint": "S'exécute une fois à chaque passage dans la boucle",
+        "loopExitCountHint": "S'exécute une fois, après le dernier passage",
+        "routerBranches": "{n} branche | {n} branches",
+        "routerBranchWhen": "S'exécute quand {condition}, sauf si une branche précédente a correspondu",
+        "routerBranchWhenConditions": "S'exécute quand ses conditions sont remplies, sauf si une branche précédente a correspondu",
+        "routerOtherwiseWhen": "S'exécute quand aucune branche ne correspond"
       },
       "stepStatus": {
         "testedSuccessfully": "Testé avec succès",
@@ -4859,7 +4878,50 @@
         "noRating": "Aucune évaluation",
         "stars": "{count} étoile | {count} étoiles"
       },
-      "respondNeedsWaitingWebhook": "Ne répond que lorsque le déclencheur est « Lorsqu'appelé par un autre workflow », ou « Lorsqu'un webhook est reçu » avec « Attendre la réponse » activé."
+      "respondNeedsWaitingWebhook": "Ne répond que lorsque le déclencheur est « Lorsqu'appelé par un autre workflow », ou « Lorsqu'un webhook est reçu » avec « Attendre la réponse » activé.",
+      "skipReason": {
+        "selfTriggered": "Déclenché par la modification de ce workflow lui-même, il n'a donc pas été réexécuté.",
+        "chainDepthExceeded": "Limite de chaîne de {limit} atteinte : les workflows et les agents qui se déclenchent mutuellement s'arrêtent après {limit} étapes."
+      },
+      "runByUser": "Exécuté par {user}",
+      "workflowCompleted": {
+        "workflow": "Workflow",
+        "selectWorkflow": "Sélectionner un workflow",
+        "turnedOff": "Désactivé",
+        "whenItsRun": "Quand il est exécuté",
+        "succeeds": "Réussit",
+        "fails": "Échoue",
+        "cancelled": "Est annulé",
+        "inputsHint": "Choisissez des valeurs issues des étapes de {workflow} à utiliser dans ce workflow. Les étapes situées dans une boucle ne sont pas listées : elles ont un résultat par élément.",
+        "noTestedSteps": "Testez les étapes de {workflow} pour choisir leurs valeurs ici.",
+        "inputPlaceholder": "Sélectionner une valeur de l'autre workflow",
+        "stepMissing": "{workflow} n'a plus d'étape nommée « {step} » ; cette entrée sera donc vide. Choisissez à nouveau la valeur.",
+        "stepInLoop": "« {step} » s'exécute dans une boucle dans {workflow} et n'a donc pas de valeur unique à transmettre. Choisissez une étape hors de la boucle.",
+        "issuesOnCard": "Une entrée lit une étape qui n'existe pas",
+        "inLoopOnCard": "Une entrée lit une étape située dans une boucle",
+        "watchedMissing": "Le workflow qu'il surveille n'est plus dans cette base. Choisissez-en un autre.",
+        "watchedMissingOnCard": "Le workflow qu'il surveille a disparu",
+        "duplicateName": "Une autre entrée porte déjà ce nom",
+        "nameRequired": "Donnez un nom à cette entrée",
+        "publishInLoop": "Lit {steps}, qui s'exécute dans une boucle dans cette version ; cette entrée sera donc vide.",
+        "publishTitle": "D'autres workflows s'exécutent après celui-ci",
+        "publishNote": "Le workflow ci-dessous démarre à la fin de celui-ci. La publication modifie ce qu'il reçoit. | Les workflows ci-dessous démarrent à la fin de celui-ci. La publication modifie ce qu'ils reçoivent.",
+        "publishBreaks": "Lit {steps}, que cette version ne contient pas ; cette entrée sera donc vide."
+      },
+      "router": {
+        "firstMatchHint": "Les branches sont vérifiées de haut en bas. La première dont les conditions correspondent est exécutée.",
+        "untitledBranch": "Branche {n}",
+        "branchName": "Nom de la branche",
+        "branchActions": "Actions de la branche",
+        "addBranch": "Ajouter une branche",
+        "moveUp": "Monter",
+        "moveDown": "Descendre",
+        "deleteBranch": "Supprimer la branche",
+        "deleteBranchTitle": "Supprimer {title} ?",
+        "deleteBranchBody": "{n} étape de cette branche est également supprimée. | {n} étapes de cette branche sont également supprimées.",
+        "otherwise": "Sinon",
+        "otherwiseHint": "S'exécute lorsqu'aucune branche ne correspond. Laissez vide pour s'arrêter là."
+      }
     },
     "xAxis": "Axe X",
     "yAxisLeft": "Axe Y (gauche)",
@@ -7418,7 +7480,23 @@
       "kanbanFieldTypeLocked": "Ce champ regroupe la vue Kanban et ne peut pas être modifié ici.",
       "logicalOpSetOnSecondRule": "Définissez et/ou sur la deuxième règle. Cela s'applique à toutes les règles.",
       "completeRuleFirst": "Terminez d'abord la règle en cours.",
-      "linkSetupLocked": "Ne peut pas être modifié une fois le lien créé. Ajoutez plutôt un nouveau champ de lien."
+      "linkSetupLocked": "Ne peut pas être modifié une fois le lien créé. Ajoutez plutôt un nouveau champ de lien.",
+      "updateField": "Mettre à jour le champ",
+      "updatingField": "Mise à jour du champ",
+      "timeZone": "Fuseau horaire",
+      "viewersLocalTime": "Heure locale de chaque lecteur",
+      "smartTextHelper": "Éditeur par blocs avec images et tableaux, consultable et filtrable",
+      "smartText": "Texte intelligent",
+      "trackedFields": "Champs suivis",
+      "trackedFieldsHelper": "Laissez vide pour suivre tous les champs modifiables",
+      "sortRecords": "Trier les enregistrements",
+      "useDifferentDisplayField": "Utiliser un autre champ d'affichage",
+      "urlFormula": "Formule URL",
+      "systemFieldTypeLocked": "Les champs système ne peuvent pas changer de type.",
+      "systemFieldLocked": "Les champs système ne peuvent pas être modifiés.",
+      "validEmailHelp": "Une adresse comme nom{'@'}exemple.com : un seul {'@'}, puis un domaine avec un point. Vérifié à chaque ajout ou modification d'une valeur ; les valeurs déjà enregistrées ne sont pas revérifiées.",
+      "validUrlHelp": "Une adresse web comme example.com ou https://example.com. Les liens http, https, ftp, file, tel et mailto sont acceptés. Vérifié à chaque ajout ou modification d'une valeur ; les valeurs déjà enregistrées ne sont pas revérifiées.",
+      "validPhoneHelp": "Un numéro de mobile de n'importe quel pays. Les espaces, tirets, points et parenthèses sont ignorés. Vérifié à chaque ajout ou modification d'une valeur ; les valeurs déjà enregistrées ne sont pas revérifiées."
     },
     "appNoAiTitle": "Les apps sont construites avec NocoAI",
     "appNoAiBody": "NocoAI n'est pas configuré ici, cette app ne peut donc pas encore être construite. Vous pouvez tout de même créer une app classique à partir de vos vues.",
@@ -7428,7 +7506,11 @@
     "editAppUrl": "Modifier l'URL de l'app",
     "buildStepsLookedAt": "{count} écran examiné sur ordinateur et téléphone | {count} écrans examinés sur ordinateur et téléphone",
     "appFirstLook": "Premier aperçu, issu de la vérification du constructeur. L'aperçu en direct s'ouvre une fois la construction terminée.",
-    "appFirstBuildHint": "Une première construction prend généralement 10 à 15 minutes."
+    "appFirstBuildHint": "Une première construction prend généralement 10 à 15 minutes.",
+    "railClassicApps": "Apps classiques",
+    "holidayDecorations": "Décorations de fête",
+    "hideHolidayDecorations": "Masquer les décorations de fête",
+    "showHolidayDecorations": "Afficher les décorations de fête"
   },
   "activity": {
     "useTemplate": "Utiliser le modèle",
@@ -8309,7 +8391,53 @@
       "hideThinking": "Cacher la pensée",
       "approveAllTools": "Tout approuver",
       "denyAllTools": "Refuser tout",
-      "pendingApprovalCount": "L'action {count} nécessite une approbation | {count} actions doivent être approuvées"
+      "pendingApprovalCount": "L'action {count} nécessite une approbation | {count} actions doivent être approuvées",
+      "allowTool": "Autoriser",
+      "approval": {
+        "approveAll": "Tout approuver ({count})",
+        "goesLive": "Mise en service",
+        "agentLive": "S'applique à tous les chats et à toutes les exécutions à partir de maintenant",
+        "agentNew": "S'exécute tout seul une fois créé",
+        "gone": "Supprimé définitivement. Impossible de le restaurer depuis la corbeille.",
+        "access": "Accès",
+        "codingMode": "Travaille sur des dépôts GitHub sur sa propre machine et ouvre des pull requests",
+        "counts": {
+          "records": "enregistrement | enregistrements",
+          "views": "vue | vues",
+          "fields": "champ | champs"
+        },
+        "accessKey": {
+          "write_records": "Modifier les enregistrements",
+          "documents": "Lire les documents",
+          "web": "Rechercher sur le web"
+        },
+        "delivery": {
+          "email": "Vous envoie par e-mail ce qu'il trouve",
+          "slack": "Publie ce qu'il trouve sur Slack {channel}"
+        },
+        "action": {
+          "deleteTable": "Supprimer la table",
+          "deleteField": "Supprimer le champ",
+          "deleteView": "Supprimer la vue",
+          "deleteRecords": "Supprimer l'enregistrement | Supprimer {count} enregistrements",
+          "deleteDashboard": "Supprimer le tableau de bord",
+          "deleteWidget": "Supprimer le widget",
+          "deleteDocument": "Supprimer le document",
+          "deleteInterface": "Supprimer l'interface",
+          "deleteInterfacePage": "Supprimer la page",
+          "publishWorkflow": "Publier",
+          "editAgent": "Appliquer les modifications",
+          "buildAgent": "Créer un agent"
+        },
+        "heading": {
+          "deleteField": "Supprimer le champ",
+          "deleteDashboard": "Supprimer le tableau de bord",
+          "deleteDocument": "Supprimer le document",
+          "deleteInterface": "Supprimer l'interface",
+          "deleteInterfacePage": "Supprimer la page d'interface",
+          "buildAgent": "Créer {title}"
+        }
+      }
     },
     "autoNumberFieldInfo": "Numérote les nouveaux enregistrements dans l'ordre. Lecture seule.",
     "selectAttachmentFieldDescription": "Dans quel champ souhaitez-vous télécharger ces fichiers ?",
@@ -9828,7 +9956,18 @@
     "skillPreviewUnavailable": "Impossible de charger le fichier SKILL.md de cette compétence.",
     "skillWebsiteInstallSoon": "Cette compétence est publiée sur son propre site web. L'installation depuis un site web arrive bientôt ; les compétences hébergées sur GitHub s'installent dès aujourd'hui.",
     "invalidColumnSourceRemoved": "Un champ dont celui-ci dépend a été supprimé ou modifié. Modifiez ce champ pour le corriger, ou supprimez-le.",
-    "workspaceSkillsEmpty": "Aucune compétence n'est encore installée pour cet espace de travail."
+    "workspaceSkillsEmpty": "Aucune compétence n'est encore installée pour cet espace de travail.",
+    "acceptOnlyValidEmail": "E-mails valides uniquement",
+    "acceptOnlyValidURL": "URL valides uniquement",
+    "acceptOnlyValidPhoneNumber": "Numéros de téléphone valides uniquement",
+    "agentFiles": {
+      "typeNotAllowed": "{names} : joignez des fichiers PDF, Word, Excel, CSV, texte ou image.",
+      "tooLarge": "{names} : chaque fichier peut atteindre {size} Mo.",
+      "tooMany": "Un agent peut avoir jusqu'à {max} fichiers."
+    },
+    "appGithubInstallUnavailable": "La synchronisation {provider} n'est pas configurée sur ce serveur. Elle nécessite une installation d'App {provider}, et aucune n'est configurée ici.",
+    "agentCodeSubtitle": "Où cet agent travaille et comment il vous restitue son travail.",
+    "agentMachinesSubtitle": "Chaque exécution démarre sur une copie neuve d'une machine, afin que les exécutions ne se gênent jamais. Les nouvelles exécutions utilisent la machine par défaut."
   },
   "trash": {
     "restore": "Restaurer",

@@ -4675,7 +4675,9 @@
         "cancelled": "Stoppet",
         "stoppedAppSuspended": "Stoppet — app suspenderet",
         "stoppedWorkspaceSuspended": "Stoppet — arbejdsområde suspenderet",
-        "skipped": "Sprunget over"
+        "skipped": "Sprunget over",
+        "notRun": "Ikke kørt",
+        "notRunRecords": "Ikke kørt ({count} poster)"
       },
       "reason": "Årsag",
       "stepResult": {
@@ -4737,7 +4739,24 @@
         "loopExit": "Når det er færdigt",
         "loopBodyHint": "Kører én gang for hvert element",
         "loopExitHint": "Kører én gang, efter at alle elementer er færdige",
-        "itemOf": "Element {current} af {total}"
+        "itemOf": "Element {current} af {total}",
+        "workflowCompleted": {
+          "completed": "Når {workflow} lykkes",
+          "error": "Når {workflow} mislykkes",
+          "cancelled": "Når {workflow} annulleres",
+          "several": "Når {workflow} slutter"
+        },
+        "replyWith": "Svar {status}",
+        "waitsForReply": "Venter op til {seconds} s på et svar",
+        "repeatTimes": "Gentag {count} gang | Gentag {count} gange",
+        "repeatFrom": "Gentag {source} gange",
+        "loopBodyCount": "Hver gang",
+        "loopBodyCountHint": "Køres én gang ved hver runde i løkken",
+        "loopExitCountHint": "Køres én gang, efter den sidste runde",
+        "routerBranches": "{n} gren | {n} grene",
+        "routerBranchWhen": "Køres, når {condition}, medmindre en tidligere gren allerede passede",
+        "routerBranchWhenConditions": "Køres, når dens betingelser er opfyldt, medmindre en tidligere gren allerede passede",
+        "routerOtherwiseWhen": "Køres, når ingen gren passer"
       },
       "stepStatus": {
         "testedSuccessfully": "Testet uden fejl",
@@ -4892,7 +4911,51 @@
         "noRating": "Ingen bedømmelse",
         "stars": "{count} stjerne | {count} stjerner"
       },
-      "respondNeedsWaitingWebhook": "Svarer kun, når udløseren er “Når kaldt af en anden arbejdsgang” eller “Når webhook modtages” med “Vent på svar” slået til."
+      "respondNeedsWaitingWebhook": "Svarer kun, når udløseren er “Når kaldt af en anden arbejdsgang” eller “Når webhook modtages” med “Vent på svar” slået til.",
+      "skipReason": {
+        "selfTriggered": "Udløst af arbejdsgangens egen ændring, så den kørte ikke igen.",
+        "chainDepthExceeded": "Kædegrænsen på {limit} er nået: arbejdsgange og agenter, der udløser hinanden, stopper efter {limit} trin."
+      },
+      "runByUser": "Kørt af {user}",
+      "workflowCompleted": {
+        "workflow": "Arbejdsgang",
+        "selectWorkflow": "Vælg en arbejdsgang",
+        "turnedOff": "Slået fra",
+        "whenItsRun": "Når den køres",
+        "succeeds": "Lykkes",
+        "fails": "Mislykkes",
+        "cancelled": "Annulleres",
+        "inputsHint": "Vælg værdier fra trinnene i {workflow} til brug i denne arbejdsgang. Trin inde i en løkke vises ikke: de har ét resultat pr. element.",
+        "noTestedSteps": "Test trinnene i {workflow} for at vælge deres værdier her.",
+        "inputPlaceholder": "Vælg en værdi fra den anden arbejdsgang",
+        "stepMissing": "{workflow} har ikke længere et trin med navnet ”{step}”, så dette input bliver tomt. Vælg værdien igen.",
+        "stepInLoop": "”{step}” kører inde i en løkke i {workflow} og har derfor ikke én enkelt værdi at sende videre. Vælg et trin uden for løkken.",
+        "issuesOnCard": "Et input læser et trin, der ikke findes",
+        "inLoopOnCard": "Et input læser et trin inde i en løkke",
+        "watchedMissing": "Arbejdsgangen, den holder øje med, findes ikke længere i denne base. Vælg en anden.",
+        "watchedMissingOnCard": "Arbejdsgangen, den holder øje med, er væk",
+        "duplicateName": "Et andet input har allerede dette navn",
+        "nameRequired": "Giv dette input et navn",
+        "publishInLoop": "Læser {steps}, som i denne version kører inde i en løkke, så det input bliver tomt.",
+        "publishTitle": "Andre arbejdsgange kører efter denne",
+        "publishNote": "Arbejdsgangen nedenfor starter, når denne slutter. Udgivelse ændrer, hvad den modtager. | Arbejdsgangene nedenfor starter, når denne slutter. Udgivelse ændrer, hvad de modtager.",
+        "publishBreaks": "Læser {steps}, som denne version ikke har, så det input bliver tomt."
+      },
+      "router": {
+        "branches": "Grene",
+        "firstMatchHint": "Grene kontrolleres oppefra og ned. Den første, hvis betingelser passer, køres.",
+        "untitledBranch": "Gren {n}",
+        "branchName": "Grennavn",
+        "branchActions": "Grenhandlinger",
+        "addBranch": "Tilføj gren",
+        "moveUp": "Flyt op",
+        "moveDown": "Flyt ned",
+        "deleteBranch": "Slet gren",
+        "deleteBranchTitle": "Slet {title}?",
+        "deleteBranchBody": "{n} trin i denne gren slettes også. | {n} trin i denne gren slettes også.",
+        "otherwise": "Ellers",
+        "otherwiseHint": "Køres, når ingen gren passer. Lad stå tomt for at stoppe der."
+      }
     },
     "xAxis": "X-akse",
     "yAxisLeft": "Y-akse (venstre)",
@@ -7454,7 +7517,23 @@
       "kanbanFieldTypeLocked": "Dette felt grupperer Kanban-visningen og kan ikke ændres her.",
       "logicalOpSetOnSecondRule": "Angiv og/eller på den anden regel. Det gælder alle regler.",
       "completeRuleFirst": "Afslut først den aktuelle regel.",
-      "linkSetupLocked": "Kan ikke ændres, når linket først er oprettet. Tilføj i stedet et nyt linkfelt."
+      "linkSetupLocked": "Kan ikke ændres, når linket først er oprettet. Tilføj i stedet et nyt linkfelt.",
+      "updateField": "Opdater felt",
+      "updatingField": "Opdaterer felt",
+      "timeZone": "Tidszone",
+      "viewersLocalTime": "Hver seers lokale tid",
+      "smartTextHelper": "Blokeditor med billeder og tabeller, søgbar og filtrerbar",
+      "smartText": "Intelligent tekst",
+      "trackedFields": "Sporede felter",
+      "trackedFieldsHelper": "Lad stå tomt for at spore alle redigerbare felter",
+      "sortRecords": "Sortér poster",
+      "useDifferentDisplayField": "Brug et andet visningsfelt",
+      "urlFormula": "URL-formel",
+      "systemFieldTypeLocked": "Systemfelter kan ikke skifte type.",
+      "systemFieldLocked": "Systemfelter kan ikke ændres.",
+      "validEmailHelp": "En adresse som navn{'@'}eksempel.com: ét {'@'}, derefter et domæne med et punktum. Kontrolleres hver gang en værdi tilføjes eller redigeres; allerede gemte værdier kontrolleres ikke igen.",
+      "validUrlHelp": "En webadresse som example.com eller https://example.com. Links med http, https, ftp, file, tel og mailto accepteres. Kontrolleres hver gang en værdi tilføjes eller redigeres; allerede gemte værdier kontrolleres ikke igen.",
+      "validPhoneHelp": "Et mobilnummer fra et hvilket som helst land. Mellemrum, bindestreger, punktummer og parenteser ignoreres. Kontrolleres hver gang en værdi tilføjes eller redigeres; allerede gemte værdier kontrolleres ikke igen."
     },
     "appNoAiTitle": "Apps bygges med NocoAI",
     "appNoAiBody": "NocoAI er ikke sat op her, så denne app kan ikke bygges endnu. Du kan stadig lave en klassisk app ud fra dine visninger.",
@@ -7464,7 +7543,11 @@
     "editAppUrl": "Rediger appens URL",
     "buildStepsLookedAt": "Gennemgik {count} skærm på computer og telefon | Gennemgik {count} skærme på computer og telefon",
     "appFirstLook": "Første indtryk fra byggerens egen kontrol. Live-forhåndsvisningen åbner, når bygningen er færdig.",
-    "appFirstBuildHint": "En første bygning tager typisk 10 til 15 minutter."
+    "appFirstBuildHint": "En første bygning tager typisk 10 til 15 minutter.",
+    "railClassicApps": "Klassiske apps",
+    "holidayDecorations": "Højtidspynt",
+    "hideHolidayDecorations": "Skjul højtidspynt",
+    "showHolidayDecorations": "Vis højtidspynt"
   },
   "activity": {
     "useTemplate": "Brug skabelon",
@@ -8348,7 +8431,54 @@
       "hideThinking": "Skjul tankegang",
       "approveAllTools": "Godkend Alle",
       "denyAllTools": "Afvis Alle",
-      "pendingApprovalCount": "{count} handling kræver godkendelse | {count} handlinger kræver godkendelse"
+      "pendingApprovalCount": "{count} handling kræver godkendelse | {count} handlinger kræver godkendelse",
+      "allowTool": "Tillad",
+      "approval": {
+        "approveAll": "Godkend alle {count}",
+        "goesLive": "Går live",
+        "agentLive": "Gælder for hver chat og hver kørsel fra nu af",
+        "agentNew": "Kører af sig selv, når den er oprettet",
+        "gone": "Slettet for altid. Den kan ikke gendannes fra papirkurven.",
+        "access": "Adgang",
+        "codingMode": "Arbejder på GitHub-repositorier på sin egen maskine og åbner pull requests",
+        "counts": {
+          "records": "post | poster",
+          "views": "visning | visninger",
+          "fields": "felt | felter",
+          "pages": "side | sider"
+        },
+        "accessKey": {
+          "write_records": "Ændre poster",
+          "documents": "Læse dokumenter",
+          "web": "Søge på nettet"
+        },
+        "delivery": {
+          "email": "Sender dig på e-mail det, den finder",
+          "slack": "Poster det, den finder, i Slack {channel}"
+        },
+        "action": {
+          "deleteTable": "Slet tabel",
+          "deleteField": "Slet felt",
+          "deleteView": "Slet visning",
+          "deleteRecords": "Slet post | Slet {count} poster",
+          "deleteDashboard": "Slet dashboard",
+          "deleteWidget": "Slet widget",
+          "deleteDocument": "Slet dokument",
+          "deleteInterface": "Slet grænseflade",
+          "deleteInterfacePage": "Slet side",
+          "publishWorkflow": "Udgiv",
+          "editAgent": "Anvend ændringer",
+          "buildAgent": "Opret agent"
+        },
+        "heading": {
+          "deleteField": "Slet felt",
+          "deleteDashboard": "Slet dashboard",
+          "deleteDocument": "Slet dokument",
+          "deleteInterface": "Slet grænseflade",
+          "deleteInterfacePage": "Slet grænsefladeside",
+          "buildAgent": "Opret {title}"
+        }
+      }
     },
     "autoNumberFieldInfo": "Nummererer nye poster i rækkefølge. Skrivebeskyttet.",
     "selectAttachmentFieldDescription": "Hvilket felt vil du uploade disse filer til?",
@@ -9867,7 +9997,18 @@
     "skillPreviewUnavailable": "Kunne ikke indlæse SKILL.md for denne færdighed.",
     "skillWebsiteInstallSoon": "Denne færdighed udgives på sit eget websted. Installation fra websteder kommer snart; færdigheder på GitHub kan installeres allerede i dag.",
     "invalidColumnSourceRemoved": "Et felt, som dette afhænger af, blev fjernet eller ændret. Rediger dette felt for at rette det, eller slet det.",
-    "workspaceSkillsEmpty": "Der er endnu ingen færdigheder installeret til dette arbejdsområde."
+    "workspaceSkillsEmpty": "Der er endnu ingen færdigheder installeret til dette arbejdsområde.",
+    "acceptOnlyValidEmail": "Kun gyldige e-mails",
+    "acceptOnlyValidURL": "Kun gyldige URL'er",
+    "acceptOnlyValidPhoneNumber": "Kun gyldige telefonnumre",
+    "agentFiles": {
+      "typeNotAllowed": "{names}: vedhæft PDF-, Word-, Excel-, CSV-, tekst- eller billedfiler.",
+      "tooLarge": "{names}: hver fil må fylde op til {size} MB.",
+      "tooMany": "En agent kan have op til {max} filer."
+    },
+    "appGithubInstallUnavailable": "{provider}-synkronisering er ikke sat op på denne server. Den kræver en {provider} App-installation, og ingen er konfigureret her.",
+    "agentCodeSubtitle": "Hvor denne agent arbejder, og hvordan den afleverer arbejdet tilbage til dig.",
+    "agentMachinesSubtitle": "Hver kørsel starter på en frisk kopi af en maskine, så kørsler aldrig kommer i vejen for hinanden. Nye kørsler bruger standardmaskinen."
   },
   "trash": {
     "restore": "Gendan",

@@ -4679,7 +4679,9 @@
         "cancelled": "Dihentikan",
         "stoppedAppSuspended": "Dihentikan — aplikasi ditangguhkan",
         "stoppedWorkspaceSuspended": "Dihentikan — ruang kerja ditangguhkan",
-        "skipped": "Dilewati"
+        "skipped": "Dilewati",
+        "notRun": "Tidak dijalankan",
+        "notRunRecords": "Tidak dijalankan ({count} catatan)"
       },
       "reason": "Alasan",
       "stepResult": {
@@ -4741,7 +4743,24 @@
         "loopExit": "Saat selesai",
         "loopBodyHint": "Berjalan sekali untuk setiap item",
         "loopExitHint": "Berjalan sekali, setelah semua item selesai",
-        "itemOf": "Item {current} dari {total}"
+        "itemOf": "Item {current} dari {total}",
+        "workflowCompleted": {
+          "completed": "Saat {workflow} berhasil",
+          "error": "Saat {workflow} gagal",
+          "cancelled": "Saat {workflow} dibatalkan",
+          "several": "Saat {workflow} berakhir"
+        },
+        "replyWith": "Balas {status}",
+        "waitsForReply": "Menunggu balasan hingga {seconds} detik",
+        "repeatTimes": "Ulangi {count} kali | Ulangi {count} kali",
+        "repeatFrom": "Ulangi {source} kali",
+        "loopBodyCount": "Setiap kali",
+        "loopBodyCountHint": "Berjalan sekali pada setiap putaran loop",
+        "loopExitCountHint": "Berjalan sekali, setelah putaran terakhir",
+        "routerBranches": "{n} cabang | {n} cabang",
+        "routerBranchWhen": "Berjalan saat {condition}, kecuali cabang sebelumnya sudah cocok",
+        "routerBranchWhenConditions": "Berjalan saat kondisinya terpenuhi, kecuali cabang sebelumnya sudah cocok",
+        "routerOtherwiseWhen": "Berjalan saat tidak ada cabang yang cocok"
       },
       "stepStatus": {
         "testedSuccessfully": "Berhasil diuji",
@@ -4896,7 +4915,51 @@
         "noRating": "Tanpa peringkat",
         "stars": "{count} bintang | {count} bintang"
       },
-      "respondNeedsWaitingWebhook": "Hanya membalas jika pemicunya adalah “Saat dipanggil oleh alur kerja lain”, atau “Saat webhook diterima” dengan “Tunggu respons” aktif."
+      "respondNeedsWaitingWebhook": "Hanya membalas jika pemicunya adalah “Saat dipanggil oleh alur kerja lain”, atau “Saat webhook diterima” dengan “Tunggu respons” aktif.",
+      "skipReason": {
+        "selfTriggered": "Dipicu oleh perubahan alur kerja ini sendiri, jadi tidak dijalankan lagi.",
+        "chainDepthExceeded": "Batas rantai {limit} tercapai: alur kerja dan agen yang saling memicu berhenti setelah {limit} langkah."
+      },
+      "runByUser": "Dijalankan oleh {user}",
+      "workflowCompleted": {
+        "workflow": "Alur kerja",
+        "selectWorkflow": "Pilih alur kerja",
+        "turnedOff": "Dimatikan",
+        "whenItsRun": "Saat dijalankan",
+        "succeeds": "Berhasil",
+        "fails": "Gagal",
+        "cancelled": "Dibatalkan",
+        "inputsHint": "Pilih nilai dari langkah-langkah {workflow} untuk digunakan di alur kerja ini. Langkah di dalam loop tidak ditampilkan: masing-masing punya hasil per item.",
+        "noTestedSteps": "Uji langkah-langkah {workflow} untuk memilih nilainya di sini.",
+        "inputPlaceholder": "Pilih nilai dari alur kerja lain",
+        "stepMissing": "{workflow} tidak lagi memiliki langkah bernama “{step}”, jadi masukan ini akan kosong. Pilih lagi nilainya.",
+        "stepInLoop": "“{step}” berjalan di dalam loop pada {workflow}, jadi tidak punya satu nilai untuk diteruskan. Pilih langkah di luar loop.",
+        "issuesOnCard": "Sebuah masukan membaca langkah yang tidak ada",
+        "inLoopOnCard": "Sebuah masukan membaca langkah di dalam loop",
+        "watchedMissing": "Alur kerja yang dipantaunya tidak ada lagi di basis ini. Pilih yang lain.",
+        "watchedMissingOnCard": "Alur kerja yang dipantaunya sudah hilang",
+        "duplicateName": "Masukan lain sudah memakai nama ini",
+        "nameRequired": "Beri nama masukan ini",
+        "publishInLoop": "Membaca {steps}, yang di versi ini berjalan di dalam loop, jadi masukan itu akan kosong.",
+        "publishTitle": "Alur kerja lain berjalan setelah yang ini",
+        "publishNote": "Alur kerja di bawah ini mulai saat yang ini berakhir. Menerbitkan akan mengubah apa yang diterimanya. | Alur kerja di bawah ini mulai saat yang ini berakhir. Menerbitkan akan mengubah apa yang mereka terima.",
+        "publishBreaks": "Membaca {steps}, yang tidak ada di versi ini, jadi masukan itu akan kosong."
+      },
+      "router": {
+        "branches": "Cabang",
+        "firstMatchHint": "Cabang diperiksa dari atas ke bawah. Cabang pertama yang kondisinya cocok akan dijalankan.",
+        "untitledBranch": "Cabang {n}",
+        "branchName": "Nama cabang",
+        "branchActions": "Tindakan cabang",
+        "addBranch": "Tambah cabang",
+        "moveUp": "Pindah ke atas",
+        "moveDown": "Pindah ke bawah",
+        "deleteBranch": "Hapus cabang",
+        "deleteBranchTitle": "Hapus {title}?",
+        "deleteBranchBody": "{n} langkah di cabang ini juga dihapus. | {n} langkah di cabang ini juga dihapus.",
+        "otherwise": "Jika tidak",
+        "otherwiseHint": "Berjalan jika tidak ada cabang yang cocok. Biarkan kosong agar berhenti di situ."
+      }
     },
     "xAxis": "Sumbu X",
     "yAxisLeft": "Sumbu Y (kiri)",
@@ -7468,7 +7531,23 @@
       "kanbanFieldTypeLocked": "Bidang ini mengelompokkan tampilan Kanban dan tidak bisa diubah di sini.",
       "logicalOpSetOnSecondRule": "Atur dan/atau pada aturan kedua. Ini berlaku untuk semua aturan.",
       "completeRuleFirst": "Selesaikan aturan saat ini dulu.",
-      "linkSetupLocked": "Tidak bisa diubah setelah tautan dibuat. Tambahkan bidang tautan baru sebagai gantinya."
+      "linkSetupLocked": "Tidak bisa diubah setelah tautan dibuat. Tambahkan bidang tautan baru sebagai gantinya.",
+      "updateField": "Perbarui bidang",
+      "updatingField": "Memperbarui bidang",
+      "timeZone": "Zona waktu",
+      "viewersLocalTime": "Waktu lokal setiap penonton",
+      "smartTextHelper": "Editor blok dengan gambar dan tabel, dapat dicari dan difilter",
+      "smartText": "Teks pintar",
+      "trackedFields": "Bidang yang dilacak",
+      "trackedFieldsHelper": "Biarkan kosong untuk melacak setiap bidang yang dapat diedit",
+      "sortRecords": "Urutkan catatan",
+      "useDifferentDisplayField": "Gunakan bidang tampilan lain",
+      "urlFormula": "Rumus URL",
+      "systemFieldTypeLocked": "Tipe bidang sistem tidak dapat diubah.",
+      "systemFieldLocked": "Bidang sistem tidak dapat diubah.",
+      "validEmailHelp": "Alamat seperti nama{'@'}contoh.com: satu {'@'}, lalu domain dengan titik. Diperiksa setiap kali nilai ditambahkan atau diedit; nilai yang sudah disimpan tidak diperiksa ulang.",
+      "validUrlHelp": "Alamat web seperti example.com atau https://example.com. Tautan http, https, ftp, file, tel, dan mailto diterima. Diperiksa setiap kali nilai ditambahkan atau diedit; nilai yang sudah disimpan tidak diperiksa ulang.",
+      "validPhoneHelp": "Nomor ponsel dari negara mana pun. Spasi, tanda hubung, titik, dan tanda kurung diabaikan. Diperiksa setiap kali nilai ditambahkan atau diedit; nilai yang sudah disimpan tidak diperiksa ulang."
     },
     "appNoAiTitle": "Aplikasi dibangun dengan NocoAI",
     "appNoAiBody": "NocoAI belum disiapkan di sini, jadi aplikasi ini belum bisa dibangun. Anda tetap bisa membuat aplikasi klasik dari tampilan Anda.",
@@ -7478,7 +7557,11 @@
     "editAppUrl": "Edit URL aplikasi",
     "buildStepsLookedAt": "Memeriksa {count} layar di desktop dan ponsel | Memeriksa {count} layar di desktop dan ponsel",
     "appFirstLook": "Tampilan awal dari pemeriksaan pembangun sendiri. Pratinjau langsung terbuka saat pembangunan selesai.",
-    "appFirstBuildHint": "Pembangunan pertama biasanya memakan waktu 10 sampai 15 menit."
+    "appFirstBuildHint": "Pembangunan pertama biasanya memakan waktu 10 sampai 15 menit.",
+    "railClassicApps": "Aplikasi klasik",
+    "holidayDecorations": "Dekorasi hari raya",
+    "hideHolidayDecorations": "Sembunyikan dekorasi hari raya",
+    "showHolidayDecorations": "Tampilkan dekorasi hari raya"
   },
   "activity": {
     "useTemplate": "Gunakan templat",
@@ -8363,7 +8446,55 @@
       "hideThinking": "Sembunyikan pemikiran",
       "approveAllTools": "Menyetujui Semua",
       "denyAllTools": "Menyangkal Semua",
-      "pendingApprovalCount": "{count} tindakan memerlukan persetujuan | {count} tindakan memerlukan persetujuan"
+      "pendingApprovalCount": "{count} tindakan memerlukan persetujuan | {count} tindakan memerlukan persetujuan",
+      "allowTool": "Izinkan",
+      "approval": {
+        "approveAll": "Setujui semua {count}",
+        "goesLive": "Mulai aktif",
+        "agentLive": "Berlaku untuk setiap obrolan dan setiap proses mulai sekarang",
+        "agentNew": "Berjalan sendiri setelah dibuat",
+        "gone": "Dihapus selamanya. Tidak bisa dipulihkan dari Sampah.",
+        "access": "Akses",
+        "codingMode": "Bekerja pada repositori GitHub di mesinnya sendiri dan membuka pull request",
+        "counts": {
+          "records": "catatan | catatan",
+          "views": "tampilan | tampilan",
+          "fields": "bidang | bidang",
+          "widgets": "widget | widget",
+          "pages": "halaman | halaman"
+        },
+        "accessKey": {
+          "write_records": "Mengubah catatan",
+          "documents": "Membaca dokumen",
+          "web": "Mencari di web"
+        },
+        "delivery": {
+          "email": "Mengirimkan hasil temuannya ke email Anda",
+          "slack": "Memposting hasil temuannya ke Slack {channel}"
+        },
+        "action": {
+          "deleteTable": "Hapus tabel",
+          "deleteField": "Hapus bidang",
+          "deleteView": "Hapus tampilan",
+          "deleteRecords": "Hapus catatan | Hapus {count} catatan",
+          "deleteDashboard": "Hapus dasbor",
+          "deleteWidget": "Hapus widget",
+          "deleteDocument": "Hapus dokumen",
+          "deleteInterface": "Hapus antarmuka",
+          "deleteInterfacePage": "Hapus halaman",
+          "publishWorkflow": "Terbitkan",
+          "editAgent": "Terapkan perubahan",
+          "buildAgent": "Buat agen"
+        },
+        "heading": {
+          "deleteField": "Hapus bidang",
+          "deleteDashboard": "Hapus dasbor",
+          "deleteDocument": "Hapus dokumen",
+          "deleteInterface": "Hapus antarmuka",
+          "deleteInterfacePage": "Hapus halaman antarmuka",
+          "buildAgent": "Buat {title}"
+        }
+      }
     },
     "autoNumberFieldInfo": "Menomori catatan baru secara berurutan. Hanya baca.",
     "selectAttachmentFieldDescription": "Bidang mana yang ingin Anda unggah file-file ini?",
@@ -9882,7 +10013,18 @@
     "skillPreviewUnavailable": "Tidak dapat memuat SKILL.md dari keahlian ini.",
     "skillWebsiteInstallSoon": "Keahlian ini diterbitkan di situs webnya sendiri. Pemasangan dari situs web segera hadir; keahlian di GitHub sudah dapat dipasang hari ini.",
     "invalidColumnSourceRemoved": "Sebuah bidang yang menjadi acuan bidang ini telah dihapus atau diubah. Edit bidang ini untuk memperbaikinya, atau hapus bidang ini.",
-    "workspaceSkillsEmpty": "Belum ada keahlian yang dipasang untuk ruang kerja ini."
+    "workspaceSkillsEmpty": "Belum ada keahlian yang dipasang untuk ruang kerja ini.",
+    "acceptOnlyValidEmail": "Hanya email yang valid",
+    "acceptOnlyValidURL": "Hanya URL yang valid",
+    "acceptOnlyValidPhoneNumber": "Hanya nomor telepon yang valid",
+    "agentFiles": {
+      "typeNotAllowed": "{names}: lampirkan berkas PDF, Word, Excel, CSV, teks, atau gambar.",
+      "tooLarge": "{names}: setiap berkas boleh sampai {size} MB.",
+      "tooMany": "Sebuah agen dapat memiliki hingga {max} berkas."
+    },
+    "appGithubInstallUnavailable": "Sinkronisasi {provider} belum disiapkan di server ini. Diperlukan instalasi App {provider}, dan tidak ada yang dikonfigurasi di sini.",
+    "agentCodeSubtitle": "Di mana agen ini bekerja dan bagaimana ia menyerahkan hasilnya kepada Anda.",
+    "agentMachinesSubtitle": "Setiap proses dimulai pada salinan mesin yang baru, sehingga proses tidak pernah saling mengganggu. Proses baru memakai mesin bawaan."
   },
   "trash": {
     "restore": "Mengembalikan",

@@ -4684,7 +4684,9 @@
         "cancelled": "Gelditua",
         "stoppedAppSuspended": "Gelditua — aplikazioa etenda",
         "stoppedWorkspaceSuspended": "Gelditua — lan-eremua etenda",
-        "skipped": "Saltatuta"
+        "skipped": "Saltatuta",
+        "notRun": "Ez da exekutatu",
+        "notRunRecords": "Ez da exekutatu ({count} erregistro)"
       },
       "reason": "Arrazoia",
       "stepResult": {
@@ -4746,7 +4748,24 @@
         "loopExit": "Amaitutakoan",
         "loopBodyHint": "Behin exekutatzen da elementu bakoitzeko",
         "loopExitHint": "Behin exekutatzen da, elementu guztiak amaitu ondoren",
-        "itemOf": "{total} elementutik {current}.a"
+        "itemOf": "{total} elementutik {current}.a",
+        "workflowCompleted": {
+          "completed": "{workflow} ondo ateratzen denean",
+          "error": "{workflow} huts egiten duenean",
+          "cancelled": "{workflow} bertan behera uzten denean",
+          "several": "{workflow} amaitzen denean"
+        },
+        "replyWith": "Erantzun {status}",
+        "waitsForReply": "Gehienez {seconds} segundo itxaroten du erantzuna jasotzeko",
+        "repeatTimes": "Errepikatu {count} aldiz | Errepikatu {count} aldiz",
+        "repeatFrom": "Errepikatu {source} aldiz",
+        "loopBodyCount": "Aldi bakoitzean",
+        "loopBodyCountHint": "Begiztaren itzuli bakoitzean behin exekutatzen da",
+        "loopExitCountHint": "Behin exekutatzen da, azken itzuliaren ondoren",
+        "routerBranches": "{n} adar | {n} adar",
+        "routerBranchWhen": "{condition} denean exekutatzen da, aurreko adarren bat bat etorri ez bada",
+        "routerBranchWhenConditions": "Bere baldintzak betetzen direnean exekutatzen da, aurreko adarren bat bat etorri ez bada",
+        "routerOtherwiseWhen": "Adarrik bat ez datorrenean exekutatzen da"
       },
       "stepStatus": {
         "testedSuccessfully": "Ondo probatu da",
@@ -4901,7 +4920,51 @@
         "noRating": "Baloraziorik ez",
         "stars": "izar {count} | {count} izar"
       },
-      "respondNeedsWaitingWebhook": "Abiarazlea «Beste lan-fluxu batek deitzean» edo «Webhook bat jasotzean» denean soilik erantzuten du, «Itxaron erantzuna» aktibatuta dagoela."
+      "respondNeedsWaitingWebhook": "Abiarazlea «Beste lan-fluxu batek deitzean» edo «Webhook bat jasotzean» denean soilik erantzuten du, «Itxaron erantzuna» aktibatuta dagoela.",
+      "skipReason": {
+        "selfTriggered": "Lan-fluxu honen beraren aldaketak abiarazi du, beraz ez da berriro exekutatu.",
+        "chainDepthExceeded": "{limit} kate-mugara iritsi da: elkar abiarazten duten lan-fluxuak eta agenteak {limit} urratsen ondoren gelditzen dira."
+      },
+      "runByUser": "Exekutatzailea: {user}",
+      "workflowCompleted": {
+        "workflow": "Lan-fluxua",
+        "selectWorkflow": "Hautatu lan-fluxu bat",
+        "turnedOff": "Itzalita",
+        "whenItsRun": "Exekutatzen denean",
+        "succeeds": "Ondo ateratzen da",
+        "fails": "Huts egiten du",
+        "cancelled": "Bertan behera uzten da",
+        "inputsHint": "Hautatu {workflow} lan-fluxuaren urratsetako balioak lan-fluxu honetan erabiltzeko. Begizta barruko urratsak ez dira zerrendatzen: elementu bakoitzeko emaitza bana dute.",
+        "noTestedSteps": "Probatu {workflow} lan-fluxuaren urratsak haien balioak hemen hautatzeko.",
+        "inputPlaceholder": "Hautatu balio bat beste lan-fluxutik",
+        "stepMissing": "{workflow} lan-fluxuak ez dauka jada «{step}» izeneko urratsik; beraz, sarrera hau hutsik geratuko da. Hautatu balioa berriro.",
+        "stepInLoop": "«{step}» begizta barruan exekutatzen da {workflow} lan-fluxuan; beraz, ez dauka balio bakar bat pasatzeko. Hautatu begiztatik kanpoko urrats bat.",
+        "issuesOnCard": "Sarrera batek existitzen ez den urrats bat irakurtzen du",
+        "inLoopOnCard": "Sarrera batek begizta barruko urrats bat irakurtzen du",
+        "watchedMissing": "Zaintzen duen lan-fluxua ez dago jada base honetan. Hautatu beste bat.",
+        "watchedMissingOnCard": "Zaintzen duen lan-fluxua desagertu da",
+        "duplicateName": "Beste sarrera batek izen hori du jada",
+        "nameRequired": "Eman izen bat sarrera honi",
+        "publishInLoop": "{steps} irakurtzen du, eta bertsio honetan begizta barruan exekutatzen da; beraz, sarrera hori hutsik geratuko da.",
+        "publishTitle": "Beste lan-fluxu batzuk honen ondoren exekutatzen dira",
+        "publishNote": "Beheko lan-fluxua hau amaitzean hasten da. Argitaratzeak jasotzen duena aldatzen du. | Beheko lan-fluxuak hau amaitzean hasten dira. Argitaratzeak jasotzen dutena aldatzen du.",
+        "publishBreaks": "{steps} irakurtzen du, eta bertsio honek ez dauka; beraz, sarrera hori hutsik geratuko da."
+      },
+      "router": {
+        "branches": "Adarrak",
+        "firstMatchHint": "Adarrak goitik behera egiaztatzen dira. Baldintzak betetzen dituen lehena exekutatzen da.",
+        "untitledBranch": "{n}. adarra",
+        "branchName": "Adarraren izena",
+        "branchActions": "Adarraren ekintzak",
+        "addBranch": "Gehitu adarra",
+        "moveUp": "Eraman gora",
+        "moveDown": "Eraman behera",
+        "deleteBranch": "Ezabatu adarra",
+        "deleteBranchTitle": "{title} ezabatu?",
+        "deleteBranchBody": "Adar honetako {n} urratsa ere ezabatzen da. | Adar honetako {n} urrats ere ezabatzen dira.",
+        "otherwise": "Bestela",
+        "otherwiseHint": "Adarrik bat ez datorrenean exekutatzen da. Utzi hutsik hor gelditzeko."
+      }
     },
     "xAxis": "X ardatza",
     "yAxisLeft": "Y ardatza (ezkerra)",
@@ -7486,7 +7549,22 @@
       "kanbanFieldTypeLocked": "Eremu honek Kanban ikuspegia taldekatzen du eta ezin da hemen aldatu.",
       "logicalOpSetOnSecondRule": "Ezarri “eta/edo” bigarren arauan. Arau guztiei aplikatzen zaie.",
       "completeRuleFirst": "Amaitu lehenik uneko araua.",
-      "linkSetupLocked": "Esteka sortu ondoren ezin da aldatu. Horren ordez, gehitu esteka-eremu berri bat."
+      "linkSetupLocked": "Esteka sortu ondoren ezin da aldatu. Horren ordez, gehitu esteka-eremu berri bat.",
+      "updateField": "Eguneratu eremua",
+      "updatingField": "Eremua eguneratzen",
+      "timeZone": "Ordu-zona",
+      "viewersLocalTime": "Ikusle bakoitzaren tokiko ordua",
+      "smartTextHelper": "Irudi eta taulak dituen bloke-editorea, bilatzeko eta iragazteko modukoa",
+      "smartText": "Testu adimenduna",
+      "trackedFields": "Jarraipena egiten zaien eremuak",
+      "trackedFieldsHelper": "Utzi hutsik editagarria den eremu bakoitzaren jarraipena egiteko",
+      "sortRecords": "Ordenatu erregistroak",
+      "useDifferentDisplayField": "Erabili beste bistaratze-eremu bat",
+      "systemFieldTypeLocked": "Sistemaren eremuen mota ezin da aldatu.",
+      "systemFieldLocked": "Sistemaren eremuak ezin dira aldatu.",
+      "validEmailHelp": "name{'@'}example.com bezalako helbidea: {'@'} bakarra, eta ondoren puntua duen domeinua. Balio bat gehitzen edo editatzen den bakoitzean egiaztatzen da; jada gordetako balioak ez dira berriro egiaztatzen.",
+      "validUrlHelp": "example.com edo https://example.com bezalako web-helbidea. http, https, ftp, file, tel eta mailto estekak onartzen dira. Balio bat gehitzen edo editatzen den bakoitzean egiaztatzen da; jada gordetako balioak ez dira berriro egiaztatzen.",
+      "validPhoneHelp": "Edozein herrialdetako mugikor-zenbakia. Zuriuneak, marratxoak, puntuak eta parentesiak ez dira kontuan hartzen. Balio bat gehitzen edo editatzen den bakoitzean egiaztatzen da; jada gordetako balioak ez dira berriro egiaztatzen."
     },
     "appNoAiTitle": "Aplikazioak NocoAI-rekin eraikitzen dira",
     "appNoAiBody": "NocoAI ez dago hemen konfiguratuta, beraz aplikazio hau ezin da oraindik eraiki. Hala ere, zure ikuspegietatik aplikazio klasiko bat sor dezakezu.",
@@ -7496,7 +7574,11 @@
     "editAppUrl": "Editatu aplikazioaren URL helbidea",
     "buildStepsLookedAt": "Pantaila {count} aztertu da mahaigainean eta telefonoan | {count} pantaila aztertu dira mahaigainean eta telefonoan",
     "appFirstLook": "Lehen begirada, eraikitzailearen beraren azterketatik. Zuzeneko aurrebista eraikuntza amaitzean irekitzen da.",
-    "appFirstBuildHint": "Lehen eraikuntzak 10 eta 15 minutu artean hartu ohi ditu."
+    "appFirstBuildHint": "Lehen eraikuntzak 10 eta 15 minutu artean hartu ohi ditu.",
+    "railClassicApps": "Aplikazio klasikoak",
+    "holidayDecorations": "Jaietako apaingarriak",
+    "hideHolidayDecorations": "Ezkutatu jaietako apaingarriak",
+    "showHolidayDecorations": "Erakutsi jaietako apaingarriak"
   },
   "activity": {
     "useTemplate": "Erabili txantiloia",
@@ -8381,7 +8463,55 @@
       "hideThinking": "Gogoeta ezkutatu",
       "approveAllTools": "Denak onartu",
       "denyAllTools": "Denbaki guztiak ukatu",
-      "pendingApprovalCount": "{count} Ekintzak onespena behar du | {count} Ekintzek onespena behar dute"
+      "pendingApprovalCount": "{count} Ekintzak onespena behar du | {count} Ekintzek onespena behar dute",
+      "allowTool": "Baimendu",
+      "approval": {
+        "approveAll": "Onartu {count} guztiak",
+        "goesLive": "Martxan jartzen da",
+        "agentLive": "Hemendik aurrera txat eta exekuzio guztiei aplikatzen zaie",
+        "agentNew": "Sortu ondoren bere kabuz exekutatzen da",
+        "gone": "Betiko ezabatuta. Ezin da zakarrontzitik berreskuratu.",
+        "access": "Sarbidea",
+        "codingMode": "GitHub biltegietan lan egiten du bere makinan eta pull request-ak irekitzen ditu",
+        "counts": {
+          "records": "erregistro | erregistro",
+          "views": "bista | bista",
+          "fields": "eremu | eremu",
+          "widgets": "widget | widget",
+          "pages": "orri | orri"
+        },
+        "accessKey": {
+          "write_records": "Erregistroak aldatzea",
+          "documents": "Dokumentuak irakurtzea",
+          "web": "Webean bilatzea"
+        },
+        "delivery": {
+          "email": "Aurkitzen duena posta elektronikoz bidaltzen dizu",
+          "slack": "Aurkitzen duena Slack {channel} kanalean argitaratzen du"
+        },
+        "action": {
+          "deleteTable": "Ezabatu taula",
+          "deleteField": "Ezabatu eremua",
+          "deleteView": "Ezabatu bista",
+          "deleteRecords": "Ezabatu erregistroa | Ezabatu {count} erregistro",
+          "deleteDashboard": "Ezabatu arbela",
+          "deleteWidget": "Ezabatu widgeta",
+          "deleteDocument": "Ezabatu dokumentua",
+          "deleteInterface": "Ezabatu interfazea",
+          "deleteInterfacePage": "Ezabatu orria",
+          "publishWorkflow": "Argitaratu",
+          "editAgent": "Aplikatu aldaketak",
+          "buildAgent": "Sortu agentea"
+        },
+        "heading": {
+          "deleteField": "Ezabatu eremua",
+          "deleteDashboard": "Ezabatu arbela",
+          "deleteDocument": "Ezabatu dokumentua",
+          "deleteInterface": "Ezabatu interfazea",
+          "deleteInterfacePage": "Ezabatu interfazearen orria",
+          "buildAgent": "Sortu {title}"
+        }
+      }
     },
     "autoNumberFieldInfo": "Erregistro berriak hurrenez hurren zenbakitzen ditu. Irakurtzeko soilik.",
     "selectAttachmentFieldDescription": "Zein eremura igo nahi dituzu fitxategi hauek?",
@@ -9900,7 +10030,18 @@
     "skillPreviewUnavailable": "Ezin izan da trebetasun honen SKILL.md kargatu.",
     "skillWebsiteInstallSoon": "Trebetasun hau bere webgunean argitaratzen da. Webguneetatik instalatzeko aukera laster iritsiko da; GitHub gunean dauden trebetasunak gaur bertan instala daitezke.",
     "invalidColumnSourceRemoved": "Honen mendeko eremu bat kendu edo aldatu da. Editatu eremu hau konpontzeko, edo ezabatu ezazu.",
-    "workspaceSkillsEmpty": "Oraindik ez dago trebetasunik instalatuta laneko espazio honetarako."
+    "workspaceSkillsEmpty": "Oraindik ez dago trebetasunik instalatuta laneko espazio honetarako.",
+    "acceptOnlyValidEmail": "Baliozko helbide elektronikoak soilik",
+    "acceptOnlyValidURL": "Baliozko URLak soilik",
+    "acceptOnlyValidPhoneNumber": "Baliozko telefono-zenbakiak soilik",
+    "agentFiles": {
+      "typeNotAllowed": "{names}: erantsi PDF, Word, Excel, CSV, testu edo irudi fitxategiak.",
+      "tooLarge": "{names}: fitxategi bakoitzak {size} MB arte izan ditzake.",
+      "tooMany": "Agente batek {max} fitxategi izan ditzake gehienez."
+    },
+    "appGithubInstallUnavailable": "{provider} sinkronizazioa ez dago konfiguratuta zerbitzari honetan. {provider} App instalazio bat behar du, eta hemen ez dago bat ere konfiguratuta.",
+    "agentCodeSubtitle": "Agente honek non lan egiten duen eta lana nola itzultzen dizun.",
+    "agentMachinesSubtitle": "Exekuzio bakoitza makina baten kopia berri batean hasten da, beraz exekuzioek ez dute inoiz elkar oztopatzen. Exekuzio berriek lehenetsitako makina erabiltzen dute."
   },
   "trash": {
     "restore": "Berreskuratu",

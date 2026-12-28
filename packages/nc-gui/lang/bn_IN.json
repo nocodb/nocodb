@@ -4685,7 +4685,9 @@
         "cancelled": "বন্ধ করা হয়েছে",
         "stoppedAppSuspended": "বন্ধ করা হয়েছে — অ্যাপ স্থগিত",
         "stoppedWorkspaceSuspended": "বন্ধ করা হয়েছে — ওয়ার্কস্পেস স্থগিত",
-        "skipped": "এড়িয়ে যাওয়া হয়েছে"
+        "skipped": "এড়িয়ে যাওয়া হয়েছে",
+        "notRun": "চলেনি",
+        "notRunRecords": "চলেনি ({count}টি রেকর্ড)"
       },
       "reason": "কারণ",
       "stepResult": {
@@ -4747,7 +4749,24 @@
         "loopExit": "সম্পন্ন হলে",
         "loopBodyHint": "প্রতিটি আইটেমের জন্য একবার চলে",
         "loopExitHint": "সব আইটেম সম্পন্ন হওয়ার পরে একবার চলে",
-        "itemOf": "{total}টির মধ্যে {current} নম্বর আইটেম"
+        "itemOf": "{total}টির মধ্যে {current} নম্বর আইটেম",
+        "workflowCompleted": {
+          "completed": "যখন {workflow} সফল হয়",
+          "error": "যখন {workflow} ব্যর্থ হয়",
+          "cancelled": "যখন {workflow} বাতিল হয়",
+          "several": "যখন {workflow} শেষ হয়"
+        },
+        "replyWith": "{status} উত্তর দিন",
+        "waitsForReply": "উত্তরের জন্য সর্বোচ্চ {seconds} সেকেন্ড অপেক্ষা করে",
+        "repeatTimes": "{count} বার পুনরাবৃত্তি করুন | {count} বার পুনরাবৃত্তি করুন",
+        "repeatFrom": "{source} বার পুনরাবৃত্তি করুন",
+        "loopBodyCount": "প্রতিবার",
+        "loopBodyCountHint": "লুপের প্রতিটি পাকে একবার চলে",
+        "loopExitCountHint": "একবার চলে, শেষ পাকের পরে",
+        "routerBranches": "{n}টি শাখা | {n}টি শাখা",
+        "routerBranchWhen": "{condition} হলে চলে, যদি না আগের কোনো শাখা মিলে থাকে",
+        "routerBranchWhenConditions": "এর শর্ত পূরণ হলে চলে, যদি না আগের কোনো শাখা মিলে থাকে",
+        "routerOtherwiseWhen": "কোনো শাখা না মিললে চলে"
       },
       "stepStatus": {
         "testedSuccessfully": "সফলভাবে পরীক্ষিত",
@@ -4902,7 +4921,51 @@
         "noRating": "কোনো রেটিং নেই",
         "stars": "{count} তারা | {count} তারা"
       },
-      "respondNeedsWaitingWebhook": "শুধু তখনই উত্তর দেয় যখন ট্রিগারটি “যখন অন্য Workflow আহ্বান করে”, অথবা “উত্তরের জন্য অপেক্ষা করুন” চালু রেখে “যখন webhook আসে” হয়।"
+      "respondNeedsWaitingWebhook": "শুধু তখনই উত্তর দেয় যখন ট্রিগারটি “যখন অন্য Workflow আহ্বান করে”, অথবা “উত্তরের জন্য অপেক্ষা করুন” চালু রেখে “যখন webhook আসে” হয়।",
+      "skipReason": {
+        "selfTriggered": "এই ওয়ার্কফ্লোর নিজের পরিবর্তনেই চালু হয়েছিল, তাই এটি আবার চলেনি।",
+        "chainDepthExceeded": "{limit}-এর শৃঙ্খল সীমায় পৌঁছেছে: পরস্পরকে চালু করা ওয়ার্কফ্লো ও এজেন্ট {limit} ধাপের পরে থেমে যায়।"
+      },
+      "runByUser": "চালিয়েছেন {user}",
+      "workflowCompleted": {
+        "workflow": "ওয়ার্কফ্লো",
+        "selectWorkflow": "একটি ওয়ার্কফ্লো বেছে নিন",
+        "turnedOff": "বন্ধ",
+        "whenItsRun": "যখন এটি চলে",
+        "succeeds": "সফল হয়",
+        "fails": "ব্যর্থ হয়",
+        "cancelled": "বাতিল হয়",
+        "inputsHint": "এই ওয়ার্কফ্লোতে ব্যবহারের জন্য {workflow}-এর ধাপ থেকে মান বেছে নিন। লুপের ভিতরের ধাপ তালিকায় থাকে না: প্রতিটি আইটেমের জন্য আলাদা ফল হয়।",
+        "noTestedSteps": "এখানে মান বেছে নিতে {workflow}-এর ধাপগুলি পরীক্ষা করুন।",
+        "inputPlaceholder": "অন্য ওয়ার্কফ্লো থেকে একটি মান বেছে নিন",
+        "stepMissing": "{workflow}-এ “{step}” নামের কোনো ধাপ আর নেই, তাই এই ইনপুট ফাঁকা থাকবে। মানটি আবার বেছে নিন।",
+        "stepInLoop": "“{step}” {workflow}-এর লুপের ভিতরে চলে, তাই পাঠানোর মতো একটিমাত্র মান নেই। লুপের বাইরের একটি ধাপ বেছে নিন।",
+        "issuesOnCard": "একটি ইনপুট এমন ধাপ পড়ছে যা নেই",
+        "inLoopOnCard": "একটি ইনপুট লুপের ভিতরের ধাপ পড়ছে",
+        "watchedMissing": "এটি যে ওয়ার্কফ্লোর উপর নজর রাখে সেটি আর এই বেসে নেই। অন্য একটি বেছে নিন।",
+        "watchedMissingOnCard": "এটি যে ওয়ার্কফ্লোর উপর নজর রাখে সেটি হারিয়ে গেছে",
+        "duplicateName": "অন্য একটি ইনপুটের নাম ইতিমধ্যেই এটি",
+        "nameRequired": "এই ইনপুটের একটি নাম দিন",
+        "publishInLoop": "{steps} পড়ে, যা এই সংস্করণে লুপের ভিতরে চলে, তাই সেই ইনপুট ফাঁকা থাকবে।",
+        "publishTitle": "এটির পরে অন্য ওয়ার্কফ্লো চলে",
+        "publishNote": "নিচের ওয়ার্কফ্লো এটি শেষ হলে শুরু হয়। প্রকাশ করলে এটি যা পায় তা বদলে যায়। | নিচের ওয়ার্কফ্লোগুলি এটি শেষ হলে শুরু হয়। প্রকাশ করলে সেগুলি যা পায় তা বদলে যায়।",
+        "publishBreaks": "{steps} পড়ে, যা এই সংস্করণে নেই, তাই সেই ইনপুট ফাঁকা থাকবে।"
+      },
+      "router": {
+        "branches": "শাখাগুলি",
+        "firstMatchHint": "শাখাগুলি উপর থেকে নিচে পরীক্ষা করা হয়। যার শর্ত প্রথমে মেলে সেটিই চলে।",
+        "untitledBranch": "শাখা {n}",
+        "branchName": "শাখার নাম",
+        "branchActions": "শাখার ক্রিয়া",
+        "addBranch": "শাখা যোগ করুন",
+        "moveUp": "উপরে সরান",
+        "moveDown": "নিচে সরান",
+        "deleteBranch": "শাখা মুছুন",
+        "deleteBranchTitle": "{title} মুছবেন?",
+        "deleteBranchBody": "এই শাখার {n}টি ধাপও মুছে যায়। | এই শাখার {n}টি ধাপও মুছে যায়।",
+        "otherwise": "অন্যথায়",
+        "otherwiseHint": "কোনো শাখা না মিললে চলে। সেখানেই থামাতে ফাঁকা রাখুন।"
+      }
     },
     "xAxis": "X-অক্ষ",
     "yAxisLeft": "Y-অক্ষ (বাঁ দিকে)",
@@ -7494,7 +7557,23 @@
       "kanbanFieldTypeLocked": "এই ফিল্ডটি কানবান দৃশ্যকে দলবদ্ধ করে, তাই এখানে বদলানো যাবে না।",
       "logicalOpSetOnSecondRule": "দ্বিতীয় নিয়মে এবং/অথবা নির্ধারণ করুন। এটি সব নিয়মে প্রযোজ্য।",
       "completeRuleFirst": "আগে বর্তমান নিয়মটি শেষ করুন।",
-      "linkSetupLocked": "লিঙ্ক তৈরি হয়ে গেলে আর বদলানো যায় না। বদলে একটি নতুন লিঙ্ক ফিল্ড যোগ করুন।"
+      "linkSetupLocked": "লিঙ্ক তৈরি হয়ে গেলে আর বদলানো যায় না। বদলে একটি নতুন লিঙ্ক ফিল্ড যোগ করুন।",
+      "updateField": "ক্ষেত্র আপডেট করুন",
+      "updatingField": "ক্ষেত্র আপডেট হচ্ছে",
+      "timeZone": "সময় অঞ্চল",
+      "viewersLocalTime": "প্রতিটি দর্শকের স্থানীয় সময়",
+      "smartTextHelper": "ছবি ও টেবিলসহ ব্লক এডিটর, খোঁজা ও ফিল্টার করা যায়",
+      "smartText": "স্মার্ট টেক্সট",
+      "trackedFields": "ট্র্যাক করা ক্ষেত্র",
+      "trackedFieldsHelper": "প্রতিটি সম্পাদনযোগ্য ক্ষেত্র ট্র্যাক করতে ফাঁকা রাখুন",
+      "sortRecords": "রেকর্ড সাজান",
+      "useDifferentDisplayField": "অন্য একটি প্রদর্শন ক্ষেত্র ব্যবহার করুন",
+      "urlFormula": "URL সূত্র",
+      "systemFieldTypeLocked": "সিস্টেম ক্ষেত্রের ধরন পরিবর্তন করা যায় না।",
+      "systemFieldLocked": "সিস্টেম ক্ষেত্র পরিবর্তন করা যায় না।",
+      "validEmailHelp": "name{'@'}example.com-এর মতো ঠিকানা: একটিই {'@'}, তারপর বিন্দুসহ ডোমেন। প্রতিবার মান যোগ বা সম্পাদনা করার সময় পরীক্ষা করা হয়; আগে সংরক্ষিত মান আবার পরীক্ষা করা হয় না।",
+      "validUrlHelp": "example.com বা https://example.com-এর মতো ওয়েব ঠিকানা। http, https, ftp, file, tel ও mailto লিঙ্ক গ্রহণ করা হয়। প্রতিবার মান যোগ বা সম্পাদনা করার সময় পরীক্ষা করা হয়; আগে সংরক্ষিত মান আবার পরীক্ষা করা হয় না।",
+      "validPhoneHelp": "যেকোনো দেশের মোবাইল নম্বর। স্পেস, ড্যাশ, বিন্দু ও বন্ধনী উপেক্ষা করা হয়। প্রতিবার মান যোগ বা সম্পাদনা করার সময় পরীক্ষা করা হয়; আগে সংরক্ষিত মান আবার পরীক্ষা করা হয় না।"
     },
     "appNoAiTitle": "অ্যাপ তৈরি হয় NocoAI দিয়ে",
     "appNoAiBody": "এখানে NocoAI সেট করা নেই, তাই এই অ্যাপ এখনও তৈরি করা যাচ্ছে না। তবুও আপনি আপনার দৃশ্যগুলি থেকে একটি ক্লাসিক অ্যাপ বানাতে পারেন।",
@@ -7504,7 +7583,11 @@
     "editAppUrl": "অ্যাপের URL সম্পাদনা করুন",
     "buildStepsLookedAt": "ডেস্কটপ ও ফোনে {count}টি স্ক্রিন দেখা হয়েছে | ডেস্কটপ ও ফোনে {count}টি স্ক্রিন দেখা হয়েছে",
     "appFirstLook": "বিল্ডারের নিজস্ব যাচাই থেকে প্রথম ঝলক। বিল্ড শেষ হলে লাইভ প্রিভিউ খুলবে।",
-    "appFirstBuildHint": "প্রথম বিল্ড সাধারণত ১০ থেকে ১৫ মিনিট নেয়।"
+    "appFirstBuildHint": "প্রথম বিল্ড সাধারণত ১০ থেকে ১৫ মিনিট নেয়।",
+    "railClassicApps": "ক্লাসিক অ্যাপ",
+    "holidayDecorations": "উৎসবের সাজ",
+    "hideHolidayDecorations": "উৎসবের সাজ লুকান",
+    "showHolidayDecorations": "উৎসবের সাজ দেখান"
   },
   "activity": {
     "useTemplate": "টেমপ্লেট ব্যবহার করুন",
@@ -8389,7 +8472,55 @@
       "hideThinking": "চিন্তার দৃশ্য লুকান",
       "approveAllTools": "সব অনুমোদন করুন",
       "denyAllTools": "সব প্রত্যাখ্যান করুন",
-      "pendingApprovalCount": "{count}টি অ্যাকশন অনুমোদনের প্রয়োজন | {count}টি অ্যাকশনসমূহ অনুমোদনের প্রয়োজন"
+      "pendingApprovalCount": "{count}টি অ্যাকশন অনুমোদনের প্রয়োজন | {count}টি অ্যাকশনসমূহ অনুমোদনের প্রয়োজন",
+      "allowTool": "অনুমতি দিন",
+      "approval": {
+        "approveAll": "সব {count}টি অনুমোদন করুন",
+        "goesLive": "চালু হয়",
+        "agentLive": "এখন থেকে প্রতিটি চ্যাট ও প্রতিটি রানে প্রযোজ্য",
+        "agentNew": "তৈরি হওয়ার পরে নিজে থেকেই চলে",
+        "gone": "চিরতরে মুছে ফেলা হয়েছে। ট্র্যাশ থেকে ফেরানো যাবে না।",
+        "access": "অ্যাক্সেস",
+        "codingMode": "নিজের মেশিনে GitHub রিপোজিটরিতে কাজ করে এবং পুল রিকোয়েস্ট খোলে",
+        "counts": {
+          "records": "রেকর্ড | রেকর্ড",
+          "views": "ভিউ | ভিউ",
+          "fields": "ক্ষেত্র | ক্ষেত্র",
+          "widgets": "উইজেট | উইজেট",
+          "pages": "পৃষ্ঠা | পৃষ্ঠা"
+        },
+        "accessKey": {
+          "write_records": "রেকর্ড বদলানো",
+          "documents": "নথি পড়া",
+          "web": "ওয়েবে খোঁজা"
+        },
+        "delivery": {
+          "email": "যা পায় তা আপনাকে ইমেল করে",
+          "slack": "যা পায় তা Slack {channel}-এ পোস্ট করে"
+        },
+        "action": {
+          "deleteTable": "টেবিল মুছুন",
+          "deleteField": "ক্ষেত্র মুছুন",
+          "deleteView": "ভিউ মুছুন",
+          "deleteRecords": "রেকর্ড মুছুন | {count}টি রেকর্ড মুছুন",
+          "deleteDashboard": "ড্যাশবোর্ড মুছুন",
+          "deleteWidget": "উইজেট মুছুন",
+          "deleteDocument": "নথি মুছুন",
+          "deleteInterface": "ইন্টারফেস মুছুন",
+          "deleteInterfacePage": "পৃষ্ঠা মুছুন",
+          "publishWorkflow": "প্রকাশ করুন",
+          "editAgent": "পরিবর্তন প্রয়োগ করুন",
+          "buildAgent": "এজেন্ট তৈরি করুন"
+        },
+        "heading": {
+          "deleteField": "ক্ষেত্র মুছুন",
+          "deleteDashboard": "ড্যাশবোর্ড মুছুন",
+          "deleteDocument": "নথি মুছুন",
+          "deleteInterface": "ইন্টারফেস মুছুন",
+          "deleteInterfacePage": "ইন্টারফেস পৃষ্ঠা মুছুন",
+          "buildAgent": "{title} তৈরি করুন"
+        }
+      }
     },
     "autoNumberFieldInfo": "নতুন রেকর্ডগুলিকে ক্রমানুসারে নম্বর দেয়। শুধু পড়ার জন্য।",
     "selectAttachmentFieldDescription": "এই ফাইলগুলো কোন ফিল্ডে আপলোড করতে চান?",
@@ -9908,7 +10039,18 @@
     "skillPreviewUnavailable": "এই দক্ষতার SKILL.md লোড করা যায়নি।",
     "skillWebsiteInstallSoon": "এই দক্ষতাটি নিজস্ব ওয়েবসাইটে প্রকাশিত। ওয়েবসাইট থেকে ইনস্টল করার সুবিধা শীঘ্রই আসছে; GitHub-এ থাকা দক্ষতা আজই ইনস্টল করা যায়।",
     "invalidColumnSourceRemoved": "এটি যে ফিল্ডের উপর নির্ভর করে সেটি সরানো বা বদলানো হয়েছে। ঠিক করতে এই ফিল্ডটি সম্পাদনা করুন, অথবা এটি মুছে ফেলুন।",
-    "workspaceSkillsEmpty": "এই ওয়ার্কস্পেসের জন্য এখনও কোনো দক্ষতা ইনস্টল করা হয়নি।"
+    "workspaceSkillsEmpty": "এই ওয়ার্কস্পেসের জন্য এখনও কোনো দক্ষতা ইনস্টল করা হয়নি।",
+    "acceptOnlyValidEmail": "শুধু বৈধ ইমেল",
+    "acceptOnlyValidURL": "শুধু বৈধ URL",
+    "acceptOnlyValidPhoneNumber": "শুধু বৈধ ফোন নম্বর",
+    "agentFiles": {
+      "typeNotAllowed": "{names}: PDF, Word, Excel, CSV, টেক্সট বা ছবি ফাইল সংযুক্ত করুন।",
+      "tooLarge": "{names}: প্রতিটি ফাইল সর্বোচ্চ {size} MB হতে পারে।",
+      "tooMany": "একটি এজেন্টের সর্বোচ্চ {max}টি ফাইল থাকতে পারে।"
+    },
+    "appGithubInstallUnavailable": "এই সার্ভারে {provider} সিঙ্ক সেট করা নেই। এর জন্য {provider} App ইনস্টলেশন দরকার, আর এখানে কিছুই কনফিগার করা নেই।",
+    "agentCodeSubtitle": "এই এজেন্ট কোথায় কাজ করে এবং কীভাবে কাজ আপনাকে ফিরিয়ে দেয়।",
+    "agentMachinesSubtitle": "প্রতিটি রান একটি মেশিনের নতুন অনুলিপিতে শুরু হয়, তাই রানগুলি কখনও একে অপরের পথে আসে না। নতুন রান ডিফল্ট মেশিন ব্যবহার করে।"
   },
   "trash": {
     "restore": "পুনরুদ্ধার করুন",

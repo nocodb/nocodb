@@ -4686,7 +4686,9 @@
         "cancelled": "נעצר",
         "stoppedAppSuspended": "נעצר — האפליקציה מושעית",
         "stoppedWorkspaceSuspended": "נעצר — מרחב העבודה מושעה",
-        "skipped": "דולג"
+        "skipped": "דולג",
+        "notRun": "לא רץ",
+        "notRunRecords": "לא רץ ({count} רשומות)"
       },
       "reason": "סיבה",
       "stepResult": {
@@ -4748,7 +4750,24 @@
         "loopExit": "בסיום",
         "loopBodyHint": "רץ פעם אחת לכל פריט",
         "loopExitHint": "רץ פעם אחת, לאחר שכל הפריטים הסתיימו",
-        "itemOf": "פריט {current} מתוך {total}"
+        "itemOf": "פריט {current} מתוך {total}",
+        "workflowCompleted": {
+          "completed": "כאשר {workflow} מצליח",
+          "error": "כאשר {workflow} נכשל",
+          "cancelled": "כאשר {workflow} מבוטל",
+          "several": "כאשר {workflow} מסתיים"
+        },
+        "replyWith": "תשובה {status}",
+        "waitsForReply": "ממתין לתשובה עד {seconds} שניות",
+        "repeatTimes": "חזרה {count} פעם | חזרה {count} פעמים",
+        "repeatFrom": "חזרה {source} פעמים",
+        "loopBodyCount": "בכל פעם",
+        "loopBodyCountHint": "רץ פעם אחת בכל סבב של הלולאה",
+        "loopExitCountHint": "רץ פעם אחת, אחרי הסבב האחרון",
+        "routerBranches": "{n} ענף | {n} ענפים",
+        "routerBranchWhen": "רץ כאשר {condition}, אלא אם ענף קודם כבר התאים",
+        "routerBranchWhenConditions": "רץ כאשר התנאים שלו מתקיימים, אלא אם ענף קודם כבר התאים",
+        "routerOtherwiseWhen": "רץ כשאף ענף לא מתאים"
       },
       "stepStatus": {
         "testedSuccessfully": "נבדק בהצלחה",
@@ -4903,7 +4922,51 @@
         "noRating": "אין דירוג",
         "stars": "{count} כוכב | {count} כוכבים"
       },
-      "respondNeedsWaitingWebhook": "משיב רק כאשר הטריגר הוא ״כאשר נקרא על ידי זרימת עבודה אחרת״, או ״כאשר מתקבל webhook״ עם ״המתן לתשובה״ מופעל."
+      "respondNeedsWaitingWebhook": "משיב רק כאשר הטריגר הוא ״כאשר נקרא על ידי זרימת עבודה אחרת״, או ״כאשר מתקבל webhook״ עם ״המתן לתשובה״ מופעל.",
+      "skipReason": {
+        "selfTriggered": "הופעל בגלל שינוי של תהליך העבודה עצמו, ולכן לא רץ שוב.",
+        "chainDepthExceeded": "הגעתם למגבלת השרשרת {limit}: תהליכי עבודה וסוכנים שמפעילים זה את זה נעצרים אחרי {limit} שלבים."
+      },
+      "runByUser": "הופעל על ידי {user}",
+      "workflowCompleted": {
+        "workflow": "תהליך עבודה",
+        "selectWorkflow": "בחרו תהליך עבודה",
+        "turnedOff": "כבוי",
+        "whenItsRun": "כשהוא רץ",
+        "succeeds": "מצליח",
+        "fails": "נכשל",
+        "cancelled": "מבוטל",
+        "inputsHint": "בחרו ערכים מהשלבים של {workflow} לשימוש בתהליך העבודה הזה. שלבים בתוך לולאה אינם מופיעים: יש להם תוצאה לכל פריט.",
+        "noTestedSteps": "בדקו את השלבים של {workflow} כדי לבחור כאן את הערכים שלהם.",
+        "inputPlaceholder": "בחרו ערך מתהליך העבודה האחר",
+        "stepMissing": "ל-{workflow} אין יותר שלב בשם “{step}”, ולכן הקלט הזה יישאר ריק. בחרו שוב את הערך.",
+        "stepInLoop": "“{step}” רץ בתוך לולאה ב-{workflow}, ולכן אין לו ערך יחיד להעביר. בחרו שלב מחוץ ללולאה.",
+        "issuesOnCard": "קלט קורא שלב שאינו קיים",
+        "inLoopOnCard": "קלט קורא שלב בתוך לולאה",
+        "watchedMissing": "תהליך העבודה שהוא עוקב אחריו כבר לא נמצא בבסיס הזה. בחרו אחר.",
+        "watchedMissingOnCard": "תהליך העבודה שהוא עוקב אחריו נעלם",
+        "duplicateName": "לקלט אחר כבר יש את השם הזה",
+        "nameRequired": "תנו שם לקלט הזה",
+        "publishInLoop": "קורא את {steps}, שרץ בגרסה הזו בתוך לולאה, ולכן הקלט הזה יישאר ריק.",
+        "publishTitle": "תהליכי עבודה אחרים רצים אחרי זה",
+        "publishNote": "תהליך העבודה שלמטה מתחיל כשזה מסתיים. פרסום משנה את מה שהוא מקבל. | תהליכי העבודה שלמטה מתחילים כשזה מסתיים. פרסום משנה את מה שהם מקבלים.",
+        "publishBreaks": "קורא את {steps}, שאינו קיים בגרסה הזו, ולכן הקלט הזה יישאר ריק."
+      },
+      "router": {
+        "branches": "ענפים",
+        "firstMatchHint": "הענפים נבדקים מלמעלה למטה. הראשון שתנאיו מתקיימים הוא זה שרץ.",
+        "untitledBranch": "ענף {n}",
+        "branchName": "שם הענף",
+        "branchActions": "פעולות ענף",
+        "addBranch": "הוספת ענף",
+        "moveUp": "הזזה למעלה",
+        "moveDown": "הזזה למטה",
+        "deleteBranch": "מחיקת ענף",
+        "deleteBranchTitle": "למחוק את {title}?",
+        "deleteBranchBody": "גם {n} שלב בענף הזה נמחק. | גם {n} שלבים בענף הזה נמחקים.",
+        "otherwise": "אחרת",
+        "otherwiseHint": "רץ כשאף ענף לא מתאים. השאירו ריק כדי לעצור כאן."
+      }
     },
     "xAxis": "ציר X",
     "yAxisLeft": "ציר Y (שמאל)",
@@ -7497,7 +7560,23 @@
       "kanbanFieldTypeLocked": "השדה הזה מקבץ את תצוגת הקנבן ולא ניתן לשנותו כאן.",
       "logicalOpSetOnSecondRule": "הגדירו «וגם/או» בכלל השני. ההגדרה חלה על כל הכללים.",
       "completeRuleFirst": "השלימו קודם את הכלל הנוכחי.",
-      "linkSetupLocked": "לא ניתן לשנות לאחר יצירת הקישור. הוסיפו שדה קישור חדש במקום זאת."
+      "linkSetupLocked": "לא ניתן לשנות לאחר יצירת הקישור. הוסיפו שדה קישור חדש במקום זאת.",
+      "updateField": "עדכון שדה",
+      "updatingField": "מעדכן שדה",
+      "timeZone": "אזור זמן",
+      "viewersLocalTime": "השעה המקומית של כל צופה",
+      "smartTextHelper": "עורך בלוקים עם תמונות וטבלאות, ניתן לחיפוש ולסינון",
+      "smartText": "טקסט חכם",
+      "trackedFields": "שדות במעקב",
+      "trackedFieldsHelper": "השאירו ריק כדי לעקוב אחרי כל שדה שניתן לעריכה",
+      "sortRecords": "מיון רשומות",
+      "useDifferentDisplayField": "שימוש בשדה תצוגה אחר",
+      "urlFormula": "נוסחת URL",
+      "systemFieldTypeLocked": "לא ניתן לשנות את סוג שדות המערכת.",
+      "systemFieldLocked": "לא ניתן לשנות שדות מערכת.",
+      "validEmailHelp": "כתובת כמו name{'@'}example.com: סימן {'@'} אחד, ואחריו דומיין עם נקודה. נבדק בכל הוספה או עריכה של ערך; ערכים שכבר נשמרו אינם נבדקים שוב.",
+      "validUrlHelp": "כתובת אינטרנט כמו example.com או https://example.com. קישורי http, https, ftp, file, tel ו-mailto מתקבלים. נבדק בכל הוספה או עריכה של ערך; ערכים שכבר נשמרו אינם נבדקים שוב.",
+      "validPhoneHelp": "מספר טלפון נייד מכל מדינה. רווחים, מקפים, נקודות וסוגריים לא נחשבים. נבדק בכל הוספה או עריכה של ערך; ערכים שכבר נשמרו אינם נבדקים שוב."
     },
     "appNoAiTitle": "אפליקציות נבנות עם NocoAI",
     "appNoAiBody": "NocoAI אינו מוגדר כאן, ולכן לא ניתן עדיין לבנות את האפליקציה הזו. עדיין אפשר ליצור אפליקציה קלאסית מהתצוגות שלכם.",
@@ -7507,7 +7586,11 @@
     "editAppUrl": "עריכת כתובת ה-URL של האפליקציה",
     "buildStepsLookedAt": "נבדק {count} מסך במחשב ובטלפון | נבדקו {count} מסכים במחשב ובטלפון",
     "appFirstLook": "מבט ראשון, מתוך הבדיקה של הבונה עצמו. התצוגה המקדימה החיה נפתחת בסיום הבנייה.",
-    "appFirstBuildHint": "בנייה ראשונה נמשכת בדרך כלל 10 עד 15 דקות."
+    "appFirstBuildHint": "בנייה ראשונה נמשכת בדרך כלל 10 עד 15 דקות.",
+    "railClassicApps": "אפליקציות קלאסיות",
+    "holidayDecorations": "קישוטי חג",
+    "hideHolidayDecorations": "הסתרת קישוטי חג",
+    "showHolidayDecorations": "הצגת קישוטי חג"
   },
   "activity": {
     "useTemplate": "השתמש בתבנית",
@@ -8392,7 +8475,55 @@
       "hideThinking": "הסתר את המחשבות",
       "approveAllTools": "אשר הכל",
       "denyAllTools": "דחה הכל",
-      "pendingApprovalCount": "{count} פעולה זו דורשת אישור | {count} פעולות אלה דורשות אישור"
+      "pendingApprovalCount": "{count} פעולה זו דורשת אישור | {count} פעולות אלה דורשות אישור",
+      "allowTool": "לאפשר",
+      "approval": {
+        "approveAll": "אישור כל {count}",
+        "goesLive": "עולה לאוויר",
+        "agentLive": "חל על כל צ'אט וכל הרצה מעכשיו והלאה",
+        "agentNew": "רץ מעצמו לאחר היצירה",
+        "gone": "נמחק לצמיתות. אי אפשר לשחזר אותו מסל האשפה.",
+        "access": "גישה",
+        "codingMode": "עובד על מאגרי GitHub על מכונה משלו ופותח בקשות משיכה",
+        "counts": {
+          "records": "רשומה | רשומות",
+          "views": "תצוגה | תצוגות",
+          "fields": "שדה | שדות",
+          "widgets": "ווידג'ט | ווידג'טים",
+          "pages": "עמוד | עמודים"
+        },
+        "accessKey": {
+          "write_records": "שינוי רשומות",
+          "documents": "קריאת מסמכים",
+          "web": "חיפוש באינטרנט"
+        },
+        "delivery": {
+          "email": "שולח לכם במייל את מה שהוא מוצא",
+          "slack": "מפרסם את מה שהוא מוצא ב-Slack {channel}"
+        },
+        "action": {
+          "deleteTable": "מחיקת טבלה",
+          "deleteField": "מחיקת שדה",
+          "deleteView": "מחיקת תצוגה",
+          "deleteRecords": "מחיקת רשומה | מחיקת {count} רשומות",
+          "deleteDashboard": "מחיקת לוח בקרה",
+          "deleteWidget": "מחיקת ווידג'ט",
+          "deleteDocument": "מחיקת מסמך",
+          "deleteInterface": "מחיקת ממשק",
+          "deleteInterfacePage": "מחיקת עמוד",
+          "publishWorkflow": "פרסום",
+          "editAgent": "החלת שינויים",
+          "buildAgent": "יצירת סוכן"
+        },
+        "heading": {
+          "deleteField": "מחיקת שדה",
+          "deleteDashboard": "מחיקת לוח בקרה",
+          "deleteDocument": "מחיקת מסמך",
+          "deleteInterface": "מחיקת ממשק",
+          "deleteInterfacePage": "מחיקת עמוד ממשק",
+          "buildAgent": "יצירת {title}"
+        }
+      }
     },
     "autoNumberFieldInfo": "ממספר רשומות חדשות לפי הסדר. לקריאה בלבד.",
     "selectAttachmentFieldDescription": "לאיזה שדה ברצונך להעלות את הקבצים האלה?",
@@ -9911,7 +10042,18 @@
     "skillPreviewUnavailable": "לא ניתן היה לטעון את קובץ SKILL.md של מיומנות זו.",
     "skillWebsiteInstallSoon": "מיומנות זו מתפרסמת באתר משלה. התקנה מאתרים תגיע בקרוב; מיומנויות ב-GitHub ניתנות להתקנה כבר היום.",
     "invalidColumnSourceRemoved": "שדה שהשדה הזה תלוי בו הוסר או שונה. ערוך שדה זה כדי לתקן אותו, או מחק אותו.",
-    "workspaceSkillsEmpty": "עדיין לא הותקנו מיומנויות עבור מרחב עבודה זה."
+    "workspaceSkillsEmpty": "עדיין לא הותקנו מיומנויות עבור מרחב עבודה זה.",
+    "acceptOnlyValidEmail": "רק כתובות אימייל תקינות",
+    "acceptOnlyValidURL": "רק כתובות URL תקינות",
+    "acceptOnlyValidPhoneNumber": "רק מספרי טלפון תקינים",
+    "agentFiles": {
+      "typeNotAllowed": "{names}: צרפו קובצי PDF, Word, Excel, CSV, טקסט או תמונה.",
+      "tooLarge": "{names}: כל קובץ יכול להגיע עד {size} MB.",
+      "tooMany": "לסוכן יכולים להיות עד {max} קבצים."
+    },
+    "appGithubInstallUnavailable": "סנכרון {provider} אינו מוגדר בשרת הזה. הוא דורש התקנת {provider} App, ואין כאן אף התקנה מוגדרת.",
+    "agentCodeSubtitle": "היכן הסוכן הזה עובד וכיצד הוא מחזיר לכם את העבודה.",
+    "agentMachinesSubtitle": "כל הרצה מתחילה על עותק חדש של מכונה, כך שהרצות לעולם לא מפריעות זו לזו. הרצות חדשות משתמשות במכונת ברירת המחדל."
   },
   "trash": {
     "restore": "שחזור",

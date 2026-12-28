@@ -4686,7 +4686,9 @@
         "cancelled": "متوقف‌شده",
         "stoppedAppSuspended": "متوقف‌شده — برنامه معلق شده است",
         "stoppedWorkspaceSuspended": "متوقف‌شده — فضای کاری معلق شده است",
-        "skipped": "نادیده گرفته شد"
+        "skipped": "نادیده گرفته شد",
+        "notRun": "اجرا نشده",
+        "notRunRecords": "اجرا نشده ({count} رکورد)"
       },
       "reason": "دلیل",
       "stepResult": {
@@ -4748,7 +4750,24 @@
         "loopExit": "وقتی تمام شد",
         "loopBodyHint": "برای هر مورد یک‌بار اجرا می‌شود",
         "loopExitHint": "یک‌بار اجرا می‌شود، پس از اتمام همه موارد",
-        "itemOf": "مورد {current} از {total}"
+        "itemOf": "مورد {current} از {total}",
+        "workflowCompleted": {
+          "completed": "وقتی {workflow} موفق شود",
+          "error": "وقتی {workflow} ناموفق باشد",
+          "cancelled": "وقتی {workflow} لغو شود",
+          "several": "وقتی {workflow} پایان یابد"
+        },
+        "replyWith": "پاسخ {status}",
+        "waitsForReply": "تا {seconds} ثانیه منتظر پاسخ می‌ماند",
+        "repeatTimes": "{count} بار تکرار کن | {count} بار تکرار کن",
+        "repeatFrom": "{source} بار تکرار کن",
+        "loopBodyCount": "هر بار",
+        "loopBodyCountHint": "در هر دور حلقه یک بار اجرا می‌شود",
+        "loopExitCountHint": "یک بار، پس از آخرین دور اجرا می‌شود",
+        "routerBranches": "{n} شاخه | {n} شاخه",
+        "routerBranchWhen": "وقتی {condition} اجرا می‌شود، مگر آنکه شاخه‌ای پیش‌تر مطابقت کرده باشد",
+        "routerBranchWhenConditions": "وقتی شرط‌هایش برقرار باشد اجرا می‌شود، مگر آنکه شاخه‌ای پیش‌تر مطابقت کرده باشد",
+        "routerOtherwiseWhen": "وقتی هیچ شاخه‌ای مطابقت نداشته باشد اجرا می‌شود"
       },
       "stepStatus": {
         "testedSuccessfully": "با موفقیت آزمایش شد",
@@ -4903,7 +4922,51 @@
         "noRating": "بدون امتیاز",
         "stars": "{count} ستاره | {count} ستاره"
       },
-      "respondNeedsWaitingWebhook": "تنها زمانی پاسخ می‌دهد که راه‌انداز «هنگام فراخوانی توسط Workflow دیگر» باشد، یا «هنگام دریافت وب‌هوک» با فعال‌بودن «منتظر پاسخ بمان»."
+      "respondNeedsWaitingWebhook": "تنها زمانی پاسخ می‌دهد که راه‌انداز «هنگام فراخوانی توسط Workflow دیگر» باشد، یا «هنگام دریافت وب‌هوک» با فعال‌بودن «منتظر پاسخ بمان».",
+      "skipReason": {
+        "selfTriggered": "با تغییر خودِ این گردش‌کار فعال شد، بنابراین دوباره اجرا نشد.",
+        "chainDepthExceeded": "به حد زنجیرهٔ {limit} رسیدید: گردش‌کارها و عامل‌هایی که یکدیگر را فعال می‌کنند پس از {limit} مرحله متوقف می‌شوند."
+      },
+      "runByUser": "اجراکننده: {user}",
+      "workflowCompleted": {
+        "workflow": "گردش‌کار",
+        "selectWorkflow": "یک گردش‌کار انتخاب کنید",
+        "turnedOff": "خاموش",
+        "whenItsRun": "وقتی اجرا شود",
+        "succeeds": "موفق می‌شود",
+        "fails": "ناموفق می‌شود",
+        "cancelled": "لغو می‌شود",
+        "inputsHint": "از مراحل {workflow} مقادیری را برای استفاده در این گردش‌کار انتخاب کنید. مراحل درون حلقه فهرست نمی‌شوند: برای هر مورد نتیجه‌ای جداگانه دارند.",
+        "noTestedSteps": "مراحل {workflow} را آزمایش کنید تا بتوانید مقادیرشان را اینجا انتخاب کنید.",
+        "inputPlaceholder": "مقداری از گردش‌کار دیگر انتخاب کنید",
+        "stepMissing": "{workflow} دیگر مرحله‌ای به نام «{step}» ندارد، بنابراین این ورودی خالی خواهد بود. مقدار را دوباره انتخاب کنید.",
+        "stepInLoop": "«{step}» درون حلقه‌ای در {workflow} اجرا می‌شود، بنابراین مقدار یکتایی برای انتقال ندارد. مرحله‌ای بیرون از حلقه انتخاب کنید.",
+        "issuesOnCard": "یک ورودی مرحله‌ای را می‌خواند که وجود ندارد",
+        "inLoopOnCard": "یک ورودی مرحله‌ای درون حلقه را می‌خواند",
+        "watchedMissing": "گردش‌کاری که آن را می‌پاید دیگر در این پایگاه نیست. یکی دیگر انتخاب کنید.",
+        "watchedMissingOnCard": "گردش‌کاری که آن را می‌پاید ناپدید شده است",
+        "duplicateName": "ورودی دیگری همین نام را دارد",
+        "nameRequired": "برای این ورودی نامی بگذارید",
+        "publishInLoop": "{steps} را می‌خواند که در این نسخه درون حلقه اجرا می‌شود، بنابراین آن ورودی خالی خواهد بود.",
+        "publishTitle": "گردش‌کارهای دیگری پس از این اجرا می‌شوند",
+        "publishNote": "گردش‌کار زیر هنگام پایان این یکی آغاز می‌شود. انتشار آنچه را دریافت می‌کند تغییر می‌دهد. | گردش‌کارهای زیر هنگام پایان این یکی آغاز می‌شوند. انتشار آنچه را دریافت می‌کنند تغییر می‌دهد.",
+        "publishBreaks": "{steps} را می‌خواند که در این نسخه وجود ندارد، بنابراین آن ورودی خالی خواهد بود."
+      },
+      "router": {
+        "branches": "شاخه‌ها",
+        "firstMatchHint": "شاخه‌ها از بالا به پایین بررسی می‌شوند. نخستین شاخه‌ای که شرط‌هایش برقرار باشد اجرا می‌شود.",
+        "untitledBranch": "شاخهٔ {n}",
+        "branchName": "نام شاخه",
+        "branchActions": "عملیات شاخه",
+        "addBranch": "افزودن شاخه",
+        "moveUp": "انتقال به بالا",
+        "moveDown": "انتقال به پایین",
+        "deleteBranch": "حذف شاخه",
+        "deleteBranchTitle": "{title} حذف شود؟",
+        "deleteBranchBody": "{n} مرحله در این شاخه هم حذف می‌شود. | {n} مرحله در این شاخه هم حذف می‌شوند.",
+        "otherwise": "در غیر این صورت",
+        "otherwiseHint": "وقتی هیچ شاخه‌ای مطابقت نداشته باشد اجرا می‌شود. خالی بگذارید تا همان‌جا متوقف شود."
+      }
     },
     "xAxis": "محور X",
     "yAxisLeft": "محور Y (چپ)",
@@ -7497,7 +7560,23 @@
       "kanbanFieldTypeLocked": "این فیلد نمای کانبان را گروه‌بندی می‌کند و اینجا قابل تغییر نیست.",
       "logicalOpSetOnSecondRule": "«و/یا» را روی قاعدهٔ دوم تنظیم کنید. برای همهٔ قاعده‌ها اعمال می‌شود.",
       "completeRuleFirst": "اول قاعدهٔ فعلی را کامل کنید.",
-      "linkSetupLocked": "پس از ایجاد پیوند قابل تغییر نیست. به جای آن یک فیلد پیوند جدید اضافه کنید."
+      "linkSetupLocked": "پس از ایجاد پیوند قابل تغییر نیست. به جای آن یک فیلد پیوند جدید اضافه کنید.",
+      "updateField": "به‌روزرسانی فیلد",
+      "updatingField": "در حال به‌روزرسانی فیلد",
+      "timeZone": "منطقهٔ زمانی",
+      "viewersLocalTime": "زمان محلی هر بیننده",
+      "smartTextHelper": "ویرایشگر بلوکی با تصاویر و جدول‌ها، قابل جست‌وجو و فیلتر",
+      "smartText": "متن هوشمند",
+      "trackedFields": "فیلدهای ردیابی‌شده",
+      "trackedFieldsHelper": "خالی بگذارید تا هر فیلد قابل ویرایش ردیابی شود",
+      "sortRecords": "مرتب‌سازی رکوردها",
+      "useDifferentDisplayField": "استفاده از فیلد نمایشی دیگر",
+      "urlFormula": "فرمول URL",
+      "systemFieldTypeLocked": "نوع فیلدهای سیستمی را نمی‌توان تغییر داد.",
+      "systemFieldLocked": "فیلدهای سیستمی را نمی‌توان تغییر داد.",
+      "validEmailHelp": "نشانی‌ای مانند name{'@'}example.com: یک {'@'} و سپس دامنه‌ای با نقطه. هر بار که مقداری افزوده یا ویرایش شود بررسی می‌شود؛ مقادیر ذخیره‌شده دوباره بررسی نمی‌شوند.",
+      "validUrlHelp": "نشانی وبی مانند example.com یا https://example.com. پیوندهای http، https، ftp، file، tel و mailto پذیرفته می‌شوند. هر بار که مقداری افزوده یا ویرایش شود بررسی می‌شود؛ مقادیر ذخیره‌شده دوباره بررسی نمی‌شوند.",
+      "validPhoneHelp": "شماره تلفن همراه از هر کشوری. فاصله‌ها، خط تیره‌ها، نقطه‌ها و پرانتزها نادیده گرفته می‌شوند. هر بار که مقداری افزوده یا ویرایش شود بررسی می‌شود؛ مقادیر ذخیره‌شده دوباره بررسی نمی‌شوند."
     },
     "appNoAiTitle": "برنامه‌ها با NocoAI ساخته می‌شوند",
     "appNoAiBody": "NocoAI اینجا راه‌اندازی نشده است، بنابراین هنوز نمی‌توان این برنامه را ساخت. با این حال می‌توانید از نماهای خود یک برنامهٔ کلاسیک بسازید.",
@@ -7507,7 +7586,11 @@
     "editAppUrl": "ویرایش نشانی URL برنامه",
     "buildStepsLookedAt": "{count} صفحه روی رایانه و تلفن بررسی شد | {count} صفحه روی رایانه و تلفن بررسی شد",
     "appFirstLook": "نگاه اول، از بررسی خود سازنده. پیش‌نمایش زنده وقتی ساخت تمام شود باز می‌شود.",
-    "appFirstBuildHint": "اولین ساخت معمولاً ۱۰ تا ۱۵ دقیقه طول می‌کشد."
+    "appFirstBuildHint": "اولین ساخت معمولاً ۱۰ تا ۱۵ دقیقه طول می‌کشد.",
+    "railClassicApps": "برنامه‌های کلاسیک",
+    "holidayDecorations": "تزئینات مناسبتی",
+    "hideHolidayDecorations": "پنهان کردن تزئینات مناسبتی",
+    "showHolidayDecorations": "نمایش تزئینات مناسبتی"
   },
   "activity": {
     "useTemplate": "Use template",
@@ -8392,7 +8475,55 @@
       "hideThinking": "Hide thinking",
       "approveAllTools": "Approve All",
       "denyAllTools": "Deny All",
-      "pendingApprovalCount": "{count} action requires approval | {count} actions require approval"
+      "pendingApprovalCount": "{count} action requires approval | {count} actions require approval",
+      "allowTool": "اجازه",
+      "approval": {
+        "approveAll": "تأیید همهٔ {count}",
+        "goesLive": "فعال می‌شود",
+        "agentLive": "از این پس برای هر گفت‌وگو و هر اجرا اعمال می‌شود",
+        "agentNew": "پس از ساخته شدن خودبه‌خود اجرا می‌شود",
+        "gone": "برای همیشه حذف شد. از سطل زباله قابل بازیابی نیست.",
+        "access": "دسترسی",
+        "codingMode": "روی مخازن GitHub در ماشین خودش کار می‌کند و pull request باز می‌کند",
+        "counts": {
+          "records": "رکورد | رکوردها",
+          "views": "نما | نماها",
+          "fields": "فیلد | فیلدها",
+          "widgets": "ابزارک | ابزارک‌ها",
+          "pages": "صفحه | صفحه‌ها"
+        },
+        "accessKey": {
+          "write_records": "تغییر رکوردها",
+          "documents": "خواندن اسناد",
+          "web": "جست‌وجو در وب"
+        },
+        "delivery": {
+          "email": "آنچه را می‌یابد برایتان ایمیل می‌کند",
+          "slack": "آنچه را می‌یابد در Slack {channel} منتشر می‌کند"
+        },
+        "action": {
+          "deleteTable": "حذف جدول",
+          "deleteField": "حذف فیلد",
+          "deleteView": "حذف نما",
+          "deleteRecords": "حذف رکورد | حذف {count} رکورد",
+          "deleteDashboard": "حذف داشبورد",
+          "deleteWidget": "حذف ابزارک",
+          "deleteDocument": "حذف سند",
+          "deleteInterface": "حذف رابط",
+          "deleteInterfacePage": "حذف صفحه",
+          "publishWorkflow": "انتشار",
+          "editAgent": "اعمال تغییرات",
+          "buildAgent": "ساخت عامل"
+        },
+        "heading": {
+          "deleteField": "حذف فیلد",
+          "deleteDashboard": "حذف داشبورد",
+          "deleteDocument": "حذف سند",
+          "deleteInterface": "حذف رابط",
+          "deleteInterfacePage": "حذف صفحهٔ رابط",
+          "buildAgent": "ساخت {title}"
+        }
+      }
     },
     "autoNumberFieldInfo": "رکوردهای جدید را به ترتیب شماره‌گذاری می‌کند. فقط‌خواندنی.",
     "selectAttachmentFieldDescription": "Which field would you like to upload these files to?",
@@ -9911,7 +10042,18 @@
     "skillPreviewUnavailable": "بارگذاری فایل SKILL.md این مهارت ممکن نشد.",
     "skillWebsiteInstallSoon": "این مهارت در وب‌سایت اختصاصی خود منتشر می‌شود. نصب از وب‌سایت‌ها به‌زودی می‌آید؛ مهارت‌های موجود در GitHub همین امروز نصب می‌شوند.",
     "invalidColumnSourceRemoved": "فیلدی که این فیلد به آن وابسته است حذف یا تغییر کرده است. برای رفع مشکل این فیلد را ویرایش کنید یا آن را حذف کنید.",
-    "workspaceSkillsEmpty": "هنوز هیچ مهارتی برای این فضای کار نصب نشده است."
+    "workspaceSkillsEmpty": "هنوز هیچ مهارتی برای این فضای کار نصب نشده است.",
+    "acceptOnlyValidEmail": "فقط ایمیل‌های معتبر",
+    "acceptOnlyValidURL": "فقط نشانی‌های URL معتبر",
+    "acceptOnlyValidPhoneNumber": "فقط شماره تلفن‌های معتبر",
+    "agentFiles": {
+      "typeNotAllowed": "{names}: فایل‌های PDF، Word، Excel، CSV، متنی یا تصویری پیوست کنید.",
+      "tooLarge": "{names}: اندازهٔ هر فایل می‌تواند تا {size} مگابایت باشد.",
+      "tooMany": "هر عامل می‌تواند تا {max} فایل داشته باشد."
+    },
+    "appGithubInstallUnavailable": "همگام‌سازی {provider} روی این سرور تنظیم نشده است. به نصب {provider} App نیاز دارد و هیچ نصبی اینجا پیکربندی نشده است.",
+    "agentCodeSubtitle": "این عامل کجا کار می‌کند و چگونه کار را به شما تحویل می‌دهد.",
+    "agentMachinesSubtitle": "هر اجرا روی نسخه‌ای تازه از یک ماشین آغاز می‌شود تا اجراها هرگز مزاحم یکدیگر نشوند. اجراهای جدید از ماشین پیش‌فرض استفاده می‌کنند."
   },
   "trash": {
     "restore": "Restore",

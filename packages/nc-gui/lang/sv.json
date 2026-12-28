@@ -4679,7 +4679,9 @@
         "cancelled": "Stoppad",
         "stoppedAppSuspended": "Stoppad — appen avstängd",
         "stoppedWorkspaceSuspended": "Stoppad — arbetsytan avstängd",
-        "skipped": "Överhoppad"
+        "skipped": "Överhoppad",
+        "notRun": "Inte körd",
+        "notRunRecords": "Inte körd ({count} poster)"
       },
       "reason": "Orsak",
       "stepResult": {
@@ -4741,7 +4743,24 @@
         "loopExit": "När det är klart",
         "loopBodyHint": "Körs en gång för varje objekt",
         "loopExitHint": "Körs en gång, efter att alla objekt är klara",
-        "itemOf": "Objekt {current} av {total}"
+        "itemOf": "Objekt {current} av {total}",
+        "workflowCompleted": {
+          "completed": "När {workflow} lyckas",
+          "error": "När {workflow} misslyckas",
+          "cancelled": "När {workflow} avbryts",
+          "several": "När {workflow} avslutas"
+        },
+        "replyWith": "Svara {status}",
+        "waitsForReply": "Väntar upp till {seconds} s på ett svar",
+        "repeatTimes": "Upprepa {count} gång | Upprepa {count} gånger",
+        "repeatFrom": "Upprepa {source} gånger",
+        "loopBodyCount": "Varje gång",
+        "loopBodyCountHint": "Körs en gång vid varje varv i loopen",
+        "loopExitCountHint": "Körs en gång, efter det sista varvet",
+        "routerBranches": "{n} gren | {n} grenar",
+        "routerBranchWhen": "Körs när {condition}, om inte en tidigare gren redan stämde",
+        "routerBranchWhenConditions": "Körs när dess villkor är uppfyllda, om inte en tidigare gren redan stämde",
+        "routerOtherwiseWhen": "Körs när ingen gren stämmer"
       },
       "stepStatus": {
         "testedSuccessfully": "Testad utan fel",
@@ -4896,7 +4915,51 @@
         "noRating": "Inget betyg",
         "stars": "{count} stjärna | {count} stjärnor"
       },
-      "respondNeedsWaitingWebhook": "Svarar endast när utlösaren är ”När den anropas av ett annat arbetsflöde” eller ”När webhook tas emot” med ”Vänta på svar” påslaget."
+      "respondNeedsWaitingWebhook": "Svarar endast när utlösaren är ”När den anropas av ett annat arbetsflöde” eller ”När webhook tas emot” med ”Vänta på svar” påslaget.",
+      "skipReason": {
+        "selfTriggered": "Utlöstes av arbetsflödets egen ändring, så det kördes inte igen.",
+        "chainDepthExceeded": "Kedjegränsen på {limit} har nåtts: arbetsflöden och agenter som utlöser varandra stannar efter {limit} steg."
+      },
+      "runByUser": "Kördes av {user}",
+      "workflowCompleted": {
+        "workflow": "Arbetsflöde",
+        "selectWorkflow": "Välj ett arbetsflöde",
+        "turnedOff": "Avstängd",
+        "whenItsRun": "När det körs",
+        "succeeds": "Lyckas",
+        "fails": "Misslyckas",
+        "cancelled": "Avbryts",
+        "inputsHint": "Välj värden från stegen i {workflow} att använda i det här arbetsflödet. Steg inuti en loop listas inte: de har ett resultat per objekt.",
+        "noTestedSteps": "Testa stegen i {workflow} för att välja deras värden här.",
+        "inputPlaceholder": "Välj ett värde från det andra arbetsflödet",
+        "stepMissing": "{workflow} har inte längre något steg som heter ”{step}”, så den här indatan blir tom. Välj värdet igen.",
+        "stepInLoop": "”{step}” körs inuti en loop i {workflow} och har därför inget enskilt värde att skicka vidare. Välj ett steg utanför loopen.",
+        "issuesOnCard": "En indata läser ett steg som inte finns",
+        "inLoopOnCard": "En indata läser ett steg inuti en loop",
+        "watchedMissing": "Arbetsflödet som det bevakar finns inte längre i den här basen. Välj ett annat.",
+        "watchedMissingOnCard": "Arbetsflödet som det bevakar är borta",
+        "duplicateName": "En annan indata har redan det här namnet",
+        "nameRequired": "Ge den här indatan ett namn",
+        "publishInLoop": "Läser {steps}, som i den här versionen körs inuti en loop, så den indatan blir tom.",
+        "publishTitle": "Andra arbetsflöden körs efter det här",
+        "publishNote": "Arbetsflödet nedan startar när det här avslutas. Publicering ändrar vad det tar emot. | Arbetsflödena nedan startar när det här avslutas. Publicering ändrar vad de tar emot.",
+        "publishBreaks": "Läser {steps}, som den här versionen inte har, så den indatan blir tom."
+      },
+      "router": {
+        "branches": "Grenar",
+        "firstMatchHint": "Grenar kontrolleras uppifrån och ned. Den första vars villkor stämmer körs.",
+        "untitledBranch": "Gren {n}",
+        "branchName": "Grennamn",
+        "branchActions": "Grenåtgärder",
+        "addBranch": "Lägg till gren",
+        "moveUp": "Flytta upp",
+        "moveDown": "Flytta ned",
+        "deleteBranch": "Ta bort gren",
+        "deleteBranchTitle": "Ta bort {title}?",
+        "deleteBranchBody": "{n} steg i den här grenen tas också bort. | {n} steg i den här grenen tas också bort.",
+        "otherwise": "Annars",
+        "otherwiseHint": "Körs när ingen gren stämmer. Lämna tomt för att stanna där."
+      }
     },
     "xAxis": "X-axel",
     "yAxisLeft": "Y-axel (vänster)",
@@ -7471,7 +7534,23 @@
       "kanbanFieldTypeLocked": "Det här fältet grupperar Kanban-vyn och kan inte ändras här.",
       "logicalOpSetOnSecondRule": "Ställ in och/eller på den andra regeln. Det gäller alla regler.",
       "completeRuleFirst": "Slutför den aktuella regeln först.",
-      "linkSetupLocked": "Kan inte ändras när länken har skapats. Lägg till ett nytt länkfält i stället."
+      "linkSetupLocked": "Kan inte ändras när länken har skapats. Lägg till ett nytt länkfält i stället.",
+      "updateField": "Uppdatera fält",
+      "updatingField": "Uppdaterar fält",
+      "timeZone": "Tidszon",
+      "viewersLocalTime": "Varje tittares lokala tid",
+      "smartTextHelper": "Blockredigerare med bilder och tabeller, sökbar och filtrerbar",
+      "smartText": "Intelligent text",
+      "trackedFields": "Spårade fält",
+      "trackedFieldsHelper": "Lämna tomt för att spåra varje redigerbart fält",
+      "sortRecords": "Sortera poster",
+      "useDifferentDisplayField": "Använd ett annat visningsfält",
+      "urlFormula": "URL-formel",
+      "systemFieldTypeLocked": "Systemfält kan inte byta typ.",
+      "systemFieldLocked": "Systemfält kan inte ändras.",
+      "validEmailHelp": "En adress som namn{'@'}exempel.com: ett {'@'}, sedan en domän med en punkt. Kontrolleras varje gång ett värde läggs till eller redigeras; redan sparade värden kontrolleras inte igen.",
+      "validUrlHelp": "En webbadress som example.com eller https://example.com. Länkar med http, https, ftp, file, tel och mailto accepteras. Kontrolleras varje gång ett värde läggs till eller redigeras; redan sparade värden kontrolleras inte igen.",
+      "validPhoneHelp": "Ett mobilnummer från vilket land som helst. Mellanslag, bindestreck, punkter och parenteser ignoreras. Kontrolleras varje gång ett värde läggs till eller redigeras; redan sparade värden kontrolleras inte igen."
     },
     "appNoAiTitle": "Appar byggs med NocoAI",
     "appNoAiBody": "NocoAI är inte konfigurerat här, så den här appen kan inte byggas än. Du kan ändå göra en klassisk app utifrån dina vyer.",
@@ -7481,7 +7560,11 @@
     "editAppUrl": "Redigera appens URL",
     "buildStepsLookedAt": "Granskade {count} skärm på dator och telefon | Granskade {count} skärmar på dator och telefon",
     "appFirstLook": "Första intrycket, från byggarens egen kontroll. Direktförhandsvisningen öppnas när bygget är klart.",
-    "appFirstBuildHint": "Ett första bygge tar oftast 10 till 15 minuter."
+    "appFirstBuildHint": "Ett första bygge tar oftast 10 till 15 minuter.",
+    "railClassicApps": "Klassiska appar",
+    "holidayDecorations": "Helgdekorationer",
+    "hideHolidayDecorations": "Dölj helgdekorationer",
+    "showHolidayDecorations": "Visa helgdekorationer"
   },
   "activity": {
     "useTemplate": "Använd mall",
@@ -8366,7 +8449,55 @@
       "hideThinking": "Dölj tänkande",
       "approveAllTools": "Godkänn alla",
       "denyAllTools": "Neka alla",
-      "pendingApprovalCount": "{count} åtgärd kräver godkännande | {count} åtgärder kräver godkännande"
+      "pendingApprovalCount": "{count} åtgärd kräver godkännande | {count} åtgärder kräver godkännande",
+      "allowTool": "Tillåt",
+      "approval": {
+        "approveAll": "Godkänn alla {count}",
+        "goesLive": "Går live",
+        "agentLive": "Gäller varje chatt och körning från och med nu",
+        "agentNew": "Körs av sig själv när den har skapats",
+        "gone": "Borttagen för gott. Den kan inte återställas från papperskorgen.",
+        "access": "Åtkomst",
+        "codingMode": "Arbetar med GitHub-repositorier på sin egen maskin och öppnar pull requests",
+        "counts": {
+          "records": "post | poster",
+          "views": "vy | vyer",
+          "fields": "fält | fält",
+          "widgets": "widget | widgetar",
+          "pages": "sida | sidor"
+        },
+        "accessKey": {
+          "write_records": "Ändra poster",
+          "documents": "Läsa dokument",
+          "web": "Söka på webben"
+        },
+        "delivery": {
+          "email": "Mejlar dig det den hittar",
+          "slack": "Publicerar det den hittar i Slack {channel}"
+        },
+        "action": {
+          "deleteTable": "Ta bort tabell",
+          "deleteField": "Ta bort fält",
+          "deleteView": "Ta bort vy",
+          "deleteRecords": "Ta bort post | Ta bort {count} poster",
+          "deleteDashboard": "Ta bort dashboard",
+          "deleteWidget": "Ta bort widget",
+          "deleteDocument": "Ta bort dokument",
+          "deleteInterface": "Ta bort gränssnitt",
+          "deleteInterfacePage": "Ta bort sida",
+          "publishWorkflow": "Publicera",
+          "editAgent": "Tillämpa ändringar",
+          "buildAgent": "Skapa agent"
+        },
+        "heading": {
+          "deleteField": "Ta bort fält",
+          "deleteDashboard": "Ta bort dashboard",
+          "deleteDocument": "Ta bort dokument",
+          "deleteInterface": "Ta bort gränssnitt",
+          "deleteInterfacePage": "Ta bort gränssnittssida",
+          "buildAgent": "Skapa {title}"
+        }
+      }
     },
     "autoNumberFieldInfo": "Numrerar nya poster i ordning. Skrivskyddad.",
     "selectAttachmentFieldDescription": "Vilket fält vill du ladda upp dessa filer till?",
@@ -9885,7 +10016,18 @@
     "skillPreviewUnavailable": "Det gick inte att läsa in SKILL.md för den här färdigheten.",
     "skillWebsiteInstallSoon": "Den här färdigheten publiceras på en egen webbplats. Installation från webbplatser kommer snart; färdigheter på GitHub går att installera redan i dag.",
     "invalidColumnSourceRemoved": "Ett fält som detta är beroende av har tagits bort eller ändrats. Redigera det här fältet för att åtgärda det, eller ta bort det.",
-    "workspaceSkillsEmpty": "Inga färdigheter är ännu installerade för den här arbetsytan."
+    "workspaceSkillsEmpty": "Inga färdigheter är ännu installerade för den här arbetsytan.",
+    "acceptOnlyValidEmail": "Endast giltiga e-postadresser",
+    "acceptOnlyValidURL": "Endast giltiga URL:er",
+    "acceptOnlyValidPhoneNumber": "Endast giltiga telefonnummer",
+    "agentFiles": {
+      "typeNotAllowed": "{names}: bifoga PDF-, Word-, Excel-, CSV-, text- eller bildfiler.",
+      "tooLarge": "{names}: varje fil får vara upp till {size} MB.",
+      "tooMany": "En agent kan ha upp till {max} filer."
+    },
+    "appGithubInstallUnavailable": "{provider}-synkronisering är inte uppsatt på den här servern. Den kräver en {provider} App-installation, och ingen är konfigurerad här.",
+    "agentCodeSubtitle": "Var den här agenten arbetar och hur den lämnar tillbaka arbetet till dig.",
+    "agentMachinesSubtitle": "Varje körning startar på en ny kopia av en maskin, så körningar stör aldrig varandra. Nya körningar använder standardmaskinen."
   },
   "trash": {
     "restore": "Återställ",

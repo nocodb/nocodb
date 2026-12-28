@@ -4685,7 +4685,9 @@
         "cancelled": "停止済み",
         "stoppedAppSuspended": "停止 — アプリが停止されています",
         "stoppedWorkspaceSuspended": "停止 — ワークスペースが停止されています",
-        "skipped": "スキップ"
+        "skipped": "スキップ",
+        "notRun": "未実行",
+        "notRunRecords": "未実行（{count} 件のレコード）"
       },
       "reason": "理由",
       "stepResult": {
@@ -4747,7 +4749,24 @@
         "loopExit": "完了時",
         "loopBodyHint": "アイテムごとに 1 回実行されます",
         "loopExitHint": "すべてのアイテムが完了した後に 1 回実行されます",
-        "itemOf": "{total} 件中 {current} 件目"
+        "itemOf": "{total} 件中 {current} 件目",
+        "workflowCompleted": {
+          "completed": "{workflow} が成功したとき",
+          "error": "{workflow} が失敗したとき",
+          "cancelled": "{workflow} がキャンセルされたとき",
+          "several": "{workflow} が終了したとき"
+        },
+        "replyWith": "{status} で応答",
+        "waitsForReply": "応答を最大 {seconds} 秒待ちます",
+        "repeatTimes": "{count} 回繰り返す | {count} 回繰り返す",
+        "repeatFrom": "{source} 回繰り返す",
+        "loopBodyCount": "毎回",
+        "loopBodyCountHint": "ループを 1 周するたびに 1 回実行されます",
+        "loopExitCountHint": "最後の周回のあとに 1 回だけ実行されます",
+        "routerBranches": "{n} 個の分岐 | {n} 個の分岐",
+        "routerBranchWhen": "{condition} のときに実行されます。ただし前の分岐が一致した場合を除きます",
+        "routerBranchWhenConditions": "条件が満たされたときに実行されます。ただし前の分岐が一致した場合を除きます",
+        "routerOtherwiseWhen": "どの分岐にも一致しないときに実行されます"
       },
       "stepStatus": {
         "testedSuccessfully": "正常にテストされました",
@@ -4902,7 +4921,51 @@
         "noRating": "レーティングなし",
         "stars": "{count} つ星 | {count} つ星"
       },
-      "respondNeedsWaitingWebhook": "トリガーが「別のワークフローから呼び出されたとき」、または「応答を待つ」を有効にした「Webhook を受信したとき」の場合のみ応答します。"
+      "respondNeedsWaitingWebhook": "トリガーが「別のワークフローから呼び出されたとき」、または「応答を待つ」を有効にした「Webhook を受信したとき」の場合のみ応答します。",
+      "skipReason": {
+        "selfTriggered": "このワークフロー自身の変更によってトリガーされたため、再実行されませんでした。",
+        "chainDepthExceeded": "連鎖の上限 {limit} に達しました。互いをトリガーするワークフローとエージェントは {limit} ステップで停止します。"
+      },
+      "runByUser": "実行者: {user}",
+      "workflowCompleted": {
+        "workflow": "ワークフロー",
+        "selectWorkflow": "ワークフローを選択",
+        "turnedOff": "オフ",
+        "whenItsRun": "実行されたとき",
+        "succeeds": "成功する",
+        "fails": "失敗する",
+        "cancelled": "キャンセルされる",
+        "inputsHint": "{workflow} のステップから、このワークフローで使う値を選んでください。ループ内のステップは一覧に出ません。項目ごとに結果が分かれるためです。",
+        "noTestedSteps": "ここで値を選べるように、{workflow} のステップをテストしてください。",
+        "inputPlaceholder": "もう一方のワークフローから値を選択",
+        "stepMissing": "{workflow} には「{step}」というステップがなくなったため、この入力は空になります。値を選び直してください。",
+        "stepInLoop": "「{step}」は {workflow} のループ内で実行されるため、渡せる値が 1 つに定まりません。ループの外のステップを選んでください。",
+        "issuesOnCard": "入力が存在しないステップを参照しています",
+        "inLoopOnCard": "入力がループ内のステップを参照しています",
+        "watchedMissing": "監視しているワークフローは、このベースにはもうありません。別のものを選んでください。",
+        "watchedMissingOnCard": "監視しているワークフローがなくなりました",
+        "duplicateName": "別の入力がすでにこの名前を使用しています",
+        "nameRequired": "この入力に名前を付けてください",
+        "publishInLoop": "{steps} を参照していますが、このバージョンではループ内で実行されるため、その入力は空になります。",
+        "publishTitle": "このあとに他のワークフローが実行されます",
+        "publishNote": "下のワークフローは、このワークフローの終了時に開始します。公開すると、受け取る内容が変わります。 | 下のワークフローは、このワークフローの終了時に開始します。公開すると、受け取る内容が変わります。",
+        "publishBreaks": "{steps} を参照していますが、このバージョンには存在しないため、その入力は空になります。"
+      },
+      "router": {
+        "branches": "分岐",
+        "firstMatchHint": "分岐は上から順に評価されます。条件が最初に一致したものが実行されます。",
+        "untitledBranch": "分岐 {n}",
+        "branchName": "分岐名",
+        "branchActions": "分岐の操作",
+        "addBranch": "分岐を追加",
+        "moveUp": "上へ移動",
+        "moveDown": "下へ移動",
+        "deleteBranch": "分岐を削除",
+        "deleteBranchTitle": "{title} を削除しますか？",
+        "deleteBranchBody": "この分岐内の {n} 個のステップも削除されます。 | この分岐内の {n} 個のステップも削除されます。",
+        "otherwise": "それ以外",
+        "otherwiseHint": "どの分岐にも一致しない場合に実行されます。空のままにすると、そこで終了します。"
+      }
     },
     "xAxis": "X軸",
     "yAxisLeft": "Y軸（左）",
@@ -7505,7 +7568,23 @@
       "kanbanFieldTypeLocked": "このフィールドはカンバンビューをグループ化しているため、ここでは変更できません。",
       "logicalOpSetOnSecondRule": "2 番目のルールで and/or を設定します。すべてのルールに適用されます。",
       "completeRuleFirst": "先に現在のルールを完成させてください。",
-      "linkSetupLocked": "リンクの作成後は変更できません。代わりに新しいリンクフィールドを追加してください。"
+      "linkSetupLocked": "リンクの作成後は変更できません。代わりに新しいリンクフィールドを追加してください。",
+      "updateField": "フィールドを更新",
+      "updatingField": "フィールドを更新しています",
+      "timeZone": "タイムゾーン",
+      "viewersLocalTime": "閲覧者それぞれの現地時刻",
+      "smartTextHelper": "画像と表を扱えるブロックエディタ。検索・絞り込みにも対応",
+      "smartText": "スマートテキスト",
+      "trackedFields": "追跡するフィールド",
+      "trackedFieldsHelper": "空のままにすると、編集可能なすべてのフィールドを追跡します",
+      "sortRecords": "レコードを並べ替え",
+      "useDifferentDisplayField": "別の表示フィールドを使用",
+      "urlFormula": "URL 数式",
+      "systemFieldTypeLocked": "システムフィールドの型は変更できません。",
+      "systemFieldLocked": "システムフィールドは変更できません。",
+      "validEmailHelp": "name{'@'}example.com のようなアドレス。{'@'} は 1 つだけで、そのあとにドットを含むドメインが続きます。値を追加・編集するたびに検査されます。保存済みの値は再検査されません。",
+      "validUrlHelp": "example.com や https://example.com のようなウェブアドレス。http、https、ftp、file、tel、mailto のリンクを使用できます。値を追加・編集するたびに検査されます。保存済みの値は再検査されません。",
+      "validPhoneHelp": "任意の国の携帯電話番号。スペース、ハイフン、ピリオド、括弧は無視されます。値を追加・編集するたびに検査されます。保存済みの値は再検査されません。"
     },
     "appNoAiTitle": "アプリは NocoAI でビルドされます",
     "appNoAiBody": "ここでは NocoAI が設定されていないため、このアプリはまだビルドできません。ビューからクラシックアプリを作成することはできます。",
@@ -7515,7 +7594,11 @@
     "editAppUrl": "アプリの URL を編集",
     "buildStepsLookedAt": "デスクトップとスマートフォンで {count} 画面を確認しました | デスクトップとスマートフォンで {count} 画面を確認しました",
     "appFirstLook": "ビルダー自身のチェックによる第一印象です。ビルドが完了するとライブプレビューが開きます。",
-    "appFirstBuildHint": "最初のビルドは通常 10〜15 分かかります。"
+    "appFirstBuildHint": "最初のビルドは通常 10〜15 分かかります。",
+    "railClassicApps": "クラシックアプリ",
+    "holidayDecorations": "ホリデー装飾",
+    "hideHolidayDecorations": "ホリデー装飾を非表示",
+    "showHolidayDecorations": "ホリデー装飾を表示"
   },
   "activity": {
     "useTemplate": "テンプレートを使用",
@@ -8400,7 +8483,55 @@
       "hideThinking": "思考を隠す",
       "approveAllTools": "すべて承認",
       "denyAllTools": "すべて拒否",
-      "pendingApprovalCount": "{count} アクションには承認が必要 | {count} アクションには承認が必要"
+      "pendingApprovalCount": "{count} アクションには承認が必要 | {count} アクションには承認が必要",
+      "allowTool": "許可",
+      "approval": {
+        "approveAll": "{count} 件すべてを承認",
+        "goesLive": "稼働を開始",
+        "agentLive": "今後のすべてのチャットと実行に適用されます",
+        "agentNew": "作成されると自動で実行されます",
+        "gone": "完全に削除されました。ごみ箱から復元することはできません。",
+        "access": "アクセス",
+        "codingMode": "専用のマシンで GitHub リポジトリを操作し、プルリクエストを作成します",
+        "counts": {
+          "records": "レコード | レコード",
+          "views": "ビュー | ビュー",
+          "fields": "フィールド | フィールド",
+          "widgets": "ウィジェット | ウィジェット",
+          "pages": "ページ | ページ"
+        },
+        "accessKey": {
+          "write_records": "レコードを変更する",
+          "documents": "ドキュメントを読む",
+          "web": "ウェブを検索する"
+        },
+        "delivery": {
+          "email": "見つけた内容をメールで送ります",
+          "slack": "見つけた内容を Slack {channel} に投稿します"
+        },
+        "action": {
+          "deleteTable": "テーブルを削除",
+          "deleteField": "フィールドを削除",
+          "deleteView": "ビューを削除",
+          "deleteRecords": "レコードを削除 | {count} 件のレコードを削除",
+          "deleteDashboard": "ダッシュボードを削除",
+          "deleteWidget": "ウィジェットを削除",
+          "deleteDocument": "ドキュメントを削除",
+          "deleteInterface": "インターフェースを削除",
+          "deleteInterfacePage": "ページを削除",
+          "publishWorkflow": "公開",
+          "editAgent": "変更を適用",
+          "buildAgent": "エージェントを作成"
+        },
+        "heading": {
+          "deleteField": "フィールドを削除",
+          "deleteDashboard": "ダッシュボードを削除",
+          "deleteDocument": "ドキュメントを削除",
+          "deleteInterface": "インターフェースを削除",
+          "deleteInterfacePage": "インターフェースページを削除",
+          "buildAgent": "{title} を作成"
+        }
+      }
     },
     "autoNumberFieldInfo": "新しいレコードに順番に番号を付けます。読み取り専用です。",
     "selectAttachmentFieldDescription": "これらのファイルをどのフィールドにアップロードしますか？",
@@ -9919,7 +10050,18 @@
     "skillPreviewUnavailable": "このスキルの SKILL.md を読み込めませんでした。",
     "skillWebsiteInstallSoon": "このスキルは独自のウェブサイトで公開されています。ウェブサイトからのインストールは近日対応予定です。 GitHub 上のスキルは今日からインストールできます。",
     "invalidColumnSourceRemoved": "このフィールドが依存しているフィールドが削除または変更されました。このフィールドを編集して修正するか、削除してください。",
-    "workspaceSkillsEmpty": "このワークスペースにはまだスキルがインストールされていません。"
+    "workspaceSkillsEmpty": "このワークスペースにはまだスキルがインストールされていません。",
+    "acceptOnlyValidEmail": "有効なメールアドレスのみ",
+    "acceptOnlyValidURL": "有効な URL のみ",
+    "acceptOnlyValidPhoneNumber": "有効な電話番号のみ",
+    "agentFiles": {
+      "typeNotAllowed": "{names}: PDF、Word、Excel、CSV、テキスト、画像のいずれかのファイルを添付してください。",
+      "tooLarge": "{names}: 各ファイルは {size} MB までです。",
+      "tooMany": "エージェントが持てるファイルは最大 {max} 件です。"
+    },
+    "appGithubInstallUnavailable": "このサーバーでは {provider} 同期が設定されていません。{provider} App のインストールが必要ですが、ここには構成されていません。",
+    "agentCodeSubtitle": "このエージェントがどこで作業し、どのように成果を返すか。",
+    "agentMachinesSubtitle": "各実行はマシンの新しいコピー上で開始するため、実行同士が干渉することはありません。新しい実行は既定のマシンを使用します。"
   },
   "trash": {
     "restore": "復元",

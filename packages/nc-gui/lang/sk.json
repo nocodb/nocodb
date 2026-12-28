@@ -4684,7 +4684,9 @@
         "cancelled": "Zastavené",
         "stoppedAppSuspended": "Zastavené — aplikácia pozastavená",
         "stoppedWorkspaceSuspended": "Zastavené — pracovný priestor pozastavený",
-        "skipped": "Preskočené"
+        "skipped": "Preskočené",
+        "notRun": "Nespustené",
+        "notRunRecords": "Nespustené ({count} záznamov)"
       },
       "reason": "Dôvod",
       "stepResult": {
@@ -4746,7 +4748,24 @@
         "loopExit": "Po dokončení",
         "loopBodyHint": "Spustí sa raz pre každú položku",
         "loopExitHint": "Spustí sa raz, keď budú všetky položky hotové",
-        "itemOf": "Položka {current} z {total}"
+        "itemOf": "Položka {current} z {total}",
+        "workflowCompleted": {
+          "completed": "Keď {workflow} uspeje",
+          "error": "Keď {workflow} zlyhá",
+          "cancelled": "Keď je {workflow} zrušený",
+          "several": "Keď sa {workflow} skončí"
+        },
+        "replyWith": "Odpovedať {status}",
+        "waitsForReply": "Čaká na odpoveď až {seconds} s",
+        "repeatTimes": "Opakovať {count} krát | Opakovať {count} krát",
+        "repeatFrom": "Opakovať {source} krát",
+        "loopBodyCount": "Zakaždým",
+        "loopBodyCountHint": "Spustí sa raz pri každom prechode slučkou",
+        "loopExitCountHint": "Spustí sa raz, po poslednom prechode",
+        "routerBranches": "{n} vetva | {n} vetiev",
+        "routerBranchWhen": "Spustí sa, keď {condition}, pokiaľ sa nezhodovala skoršia vetva",
+        "routerBranchWhenConditions": "Spustí sa, keď sú splnené jej podmienky, pokiaľ sa nezhodovala skoršia vetva",
+        "routerOtherwiseWhen": "Spustí sa, keď sa nezhoduje žiadna vetva"
       },
       "stepStatus": {
         "testedSuccessfully": "Úspešne otestované",
@@ -4901,7 +4920,51 @@
         "noRating": "Bez hodnotenia",
         "stars": "{count} hviezdička | {count} hviezdičiek"
       },
-      "respondNeedsWaitingWebhook": "Odpovedá iba vtedy, keď je spúšťačom „Pri vyvolaní iným workflow“ alebo „Pri prijatí webhooku“ so zapnutou možnosťou „Čakať na odpoveď“."
+      "respondNeedsWaitingWebhook": "Odpovedá iba vtedy, keď je spúšťačom „Pri vyvolaní iným workflow“ alebo „Pri prijatí webhooku“ so zapnutou možnosťou „Čakať na odpoveď“.",
+      "skipReason": {
+        "selfTriggered": "Spustené vlastnou zmenou tohto pracovného postupu, takže sa nespustil znova.",
+        "chainDepthExceeded": "Dosiahnutý limit reťazca {limit}: pracovné postupy a agenti, ktorí sa navzájom spúšťajú, sa zastavia po {limit} krokoch."
+      },
+      "runByUser": "Spustil {user}",
+      "workflowCompleted": {
+        "workflow": "Pracovný postup",
+        "selectWorkflow": "Vyberte pracovný postup",
+        "turnedOff": "Vypnuté",
+        "whenItsRun": "Keď je spustený",
+        "succeeds": "Uspeje",
+        "fails": "Zlyhá",
+        "cancelled": "Je zrušený",
+        "inputsHint": "Vyberte hodnoty z krokov {workflow}, ktoré chcete použiť v tomto pracovnom postupe. Kroky vnútri slučky nie sú uvedené: majú výsledok pre každú položku.",
+        "noTestedSteps": "Otestujte kroky {workflow}, aby ste tu mohli vybrať ich hodnoty.",
+        "inputPlaceholder": "Vyberte hodnotu z druhého pracovného postupu",
+        "stepMissing": "{workflow} už nemá krok s názvom „{step}“, takže tento vstup bude prázdny. Vyberte hodnotu znova.",
+        "stepInLoop": "„{step}“ beží vnútri slučky v {workflow}, takže nemá jedinú hodnotu na odovzdanie. Vyberte krok mimo slučky.",
+        "issuesOnCard": "Vstup číta krok, ktorý neexistuje",
+        "inLoopOnCard": "Vstup číta krok vnútri slučky",
+        "watchedMissing": "Pracovný postup, ktorý sleduje, už v tejto báze nie je. Vyberte iný.",
+        "watchedMissingOnCard": "Pracovný postup, ktorý sleduje, zmizol",
+        "duplicateName": "Iný vstup už má tento názov",
+        "nameRequired": "Pomenujte tento vstup",
+        "publishInLoop": "Číta {steps}, ktorý v tejto verzii beží vnútri slučky, takže tento vstup bude prázdny.",
+        "publishTitle": "Po tomto sa spustia ďalšie pracovné postupy",
+        "publishNote": "Pracovný postup nižšie sa spustí, keď sa tento skončí. Publikovanie zmení to, čo dostane. | Pracovné postupy nižšie sa spustia, keď sa tento skončí. Publikovanie zmení to, čo dostanú.",
+        "publishBreaks": "Číta {steps}, ktoré táto verzia nemá, takže tento vstup bude prázdny."
+      },
+      "router": {
+        "branches": "Vetvy",
+        "firstMatchHint": "Vetvy sa kontrolujú zhora nadol. Spustí sa prvá, ktorej podmienky sa zhodujú.",
+        "untitledBranch": "Vetva {n}",
+        "branchName": "Názov vetvy",
+        "branchActions": "Akcie vetvy",
+        "addBranch": "Pridať vetvu",
+        "moveUp": "Posunúť nahor",
+        "moveDown": "Posunúť nadol",
+        "deleteBranch": "Odstrániť vetvu",
+        "deleteBranchTitle": "Odstrániť {title}?",
+        "deleteBranchBody": "{n} krok v tejto vetve sa tiež odstráni. | {n} krokov v tejto vetve sa tiež odstráni.",
+        "otherwise": "Inak",
+        "otherwiseHint": "Spustí sa, keď sa nezhoduje žiadna vetva. Nechajte prázdne, aby sa tým skončilo."
+      }
     },
     "xAxis": "Os X",
     "yAxisLeft": "Os Y (vľavo)",
@@ -7481,7 +7544,23 @@
       "kanbanFieldTypeLocked": "Toto pole zoskupuje zobrazenie Kanban a nedá sa tu zmeniť.",
       "logicalOpSetOnSecondRule": "Nastavte a/alebo pri druhom pravidle. Platí pre všetky pravidlá.",
       "completeRuleFirst": "Najprv dokončite aktuálne pravidlo.",
-      "linkSetupLocked": "Po vytvorení väzby sa to už nedá zmeniť. Pridajte namiesto toho nové pole väzby."
+      "linkSetupLocked": "Po vytvorení väzby sa to už nedá zmeniť. Pridajte namiesto toho nové pole väzby.",
+      "updateField": "Aktualizovať pole",
+      "updatingField": "Aktualizácia poľa",
+      "timeZone": "Časové pásmo",
+      "viewersLocalTime": "Miestny čas každého diváka",
+      "smartTextHelper": "Blokový editor s obrázkami a tabuľkami, s vyhľadávaním a filtrovaním",
+      "smartText": "Inteligentný text",
+      "trackedFields": "Sledované polia",
+      "trackedFieldsHelper": "Nechajte prázdne, ak chcete sledovať každé upraviteľné pole",
+      "sortRecords": "Zoradiť záznamy",
+      "useDifferentDisplayField": "Použiť iné zobrazované pole",
+      "urlFormula": "Vzorec URL",
+      "systemFieldTypeLocked": "Systémové polia nemôžu zmeniť typ.",
+      "systemFieldLocked": "Systémové polia sa nedajú zmeniť.",
+      "validEmailHelp": "Adresa ako meno{'@'}priklad.sk: jeden {'@'}, potom doména s bodkou. Kontroluje sa pri každom pridaní alebo úprave hodnoty; už uložené hodnoty sa znova nekontrolujú.",
+      "validUrlHelp": "Webová adresa ako example.com alebo https://example.com. Prijímajú sa odkazy http, https, ftp, file, tel a mailto. Kontroluje sa pri každom pridaní alebo úprave hodnoty; už uložené hodnoty sa znova nekontrolujú.",
+      "validPhoneHelp": "Mobilné číslo z ľubovoľnej krajiny. Medzery, pomlčky, bodky a zátvorky sa ignorujú. Kontroluje sa pri každom pridaní alebo úprave hodnoty; už uložené hodnoty sa znova nekontrolujú."
     },
     "appNoAiTitle": "Aplikácie sa zostavujú pomocou NocoAI",
     "appNoAiBody": "NocoAI tu nie je nastavené, takže túto aplikáciu zatiaľ nemožno zostaviť. Aj tak môžete vytvoriť klasickú aplikáciu zo svojich zobrazení.",
@@ -7491,7 +7570,11 @@
     "editAppUrl": "Upraviť URL aplikácie",
     "buildStepsLookedAt": "Skontrolovaná {count} obrazovka na počítači a telefóne | Skontrolovaných {count} obrazoviek na počítači a telefóne",
     "appFirstLook": "Prvý pohľad z vlastnej kontroly zostavovača. Živý náhľad sa otvorí, keď sa zostavenie dokončí.",
-    "appFirstBuildHint": "Prvé zostavenie zvyčajne trvá 10 až 15 minút."
+    "appFirstBuildHint": "Prvé zostavenie zvyčajne trvá 10 až 15 minút.",
+    "railClassicApps": "Klasické aplikácie",
+    "holidayDecorations": "Sviatočná výzdoba",
+    "hideHolidayDecorations": "Skryť sviatočnú výzdobu",
+    "showHolidayDecorations": "Zobraziť sviatočnú výzdobu"
   },
   "activity": {
     "useTemplate": "Use template",
@@ -8376,7 +8459,55 @@
       "hideThinking": "Hide thinking",
       "approveAllTools": "Approve All",
       "denyAllTools": "Deny All",
-      "pendingApprovalCount": "{count} action requires approval | {count} actions require approval"
+      "pendingApprovalCount": "{count} action requires approval | {count} actions require approval",
+      "allowTool": "Povoliť",
+      "approval": {
+        "approveAll": "Schváliť všetkých {count}",
+        "goesLive": "Ide do prevádzky",
+        "agentLive": "Odteraz platí pre každý chat aj každé spustenie",
+        "agentNew": "Po vytvorení beží sám",
+        "gone": "Odstránené navždy. Nedá sa to obnoviť z koša.",
+        "access": "Prístup",
+        "codingMode": "Pracuje na repozitároch GitHub na vlastnom stroji a otvára pull requesty",
+        "counts": {
+          "records": "záznam | záznamy",
+          "views": "zobrazenie | zobrazenia",
+          "fields": "pole | polia",
+          "widgets": "widget | widgety",
+          "pages": "stránka | stránky"
+        },
+        "accessKey": {
+          "write_records": "Meniť záznamy",
+          "documents": "Čítať dokumenty",
+          "web": "Hľadať na webe"
+        },
+        "delivery": {
+          "email": "Pošle vám e-mailom, čo nájde",
+          "slack": "Zverejní na Slack {channel}, čo nájde"
+        },
+        "action": {
+          "deleteTable": "Odstrániť tabuľku",
+          "deleteField": "Odstrániť pole",
+          "deleteView": "Odstrániť zobrazenie",
+          "deleteRecords": "Odstrániť záznam | Odstrániť {count} záznamov",
+          "deleteDashboard": "Odstrániť prehľad",
+          "deleteWidget": "Odstrániť widget",
+          "deleteDocument": "Odstrániť dokument",
+          "deleteInterface": "Odstrániť rozhranie",
+          "deleteInterfacePage": "Odstrániť stránku",
+          "publishWorkflow": "Publikovať",
+          "editAgent": "Použiť zmeny",
+          "buildAgent": "Vytvoriť agenta"
+        },
+        "heading": {
+          "deleteField": "Odstrániť pole",
+          "deleteDashboard": "Odstrániť prehľad",
+          "deleteDocument": "Odstrániť dokument",
+          "deleteInterface": "Odstrániť rozhranie",
+          "deleteInterfacePage": "Odstrániť stránku rozhrania",
+          "buildAgent": "Vytvoriť {title}"
+        }
+      }
     },
     "autoNumberFieldInfo": "Čísluje nové záznamy po poradí. Len na čítanie.",
     "selectAttachmentFieldDescription": "Which field would you like to upload these files to?",
@@ -9895,7 +10026,18 @@
     "skillPreviewUnavailable": "Súbor SKILL.md tejto zručnosti sa nepodarilo načítať.",
     "skillWebsiteInstallSoon": "Táto zručnosť je publikovaná na vlastnej webovej stránke. Inštalácia z webových stránok príde čoskoro; zručnosti na GitHub možno inštalovať už dnes.",
     "invalidColumnSourceRemoved": "Pole, od ktorého toto závisí, bolo odstránené alebo zmenené. Opravte to úpravou tohto poľa, alebo ho odstráňte.",
-    "workspaceSkillsEmpty": "Pre tento pracovný priestor zatiaľ nie sú nainštalované žiadne zručnosti."
+    "workspaceSkillsEmpty": "Pre tento pracovný priestor zatiaľ nie sú nainštalované žiadne zručnosti.",
+    "acceptOnlyValidEmail": "Iba platné e-maily",
+    "acceptOnlyValidURL": "Iba platné adresy URL",
+    "acceptOnlyValidPhoneNumber": "Iba platné telefónne čísla",
+    "agentFiles": {
+      "typeNotAllowed": "{names}: priložte súbory PDF, Word, Excel, CSV, textové alebo obrázkové.",
+      "tooLarge": "{names}: každý súbor môže mať až {size} MB.",
+      "tooMany": "Agent môže mať až {max} súborov."
+    },
+    "appGithubInstallUnavailable": "Synchronizácia {provider} nie je na tomto serveri nastavená. Vyžaduje inštaláciu aplikácie {provider} a žiadna tu nie je nakonfigurovaná.",
+    "agentCodeSubtitle": "Kde tento agent pracuje a ako vám prácu odovzdáva späť.",
+    "agentMachinesSubtitle": "Každé spustenie sa začína na čerstvej kópii stroja, takže si spustenia nikdy neprekážajú. Nové spustenia používajú predvolený stroj."
   },
   "trash": {
     "restore": "Restore",

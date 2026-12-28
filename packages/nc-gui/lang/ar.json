@@ -4686,7 +4686,9 @@
         "cancelled": "متوقف",
         "stoppedAppSuspended": "متوقف — التطبيق معلّق",
         "stoppedWorkspaceSuspended": "متوقف — مساحة العمل معلّقة",
-        "skipped": "تم التخطي"
+        "skipped": "تم التخطي",
+        "notRun": "لم يعمل",
+        "notRunRecords": "لم يعمل ({count} سجل)"
       },
       "reason": "السبب",
       "stepResult": {
@@ -4748,7 +4750,24 @@
         "loopExit": "عند الانتهاء",
         "loopBodyHint": "يُنفَّذ مرة واحدة لكل عنصر",
         "loopExitHint": "يُنفَّذ مرة واحدة، بعد انتهاء كل العناصر",
-        "itemOf": "العنصر {current} من {total}"
+        "itemOf": "العنصر {current} من {total}",
+        "workflowCompleted": {
+          "completed": "عند نجاح {workflow}",
+          "error": "عند فشل {workflow}",
+          "cancelled": "عند إلغاء {workflow}",
+          "several": "عند انتهاء {workflow}"
+        },
+        "replyWith": "الرد {status}",
+        "waitsForReply": "ينتظر ردًا حتى {seconds} ثانية",
+        "repeatTimes": "كرر {count} مرة | كرر {count} مرة",
+        "repeatFrom": "كرر {source} مرة",
+        "loopBodyCount": "في كل مرة",
+        "loopBodyCountHint": "يعمل مرة واحدة في كل دورة من الحلقة",
+        "loopExitCountHint": "يعمل مرة واحدة، بعد الدورة الأخيرة",
+        "routerBranches": "{n} فرع | {n} فروع",
+        "routerBranchWhen": "يعمل عندما {condition}، ما لم يتطابق فرع سابق",
+        "routerBranchWhenConditions": "يعمل عندما تتحقق شروطه، ما لم يتطابق فرع سابق",
+        "routerOtherwiseWhen": "يعمل عندما لا يتطابق أي فرع"
       },
       "stepStatus": {
         "testedSuccessfully": "تم الاختبار بنجاح",
@@ -4903,7 +4922,51 @@
         "noRating": "بدون تقييم",
         "stars": "{count} نجمة | {count} نجوم"
       },
-      "respondNeedsWaitingWebhook": "يرد فقط عندما يكون المشغل «عند الاستدعاء من سير عمل آخر»، أو «عند استلام خطاف ويب» مع تفعيل «انتظار الرد»."
+      "respondNeedsWaitingWebhook": "يرد فقط عندما يكون المشغل «عند الاستدعاء من سير عمل آخر»، أو «عند استلام خطاف ويب» مع تفعيل «انتظار الرد».",
+      "skipReason": {
+        "selfTriggered": "تم تشغيله بسبب تغيير مسار العمل نفسه، لذلك لم يعمل مرة أخرى.",
+        "chainDepthExceeded": "تم بلوغ حد السلسلة {limit}: تتوقف مسارات العمل والوكلاء الذين يشغّل بعضهم بعضًا بعد {limit} خطوة."
+      },
+      "runByUser": "شغّله {user}",
+      "workflowCompleted": {
+        "workflow": "مسار العمل",
+        "selectWorkflow": "اختر مسار عمل",
+        "turnedOff": "مُعطَّل",
+        "whenItsRun": "عند تشغيله",
+        "succeeds": "ينجح",
+        "fails": "يفشل",
+        "cancelled": "يتم إلغاؤه",
+        "inputsHint": "اختر قيمًا من خطوات {workflow} لاستخدامها في مسار العمل هذا. الخطوات داخل الحلقة غير مدرجة: لها نتيجة لكل عنصر.",
+        "noTestedSteps": "اختبر خطوات {workflow} لاختيار قيمها هنا.",
+        "inputPlaceholder": "اختر قيمة من مسار العمل الآخر",
+        "stepMissing": "لم يعد في {workflow} خطوة باسم «{step}»، لذلك سيكون هذا المُدخل فارغًا. اختر القيمة مرة أخرى.",
+        "stepInLoop": "«{step}» يعمل داخل حلقة في {workflow}، لذلك ليس له قيمة واحدة لتمريرها. اختر خطوة خارج الحلقة.",
+        "issuesOnCard": "مُدخل يقرأ خطوة غير موجودة",
+        "inLoopOnCard": "مُدخل يقرأ خطوة داخل حلقة",
+        "watchedMissing": "مسار العمل الذي يراقبه لم يعد في هذه القاعدة. اختر واحدًا آخر.",
+        "watchedMissingOnCard": "مسار العمل الذي يراقبه اختفى",
+        "duplicateName": "يوجد مُدخل آخر بهذا الاسم بالفعل",
+        "nameRequired": "امنح هذا المُدخل اسمًا",
+        "publishInLoop": "يقرأ {steps}، وهو يعمل داخل حلقة في هذا الإصدار، لذلك سيكون هذا المُدخل فارغًا.",
+        "publishTitle": "تعمل مسارات عمل أخرى بعد هذا",
+        "publishNote": "يبدأ مسار العمل أدناه عند انتهاء هذا. النشر يغيّر ما يتلقاه. | تبدأ مسارات العمل أدناه عند انتهاء هذا. النشر يغيّر ما تتلقاه.",
+        "publishBreaks": "يقرأ {steps}، وهو غير موجود في هذا الإصدار، لذلك سيكون هذا المُدخل فارغًا."
+      },
+      "router": {
+        "branches": "الفروع",
+        "firstMatchHint": "يتم فحص الفروع من الأعلى إلى الأسفل. يعمل أول فرع تتطابق شروطه.",
+        "untitledBranch": "الفرع {n}",
+        "branchName": "اسم الفرع",
+        "branchActions": "إجراءات الفرع",
+        "addBranch": "إضافة فرع",
+        "moveUp": "تحريك لأعلى",
+        "moveDown": "تحريك لأسفل",
+        "deleteBranch": "حذف الفرع",
+        "deleteBranchTitle": "حذف {title}؟",
+        "deleteBranchBody": "يتم حذف {n} خطوة في هذا الفرع أيضًا. | يتم حذف {n} خطوات في هذا الفرع أيضًا.",
+        "otherwise": "وإلا",
+        "otherwiseHint": "يعمل عندما لا يتطابق أي فرع. اتركه فارغًا للتوقف عند هذا الحد."
+      }
     },
     "xAxis": "المحور السيني",
     "yAxisLeft": "المحور الصادي (يسار)",
@@ -7499,7 +7562,23 @@
       "kanbanFieldTypeLocked": "يجمّع هذا الحقل عرض كانبان ولا يمكن تغييره هنا.",
       "logicalOpSetOnSecondRule": "اضبط «و/أو» في القاعدة الثانية. تنطبق على جميع القواعد.",
       "completeRuleFirst": "أكمل القاعدة الحالية أولًا.",
-      "linkSetupLocked": "لا يمكن التغيير بعد إنشاء الرابط. أضف حقل ربط جديدًا بدلًا من ذلك."
+      "linkSetupLocked": "لا يمكن التغيير بعد إنشاء الرابط. أضف حقل ربط جديدًا بدلًا من ذلك.",
+      "updateField": "تحديث الحقل",
+      "updatingField": "جارٍ تحديث الحقل",
+      "timeZone": "المنطقة الزمنية",
+      "viewersLocalTime": "التوقيت المحلي لكل مشاهد",
+      "smartTextHelper": "محرر كتل يدعم الصور والجداول، قابل للبحث والتصفية",
+      "smartText": "نص ذكي",
+      "trackedFields": "الحقول المتتبَّعة",
+      "trackedFieldsHelper": "اتركه فارغًا لتتبّع كل حقل قابل للتحرير",
+      "sortRecords": "ترتيب السجلات",
+      "useDifferentDisplayField": "استخدام حقل عرض آخر",
+      "urlFormula": "صيغة URL",
+      "systemFieldTypeLocked": "لا يمكن تغيير نوع حقول النظام.",
+      "systemFieldLocked": "لا يمكن تغيير حقول النظام.",
+      "validEmailHelp": "عنوان مثل name{'@'}example.com: علامة {'@'} واحدة، ثم نطاق يحتوي على نقطة. يتم التحقق عند كل إضافة أو تعديل لقيمة؛ القيم المحفوظة مسبقًا لا يُعاد التحقق منها.",
+      "validUrlHelp": "عنوان ويب مثل example.com أو https://example.com. تُقبل روابط http، https، ftp، file، tel، mailto. يتم التحقق عند كل إضافة أو تعديل لقيمة؛ القيم المحفوظة مسبقًا لا يُعاد التحقق منها.",
+      "validPhoneHelp": "رقم هاتف محمول من أي دولة. يتم تجاهل المسافات والشرطات والنقاط والأقواس. يتم التحقق عند كل إضافة أو تعديل لقيمة؛ القيم المحفوظة مسبقًا لا يُعاد التحقق منها."
     },
     "appNoAiTitle": "تُبنى التطبيقات باستخدام NocoAI",
     "appNoAiBody": "لم يُضبط NocoAI هنا، لذا لا يمكن بناء هذا التطبيق بعد. لا يزال بإمكانك إنشاء تطبيق كلاسيكي من طرق العرض لديك.",
@@ -7509,7 +7588,11 @@
     "editAppUrl": "تعديل عنوان URL للتطبيق",
     "buildStepsLookedAt": "تمت مراجعة {count} شاشة على سطح المكتب والهاتف | تمت مراجعة {count} شاشة على سطح المكتب والهاتف",
     "appFirstLook": "نظرة أولى من فحص أداة البناء نفسها. تُفتح المعاينة المباشرة عند انتهاء البناء.",
-    "appFirstBuildHint": "يستغرق أول بناء عادةً من 10 إلى 15 دقيقة."
+    "appFirstBuildHint": "يستغرق أول بناء عادةً من 10 إلى 15 دقيقة.",
+    "railClassicApps": "التطبيقات الكلاسيكية",
+    "holidayDecorations": "زينة الأعياد",
+    "hideHolidayDecorations": "إخفاء زينة الأعياد",
+    "showHolidayDecorations": "إظهار زينة الأعياد"
   },
   "activity": {
     "useTemplate": "استخدام القالب",
@@ -8394,7 +8477,55 @@
       "hideThinking": "إخفاء التفكير",
       "approveAllTools": "الموافقة على الكل",
       "denyAllTools": "رفض الكل",
-      "pendingApprovalCount": "{count} الإجراء يتطلب الموافقة | {count} الإجراءات تتطلب الموافقة الإجراءات تتطلب الموافقة"
+      "pendingApprovalCount": "{count} الإجراء يتطلب الموافقة | {count} الإجراءات تتطلب الموافقة الإجراءات تتطلب الموافقة",
+      "allowTool": "السماح",
+      "approval": {
+        "approveAll": "الموافقة على كل الـ {count}",
+        "goesLive": "يدخل حيز التشغيل",
+        "agentLive": "ينطبق على كل محادثة وكل عملية تشغيل من الآن فصاعدًا",
+        "agentNew": "يعمل من تلقاء نفسه بمجرد إنشائه",
+        "gone": "تم الحذف نهائيًا. لا يمكن استعادته من سلة المهملات.",
+        "access": "الوصول",
+        "codingMode": "يعمل على مستودعات GitHub على جهازه الخاص ويفتح طلبات سحب",
+        "counts": {
+          "records": "سجل | سجلات",
+          "views": "عرض | عروض",
+          "fields": "حقل | حقول",
+          "widgets": "عنصر واجهة | عناصر واجهة",
+          "pages": "صفحة | صفحات"
+        },
+        "accessKey": {
+          "write_records": "تغيير السجلات",
+          "documents": "قراءة المستندات",
+          "web": "البحث في الويب"
+        },
+        "delivery": {
+          "email": "يرسل إليك بالبريد الإلكتروني ما يجده",
+          "slack": "ينشر ما يجده في Slack {channel}"
+        },
+        "action": {
+          "deleteTable": "حذف الجدول",
+          "deleteField": "حذف الحقل",
+          "deleteView": "حذف العرض",
+          "deleteRecords": "حذف السجل | حذف {count} سجل",
+          "deleteDashboard": "حذف لوحة المعلومات",
+          "deleteWidget": "حذف عنصر الواجهة",
+          "deleteDocument": "حذف المستند",
+          "deleteInterface": "حذف الواجهة",
+          "deleteInterfacePage": "حذف الصفحة",
+          "publishWorkflow": "نشر",
+          "editAgent": "تطبيق التغييرات",
+          "buildAgent": "إنشاء وكيل"
+        },
+        "heading": {
+          "deleteField": "حذف الحقل",
+          "deleteDashboard": "حذف لوحة المعلومات",
+          "deleteDocument": "حذف المستند",
+          "deleteInterface": "حذف الواجهة",
+          "deleteInterfacePage": "حذف صفحة الواجهة",
+          "buildAgent": "إنشاء {title}"
+        }
+      }
     },
     "autoNumberFieldInfo": "يرقّم السجلات الجديدة بالترتيب. للقراءة فقط.",
     "selectAttachmentFieldDescription": "ما الحقل الذي ترغب في تحميل هذه الملفات إلى؟",
@@ -9913,7 +10044,18 @@
     "skillPreviewUnavailable": "تعذّر تحميل ملف SKILL.md لهذه المهارة.",
     "skillWebsiteInstallSoon": "تُنشر هذه المهارة على موقعها الخاص. التثبيت من المواقع قادم قريبًا؛ أما المهارات الموجودة على GitHub فيمكن تثبيتها اليوم.",
     "invalidColumnSourceRemoved": "حقل يعتمد عليه هذا الحقل تمت إزالته أو تغييره. حرّر هذا الحقل لإصلاحه، أو احذفه.",
-    "workspaceSkillsEmpty": "لم تُثبَّت أي مهارات لمساحة العمل هذه بعد."
+    "workspaceSkillsEmpty": "لم تُثبَّت أي مهارات لمساحة العمل هذه بعد.",
+    "acceptOnlyValidEmail": "رسائل بريد إلكتروني صالحة فقط",
+    "acceptOnlyValidURL": "عناوين URL صالحة فقط",
+    "acceptOnlyValidPhoneNumber": "أرقام هواتف صالحة فقط",
+    "agentFiles": {
+      "typeNotAllowed": "{names}: أرفق ملفات PDF أو Word أو Excel أو CSV أو نصية أو صورًا.",
+      "tooLarge": "{names}: يمكن أن يصل حجم كل ملف إلى {size} ميجابايت.",
+      "tooMany": "يمكن أن يحتوي الوكيل على {max} ملف كحد أقصى."
+    },
+    "appGithubInstallUnavailable": "مزامنة {provider} غير معدّة على هذا الخادم. تتطلب تثبيت {provider} App، ولا يوجد أي تثبيت مُهيّأ هنا.",
+    "agentCodeSubtitle": "أين يعمل هذا الوكيل وكيف يسلّمك العمل.",
+    "agentMachinesSubtitle": "تبدأ كل عملية تشغيل على نسخة جديدة من جهاز، حتى لا تتعارض عمليات التشغيل أبدًا. تستخدم عمليات التشغيل الجديدة الجهاز الافتراضي."
   },
   "trash": {
     "restore": "إستعادة",

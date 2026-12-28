@@ -4686,7 +4686,9 @@
         "cancelled": "Leállítva",
         "stoppedAppSuspended": "Leállítva — az alkalmazás felfüggesztve",
         "stoppedWorkspaceSuspended": "Leállítva — a munkaterület felfüggesztve",
-        "skipped": "Kihagyva"
+        "skipped": "Kihagyva",
+        "notRun": "Nem futott le",
+        "notRunRecords": "Nem futott le ({count} rekord)"
       },
       "reason": "Indok",
       "stepResult": {
@@ -4748,7 +4750,24 @@
         "loopExit": "Ha kész",
         "loopBodyHint": "Minden elemnél egyszer fut le",
         "loopExitHint": "Egyszer fut le, miután minden elem elkészült",
-        "itemOf": "{current}. elem a(z) {total} közül"
+        "itemOf": "{current}. elem a(z) {total} közül",
+        "workflowCompleted": {
+          "completed": "Amikor a(z) {workflow} sikerrel jár",
+          "error": "Amikor a(z) {workflow} meghiúsul",
+          "cancelled": "Amikor a(z) {workflow} megszakad",
+          "several": "Amikor a(z) {workflow} véget ér"
+        },
+        "replyWith": "Válasz: {status}",
+        "waitsForReply": "Legfeljebb {seconds} másodpercig vár válaszra",
+        "repeatTimes": "Ismétlés {count} alkalommal | Ismétlés {count} alkalommal",
+        "repeatFrom": "Ismétlés {source} alkalommal",
+        "loopBodyCount": "Minden alkalommal",
+        "loopBodyCountHint": "A ciklus minden körében egyszer fut le",
+        "loopExitCountHint": "Egyszer fut le, az utolsó kör után",
+        "routerBranches": "{n} ág | {n} ág",
+        "routerBranchWhen": "Akkor fut, ha {condition}, kivéve, ha egy korábbi ág már illeszkedett",
+        "routerBranchWhenConditions": "Akkor fut, ha a feltételei teljesülnek, kivéve, ha egy korábbi ág már illeszkedett",
+        "routerOtherwiseWhen": "Akkor fut, ha egyetlen ág sem illeszkedik"
       },
       "stepStatus": {
         "testedSuccessfully": "Sikeresen tesztelve",
@@ -4903,7 +4922,51 @@
         "noRating": "Nincs értékelés",
         "stars": "{count} csillag | {count} csillag"
       },
-      "respondNeedsWaitingWebhook": "Csak akkor válaszol, ha a trigger „Amikor egy másik munkafolyamat meghívja”, vagy „Amikor webhook érkezik” bekapcsolt „Válaszra várás” beállítással."
+      "respondNeedsWaitingWebhook": "Csak akkor válaszol, ha a trigger „Amikor egy másik munkafolyamat meghívja”, vagy „Amikor webhook érkezik” bekapcsolt „Válaszra várás” beállítással.",
+      "skipReason": {
+        "selfTriggered": "A munkafolyamat saját módosítása indította, ezért nem futott le újra.",
+        "chainDepthExceeded": "Elérte a(z) {limit} lánckorlátot: az egymást indító munkafolyamatok és ügynökök {limit} lépés után leállnak."
+      },
+      "runByUser": "Futtatta: {user}",
+      "workflowCompleted": {
+        "workflow": "Munkafolyamat",
+        "selectWorkflow": "Válasszon munkafolyamatot",
+        "turnedOff": "Kikapcsolva",
+        "whenItsRun": "Amikor lefut",
+        "succeeds": "Sikerrel jár",
+        "fails": "Meghiúsul",
+        "cancelled": "Megszakad",
+        "inputsHint": "Válasszon értékeket a(z) {workflow} lépéseiből, hogy ebben a munkafolyamatban használja őket. A cikluson belüli lépések nem szerepelnek: elemenként külön eredményük van.",
+        "noTestedSteps": "Tesztelje a(z) {workflow} lépéseit, hogy itt kiválaszthassa az értékeiket.",
+        "inputPlaceholder": "Válasszon értéket a másik munkafolyamatból",
+        "stepMissing": "A(z) {workflow} folyamatban már nincs „{step}” nevű lépés, ezért ez a bemenet üres lesz. Válassza ki újra az értéket.",
+        "stepInLoop": "A(z) „{step}” cikluson belül fut a(z) {workflow} folyamatban, ezért nincs egyetlen átadható értéke. Válasszon cikluson kívüli lépést.",
+        "issuesOnCard": "Egy bemenet olyan lépést olvas, amely nincs meg",
+        "inLoopOnCard": "Egy bemenet cikluson belüli lépést olvas",
+        "watchedMissing": "A figyelt munkafolyamat már nincs ebben az adatbázisban. Válasszon másikat.",
+        "watchedMissingOnCard": "A figyelt munkafolyamat eltűnt",
+        "duplicateName": "Egy másik bemenetnek már ez a neve",
+        "nameRequired": "Adjon nevet ennek a bemenetnek",
+        "publishInLoop": "A(z) {steps} elemet olvassa, amely ebben a verzióban cikluson belül fut, ezért ez a bemenet üres lesz.",
+        "publishTitle": "Más munkafolyamatok futnak ez után",
+        "publishNote": "Az alábbi munkafolyamat akkor indul, amikor ez véget ér. A közzététel megváltoztatja, hogy mit kap. | Az alábbi munkafolyamatok akkor indulnak, amikor ez véget ér. A közzététel megváltoztatja, hogy mit kapnak.",
+        "publishBreaks": "A(z) {steps} elemet olvassa, amely ebben a verzióban nincs meg, ezért ez a bemenet üres lesz."
+      },
+      "router": {
+        "branches": "Ágak",
+        "firstMatchHint": "Az ágakat fentről lefelé ellenőrzi. Az első fut le, amelynek a feltételei teljesülnek.",
+        "untitledBranch": "{n}. ág",
+        "branchName": "Ág neve",
+        "branchActions": "Ágműveletek",
+        "addBranch": "Ág hozzáadása",
+        "moveUp": "Mozgatás felfelé",
+        "moveDown": "Mozgatás lefelé",
+        "deleteBranch": "Ág törlése",
+        "deleteBranchTitle": "Törli ezt: {title}?",
+        "deleteBranchBody": "Az ág {n} lépése is törlődik. | Az ág {n} lépése is törlődik.",
+        "otherwise": "Egyébként",
+        "otherwiseHint": "Akkor fut, ha egyetlen ág sem illeszkedik. Hagyja üresen, hogy ott megálljon."
+      }
     },
     "xAxis": "X tengely",
     "yAxisLeft": "Y tengely (bal)",
@@ -7486,7 +7549,23 @@
       "kanbanFieldTypeLocked": "Ez a mező csoportosítja a Kanban nézetet, és itt nem módosítható.",
       "logicalOpSetOnSecondRule": "Állítsa be az és/vagy értéket a második szabálynál. Minden szabályra érvényes.",
       "completeRuleFirst": "Előbb fejezze be az aktuális szabályt.",
-      "linkSetupLocked": "A kapcsolat létrehozása után nem módosítható. Adjon hozzá inkább új kapcsolatmezőt."
+      "linkSetupLocked": "A kapcsolat létrehozása után nem módosítható. Adjon hozzá inkább új kapcsolatmezőt.",
+      "updateField": "Mező frissítése",
+      "updatingField": "Mező frissítése folyamatban",
+      "timeZone": "Időzóna",
+      "viewersLocalTime": "Minden néző helyi ideje",
+      "smartTextHelper": "Blokkszerkesztő képekkel és táblázatokkal, kereshető és szűrhető",
+      "smartText": "Intelligens szöveg",
+      "trackedFields": "Követett mezők",
+      "trackedFieldsHelper": "Hagyja üresen az összes szerkeszthető mező követéséhez",
+      "sortRecords": "Rekordok rendezése",
+      "useDifferentDisplayField": "Másik megjelenítési mező használata",
+      "urlFormula": "URL-képlet",
+      "systemFieldTypeLocked": "A rendszermezők típusa nem változtatható meg.",
+      "systemFieldLocked": "A rendszermezők nem módosíthatók.",
+      "validEmailHelp": "Egy cím, például nev{'@'}pelda.hu: egy darab {'@'}, majd egy pontot tartalmazó tartomány. Minden érték hozzáadásakor vagy szerkesztésekor ellenőrzi; a már mentett értékeket nem ellenőrzi újra.",
+      "validUrlHelp": "Egy webcím, például example.com vagy https://example.com. A http, https, ftp, file, tel és mailto hivatkozások elfogadottak. Minden érték hozzáadásakor vagy szerkesztésekor ellenőrzi; a már mentett értékeket nem ellenőrzi újra.",
+      "validPhoneHelp": "Bármely ország mobilszáma. A szóközöket, kötőjeleket, pontokat és zárójeleket figyelmen kívül hagyja. Minden érték hozzáadásakor vagy szerkesztésekor ellenőrzi; a már mentett értékeket nem ellenőrzi újra."
     },
     "appNoAiTitle": "Az alkalmazásokat a NocoAI építi",
     "appNoAiBody": "A NocoAI itt nincs beállítva, ezért ez az alkalmazás még nem építhető fel. A nézeteiből azonban létrehozhat klasszikus alkalmazást.",
@@ -7496,7 +7575,11 @@
     "editAppUrl": "Alkalmazás URL-címének szerkesztése",
     "buildStepsLookedAt": "{count} képernyő megtekintve asztali gépen és telefonon | {count} képernyő megtekintve asztali gépen és telefonon",
     "appFirstLook": "Első benyomás az összeállító saját ellenőrzéséből. Az élő előnézet az összeállítás befejeztével nyílik meg.",
-    "appFirstBuildHint": "Az első összeállítás általában 10-15 percet vesz igénybe."
+    "appFirstBuildHint": "Az első összeállítás általában 10-15 percet vesz igénybe.",
+    "railClassicApps": "Klasszikus alkalmazások",
+    "holidayDecorations": "Ünnepi díszek",
+    "hideHolidayDecorations": "Ünnepi díszek elrejtése",
+    "showHolidayDecorations": "Ünnepi díszek megjelenítése"
   },
   "activity": {
     "useTemplate": "Sablon használata",
@@ -8381,7 +8464,55 @@
       "hideThinking": "Rejtsd el a gondolkodást",
       "approveAllTools": "Minden jóváhagyása",
       "denyAllTools": "Mindent megtagadni",
-      "pendingApprovalCount": "{count} jóváhagyást igénylő cselekvés | {count} jóváhagyást igénylő cselekvések"
+      "pendingApprovalCount": "{count} jóváhagyást igénylő cselekvés | {count} jóváhagyást igénylő cselekvések",
+      "allowTool": "Engedélyezés",
+      "approval": {
+        "approveAll": "Mind a(z) {count} jóváhagyása",
+        "goesLive": "Élesbe áll",
+        "agentLive": "Mostantól minden csevegésre és futásra vonatkozik",
+        "agentNew": "A létrehozás után magától fut",
+        "gone": "Véglegesen törölve. A Kukából nem állítható vissza.",
+        "access": "Hozzáférés",
+        "codingMode": "GitHub-tárolókon dolgozik a saját gépén, és pull requesteket nyit",
+        "counts": {
+          "records": "rekord | rekord",
+          "views": "nézet | nézet",
+          "fields": "mező | mező",
+          "widgets": "widget | widget",
+          "pages": "oldal | oldal"
+        },
+        "accessKey": {
+          "write_records": "Rekordok módosítása",
+          "documents": "Dokumentumok olvasása",
+          "web": "Keresés a weben"
+        },
+        "delivery": {
+          "email": "E-mailben elküldi Önnek, amit talál",
+          "slack": "Közzéteszi a Slack {channel} csatornán, amit talál"
+        },
+        "action": {
+          "deleteTable": "Tábla törlése",
+          "deleteField": "Mező törlése",
+          "deleteView": "Nézet törlése",
+          "deleteRecords": "Rekord törlése | {count} rekord törlése",
+          "deleteDashboard": "Irányítópult törlése",
+          "deleteWidget": "Widget törlése",
+          "deleteDocument": "Dokumentum törlése",
+          "deleteInterface": "Felület törlése",
+          "deleteInterfacePage": "Oldal törlése",
+          "publishWorkflow": "Közzététel",
+          "editAgent": "Módosítások alkalmazása",
+          "buildAgent": "Ügynök létrehozása"
+        },
+        "heading": {
+          "deleteField": "Mező törlése",
+          "deleteDashboard": "Irányítópult törlése",
+          "deleteDocument": "Dokumentum törlése",
+          "deleteInterface": "Felület törlése",
+          "deleteInterfacePage": "Felületoldal törlése",
+          "buildAgent": "{title} létrehozása"
+        }
+      }
     },
     "autoNumberFieldInfo": "Sorban számozza az új rekordokat. Csak olvasható.",
     "selectAttachmentFieldDescription": "Melyik mezőbe szeretné feltölteni ezeket a fájlokat?",
@@ -9900,7 +10031,18 @@
     "skillPreviewUnavailable": "Nem sikerült betölteni a képesség SKILL.md fájlját.",
     "skillWebsiteInstallSoon": "Ez a képesség saját webhelyen jelenik meg. A webhelyekről való telepítés hamarosan érkezik; a GitHub szolgáltatásban lévő képességek már ma telepíthetők.",
     "invalidColumnSourceRemoved": "Egy mező, amelytől ez függ, eltávolításra vagy módosításra került. Szerkessze ezt a mezőt a javításhoz, vagy törölje.",
-    "workspaceSkillsEmpty": "Ehhez a munkaterülethez még nincsenek telepítve képességek."
+    "workspaceSkillsEmpty": "Ehhez a munkaterülethez még nincsenek telepítve képességek.",
+    "acceptOnlyValidEmail": "Csak érvényes e-mail-címek",
+    "acceptOnlyValidURL": "Csak érvényes URL-ek",
+    "acceptOnlyValidPhoneNumber": "Csak érvényes telefonszámok",
+    "agentFiles": {
+      "typeNotAllowed": "{names}: PDF-, Word-, Excel-, CSV-, szöveg- vagy képfájlokat csatoljon.",
+      "tooLarge": "{names}: minden fájl legfeljebb {size} MB lehet.",
+      "tooMany": "Egy ügynöknek legfeljebb {max} fájlja lehet."
+    },
+    "appGithubInstallUnavailable": "A(z) {provider} szinkronizálás nincs beállítva ezen a kiszolgálón. {provider} App-telepítést igényel, és itt egy sincs konfigurálva.",
+    "agentCodeSubtitle": "Hol dolgozik ez az ügynök, és hogyan adja vissza Önnek a munkát.",
+    "agentMachinesSubtitle": "Minden futás egy gép friss másolatán indul, így a futások soha nem zavarják egymást. Az új futások az alapértelmezettet használják."
   },
   "trash": {
     "restore": "Visszaállítás",

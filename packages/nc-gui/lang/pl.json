@@ -4683,7 +4683,9 @@
         "cancelled": "Zatrzymano",
         "stoppedAppSuspended": "Zatrzymano — aplikacja zawieszona",
         "stoppedWorkspaceSuspended": "Zatrzymano — obszar roboczy zawieszony",
-        "skipped": "Pominięto"
+        "skipped": "Pominięto",
+        "notRun": "Nie uruchomiono",
+        "notRunRecords": "Nie uruchomiono ({count} rekordów)"
       },
       "reason": "Powód",
       "stepResult": {
@@ -4745,7 +4747,24 @@
         "loopExit": "Po zakończeniu",
         "loopBodyHint": "Uruchamia się raz dla każdego elementu",
         "loopExitHint": "Uruchamia się raz, po zakończeniu wszystkich elementów",
-        "itemOf": "Element {current} z {total}"
+        "itemOf": "Element {current} z {total}",
+        "workflowCompleted": {
+          "completed": "Gdy {workflow} zakończy się powodzeniem",
+          "error": "Gdy {workflow} zakończy się niepowodzeniem",
+          "cancelled": "Gdy {workflow} zostanie anulowany",
+          "several": "Gdy {workflow} się zakończy"
+        },
+        "replyWith": "Odpowiedz {status}",
+        "waitsForReply": "Czeka na odpowiedź do {seconds} s",
+        "repeatTimes": "Powtórz {count} raz | Powtórz {count} razy",
+        "repeatFrom": "Powtórz {source} razy",
+        "loopBodyCount": "Za każdym razem",
+        "loopBodyCountHint": "Uruchamia się raz przy każdym przejściu pętli",
+        "loopExitCountHint": "Uruchamia się raz, po ostatnim przejściu",
+        "routerBranches": "{n} gałąź | {n} gałęzi",
+        "routerBranchWhen": "Uruchamia się, gdy {condition}, chyba że wcześniejsza gałąź już pasowała",
+        "routerBranchWhenConditions": "Uruchamia się, gdy jej warunki są spełnione, chyba że wcześniejsza gałąź już pasowała",
+        "routerOtherwiseWhen": "Uruchamia się, gdy żadna gałąź nie pasuje"
       },
       "stepStatus": {
         "testedSuccessfully": "Przetestowano pomyślnie",
@@ -4900,7 +4919,51 @@
         "noRating": "Brak oceny",
         "stars": "{count} gwiazdka | {count} gwiazdek"
       },
-      "respondNeedsWaitingWebhook": "Odpowiada tylko wtedy, gdy wyzwalaczem jest „Gdy wywołany przez inny workflow” lub „Gdy otrzymano webhook” z włączoną opcją „Czekaj na odpowiedź”."
+      "respondNeedsWaitingWebhook": "Odpowiada tylko wtedy, gdy wyzwalaczem jest „Gdy wywołany przez inny workflow” lub „Gdy otrzymano webhook” z włączoną opcją „Czekaj na odpowiedź”.",
+      "skipReason": {
+        "selfTriggered": "Wyzwolone przez własną zmianę tego przepływu pracy, więc nie uruchomił się ponownie.",
+        "chainDepthExceeded": "Osiągnięto limit łańcucha {limit}: przepływy pracy i agenci wyzwalający się nawzajem zatrzymują się po {limit} krokach."
+      },
+      "runByUser": "Uruchomione przez {user}",
+      "workflowCompleted": {
+        "workflow": "Przepływ pracy",
+        "selectWorkflow": "Wybierz przepływ pracy",
+        "turnedOff": "Wyłączone",
+        "whenItsRun": "Gdy jest uruchamiany",
+        "succeeds": "Kończy się powodzeniem",
+        "fails": "Kończy się niepowodzeniem",
+        "cancelled": "Zostaje anulowany",
+        "inputsHint": "Wybierz wartości z kroków {workflow}, aby użyć ich w tym przepływie pracy. Kroki wewnątrz pętli nie są wymienione: mają wynik dla każdego elementu.",
+        "noTestedSteps": "Przetestuj kroki {workflow}, aby wybrać tutaj ich wartości.",
+        "inputPlaceholder": "Wybierz wartość z drugiego przepływu pracy",
+        "stepMissing": "{workflow} nie ma już kroku o nazwie „{step}”, więc to wejście będzie puste. Wybierz wartość ponownie.",
+        "stepInLoop": "„{step}” działa wewnątrz pętli w {workflow}, więc nie ma jednej wartości do przekazania. Wybierz krok poza pętlą.",
+        "issuesOnCard": "Wejście odczytuje krok, którego nie ma",
+        "inLoopOnCard": "Wejście odczytuje krok wewnątrz pętli",
+        "watchedMissing": "Przepływu pracy, który obserwuje, nie ma już w tej bazie. Wybierz inny.",
+        "watchedMissingOnCard": "Przepływ pracy, który obserwuje, zniknął",
+        "duplicateName": "Inne wejście ma już tę nazwę",
+        "nameRequired": "Nadaj temu wejściu nazwę",
+        "publishInLoop": "Odczytuje {steps}, który w tej wersji działa wewnątrz pętli, więc to wejście będzie puste.",
+        "publishTitle": "Inne przepływy pracy uruchamiają się po tym",
+        "publishNote": "Przepływ pracy poniżej uruchamia się, gdy ten się kończy. Publikacja zmienia to, co otrzymuje. | Przepływy pracy poniżej uruchamiają się, gdy ten się kończy. Publikacja zmienia to, co otrzymują.",
+        "publishBreaks": "Odczytuje {steps}, czego ta wersja nie ma, więc to wejście będzie puste."
+      },
+      "router": {
+        "branches": "Gałęzie",
+        "firstMatchHint": "Gałęzie są sprawdzane od góry do dołu. Uruchamiana jest pierwsza, której warunki są spełnione.",
+        "untitledBranch": "Gałąź {n}",
+        "branchName": "Nazwa gałęzi",
+        "branchActions": "Akcje gałęzi",
+        "addBranch": "Dodaj gałąź",
+        "moveUp": "Przenieś w górę",
+        "moveDown": "Przenieś w dół",
+        "deleteBranch": "Usuń gałąź",
+        "deleteBranchTitle": "Usunąć {title}?",
+        "deleteBranchBody": "{n} krok w tej gałęzi też zostanie usunięty. | {n} kroków w tej gałęzi też zostanie usuniętych.",
+        "otherwise": "W przeciwnym razie",
+        "otherwiseHint": "Uruchamia się, gdy żadna gałąź nie pasuje. Zostaw puste, aby na tym poprzestać."
+      }
     },
     "xAxis": "Oś X",
     "yAxisLeft": "Oś Y (lewa)",
@@ -7480,7 +7543,23 @@
       "kanbanFieldTypeLocked": "To pole grupuje widok Kanban i nie można go tutaj zmienić.",
       "logicalOpSetOnSecondRule": "Ustaw „i/lub” w drugiej regule. Dotyczy to wszystkich reguł.",
       "completeRuleFirst": "Najpierw dokończ bieżącą regułę.",
-      "linkSetupLocked": "Nie można tego zmienić po utworzeniu powiązania. Dodaj zamiast tego nowe pole powiązania."
+      "linkSetupLocked": "Nie można tego zmienić po utworzeniu powiązania. Dodaj zamiast tego nowe pole powiązania.",
+      "updateField": "Zaktualizuj pole",
+      "updatingField": "Aktualizowanie pola",
+      "timeZone": "Strefa czasowa",
+      "viewersLocalTime": "Czas lokalny każdego oglądającego",
+      "smartTextHelper": "Edytor blokowy z obrazami i tabelami, z wyszukiwaniem i filtrowaniem",
+      "smartText": "Tekst inteligentny",
+      "trackedFields": "Śledzone pola",
+      "trackedFieldsHelper": "Zostaw puste, aby śledzić każde edytowalne pole",
+      "sortRecords": "Sortuj rekordy",
+      "useDifferentDisplayField": "Użyj innego pola wyświetlanego",
+      "urlFormula": "Formuła URL",
+      "systemFieldTypeLocked": "Pola systemowe nie mogą zmienić typu.",
+      "systemFieldLocked": "Pól systemowych nie można zmienić.",
+      "validEmailHelp": "Adres taki jak imie{'@'}przyklad.com: jedna {'@'}, a potem domena z kropką. Sprawdzane przy każdym dodaniu lub edycji wartości; już zapisane wartości nie są sprawdzane ponownie.",
+      "validUrlHelp": "Adres internetowy taki jak example.com lub https://example.com. Akceptowane są linki http, https, ftp, file, tel i mailto. Sprawdzane przy każdym dodaniu lub edycji wartości; już zapisane wartości nie są sprawdzane ponownie.",
+      "validPhoneHelp": "Numer komórkowy z dowolnego kraju. Spacje, myślniki, kropki i nawiasy są ignorowane. Sprawdzane przy każdym dodaniu lub edycji wartości; już zapisane wartości nie są sprawdzane ponownie."
     },
     "appNoAiTitle": "Aplikacje powstają z pomocą NocoAI",
     "appNoAiBody": "NocoAI nie jest tu skonfigurowane, więc tej aplikacji nie można jeszcze zbudować. Nadal możesz utworzyć klasyczną aplikację ze swoich widoków.",
@@ -7490,7 +7569,11 @@
     "editAppUrl": "Edytuj adres URL aplikacji",
     "buildStepsLookedAt": "Sprawdzono {count} ekran na komputerze i telefonie | Sprawdzono {count} ekranów na komputerze i telefonie",
     "appFirstLook": "Pierwsze wrażenie z własnego sprawdzenia kreatora. Podgląd na żywo otworzy się po zakończeniu kompilacji.",
-    "appFirstBuildHint": "Pierwsza kompilacja trwa zwykle od 10 do 15 minut."
+    "appFirstBuildHint": "Pierwsza kompilacja trwa zwykle od 10 do 15 minut.",
+    "railClassicApps": "Klasyczne aplikacje",
+    "holidayDecorations": "Świąteczne dekoracje",
+    "hideHolidayDecorations": "Ukryj świąteczne dekoracje",
+    "showHolidayDecorations": "Pokaż świąteczne dekoracje"
   },
   "activity": {
     "useTemplate": "Użyj szablonu",
@@ -8375,7 +8458,55 @@
       "hideThinking": "Ukryj myślenie",
       "approveAllTools": "Zatwierdź wszystkie",
       "denyAllTools": "Odmów wszystkim",
-      "pendingApprovalCount": "Akcja {count} wymaga zatwierdzenia | {count} akcje wymagają zatwierdzenia"
+      "pendingApprovalCount": "Akcja {count} wymaga zatwierdzenia | {count} akcje wymagają zatwierdzenia",
+      "allowTool": "Zezwól",
+      "approval": {
+        "approveAll": "Zatwierdź wszystkie {count}",
+        "goesLive": "Wchodzi w życie",
+        "agentLive": "Dotyczy odtąd każdego czatu i każdego uruchomienia",
+        "agentNew": "Po utworzeniu działa samodzielnie",
+        "gone": "Usunięte na zawsze. Nie można tego przywrócić z kosza.",
+        "access": "Dostęp",
+        "codingMode": "Pracuje na repozytoriach GitHub na własnej maszynie i otwiera pull requesty",
+        "counts": {
+          "records": "rekord | rekordy",
+          "views": "widok | widoki",
+          "fields": "pole | pola",
+          "widgets": "widżet | widżety",
+          "pages": "strona | strony"
+        },
+        "accessKey": {
+          "write_records": "Zmiana rekordów",
+          "documents": "Czytanie dokumentów",
+          "web": "Wyszukiwanie w internecie"
+        },
+        "delivery": {
+          "email": "Wysyła Ci e-mailem to, co znajdzie",
+          "slack": "Publikuje na Slack {channel} to, co znajdzie"
+        },
+        "action": {
+          "deleteTable": "Usuń tabelę",
+          "deleteField": "Usuń pole",
+          "deleteView": "Usuń widok",
+          "deleteRecords": "Usuń rekord | Usuń {count} rekordów",
+          "deleteDashboard": "Usuń pulpit",
+          "deleteWidget": "Usuń widżet",
+          "deleteDocument": "Usuń dokument",
+          "deleteInterface": "Usuń interfejs",
+          "deleteInterfacePage": "Usuń stronę",
+          "publishWorkflow": "Opublikuj",
+          "editAgent": "Zastosuj zmiany",
+          "buildAgent": "Utwórz agenta"
+        },
+        "heading": {
+          "deleteField": "Usuń pole",
+          "deleteDashboard": "Usuń pulpit",
+          "deleteDocument": "Usuń dokument",
+          "deleteInterface": "Usuń interfejs",
+          "deleteInterfacePage": "Usuń stronę interfejsu",
+          "buildAgent": "Utwórz {title}"
+        }
+      }
     },
     "autoNumberFieldInfo": "Numeruje nowe rekordy po kolei. Tylko do odczytu.",
     "selectAttachmentFieldDescription": "Do którego pola chcesz przesłać te pliki?",
@@ -9894,7 +10025,18 @@
     "skillPreviewUnavailable": "Nie udało się wczytać pliku SKILL.md tej umiejętności.",
     "skillWebsiteInstallSoon": "Ta umiejętność jest publikowana na własnej stronie internetowej. Instalacja ze stron internetowych pojawi się wkrótce; umiejętności w serwisie GitHub można instalować już dziś.",
     "invalidColumnSourceRemoved": "Pole, od którego to zależy, zostało usunięte lub zmienione. Edytuj to pole, aby je naprawić, albo je usuń.",
-    "workspaceSkillsEmpty": "Dla tego obszaru roboczego nie zainstalowano jeszcze żadnych umiejętności."
+    "workspaceSkillsEmpty": "Dla tego obszaru roboczego nie zainstalowano jeszcze żadnych umiejętności.",
+    "acceptOnlyValidEmail": "Tylko prawidłowe adresy e-mail",
+    "acceptOnlyValidURL": "Tylko prawidłowe adresy URL",
+    "acceptOnlyValidPhoneNumber": "Tylko prawidłowe numery telefonów",
+    "agentFiles": {
+      "typeNotAllowed": "{names}: dołącz pliki PDF, Word, Excel, CSV, tekstowe lub graficzne.",
+      "tooLarge": "{names}: każdy plik może mieć do {size} MB.",
+      "tooMany": "Agent może mieć do {max} plików."
+    },
+    "appGithubInstallUnavailable": "Synchronizacja {provider} nie jest skonfigurowana na tym serwerze. Wymaga instalacji aplikacji {provider}, a żadna nie jest tu skonfigurowana.",
+    "agentCodeSubtitle": "Gdzie ten agent pracuje i jak przekazuje pracę z powrotem do Ciebie.",
+    "agentMachinesSubtitle": "Każde uruchomienie startuje na świeżej kopii maszyny, więc uruchomienia nigdy sobie nie przeszkadzają. Nowe uruchomienia korzystają z domyślnej."
   },
   "trash": {
     "restore": "Przywróć",

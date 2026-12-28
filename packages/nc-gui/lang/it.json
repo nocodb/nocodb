@@ -4682,7 +4682,9 @@
         "cancelled": "Interrotto",
         "stoppedAppSuspended": "Interrotto — app sospesa",
         "stoppedWorkspaceSuspended": "Interrotto — spazio di lavoro sospeso",
-        "skipped": "Saltato"
+        "skipped": "Saltato",
+        "notRun": "Non eseguito",
+        "notRunRecords": "Non eseguito ({count} record)"
       },
       "reason": "Motivo",
       "stepResult": {
@@ -4744,7 +4746,24 @@
         "loopExit": "Al termine",
         "loopBodyHint": "Viene eseguito una volta per ogni elemento",
         "loopExitHint": "Viene eseguito una volta, dopo che ogni elemento è stato completato",
-        "itemOf": "Elemento {current} di {total}"
+        "itemOf": "Elemento {current} di {total}",
+        "workflowCompleted": {
+          "completed": "Quando {workflow} riesce",
+          "error": "Quando {workflow} fallisce",
+          "cancelled": "Quando {workflow} viene annullato",
+          "several": "Quando {workflow} termina"
+        },
+        "replyWith": "Rispondi {status}",
+        "waitsForReply": "Attende una risposta fino a {seconds} s",
+        "repeatTimes": "Ripeti {count} volta | Ripeti {count} volte",
+        "repeatFrom": "Ripeti {source} volte",
+        "loopBodyCount": "Ogni volta",
+        "loopBodyCountHint": "Viene eseguito una volta a ogni passaggio del ciclo",
+        "loopExitCountHint": "Viene eseguito una volta, dopo l'ultimo passaggio",
+        "routerBranches": "{n} ramo | {n} rami",
+        "routerBranchWhen": "Viene eseguito quando {condition}, a meno che un ramo precedente non abbia già corrisposto",
+        "routerBranchWhenConditions": "Viene eseguito quando le sue condizioni sono soddisfatte, a meno che un ramo precedente non abbia già corrisposto",
+        "routerOtherwiseWhen": "Viene eseguito quando nessun ramo corrisponde"
       },
       "stepStatus": {
         "testedSuccessfully": "Testato correttamente",
@@ -4898,7 +4917,51 @@
         "noRating": "Nessuna valutazione",
         "stars": "{count} stella | {count} stelle"
       },
-      "respondNeedsWaitingWebhook": "Risponde solo quando il trigger è «Quando chiamato da un altro flusso di lavoro» oppure «Quando viene ricevuto un webhook» con «Attendi la risposta» attivo."
+      "respondNeedsWaitingWebhook": "Risponde solo quando il trigger è «Quando chiamato da un altro flusso di lavoro» oppure «Quando viene ricevuto un webhook» con «Attendi la risposta» attivo.",
+      "skipReason": {
+        "selfTriggered": "Attivato dalla modifica di questo stesso workflow, quindi non è stato eseguito di nuovo.",
+        "chainDepthExceeded": "Limite di catena di {limit} raggiunto: i workflow e gli agenti che si attivano a vicenda si fermano dopo {limit} passaggi."
+      },
+      "runByUser": "Eseguito da {user}",
+      "workflowCompleted": {
+        "workflow": "Workflow",
+        "selectWorkflow": "Seleziona un workflow",
+        "turnedOff": "Disattivato",
+        "whenItsRun": "Quando viene eseguito",
+        "succeeds": "Riesce",
+        "fails": "Fallisce",
+        "cancelled": "Viene annullato",
+        "inputsHint": "Scegli i valori dai passaggi di {workflow} da usare in questo workflow. I passaggi all'interno di un ciclo non sono elencati: hanno un risultato per elemento.",
+        "noTestedSteps": "Prova i passaggi di {workflow} per sceglierne qui i valori.",
+        "inputPlaceholder": "Seleziona un valore dall'altro workflow",
+        "stepMissing": "{workflow} non ha più un passaggio chiamato «{step}», quindi questo input sarà vuoto. Scegli di nuovo il valore.",
+        "stepInLoop": "«{step}» viene eseguito all'interno di un ciclo in {workflow}, quindi non ha un valore unico da passare. Scegli un passaggio fuori dal ciclo.",
+        "issuesOnCard": "Un input legge un passaggio che non esiste",
+        "inLoopOnCard": "Un input legge un passaggio all'interno di un ciclo",
+        "watchedMissing": "Il workflow che controlla non è più in questa base. Scegline un altro.",
+        "watchedMissingOnCard": "Il workflow che controlla è sparito",
+        "duplicateName": "Un altro input ha già questo nome",
+        "nameRequired": "Dai un nome a questo input",
+        "publishInLoop": "Legge {steps}, che in questa versione viene eseguito all'interno di un ciclo, quindi quell'input sarà vuoto.",
+        "publishTitle": "Altri workflow vengono eseguiti dopo questo",
+        "publishNote": "Il workflow qui sotto si avvia quando questo termina. La pubblicazione cambia ciò che riceve. | I workflow qui sotto si avviano quando questo termina. La pubblicazione cambia ciò che ricevono.",
+        "publishBreaks": "Legge {steps}, che questa versione non ha, quindi quell'input sarà vuoto."
+      },
+      "router": {
+        "branches": "Rami",
+        "firstMatchHint": "I rami vengono controllati dall'alto verso il basso. Viene eseguito il primo le cui condizioni corrispondono.",
+        "untitledBranch": "Ramo {n}",
+        "branchName": "Nome del ramo",
+        "branchActions": "Azioni del ramo",
+        "addBranch": "Aggiungi ramo",
+        "moveUp": "Sposta su",
+        "moveDown": "Sposta giù",
+        "deleteBranch": "Elimina ramo",
+        "deleteBranchTitle": "Eliminare {title}?",
+        "deleteBranchBody": "{n} passaggio di questo ramo viene eliminato anch'esso. | {n} passaggi di questo ramo vengono eliminati anch'essi.",
+        "otherwise": "Altrimenti",
+        "otherwiseHint": "Viene eseguito quando nessun ramo corrisponde. Lascia vuoto per fermarti lì."
+      }
     },
     "xAxis": "Asse X",
     "yAxisLeft": "Asse Y (sinistra)",
@@ -7475,7 +7538,23 @@
       "kanbanFieldTypeLocked": "Questo campo raggruppa la vista Kanban e non può essere modificato qui.",
       "logicalOpSetOnSecondRule": "Imposta e/o sulla seconda regola. Vale per tutte le regole.",
       "completeRuleFirst": "Completa prima la regola corrente.",
-      "linkSetupLocked": "Non può essere modificato una volta creato il collegamento. Aggiungi invece un nuovo campo di collegamento."
+      "linkSetupLocked": "Non può essere modificato una volta creato il collegamento. Aggiungi invece un nuovo campo di collegamento.",
+      "updateField": "Aggiorna campo",
+      "updatingField": "Aggiornamento del campo",
+      "timeZone": "Fuso orario",
+      "viewersLocalTime": "Ora locale di ogni visualizzatore",
+      "smartTextHelper": "Editor a blocchi con immagini e tabelle, ricercabile e filtrabile",
+      "smartText": "Testo intelligente",
+      "trackedFields": "Campi monitorati",
+      "trackedFieldsHelper": "Lascia vuoto per monitorare ogni campo modificabile",
+      "sortRecords": "Ordina record",
+      "useDifferentDisplayField": "Usa un altro campo di visualizzazione",
+      "urlFormula": "Formula URL",
+      "systemFieldTypeLocked": "I campi di sistema non possono cambiare tipo.",
+      "systemFieldLocked": "I campi di sistema non possono essere modificati.",
+      "validEmailHelp": "Un indirizzo come nome{'@'}esempio.com: una sola {'@'}, poi un dominio con un punto. Viene controllato ogni volta che un valore viene aggiunto o modificato; i valori già salvati non vengono ricontrollati.",
+      "validUrlHelp": "Un indirizzo web come example.com o https://example.com. Sono accettati link http, https, ftp, file, tel e mailto. Viene controllato ogni volta che un valore viene aggiunto o modificato; i valori già salvati non vengono ricontrollati.",
+      "validPhoneHelp": "Un numero di cellulare di qualsiasi paese. Spazi, trattini, punti e parentesi vengono ignorati. Viene controllato ogni volta che un valore viene aggiunto o modificato; i valori già salvati non vengono ricontrollati."
     },
     "appNoAiTitle": "Le app si costruiscono con NocoAI",
     "appNoAiBody": "NocoAI non è configurato qui, quindi questa app non può ancora essere costruita. Puoi comunque creare un'app classica dalle tue viste.",
@@ -7485,7 +7564,11 @@
     "editAppUrl": "Modifica l'URL dell'app",
     "buildStepsLookedAt": "Esaminata {count} schermata su desktop e telefono | Esaminate {count} schermate su desktop e telefono",
     "appFirstLook": "Prima occhiata, dal controllo del builder stesso. L'anteprima dal vivo si apre quando la build è terminata.",
-    "appFirstBuildHint": "La prima build richiede di solito dai 10 ai 15 minuti."
+    "appFirstBuildHint": "La prima build richiede di solito dai 10 ai 15 minuti.",
+    "railClassicApps": "App classiche",
+    "holidayDecorations": "Decorazioni festive",
+    "hideHolidayDecorations": "Nascondi decorazioni festive",
+    "showHolidayDecorations": "Mostra decorazioni festive"
   },
   "activity": {
     "useTemplate": "Usa modello",
@@ -8370,7 +8453,55 @@
       "hideThinking": "Nascondi pensiero",
       "approveAllTools": "Approva Tutto",
       "denyAllTools": "Nega Tutti",
-      "pendingApprovalCount": "L'azione {count} richiede l'approvazione | {count} le azioni richiedono l'approvazione"
+      "pendingApprovalCount": "L'azione {count} richiede l'approvazione | {count} le azioni richiedono l'approvazione",
+      "allowTool": "Consenti",
+      "approval": {
+        "approveAll": "Approva tutti i {count}",
+        "goesLive": "Va in funzione",
+        "agentLive": "Si applica a ogni chat ed esecuzione d'ora in poi",
+        "agentNew": "Si esegue da solo una volta creato",
+        "gone": "Eliminato definitivamente. Non può essere ripristinato dal cestino.",
+        "access": "Accesso",
+        "codingMode": "Lavora su repository GitHub sulla propria macchina e apre pull request",
+        "counts": {
+          "records": "record | record",
+          "views": "vista | viste",
+          "fields": "campo | campi",
+          "widgets": "widget | widget",
+          "pages": "pagina | pagine"
+        },
+        "accessKey": {
+          "write_records": "Modificare i record",
+          "documents": "Leggere i documenti",
+          "web": "Cercare sul web"
+        },
+        "delivery": {
+          "email": "Ti invia per email ciò che trova",
+          "slack": "Pubblica su Slack {channel} ciò che trova"
+        },
+        "action": {
+          "deleteTable": "Elimina tabella",
+          "deleteField": "Elimina campo",
+          "deleteView": "Elimina vista",
+          "deleteRecords": "Elimina record | Elimina {count} record",
+          "deleteDashboard": "Elimina dashboard",
+          "deleteWidget": "Elimina widget",
+          "deleteDocument": "Elimina documento",
+          "deleteInterface": "Elimina interfaccia",
+          "deleteInterfacePage": "Elimina pagina",
+          "publishWorkflow": "Pubblica",
+          "editAgent": "Applica modifiche",
+          "buildAgent": "Crea agente"
+        },
+        "heading": {
+          "deleteField": "Elimina campo",
+          "deleteDashboard": "Elimina dashboard",
+          "deleteDocument": "Elimina documento",
+          "deleteInterface": "Elimina interfaccia",
+          "deleteInterfacePage": "Elimina pagina dell'interfaccia",
+          "buildAgent": "Crea {title}"
+        }
+      }
     },
     "autoNumberFieldInfo": "Numera i nuovi record in ordine. Sola lettura.",
     "selectAttachmentFieldDescription": "A quale campo vuoi caricare questi file?",
@@ -9889,7 +10020,18 @@
     "skillPreviewUnavailable": "Impossibile caricare il file SKILL.md di questa competenza.",
     "skillWebsiteInstallSoon": "Questa competenza è pubblicata su un sito web dedicato. L'installazione dai siti web arriverà presto; le competenze su GitHub si installano già oggi.",
     "invalidColumnSourceRemoved": "Un campo da cui questo dipende è stato rimosso o modificato. Modifica questo campo per correggerlo oppure eliminalo.",
-    "workspaceSkillsEmpty": "Nessuna competenza installata per questo spazio di lavoro."
+    "workspaceSkillsEmpty": "Nessuna competenza installata per questo spazio di lavoro.",
+    "acceptOnlyValidEmail": "Solo email valide",
+    "acceptOnlyValidURL": "Solo URL validi",
+    "acceptOnlyValidPhoneNumber": "Solo numeri di telefono validi",
+    "agentFiles": {
+      "typeNotAllowed": "{names}: allega file PDF, Word, Excel, CSV, di testo o immagine.",
+      "tooLarge": "{names}: ogni file può arrivare a {size} MB.",
+      "tooMany": "Un agente può avere fino a {max} file."
+    },
+    "appGithubInstallUnavailable": "La sincronizzazione {provider} non è configurata su questo server. Richiede un'installazione App {provider}, e qui non ne è configurata nessuna.",
+    "agentCodeSubtitle": "Dove lavora questo agente e come ti restituisce il lavoro.",
+    "agentMachinesSubtitle": "Ogni esecuzione parte da una copia nuova di una macchina, così le esecuzioni non si ostacolano mai. Le nuove esecuzioni usano quella predefinita."
   },
   "trash": {
     "restore": "Ripristina",

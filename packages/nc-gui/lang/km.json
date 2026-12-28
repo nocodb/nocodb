@@ -4662,7 +4662,9 @@
         "cancelled": "បានឈប់",
         "stoppedAppSuspended": "បានឈប់ — កម្មវិធីត្រូវបានផ្អាក",
         "stoppedWorkspaceSuspended": "បានឈប់ — កន្លែងធ្វើការត្រូវបានផ្អាក",
-        "skipped": "បានរំលង"
+        "skipped": "បានរំលង",
+        "notRun": "មិនបានដំណើរការ",
+        "notRunRecords": "មិនបានដំណើរការ ({count} កំណត់ត្រា)"
       },
       "reason": "មូលហេតុ",
       "stepResult": {
@@ -4724,7 +4726,9 @@
         "loopExit": "ពេលបញ្ចប់",
         "loopBodyHint": "ដំណើរការម្ដងសម្រាប់ធាតុនីមួយៗ",
         "loopExitHint": "ដំណើរការម្ដង បន្ទាប់ពីធាតុទាំងអស់បញ្ចប់",
-        "itemOf": "ធាតុទី {current} ក្នុងចំណោម {total}"
+        "itemOf": "ធាតុទី {current} ក្នុងចំណោម {total}",
+        "replyWith": "ឆ្លើយតប {status}",
+        "loopBodyCount": "រាល់ពេល"
       },
       "stepStatus": {
         "testedSuccessfully": "បានសាកល្បងដោយជោគជ័យ",
@@ -4879,7 +4883,28 @@
         "noRating": "គ្មានការវាយតម្លៃ",
         "stars": "{count} ផ្កាយ | {count} ផ្កាយ"
       },
-      "respondNeedsWaitingWebhook": "ឆ្លើយតបតែនៅពេលទ្រីហ្គ័រជា “នៅពេលត្រូវបានហៅដោយ Workflow ផ្សេងទៀត” ឬ “នៅពេលទទួលបាន webhook” ដែលបើក “រង់ចាំការឆ្លើយតប”។"
+      "respondNeedsWaitingWebhook": "ឆ្លើយតបតែនៅពេលទ្រីហ្គ័រជា “នៅពេលត្រូវបានហៅដោយ Workflow ផ្សេងទៀត” ឬ “នៅពេលទទួលបាន webhook” ដែលបើក “រង់ចាំការឆ្លើយតប”។",
+      "runByUser": "ដំណើរការដោយ {user}",
+      "workflowCompleted": {
+        "workflow": "លំហូរការងារ",
+        "selectWorkflow": "ជ្រើសរើសលំហូរការងារ",
+        "turnedOff": "បានបិទ",
+        "succeeds": "ជោគជ័យ",
+        "fails": "បរាជ័យ",
+        "cancelled": "ត្រូវបានបោះបង់"
+      },
+      "router": {
+        "branches": "សាខា",
+        "untitledBranch": "សាខា {n}",
+        "branchName": "ឈ្មោះសាខា",
+        "branchActions": "សកម្មភាពសាខា",
+        "addBranch": "បន្ថែមសាខា",
+        "moveUp": "ផ្លាស់ទីឡើងលើ",
+        "moveDown": "ផ្លាស់ទីចុះក្រោម",
+        "deleteBranch": "លុបសាខា",
+        "deleteBranchTitle": "លុប {title}?",
+        "otherwise": "បើមិនដូច្នេះទេ"
+      }
     },
     "xAxis": "អ័ក្ស X",
     "yAxisLeft": "អ័ក្ស Y (ឆ្វេង)",
@@ -7379,13 +7404,23 @@
       "selectAView": "ជ្រើសរើសទិដ្ឋភាពមួយ",
       "limitChoicesToView": "កំណត់ជម្រើសទៅទិដ្ឋភាពតែមួយ",
       "limitChoicesByFilter": "កំណត់ជម្រើសដោយតម្រង",
-      "completeRuleFirst": "សូមបញ្ចប់ច្បាប់បច្ចុប្បន្នជាមុនសិន។"
+      "completeRuleFirst": "សូមបញ្ចប់ច្បាប់បច្ចុប្បន្នជាមុនសិន។",
+      "updateField": "ធ្វើបច្ចុប្បន្នភាពវាល",
+      "updatingField": "កំពុងធ្វើបច្ចុប្បន្នភាពវាល",
+      "timeZone": "តំបន់ពេលវេលា",
+      "smartText": "អត្ថបទឆ្លាតវៃ",
+      "sortRecords": "តម្រៀបកំណត់ត្រា",
+      "urlFormula": "រូបមន្ត URL"
     },
     "appNoAiTitle": "កម្មវិធីត្រូវបានបង្កើតដោយ NocoAI",
     "appNoAiClassic": "បង្កើតកម្មវិធីបែបបុរាណ",
     "allAppSettings": "ការកំណត់កម្មវិធីទាំងអស់",
     "editAppUrl": "កែ URL របស់កម្មវិធី",
-    "appFirstBuildHint": "ការបង្កើតលើកដំបូងជាធម្មតាចំណាយពេល ១០ ទៅ ១៥ នាទី។"
+    "appFirstBuildHint": "ការបង្កើតលើកដំបូងជាធម្មតាចំណាយពេល ១០ ទៅ ១៥ នាទី។",
+    "railClassicApps": "កម្មវិធីបុរាណ",
+    "holidayDecorations": "ការតុបតែងបុណ្យ",
+    "hideHolidayDecorations": "លាក់ការតុបតែងបុណ្យ",
+    "showHolidayDecorations": "បង្ហាញការតុបតែងបុណ្យ"
   },
   "activity": {
     "useTemplate": "Use template",
@@ -8270,7 +8305,42 @@
       "hideThinking": "Hide thinking",
       "approveAllTools": "Approve All",
       "denyAllTools": "Deny All",
-      "pendingApprovalCount": "{count} action requires approval | {count} actions require approval"
+      "pendingApprovalCount": "{count} action requires approval | {count} actions require approval",
+      "allowTool": "អនុញ្ញាត",
+      "approval": {
+        "approveAll": "អនុម័តទាំងអស់ {count}",
+        "goesLive": "ចាប់ផ្ដើមដំណើរការ",
+        "access": "ការចូលប្រើ",
+        "counts": {
+          "records": "កំណត់ត្រា | កំណត់ត្រា",
+          "views": "ទិដ្ឋភាព | ទិដ្ឋភាព",
+          "fields": "វាល | វាល",
+          "pages": "ទំព័រ | ទំព័រ"
+        },
+        "accessKey": {
+          "write_records": "ផ្លាស់ប្ដូរកំណត់ត្រា",
+          "documents": "អានឯកសារ",
+          "web": "ស្វែងរកលើអ៊ីនធឺណិត"
+        },
+        "action": {
+          "deleteTable": "លុបតារាង",
+          "deleteField": "លុបវាល",
+          "deleteView": "លុបទិដ្ឋភាព",
+          "deleteRecords": "លុបកំណត់ត្រា | លុបកំណត់ត្រា {count}",
+          "deleteDashboard": "លុបផ្ទាំងគ្រប់គ្រង",
+          "deleteDocument": "លុបឯកសារ",
+          "deleteInterfacePage": "លុបទំព័រ",
+          "publishWorkflow": "បោះផ្សាយ",
+          "editAgent": "អនុវត្តការផ្លាស់ប្ដូរ",
+          "buildAgent": "បង្កើតភ្នាក់ងារ"
+        },
+        "heading": {
+          "deleteField": "លុបវាល",
+          "deleteDashboard": "លុបផ្ទាំងគ្រប់គ្រង",
+          "deleteDocument": "លុបឯកសារ",
+          "buildAgent": "បង្កើត {title}"
+        }
+      }
     },
     "autoNumberFieldInfo": "ដាក់លេខកំណត់ត្រាថ្មីតាមលំដាប់។ អានតែប៉ុណ្ណោះ។",
     "selectAttachmentFieldDescription": "Which field would you like to upload these files to?",
@@ -9787,7 +9857,10 @@
     "skillPreviewUnavailable": "មិនអាចផ្ទុក SKILL.md នៃជំនាញនេះបានទេ។",
     "skillWebsiteInstallSoon": "ជំនាញនេះត្រូវបានផ្សព្វផ្សាយនៅលើគេហទំព័រផ្ទាល់ខ្លួនរបស់វា។ ការដំឡើងពីគេហទំព័រនឹងមានក្នុងពេលឆាប់ៗនេះ។ ជំនាញនៅលើ GitHub អាចដំឡើងបានថ្ងៃនេះ។",
     "invalidColumnSourceRemoved": "វាលមួយដែលវាលនេះពឹងផ្អែកលើ ត្រូវបានលុប ឬផ្លាស់ប្ដូរ។ សូមកែសម្រួលវាលនេះដើម្បីជួសជុល ឬលុបវាចោល។",
-    "workspaceSkillsEmpty": "មិនទាន់មានជំនាញណាមួយត្រូវបានដំឡើងសម្រាប់កន្លែងធ្វើការនេះទេ។"
+    "workspaceSkillsEmpty": "មិនទាន់មានជំនាញណាមួយត្រូវបានដំឡើងសម្រាប់កន្លែងធ្វើការនេះទេ។",
+    "acceptOnlyValidEmail": "តែអ៊ីមែលត្រឹមត្រូវប៉ុណ្ណោះ",
+    "acceptOnlyValidURL": "តែ URL ត្រឹមត្រូវប៉ុណ្ណោះ",
+    "acceptOnlyValidPhoneNumber": "តែលេខទូរសព្ទត្រឹមត្រូវប៉ុណ្ណោះ"
   },
   "trash": {
     "restore": "Restore",

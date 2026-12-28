@@ -4685,7 +4685,9 @@
         "cancelled": "중지됨",
         "stoppedAppSuspended": "중지됨 — 앱이 중단됨",
         "stoppedWorkspaceSuspended": "중지됨 — 워크스페이스가 중단됨",
-        "skipped": "건너뜀"
+        "skipped": "건너뜀",
+        "notRun": "실행 안 됨",
+        "notRunRecords": "실행 안 됨(레코드 {count}개)"
       },
       "reason": "사유",
       "stepResult": {
@@ -4747,7 +4749,24 @@
         "loopExit": "완료되면",
         "loopBodyHint": "모든 항목마다 한 번씩 실행됩니다",
         "loopExitHint": "모든 항목이 완료된 후 한 번 실행됩니다",
-        "itemOf": "{total}개 중 {current}번째 항목"
+        "itemOf": "{total}개 중 {current}번째 항목",
+        "workflowCompleted": {
+          "completed": "{workflow}이(가) 성공할 때",
+          "error": "{workflow}이(가) 실패할 때",
+          "cancelled": "{workflow}이(가) 취소될 때",
+          "several": "{workflow}이(가) 끝날 때"
+        },
+        "replyWith": "{status}(으)로 응답",
+        "waitsForReply": "최대 {seconds}초 동안 응답을 기다립니다",
+        "repeatTimes": "{count}번 반복 | {count}번 반복",
+        "repeatFrom": "{source}번 반복",
+        "loopBodyCount": "매번",
+        "loopBodyCountHint": "루프를 돌 때마다 한 번씩 실행됩니다",
+        "loopExitCountHint": "마지막 회차 뒤에 한 번만 실행됩니다",
+        "routerBranches": "분기 {n}개 | 분기 {n}개",
+        "routerBranchWhen": "{condition}일 때 실행됩니다. 단, 앞선 분기가 맞은 경우는 제외합니다",
+        "routerBranchWhenConditions": "조건이 충족될 때 실행됩니다. 단, 앞선 분기가 맞은 경우는 제외합니다",
+        "routerOtherwiseWhen": "맞는 분기가 없을 때 실행됩니다"
       },
       "stepStatus": {
         "testedSuccessfully": "성공적으로 테스트됨",
@@ -4902,7 +4921,51 @@
         "noRating": "평점 없음",
         "stars": "별 {count}개 | 별 {count}개"
       },
-      "respondNeedsWaitingWebhook": "트리거가 “다른 워크플로에서 호출될 때”이거나, “응답 대기”가 켜진 “웹훅 수신 시”일 때만 응답합니다."
+      "respondNeedsWaitingWebhook": "트리거가 “다른 워크플로에서 호출될 때”이거나, “응답 대기”가 켜진 “웹훅 수신 시”일 때만 응답합니다.",
+      "skipReason": {
+        "selfTriggered": "이 워크플로 자체의 변경으로 실행된 것이라 다시 실행되지 않았습니다.",
+        "chainDepthExceeded": "연쇄 한도 {limit}에 도달했습니다. 서로를 실행하는 워크플로와 에이전트는 {limit}단계 후에 멈춥니다."
+      },
+      "runByUser": "실행자: {user}",
+      "workflowCompleted": {
+        "workflow": "워크플로",
+        "selectWorkflow": "워크플로 선택",
+        "turnedOff": "꺼짐",
+        "whenItsRun": "실행될 때",
+        "succeeds": "성공함",
+        "fails": "실패함",
+        "cancelled": "취소됨",
+        "inputsHint": "{workflow}의 단계에서 이 워크플로에 쓸 값을 고르세요. 루프 안의 단계는 목록에 없습니다. 항목마다 결과가 따로 나오기 때문입니다.",
+        "noTestedSteps": "여기에서 값을 고를 수 있도록 {workflow}의 단계를 테스트하세요.",
+        "inputPlaceholder": "다른 워크플로에서 값 선택",
+        "stepMissing": "{workflow}에는 더 이상 “{step}”이라는 단계가 없으므로 이 입력은 비게 됩니다. 값을 다시 고르세요.",
+        "stepInLoop": "“{step}”은(는) {workflow}의 루프 안에서 실행되어 전달할 값이 하나로 정해지지 않습니다. 루프 밖의 단계를 고르세요.",
+        "issuesOnCard": "입력이 없는 단계를 읽고 있습니다",
+        "inLoopOnCard": "입력이 루프 안의 단계를 읽고 있습니다",
+        "watchedMissing": "지켜보던 워크플로가 이 베이스에 더 이상 없습니다. 다른 것을 고르세요.",
+        "watchedMissingOnCard": "지켜보던 워크플로가 사라졌습니다",
+        "duplicateName": "다른 입력이 이미 이 이름을 쓰고 있습니다",
+        "nameRequired": "이 입력에 이름을 지어 주세요",
+        "publishInLoop": "{steps}을(를) 읽지만 이 버전에서는 루프 안에서 실행되므로 해당 입력은 비게 됩니다.",
+        "publishTitle": "이 워크플로 다음에 다른 워크플로가 실행됩니다",
+        "publishNote": "아래 워크플로는 이 워크플로가 끝나면 시작됩니다. 게시하면 받는 내용이 달라집니다. | 아래 워크플로는 이 워크플로가 끝나면 시작됩니다. 게시하면 받는 내용이 달라집니다.",
+        "publishBreaks": "{steps}을(를) 읽지만 이 버전에는 없으므로 해당 입력은 비게 됩니다."
+      },
+      "router": {
+        "branches": "분기",
+        "firstMatchHint": "분기는 위에서 아래로 확인합니다. 조건이 먼저 맞는 분기가 실행됩니다.",
+        "untitledBranch": "분기 {n}",
+        "branchName": "분기 이름",
+        "branchActions": "분기 작업",
+        "addBranch": "분기 추가",
+        "moveUp": "위로 이동",
+        "moveDown": "아래로 이동",
+        "deleteBranch": "분기 삭제",
+        "deleteBranchTitle": "{title}을(를) 삭제할까요?",
+        "deleteBranchBody": "이 분기의 {n}개 단계도 함께 삭제됩니다. | 이 분기의 {n}개 단계도 함께 삭제됩니다.",
+        "otherwise": "그 외에는",
+        "otherwiseHint": "맞는 분기가 없을 때 실행됩니다. 비워 두면 여기서 멈춥니다."
+      }
     },
     "xAxis": "X축",
     "yAxisLeft": "Y축(왼쪽)",
@@ -7502,7 +7565,23 @@
       "kanbanFieldTypeLocked": "이 필드는 칸반 뷰를 묶고 있어 여기서 바꿀 수 없습니다.",
       "logicalOpSetOnSecondRule": "두 번째 규칙에서 and/or를 설정하세요. 모든 규칙에 적용됩니다.",
       "completeRuleFirst": "현재 규칙을 먼저 완성하세요.",
-      "linkSetupLocked": "링크를 만든 뒤에는 바꿀 수 없습니다. 대신 새 링크 필드를 추가하세요."
+      "linkSetupLocked": "링크를 만든 뒤에는 바꿀 수 없습니다. 대신 새 링크 필드를 추가하세요.",
+      "updateField": "필드 업데이트",
+      "updatingField": "필드 업데이트 중",
+      "timeZone": "표준 시간대",
+      "viewersLocalTime": "각 열람자의 현지 시간",
+      "smartTextHelper": "이미지와 표를 넣을 수 있는 블록 편집기, 검색과 필터 지원",
+      "smartText": "스마트 텍스트",
+      "trackedFields": "추적 필드",
+      "trackedFieldsHelper": "비워 두면 편집 가능한 모든 필드를 추적합니다",
+      "sortRecords": "레코드 정렬",
+      "useDifferentDisplayField": "다른 표시 필드 사용",
+      "urlFormula": "URL 수식",
+      "systemFieldTypeLocked": "시스템 필드는 유형을 바꿀 수 없습니다.",
+      "systemFieldLocked": "시스템 필드는 변경할 수 없습니다.",
+      "validEmailHelp": "name{'@'}example.com 같은 주소입니다. {'@'} 는 하나만 쓰고 그 뒤에 점이 있는 도메인이 옵니다. 값을 추가하거나 수정할 때마다 검사하며, 이미 저장된 값은 다시 검사하지 않습니다.",
+      "validUrlHelp": "example.com 또는 https://example.com 같은 웹 주소입니다. http, https, ftp, file, tel, mailto 링크를 받습니다. 값을 추가하거나 수정할 때마다 검사하며, 이미 저장된 값은 다시 검사하지 않습니다.",
+      "validPhoneHelp": "어느 나라의 휴대전화 번호든 됩니다. 공백, 하이픈, 마침표, 괄호는 무시합니다. 값을 추가하거나 수정할 때마다 검사하며, 이미 저장된 값은 다시 검사하지 않습니다."
     },
     "appNoAiTitle": "앱은 NocoAI로 만듭니다",
     "appNoAiBody": "여기에는 NocoAI가 설정되어 있지 않아 이 앱을 아직 빌드할 수 없습니다. 그래도 뷰에서 클래식 앱을 만들 수 있습니다.",
@@ -7512,7 +7591,11 @@
     "editAppUrl": "앱 URL 편집",
     "buildStepsLookedAt": "데스크톱과 휴대폰에서 화면 {count}개를 확인했습니다 | 데스크톱과 휴대폰에서 화면 {count}개를 확인했습니다",
     "appFirstLook": "빌더 자체 점검에 따른 첫인상입니다. 빌드가 끝나면 실시간 미리 보기가 열립니다.",
-    "appFirstBuildHint": "첫 빌드는 보통 10~15분 걸립니다."
+    "appFirstBuildHint": "첫 빌드는 보통 10~15분 걸립니다.",
+    "railClassicApps": "클래식 앱",
+    "holidayDecorations": "명절 장식",
+    "hideHolidayDecorations": "명절 장식 숨기기",
+    "showHolidayDecorations": "명절 장식 표시"
   },
   "activity": {
     "useTemplate": "Use template",
@@ -8397,7 +8480,55 @@
       "hideThinking": "Hide thinking",
       "approveAllTools": "Approve All",
       "denyAllTools": "Deny All",
-      "pendingApprovalCount": "{count} action requires approval | {count} actions require approval"
+      "pendingApprovalCount": "{count} action requires approval | {count} actions require approval",
+      "allowTool": "허용",
+      "approval": {
+        "approveAll": "{count}개 모두 승인",
+        "goesLive": "운영을 시작합니다",
+        "agentLive": "지금부터 모든 채팅과 실행에 적용됩니다",
+        "agentNew": "만들어지면 스스로 실행됩니다",
+        "gone": "완전히 삭제되었습니다. 휴지통에서 복원할 수 없습니다.",
+        "access": "액세스",
+        "codingMode": "자체 머신에서 GitHub 저장소를 다루고 풀 리퀘스트를 엽니다",
+        "counts": {
+          "records": "레코드 | 레코드",
+          "views": "뷰 | 뷰",
+          "fields": "필드 | 필드",
+          "widgets": "위젯 | 위젯",
+          "pages": "페이지 | 페이지"
+        },
+        "accessKey": {
+          "write_records": "레코드 변경",
+          "documents": "문서 읽기",
+          "web": "웹 검색"
+        },
+        "delivery": {
+          "email": "찾은 내용을 이메일로 보냅니다",
+          "slack": "찾은 내용을 Slack {channel}에 올립니다"
+        },
+        "action": {
+          "deleteTable": "테이블 삭제",
+          "deleteField": "필드 삭제",
+          "deleteView": "뷰 삭제",
+          "deleteRecords": "레코드 삭제 | 레코드 {count}개 삭제",
+          "deleteDashboard": "대시보드 삭제",
+          "deleteWidget": "위젯 삭제",
+          "deleteDocument": "문서 삭제",
+          "deleteInterface": "인터페이스 삭제",
+          "deleteInterfacePage": "페이지 삭제",
+          "publishWorkflow": "게시",
+          "editAgent": "변경 사항 적용",
+          "buildAgent": "에이전트 만들기"
+        },
+        "heading": {
+          "deleteField": "필드 삭제",
+          "deleteDashboard": "대시보드 삭제",
+          "deleteDocument": "문서 삭제",
+          "deleteInterface": "인터페이스 삭제",
+          "deleteInterfacePage": "인터페이스 페이지 삭제",
+          "buildAgent": "{title} 만들기"
+        }
+      }
     },
     "autoNumberFieldInfo": "새 레코드에 순서대로 번호를 매깁니다. 읽기 전용입니다.",
     "selectAttachmentFieldDescription": "Which field would you like to upload these files to?",
@@ -9916,7 +10047,18 @@
     "skillPreviewUnavailable": "이 스킬의 SKILL.md 를 불러오지 못했습니다.",
     "skillWebsiteInstallSoon": "이 스킬은 자체 웹사이트에 게시되어 있습니다. 웹사이트에서 설치하는 기능은 곧 제공됩니다. GitHub 의 스킬은 오늘부터 설치할 수 있습니다.",
     "invalidColumnSourceRemoved": "이 필드가 의존하는 필드가 제거되었거나 변경되었습니다. 이 필드를 편집해 수정하거나 삭제하세요.",
-    "workspaceSkillsEmpty": "이 워크스페이스에는 아직 설치된 스킬이 없습니다."
+    "workspaceSkillsEmpty": "이 워크스페이스에는 아직 설치된 스킬이 없습니다.",
+    "acceptOnlyValidEmail": "유효한 이메일만",
+    "acceptOnlyValidURL": "유효한 URL 주소만",
+    "acceptOnlyValidPhoneNumber": "유효한 전화번호만",
+    "agentFiles": {
+      "typeNotAllowed": "{names}: PDF, Word, Excel, CSV, 텍스트, 이미지 파일을 첨부하세요.",
+      "tooLarge": "{names}: 파일 하나당 최대 {size} MB입니다.",
+      "tooMany": "에이전트는 파일을 최대 {max}개까지 가질 수 있습니다."
+    },
+    "appGithubInstallUnavailable": "이 서버에는 {provider} 동기화가 설정되어 있지 않습니다. {provider} App 설치가 필요하지만 여기에는 구성된 것이 없습니다.",
+    "agentCodeSubtitle": "이 에이전트가 어디에서 일하고 결과를 어떻게 돌려주는지.",
+    "agentMachinesSubtitle": "모든 실행은 머신의 새 복사본에서 시작하므로 실행끼리 서로 방해하지 않습니다. 새 실행은 기본 머신을 사용합니다."
   },
   "trash": {
     "restore": "Restore",

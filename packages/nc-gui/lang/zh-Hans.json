@@ -4686,7 +4686,9 @@
         "cancelled": "已停止",
         "stoppedAppSuspended": "已停止 — 应用已暂停",
         "stoppedWorkspaceSuspended": "已停止 — 工作区已暂停",
-        "skipped": "已跳过"
+        "skipped": "已跳过",
+        "notRun": "未运行",
+        "notRunRecords": "未运行（{count} 条记录）"
       },
       "reason": "原因",
       "stepResult": {
@@ -4748,7 +4750,24 @@
         "loopExit": "完成时",
         "loopBodyHint": "每一项运行一次",
         "loopExitHint": "在所有项完成后运行一次",
-        "itemOf": "第 {current} 项，共 {total} 项"
+        "itemOf": "第 {current} 项，共 {total} 项",
+        "workflowCompleted": {
+          "completed": "当 {workflow} 成功时",
+          "error": "当 {workflow} 失败时",
+          "cancelled": "当 {workflow} 被取消时",
+          "several": "当 {workflow} 结束时"
+        },
+        "replyWith": "回复 {status}",
+        "waitsForReply": "最多等待 {seconds} 秒以获取回复",
+        "repeatTimes": "重复 {count} 次 | 重复 {count} 次",
+        "repeatFrom": "重复 {source} 次",
+        "loopBodyCount": "每一次",
+        "loopBodyCountHint": "循环每运行一轮就执行一次",
+        "loopExitCountHint": "在最后一轮之后执行一次",
+        "routerBranches": "{n} 个分支 | {n} 个分支",
+        "routerBranchWhen": "当 {condition} 时运行，除非更早的分支已匹配",
+        "routerBranchWhenConditions": "当其条件满足时运行，除非更早的分支已匹配",
+        "routerOtherwiseWhen": "当没有分支匹配时运行"
       },
       "stepStatus": {
         "testedSuccessfully": "测试成功",
@@ -4903,7 +4922,51 @@
         "noRating": "无评分",
         "stars": "{count} 星 | {count} 星"
       },
-      "respondNeedsWaitingWebhook": "仅当触发器为“当被另一个工作流程调用时”，或开启了“等待响应”的“当收到 Webhook 时”才会回复。"
+      "respondNeedsWaitingWebhook": "仅当触发器为“当被另一个工作流程调用时”，或开启了“等待响应”的“当收到 Webhook 时”才会回复。",
+      "skipReason": {
+        "selfTriggered": "由该工作流自身的更改触发，因此没有再次运行。",
+        "chainDepthExceeded": "已达到 {limit} 的链式上限：相互触发的工作流和代理会在 {limit} 步后停止。"
+      },
+      "runByUser": "运行者：{user}",
+      "workflowCompleted": {
+        "workflow": "工作流",
+        "selectWorkflow": "选择一个工作流",
+        "turnedOff": "已关闭",
+        "whenItsRun": "当它运行时",
+        "succeeds": "成功",
+        "fails": "失败",
+        "cancelled": "被取消",
+        "inputsHint": "从 {workflow} 的步骤中选择要在此工作流中使用的值。循环内的步骤不会列出：它们每个项目都有各自的结果。",
+        "noTestedSteps": "请测试 {workflow} 的步骤，以便在此选择它们的值。",
+        "inputPlaceholder": "从另一个工作流中选择一个值",
+        "stepMissing": "{workflow} 中已不存在名为“{step}”的步骤，因此此输入将为空。请重新选择值。",
+        "stepInLoop": "“{step}”在 {workflow} 的循环内运行，因此没有单一的值可传递。请选择循环之外的步骤。",
+        "issuesOnCard": "有输入读取了不存在的步骤",
+        "inLoopOnCard": "有输入读取了循环内的步骤",
+        "watchedMissing": "它监视的工作流已不在此库中。请另选一个。",
+        "watchedMissingOnCard": "它监视的工作流已消失",
+        "duplicateName": "另一个输入已使用此名称",
+        "nameRequired": "请为此输入命名",
+        "publishInLoop": "读取 {steps}，但在此版本中它在循环内运行，因此该输入将为空。",
+        "publishTitle": "此工作流之后还会运行其他工作流",
+        "publishNote": "下面的工作流会在此工作流结束时启动。发布会改变它接收的内容。 | 下面的工作流会在此工作流结束时启动。发布会改变它们接收的内容。",
+        "publishBreaks": "读取 {steps}，但此版本中没有该步骤，因此该输入将为空。"
+      },
+      "router": {
+        "branches": "分支",
+        "firstMatchHint": "分支按从上到下的顺序检查。第一个条件匹配的分支会运行。",
+        "untitledBranch": "分支 {n}",
+        "branchName": "分支名称",
+        "branchActions": "分支操作",
+        "addBranch": "添加分支",
+        "moveUp": "上移",
+        "moveDown": "下移",
+        "deleteBranch": "删除分支",
+        "deleteBranchTitle": "删除 {title}？",
+        "deleteBranchBody": "该分支中的 {n} 个步骤也会被删除。 | 该分支中的 {n} 个步骤也会被删除。",
+        "otherwise": "否则",
+        "otherwiseHint": "当没有分支匹配时运行。留空则到此停止。"
+      }
     },
     "xAxis": "X 轴",
     "yAxisLeft": "Y 轴（左）",
@@ -7505,7 +7568,23 @@
       "kanbanFieldTypeLocked": "此字段用于看板视图分组，无法在此更改。",
       "logicalOpSetOnSecondRule": "在第二条规则上设置 and/or，它会应用到所有规则。",
       "completeRuleFirst": "请先完成当前规则。",
-      "linkSetupLocked": "链接创建后无法更改。请改为添加新的链接字段。"
+      "linkSetupLocked": "链接创建后无法更改。请改为添加新的链接字段。",
+      "updateField": "更新字段",
+      "updatingField": "正在更新字段",
+      "timeZone": "时区",
+      "viewersLocalTime": "每位查看者的当地时间",
+      "smartTextHelper": "支持图片和表格的块编辑器，可搜索、可筛选",
+      "smartText": "智能文本",
+      "trackedFields": "跟踪的字段",
+      "trackedFieldsHelper": "留空则跟踪每个可编辑字段",
+      "sortRecords": "排序记录",
+      "useDifferentDisplayField": "使用其他显示字段",
+      "urlFormula": "URL 公式",
+      "systemFieldTypeLocked": "系统字段无法更改类型。",
+      "systemFieldLocked": "系统字段无法更改。",
+      "validEmailHelp": "类似 name{'@'}example.com 的地址：只有一个 {'@'} ，后面是带点的域名。每次添加或编辑值时都会检查；已保存的值不会重新检查。",
+      "validUrlHelp": "类似 example.com 或 https://example.com 的网址。支持 http、https、ftp、file、tel 和 mailto 链接。每次添加或编辑值时都会检查；已保存的值不会重新检查。",
+      "validPhoneHelp": "任意国家或地区的手机号码。空格、连字符、句点和括号会被忽略。每次添加或编辑值时都会检查；已保存的值不会重新检查。"
     },
     "appNoAiTitle": "应用由 NocoAI 构建",
     "appNoAiBody": "这里尚未配置 NocoAI，因此还无法构建此应用。你仍可以用现有视图创建经典应用。",
@@ -7515,7 +7594,11 @@
     "editAppUrl": "编辑应用 URL",
     "buildStepsLookedAt": "已在桌面端和手机上查看 {count} 个页面 | 已在桌面端和手机上查看 {count} 个页面",
     "appFirstLook": "这是构建器自检后的初步效果。构建完成后会打开实时预览。",
-    "appFirstBuildHint": "首次构建通常需要 10 到 15 分钟。"
+    "appFirstBuildHint": "首次构建通常需要 10 到 15 分钟。",
+    "railClassicApps": "经典应用",
+    "holidayDecorations": "节日装饰",
+    "hideHolidayDecorations": "隐藏节日装饰",
+    "showHolidayDecorations": "显示节日装饰"
   },
   "activity": {
     "useTemplate": "使用模板",
@@ -8400,7 +8483,55 @@
       "hideThinking": "隐藏思维方式",
       "approveAllTools": "全部批准",
       "denyAllTools": "拒绝所有",
-      "pendingApprovalCount": "{count} 需要批准的行动 | {count} 需要批准的行动"
+      "pendingApprovalCount": "{count} 需要批准的行动 | {count} 需要批准的行动",
+      "allowTool": "允许",
+      "approval": {
+        "approveAll": "全部批准（{count}）",
+        "goesLive": "开始生效",
+        "agentLive": "从现在起适用于每次聊天和每次运行",
+        "agentNew": "创建后会自行运行",
+        "gone": "已永久删除。无法从回收站恢复。",
+        "access": "访问权限",
+        "codingMode": "在自己的机器上操作 GitHub 仓库并提交拉取请求",
+        "counts": {
+          "records": "记录 | 记录",
+          "views": "视图 | 视图",
+          "fields": "字段 | 字段",
+          "widgets": "小组件 | 小组件",
+          "pages": "页面 | 页面"
+        },
+        "accessKey": {
+          "write_records": "更改记录",
+          "documents": "读取文档",
+          "web": "搜索网页"
+        },
+        "delivery": {
+          "email": "把找到的内容通过电子邮件发给你",
+          "slack": "把找到的内容发布到 Slack {channel}"
+        },
+        "action": {
+          "deleteTable": "删除表格",
+          "deleteField": "删除字段",
+          "deleteView": "删除视图",
+          "deleteRecords": "删除记录 | 删除 {count} 条记录",
+          "deleteDashboard": "删除仪表板",
+          "deleteWidget": "删除小组件",
+          "deleteDocument": "删除文档",
+          "deleteInterface": "删除界面",
+          "deleteInterfacePage": "删除页面",
+          "publishWorkflow": "发布",
+          "editAgent": "应用更改",
+          "buildAgent": "创建代理"
+        },
+        "heading": {
+          "deleteField": "删除字段",
+          "deleteDashboard": "删除仪表板",
+          "deleteDocument": "删除文档",
+          "deleteInterface": "删除界面",
+          "deleteInterfacePage": "删除界面页面",
+          "buildAgent": "创建 {title}"
+        }
+      }
     },
     "autoNumberFieldInfo": "按顺序为新记录编号。只读。",
     "selectAttachmentFieldDescription": "您想要上传这些文件到哪个字段？",
@@ -9919,7 +10050,18 @@
     "skillPreviewUnavailable": "无法加载该技能的 SKILL.md 。",
     "skillWebsiteInstallSoon": "该技能发布在自己的网站上。从网站安装的功能即将推出； GitHub 上的技能现在就可以安装。",
     "invalidColumnSourceRemoved": "该字段所依赖的字段已被删除或更改。请编辑该字段以修复，或将其删除。",
-    "workspaceSkillsEmpty": "该工作区尚未安装任何技能。"
+    "workspaceSkillsEmpty": "该工作区尚未安装任何技能。",
+    "acceptOnlyValidEmail": "仅限有效的电子邮件地址",
+    "acceptOnlyValidURL": "仅限有效的 URL",
+    "acceptOnlyValidPhoneNumber": "仅限有效的电话号码",
+    "agentFiles": {
+      "typeNotAllowed": "{names}：请附加 PDF、Word、Excel、CSV、文本或图片文件。",
+      "tooLarge": "{names}：每个文件最大 {size} MB。",
+      "tooMany": "一个代理最多可拥有 {max} 个文件。"
+    },
+    "appGithubInstallUnavailable": "此服务器未设置 {provider} 同步。它需要安装 {provider} App ，而这里没有配置任何安装。",
+    "agentCodeSubtitle": "此代理在何处工作，以及它如何把成果交还给你。",
+    "agentMachinesSubtitle": "每次运行都在一台机器的全新副本上开始，因此多次运行互不干扰。新的运行使用默认机器。"
   },
   "trash": {
     "restore": "恢复",

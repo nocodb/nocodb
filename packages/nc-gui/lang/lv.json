@@ -4682,7 +4682,9 @@
         "cancelled": "Apturēts",
         "stoppedAppSuspended": "Apturēts — lietotne apturēta",
         "stoppedWorkspaceSuspended": "Apturēts — darbtelpa apturēta",
-        "skipped": "Izlaists"
+        "skipped": "Izlaists",
+        "notRun": "Nav izpildīts",
+        "notRunRecords": "Nav izpildīts ({count} ieraksti)"
       },
       "reason": "Iemesls",
       "stepResult": {
@@ -4744,7 +4746,24 @@
         "loopExit": "Kad pabeigts",
         "loopBodyHint": "Izpildās vienreiz katram vienumam",
         "loopExitHint": "Izpildās vienreiz, pēc tam kad visi vienumi ir pabeigti",
-        "itemOf": "Vienums {current} no {total}"
+        "itemOf": "Vienums {current} no {total}",
+        "workflowCompleted": {
+          "completed": "Kad {workflow} izdodas",
+          "error": "Kad {workflow} neizdodas",
+          "cancelled": "Kad {workflow} tiek atcelta",
+          "several": "Kad {workflow} beidzas"
+        },
+        "replyWith": "Atbildēt {status}",
+        "waitsForReply": "Gaida atbildi līdz {seconds} s",
+        "repeatTimes": "Atkārtot {count} reizi | Atkārtot {count} reizes",
+        "repeatFrom": "Atkārtot {source} reizes",
+        "loopBodyCount": "Katru reizi",
+        "loopBodyCountHint": "Izpildās vienu reizi katrā cikla apgriezienā",
+        "loopExitCountHint": "Izpildās vienu reizi, pēc pēdējā apgrieziena",
+        "routerBranches": "{n} zars | {n} zari",
+        "routerBranchWhen": "Izpildās, kad {condition}, ja vien nav sakritis kāds agrāks zars",
+        "routerBranchWhenConditions": "Izpildās, kad tā nosacījumi ir izpildīti, ja vien nav sakritis kāds agrāks zars",
+        "routerOtherwiseWhen": "Izpildās, kad neviens zars nesakrīt"
       },
       "stepStatus": {
         "testedSuccessfully": "Veiksmīgi pārbaudīts",
@@ -4899,7 +4918,51 @@
         "noRating": "Nav vērtējuma",
         "stars": "{count} zvaigzne | {count} zvaigznes"
       },
-      "respondNeedsWaitingWebhook": "Atbild tikai tad, ja izraisītājs ir „Kad izsauc cits workflow” vai „Kad saņemts webhook” ar ieslēgtu „Gaidīt atbildi”."
+      "respondNeedsWaitingWebhook": "Atbild tikai tad, ja izraisītājs ir „Kad izsauc cits workflow” vai „Kad saņemts webhook” ar ieslēgtu „Gaidīt atbildi”.",
+      "skipReason": {
+        "selfTriggered": "Palaida pašas šīs darbplūsmas izmaiņas, tāpēc tā netika izpildīta atkārtoti.",
+        "chainDepthExceeded": "Sasniegts ķēdes ierobežojums {limit}: darbplūsmas un aģenti, kas palaiž cits citu, apstājas pēc {limit} soļiem."
+      },
+      "runByUser": "Palaida {user}",
+      "workflowCompleted": {
+        "workflow": "Darbplūsma",
+        "selectWorkflow": "Atlasiet darbplūsmu",
+        "turnedOff": "Izslēgts",
+        "whenItsRun": "Kad tā tiek izpildīta",
+        "succeeds": "Izdodas",
+        "fails": "Neizdodas",
+        "cancelled": "Tiek atcelta",
+        "inputsHint": "Izvēlieties vērtības no {workflow} soļiem, ko izmantot šajā darbplūsmā. Soļi cikla iekšienē nav uzskaitīti: tiem ir rezultāts katram elementam.",
+        "noTestedSteps": "Pārbaudiet {workflow} soļus, lai šeit izvēlētos to vērtības.",
+        "inputPlaceholder": "Atlasiet vērtību no otras darbplūsmas",
+        "stepMissing": "Darbplūsmā {workflow} vairs nav soļa ar nosaukumu “{step}”, tāpēc šī ievade būs tukša. Izvēlieties vērtību vēlreiz.",
+        "stepInLoop": "“{step}” darbojas cikla iekšienē darbplūsmā {workflow}, tāpēc tam nav vienas vērtības, ko nodot. Izvēlieties soli ārpus cikla.",
+        "issuesOnCard": "Ievade nolasa soli, kura nav",
+        "inLoopOnCard": "Ievade nolasa soli cikla iekšienē",
+        "watchedMissing": "Darbplūsmas, ko tā uzrauga, šajā bāzē vairs nav. Izvēlieties citu.",
+        "watchedMissingOnCard": "Darbplūsma, ko tā uzrauga, ir pazudusi",
+        "duplicateName": "Citai ievadei jau ir šis nosaukums",
+        "nameRequired": "Piešķiriet šai ievadei nosaukumu",
+        "publishInLoop": "Nolasa {steps}, kas šajā versijā darbojas cikla iekšienē, tāpēc šī ievade būs tukša.",
+        "publishTitle": "Citas darbplūsmas izpildās pēc šīs",
+        "publishNote": "Tālāk redzamā darbplūsma sākas, kad šī beidzas. Publicēšana maina to, ko tā saņem. | Tālāk redzamās darbplūsmas sākas, kad šī beidzas. Publicēšana maina to, ko tās saņem.",
+        "publishBreaks": "Nolasa {steps}, kura šajā versijā nav, tāpēc šī ievade būs tukša."
+      },
+      "router": {
+        "branches": "Zari",
+        "firstMatchHint": "Zari tiek pārbaudīti no augšas uz leju. Tiek izpildīts pirmais, kura nosacījumi sakrīt.",
+        "untitledBranch": "Zars {n}",
+        "branchName": "Zara nosaukums",
+        "branchActions": "Zara darbības",
+        "addBranch": "Pievienot zaru",
+        "moveUp": "Pārvietot augšup",
+        "moveDown": "Pārvietot lejup",
+        "deleteBranch": "Dzēst zaru",
+        "deleteBranchTitle": "Dzēst {title}?",
+        "deleteBranchBody": "Arī {n} solis šajā zarā tiek dzēsts. | Arī {n} soļi šajā zarā tiek dzēsti.",
+        "otherwise": "Pretējā gadījumā",
+        "otherwiseHint": "Izpildās, kad neviens zars nesakrīt. Atstājiet tukšu, lai apstātos tur."
+      }
     },
     "xAxis": "X ass",
     "yAxisLeft": "Y ass (pa kreisi)",
@@ -7485,7 +7548,22 @@
       "kanbanFieldTypeLocked": "Šis lauks grupē Kanban skatu, un šeit to nevar mainīt.",
       "logicalOpSetOnSecondRule": "Iestatiet “un/vai” otrajā noteikumā. Tas attiecas uz visiem noteikumiem.",
       "completeRuleFirst": "Vispirms pabeidziet pašreizējo noteikumu.",
-      "linkSetupLocked": "Pēc saites izveides to vairs nevar mainīt. Tā vietā pievienojiet jaunu saites lauku."
+      "linkSetupLocked": "Pēc saites izveides to vairs nevar mainīt. Tā vietā pievienojiet jaunu saites lauku.",
+      "updateField": "Atjaunināt lauku",
+      "updatingField": "Notiek lauka atjaunināšana",
+      "timeZone": "Laika josla",
+      "viewersLocalTime": "Katra skatītāja vietējais laiks",
+      "smartTextHelper": "Bloku redaktors ar attēliem un tabulām, ar meklēšanu un filtrēšanu",
+      "smartText": "Gudrs teksts",
+      "trackedFields": "Izsekotie lauki",
+      "trackedFieldsHelper": "Atstājiet tukšu, lai izsekotu katru rediģējamo lauku",
+      "sortRecords": "Kārtot ierakstus",
+      "useDifferentDisplayField": "Izmantot citu attēlojuma lauku",
+      "systemFieldTypeLocked": "Sistēmas laukiem nevar mainīt tipu.",
+      "systemFieldLocked": "Sistēmas laukus nevar mainīt.",
+      "validEmailHelp": "Adrese, piemēram, vards{'@'}piemers.com: viena {'@'}, pēc tam domēns ar punktu. Tiek pārbaudīta ikreiz, kad vērtība tiek pievienota vai rediģēta; jau saglabātās vērtības netiek pārbaudītas atkārtoti.",
+      "validUrlHelp": "Tīmekļa adrese, piemēram, example.com vai https://example.com. Tiek pieņemtas http, https, ftp, file, tel un mailto saites. Tiek pārbaudīta ikreiz, kad vērtība tiek pievienota vai rediģēta; jau saglabātās vērtības netiek pārbaudītas atkārtoti.",
+      "validPhoneHelp": "Mobilā tālruņa numurs no jebkuras valsts. Atstarpes, domuzīmes, punkti un iekavas tiek ignorēti. Tiek pārbaudīts ikreiz, kad vērtība tiek pievienota vai rediģēta; jau saglabātās vērtības netiek pārbaudītas atkārtoti."
     },
     "appNoAiTitle": "Lietotnes tiek veidotas ar NocoAI",
     "appNoAiBody": "NocoAI šeit nav iestatīts, tāpēc šo lietotni vēl nevar izveidot. Tomēr no saviem skatiem varat izveidot klasisku lietotni.",
@@ -7495,7 +7573,11 @@
     "editAppUrl": "Rediģēt lietotnes URL",
     "buildStepsLookedAt": "Apskatīts {count} ekrāns datorā un tālrunī | Apskatīti {count} ekrāni datorā un tālrunī",
     "appFirstLook": "Pirmais skats no paša veidotāja pārbaudes. Tiešais priekšskatījums atveras, kad būvēšana pabeigta.",
-    "appFirstBuildHint": "Pirmā būvēšana parasti aizņem 10 līdz 15 minūtes."
+    "appFirstBuildHint": "Pirmā būvēšana parasti aizņem 10 līdz 15 minūtes.",
+    "railClassicApps": "Klasiskās lietotnes",
+    "holidayDecorations": "Svētku rotājumi",
+    "hideHolidayDecorations": "Slēpt svētku rotājumus",
+    "showHolidayDecorations": "Rādīt svētku rotājumus"
   },
   "activity": {
     "useTemplate": "Use template",
@@ -8380,7 +8462,55 @@
       "hideThinking": "Hide thinking",
       "approveAllTools": "Approve All",
       "denyAllTools": "Deny All",
-      "pendingApprovalCount": "{count} action requires approval | {count} actions require approval"
+      "pendingApprovalCount": "{count} action requires approval | {count} actions require approval",
+      "allowTool": "Atļaut",
+      "approval": {
+        "approveAll": "Apstiprināt visus {count}",
+        "goesLive": "Stājas spēkā",
+        "agentLive": "Turpmāk attiecas uz katru tērzēšanu un katru izpildi",
+        "agentNew": "Pēc izveides darbojas pats",
+        "gone": "Dzēsts neatgriezeniski. To nevar atjaunot no miskastes.",
+        "access": "Piekļuve",
+        "codingMode": "Strādā ar GitHub repozitorijiem savā mašīnā un atver pull request pieprasījumus",
+        "counts": {
+          "records": "ieraksts | ieraksti",
+          "views": "skatījums | skatījumi",
+          "fields": "lauks | lauki",
+          "widgets": "logrīks | logrīki",
+          "pages": "lapa | lapas"
+        },
+        "accessKey": {
+          "write_records": "Mainīt ierakstus",
+          "documents": "Lasīt dokumentus",
+          "web": "Meklēt tīmeklī"
+        },
+        "delivery": {
+          "email": "Nosūta jums pa e-pastu to, ko atrod",
+          "slack": "Publicē Slack {channel} to, ko atrod"
+        },
+        "action": {
+          "deleteTable": "Dzēst tabulu",
+          "deleteField": "Dzēst lauku",
+          "deleteView": "Dzēst skatījumu",
+          "deleteRecords": "Dzēst ierakstu | Dzēst {count} ierakstus",
+          "deleteDashboard": "Dzēst informācijas paneli",
+          "deleteWidget": "Dzēst logrīku",
+          "deleteDocument": "Dzēst dokumentu",
+          "deleteInterface": "Dzēst saskarni",
+          "deleteInterfacePage": "Dzēst lapu",
+          "publishWorkflow": "Publicēt",
+          "editAgent": "Lietot izmaiņas",
+          "buildAgent": "Izveidot aģentu"
+        },
+        "heading": {
+          "deleteField": "Dzēst lauku",
+          "deleteDashboard": "Dzēst informācijas paneli",
+          "deleteDocument": "Dzēst dokumentu",
+          "deleteInterface": "Dzēst saskarni",
+          "deleteInterfacePage": "Dzēst saskarnes lapu",
+          "buildAgent": "Izveidot {title}"
+        }
+      }
     },
     "autoNumberFieldInfo": "Numurē jaunos ierakstus pēc kārtas. Tikai lasāms.",
     "selectAttachmentFieldDescription": "Which field would you like to upload these files to?",
@@ -9899,7 +10029,18 @@
     "skillPreviewUnavailable": "Neizdevās ielādēt šīs prasmes failu SKILL.md.",
     "skillWebsiteInstallSoon": "Šī prasme tiek publicēta savā tīmekļa vietnē. Instalēšana no tīmekļa vietnēm būs pieejama drīzumā; prasmes vietnē GitHub var instalēt jau šodien.",
     "invalidColumnSourceRemoved": "Lauks, no kura šis ir atkarīgs, tika noņemts vai mainīts. Rediģējiet šo lauku, lai to labotu, vai dzēsiet to.",
-    "workspaceSkillsEmpty": "Šai darbtelpai vēl nav instalēta neviena prasme."
+    "workspaceSkillsEmpty": "Šai darbtelpai vēl nav instalēta neviena prasme.",
+    "acceptOnlyValidEmail": "Tikai derīgas e-pasta adreses",
+    "acceptOnlyValidURL": "Tikai derīgi URL",
+    "acceptOnlyValidPhoneNumber": "Tikai derīgi tālruņa numuri",
+    "agentFiles": {
+      "typeNotAllowed": "{names}: pievienojiet PDF, Word, Excel, CSV, teksta vai attēlu failus.",
+      "tooLarge": "{names}: katrs fails var būt līdz {size} MB.",
+      "tooMany": "Aģentam var būt līdz {max} failiem."
+    },
+    "appGithubInstallUnavailable": "{provider} sinhronizācija šajā serverī nav iestatīta. Tai nepieciešama {provider} App instalācija, un šeit neviena nav konfigurēta.",
+    "agentCodeSubtitle": "Kur šis aģents strādā un kā tas nodod darbu atpakaļ jums.",
+    "agentMachinesSubtitle": "Katra izpilde sākas uz svaigas mašīnas kopijas, tāpēc izpildes nekad netraucē cita citai. Jaunas izpildes izmanto noklusējuma mašīnu."
   },
   "trash": {
     "restore": "Restore",

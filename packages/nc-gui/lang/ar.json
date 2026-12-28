@@ -1624,7 +1624,17 @@
     "baseTypePrivateSubtext": "مشروع بدعوة فقط. أنت وحدك من يمكنه عرض أعضائه وإدارتهم.",
     "auditDetails": "تفاصيل التدقيق",
     "markdownEditor": "محرر Markdown",
-    "loyaltyBadgeTitle": "تم فتح خصم الولاء! وفّر حتى 55%!"
+    "loyaltyBadgeTitle": "تم فتح خصم الولاء! وفّر حتى 55%!",
+    "overwriteOthersChanges": "استبدال تغييرات شخص آخر؟",
+    "hideNewFieldsInAllViews": "إخفاء الحقول الجديدة في جميع طرق العرض",
+    "pickBaseForAgent": "اختر مشروعاً للوكيل",
+    "countOfTotalMatchingRecords": "{matched} من أصل {total} سجل مطابق | {matched} من أصل {total} سجلات مطابقة",
+    "matchCount": "{count} نتيجة مطابقة | {count} نتائج مطابقة",
+    "agentAndInstructions": "الوكيل والتعليمات",
+    "agentCode": "الكود",
+    "agentMachines": "الأجهزة",
+    "appGithubOverwrite": "الكتابة فوق GitHub؟",
+    "appGithubDisconnect": "فصل GitHub؟"
   },
   "labels": {
     "syncing": "مزامنة",
@@ -7395,7 +7405,28 @@
       "noStartDate": "لا يوجد تاريخ بدء",
       "noEndDate": "لا يوجد تاريخ انتهاء",
       "noDates": "لا توجد تواريخ"
-    }
+    },
+    "railClassicApps": "التطبيقات الكلاسيكية",
+    "enterpriseVaults": "خزائن المؤسسة",
+    "computeLite": "الحوسبة الخفيفة",
+    "word": "Word",
+    "zip": "Zip",
+    "holidayDecorations": "زينة العطلات",
+    "hideHolidayDecorations": "إخفاء زينة العطلات",
+    "showHolidayDecorations": "إظهار زينة العطلات",
+    "appNoAiTitle": "تُبنى التطبيقات باستخدام NocoAI",
+    "appNoAiBody": "لم يتم إعداد NocoAI هنا بعد، لذا لا يمكن بناء هذا التطبيق حالياً. لا يزال بإمكانك إنشاء تطبيق كلاسيكي من طرق العرض لديك.",
+    "appNoAiPlanBody": "محادثة NocoAI غير متوفرة في خطتك الحالية. قم بالترقية لبناء هذا التطبيق، أو أنشئ تطبيقاً كلاسيكياً من طرق العرض لديك.",
+    "appNoAiClassic": "إنشاء تطبيق كلاسيكي",
+    "allAppSettings": "جميع إعدادات التطبيق",
+    "editAppUrl": "تعديل رابط التطبيق",
+    "buildStepsLookedAt": "تمت معاينة شاشة واحدة ({count}) على سطح المكتب والهاتف | تمت معاينة {count} شاشات على سطح المكتب والهاتف",
+    "appFirstLook": "نظرة أولية من فحص أداة البناء. ستفتح المعاينة المباشرة عند اكتمال البناء.",
+    "appFirstBuildHint": "عادةً ما يستغرق البناء الأول من 10 إلى 15 دقيقة.",
+    "factoryCommit": "تثبيت (Commit)",
+    "factoryMachineStockExtras": "· git، GitHub CLI، ripgrep، Chrome",
+    "factoryMachineStockShort": "Node.js 24، Python 3، git، gh، Chrome",
+    "alt": "Alt"
   },
   "activity": {
     "useTemplate": "استخدام القالب",
@@ -8006,7 +8037,30 @@
     "skipEnabledAfterDelay": "سيتم التفعيل بعد ثانيتين",
     "clickToCopyDocumentId": "انقر لنسخ معرّف المستند",
     "workflowExecutionInterrupted": "توقّف هذا التشغيل بشكل غير متوقع من جهتنا. لم يُفقد أي شيء. أعد المحاولة ليُكمل من الخطوة التي كان عندها.",
-    "workflowExecutionOnHold": "التطبيق الذي ينتمي إليه سير العمل هذا موقوف مؤقتًا. سيُكمل التشغيل من حيث توقّف بمجرد عودة التطبيق."
+    "workflowExecutionOnHold": "التطبيق الذي ينتمي إليه سير العمل هذا موقوف مؤقتًا. سيُكمل التشغيل من حيث توقّف بمجرد عودة التطبيق.",
+    "systemColumnNotEditable": "لا يمكن استخدام حقول النظام هنا",
+    "hideNewFields": "تبدأ الحقول الجديدة مخفية، باستثناء طريقة العرض التي أُضيفت منها.",
+    "doubleClickToFitAllColumns": "انقر مرتين لملاءمة جميع الأعمدة",
+    "filterEqCaseSensitive": "يطابق حالة الأحرف بدقة. استخدم «يساوي (تجاهل حالة الأحرف)» لتجاهلها.",
+    "filterNeqCaseSensitive": "يطابق حالة الأحرف بدقة. استخدم «لا يساوي (تجاهل حالة الأحرف)» لتجاهلها.",
+    "invitePending": "لم يقبل الدعوة بعد",
+    "fieldChangedByOthers": "قام شخص آخر بتعديل {fields} أثناء تحريرك. انقر لاستخدام قيمه.",
+    "fieldChangedByOthersDropLinks": "قام شخص آخر بتعديل {fields} أثناء تحريرك. انقر لاستخدام قيمه وتجاهل تغييرات الروابط غير المحفوظة.",
+    "groupBySplitForced": "مفعّل دائماً أثناء قراءة نسبة الاستخدام لهذا الحقل: يحصل كل شخص على مجموعته الخاصة",
+    "workflowTriggerEditorsOnly": "يمكن للمحررين فأعلى فقط تشغيل سير العمل يدوياً",
+    "funnelConversionNeedsReached": "يظهر معدل التحويل فقط عند ضبط «تتضمن المرحلة» على «المرحلة التي تم الوصول إليها».",
+    "funnelStageField": "المراحل هي خيارات حقل الاختيار الفردي بنفس ترتيبها في الحقل. يتم استبعاد الخيارات غير المحددة وسجلاتها، لذا لا تحسبها مجاميع «المرحلة التي تم الوصول إليها». ألغِ تحديد نتيجة مثل «خاسرة» لأن سجلاتها ستُحسب كأنها وصلت إلى كل مرحلة سابقة.",
+    "funnelPopulation": "السجلات التي يحسبها أو يجمعها كل مستوى. «في المرحلة الآن»: السجلات التي يحمل حقل مرحلتها هذه المرحلة حالياً. «المرحلة التي تم الوصول إليها»: تشمل أيضاً السجلات التي تجاوزتها. يظهر التحويل بين المراحل لهذا الخيار فقط.",
+    "funnelSummarySum": "الجمع فقط: التحويل بين المراحل يقارن القيم التراكمية.",
+    "tabNavigation": "إظهار علامة تبويب لكل مجموعة معنونة، مثبتة أسفل عنوان السجل",
+    "webhookRetriesHint": "يعيد إرسال الطلب نفسه عند فشله بسبب خطأ شبكة أو انتهاء المهلة أو استجابة 408 أو 429 أو 5xx. حتى 10 محاولات.",
+    "webhookTimeoutHint": "مدة الانتظار لاستجابة المستقبِل، بحد أقصى 30 ثانية.",
+    "fieldPermissionsNotAvailableForPrimaryKey": "أذونات الحقول غير متاحة للمفتاح الأساسي",
+    "groupingNotSupportedForField": "التجميع غير مدعوم لحقل من نوع {type}",
+    "addRecordFormNeedsEditableField": "فعّل «السماح بالتحرير المباشر» لإضافة السجلات عبر نموذج",
+    "resetImageSize": "إعادة ضبط الحجم",
+    "summarizeOnlyPg": "الملخصات متاحة فقط على مصادر PostgreSQL",
+    "noPermissionToToggleWorkflow": "ليس لديك صلاحية لتفعيل أو تعطيل سير العمل"
   },
   "placeholder": {
     "enterVerificationCode": "أدخل الرمز المكون من 6 أرقام",
@@ -8249,7 +8303,28 @@
     "searchRecordsToLink": "ابحث عن سجلات لربطها...",
     "searchAProject": "ابحث عن مشروع",
     "searchForAMember": "ابحث عن عضو",
-    "enterCustomUrl": "أدخل عنوان URL مخصصًا"
+    "enterCustomUrl": "أدخل عنوان URL مخصصًا",
+    "attachmentUrl": "https://example.com/report.pdf",
+    "formulaEditor": "اكتب {'{'} لإضافة حقل، أو اكتب اسم دالة.",
+    "vaultName": "productionSecrets",
+    "workspaceNames": "التسويق، المبيعات، التصميم",
+    "tellAgentNextStep": "أخبر {agent} بما يجب فعله تالياً",
+    "searchLevelFields": "البحث في حقول {level}",
+    "searchAllFields": "البحث في جميع الحقول",
+    "searchInView": "البحث في طريقة العرض",
+    "searchField": "البحث في {field}",
+    "customLabel": "تسمية مخصصة",
+    "agentCodeSearchBranches": "البحث في الفروع",
+    "agentCodeSearchReviewers": "البحث عن الأشخاص",
+    "factoryMachineEnvKey": "NAME",
+    "factoryMachineEnvValue": "القيمة",
+    "factoryMachineEnvReplace": "مضبوط · اكتب للاستبدال",
+    "clientId": "معرّف العميل*",
+    "clientSecret": "سر العميل*",
+    "vaultReference": "secrets.myVault[\"my-secret\"].password",
+    "abuseReportEmailDetails": "على سبيل المثال: هذا البريد يدّعي أنه من شركة أخرى ويطلب مني مالاً أو كلمة مرور.",
+    "organizationNameExample": "شركة أكمي",
+    "searchScript": "البحث عن نص برمجي"
   },
   "msg": {
     "sourceViewNotShared": "تم تعطيل المزامنة في هذا العرض",
@@ -9868,7 +9943,10 @@
     "unavailablePending": "قيد الإعداد",
     "usingDefault": "{value} (افتراضي)",
     "keptForever": "إلى الأبد",
-    "notKept": "غير محفوظ"
+    "notKept": "غير محفوظ",
+    "youDeletedRecordFrom": "حذفت {count} سجل من {table} | حذفت {count} سجلات من {table}",
+    "userDeletedRecordFrom": "حذف {user} {count} سجل من {table} | حذف {user} {count} سجلات من {table}",
+    "someoneDeletedRecordFrom": "حذف شخص ما {count} سجل من {table} | حذف شخص ما {count} سجلات من {table}"
   },
   "baseTrash": {
     "title": "المهملات",
@@ -10869,7 +10947,8 @@
       "closed": "التصويت على هذا الطلب مغلق",
       "closedMerged": "صوّت على الطلب الذي تم الدمج معه"
     },
-    "submittedBy": "أرسله {name}"
+    "submittedBy": "أرسله {name}",
+    "arrChip": "{amount} ARR"
   },
   "emailUnsubscribe": {
     "title": "هل تريد إلغاء الاشتراك في هذه الرسائل؟",

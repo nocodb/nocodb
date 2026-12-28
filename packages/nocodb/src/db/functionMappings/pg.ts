@@ -451,21 +451,16 @@ const pg = {
       case 'week':
         sql = `TRUNC(DATE_PART('day', ${datetime_expr1}${expr1_typecast} - ${datetime_expr2}${expr2_typecast}) / 7)`;
         break;
-      case 'month':
-        sql = `(
-                DATE_PART('year', ${datetime_expr1}${expr1_typecast}) -
-                DATE_PART('year', ${datetime_expr2}${expr2_typecast})
-               ) * 12 + (
-                DATE_PART('month', ${datetime_expr1}${expr1_typecast}) -
-                DATE_PART('month', ${datetime_expr2}${expr2_typecast})
-               )`;
+      case 'month': {
+        const ageExpr = `AGE(${datetime_expr1}${expr1_typecast}, ${datetime_expr2}${expr2_typecast})`;
+        sql = `(DATE_PART('year', ${ageExpr}) * 12 + DATE_PART('month', ${ageExpr}))`;
         break;
-      case 'quarter':
-        sql = `((EXTRACT(QUARTER FROM ${datetime_expr1}${expr1_typecast}) +
-                    DATE_PART('year', AGE(${datetime_expr1}, '1900/01/01')) * 4) - 1) -
-                ((EXTRACT(QUARTER FROM ${datetime_expr2}${expr2_typecast}) +
-                    DATE_PART('year', AGE(${datetime_expr2}, '1900/01/01')) * 4) - 1)`;
+      }
+      case 'quarter': {
+        const ageExpr = `AGE(${datetime_expr1}${expr1_typecast}, ${datetime_expr2}${expr2_typecast})`;
+        sql = `TRUNC((DATE_PART('year', ${ageExpr}) * 12 + DATE_PART('month', ${ageExpr})) / 3)`;
         break;
+      }
       case 'year':
         sql = `DATE_PART('year', AGE(${datetime_expr1}, ${datetime_expr2}))`;
         break;

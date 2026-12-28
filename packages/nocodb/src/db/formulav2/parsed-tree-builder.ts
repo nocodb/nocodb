@@ -677,17 +677,24 @@ export const binaryExpressionBuilder = async ({
     knex.clientType() === 'sqlite3' &&
     !coercedToNumber
   ) {
-    // handle date format
+    // handle date format: only for the CONCAT(x) operand of the SQLite CONCAT
+    // rewrite or a call that returns a date. Other calls such as YEAR({date})
+    // keep their own value.
+    const dateArg = (node: ParsedFormulaNode) =>
+      (node as CallExpressionNode)?.callee?.name?.toUpperCase() === 'CONCAT' ||
+      node?.dataType === FormulaDataTypes.DATE
+        ? (node as CallExpressionNode).arguments?.[0]
+        : undefined;
     left = await convertDateFormatForConcat(
       context,
-      (pt.left as CallExpressionNode)?.arguments?.[0],
+      dateArg(pt.left),
       columnIdToUidt,
       left,
       knex.clientType(),
     );
     right = await convertDateFormatForConcat(
       context,
-      (pt.right as CallExpressionNode)?.arguments?.[0],
+      dateArg(pt.right),
       columnIdToUidt,
       right,
       knex.clientType(),

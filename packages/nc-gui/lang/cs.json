@@ -788,7 +788,8 @@
     "uploading": "Nahrávání",
     "countAll": "Spočítat vše",
     "config": "Konfigurace",
-    "dismiss": "Zavřít"
+    "dismiss": "Zavřít",
+    "reconnect": "Znovu připojit"
   },
   "objects": {
     "script": "Skript",
@@ -3911,26 +3912,19 @@
     "onboarding": {
       "placeholder": "např. CRM pro sledování příležitostí, obchodů a kontaktů mé agentury",
       "creating": "Vytváříme…",
-      "buildingTitle": "Sestavujeme váš projekt…",
-      "readySubtitle": "Tabulky, pohledy a funkční aplikace.",
       "readyOpen": "Otevřít váš projekt",
       "readyOpenApp": "Otevřít tvou aplikaci",
       "buildFailed": "Sestavení vašeho projektu se nepodařilo dokončit.",
       "openBaseToChat": "Otevřete svůj projekt a pokračujte v konverzaci",
       "placeholderWebsite": "např. Vstupní stránka pro mou pekárnu s nabídkou a objednávkovým formulářem",
-      "readySubtitleWebsite": "Stránky, obsah a web připravený ke sdílení.",
       "readyOpenWebsite": "Otevřít tvůj web",
       "placeholderTable": "např. Sklad ve třech skladištích, s dodavateli a hladinami pro doobjednání",
-      "readySubtitleTable": "Tabulky, pole a pohledy, připravené k použití.",
       "readyOpenTable": "Otevřít tvá data",
       "placeholderForm": "např. Přihlašovací formulář na můj workshop: jméno, e-mail, blok, stravovací požadavky",
-      "readySubtitleForm": "Formulář připravený ke sdílení a tabulka pro odpovědi.",
       "readyOpenForm": "Otevřít tvůj formulář",
       "placeholderInterfaces": "např. Náborový proces s přehledem otevřených pozic a stránkou pro každého kandidáta",
-      "readySubtitleInterfaces": "Tabulky, pohledy a rozhraní připravené k použití.",
-      "readyOpenInterfaces": "Otevřít tvá rozhraní",
+      "readyOpenInterfaces": "Otevřít dashboard",
       "placeholderWorkflow": "např. Když je obchod 14 dní bez pohybu, pošli vlastníkovi připomínku přes Slack",
-      "readySubtitleWorkflow": "Běžící automatizace a tabulky, nad kterými pracuje.",
       "readyOpenWorkflow": "Otevřít tvůj pracovní postup",
       "homeHeadline": "Co chceš",
       "homeHeadlineAccent": "dnes postavit?",
@@ -3948,8 +3942,7 @@
       "starterEvents": "Plánovač událostí",
       "starterEventsPrompt": "Vytvořte databázi pro plánování událostí s událostmi, účastníky, místy a kalendářovým pohledem.",
       "starterEventsDesc": "Události, účastníci a místa s kalendářovým pohledem",
-      "readyTitle": "{name} je připraven",
-      "skip": "Přejít rovnou na projekt",
+      "readyTitle": "{name} je připraven.",
       "subtitleWebsite": "Popište svůj web a my vytvoříme stránky i obsah, který za nimi stojí.",
       "subtitleTable": "Popište svá data a my připravíme tabulky, pole a pohledy.",
       "subtitleForm": "Popište svůj formulář a my vytvoříme pole i tabulku, která za nimi stojí.",
@@ -3988,28 +3981,13 @@
       "tabDatabase": "Databáze",
       "tabWebsite": "Web",
       "tabWorkflow": "Pracovní postupy",
-      "stepTemplate": "Začít ze šablony {name}",
-      "stepTailor": "Přizpůsobit vašemu zadání",
-      "stepSchema": "Navrhnout datový model",
-      "stepTables": "Vytvořit tabulky",
-      "stepFields": "Přidat pole",
-      "stepViews": "Nastavit pohledy",
-      "stepInterfaces": "Rozvrhnout rozhraní",
-      "stepApp": "Sestavit aplikaci",
-      "countTables": "{count} tabulka | {count} tabulek",
-      "countFields": "{count} pole | {count} polí",
-      "countViews": "{count} pohled | {count} pohledů",
       "groupBuildSuite": "Sada pro tvorbu",
       "groupAgents": "Agenti",
-      "stepRecords": "Přidat ukázkové záznamy",
       "countRecords": "{count} záznam | {count} záznamů",
       "titleAgent": "Co má váš agent dělat?",
       "subtitleAgent": "Popište úkol a my nastavíme agenta, jeho spouštěče i tabulky, se kterými pracuje.",
       "placeholderAgent": "např. agent, který kvalifikuje příchozí poptávky a domlouvá první schůzky",
-      "readySubtitleAgent": "Jeho pokyny, přístupy a úvodní prompty jsou připravené. Otevřete ho a vyzkoušejte.",
       "readyOpenAgent": "Otevřete svého agenta",
-      "stepAgent": "Nastavit agenta",
-      "stepPlanAgent": "Naplánovat agenta",
       "starterAgentDigest": "Týdenní přehled obchodů",
       "starterAgentDigestDesc": "Každé pondělí shrne uplynulý týden",
       "starterAgentDigestPrompt": "Každé pondělí shrň nové obchodní příležitosti z minulého týdne a označ ty, které utichly",
@@ -5751,11 +5729,8 @@
       "openApps": "Otevřít Classic Apps",
       "wizardConnectSubtitle": "Vyberte tabulku, ze které bude tato aplikace číst a do které bude zapisovat.",
       "dismiss": "Skrýt",
-      "viewAllApps": "Zobrazit {count} aplikaci | Zobrazit všech {count} aplikací",
       "noAppsYet": "Zatím žádné aplikace",
       "noAppsYetSubtitle": "Postavte aplikaci na některém ze svých projektů pro svůj team, zákazníky nebo partnery.",
-      "noAppsShared": "Zatím s vámi nebyla sdílena žádná aplikace",
-      "noAppsSharedSubtitle": "Aplikace, ke kterým dostanete přístup, se objeví tady.",
       "classicHomeEmptyTitle": "Vytvořte svou první klasickou aplikaci v {base}",
       "classicHomeEmptySubtitle": "Proměňte svá stávající zobrazení v evidenci, příjmový formulář nebo přehled, který váš tým využije.",
       "classicHomeAiTitle": "Co váš tým potřebuje?",
@@ -6081,8 +6056,6 @@
     "workflowChangeRunAs": "Změnit spustit jako",
     "workflowServiceAccount": "Servisní účet",
     "wsEmpty": {
-      "title": "Založte svůj první projekt",
-      "subtitle": "Projekt obsahuje vaše data a aplikace nad nimi postavené.",
       "sharedTitle": "Zatím s vámi nikdo nic nesdílel",
       "sharedSubtitle": "Projekty a aplikace, do kterých vás pozvou, se objeví zde."
     },
@@ -7570,7 +7543,181 @@
     "railClassicApps": "Klasické aplikace",
     "holidayDecorations": "Sváteční výzdoba",
     "hideHolidayDecorations": "Skrýt sváteční výzdobu",
-    "showHolidayDecorations": "Zobrazit sváteční výzdobu"
+    "showHolidayDecorations": "Zobrazit sváteční výzdobu",
+    "firstRun": {
+      "start": "Jdeme na to",
+      "askAi": "S jakou AI pracujete?",
+      "noAi": "Zatím žádná",
+      "askRole": "Rozumím. Jakou práci děláte?",
+      "askRoleNoAi": "Žádný problém. Jakou práci děláte?",
+      "askGoal": "Co máme udělat jako první?",
+      "listening": "Poslouchám.",
+      "confirmGoal": "Mám to vytvořit?",
+      "building": "Už na tom dělám.",
+      "goHome": "Přejít na domovskou stránku",
+      "copyFailed": "To se nepovedlo.",
+      "copyFailedHint": "Nepodařilo se nám nastavit {name}. Zkuste to znovu, nebo začněte s prázdným projektem a přidejte si vlastní tabulky.",
+      "ready": "Váš projekt je připraven.",
+      "speak": "Mluvit",
+      "build": "Vytvořit můj projekt",
+      "orStartWith": "Nebo začněte s některou z těchto",
+      "goalPlaceholder": "Řekněte to, nebo to sem napište",
+      "goalPlaceholderNoMic": "Napište to sem",
+      "connect": "Připojit {name}",
+      "roles": {
+        "sales": "Obchod",
+        "marketing": "Marketing",
+        "ops": "Provoz",
+        "eng": "Vývoj",
+        "exec": "Vedení",
+        "support": "Zákaznická podpora",
+        "people": "Lidé a HR",
+        "other": "Něco jiného"
+      },
+      "starters": {
+        "crm": {
+          "name": "CRM",
+          "goal": "Sledovat každý obchod od prvního hovoru po podpis"
+        },
+        "orders": {
+          "name": "Objednávky a faktury",
+          "goal": "Sledovat každou objednávku až do doručení a zaplacení"
+        },
+        "competitors": {
+          "name": "Přehled konkurence",
+          "goal": "Porovnávat konkurenty podle ceny a funkcí"
+        },
+        "content": {
+          "name": "Obsahový kalendář",
+          "goal": "Plánovat, co kde a kdy publikujeme"
+        },
+        "events": {
+          "name": "Plán akce",
+          "goal": "Uspořádat akci včas a v rámci rozpočtu"
+        },
+        "inventory": {
+          "name": "Sklad",
+          "goal": "Vědět, co je skladem a co doobjednat"
+        },
+        "assets": {
+          "name": "Evidence majetku",
+          "goal": "Vědět, kdo má jaké vybavení"
+        },
+        "bugs": {
+          "name": "Sledování chyb",
+          "goal": "Zaznamenávat chyby a vidět, kdo co opravuje"
+        },
+        "feedback": {
+          "name": "Zpětná vazba od zákazníků",
+          "goal": "Sbírat zpětnou vazbu a zjistit, co se objevuje nejčastěji"
+        },
+        "projects": {
+          "name": "Sledování projektů",
+          "goal": "Vidět každý projekt, vlastníka a termín"
+        },
+        "goals": {
+          "name": "Firemní cíle",
+          "goal": "Stanovit cíle a každý týden kontrolovat pokrok"
+        },
+        "resources": {
+          "name": "Plán zdrojů",
+          "goal": "Vidět, kdo má volno a kdo je přetížený"
+        },
+        "expenses": {
+          "name": "Výdaje",
+          "goal": "Sledovat, co utrácíme a kdo to schválil"
+        },
+        "compliance": {
+          "name": "Dodržování předpisů",
+          "goal": "Mít všechny audity a termíny na jednom místě"
+        },
+        "hiring": {
+          "name": "Nábor",
+          "goal": "Posouvat kandidáty od přihlášky po nástup"
+        },
+        "newhires": {
+          "name": "Checklist pro nové zaměstnance",
+          "goal": "Pomoci novým lidem zabydlet se v prvním měsíci"
+        },
+        "directory": {
+          "name": "Seznam zaměstnanců",
+          "goal": "Najít tým, roli a kontakt na kohokoli"
+        }
+      },
+      "cards": {
+        "month": "led",
+        "sales": {
+          "status": "Nabídka odeslána",
+          "event": "Demo s Acme",
+          "metric": "Otevřené obchody",
+          "value": "$48,200",
+          "chart": "Obchodní případy"
+        },
+        "marketing": {
+          "record": "Jarní uvedení",
+          "status": "Ke kontrole",
+          "event": "Odchází newsletter",
+          "metric": "Nové registrace",
+          "value": "1,284",
+          "chart": "Kampaně"
+        },
+        "ops": {
+          "record": "Stolní lampa, černá",
+          "status": "Nízké zásoby",
+          "event": "Přichází dodávka",
+          "metric": "Kusů skladem",
+          "value": "3,410",
+          "chart": "Zásoby"
+        },
+        "eng": {
+          "record": "Přihlášení v Safari selhává",
+          "status": "Probíhá",
+          "event": "Vychází verze 2.4",
+          "metric": "Otevřené chyby",
+          "value": "17",
+          "chart": "Chyby"
+        },
+        "exec": {
+          "record": "Otevřít pobočku v Berlíně",
+          "status": "Podle plánu",
+          "event": "Zasedání představenstva",
+          "metric": "Tržby",
+          "value": "1,2 mil. $",
+          "chart": "Cíle"
+        },
+        "support": {
+          "record": "Nelze obnovit heslo",
+          "status": "Čeká na nás",
+          "event": "Hovor s Priyou",
+          "metric": "Otevřené tikety",
+          "value": "23",
+          "chart": "Tikety"
+        },
+        "finance": {
+          "record": "Lety do Lisabonu",
+          "status": "Schváleno",
+          "event": "Zpracování mezd",
+          "metric": "Utraceno tento měsíc",
+          "value": "$9,640",
+          "chart": "Výdaje"
+        },
+        "people": {
+          "status": "Pohovor",
+          "event": "Tomův první den",
+          "metric": "Volná místa",
+          "value": "6",
+          "chart": "Nábor"
+        },
+        "other": {
+          "record": "Rekonstrukce kuchyně",
+          "status": "Podle plánu",
+          "event": "Návštěva na místě",
+          "metric": "Zbývající úkoly",
+          "value": "12",
+          "chart": "Projekty"
+        }
+      }
+    }
   },
   "activity": {
     "useTemplate": "Použít šablonu",

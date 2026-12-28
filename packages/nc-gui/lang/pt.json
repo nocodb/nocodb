@@ -788,7 +788,8 @@
     "uploading": "A carregar",
     "countAll": "Contar tudo",
     "config": "Configuração",
-    "dismiss": "Dispensar"
+    "dismiss": "Dispensar",
+    "reconnect": "Reconectar"
   },
   "objects": {
     "script": "Script",
@@ -3913,26 +3914,19 @@
     "onboarding": {
       "placeholder": "p. ex. Um CRM para acompanhar leads, negócios e contactos da minha agência",
       "creating": "A criar…",
-      "buildingTitle": "A criar o seu projeto…",
-      "readySubtitle": "Tabelas, vistas e uma app a funcionar.",
       "readyOpen": "Abrir o seu projeto",
       "readyOpenApp": "Abra a sua app",
       "buildFailed": "Não foi possível concluir a criação do seu projeto.",
       "openBaseToChat": "Abra o seu projeto para continuar a conversar",
       "placeholderWebsite": "p. ex. Uma página de destino para a minha padaria com um menu e um formulário de encomenda",
-      "readySubtitleWebsite": "Páginas, conteúdo e um site pronto a partilhar.",
       "readyOpenWebsite": "Abra o seu site",
       "placeholderTable": "p. ex. Inventário em três armazéns, com fornecedores e níveis de reposição",
-      "readySubtitleTable": "Tabelas, campos e vistas, prontos a usar.",
       "readyOpenTable": "Abra os seus dados",
       "placeholderForm": "p. ex. Um formulário de inscrição para o meu workshop: nome, email, sessão, necessidades alimentares",
-      "readySubtitleForm": "Um formulário pronto a partilhar e uma tabela para as respostas.",
       "readyOpenForm": "Abra o seu formulário",
       "placeholderInterfaces": "p. ex. Um processo de recrutamento com um painel de vagas abertas e uma página por candidato",
-      "readySubtitleInterfaces": "Tabelas, vistas e interfaces prontas a usar.",
-      "readyOpenInterfaces": "Abra as suas interfaces",
+      "readyOpenInterfaces": "Abrir o seu dashboard",
       "placeholderWorkflow": "p. ex. Quando um negócio ficar parado 14 dias, avise o responsável no Slack",
-      "readySubtitleWorkflow": "Uma automatização ativa e as tabelas em que funciona.",
       "readyOpenWorkflow": "Abra o seu fluxo de trabalho",
       "homeHeadline": "O que quer",
       "homeHeadlineAccent": "criar hoje?",
@@ -3950,8 +3944,7 @@
       "starterEvents": "Planeador de eventos",
       "starterEventsPrompt": "Crie uma base de dados de planeamento de eventos com eventos, participantes, locais e uma vista de calendário.",
       "starterEventsDesc": "Eventos, participantes e locais com uma vista de calendário",
-      "readyTitle": "O seu {name} está pronto",
-      "skip": "Ir diretamente para o seu projeto",
+      "readyTitle": "{name} está pronto.",
       "subtitleWebsite": "Descreva o seu site e nós criamos as páginas e o conteúdo por trás delas.",
       "subtitleTable": "Descreva os seus dados e nós criamos as tabelas, os campos e as vistas.",
       "subtitleForm": "Descreva o seu formulário e nós criamos os campos e a tabela por trás dele.",
@@ -3990,28 +3983,13 @@
       "tabDatabase": "Base de dados",
       "tabWebsite": "Site",
       "tabWorkflow": "Fluxos de trabalho",
-      "stepTemplate": "Começar pelo modelo {name}",
-      "stepTailor": "Adaptá-lo ao seu pedido",
-      "stepSchema": "Desenhar o modelo de dados",
-      "stepTables": "Criar tabelas",
-      "stepFields": "Adicionar campos",
-      "stepViews": "Configurar vistas",
-      "stepInterfaces": "Dispor as interfaces",
-      "stepApp": "Montar a aplicação",
-      "countTables": "{count} tabela | {count} tabelas",
-      "countFields": "{count} campo | {count} campos",
-      "countViews": "{count} vista | {count} vistas",
       "groupBuildSuite": "Conjunto de construção",
       "groupAgents": "Agentes",
-      "stepRecords": "Adicionar registos de exemplo",
       "countRecords": "{count} registo | {count} registos",
       "titleAgent": "O que deve o seu agente fazer?",
       "subtitleAgent": "Descreva a tarefa e nós configuramos o agente, os seus acionadores e as tabelas com que trabalha.",
       "placeholderAgent": "p. ex., um agente que qualifica contactos recebidos e marca as primeiras reuniões",
-      "readySubtitleAgent": "As instruções, os acessos e os prompts iniciais estão prontos. Abra-o para experimentar.",
       "readyOpenAgent": "Abra o seu agente",
-      "stepAgent": "Configurar o agente",
-      "stepPlanAgent": "Planear o agente",
       "starterAgentDigest": "Resumo semanal de negócios",
       "starterAgentDigestDesc": "Resume a semana todas as segundas-feiras",
       "starterAgentDigestPrompt": "Todas as segundas-feiras, resume os novos negócios da semana passada e assinala os que ficaram sem resposta",
@@ -5755,11 +5733,8 @@
       "openApps": "Abrir Classic Apps",
       "wizardConnectSubtitle": "Escolha a tabela de onde esta aplicação vai ler e onde vai escrever.",
       "dismiss": "Ignorar",
-      "viewAllApps": "Ver {count} app | Ver todas as {count} apps",
       "noAppsYet": "Ainda não há apps",
       "noAppsYetSubtitle": "Construa uma app num dos seus projetos, para a sua equipa, os seus clientes ou parceiros usarem.",
-      "noAppsShared": "Ainda não há apps partilhadas consigo",
-      "noAppsSharedSubtitle": "As apps a que lhe derem acesso aparecem aqui.",
       "classicHomeEmptyTitle": "Crie a sua primeira app clássica em {base}",
       "classicHomeEmptySubtitle": "Transforme as suas vistas existentes num acompanhamento, formulário de entrada ou painel que a sua equipa possa usar.",
       "classicHomeAiTitle": "Do que precisa a sua equipa?",
@@ -6085,8 +6060,6 @@
     "workflowChangeRunAs": "Alterar executar como",
     "workflowServiceAccount": "Conta de serviço",
     "wsEmpty": {
-      "title": "Comece o seu primeiro projeto",
-      "subtitle": "Um projeto contém os seus dados e as aplicações criadas sobre eles.",
       "sharedTitle": "Ainda não partilharam nada consigo",
       "sharedSubtitle": "Os projetos e as aplicações para onde for convidado aparecem aqui."
     },
@@ -7579,7 +7552,180 @@
     "railClassicApps": "Apps clássicas",
     "holidayDecorations": "Decorações festivas",
     "hideHolidayDecorations": "Ocultar decorações festivas",
-    "showHolidayDecorations": "Mostrar decorações festivas"
+    "showHolidayDecorations": "Mostrar decorações festivas",
+    "firstRun": {
+      "start": "Vamos",
+      "askAi": "Com que IA trabalha?",
+      "noAi": "Ainda nenhuma",
+      "askRole": "Entendido. Que tipo de trabalho faz?",
+      "askRoleNoAi": "Sem problema. Que tipo de trabalho faz?",
+      "askGoal": "O que fazemos primeiro?",
+      "listening": "Estou a ouvir.",
+      "confirmGoal": "Posso criá-lo?",
+      "building": "É para já.",
+      "goHome": "Ir para o início",
+      "copyFailed": "Isso não resultou.",
+      "copyFailedHint": "Não foi possível configurar {name}. Tente novamente ou comece em branco e adicione as suas próprias tabelas.",
+      "ready": "O seu projeto está pronto.",
+      "speak": "Falar",
+      "build": "Criar o meu projeto",
+      "orStartWith": "Ou comece com um destes",
+      "goalPlaceholder": "Diga ou escreva aqui",
+      "goalPlaceholderNoMic": "Escreva aqui",
+      "connect": "Conectar {name}",
+      "roles": {
+        "sales": "Vendas",
+        "marketing": "Marketing",
+        "ops": "Operações",
+        "eng": "Engenharia",
+        "exec": "Liderança",
+        "support": "Apoio ao cliente",
+        "finance": "Finanças",
+        "people": "Pessoas e RH",
+        "other": "Outra coisa"
+      },
+      "starters": {
+        "crm": {
+          "name": "CRM",
+          "goal": "Acompanhar cada negócio da primeira chamada à assinatura"
+        },
+        "orders": {
+          "name": "Encomendas e faturas",
+          "goal": "Acompanhar cada encomenda até ser entregue e paga"
+        },
+        "competitors": {
+          "name": "Monitorização de concorrentes",
+          "goal": "Comparar concorrentes por preço e funcionalidades"
+        },
+        "content": {
+          "name": "Calendário de conteúdos",
+          "goal": "Planear o que publicamos, onde e quando"
+        },
+        "events": {
+          "name": "Plano do evento",
+          "goal": "Realizar um evento a tempo e dentro do orçamento"
+        },
+        "inventory": {
+          "name": "Inventário",
+          "goal": "Saber o que há em existências e o que é preciso encomendar"
+        },
+        "assets": {
+          "name": "Registo de ativos",
+          "goal": "Saber quem tem cada equipamento"
+        },
+        "bugs": {
+          "name": "Gestor de erros",
+          "goal": "Registar erros e ver quem está a corrigir o quê"
+        },
+        "feedback": {
+          "name": "Feedback dos clientes",
+          "goal": "Recolher feedback e perceber o que surge mais"
+        },
+        "projects": {
+          "name": "Monitorização de projetos",
+          "goal": "Ver cada projeto, responsável e prazo"
+        },
+        "goals": {
+          "name": "Objetivos da empresa",
+          "goal": "Definir objetivos e verificar o progresso todas as semanas"
+        },
+        "resources": {
+          "name": "Plano de recursos",
+          "goal": "Ver quem está livre e quem está sobrecarregado"
+        },
+        "expenses": {
+          "name": "Despesas",
+          "goal": "Acompanhar o que gastamos e quem aprovou"
+        },
+        "compliance": {
+          "name": "Conformidade",
+          "goal": "Manter todas as auditorias e prazos num só lugar"
+        },
+        "hiring": {
+          "name": "Recrutamento",
+          "goal": "Levar os candidatos da candidatura à contratação"
+        },
+        "newhires": {
+          "name": "Lista de integração",
+          "goal": "Integrar as novas pessoas no primeiro mês"
+        },
+        "directory": {
+          "name": "Diretório de colaboradores",
+          "goal": "Encontrar a equipa, a função e os contactos de qualquer pessoa"
+        }
+      },
+      "cards": {
+        "month": "jan",
+        "sales": {
+          "status": "Proposta enviada",
+          "event": "Demonstração com a Acme",
+          "metric": "Negócios em aberto",
+          "value": "$48,200"
+        },
+        "marketing": {
+          "record": "Lançamento da primavera",
+          "status": "Em revisão",
+          "event": "Envio da newsletter",
+          "metric": "Novas inscrições",
+          "value": "1,284",
+          "chart": "Campanhas"
+        },
+        "ops": {
+          "record": "Candeeiro de secretária, preto",
+          "status": "Existências baixas",
+          "event": "Chegada da encomenda",
+          "metric": "Unidades disponíveis",
+          "value": "3,410",
+          "chart": "Existências"
+        },
+        "eng": {
+          "record": "O início de sessão falha no Safari",
+          "status": "Em curso",
+          "event": "Lançamento da versão 2.4",
+          "metric": "Erros abertos",
+          "value": "17",
+          "chart": "Erros"
+        },
+        "exec": {
+          "record": "Abrir o escritório de Berlim",
+          "status": "Dentro do previsto",
+          "event": "Reunião do conselho",
+          "metric": "Receita",
+          "value": "1,2 M$",
+          "chart": "Objetivos"
+        },
+        "support": {
+          "record": "Não é possível repor a palavra-passe",
+          "status": "À nossa espera",
+          "event": "Chamada com a Priya",
+          "metric": "Tickets abertos",
+          "value": "23"
+        },
+        "finance": {
+          "record": "Voos para Lisboa",
+          "status": "Aprovado",
+          "event": "Processamento salarial",
+          "metric": "Gasto este mês",
+          "value": "$9,640",
+          "chart": "Despesas"
+        },
+        "people": {
+          "status": "Entrevista",
+          "event": "Primeiro dia do Tom",
+          "metric": "Vagas abertas",
+          "value": "6",
+          "chart": "Recrutamento"
+        },
+        "other": {
+          "record": "Remodelação da cozinha",
+          "status": "Dentro do previsto",
+          "event": "Visita ao local",
+          "metric": "Tarefas restantes",
+          "value": "12",
+          "chart": "Projetos"
+        }
+      }
+    }
   },
   "activity": {
     "useTemplate": "Usar modelo",

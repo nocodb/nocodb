@@ -788,7 +788,8 @@
     "uploading": "Subiendo",
     "countAll": "Contar todo",
     "config": "Configuración",
-    "dismiss": "Descartar"
+    "dismiss": "Descartar",
+    "reconnect": "Reconectar"
   },
   "objects": {
     "script": "Script",
@@ -3909,26 +3910,19 @@
     "onboarding": {
       "placeholder": "p. ej. Un CRM para seguir clientes potenciales, negocios y contactos de mi agencia",
       "creating": "Creando…",
-      "buildingTitle": "Creando tu proyecto…",
-      "readySubtitle": "Tablas, vistas y una app funcionando.",
       "readyOpen": "Abrir tu proyecto",
       "readyOpenApp": "Abre tu app",
       "buildFailed": "No se ha podido terminar de crear tu proyecto.",
       "openBaseToChat": "Abre tu proyecto para seguir chateando",
       "placeholderWebsite": "p. ej. Una página de destino para mi panadería con un menú y un formulario de pedido",
-      "readySubtitleWebsite": "Páginas, contenido y un sitio listo para compartir.",
       "readyOpenWebsite": "Abre tu sitio web",
       "placeholderTable": "p. ej. Inventario en tres almacenes, con proveedores y niveles de reposición",
-      "readySubtitleTable": "Tablas, campos y vistas, listos para usar.",
       "readyOpenTable": "Abre tus datos",
       "placeholderForm": "p. ej. Un formulario de inscripción para mi taller: nombre, correo, sesión, necesidades alimentarias",
-      "readySubtitleForm": "Un formulario listo para compartir y una tabla para las respuestas.",
       "readyOpenForm": "Abre tu formulario",
       "placeholderInterfaces": "p. ej. Un proceso de contratación con un panel de vacantes abiertas y una página por candidato",
-      "readySubtitleInterfaces": "Tablas, vistas e interfaces listas para usar.",
-      "readyOpenInterfaces": "Abre tus interfaces",
+      "readyOpenInterfaces": "Abrir tu dashboard",
       "placeholderWorkflow": "p. ej. Cuando un negocio lleve 14 días sin actividad, avisa al responsable en Slack",
-      "readySubtitleWorkflow": "Una automatización activa y las tablas sobre las que funciona.",
       "readyOpenWorkflow": "Abre tu flujo de trabajo",
       "homeHeadline": "¿Qué quieres",
       "homeHeadlineAccent": "crear hoy?",
@@ -3946,8 +3940,7 @@
       "starterEvents": "Planificador de eventos",
       "starterEventsPrompt": "Crea una base de datos de planificación de eventos con eventos, asistentes, lugares y una vista de calendario.",
       "starterEventsDesc": "Eventos, asistentes y lugares con una vista de calendario",
-      "readyTitle": "Tu {name} está listo",
-      "skip": "Ir directamente a tu proyecto",
+      "readyTitle": "{name} está listo.",
       "subtitleWebsite": "Describe tu sitio y crearemos las páginas y el contenido que hay detrás.",
       "subtitleTable": "Describe tus datos y configuraremos las tablas, los campos y las vistas.",
       "subtitleForm": "Describe tu formulario y crearemos los campos y la tabla que hay detrás.",
@@ -3986,28 +3979,13 @@
       "tabDatabase": "Base de datos",
       "tabWebsite": "Sitio web",
       "tabWorkflow": "Flujos de trabajo",
-      "stepTemplate": "Empezar con la plantilla {name}",
-      "stepTailor": "Adaptarlo a tu solicitud",
-      "stepSchema": "Diseñar el modelo de datos",
-      "stepTables": "Crear tablas",
-      "stepFields": "Añadir campos",
-      "stepViews": "Configurar vistas",
-      "stepInterfaces": "Distribuir las interfaces",
-      "stepApp": "Montar la aplicación",
-      "countTables": "{count} tabla | {count} tablas",
-      "countFields": "{count} campo | {count} campos",
-      "countViews": "{count} vista | {count} vistas",
       "groupBuildSuite": "Conjunto de creación",
       "groupAgents": "Agentes",
-      "stepRecords": "Añadir registros de ejemplo",
       "countRecords": "{count} registro | {count} registros",
       "titleAgent": "¿Qué debe hacer tu agente?",
       "subtitleAgent": "Describe el trabajo y configuraremos el agente, sus disparadores y las tablas con las que trabaja.",
       "placeholderAgent": "p. ej., un agente que califica los clientes potenciales entrantes y concierta las primeras reuniones",
-      "readySubtitleAgent": "Sus instrucciones, accesos y prompts iniciales están listos. Ábrelo para probarlo.",
       "readyOpenAgent": "Abre tu agente",
-      "stepAgent": "Configurar el agente",
-      "stepPlanAgent": "Planificar el agente",
       "starterAgentDigest": "Resumen semanal de oportunidades",
       "starterAgentDigestDesc": "Resume la semana cada lunes",
       "starterAgentDigestPrompt": "Cada lunes, resume las nuevas oportunidades de la semana pasada y señala las que se quedaron sin respuesta",
@@ -5747,11 +5725,8 @@
       "openApps": "Abrir Classic Apps",
       "wizardConnectSubtitle": "Elige la tabla de la que esta aplicación leerá y en la que escribirá.",
       "dismiss": "Descartar",
-      "viewAllApps": "Ver la {count} app | Ver las {count} apps",
       "noAppsYet": "Aún no hay apps",
       "noAppsYetSubtitle": "Crea una app en uno de tus proyectos para que la usen tu equipo, tus clientes o tus socios.",
-      "noAppsShared": "Aún no se ha compartido ninguna app contigo",
-      "noAppsSharedSubtitle": "Las apps a las que te den acceso aparecerán aquí.",
       "classicHomeEmptyTitle": "Crea tu primera app clásica en {base}",
       "classicHomeEmptySubtitle": "Convierte tus vistas existentes en un seguimiento, un formulario de entrada o un panel que tu equipo pueda usar.",
       "classicHomeAiTitle": "¿Qué necesita tu equipo?",
@@ -6077,8 +6052,6 @@
     "workflowChangeRunAs": "Cambiar ejecutar como",
     "workflowServiceAccount": "Cuenta de servicio",
     "wsEmpty": {
-      "title": "Crea tu primer proyecto",
-      "subtitle": "Un proyecto contiene tus datos y las aplicaciones creadas sobre ellos.",
       "sharedTitle": "Todavía no han compartido nada contigo",
       "sharedSubtitle": "Los proyectos y las aplicaciones a los que te inviten aparecerán aquí."
     },
@@ -7571,7 +7544,181 @@
     "railClassicApps": "Apps clásicas",
     "holidayDecorations": "Decoraciones festivas",
     "hideHolidayDecorations": "Ocultar decoraciones festivas",
-    "showHolidayDecorations": "Mostrar decoraciones festivas"
+    "showHolidayDecorations": "Mostrar decoraciones festivas",
+    "firstRun": {
+      "start": "Vamos",
+      "askAi": "¿Con qué IA trabajas?",
+      "noAi": "Ninguna todavía",
+      "askRole": "Entendido. ¿A qué te dedicas?",
+      "askRoleNoAi": "Sin problema. ¿A qué te dedicas?",
+      "askGoal": "¿Qué hacemos primero?",
+      "listening": "Te escucho.",
+      "confirmGoal": "¿Lo creo?",
+      "building": "Enseguida.",
+      "goHome": "Ir al inicio",
+      "copyFailed": "Eso no ha funcionado.",
+      "copyFailedHint": "No hemos podido configurar {name}. Inténtalo de nuevo o empieza en blanco y añade tus propias tablas.",
+      "ready": "Tu proyecto está listo.",
+      "speak": "Hablar",
+      "build": "Crear mi proyecto",
+      "orStartWith": "O empieza con una de estas",
+      "goalPlaceholder": "Dilo o escríbelo aquí",
+      "goalPlaceholderNoMic": "Escríbelo aquí",
+      "connect": "Conectar {name}",
+      "roles": {
+        "sales": "Ventas",
+        "marketing": "Marketing",
+        "ops": "Operaciones",
+        "eng": "Ingeniería",
+        "exec": "Dirección",
+        "support": "Atención al cliente",
+        "finance": "Finanzas",
+        "people": "Personas y RR. HH.",
+        "other": "Otra cosa"
+      },
+      "starters": {
+        "crm": {
+          "name": "CRM",
+          "goal": "Seguir cada oportunidad desde la primera llamada hasta la firma"
+        },
+        "orders": {
+          "name": "Pedidos y facturas",
+          "goal": "Seguir cada pedido hasta que se entrega y se paga"
+        },
+        "competitors": {
+          "name": "Seguimiento de competidores",
+          "goal": "Comparar competidores por precio y funciones"
+        },
+        "content": {
+          "name": "Calendario de contenidos",
+          "goal": "Planificar qué publicamos, dónde y cuándo"
+        },
+        "events": {
+          "name": "Plan de evento",
+          "goal": "Organizar un evento a tiempo y dentro del presupuesto"
+        },
+        "inventory": {
+          "name": "Inventario",
+          "goal": "Saber qué hay en stock y qué hay que reponer"
+        },
+        "assets": {
+          "name": "Registro de activos",
+          "goal": "Saber quién tiene cada equipo"
+        },
+        "bugs": {
+          "name": "Gestor de errores",
+          "goal": "Registrar errores y ver quién corrige qué"
+        },
+        "feedback": {
+          "name": "Opiniones de clientes",
+          "goal": "Recoger opiniones y detectar lo que más se repite"
+        },
+        "projects": {
+          "name": "Seguimiento de proyectos",
+          "goal": "Ver cada proyecto, responsable y fecha límite"
+        },
+        "goals": {
+          "name": "Objetivos de la empresa",
+          "goal": "Fijar objetivos y revisar el progreso cada semana"
+        },
+        "resources": {
+          "name": "Plan de recursos",
+          "goal": "Ver quién está libre y quién sobrecargado"
+        },
+        "expenses": {
+          "name": "Gastos",
+          "goal": "Controlar lo que gastamos y quién lo aprobó"
+        },
+        "compliance": {
+          "name": "Cumplimiento",
+          "goal": "Tener todas las auditorías y fechas límite en un solo lugar"
+        },
+        "hiring": {
+          "name": "Contratación",
+          "goal": "Mover candidatos desde la solicitud hasta la contratación"
+        },
+        "newhires": {
+          "name": "Lista para nuevas incorporaciones",
+          "goal": "Ayudar a los nuevos a instalarse en su primer mes"
+        },
+        "directory": {
+          "name": "Directorio de empleados",
+          "goal": "Encontrar el equipo, el puesto y los datos de contacto de cualquiera"
+        }
+      },
+      "cards": {
+        "month": "ene",
+        "sales": {
+          "status": "Propuesta enviada",
+          "event": "Demo con Acme",
+          "metric": "Oportunidades abiertas",
+          "value": "$48,200",
+          "chart": "Embudo"
+        },
+        "marketing": {
+          "record": "Lanzamiento de primavera",
+          "status": "En revisión",
+          "event": "Se envía el boletín",
+          "metric": "Nuevos registros",
+          "value": "1,284",
+          "chart": "Campañas"
+        },
+        "ops": {
+          "record": "Lámpara de escritorio, negra",
+          "status": "Pocas existencias",
+          "event": "Llega el pedido",
+          "metric": "Unidades disponibles",
+          "value": "3,410",
+          "chart": "Existencias"
+        },
+        "eng": {
+          "record": "El inicio de sesión falla en Safari",
+          "status": "En curso",
+          "event": "Lanzamiento de la versión 2.4",
+          "metric": "Errores abiertos",
+          "value": "17",
+          "chart": "Errores"
+        },
+        "exec": {
+          "record": "Abrir la oficina de Berlín",
+          "status": "Según lo previsto",
+          "event": "Reunión del consejo",
+          "metric": "Ingresos",
+          "value": "1,2 M$",
+          "chart": "Objetivos"
+        },
+        "support": {
+          "record": "No se puede restablecer la contraseña",
+          "status": "Pendiente por nuestra parte",
+          "event": "Llamada con Priya",
+          "metric": "Tickets abiertos",
+          "value": "23"
+        },
+        "finance": {
+          "record": "Vuelos a Lisboa",
+          "status": "Aprobado",
+          "event": "Se procesa la nómina",
+          "metric": "Gastado este mes",
+          "value": "$9,640",
+          "chart": "Gastos"
+        },
+        "people": {
+          "status": "Entrevista",
+          "event": "Primer día de Tom",
+          "metric": "Vacantes abiertas",
+          "value": "6",
+          "chart": "Contratación"
+        },
+        "other": {
+          "record": "Reforma de cocina",
+          "status": "Según lo previsto",
+          "event": "Visita al sitio",
+          "metric": "Tareas pendientes",
+          "value": "12",
+          "chart": "Proyectos"
+        }
+      }
+    }
   },
   "activity": {
     "useTemplate": "Usar plantilla",

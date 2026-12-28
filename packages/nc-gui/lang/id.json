@@ -788,7 +788,8 @@
     "uploading": "Mengunggah",
     "countAll": "Hitung semua",
     "config": "Konfigurasi",
-    "dismiss": "Tutup"
+    "dismiss": "Tutup",
+    "reconnect": "Hubungkan ulang"
   },
   "objects": {
     "script": "Skrip",
@@ -3910,26 +3911,19 @@
     "onboarding": {
       "placeholder": "mis. CRM untuk melacak prospek, transaksi, dan kontak agensi saya",
       "creating": "Membuat…",
-      "buildingTitle": "Membangun proyek Anda…",
-      "readySubtitle": "Tabel, tampilan, dan app yang berfungsi.",
       "readyOpen": "Buka proyek Anda",
       "readyOpenApp": "Buka app Anda",
       "buildFailed": "Tidak dapat menyelesaikan pembuatan proyek Anda.",
       "openBaseToChat": "Buka proyek Anda untuk melanjutkan obrolan",
       "placeholderWebsite": "mis. Halaman arahan untuk toko roti saya dengan menu dan formulir pesanan",
-      "readySubtitleWebsite": "Halaman, konten, dan situs yang siap dibagikan.",
       "readyOpenWebsite": "Buka situs web Anda",
       "placeholderTable": "mis. Persediaan di tiga gudang, dengan pemasok dan batas pemesanan ulang",
-      "readySubtitleTable": "Tabel, bidang, dan tampilan, siap digunakan.",
       "readyOpenTable": "Buka data Anda",
       "placeholderForm": "mis. Formulir pendaftaran untuk lokakarya saya: nama, email, sesi, kebutuhan makanan",
-      "readySubtitleForm": "Formulir yang siap dibagikan dan tabel untuk tanggapannya.",
       "readyOpenForm": "Buka formulir Anda",
       "placeholderInterfaces": "mis. Alur rekrutmen dengan dashboard posisi terbuka dan satu halaman per kandidat",
-      "readySubtitleInterfaces": "Tabel, tampilan, dan interface siap digunakan.",
-      "readyOpenInterfaces": "Buka interface Anda",
+      "readyOpenInterfaces": "Buka dasbor Anda",
       "placeholderWorkflow": "mis. Ketika transaksi diam selama 14 hari, ingatkan pemiliknya di Slack",
-      "readySubtitleWorkflow": "Otomatisasi yang berjalan, beserta tabel yang mendasarinya.",
       "readyOpenWorkflow": "Buka alur kerja Anda",
       "homeHeadline": "Apa yang ingin Anda",
       "homeHeadlineAccent": "bangun hari ini?",
@@ -3947,8 +3941,7 @@
       "starterEvents": "Perencana acara",
       "starterEventsPrompt": "Bangun basis data perencanaan acara dengan acara, peserta, lokasi, dan tampilan kalender.",
       "starterEventsDesc": "Acara, peserta & lokasi dengan tampilan kalender",
-      "readyTitle": "{name} Anda sudah siap",
-      "skip": "Langsung ke proyek Anda",
+      "readyTitle": "{name} sudah siap.",
       "subtitleWebsite": "Jelaskan situs Anda dan kami akan membangun halaman serta konten di belakangnya.",
       "subtitleTable": "Jelaskan data Anda dan kami akan menyiapkan tabel, bidang, dan tampilan.",
       "subtitleForm": "Jelaskan formulir Anda dan kami akan membangun bidang serta tabel di belakangnya.",
@@ -3987,28 +3980,13 @@
       "tabDatabase": "Basis data",
       "tabWebsite": "Situs web",
       "tabWorkflow": "Alur kerja",
-      "stepTemplate": "Mulai dari templat {name}",
-      "stepTailor": "Sesuaikan dengan permintaan Anda",
-      "stepSchema": "Rancang model data",
-      "stepTables": "Buat tabel",
-      "stepFields": "Tambahkan kolom",
-      "stepViews": "Siapkan tampilan",
-      "stepInterfaces": "Tata antarmuka",
-      "stepApp": "Rakit aplikasinya",
-      "countTables": "{count} tabel | {count} tabel",
-      "countFields": "{count} kolom | {count} kolom",
-      "countViews": "{count} tampilan | {count} tampilan",
       "groupBuildSuite": "Paket pembangun",
       "groupAgents": "Agen",
-      "stepRecords": "Tambahkan catatan contoh",
       "countRecords": "{count} catatan | {count} catatan",
       "titleAgent": "Apa yang harus dilakukan agen Anda?",
       "subtitleAgent": "Jelaskan pekerjaannya dan kami akan menyiapkan agen, pemicunya, dan tabel yang dikerjakannya.",
       "placeholderAgent": "mis. agen yang menyaring prospek masuk dan menjadwalkan pertemuan pertama",
-      "readySubtitleAgent": "Instruksi, akses, dan prompt awalnya sudah siap. Buka untuk mencobanya.",
       "readyOpenAgent": "Buka agen Anda",
-      "stepAgent": "Siapkan agen",
-      "stepPlanAgent": "Rencanakan agen",
       "starterAgentDigest": "Ringkasan kesepakatan mingguan",
       "starterAgentDigestDesc": "Merangkum minggu ini setiap Senin",
       "starterAgentDigestPrompt": "Setiap Senin, rangkum kesepakatan baru minggu lalu dan tandai yang sudah tidak ada kabarnya",
@@ -5746,11 +5724,8 @@
       "openApps": "Buka Classic Apps",
       "wizardConnectSubtitle": "Pilih tabel yang akan dibaca dan ditulis oleh aplikasi ini.",
       "dismiss": "Abaikan",
-      "viewAllApps": "Lihat semua {count} aplikasi | Lihat semua {count} aplikasi",
       "noAppsYet": "Belum ada aplikasi",
       "noAppsYetSubtitle": "Bangun aplikasi di salah satu proyek Anda untuk dipakai team, pelanggan, atau mitra Anda.",
-      "noAppsShared": "Belum ada aplikasi yang dibagikan kepada Anda",
-      "noAppsSharedSubtitle": "Aplikasi yang aksesnya diberikan kepada Anda akan muncul di sini.",
       "classicHomeEmptyTitle": "Bangun aplikasi klasik pertama Anda di {base}",
       "classicHomeEmptySubtitle": "Ubah tampilan yang sudah ada menjadi pelacak, formulir penerimaan, atau dasbor yang bisa dipakai tim Anda.",
       "classicHomeAiTitle": "Apa yang tim Anda butuhkan?",
@@ -6075,8 +6050,6 @@
     "workflowChangeRunAs": "Ubah jalankan sebagai",
     "workflowServiceAccount": "Akun layanan",
     "wsEmpty": {
-      "title": "Mulai proyek pertama Anda",
-      "subtitle": "Sebuah proyek menyimpan data Anda dan aplikasi yang dibangun di atasnya.",
       "sharedTitle": "Belum ada yang dibagikan dengan Anda",
       "sharedSubtitle": "Proyek dan aplikasi yang mengundang Anda akan muncul di sini."
     },
@@ -7561,7 +7534,181 @@
     "railClassicApps": "Aplikasi klasik",
     "holidayDecorations": "Dekorasi hari raya",
     "hideHolidayDecorations": "Sembunyikan dekorasi hari raya",
-    "showHolidayDecorations": "Tampilkan dekorasi hari raya"
+    "showHolidayDecorations": "Tampilkan dekorasi hari raya",
+    "firstRun": {
+      "start": "Ayo mulai",
+      "askAi": "AI apa yang Anda gunakan?",
+      "noAi": "Belum ada",
+      "askRole": "Baik. Jenis pekerjaan apa yang Anda lakukan?",
+      "askRoleNoAi": "Tidak masalah. Jenis pekerjaan apa yang Anda lakukan?",
+      "askGoal": "Apa yang kita kerjakan lebih dulu?",
+      "listening": "Saya mendengarkan.",
+      "confirmGoal": "Haruskah saya membuatnya?",
+      "building": "Segera dikerjakan.",
+      "goHome": "Ke Beranda",
+      "copyFailed": "Itu tidak berhasil.",
+      "copyFailedHint": "Kami tidak dapat menyiapkan {name}. Coba lagi, atau mulai dari kosong dan tambahkan tabel Anda sendiri.",
+      "ready": "Proyek Anda sudah siap.",
+      "speak": "Bicara",
+      "build": "Buat proyek saya",
+      "orStartWith": "Atau mulai dengan salah satu dari ini",
+      "goalPlaceholder": "Ucapkan, atau ketik di sini",
+      "goalPlaceholderNoMic": "Ketik di sini",
+      "connect": "Hubungkan {name}",
+      "roles": {
+        "sales": "Penjualan",
+        "marketing": "Pemasaran",
+        "ops": "Operasional",
+        "eng": "Teknik",
+        "exec": "Kepemimpinan",
+        "support": "Dukungan pelanggan",
+        "finance": "Keuangan",
+        "people": "SDM",
+        "other": "Sesuatu yang lain"
+      },
+      "starters": {
+        "crm": {
+          "name": "CRM",
+          "goal": "Ikuti setiap kesepakatan dari panggilan pertama hingga tanda tangan"
+        },
+        "orders": {
+          "name": "Pesanan dan faktur",
+          "goal": "Lacak setiap pesanan sampai dikirim dan dibayar"
+        },
+        "competitors": {
+          "name": "Pelacak pesaing",
+          "goal": "Bandingkan pesaing dari harga dan fitur"
+        },
+        "content": {
+          "name": "Kalender konten",
+          "goal": "Rencanakan apa yang kami terbitkan, di mana dan kapan"
+        },
+        "events": {
+          "name": "Rencana acara",
+          "goal": "Jalankan acara tepat waktu dan sesuai anggaran"
+        },
+        "inventory": {
+          "name": "Inventaris",
+          "goal": "Ketahui apa yang tersedia dan apa yang harus dipesan ulang"
+        },
+        "assets": {
+          "name": "Daftar aset",
+          "goal": "Ketahui siapa memegang peralatan apa"
+        },
+        "bugs": {
+          "name": "Pelacak bug",
+          "goal": "Catat bug dan lihat siapa memperbaiki apa"
+        },
+        "feedback": {
+          "name": "Masukan pelanggan",
+          "goal": "Kumpulkan masukan dan lihat apa yang paling sering muncul"
+        },
+        "projects": {
+          "name": "Pelacak proyek",
+          "goal": "Lihat setiap proyek, penanggung jawab, dan tenggat"
+        },
+        "goals": {
+          "name": "Sasaran perusahaan",
+          "goal": "Tetapkan sasaran dan periksa kemajuan setiap minggu"
+        },
+        "resources": {
+          "name": "Rencana sumber daya",
+          "goal": "Lihat siapa yang luang dan siapa yang kelebihan beban"
+        },
+        "expenses": {
+          "name": "Pengeluaran",
+          "goal": "Lacak pengeluaran kami dan siapa yang menyetujuinya"
+        },
+        "compliance": {
+          "name": "Kepatuhan",
+          "goal": "Simpan semua audit dan tenggat di satu tempat"
+        },
+        "hiring": {
+          "name": "Perekrutan",
+          "goal": "Pindahkan kandidat dari melamar hingga diterima"
+        },
+        "newhires": {
+          "name": "Daftar periksa karyawan baru",
+          "goal": "Bantu orang baru menyesuaikan diri di bulan pertama"
+        },
+        "directory": {
+          "name": "Direktori karyawan",
+          "goal": "Temukan tim, peran, dan kontak siapa pun"
+        }
+      },
+      "cards": {
+        "sales": {
+          "status": "Proposal terkirim",
+          "event": "Demo dengan Acme",
+          "metric": "Peluang terbuka",
+          "value": "$48,200",
+          "chart": "Saluran penjualan"
+        },
+        "marketing": {
+          "record": "Peluncuran musim semi",
+          "status": "Sedang ditinjau",
+          "event": "Buletin dikirim",
+          "metric": "Pendaftaran baru",
+          "value": "1,284",
+          "chart": "Kampanye"
+        },
+        "ops": {
+          "record": "Lampu meja, hitam",
+          "status": "Stok menipis",
+          "event": "Pengiriman tiba",
+          "metric": "Unit tersedia",
+          "value": "3,410",
+          "chart": "Stok"
+        },
+        "eng": {
+          "record": "Login gagal di Safari",
+          "status": "Sedang berjalan",
+          "event": "Versi 2.4 dirilis",
+          "metric": "Bug terbuka",
+          "value": "17",
+          "chart": "Bug"
+        },
+        "exec": {
+          "record": "Membuka kantor Berlin",
+          "status": "Sesuai rencana",
+          "event": "Rapat dewan direksi",
+          "metric": "Pendapatan",
+          "value": "$1,2 jt",
+          "chart": "Sasaran"
+        },
+        "support": {
+          "record": "Tidak bisa mengatur ulang kata sandi",
+          "status": "Menunggu kami",
+          "event": "Panggilan dengan Priya",
+          "metric": "Tiket terbuka",
+          "value": "23",
+          "chart": "Tiket"
+        },
+        "finance": {
+          "record": "Penerbangan ke Lisbon",
+          "status": "Disetujui",
+          "event": "Penggajian diproses",
+          "metric": "Dibelanjakan bulan ini",
+          "value": "$9,640",
+          "chart": "Pengeluaran"
+        },
+        "people": {
+          "status": "Wawancara",
+          "event": "Hari pertama Tom",
+          "metric": "Lowongan terbuka",
+          "value": "6",
+          "chart": "Perekrutan"
+        },
+        "other": {
+          "record": "Renovasi dapur",
+          "status": "Sesuai rencana",
+          "event": "Kunjungan lokasi",
+          "metric": "Tugas tersisa",
+          "value": "12",
+          "chart": "Proyek"
+        }
+      }
+    }
   },
   "activity": {
     "useTemplate": "Gunakan templat",

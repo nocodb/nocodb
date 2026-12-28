@@ -788,7 +788,8 @@
     "uploading": "Lähetetään",
     "countAll": "Laske kaikki",
     "config": "Konfiguraatio",
-    "dismiss": "Hylkää"
+    "dismiss": "Hylkää",
+    "reconnect": "Yhdistä uudelleen"
   },
   "objects": {
     "script": "Skripti",
@@ -3915,26 +3916,19 @@
     "onboarding": {
       "placeholder": "esim. CRM, jolla seuraan toimistoni liidejä, kauppoja ja yhteystietoja",
       "creating": "Luodaan…",
-      "buildingTitle": "Rakennetaan projektiasi…",
-      "readySubtitle": "Taulut, näkymät ja toimiva app.",
       "readyOpen": "Avaa projektisi",
       "readyOpenApp": "Avaa appisi",
       "buildFailed": "Projektisi rakentamista ei voitu viedä loppuun.",
       "openBaseToChat": "Avaa projektisi jatkaaksesi keskustelua",
       "placeholderWebsite": "esim. Laskeutumissivu leipomolleni, jossa on menu ja tilauslomake",
-      "readySubtitleWebsite": "Sivut, sisältö ja sivusto valmiina jaettavaksi.",
       "readyOpenWebsite": "Avaa sivustosi",
       "placeholderTable": "esim. Varasto kolmessa varastossa, toimittajineen ja tilauspisteineen",
-      "readySubtitleTable": "Taulut, kentät ja näkymät, valmiina käyttöön.",
       "readyOpenTable": "Avaa tietosi",
       "placeholderForm": "esim. Ilmoittautumislomake työpajaani: nimi, sähköposti, sessio, ruokavalio",
-      "readySubtitleForm": "Lomake valmiina jaettavaksi ja taulu vastauksille.",
       "readyOpenForm": "Avaa lomakkeesi",
       "placeholderInterfaces": "esim. Rekrytointiputki, jossa on dashboard avoimista rooleista ja sivu jokaiselle hakijalle",
-      "readySubtitleInterfaces": "Taulut, näkymät ja käyttöliittymät valmiina käyttöön.",
-      "readyOpenInterfaces": "Avaa käyttöliittymäsi",
+      "readyOpenInterfaces": "Avaa koontinäyttösi",
       "placeholderWorkflow": "esim. Kun kauppa on ollut hiljaa 14 päivää, muistuta omistajaa Slack-palvelussa",
-      "readySubtitleWorkflow": "Käynnissä oleva automaatio ja taulut, joilla se toimii.",
       "readyOpenWorkflow": "Avaa työnkulkusi",
       "homeHeadline": "Mitä haluat",
       "homeHeadlineAccent": "rakentaa tänään?",
@@ -3952,8 +3946,7 @@
       "starterEvents": "Tapahtumasuunnittelija",
       "starterEventsPrompt": "Rakenna tapahtumasuunnittelun tietokanta, jossa on tapahtumat, osallistujat, tilat ja kalenterinäkymä.",
       "starterEventsDesc": "Tapahtumat, osallistujat ja tilat kalenterinäkymässä",
-      "readyTitle": "{name} on valmis",
-      "skip": "Siirry suoraan projektiisi",
+      "readyTitle": "{name} on valmis.",
       "subtitleWebsite": "Kuvaile sivustosi, niin rakennamme sivut ja niiden taustalla olevan sisällön.",
       "subtitleTable": "Kuvaile tietosi, niin luomme taulut, kentät ja näkymät.",
       "subtitleForm": "Kuvaile lomakkeesi, niin rakennamme kentät ja niiden taustalla olevan taulun.",
@@ -3992,28 +3985,13 @@
       "tabDatabase": "Tietokanta",
       "tabWebsite": "Verkkosivusto",
       "tabWorkflow": "Työnkulut",
-      "stepTemplate": "Aloita mallista {name}",
-      "stepTailor": "Räätälöi se pyyntösi mukaan",
-      "stepSchema": "Suunnittele tietomalli",
-      "stepTables": "Luo taulut",
-      "stepFields": "Lisää kentät",
-      "stepViews": "Määritä näkymät",
-      "stepInterfaces": "Asettele käyttöliittymät",
-      "stepApp": "Kokoa sovellus",
-      "countTables": "{count} taulu | {count} taulua",
-      "countFields": "{count} kenttä | {count} kenttää",
-      "countViews": "{count} näkymä | {count} näkymää",
       "groupBuildSuite": "Rakennuspaketti",
       "groupAgents": "Agentit",
-      "stepRecords": "Lisää esimerkkitietueita",
       "countRecords": "{count} tietue | {count} tietuetta",
       "titleAgent": "Mitä agenttisi pitäisi tehdä?",
       "subtitleAgent": "Kuvaile tehtävä, niin määritämme agentin, sen liipaisimet ja taulukot, joiden parissa se työskentelee.",
       "placeholderAgent": "esim. agentti, joka pisteyttää saapuvat liidit ja varaa ensimmäiset tapaamiset",
-      "readySubtitleAgent": "Sen ohjeet, käyttöoikeudet ja aloituskehotteet ovat valmiina. Avaa se ja kokeile.",
       "readyOpenAgent": "Avaa agenttisi",
-      "stepAgent": "Määritä agentti",
-      "stepPlanAgent": "Suunnittele agentti",
       "starterAgentDigest": "Viikoittainen kauppakooste",
       "starterAgentDigestDesc": "Tekee yhteenvedon viikosta joka maanantai",
       "starterAgentDigestPrompt": "Tee joka maanantai yhteenveto viime viikon uusista kaupoista ja merkitse ne, joissa on hiljaista",
@@ -5761,11 +5739,8 @@
       "openApps": "Avaa Classic Apps",
       "wizardConnectSubtitle": "Valitse taulukko, josta tämä sovellus lukee ja johon se kirjoittaa.",
       "dismiss": "Hylkää",
-      "viewAllApps": "Näytä {count} sovellus | Näytä kaikki {count} sovellusta",
       "noAppsYet": "Ei vielä sovelluksia",
       "noAppsYetSubtitle": "Rakenna sovellus johonkin projektiisi tiimisi, asiakkaidesi tai kumppaneidesi käyttöön.",
-      "noAppsShared": "Sinulle ei ole vielä jaettu sovelluksia",
-      "noAppsSharedSubtitle": "Sovellukset, joihin saat käyttöoikeuden, näkyvät täällä.",
       "classicHomeEmptyTitle": "Rakenna ensimmäinen klassinen sovelluksesi kohteeseen {base}",
       "classicHomeEmptySubtitle": "Muuta olemassa olevat näkymäsi seurannaksi, vastaanottolomakkeeksi tai koontinäytöksi, jota tiimisi voi käyttää.",
       "classicHomeAiTitle": "Mitä tiimisi tarvitsee?",
@@ -6092,8 +6067,6 @@
     "workflowChangeRunAs": "Vaihda suoritustili",
     "workflowServiceAccount": "Palvelutili",
     "wsEmpty": {
-      "title": "Aloita ensimmäinen projektisi",
-      "subtitle": "Projekti sisältää tietosi ja niiden päälle rakennetut sovellukset.",
       "sharedTitle": "Sinulle ei ole vielä jaettu mitään",
       "sharedSubtitle": "Projektit ja sovellukset, joihin sinut kutsutaan, näkyvät täällä."
     },
@@ -7583,7 +7556,182 @@
     "railClassicApps": "Klassiset sovellukset",
     "holidayDecorations": "Juhlakoristeet",
     "hideHolidayDecorations": "Piilota juhlakoristeet",
-    "showHolidayDecorations": "Näytä juhlakoristeet"
+    "showHolidayDecorations": "Näytä juhlakoristeet",
+    "firstRun": {
+      "start": "Aloitetaan",
+      "askAi": "Minkä tekoälyn kanssa työskentelet?",
+      "noAi": "Ei vielä yhtään",
+      "askRole": "Selvä. Millaista työtä teet?",
+      "askRoleNoAi": "Ei hätää. Millaista työtä teet?",
+      "askGoal": "Mitä tehdään ensin?",
+      "listening": "Kuuntelen.",
+      "confirmGoal": "Rakennetaanko se?",
+      "building": "Hoidan sen.",
+      "goHome": "Siirry etusivulle",
+      "copyFailed": "Se ei onnistunut.",
+      "copyFailedHint": "Emme saaneet {name} käyttöön. Yritä uudelleen tai aloita tyhjästä ja lisää omat taulukkosi.",
+      "ready": "Projektisi on valmis.",
+      "speak": "Puhu",
+      "build": "Rakenna projektini",
+      "orStartWith": "Tai aloita jostakin näistä",
+      "goalPlaceholder": "Sano se tai kirjoita se tähän",
+      "goalPlaceholderNoMic": "Kirjoita se tähän",
+      "connect": "Yhdistä {name}",
+      "roles": {
+        "sales": "Myynti",
+        "marketing": "Markkinointi",
+        "ops": "Operatiivinen toiminta",
+        "eng": "Tuotekehitys",
+        "exec": "Johto",
+        "support": "Asiakastuki",
+        "finance": "Talous",
+        "people": "Henkilöstö ja HR",
+        "other": "Jokin muu"
+      },
+      "starters": {
+        "crm": {
+          "name": "CRM",
+          "goal": "Seuraa jokaista kauppaa ensimmäisestä puhelusta allekirjoitukseen"
+        },
+        "orders": {
+          "name": "Tilaukset ja laskut",
+          "goal": "Seuraa jokaista tilausta toimitukseen ja maksuun asti"
+        },
+        "competitors": {
+          "name": "Kilpailijaseuranta",
+          "goal": "Vertaa kilpailijoita hinnan ja ominaisuuksien perusteella"
+        },
+        "content": {
+          "name": "Sisältökalenteri",
+          "goal": "Suunnittele mitä julkaisemme, missä ja milloin"
+        },
+        "events": {
+          "name": "Tapahtumasuunnitelma",
+          "goal": "Toteuta tapahtuma ajallaan ja budjetissa"
+        },
+        "inventory": {
+          "name": "Varasto",
+          "goal": "Tiedä mitä on varastossa ja mitä pitää tilata lisää"
+        },
+        "assets": {
+          "name": "Laiterekisteri",
+          "goal": "Tiedä kenellä on mikäkin laite"
+        },
+        "bugs": {
+          "name": "Virheenseuranta",
+          "goal": "Kirjaa virheet ja näe kuka korjaa mitäkin"
+        },
+        "feedback": {
+          "name": "Asiakaspalaute",
+          "goal": "Kerää palautetta ja huomaa mikä toistuu eniten"
+        },
+        "projects": {
+          "name": "Projektiseuranta",
+          "goal": "Näe jokainen projekti, vastuuhenkilö ja määräaika"
+        },
+        "goals": {
+          "name": "Yrityksen tavoitteet",
+          "goal": "Aseta tavoitteet ja tarkista edistyminen viikoittain"
+        },
+        "resources": {
+          "name": "Resurssisuunnitelma",
+          "goal": "Näe kuka on vapaana ja kuka ylityöllistetty"
+        },
+        "expenses": {
+          "name": "Kulut",
+          "goal": "Seuraa mitä kulutamme ja kuka sen hyväksyi"
+        },
+        "compliance": {
+          "name": "Vaatimustenmukaisuus",
+          "goal": "Pidä kaikki auditoinnit ja määräajat yhdessä paikassa"
+        },
+        "hiring": {
+          "name": "Rekrytointi",
+          "goal": "Vie hakijat hakemuksesta palkkaukseen"
+        },
+        "newhires": {
+          "name": "Perehdytyslista",
+          "goal": "Auta uudet työntekijät alkuun ensimmäisen kuukauden aikana"
+        },
+        "directory": {
+          "name": "Henkilöstöhakemisto",
+          "goal": "Löydä kenen tahansa tiimi, rooli ja yhteystiedot"
+        }
+      },
+      "cards": {
+        "month": "tammi",
+        "sales": {
+          "status": "Tarjous lähetetty",
+          "event": "Demo Acmen kanssa",
+          "metric": "Avoimet kaupat",
+          "value": "$48,200",
+          "chart": "Myyntiputki"
+        },
+        "marketing": {
+          "record": "Kevätlanseeraus",
+          "status": "Tarkistettavana",
+          "event": "Uutiskirje lähtee",
+          "metric": "Uudet rekisteröitymiset",
+          "value": "1,284",
+          "chart": "Kampanjat"
+        },
+        "ops": {
+          "record": "Työpöytälamppu, musta",
+          "status": "Varasto vähissä",
+          "event": "Toimitus saapuu",
+          "metric": "Yksiköitä varastossa",
+          "value": "3,410",
+          "chart": "Varasto"
+        },
+        "eng": {
+          "record": "Kirjautuminen epäonnistuu Safarissa",
+          "status": "Käynnissä",
+          "event": "Versio 2.4 julkaistaan",
+          "metric": "Avoimet virheet",
+          "value": "17",
+          "chart": "Virheet"
+        },
+        "exec": {
+          "record": "Avaa Berliinin toimisto",
+          "status": "Aikataulussa",
+          "event": "Hallituksen kokous",
+          "metric": "Liikevaihto",
+          "value": "1,2 milj. $",
+          "chart": "Tavoitteet"
+        },
+        "support": {
+          "record": "Salasanan nollaus ei onnistu",
+          "status": "Odottaa meitä",
+          "event": "Puhelu Priyan kanssa",
+          "metric": "Avoimet tiketit",
+          "value": "23",
+          "chart": "Tiketit"
+        },
+        "finance": {
+          "record": "Lennot Lissaboniin",
+          "status": "Hyväksytty",
+          "event": "Palkka-ajo",
+          "metric": "Käytetty tässä kuussa",
+          "value": "$9,640",
+          "chart": "Kulut"
+        },
+        "people": {
+          "status": "Haastattelu",
+          "event": "Tomin ensimmäinen päivä",
+          "metric": "Avoimet paikat",
+          "value": "6",
+          "chart": "Rekrytointi"
+        },
+        "other": {
+          "record": "Keittiöremontti",
+          "status": "Aikataulussa",
+          "event": "Käynti kohteessa",
+          "metric": "Tehtäviä jäljellä",
+          "value": "12",
+          "chart": "Projektit"
+        }
+      }
+    }
   },
   "activity": {
     "useTemplate": "Käytä mallia",

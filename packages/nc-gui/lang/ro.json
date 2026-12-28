@@ -786,7 +786,8 @@
     "uploading": "Se încarcă",
     "countAll": "Numără tot",
     "config": "Configurație",
-    "dismiss": "Închide"
+    "dismiss": "Închide",
+    "reconnect": "Reconectează"
   },
   "objects": {
     "script": "Script",
@@ -3907,26 +3908,19 @@
     "onboarding": {
       "placeholder": "de ex. Un CRM pentru a urmări potențialii clienți, oportunitățile și contactele agenției mele",
       "creating": "Se creează…",
-      "buildingTitle": "Se construiește proiectul tău…",
-      "readySubtitle": "Tabele, vizualizări și o aplicație funcțională.",
       "readyOpen": "Deschide-ți proiectul",
       "readyOpenApp": "Deschide aplicația ta",
       "buildFailed": "Nu s-a putut finaliza construirea proiectului tău.",
       "openBaseToChat": "Deschide-ți proiectul pentru a continua conversația",
       "placeholderWebsite": "de ex. O pagină de prezentare pentru brutăria mea, cu un meniu și un formular de comandă",
-      "readySubtitleWebsite": "Pagini, conținut și un site gata de partajat.",
       "readyOpenWebsite": "Deschide site-ul tău",
       "placeholderTable": "de ex. Inventar în trei depozite, cu furnizori și praguri de reaprovizionare",
-      "readySubtitleTable": "Tabele, câmpuri și vizualizări, gata de folosit.",
       "readyOpenTable": "Deschide datele tale",
       "placeholderForm": "de ex. Un formular de înscriere pentru atelierul meu: nume, e-mail, sesiune, cerințe alimentare",
-      "readySubtitleForm": "Un formular gata de partajat și un tabel pentru răspunsuri.",
       "readyOpenForm": "Deschide formularul tău",
       "placeholderInterfaces": "de ex. Un proces de recrutare cu un tablou de bord al posturilor deschise și o pagină pentru fiecare candidat",
-      "readySubtitleInterfaces": "Tabele, vizualizări și interfețe gata de folosit.",
-      "readyOpenInterfaces": "Deschide interfețele tale",
+      "readyOpenInterfaces": "Deschide-ți panoul",
       "placeholderWorkflow": "de ex. Când o oportunitate rămâne fără activitate 14 zile, anunță responsabilul pe Slack",
-      "readySubtitleWorkflow": "O automatizare activă și tabelele pe care rulează.",
       "readyOpenWorkflow": "Deschide fluxul tău de lucru",
       "homeHeadline": "Ce vrei",
       "homeHeadlineAccent": "să construiești azi?",
@@ -3944,8 +3938,7 @@
       "starterEvents": "Planificator de evenimente",
       "starterEventsPrompt": "Creează o bază de date pentru planificarea evenimentelor, cu evenimente, participanți, locații și o vizualizare de calendar.",
       "starterEventsDesc": "Evenimente, participanți și locații cu o vizualizare de calendar",
-      "readyTitle": "{name} este gata",
-      "skip": "Mergi direct la proiectul tău",
+      "readyTitle": "{name} este gata.",
       "subtitleWebsite": "Descrie-ți site-ul și îți construim paginile și conținutul din spatele lor.",
       "subtitleTable": "Descrie-ți datele și îți construim tabelele, câmpurile și vizualizările.",
       "subtitleForm": "Descrie formularul tău și îți construim câmpurile și tabelul din spatele lui.",
@@ -3984,28 +3977,13 @@
       "tabDatabase": "Bază de date",
       "tabWebsite": "Site web",
       "tabWorkflow": "Fluxuri de lucru",
-      "stepTemplate": "Începe de la șablonul {name}",
-      "stepTailor": "Adaptează la cererea ta",
-      "stepSchema": "Proiectează modelul de date",
-      "stepTables": "Creează tabele",
-      "stepFields": "Adaugă câmpuri",
-      "stepViews": "Configurează vizualizările",
-      "stepInterfaces": "Aranjează interfețele",
-      "stepApp": "Asamblează aplicația",
-      "countTables": "{count} tabel | {count} tabele",
-      "countFields": "{count} câmp | {count} câmpuri",
-      "countViews": "{count} vizualizare | {count} vizualizări",
       "groupBuildSuite": "Set de construcție",
       "groupAgents": "Agenți",
-      "stepRecords": "Adaugă înregistrări exemplu",
       "countRecords": "{count} înregistrare | {count} înregistrări",
       "titleAgent": "Ce ar trebui să facă agentul tău?",
       "subtitleAgent": "Descrie sarcina și vom configura agentul, declanșatoarele sale și tabelele cu care lucrează.",
       "placeholderAgent": "de ex. un agent care califică lead-urile primite și programează primele întâlniri",
-      "readySubtitleAgent": "Instrucțiunile, accesele și prompturile inițiale sunt gata. Deschide-l ca să îl încerci.",
       "readyOpenAgent": "Deschide-ți agentul",
-      "stepAgent": "Configurează agentul",
-      "stepPlanAgent": "Planifică agentul",
       "starterAgentDigest": "Rezumat săptămânal al oportunităților",
       "starterAgentDigestDesc": "Rezumă săptămâna în fiecare luni",
       "starterAgentDigestPrompt": "În fiecare luni, rezumă oportunitățile noi din săptămâna trecută și semnalează-le pe cele rămase fără răspuns",
@@ -5739,11 +5717,8 @@
       "openApps": "Deschide Classic Apps",
       "wizardConnectSubtitle": "Alege tabelul din care va citi și în care va scrie această aplicație.",
       "dismiss": "Renunță",
-      "viewAllApps": "Vezi {count} aplicație | Vezi toate cele {count} aplicații",
       "noAppsYet": "Încă nicio aplicație",
       "noAppsYetSubtitle": "Construiește o aplicație pe unul dintre proiectele tale, pentru teamul, clienții sau partenerii tăi.",
-      "noAppsShared": "Încă nu ți s-a partajat nicio aplicație",
-      "noAppsSharedSubtitle": "Aplicațiile la care primești acces apar aici.",
       "classicHomeEmptyTitle": "Construiește prima ta aplicație clasică în {base}",
       "classicHomeEmptySubtitle": "Transformă vizualizările existente într-un sistem de urmărire, formular de primire sau panou pe care echipa ta îl poate folosi.",
       "classicHomeAiTitle": "De ce are nevoie echipa ta?",
@@ -6069,8 +6044,6 @@
     "workflowChangeRunAs": "Schimbă rulează ca",
     "workflowServiceAccount": "Cont de serviciu",
     "wsEmpty": {
-      "title": "Începe primul tău proiect",
-      "subtitle": "Un proiect conține datele tale și aplicațiile construite pe ele.",
       "sharedTitle": "Încă nu s-a partajat nimic cu tine",
       "sharedSubtitle": "Proiectele și aplicațiile la care ești invitat apar aici."
     },
@@ -7557,7 +7530,182 @@
     "railClassicApps": "Aplicații clasice",
     "holidayDecorations": "Decorațiuni de sărbători",
     "hideHolidayDecorations": "Ascunde decorațiunile de sărbători",
-    "showHolidayDecorations": "Afișează decorațiunile de sărbători"
+    "showHolidayDecorations": "Afișează decorațiunile de sărbători",
+    "firstRun": {
+      "start": "Să începem",
+      "askAi": "Cu ce AI lucrezi?",
+      "noAi": "Încă niciuna",
+      "askRole": "Am înțeles. Ce fel de muncă faci?",
+      "askRoleNoAi": "Nicio problemă. Ce fel de muncă faci?",
+      "askGoal": "Ce facem mai întâi?",
+      "listening": "Te ascult.",
+      "confirmGoal": "Să îl construiesc?",
+      "building": "Mă ocup.",
+      "goHome": "Mergi la pagina principală",
+      "copyFailed": "Nu a funcționat.",
+      "copyFailedHint": "Nu am putut configura {name}. Încearcă din nou sau pornește de la zero și adaugă-ți propriile tabele.",
+      "ready": "Proiectul tău este gata.",
+      "speak": "Vorbește",
+      "build": "Creează proiectul meu",
+      "orStartWith": "Sau pornește de la una dintre acestea",
+      "goalPlaceholder": "Spune-o sau scrie-o aici",
+      "goalPlaceholderNoMic": "Scrie aici",
+      "connect": "Conectează {name}",
+      "roles": {
+        "sales": "Vânzări",
+        "marketing": "Marketing",
+        "ops": "Operațiuni",
+        "eng": "Inginerie",
+        "exec": "Conducere",
+        "support": "Asistență clienți",
+        "finance": "Finanțe",
+        "people": "Oameni și HR",
+        "other": "Altceva"
+      },
+      "starters": {
+        "crm": {
+          "name": "CRM",
+          "goal": "Urmărește fiecare oportunitate de la primul apel până la semnare"
+        },
+        "orders": {
+          "name": "Comenzi și facturi",
+          "goal": "Urmărește fiecare comandă până la livrare și plată"
+        },
+        "competitors": {
+          "name": "Urmărirea concurenților",
+          "goal": "Compară concurenții după preț și funcții"
+        },
+        "content": {
+          "name": "Calendar de conținut",
+          "goal": "Planifică ce publicăm, unde și când"
+        },
+        "events": {
+          "name": "Plan de eveniment",
+          "goal": "Organizează un eveniment la timp și în buget"
+        },
+        "inventory": {
+          "name": "Inventar",
+          "goal": "Știi ce este în stoc și ce trebuie comandat din nou"
+        },
+        "assets": {
+          "name": "Registru de active",
+          "goal": "Știi cine are ce echipament"
+        },
+        "bugs": {
+          "name": "Urmărirea erorilor",
+          "goal": "Înregistrează erorile și vezi cine ce repară"
+        },
+        "feedback": {
+          "name": "Feedback de la clienți",
+          "goal": "Adună feedback și observă ce apare cel mai des"
+        },
+        "projects": {
+          "name": "Urmărirea proiectelor",
+          "goal": "Vezi fiecare proiect, responsabil și termen"
+        },
+        "goals": {
+          "name": "Obiectivele companiei",
+          "goal": "Stabilește obiective și verifică progresul în fiecare săptămână"
+        },
+        "resources": {
+          "name": "Plan de resurse",
+          "goal": "Vezi cine este liber și cine este supraîncărcat"
+        },
+        "expenses": {
+          "name": "Cheltuieli",
+          "goal": "Urmărește cât cheltuim și cine a aprobat"
+        },
+        "compliance": {
+          "name": "Conformitate",
+          "goal": "Ține toate auditurile și termenele într-un singur loc"
+        },
+        "hiring": {
+          "name": "Recrutare",
+          "goal": "Mută candidații de la aplicare la angajare"
+        },
+        "newhires": {
+          "name": "Listă pentru noii angajați",
+          "goal": "Ajută-i pe noii veniți să se acomodeze în prima lună"
+        },
+        "directory": {
+          "name": "Director de angajați",
+          "goal": "Găsește echipa, rolul și datele de contact ale oricui"
+        }
+      },
+      "cards": {
+        "month": "ian",
+        "sales": {
+          "status": "Ofertă trimisă",
+          "event": "Demo cu Acme",
+          "metric": "Oportunități deschise",
+          "value": "$48,200",
+          "chart": "Pâlnie de vânzări"
+        },
+        "marketing": {
+          "record": "Lansare de primăvară",
+          "status": "În revizuire",
+          "event": "Pleacă newsletterul",
+          "metric": "Înscrieri noi",
+          "value": "1,284",
+          "chart": "Campanii"
+        },
+        "ops": {
+          "record": "Lampă de birou, neagră",
+          "status": "Stoc redus",
+          "event": "Sosește livrarea",
+          "metric": "Unități în stoc",
+          "value": "3,410",
+          "chart": "Stoc"
+        },
+        "eng": {
+          "record": "Autentificarea eșuează în Safari",
+          "status": "În curs",
+          "event": "Apare versiunea 2.4",
+          "metric": "Erori deschise",
+          "value": "17",
+          "chart": "Erori"
+        },
+        "exec": {
+          "record": "Deschide biroul din Berlin",
+          "status": "Conform planului",
+          "event": "Ședința consiliului",
+          "metric": "Venituri",
+          "value": "1,2 mil. $",
+          "chart": "Obiective"
+        },
+        "support": {
+          "record": "Nu se poate reseta parola",
+          "status": "Așteaptă de la noi",
+          "event": "Apel cu Priya",
+          "metric": "Tichete deschise",
+          "value": "23",
+          "chart": "Tichete"
+        },
+        "finance": {
+          "record": "Zboruri spre Lisabona",
+          "status": "Aprobat",
+          "event": "Se procesează salariile",
+          "metric": "Cheltuit luna aceasta",
+          "value": "$9,640",
+          "chart": "Cheltuieli"
+        },
+        "people": {
+          "status": "Interviu",
+          "event": "Prima zi a lui Tom",
+          "metric": "Posturi deschise",
+          "value": "6",
+          "chart": "Recrutare"
+        },
+        "other": {
+          "record": "Renovarea bucătăriei",
+          "status": "Conform planului",
+          "event": "Vizită la fața locului",
+          "metric": "Sarcini rămase",
+          "value": "12",
+          "chart": "Proiecte"
+        }
+      }
+    }
   },
   "activity": {
     "useTemplate": "Folosește șablon",

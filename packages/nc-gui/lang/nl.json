@@ -786,7 +786,8 @@
     "uploading": "Uploaden",
     "countAll": "Alles tellen",
     "config": "Configuratie",
-    "dismiss": "Sluiten"
+    "dismiss": "Sluiten",
+    "reconnect": "Opnieuw verbinden"
   },
   "objects": {
     "script": "Script",
@@ -3903,26 +3904,19 @@
     "onboarding": {
       "placeholder": "bijv. Een CRM om leads, deals en contacten van mijn bureau te volgen",
       "creating": "Bezig met maken…",
-      "buildingTitle": "Je project wordt gebouwd…",
-      "readySubtitle": "Tabellen, weergaven en een werkende app.",
       "readyOpen": "Je project openen",
       "readyOpenApp": "Open je app",
       "buildFailed": "Het bouwen van je project kon niet worden voltooid.",
       "openBaseToChat": "Open je project om verder te chatten",
       "placeholderWebsite": "bijv. Een landingspagina voor mijn bakkerij met een menu en een bestelformulier",
-      "readySubtitleWebsite": "Pagina's, inhoud en een site klaar om te delen.",
       "readyOpenWebsite": "Open je website",
       "placeholderTable": "bijv. Voorraad in drie magazijnen, met leveranciers en bestelniveaus",
-      "readySubtitleTable": "Tabellen, velden en weergaven, klaar voor gebruik.",
       "readyOpenTable": "Open je gegevens",
       "placeholderForm": "bijv. Een aanmeldformulier voor mijn workshop: naam, e-mail, sessie, dieetwensen",
-      "readySubtitleForm": "Een formulier klaar om te delen en een tabel voor de reacties.",
       "readyOpenForm": "Open je formulier",
       "placeholderInterfaces": "bijv. Een wervingsproces met een dashboard van openstaande functies en een pagina per kandidaat",
-      "readySubtitleInterfaces": "Tabellen, weergaven en interfaces klaar voor gebruik.",
-      "readyOpenInterfaces": "Open je interfaces",
+      "readyOpenInterfaces": "Open je dashboard",
       "placeholderWorkflow": "bijv. Als een deal 14 dagen stil ligt, por de eigenaar op Slack",
-      "readySubtitleWorkflow": "Een actieve automatisering en de tabellen waarop die draait.",
       "readyOpenWorkflow": "Open je workflow",
       "homeHeadline": "Wat wil je",
       "homeHeadlineAccent": "vandaag bouwen?",
@@ -3940,8 +3934,7 @@
       "starterEvents": "Evenementenplanner",
       "starterEventsPrompt": "Bouw een database voor evenementenplanning met evenementen, deelnemers, locaties en een agendaweergave.",
       "starterEventsDesc": "Evenementen, deelnemers en locaties met een agendaweergave",
-      "readyTitle": "Je {name} is klaar",
-      "skip": "Direct naar je project",
+      "readyTitle": "{name} is klaar.",
       "subtitleWebsite": "Beschrijf je site en wij bouwen de pagina's en de inhoud erachter.",
       "subtitleTable": "Beschrijf je gegevens en wij zetten de tabellen, velden en weergaven voor je klaar.",
       "subtitleForm": "Beschrijf je formulier en wij bouwen de velden en de tabel erachter.",
@@ -3980,27 +3973,12 @@
       "tabWebsite": "Website",
       "tabWorkflow": "Workflows",
       "scopeTable": "Rekenbladen",
-      "stepTemplate": "Beginnen met de sjabloon {name}",
-      "stepTailor": "Afstemmen op jouw verzoek",
-      "stepSchema": "Het datamodel ontwerpen",
-      "stepTables": "Tabellen aanmaken",
-      "stepFields": "Velden toevoegen",
-      "stepViews": "Weergaven instellen",
-      "stepInterfaces": "Interfaces indelen",
-      "stepApp": "De app samenstellen",
-      "countTables": "{count} tabel | {count} tabellen",
-      "countFields": "{count} veld | {count} velden",
-      "countViews": "{count} weergave | {count} weergaven",
       "groupBuildSuite": "Bouwpakket",
       "groupAgents": "Agents",
-      "stepRecords": "Voorbeeldrecords toevoegen",
       "titleAgent": "Wat moet je agent doen?",
       "subtitleAgent": "Beschrijf de taak en wij stellen de agent, zijn triggers en de tabellen waarmee hij werkt in.",
       "placeholderAgent": "bijv. een agent die inkomende leads kwalificeert en eerste afspraken inplant",
-      "readySubtitleAgent": "De instructies, toegang en start-prompts staan klaar. Open hem om het uit te proberen.",
       "readyOpenAgent": "Open je agent",
-      "stepAgent": "De agent instellen",
-      "stepPlanAgent": "De agent plannen",
       "starterAgentDigest": "Wekelijks dealoverzicht",
       "starterAgentDigestDesc": "Vat elke maandag de week samen",
       "starterAgentDigestPrompt": "Vat elke maandag de nieuwe deals van vorige week samen en markeer de deals waar het stil rond werd",
@@ -5725,11 +5703,8 @@
       "openApps": "Classic Apps openen",
       "wizardConnectSubtitle": "Kies de tabel waaruit deze app leest en waarin hij schrijft.",
       "dismiss": "Negeren",
-      "viewAllApps": "Bekijk {count} app | Bekijk alle {count} apps",
       "noAppsYet": "Nog geen apps",
       "noAppsYetSubtitle": "Bouw een app op een van je projecten, voor je team, klanten of partners.",
-      "noAppsShared": "Nog geen apps met je gedeeld",
-      "noAppsSharedSubtitle": "Apps waartoe je toegang krijgt, verschijnen hier.",
       "classicHomeEmptyTitle": "Bouw je eerste klassieke app op {base}",
       "classicHomeEmptySubtitle": "Maak van je bestaande weergaven een tracker, aanmeldformulier of dashboard dat je team kan gebruiken.",
       "classicHomeAiTitle": "Wat heeft je team nodig?",
@@ -6049,8 +6024,6 @@
     "workflowChangeRunAs": "Uitvoeren als wijzigen",
     "workflowServiceAccount": "Serviceaccount",
     "wsEmpty": {
-      "title": "Start je eerste project",
-      "subtitle": "Een project bevat je gegevens en de apps die erop zijn gebouwd.",
       "sharedTitle": "Er is nog niets met je gedeeld",
       "sharedSubtitle": "Projecten en apps waarvoor je wordt uitgenodigd, verschijnen hier."
     },
@@ -7515,7 +7488,178 @@
     "railClassicApps": "Klassieke apps",
     "holidayDecorations": "Feestdagversiering",
     "hideHolidayDecorations": "Feestdagversiering verbergen",
-    "showHolidayDecorations": "Feestdagversiering tonen"
+    "showHolidayDecorations": "Feestdagversiering tonen",
+    "firstRun": {
+      "start": "Aan de slag",
+      "askAi": "Met welke AI werk je?",
+      "noAi": "Nog geen",
+      "askRole": "Duidelijk. Wat voor werk doe je?",
+      "askRoleNoAi": "Geen probleem. Wat voor werk doe je?",
+      "askGoal": "Wat zullen we eerst doen?",
+      "listening": "Ik luister.",
+      "confirmGoal": "Zal ik het bouwen?",
+      "building": "Komt in orde.",
+      "goHome": "Ga naar Home",
+      "copyFailed": "Dat is niet gelukt.",
+      "copyFailedHint": "We konden {name} niet instellen. Probeer het opnieuw, of begin leeg en voeg je eigen tabellen toe.",
+      "ready": "Je project is klaar.",
+      "speak": "Spreken",
+      "build": "Mijn project bouwen",
+      "orStartWith": "Of begin met een van deze",
+      "goalPlaceholder": "Zeg het, of typ het hier",
+      "goalPlaceholderNoMic": "Typ het hier",
+      "connect": "{name} verbinden",
+      "roles": {
+        "sales": "Verkoop",
+        "marketing": "Marketing",
+        "ops": "Bedrijfsvoering",
+        "eng": "Techniek",
+        "exec": "Directie",
+        "support": "Klantenservice",
+        "finance": "Financiën",
+        "people": "Personeel en HR",
+        "other": "Iets anders"
+      },
+      "starters": {
+        "crm": {
+          "name": "CRM",
+          "goal": "Elke deal volgen van eerste gesprek tot handtekening"
+        },
+        "orders": {
+          "name": "Bestellingen en facturen",
+          "goal": "Elke bestelling volgen tot die geleverd en betaald is"
+        },
+        "competitors": {
+          "name": "Concurrentieoverzicht",
+          "goal": "Concurrenten vergelijken op prijs en functies"
+        },
+        "content": {
+          "name": "Contentkalender",
+          "goal": "Plannen wat we publiceren, waar en wanneer"
+        },
+        "events": {
+          "name": "Evenementenplan",
+          "goal": "Een evenement op tijd en binnen budget uitvoeren"
+        },
+        "inventory": {
+          "name": "Voorraad",
+          "goal": "Weten wat er op voorraad is en wat bijbesteld moet worden"
+        },
+        "assets": {
+          "name": "Activaregister",
+          "goal": "Weten wie welke apparatuur heeft"
+        },
+        "bugs": {
+          "name": "Bugtracker",
+          "goal": "Bugs vastleggen en zien wie wat oplost"
+        },
+        "feedback": {
+          "name": "Klantfeedback",
+          "goal": "Feedback verzamelen en zien wat het vaakst terugkomt"
+        },
+        "projects": {
+          "name": "Projecttracker",
+          "goal": "Elk project, elke eigenaar en elke deadline zien"
+        },
+        "goals": {
+          "name": "Bedrijfsdoelen",
+          "goal": "Doelen stellen en elke week de voortgang bekijken"
+        },
+        "resources": {
+          "name": "Resourceplan",
+          "goal": "Zien wie vrij is en wie overbelast is"
+        },
+        "expenses": {
+          "name": "Uitgaven",
+          "goal": "Bijhouden wat we uitgeven en wie het heeft goedgekeurd"
+        },
+        "compliance": {
+          "goal": "Alle audits en deadlines op één plek houden"
+        },
+        "hiring": {
+          "name": "Werving",
+          "goal": "Kandidaten van sollicitatie tot aanname volgen"
+        },
+        "newhires": {
+          "name": "Checklist nieuwe medewerker",
+          "goal": "Nieuwe mensen in hun eerste maand wegwijs maken"
+        },
+        "directory": {
+          "name": "Personeelsgids",
+          "goal": "Team, rol en contactgegevens van iedereen vinden"
+        }
+      },
+      "cards": {
+        "month": "jan",
+        "sales": {
+          "status": "Voorstel verstuurd",
+          "event": "Demo met Acme",
+          "metric": "Openstaande deals",
+          "value": "$48,200"
+        },
+        "marketing": {
+          "record": "Voorjaarslancering",
+          "status": "In beoordeling",
+          "event": "Nieuwsbrief gaat uit",
+          "metric": "Nieuwe aanmeldingen",
+          "value": "1,284",
+          "chart": "Campagnes"
+        },
+        "ops": {
+          "record": "Bureaulamp, zwart",
+          "status": "Lage voorraad",
+          "event": "Levering komt aan",
+          "metric": "Aantal op voorraad",
+          "value": "3,410",
+          "chart": "Voorraad"
+        },
+        "eng": {
+          "record": "Inloggen mislukt in Safari",
+          "status": "Loopt",
+          "event": "Versie 2.4 komt uit",
+          "metric": "Openstaande bugs",
+          "value": "17"
+        },
+        "exec": {
+          "record": "Kantoor in Berlijn openen",
+          "status": "Op schema",
+          "event": "Bestuursvergadering",
+          "metric": "Omzet",
+          "value": "$ 1,2 mln",
+          "chart": "Doelen"
+        },
+        "support": {
+          "record": "Wachtwoord resetten lukt niet",
+          "status": "Wacht op ons",
+          "event": "Gesprek met Priya",
+          "metric": "Openstaande tickets",
+          "value": "23"
+        },
+        "finance": {
+          "record": "Vluchten naar Lissabon",
+          "status": "Goedgekeurd",
+          "event": "Salarisrun",
+          "metric": "Deze maand uitgegeven",
+          "value": "$9,640",
+          "chart": "Uitgaven"
+        },
+        "people": {
+          "status": "Sollicitatiegesprek",
+          "event": "Toms eerste dag",
+          "metric": "Openstaande vacatures",
+          "value": "6",
+          "chart": "Werving"
+        },
+        "other": {
+          "record": "Keukenrenovatie",
+          "status": "Op schema",
+          "event": "Locatiebezoek",
+          "metric": "Resterende taken",
+          "value": "12",
+          "chart": "Projecten"
+        }
+      }
+    }
   },
   "activity": {
     "useTemplate": "Sjabloon gebruiken",

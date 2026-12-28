@@ -788,7 +788,8 @@
     "uploading": "업로드 중",
     "countAll": "전체 개수",
     "config": "구성",
-    "dismiss": "닫기"
+    "dismiss": "닫기",
+    "reconnect": "다시 연결"
   },
   "objects": {
     "script": "스크립트",
@@ -3915,26 +3916,19 @@
     "onboarding": {
       "placeholder": "예: 우리 대행사의 리드, 거래, 연락처를 관리하는 CRM",
       "creating": "만드는 중…",
-      "buildingTitle": "프로젝트를 만드는 중…",
-      "readySubtitle": "테이블, 뷰, 그리고 동작하는 앱.",
       "readyOpen": "프로젝트 열기",
       "readyOpenApp": "앱 열기",
       "buildFailed": "프로젝트 생성을 완료하지 못했습니다.",
       "openBaseToChat": "대화를 계속하려면 프로젝트를 여세요",
       "placeholderWebsite": "예: 메뉴와 주문 양식이 있는 우리 베이커리 랜딩 페이지",
-      "readySubtitleWebsite": "페이지, 콘텐츠, 그리고 공유할 수 있는 사이트.",
       "readyOpenWebsite": "웹사이트 열기",
       "placeholderTable": "예: 공급업체와 재주문 기준을 포함한 창고 세 곳의 재고",
-      "readySubtitleTable": "바로 사용할 수 있는 테이블, 필드, 뷰.",
       "readyOpenTable": "데이터 열기",
       "placeholderForm": "예: 워크숍 신청 양식 — 이름, 이메일, 세션, 식사 요청 사항",
-      "readySubtitleForm": "공유할 수 있는 양식과 응답을 담을 테이블.",
       "readyOpenForm": "양식 열기",
       "placeholderInterfaces": "예: 채용 중인 직무 대시보드와 지원자별 페이지가 있는 채용 파이프라인",
-      "readySubtitleInterfaces": "바로 사용할 수 있는 테이블, 뷰, 인터페이스.",
-      "readyOpenInterfaces": "인터페이스 열기",
+      "readyOpenInterfaces": "대시보드 열기",
       "placeholderWorkflow": "예: 거래가 14일 동안 조용하면 담당자에게 Slack 으로 알리기",
-      "readySubtitleWorkflow": "실행 중인 자동화와 그것이 동작하는 테이블.",
       "readyOpenWorkflow": "워크플로 열기",
       "homeHeadline": "오늘은 무엇을",
       "homeHeadlineAccent": "만들고 싶으신가요?",
@@ -3952,8 +3946,7 @@
       "starterEvents": "이벤트 플래너",
       "starterEventsPrompt": "이벤트, 참석자, 장소, 캘린더 뷰가 있는 이벤트 기획 데이터베이스를 만들어 주세요.",
       "starterEventsDesc": "이벤트, 참석자, 장소를 캘린더 뷰로 관리",
-      "readyTitle": "{name} 준비 완료",
-      "skip": "프로젝트로 바로 이동",
+      "readyTitle": "{name} 준비 완료.",
       "subtitleWebsite": "사이트를 설명해 주시면 페이지와 그 뒤의 콘텐츠를 만들어 드립니다.",
       "subtitleTable": "데이터를 설명해 주시면 테이블, 필드, 뷰를 만들어 드립니다.",
       "subtitleForm": "폼을 설명해 주시면 필드와 그 뒤의 테이블을 만들어 드립니다.",
@@ -3992,28 +3985,13 @@
       "tabDatabase": "데이터베이스",
       "tabWebsite": "웹사이트",
       "tabWorkflow": "워크플로",
-      "stepTemplate": "{name} 템플릿으로 시작",
-      "stepTailor": "요청에 맞게 조정",
-      "stepSchema": "데이터 모델 설계",
-      "stepTables": "테이블 생성",
-      "stepFields": "필드 추가",
-      "stepViews": "뷰 설정",
-      "stepInterfaces": "인터페이스 배치",
-      "stepApp": "앱 구성하기",
-      "countTables": "테이블 {count}개 | 테이블 {count}개",
-      "countFields": "필드 {count}개 | 필드 {count}개",
-      "countViews": "뷰 {count}개 | 뷰 {count}개",
       "groupBuildSuite": "빌드 모음",
       "groupAgents": "에이전트",
-      "stepRecords": "샘플 레코드 추가",
       "countRecords": "레코드 {count}개 | 레코드 {count}개",
       "titleAgent": "에이전트가 무엇을 하길 원하시나요?",
       "subtitleAgent": "업무를 설명해 주시면 에이전트와 트리거, 사용할 테이블을 설정해 드립니다.",
       "placeholderAgent": "예: 인바운드 리드를 선별하고 첫 미팅을 잡는 에이전트",
-      "readySubtitleAgent": "지침, 액세스 권한, 시작 프롬프트가 설정되었습니다. 열어서 사용해 보세요.",
       "readyOpenAgent": "에이전트 열기",
-      "stepAgent": "에이전트 설정",
-      "stepPlanAgent": "에이전트 계획",
       "starterAgentDigest": "주간 거래 요약",
       "starterAgentDigestDesc": "매주 월요일에 한 주를 요약합니다",
       "starterAgentDigestPrompt": "매주 월요일에 지난주의 신규 거래를 요약하고 조용해진 거래를 표시해 줘",
@@ -5761,11 +5739,8 @@
       "openApps": "Classic Apps 열기",
       "wizardConnectSubtitle": "이 앱이 읽고 쓸 테이블을 선택하세요.",
       "dismiss": "닫기",
-      "viewAllApps": "앱 {count}개 모두 보기 | 앱 {count}개 모두 보기",
       "noAppsYet": "아직 앱이 없습니다",
       "noAppsYetSubtitle": "팀, 고객 또는 파트너가 사용할 앱을 프로젝트 중 하나에 만들어 보세요.",
-      "noAppsShared": "아직 공유된 앱이 없습니다",
-      "noAppsSharedSubtitle": "접근 권한을 받은 앱이 여기에 표시됩니다.",
       "classicHomeEmptyTitle": "{base}에서 첫 클래식 앱을 만드세요",
       "classicHomeEmptySubtitle": "기존 뷰를 팀이 쓸 수 있는 추적기, 접수 폼 또는 대시보드로 바꾸세요.",
       "classicHomeAiTitle": "팀에 무엇이 필요한가요?",
@@ -6091,8 +6066,6 @@
     "workflowChangeRunAs": "실행 사용자 변경",
     "workflowServiceAccount": "서비스 계정",
     "wsEmpty": {
-      "title": "첫 프로젝트를 시작하세요",
-      "subtitle": "프로젝트에는 데이터와 그 위에 만들어진 앱이 담깁니다.",
       "sharedTitle": "아직 공유된 항목이 없습니다",
       "sharedSubtitle": "초대받은 프로젝트와 앱이 여기에 표시됩니다."
     },
@@ -7595,7 +7568,182 @@
     "railClassicApps": "클래식 앱",
     "holidayDecorations": "명절 장식",
     "hideHolidayDecorations": "명절 장식 숨기기",
-    "showHolidayDecorations": "명절 장식 표시"
+    "showHolidayDecorations": "명절 장식 표시",
+    "firstRun": {
+      "start": "시작하기",
+      "askAi": "어떤 AI를 사용하시나요?",
+      "noAi": "아직 없음",
+      "askRole": "알겠습니다. 어떤 일을 하시나요?",
+      "askRoleNoAi": "괜찮습니다. 어떤 일을 하시나요?",
+      "askGoal": "무엇부터 할까요?",
+      "listening": "듣고 있습니다.",
+      "confirmGoal": "만들까요?",
+      "building": "바로 시작할게요.",
+      "goHome": "홈으로 가기",
+      "copyFailed": "실패했습니다.",
+      "copyFailedHint": "{name} 설정에 실패했습니다. 다시 시도하거나, 빈 상태로 시작해 직접 테이블을 추가하세요.",
+      "ready": "프로젝트가 준비되었습니다.",
+      "speak": "말하기",
+      "build": "내 프로젝트 만들기",
+      "orStartWith": "또는 아래에서 하나로 시작하세요",
+      "goalPlaceholder": "말하거나 여기에 입력하세요",
+      "goalPlaceholderNoMic": "여기에 입력하세요",
+      "connect": "{name} 연결",
+      "roles": {
+        "sales": "영업",
+        "marketing": "마케팅",
+        "ops": "운영",
+        "eng": "엔지니어링",
+        "exec": "경영진",
+        "support": "고객 지원",
+        "finance": "재무",
+        "people": "인사",
+        "other": "기타"
+      },
+      "starters": {
+        "crm": {
+          "name": "CRM",
+          "goal": "첫 통화부터 계약까지 모든 거래 추적"
+        },
+        "orders": {
+          "name": "주문 및 청구서",
+          "goal": "배송과 결제까지 모든 주문 추적"
+        },
+        "competitors": {
+          "name": "경쟁사 트래커",
+          "goal": "가격과 기능으로 경쟁사 비교"
+        },
+        "content": {
+          "name": "콘텐츠 캘린더",
+          "goal": "무엇을 어디에 언제 게시할지 계획"
+        },
+        "events": {
+          "name": "행사 계획",
+          "goal": "일정과 예산에 맞춰 행사 진행"
+        },
+        "inventory": {
+          "name": "재고 관리",
+          "goal": "재고와 재주문할 항목 파악"
+        },
+        "assets": {
+          "name": "자산 대장",
+          "goal": "어떤 장비를 누가 갖고 있는지 파악"
+        },
+        "bugs": {
+          "name": "버그 트래커",
+          "goal": "버그를 기록하고 누가 무엇을 고치는지 확인"
+        },
+        "feedback": {
+          "name": "고객 피드백",
+          "goal": "피드백을 모아 가장 많이 나오는 내용 파악"
+        },
+        "projects": {
+          "name": "프로젝트 트래커",
+          "goal": "모든 프로젝트, 담당자, 마감일 확인"
+        },
+        "goals": {
+          "name": "회사 목표",
+          "goal": "목표를 세우고 매주 진행 상황 확인"
+        },
+        "resources": {
+          "name": "리소스 계획",
+          "goal": "누가 여유 있고 누가 과부하인지 확인"
+        },
+        "expenses": {
+          "name": "지출",
+          "goal": "지출 내역과 승인자 추적"
+        },
+        "compliance": {
+          "name": "컴플라이언스",
+          "goal": "모든 감사와 마감일을 한곳에 보관"
+        },
+        "hiring": {
+          "name": "채용",
+          "goal": "지원부터 입사까지 후보자 관리"
+        },
+        "newhires": {
+          "name": "신규 입사자 체크리스트",
+          "goal": "새 구성원이 첫 달에 적응하도록 지원"
+        },
+        "directory": {
+          "name": "임직원 명부",
+          "goal": "누구의 팀, 직무, 연락처든 찾기"
+        }
+      },
+      "cards": {
+        "month": "1월",
+        "sales": {
+          "status": "제안서 발송",
+          "event": "Acme와 데모",
+          "metric": "진행 중인 거래",
+          "value": "$48,200",
+          "chart": "파이프라인"
+        },
+        "marketing": {
+          "record": "봄 출시",
+          "status": "검토 중",
+          "event": "뉴스레터 발송",
+          "metric": "신규 가입",
+          "value": "1,284",
+          "chart": "캠페인"
+        },
+        "ops": {
+          "record": "책상 램프, 검정",
+          "status": "재고 부족",
+          "event": "배송 도착",
+          "metric": "보유 수량",
+          "value": "3,410",
+          "chart": "재고"
+        },
+        "eng": {
+          "record": "Safari에서 로그인 실패",
+          "status": "진행 중",
+          "event": "버전 2.4 출시",
+          "metric": "미해결 버그",
+          "value": "17",
+          "chart": "버그"
+        },
+        "exec": {
+          "record": "베를린 사무실 개설",
+          "status": "순조로움",
+          "event": "이사회",
+          "metric": "매출",
+          "value": "120만 달러",
+          "chart": "목표"
+        },
+        "support": {
+          "record": "비밀번호를 재설정할 수 없음",
+          "status": "우리 응답 대기",
+          "event": "Priya와 통화",
+          "metric": "미처리 티켓",
+          "value": "23",
+          "chart": "티켓"
+        },
+        "finance": {
+          "record": "리스본행 항공권",
+          "status": "승인됨",
+          "event": "급여 지급",
+          "metric": "이번 달 지출",
+          "value": "$9,640",
+          "chart": "지출"
+        },
+        "people": {
+          "status": "면접",
+          "event": "Tom의 첫 출근일",
+          "metric": "채용 중인 직무",
+          "value": "6",
+          "chart": "채용"
+        },
+        "other": {
+          "record": "주방 리모델링",
+          "status": "순조로움",
+          "event": "현장 방문",
+          "metric": "남은 작업",
+          "value": "12",
+          "chart": "프로젝트"
+        }
+      }
+    }
   },
   "activity": {
     "useTemplate": "Use template",

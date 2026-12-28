@@ -788,7 +788,8 @@
     "uploading": "Đang tải lên",
     "countAll": "Đếm tất cả",
     "config": "Cấu hình",
-    "dismiss": "Bỏ qua"
+    "dismiss": "Bỏ qua",
+    "reconnect": "Kết nối lại"
   },
   "objects": {
     "script": "Script",
@@ -3915,26 +3916,19 @@
     "onboarding": {
       "placeholder": "ví dụ: Một CRM để theo dõi khách hàng tiềm năng, thương vụ và liên hệ cho công ty tôi",
       "creating": "Đang tạo…",
-      "buildingTitle": "Đang tạo dự án của bạn…",
-      "readySubtitle": "Các bảng, chế độ xem và một app hoạt động được.",
       "readyOpen": "Mở dự án của bạn",
       "readyOpenApp": "Mở app của bạn",
       "buildFailed": "Không thể hoàn tất việc tạo dự án của bạn.",
       "openBaseToChat": "Mở dự án của bạn để tiếp tục trò chuyện",
       "placeholderWebsite": "ví dụ: Một trang giới thiệu cho tiệm bánh của tôi với thực đơn và biểu mẫu đặt hàng",
-      "readySubtitleWebsite": "Trang, nội dung và một website sẵn sàng chia sẻ.",
       "readyOpenWebsite": "Mở website của bạn",
       "placeholderTable": "ví dụ: Tồn kho tại ba kho hàng, kèm nhà cung cấp và mức đặt hàng lại",
-      "readySubtitleTable": "Bảng, trường và chế độ xem, sẵn sàng sử dụng.",
       "readyOpenTable": "Mở dữ liệu của bạn",
       "placeholderForm": "ví dụ: Biểu mẫu đăng ký cho hội thảo của tôi: tên, email, buổi học, nhu cầu ăn uống",
-      "readySubtitleForm": "Một biểu mẫu sẵn sàng chia sẻ và một bảng cho các phản hồi.",
       "readyOpenForm": "Mở biểu mẫu của bạn",
       "placeholderInterfaces": "ví dụ: Quy trình tuyển dụng với dashboard các vị trí đang mở và một trang cho mỗi ứng viên",
-      "readySubtitleInterfaces": "Bảng, chế độ xem và interface sẵn sàng sử dụng.",
-      "readyOpenInterfaces": "Mở các interface của bạn",
+      "readyOpenInterfaces": "Mở bảng điều khiển của bạn",
       "placeholderWorkflow": "ví dụ: Khi một thương vụ im ắng 14 ngày, nhắc người phụ trách trên Slack",
-      "readySubtitleWorkflow": "Một tự động hóa đang chạy, cùng các bảng mà nó vận hành trên đó.",
       "readyOpenWorkflow": "Mở workflow của bạn",
       "homeHeadline": "Hôm nay bạn muốn",
       "homeHeadlineAccent": "xây dựng điều gì?",
@@ -3952,8 +3946,7 @@
       "starterEvents": "Lập kế hoạch sự kiện",
       "starterEventsPrompt": "Tạo một cơ sở dữ liệu lập kế hoạch sự kiện với sự kiện, người tham dự, địa điểm và một chế độ xem lịch.",
       "starterEventsDesc": "Sự kiện, người tham dự và địa điểm với chế độ xem lịch",
-      "readyTitle": "{name} của bạn đã sẵn sàng",
-      "skip": "Chuyển thẳng tới dự án của bạn",
+      "readyTitle": "{name} đã sẵn sàng.",
       "subtitleWebsite": "Hãy mô tả trang của bạn và chúng tôi sẽ tạo các trang cùng nội dung phía sau chúng.",
       "subtitleTable": "Hãy mô tả dữ liệu của bạn và chúng tôi sẽ thiết lập các bảng, trường dữ liệu và chế độ xem.",
       "subtitleForm": "Hãy mô tả biểu mẫu của bạn và chúng tôi sẽ tạo các trường dữ liệu cùng bảng phía sau nó.",
@@ -3992,28 +3985,13 @@
       "tabDatabase": "Cơ sở dữ liệu",
       "tabWebsite": "Trang web",
       "tabWorkflow": "Luồng công việc",
-      "stepTemplate": "Bắt đầu từ mẫu {name}",
-      "stepTailor": "Điều chỉnh theo yêu cầu của bạn",
-      "stepSchema": "Thiết kế mô hình dữ liệu",
-      "stepTables": "Tạo bảng",
-      "stepFields": "Thêm trường",
-      "stepViews": "Thiết lập khung nhìn",
-      "stepInterfaces": "Bố trí giao diện",
-      "stepApp": "Lắp ghép ứng dụng",
-      "countTables": "{count} bảng | {count} bảng",
-      "countFields": "{count} trường | {count} trường",
-      "countViews": "{count} khung nhìn | {count} khung nhìn",
       "groupBuildSuite": "Bộ công cụ dựng",
       "groupAgents": "Tác nhân",
-      "stepRecords": "Thêm bản ghi mẫu",
       "countRecords": "{count} bản ghi | {count} bản ghi",
       "titleAgent": "Tác nhân của bạn nên làm gì?",
       "subtitleAgent": "Hãy mô tả công việc và chúng tôi sẽ thiết lập tác nhân, các trình kích hoạt và những bảng mà nó làm việc.",
       "placeholderAgent": "ví dụ: một tác nhân sàng lọc khách hàng tiềm năng đến và đặt lịch họp đầu tiên",
-      "readySubtitleAgent": "Hướng dẫn, quyền truy cập và lời nhắc khởi đầu đã sẵn sàng. Hãy mở để dùng thử.",
       "readyOpenAgent": "Mở tác nhân của bạn",
-      "stepAgent": "Thiết lập tác nhân",
-      "stepPlanAgent": "Lập kế hoạch cho tác nhân",
       "starterAgentDigest": "Tóm tắt giao dịch hằng tuần",
       "starterAgentDigestDesc": "Tóm tắt tuần vào mỗi thứ Hai",
       "starterAgentDigestPrompt": "Mỗi thứ Hai, hãy tóm tắt các giao dịch mới của tuần trước và đánh dấu những giao dịch đã lặng tiếng",
@@ -5758,11 +5736,8 @@
       "openApps": "Mở Classic Apps",
       "wizardConnectSubtitle": "Chọn bảng mà ứng dụng này sẽ đọc và ghi.",
       "dismiss": "Bỏ qua",
-      "viewAllApps": "Xem tất cả {count} ứng dụng | Xem tất cả {count} ứng dụng",
       "noAppsYet": "Chưa có ứng dụng nào",
       "noAppsYetSubtitle": "Dựng một ứng dụng trên một trong các dự án của bạn để nhóm, khách hàng hoặc đối tác dùng.",
-      "noAppsShared": "Chưa có ứng dụng nào được chia sẻ với bạn",
-      "noAppsSharedSubtitle": "Các ứng dụng mà bạn được cấp quyền sẽ xuất hiện ở đây.",
       "classicHomeEmptyTitle": "Dựng ứng dụng cổ điển đầu tiên của bạn trên {base}",
       "classicHomeEmptySubtitle": "Biến các dạng xem hiện có thành trình theo dõi, biểu mẫu tiếp nhận hoặc bảng điều khiển mà nhóm bạn dùng được.",
       "classicHomeAiTitle": "Nhóm của bạn cần gì?",
@@ -6089,8 +6064,6 @@
     "workflowChangeRunAs": "Đổi chạy với tư cách",
     "workflowServiceAccount": "Tài khoản dịch vụ",
     "wsEmpty": {
-      "title": "Bắt đầu dự án đầu tiên của bạn",
-      "subtitle": "Một dự án chứa dữ liệu của bạn và các ứng dụng được xây dựng trên đó.",
       "sharedTitle": "Chưa có gì được chia sẻ với bạn",
       "sharedSubtitle": "Các dự án và ứng dụng mà bạn được mời sẽ xuất hiện ở đây."
     },
@@ -7579,7 +7552,182 @@
     "railClassicApps": "Ứng dụng cổ điển",
     "holidayDecorations": "Trang trí ngày lễ",
     "hideHolidayDecorations": "Ẩn trang trí ngày lễ",
-    "showHolidayDecorations": "Hiện trang trí ngày lễ"
+    "showHolidayDecorations": "Hiện trang trí ngày lễ",
+    "firstRun": {
+      "start": "Bắt đầu thôi",
+      "askAi": "Bạn đang dùng AI nào?",
+      "noAi": "Chưa có",
+      "askRole": "Đã rõ. Bạn làm công việc gì?",
+      "askRoleNoAi": "Không sao. Bạn làm công việc gì?",
+      "askGoal": "Chúng ta làm gì trước?",
+      "listening": "Tôi đang nghe.",
+      "confirmGoal": "Tôi tạo nhé?",
+      "building": "Tôi làm ngay.",
+      "goHome": "Về Trang chủ",
+      "copyFailed": "Không thành công.",
+      "copyFailedHint": "Chúng tôi không thiết lập được {name}. Hãy thử lại, hoặc bắt đầu trống và thêm bảng của riêng bạn.",
+      "ready": "Dự án của bạn đã sẵn sàng.",
+      "speak": "Nói",
+      "build": "Tạo dự án của tôi",
+      "orStartWith": "Hoặc bắt đầu với một trong các mẫu này",
+      "goalPlaceholder": "Nói ra, hoặc gõ vào đây",
+      "goalPlaceholderNoMic": "Gõ vào đây",
+      "connect": "Kết nối {name}",
+      "roles": {
+        "sales": "Kinh doanh",
+        "marketing": "Tiếp thị",
+        "ops": "Vận hành",
+        "eng": "Kỹ thuật",
+        "exec": "Lãnh đạo",
+        "support": "Hỗ trợ khách hàng",
+        "finance": "Tài chính",
+        "people": "Nhân sự",
+        "other": "Việc khác"
+      },
+      "starters": {
+        "crm": {
+          "name": "CRM",
+          "goal": "Theo dõi từng cơ hội từ cuộc gọi đầu đến khi ký"
+        },
+        "orders": {
+          "name": "Đơn hàng và hóa đơn",
+          "goal": "Theo dõi mọi đơn hàng đến khi giao và thanh toán"
+        },
+        "competitors": {
+          "name": "Theo dõi đối thủ",
+          "goal": "So sánh đối thủ theo giá và tính năng"
+        },
+        "content": {
+          "name": "Lịch nội dung",
+          "goal": "Lên kế hoạch đăng gì, ở đâu và khi nào"
+        },
+        "events": {
+          "name": "Kế hoạch sự kiện",
+          "goal": "Tổ chức sự kiện đúng hạn và trong ngân sách"
+        },
+        "inventory": {
+          "name": "Kho hàng",
+          "goal": "Biết còn hàng gì và cần đặt thêm gì"
+        },
+        "assets": {
+          "name": "Sổ tài sản",
+          "goal": "Biết ai đang giữ thiết bị nào"
+        },
+        "bugs": {
+          "name": "Trình theo dõi lỗi",
+          "goal": "Ghi nhận lỗi và xem ai đang sửa gì"
+        },
+        "feedback": {
+          "name": "Phản hồi khách hàng",
+          "goal": "Thu thập phản hồi và nhận ra điều gì lặp lại nhiều nhất"
+        },
+        "projects": {
+          "name": "Trình theo dõi dự án",
+          "goal": "Xem mọi dự án, người phụ trách và hạn chót"
+        },
+        "goals": {
+          "name": "Mục tiêu công ty",
+          "goal": "Đặt mục tiêu và kiểm tra tiến độ hằng tuần"
+        },
+        "resources": {
+          "name": "Kế hoạch nguồn lực",
+          "goal": "Xem ai đang rảnh và ai quá tải"
+        },
+        "expenses": {
+          "name": "Chi phí",
+          "goal": "Theo dõi chúng ta chi gì và ai đã duyệt"
+        },
+        "compliance": {
+          "name": "Tuân thủ",
+          "goal": "Giữ mọi cuộc kiểm toán và hạn chót ở một nơi"
+        },
+        "hiring": {
+          "name": "Tuyển dụng",
+          "goal": "Đưa ứng viên từ lúc nộp hồ sơ đến khi nhận việc"
+        },
+        "newhires": {
+          "name": "Danh sách việc cho người mới",
+          "goal": "Giúp người mới ổn định trong tháng đầu"
+        },
+        "directory": {
+          "name": "Danh bạ nhân viên",
+          "goal": "Tìm nhóm, vai trò và thông tin liên hệ của bất kỳ ai"
+        }
+      },
+      "cards": {
+        "month": "Th1",
+        "sales": {
+          "status": "Đã gửi báo giá",
+          "event": "Demo với Acme",
+          "metric": "Cơ hội đang mở",
+          "value": "$48,200",
+          "chart": "Kênh bán hàng"
+        },
+        "marketing": {
+          "record": "Ra mắt mùa xuân",
+          "status": "Đang xem xét",
+          "event": "Gửi bản tin",
+          "metric": "Đăng ký mới",
+          "value": "1,284",
+          "chart": "Chiến dịch"
+        },
+        "ops": {
+          "record": "Đèn bàn, màu đen",
+          "status": "Sắp hết hàng",
+          "event": "Hàng về",
+          "metric": "Số lượng còn trong kho",
+          "value": "3,410",
+          "chart": "Tồn kho"
+        },
+        "eng": {
+          "record": "Đăng nhập lỗi trên Safari",
+          "status": "Đang thực hiện",
+          "event": "Phát hành phiên bản 2.4",
+          "metric": "Lỗi đang mở",
+          "value": "17",
+          "chart": "Lỗi"
+        },
+        "exec": {
+          "record": "Mở văn phòng Berlin",
+          "status": "Đúng tiến độ",
+          "event": "Họp hội đồng quản trị",
+          "metric": "Doanh thu",
+          "value": "1,2 triệu $",
+          "chart": "Mục tiêu"
+        },
+        "support": {
+          "record": "Không đặt lại được mật khẩu",
+          "status": "Chờ chúng tôi",
+          "event": "Gọi với Priya",
+          "metric": "Yêu cầu đang mở",
+          "value": "23",
+          "chart": "Yêu cầu hỗ trợ"
+        },
+        "finance": {
+          "record": "Vé bay đi Lisbon",
+          "status": "Đã duyệt",
+          "event": "Chạy bảng lương",
+          "metric": "Đã chi tháng này",
+          "value": "$9,640",
+          "chart": "Chi phí"
+        },
+        "people": {
+          "status": "Phỏng vấn",
+          "event": "Ngày đầu của Tom",
+          "metric": "Vị trí đang tuyển",
+          "value": "6",
+          "chart": "Tuyển dụng"
+        },
+        "other": {
+          "record": "Sửa bếp",
+          "status": "Đúng tiến độ",
+          "event": "Khảo sát hiện trường",
+          "metric": "Công việc còn lại",
+          "value": "12",
+          "chart": "Dự án"
+        }
+      }
+    }
   },
   "activity": {
     "useTemplate": "Use template",

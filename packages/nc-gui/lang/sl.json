@@ -788,7 +788,8 @@
     "uploading": "Nalaganje",
     "countAll": "Preštej vse",
     "config": "Konfiguracija",
-    "dismiss": "Opusti"
+    "dismiss": "Opusti",
+    "reconnect": "Ponovno poveži"
   },
   "objects": {
     "script": "Skripta",
@@ -3913,26 +3914,19 @@
     "onboarding": {
       "placeholder": "npr. CRM za sledenje priložnostim, poslom in stikom moje agencije",
       "creating": "Ustvarjamo…",
-      "buildingTitle": "Gradnja vašega projekta…",
-      "readySubtitle": "Tabele, pogledi in delujoča aplikacija.",
       "readyOpen": "Odpri svoj projekt",
       "readyOpenApp": "Odpri svojo aplikacijo",
       "buildFailed": "Gradnje vašega projekta ni bilo mogoče dokončati.",
       "openBaseToChat": "Odprite svoj projekt za nadaljevanje klepeta",
       "placeholderWebsite": "npr. Pristajalna stran za mojo pekarno z jedilnikom in obrazcem za naročilo",
-      "readySubtitleWebsite": "Strani, vsebina in spletno mesto, pripravljeno za deljenje.",
       "readyOpenWebsite": "Odpri svojo spletno stran",
       "placeholderTable": "npr. Zaloga v treh skladiščih, z dobavitelji in mejami za ponovno naročilo",
-      "readySubtitleTable": "Tabele, polja in pogledi, pripravljeni za uporabo.",
       "readyOpenTable": "Odpri svoje podatke",
       "placeholderForm": "npr. Prijavnica za mojo delavnico: ime, e-pošta, termin, prehranske potrebe",
-      "readySubtitleForm": "Obrazec, pripravljen za deljenje, in tabela za odgovore.",
       "readyOpenForm": "Odpri svoj obrazec",
       "placeholderInterfaces": "npr. Zaposlitveni proces z nadzorno ploščo odprtih delovnih mest in stranjo za vsakega kandidata",
-      "readySubtitleInterfaces": "Tabele, pogledi in vmesniki, pripravljeni za uporabo.",
-      "readyOpenInterfaces": "Odpri svoje vmesnike",
+      "readyOpenInterfaces": "Odpri svojo nadzorno ploščo",
       "placeholderWorkflow": "npr. Ko posel 14 dni miruje, opomni lastnika prek Slack-a",
-      "readySubtitleWorkflow": "Delujoča avtomatizacija in tabele, na katerih teče.",
       "readyOpenWorkflow": "Odpri svoj potek dela",
       "homeHeadline": "Kaj želiš",
       "homeHeadlineAccent": "zgraditi danes?",
@@ -3950,8 +3944,7 @@
       "starterEvents": "Načrtovalnik dogodkov",
       "starterEventsPrompt": "Zgradi zbirko podatkov za načrtovanje dogodkov z dogodki, udeleženci, prizorišči in koledarskim pogledom.",
       "starterEventsDesc": "Dogodki, udeleženci in prizorišča s koledarskim pogledom",
-      "readyTitle": "{name} je pripravljen",
-      "skip": "Pojdi naravnost na projekt",
+      "readyTitle": "{name} je pripravljen.",
       "subtitleWebsite": "Opišite svoje spletno mesto in zgradili bomo strani ter vsebino za njimi.",
       "subtitleTable": "Opišite svoje podatke in pripravili bomo tabele, polja in poglede.",
       "subtitleForm": "Opišite svoj obrazec in zgradili bomo polja ter tabelo za njim.",
@@ -3990,28 +3983,13 @@
       "tabDatabase": "Zbirka podatkov",
       "tabWebsite": "Spletno mesto",
       "tabWorkflow": "Delovni tokovi",
-      "stepTemplate": "Začni s predlogo {name}",
-      "stepTailor": "Prilagodi svoji zahtevi",
-      "stepSchema": "Zasnuj podatkovni model",
-      "stepTables": "Ustvari tabele",
-      "stepFields": "Dodaj polja",
-      "stepViews": "Nastavi poglede",
-      "stepInterfaces": "Razporedi vmesnike",
-      "stepApp": "Sestavi aplikacijo",
-      "countTables": "{count} tabela | {count} tabel",
-      "countFields": "{count} polje | {count} polj",
-      "countViews": "{count} pogled | {count} pogledov",
       "groupBuildSuite": "Komplet za gradnjo",
       "groupAgents": "Agenti",
-      "stepRecords": "Dodaj vzorčne zapise",
       "countRecords": "{count} zapis | {count} zapisov",
       "titleAgent": "Kaj naj počne vaš agent?",
       "subtitleAgent": "Opišite nalogo in nastavili bomo agenta, njegove sprožilce in tabele, s katerimi dela.",
       "placeholderAgent": "npr. agent, ki kvalificira prejeta povpraševanja in dogovarja prve sestanke",
-      "readySubtitleAgent": "Njegova navodila, dostopi in začetni pozivi so pripravljeni. Odprite ga in preizkusite.",
       "readyOpenAgent": "Odprite svojega agenta",
-      "stepAgent": "Nastavi agenta",
-      "stepPlanAgent": "Načrtuj agenta",
       "starterAgentDigest": "Tedenski pregled poslov",
       "starterAgentDigestDesc": "Vsak ponedeljek povzame teden",
       "starterAgentDigestPrompt": "Vsak ponedeljek povzemi nove posle prejšnjega tedna in označi tiste, pri katerih je utihnilo",
@@ -5755,11 +5733,8 @@
       "openApps": "Odpri Classic Apps",
       "wizardConnectSubtitle": "Izberite tabelo, iz katere bo ta aplikacija brala in v katero bo pisala.",
       "dismiss": "Opusti",
-      "viewAllApps": "Prikaži {count} aplikacijo | Prikaži vseh {count} aplikacij",
       "noAppsYet": "Še ni aplikacij",
       "noAppsYetSubtitle": "Zgradite aplikacijo na enem od svojih projektov, za svoj team, stranke ali partnerje.",
-      "noAppsShared": "Z vami še ni deljena nobena aplikacija",
-      "noAppsSharedSubtitle": "Aplikacije, do katerih dobite dostop, se pojavijo tukaj.",
       "classicHomeEmptyTitle": "Zgradite svojo prvo klasično aplikacijo v {base}",
       "classicHomeEmptySubtitle": "Svoje obstoječe poglede spremenite v sledilnik, sprejemni obrazec ali nadzorno ploščo, ki jo bo vaša ekipa uporabljala.",
       "classicHomeAiTitle": "Kaj potrebuje vaša ekipa?",
@@ -6084,8 +6059,6 @@
     "workflowChangeRunAs": "Spremeni zaženi kot",
     "workflowServiceAccount": "Storitveni račun",
     "wsEmpty": {
-      "title": "Začnite svoj prvi projekt",
-      "subtitle": "Projekt vsebuje vaše podatke in aplikacije, zgrajene na njih.",
       "sharedTitle": "Z vami še ni nič deljenega",
       "sharedSubtitle": "Projekti in aplikacije, v katere vas povabijo, se prikažejo tukaj."
     },
@@ -7575,7 +7548,181 @@
     "railClassicApps": "Klasične aplikacije",
     "holidayDecorations": "Praznično okrasje",
     "hideHolidayDecorations": "Skrij praznično okrasje",
-    "showHolidayDecorations": "Pokaži praznično okrasje"
+    "showHolidayDecorations": "Pokaži praznično okrasje",
+    "firstRun": {
+      "start": "Gremo",
+      "askAi": "S katero umetno inteligenco delaš?",
+      "noAi": "Še nobenega",
+      "askRole": "Razumem. Kakšno delo opravljaš?",
+      "askRoleNoAi": "Ni problema. Kakšno delo opravljaš?",
+      "askGoal": "Kaj naredimo najprej?",
+      "listening": "Poslušam.",
+      "confirmGoal": "Naj ga zgradim?",
+      "building": "Takoj.",
+      "goHome": "Pojdi na domačo stran",
+      "copyFailed": "To ni uspelo.",
+      "copyFailedHint": "Nismo uspeli nastaviti {name}. Poskusi znova ali začni s praznim projektom in dodaj svoje tabele.",
+      "ready": "Tvoj projekt je pripravljen.",
+      "speak": "Govori",
+      "build": "Zgradi moj projekt",
+      "orStartWith": "Ali začni z enim od teh",
+      "goalPlaceholder": "Povej ali vpiši sem",
+      "goalPlaceholderNoMic": "Vpiši sem",
+      "connect": "Poveži {name}",
+      "roles": {
+        "sales": "Prodaja",
+        "marketing": "Marketing",
+        "ops": "Operacije",
+        "eng": "Inženiring",
+        "exec": "Vodstvo",
+        "support": "Podpora strankam",
+        "people": "Ljudje in HR",
+        "other": "Nekaj drugega"
+      },
+      "starters": {
+        "crm": {
+          "name": "CRM",
+          "goal": "Spremljati vsak posel od prvega klica do podpisa"
+        },
+        "orders": {
+          "name": "Naročila in računi",
+          "goal": "Spremljati vsako naročilo do dostave in plačila"
+        },
+        "competitors": {
+          "name": "Spremljanje konkurence",
+          "goal": "Primerjati konkurente po ceni in funkcijah"
+        },
+        "content": {
+          "name": "Koledar vsebin",
+          "goal": "Načrtovati, kaj objavljamo, kje in kdaj"
+        },
+        "events": {
+          "name": "Načrt dogodka",
+          "goal": "Izpeljati dogodek pravočasno in v okviru proračuna"
+        },
+        "inventory": {
+          "name": "Zaloga",
+          "goal": "Vedeti, kaj je na zalogi in kaj naročiti"
+        },
+        "assets": {
+          "name": "Register sredstev",
+          "goal": "Vedeti, kdo ima katero opremo"
+        },
+        "bugs": {
+          "name": "Sledenje napakam",
+          "goal": "Beležiti napake in videti, kdo kaj popravlja"
+        },
+        "feedback": {
+          "name": "Povratne informacije strank",
+          "goal": "Zbirati povratne informacije in opaziti, kaj se najpogosteje pojavlja"
+        },
+        "projects": {
+          "name": "Sledenje projektom",
+          "goal": "Videti vsak projekt, lastnika in rok"
+        },
+        "goals": {
+          "name": "Cilji podjetja",
+          "goal": "Postaviti cilje in vsak teden preveriti napredek"
+        },
+        "resources": {
+          "name": "Načrt virov",
+          "goal": "Videti, kdo je prost in kdo preobremenjen"
+        },
+        "expenses": {
+          "name": "Stroški",
+          "goal": "Spremljati, koliko porabimo in kdo je to odobril"
+        },
+        "compliance": {
+          "name": "Skladnost",
+          "goal": "Imeti vse revizije in roke na enem mestu"
+        },
+        "hiring": {
+          "name": "Zaposlovanje",
+          "goal": "Voditi kandidate od prijave do zaposlitve"
+        },
+        "newhires": {
+          "name": "Seznam za nove zaposlene",
+          "goal": "Pomagati novim ljudem, da se v prvem mesecu vživijo"
+        },
+        "directory": {
+          "name": "Imenik zaposlenih",
+          "goal": "Najti ekipo, vlogo in kontaktne podatke kogarkoli"
+        }
+      },
+      "cards": {
+        "month": "jan",
+        "sales": {
+          "status": "Ponudba poslana",
+          "event": "Demo z Acme",
+          "metric": "Odprti posli",
+          "value": "$48,200",
+          "chart": "Prodajni lijak"
+        },
+        "marketing": {
+          "record": "Spomladanska izdaja",
+          "status": "V pregledu",
+          "event": "Novičnik odhaja",
+          "metric": "Nove prijave",
+          "value": "1,284",
+          "chart": "Kampanje"
+        },
+        "ops": {
+          "record": "Namizna svetilka, črna",
+          "status": "Nizka zaloga",
+          "event": "Dostava prispe",
+          "metric": "Kosov na zalogi",
+          "value": "3,410",
+          "chart": "Zaloga"
+        },
+        "eng": {
+          "record": "Prijava v Safariju ne deluje",
+          "status": "V teku",
+          "event": "Izide različica 2.4",
+          "metric": "Odprte napake",
+          "value": "17",
+          "chart": "Napake"
+        },
+        "exec": {
+          "record": "Odpreti pisarno v Berlinu",
+          "status": "Po načrtu",
+          "event": "Seja uprave",
+          "metric": "Prihodki",
+          "value": "1,2 mio. $",
+          "chart": "Cilji"
+        },
+        "support": {
+          "record": "Gesla ni mogoče ponastaviti",
+          "status": "Čaka na nas",
+          "event": "Klic s Priyo",
+          "metric": "Odprti zahtevki",
+          "value": "23",
+          "chart": "Zahtevki"
+        },
+        "finance": {
+          "record": "Leti v Lizbono",
+          "status": "Odobreno",
+          "event": "Obračun plač",
+          "metric": "Porabljeno ta mesec",
+          "value": "$9,640",
+          "chart": "Stroški"
+        },
+        "people": {
+          "status": "Razgovor",
+          "event": "Tomov prvi dan",
+          "metric": "Prosta delovna mesta",
+          "value": "6",
+          "chart": "Zaposlovanje"
+        },
+        "other": {
+          "record": "Prenova kuhinje",
+          "status": "Po načrtu",
+          "event": "Obisk na lokaciji",
+          "metric": "Preostale naloge",
+          "value": "12",
+          "chart": "Projekti"
+        }
+      }
+    }
   },
   "activity": {
     "useTemplate": "Use template",

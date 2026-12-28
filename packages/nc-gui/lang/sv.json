@@ -788,7 +788,8 @@
     "uploading": "Laddar upp",
     "countAll": "Räkna alla",
     "config": "Konfiguration",
-    "dismiss": "Avfärda"
+    "dismiss": "Avfärda",
+    "reconnect": "Återanslut"
   },
   "objects": {
     "script": "Skript",
@@ -3912,26 +3913,19 @@
     "onboarding": {
       "placeholder": "t.ex. Ett CRM för att följa leads, affärer och kontakter för min byrå",
       "creating": "Skapar…",
-      "buildingTitle": "Bygger ditt projekt…",
-      "readySubtitle": "Tabeller, vyer och en app som fungerar.",
       "readyOpen": "Öppna ditt projekt",
       "readyOpenApp": "Öppna din app",
       "buildFailed": "Det gick inte att bygga klart ditt projekt.",
       "openBaseToChat": "Öppna ditt projekt för att fortsätta chatta",
       "placeholderWebsite": "t.ex. En landningssida för mitt bageri med en meny och ett beställningsformulär",
-      "readySubtitleWebsite": "Sidor, innehåll och en webbplats redo att delas.",
       "readyOpenWebsite": "Öppna din website",
       "placeholderTable": "t.ex. Lagersaldo för tre lager, med leverantörer och beställningspunkter",
-      "readySubtitleTable": "Tabeller, fält och vyer, redo att användas.",
       "readyOpenTable": "Öppna dina data",
       "placeholderForm": "t.ex. Ett anmälningsformulär till min workshop: namn, e-post, pass, matpreferenser",
-      "readySubtitleForm": "Ett formulär redo att delas och en tabell för svaren.",
       "readyOpenForm": "Öppna ditt formulär",
       "placeholderInterfaces": "t.ex. En rekryteringsprocess med ett dashboard över öppna roller och en sida per kandidat",
-      "readySubtitleInterfaces": "Tabeller, vyer och interfaces redo att användas.",
-      "readyOpenInterfaces": "Öppna dina interfaces",
+      "readyOpenInterfaces": "Öppna din dashboard",
       "placeholderWorkflow": "t.ex. När en affär varit tyst i 14 dagar, knuffa ägaren på Slack",
-      "readySubtitleWorkflow": "En aktiv automatisering och tabellerna den körs på.",
       "readyOpenWorkflow": "Öppna ditt workflow",
       "homeHeadline": "Vad vill du",
       "homeHeadlineAccent": "bygga i dag?",
@@ -3949,8 +3943,7 @@
       "starterEvents": "Evenemangsplanerare",
       "starterEventsPrompt": "Bygg en databas för evenemangsplanering med evenemang, deltagare, lokaler och en kalendervy.",
       "starterEventsDesc": "Evenemang, deltagare och lokaler med en kalendervy",
-      "readyTitle": "{name} är klar",
-      "skip": "Hoppa till ditt projekt",
+      "readyTitle": "{name} är klar.",
       "subtitleWebsite": "Beskriv din webbplats så bygger vi sidorna och innehållet bakom dem.",
       "subtitleTable": "Beskriv dina data så sätter vi upp tabellerna, fälten och vyerna.",
       "subtitleForm": "Beskriv ditt formulär så bygger vi fälten och tabellen bakom det.",
@@ -3989,28 +3982,13 @@
       "tabDatabase": "Databas",
       "tabWebsite": "Webbplats",
       "tabWorkflow": "Arbetsflöden",
-      "stepTemplate": "Börja från mallen {name}",
-      "stepTailor": "Anpassa det efter din förfrågan",
-      "stepSchema": "Utforma datamodellen",
-      "stepTables": "Skapa tabeller",
-      "stepFields": "Lägg till fält",
-      "stepViews": "Ställ in vyer",
-      "stepInterfaces": "Placera ut gränssnitten",
-      "stepApp": "Sätt ihop appen",
-      "countTables": "{count} tabell | {count} tabeller",
-      "countFields": "{count} fält | {count} fält",
-      "countViews": "{count} vy | {count} vyer",
       "groupBuildSuite": "Byggpaket",
       "groupAgents": "Agenter",
-      "stepRecords": "Lägg till exempelposter",
       "countRecords": "{count} post | {count} poster",
       "titleAgent": "Vad ska din agent göra?",
       "subtitleAgent": "Beskriv uppgiften så konfigurerar vi agenten, dess utlösare och tabellerna den arbetar med.",
       "placeholderAgent": "t.ex. en agent som kvalificerar inkommande leads och bokar första möten",
-      "readySubtitleAgent": "Dess instruktioner, behörigheter och startprompter är klara. Öppna den för att testa.",
       "readyOpenAgent": "Öppna din agent",
-      "stepAgent": "Konfigurera agenten",
-      "stepPlanAgent": "Planera agenten",
       "starterAgentDigest": "Veckovis affärssammanfattning",
       "starterAgentDigestDesc": "Sammanfattar veckan varje måndag",
       "starterAgentDigestPrompt": "Sammanfatta varje måndag förra veckans nya affärer och markera dem som har tystnat",
@@ -5751,11 +5729,8 @@
       "openApps": "Öppna Classic Apps",
       "wizardConnectSubtitle": "Välj tabellen som den här appen ska läsa från och skriva till.",
       "dismiss": "Avfärda",
-      "viewAllApps": "Visa {count} app | Visa alla {count} appar",
       "noAppsYet": "Inga appar ännu",
       "noAppsYetSubtitle": "Bygg en app på ett av dina projekt, för ditt team, dina kunder eller partner.",
-      "noAppsShared": "Inga appar har delats med dig ännu",
-      "noAppsSharedSubtitle": "Appar som du får åtkomst till dyker upp här.",
       "classicHomeEmptyTitle": "Bygg din första klassiska app i {base}",
       "classicHomeEmptySubtitle": "Gör om dina befintliga vyer till en spårare, ett inkommande formulär eller en instrumentpanel som ditt team kan använda.",
       "classicHomeAiTitle": "Vad behöver ditt team?",
@@ -6078,8 +6053,6 @@
     "workflowChangeRunAs": "Ändra kör som",
     "workflowServiceAccount": "Tjänstkonto",
     "wsEmpty": {
-      "title": "Starta ditt första projekt",
-      "subtitle": "Ett projekt innehåller dina data och apparna som byggts på dem.",
       "sharedTitle": "Inget har delats med dig ännu",
       "sharedSubtitle": "Projekt och appar som du bjuds in till dyker upp här."
     },
@@ -7564,7 +7537,181 @@
     "railClassicApps": "Klassiska appar",
     "holidayDecorations": "Helgdekorationer",
     "hideHolidayDecorations": "Dölj helgdekorationer",
-    "showHolidayDecorations": "Visa helgdekorationer"
+    "showHolidayDecorations": "Visa helgdekorationer",
+    "firstRun": {
+      "start": "Nu kör vi",
+      "askAi": "Vilken AI arbetar du med?",
+      "noAi": "Inga än",
+      "askRole": "Uppfattat. Vad för slags arbete gör du?",
+      "askRoleNoAi": "Inga problem. Vad för slags arbete gör du?",
+      "askGoal": "Vad ska vi göra först?",
+      "listening": "Jag lyssnar.",
+      "confirmGoal": "Ska jag bygga det?",
+      "building": "Jag sätter igång.",
+      "goHome": "Gå till startsidan",
+      "copyFailed": "Det fungerade inte.",
+      "copyFailedHint": "Vi kunde inte konfigurera {name}. Försök igen, eller börja tomt och lägg till egna tabeller.",
+      "ready": "Ditt projekt är klart.",
+      "speak": "Tala",
+      "build": "Bygg mitt projekt",
+      "orStartWith": "Eller börja med någon av dessa",
+      "goalPlaceholder": "Säg det, eller skriv det här",
+      "goalPlaceholderNoMic": "Skriv det här",
+      "connect": "Anslut {name}",
+      "roles": {
+        "sales": "Försäljning",
+        "marketing": "Marknadsföring",
+        "ops": "Drift",
+        "eng": "Utveckling",
+        "exec": "Ledning",
+        "support": "Kundsupport",
+        "finance": "Ekonomi",
+        "people": "Personal och HR",
+        "other": "Något annat"
+      },
+      "starters": {
+        "crm": {
+          "name": "CRM",
+          "goal": "Följ varje affär från första samtalet till signering"
+        },
+        "orders": {
+          "name": "Ordrar och fakturor",
+          "goal": "Följ varje order tills den är levererad och betald"
+        },
+        "competitors": {
+          "name": "Konkurrentöversikt",
+          "goal": "Jämför konkurrenter på pris och funktioner"
+        },
+        "content": {
+          "name": "Innehållskalender",
+          "goal": "Planera vad vi publicerar, var och när"
+        },
+        "events": {
+          "name": "Eventplan",
+          "goal": "Genomför ett event i tid och inom budget"
+        },
+        "inventory": {
+          "name": "Lager",
+          "goal": "Håll koll på vad som finns i lager och vad som behöver beställas"
+        },
+        "assets": {
+          "name": "Tillgångsregister",
+          "goal": "Håll koll på vem som har vilken utrustning"
+        },
+        "bugs": {
+          "name": "Buggspårning",
+          "goal": "Logga buggar och se vem som fixar vad"
+        },
+        "feedback": {
+          "name": "Kundfeedback",
+          "goal": "Samla in feedback och se vad som återkommer mest"
+        },
+        "projects": {
+          "name": "Projektöversikt",
+          "goal": "Se varje projekt, ägare och deadline"
+        },
+        "goals": {
+          "name": "Företagets mål",
+          "goal": "Sätt mål och följ upp framstegen varje vecka"
+        },
+        "resources": {
+          "name": "Resursplan",
+          "goal": "Se vem som är ledig och vem som är överbokad"
+        },
+        "expenses": {
+          "name": "Utgifter",
+          "goal": "Håll koll på vad vi spenderar och vem som godkände det"
+        },
+        "compliance": {
+          "name": "Regelefterlevnad",
+          "goal": "Samla alla revisioner och deadlines på ett ställe"
+        },
+        "hiring": {
+          "name": "Rekrytering",
+          "goal": "Flytta kandidater från ansökan till anställning"
+        },
+        "newhires": {
+          "name": "Checklista för nyanställda",
+          "goal": "Få nya medarbetare på plats under första månaden"
+        },
+        "directory": {
+          "name": "Personalkatalog",
+          "goal": "Hitta teamet, rollen och kontaktuppgifterna för vem som helst"
+        }
+      },
+      "cards": {
+        "month": "jan",
+        "sales": {
+          "status": "Offert skickad",
+          "event": "Demo med Acme",
+          "metric": "Öppna affärer",
+          "value": "$48,200"
+        },
+        "marketing": {
+          "record": "Vårlansering",
+          "status": "Under granskning",
+          "event": "Nyhetsbrevet skickas",
+          "metric": "Nya registreringar",
+          "value": "1,284",
+          "chart": "Kampanjer"
+        },
+        "ops": {
+          "record": "Skrivbordslampa, svart",
+          "status": "Lågt lagersaldo",
+          "event": "Leveransen anländer",
+          "metric": "Enheter i lager",
+          "value": "3,410",
+          "chart": "Lager"
+        },
+        "eng": {
+          "record": "Inloggningen misslyckas i Safari",
+          "status": "Pågår",
+          "event": "Version 2.4 släpps",
+          "metric": "Öppna buggar",
+          "value": "17",
+          "chart": "Buggar"
+        },
+        "exec": {
+          "record": "Öppna kontoret i Berlin",
+          "status": "Enligt plan",
+          "event": "Styrelsemöte",
+          "metric": "Intäkter",
+          "value": "1,2 milj. $",
+          "chart": "Mål"
+        },
+        "support": {
+          "record": "Kan inte återställa lösenordet",
+          "status": "Väntar på oss",
+          "event": "Samtal med Priya",
+          "metric": "Öppna ärenden",
+          "value": "23",
+          "chart": "Ärenden"
+        },
+        "finance": {
+          "record": "Flyg till Lissabon",
+          "status": "Godkänd",
+          "event": "Lönekörning",
+          "metric": "Spenderat denna månad",
+          "value": "$9,640",
+          "chart": "Utgifter"
+        },
+        "people": {
+          "status": "Intervju",
+          "event": "Toms första dag",
+          "metric": "Lediga tjänster",
+          "value": "6",
+          "chart": "Rekrytering"
+        },
+        "other": {
+          "record": "Köksrenovering",
+          "status": "Enligt plan",
+          "event": "Platsbesök",
+          "metric": "Återstående uppgifter",
+          "value": "12",
+          "chart": "Projekt"
+        }
+      }
+    }
   },
   "activity": {
     "useTemplate": "Använd mall",

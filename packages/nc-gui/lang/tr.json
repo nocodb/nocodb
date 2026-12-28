@@ -788,7 +788,8 @@
     "uploading": "Yükleniyor",
     "countAll": "Tümünü say",
     "config": "Yapılandırma",
-    "dismiss": "Kapat"
+    "dismiss": "Kapat",
+    "reconnect": "Yeniden bağlan"
   },
   "objects": {
     "script": "Script",
@@ -3915,26 +3916,19 @@
     "onboarding": {
       "placeholder": "ör. Ajansımın potansiyel müşterilerini, anlaşmalarını ve kişilerini takip eden bir CRM",
       "creating": "Oluşturuluyor…",
-      "buildingTitle": "Projeniz oluşturuluyor…",
-      "readySubtitle": "Tablolar, görünümler ve çalışan bir uygulama.",
       "readyOpen": "Projenizi açın",
       "readyOpenApp": "Uygulamanızı açın",
       "buildFailed": "Projeniz tamamlanamadı.",
       "openBaseToChat": "Sohbete devam etmek için projenizi açın",
       "placeholderWebsite": "ör. Fırınım için menü ve sipariş formu içeren bir açılış sayfası",
-      "readySubtitleWebsite": "Sayfalar, içerik ve paylaşmaya hazır bir site.",
       "readyOpenWebsite": "Web sitenizi açın",
       "placeholderTable": "ör. Üç depodaki stok; tedarikçiler ve yeniden sipariş seviyeleriyle",
-      "readySubtitleTable": "Kullanıma hazır tablolar, alanlar ve görünümler.",
       "readyOpenTable": "Verilerinizi açın",
       "placeholderForm": "ör. Atölyem için kayıt formu: ad, e-posta, oturum, beslenme ihtiyaçları",
-      "readySubtitleForm": "Paylaşmaya hazır bir form ve yanıtlar için bir tablo.",
       "readyOpenForm": "Formunuzu açın",
       "placeholderInterfaces": "ör. Açık pozisyonların panosunu ve her aday için bir sayfayı içeren bir işe alım süreci",
-      "readySubtitleInterfaces": "Kullanıma hazır tablolar, görünümler ve arayüzler.",
-      "readyOpenInterfaces": "Arayüzlerinizi açın",
+      "readyOpenInterfaces": "Panonuzu açın",
       "placeholderWorkflow": "ör. Bir anlaşma 14 gün sessiz kalırsa, sorumluyu Slack üzerinden dürt",
-      "readySubtitleWorkflow": "Çalışan bir otomasyon ve üzerinde çalıştığı tablolar.",
       "readyOpenWorkflow": "İş akışınızı açın",
       "homeHeadline": "Bugün ne",
       "homeHeadlineAccent": "oluşturmak istersiniz?",
@@ -3952,8 +3946,7 @@
       "starterEvents": "Etkinlik planlayıcı",
       "starterEventsPrompt": "Etkinlikler, katılımcılar, mekanlar ve bir takvim görünümü içeren bir etkinlik planlama veritabanı oluştur.",
       "starterEventsDesc": "Etkinlikler, katılımcılar ve mekanlar için takvim görünümü",
-      "readyTitle": "{name} hazır",
-      "skip": "Doğrudan projenize geçin",
+      "readyTitle": "{name} hazır.",
       "subtitleWebsite": "Siteni anlat, sayfaları ve arkalarındaki içeriği biz oluşturalım.",
       "subtitleTable": "Verilerini anlat, tabloları, alanları ve görünümleri biz kuralım.",
       "subtitleForm": "Formunu anlat, alanları ve arkasındaki tabloyu biz oluşturalım.",
@@ -3992,28 +3985,13 @@
       "tabDatabase": "Veritabanı",
       "tabWebsite": "Web sitesi",
       "tabWorkflow": "İş akışları",
-      "stepTemplate": "{name} şablonundan başla",
-      "stepTailor": "İsteğinize göre uyarla",
-      "stepSchema": "Veri modelini tasarla",
-      "stepTables": "Tabloları oluştur",
-      "stepFields": "Alanları ekle",
-      "stepViews": "Görünümleri ayarla",
-      "stepInterfaces": "Arayüzleri yerleştir",
-      "stepApp": "Uygulamayı birleştir",
-      "countTables": "{count} tablo | {count} tablo",
-      "countFields": "{count} alan | {count} alan",
-      "countViews": "{count} görünüm | {count} görünüm",
       "groupBuildSuite": "Oluşturma seti",
       "groupAgents": "Aracılar",
-      "stepRecords": "Örnek kayıtlar ekle",
       "countRecords": "{count} kayıt | {count} kayıt",
       "titleAgent": "Aracınız ne yapmalı?",
       "subtitleAgent": "İşi anlatın, biz de aracıyı, tetikleyicilerini ve üzerinde çalıştığı tabloları kuralım.",
       "placeholderAgent": "örn. gelen potansiyel müşterileri değerlendiren ve ilk toplantıları ayarlayan bir aracı",
-      "readySubtitleAgent": "Talimatları, erişimleri ve başlangıç istemleri hazır. Denemek için açın.",
       "readyOpenAgent": "Aracınızı açın",
-      "stepAgent": "Aracıyı kur",
-      "stepPlanAgent": "Aracıyı planla",
       "starterAgentDigest": "Haftalık fırsat özeti",
       "starterAgentDigestDesc": "Her pazartesi haftayı özetler",
       "starterAgentDigestPrompt": "Her pazartesi geçen haftanın yeni fırsatlarını özetle ve sessizleşenleri işaretle",
@@ -5758,11 +5736,8 @@
       "openApps": "Classic Apps'i aç",
       "wizardConnectSubtitle": "Bu uygulamanın okuyacağı ve yazacağı tabloyu seçin.",
       "dismiss": "Kapat",
-      "viewAllApps": "{count} uygulamanın tümünü gör | {count} uygulamanın tümünü gör",
       "noAppsYet": "Henüz uygulama yok",
       "noAppsYetSubtitle": "Ekibiniz, müşterileriniz ya da iş ortaklarınız için projelerinizden birinde bir uygulama oluşturun.",
-      "noAppsShared": "Sizinle henüz uygulama paylaşılmadı",
-      "noAppsSharedSubtitle": "Erişim verildiği uygulamalar burada görünür.",
       "classicHomeEmptyTitle": "{base} üzerinde ilk klasik uygulamanızı oluşturun",
       "classicHomeEmptySubtitle": "Mevcut görünümlerinizi ekibinizin kullanabileceği bir takipçiye, giriş formuna ya da panoya dönüştürün.",
       "classicHomeAiTitle": "Ekibinizin neye ihtiyacı var?",
@@ -6087,8 +6062,6 @@
     "workflowChangeRunAs": "Farklı çalıştırmayı değiştir",
     "workflowServiceAccount": "Hizmet hesabı",
     "wsEmpty": {
-      "title": "İlk projenizi oluşturun",
-      "subtitle": "Bir proje, verilerinizi ve bunların üzerine kurulan uygulamaları barındırır.",
       "sharedTitle": "Henüz sizinle hiçbir şey paylaşılmadı",
       "sharedSubtitle": "Davet edildiğiniz projeler ve uygulamalar burada görünür."
     },
@@ -7576,7 +7549,182 @@
     "railClassicApps": "Klasik uygulamalar",
     "holidayDecorations": "Bayram süsleri",
     "hideHolidayDecorations": "Bayram süslerini gizle",
-    "showHolidayDecorations": "Bayram süslerini göster"
+    "showHolidayDecorations": "Bayram süslerini göster",
+    "firstRun": {
+      "start": "Hadi başlayalım",
+      "askAi": "Hangi yapay zekâ ile çalışıyorsunuz?",
+      "noAi": "Henüz yok",
+      "askRole": "Anladım. Ne tür bir iş yapıyorsunuz?",
+      "askRoleNoAi": "Sorun değil. Ne tür bir iş yapıyorsunuz?",
+      "askGoal": "Önce ne yapalım?",
+      "listening": "Dinliyorum.",
+      "confirmGoal": "Oluşturayım mı?",
+      "building": "Hemen başlıyorum.",
+      "goHome": "Ana sayfaya git",
+      "copyFailed": "Bu işe yaramadı.",
+      "copyFailedHint": "{name} kurulumunu yapamadık. Tekrar deneyin veya boş başlayıp kendi tablolarınızı ekleyin.",
+      "ready": "Projeniz hazır.",
+      "speak": "Konuş",
+      "build": "Projemi oluştur",
+      "orStartWith": "Ya da bunlardan biriyle başlayın",
+      "goalPlaceholder": "Söyleyin veya buraya yazın",
+      "goalPlaceholderNoMic": "Buraya yazın",
+      "connect": "{name} bağlantısı kur",
+      "roles": {
+        "sales": "Satış",
+        "marketing": "Pazarlama",
+        "ops": "Operasyon",
+        "eng": "Mühendislik",
+        "exec": "Liderlik",
+        "support": "Müşteri desteği",
+        "finance": "Finans",
+        "people": "İnsan ve İK",
+        "other": "Başka bir şey"
+      },
+      "starters": {
+        "crm": {
+          "name": "CRM",
+          "goal": "Her fırsatı ilk görüşmeden imzaya kadar izleyin"
+        },
+        "orders": {
+          "name": "Siparişler ve faturalar",
+          "goal": "Her siparişi teslim edilip ödenene kadar takip edin"
+        },
+        "competitors": {
+          "name": "Rakip takibi",
+          "goal": "Rakipleri fiyat ve özelliklere göre karşılaştırın"
+        },
+        "content": {
+          "name": "İçerik takvimi",
+          "goal": "Neyi nerede ve ne zaman yayınlayacağımızı planlayın"
+        },
+        "events": {
+          "name": "Etkinlik planı",
+          "goal": "Bir etkinliği zamanında ve bütçesinde yürütün"
+        },
+        "inventory": {
+          "name": "Envanter",
+          "goal": "Stokta ne olduğunu ve neyin sipariş edileceğini bilin"
+        },
+        "assets": {
+          "name": "Demirbaş kaydı",
+          "goal": "Hangi ekipmanın kimde olduğunu bilin"
+        },
+        "bugs": {
+          "name": "Hata takipçisi",
+          "goal": "Hataları kaydedin ve kimin neyi düzelttiğini görün"
+        },
+        "feedback": {
+          "name": "Müşteri geri bildirimi",
+          "goal": "Geri bildirim toplayın ve en çok neyin tekrarlandığını görün"
+        },
+        "projects": {
+          "name": "Proje takibi",
+          "goal": "Her projeyi, sorumlusunu ve son tarihini görün"
+        },
+        "goals": {
+          "name": "Şirket hedefleri",
+          "goal": "Hedefler belirleyin ve her hafta ilerlemeyi kontrol edin"
+        },
+        "resources": {
+          "name": "Kaynak planı",
+          "goal": "Kimin müsait, kimin aşırı yüklü olduğunu görün"
+        },
+        "expenses": {
+          "name": "Giderler",
+          "goal": "Ne harcadığımızı ve kimin onayladığını takip edin"
+        },
+        "compliance": {
+          "name": "Uyumluluk",
+          "goal": "Tüm denetimleri ve son tarihleri tek yerde tutun"
+        },
+        "hiring": {
+          "name": "İşe alım",
+          "goal": "Adayları başvurudan işe alıma taşıyın"
+        },
+        "newhires": {
+          "name": "Yeni çalışan kontrol listesi",
+          "goal": "Yeni gelenlerin ilk ayda yerleşmesini sağlayın"
+        },
+        "directory": {
+          "name": "Çalışan rehberi",
+          "goal": "Herkesin ekibini, rolünü ve iletişim bilgilerini bulun"
+        }
+      },
+      "cards": {
+        "month": "Oca",
+        "sales": {
+          "status": "Teklif gönderildi",
+          "event": "Acme ile demo",
+          "metric": "Açık fırsatlar",
+          "value": "$48,200",
+          "chart": "Satış hattı"
+        },
+        "marketing": {
+          "record": "Bahar lansmanı",
+          "status": "İncelemede",
+          "event": "Bülten gönderiliyor",
+          "metric": "Yeni kayıtlar",
+          "value": "1,284",
+          "chart": "Kampanyalar"
+        },
+        "ops": {
+          "record": "Masa lambası, siyah",
+          "status": "Düşük stok",
+          "event": "Teslimat geliyor",
+          "metric": "Stoktaki adet",
+          "value": "3,410",
+          "chart": "Stok"
+        },
+        "eng": {
+          "record": "Safari'de giriş başarısız",
+          "status": "Devam ediyor",
+          "event": "Sürüm 2.4 yayınlanıyor",
+          "metric": "Açık hatalar",
+          "value": "17",
+          "chart": "Hatalar"
+        },
+        "exec": {
+          "record": "Berlin ofisini açmak",
+          "status": "Planlandığı gibi",
+          "event": "Yönetim kurulu toplantısı",
+          "metric": "Gelir",
+          "value": "1,2 milyon $",
+          "chart": "Hedefler"
+        },
+        "support": {
+          "record": "Parola sıfırlanamıyor",
+          "status": "Bizi bekliyor",
+          "event": "Priya ile görüşme",
+          "metric": "Açık talepler",
+          "value": "23",
+          "chart": "Talepler"
+        },
+        "finance": {
+          "record": "Lizbon uçuşları",
+          "status": "Onaylandı",
+          "event": "Bordro işleniyor",
+          "metric": "Bu ay harcanan",
+          "value": "$9,640",
+          "chart": "Giderler"
+        },
+        "people": {
+          "status": "Mülakat",
+          "event": "Tom'un ilk günü",
+          "metric": "Açık pozisyonlar",
+          "value": "6",
+          "chart": "İşe alım"
+        },
+        "other": {
+          "record": "Mutfak yenileme",
+          "status": "Planlandığı gibi",
+          "event": "Saha ziyareti",
+          "metric": "Kalan görevler",
+          "value": "12",
+          "chart": "Projeler"
+        }
+      }
+    }
   },
   "activity": {
     "useTemplate": "Şablon kullan",

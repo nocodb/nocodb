@@ -787,7 +787,8 @@
     "uploading": "Notiek augšupielāde",
     "countAll": "Saskaitīt visu",
     "config": "Konfigurācija",
-    "dismiss": "Aizvērt"
+    "dismiss": "Aizvērt",
+    "reconnect": "Atkārtoti savienot"
   },
   "objects": {
     "script": "Skripts",
@@ -3911,26 +3912,19 @@
     "onboarding": {
       "placeholder": "piem. CRM, kurā sekot manas aģentūras potenciālajiem klientiem, darījumiem un kontaktiem",
       "creating": "Izveidojam…",
-      "buildingTitle": "Tiek veidots jūsu projekts…",
-      "readySubtitle": "Tabulas, skati un strādājoša lietotne.",
       "readyOpen": "Atvērt savu projektu",
       "readyOpenApp": "Atver savu lietotni",
       "buildFailed": "Neizdevās pabeigt jūsu projekta izveidi.",
       "openBaseToChat": "Atveriet savu projektu, lai turpinātu sarunu",
       "placeholderWebsite": "piem. Sākumlapa manai maizes ceptuvei ar ēdienkarti un pasūtījuma veidlapu",
-      "readySubtitleWebsite": "Lapas, saturs un vietne, gatava kopīgošanai.",
       "readyOpenWebsite": "Atver savu vietni",
       "placeholderTable": "piem. Krājumi trīs noliktavās, ar piegādātājiem un papildināšanas līmeņiem",
-      "readySubtitleTable": "Tabulas, lauki un skati, gatavi lietošanai.",
       "readyOpenTable": "Atver savus datus",
       "placeholderForm": "piem. Pieteikuma veidlapa manai darbnīcai: vārds, e-pasts, sesija, ēdināšanas vajadzības",
-      "readySubtitleForm": "Veidlapa, ko var kopīgot, un tabula atbildēm.",
       "readyOpenForm": "Atver savu veidlapu",
       "placeholderInterfaces": "piem. Personāla atlases process ar vakanču paneli un atsevišķu lapu katram kandidātam",
-      "readySubtitleInterfaces": "Tabulas, skati un saskarnes, gatavas lietošanai.",
-      "readyOpenInterfaces": "Atver savas saskarnes",
+      "readyOpenInterfaces": "Atvērt informācijas paneli",
       "placeholderWorkflow": "piem. Kad darījums 14 dienas nekustas, atgādini atbildīgajam Slack sarakstē",
-      "readySubtitleWorkflow": "Aktīva automatizācija un tabulas, uz kurām tā darbojas.",
       "readyOpenWorkflow": "Atver savu darbplūsmu",
       "homeHeadline": "Ko tu vēlies",
       "homeHeadlineAccent": "izveidot šodien?",
@@ -3948,8 +3942,7 @@
       "starterEvents": "Notikumu plānotājs",
       "starterEventsPrompt": "Izveido notikumu plānošanas datubāzi ar notikumiem, dalībniekiem, vietām un kalendāra skatījumu.",
       "starterEventsDesc": "Notikumi, dalībnieki un vietas ar kalendāra skatījumu",
-      "readyTitle": "{name} ir gatavs",
-      "skip": "Pāriet tieši uz savu projektu",
+      "readyTitle": "{name} ir gatavs.",
       "subtitleWebsite": "Apraksti savu vietni, un mēs izveidosim lapas un saturu, kas ir to pamatā.",
       "subtitleTable": "Apraksti savus datus, un mēs izveidosim tabulas, laukus un skatījumus.",
       "subtitleForm": "Apraksti savu veidlapu, un mēs izveidosim laukus un tabulu, kas ir tās pamatā.",
@@ -3988,28 +3981,13 @@
       "tabDatabase": "Datubāze",
       "tabWebsite": "Tīmekļa vietne",
       "tabWorkflow": "Darba plūsmas",
-      "stepTemplate": "Sākt no veidnes {name}",
-      "stepTailor": "Pielāgot to jūsu pieprasījumam",
-      "stepSchema": "Izveidot datu modeli",
-      "stepTables": "Izveidot tabulas",
-      "stepFields": "Pievienot laukus",
-      "stepViews": "Iestatīt skatus",
-      "stepInterfaces": "Izkārtot saskarnes",
-      "stepApp": "Salikt lietotni",
-      "countTables": "{count} tabula | {count} tabulas",
-      "countFields": "{count} lauks | {count} lauki",
-      "countViews": "{count} skats | {count} skati",
       "groupBuildSuite": "Veidošanas komplekts",
       "groupAgents": "Aģenti",
-      "stepRecords": "Pievienot paraugierakstus",
       "countRecords": "{count} ieraksts | {count} ieraksti",
       "titleAgent": "Kas jūsu aģentam būtu jādara?",
       "subtitleAgent": "Aprakstiet uzdevumu, un mēs iestatīsim aģentu, tā aktivizētājus un tabulas, ar kurām tas strādā.",
       "placeholderAgent": "piem., aģents, kas kvalificē ienākošos potenciālos klientus un plāno pirmās tikšanās",
-      "readySubtitleAgent": "Tā norādījumi, piekļuves un sākuma uzvednes ir sagatavotas. Atveriet to, lai izmēģinātu.",
       "readyOpenAgent": "Atveriet savu aģentu",
-      "stepAgent": "Iestatīt aģentu",
-      "stepPlanAgent": "Plānot aģentu",
       "starterAgentDigest": "Iknedēļas darījumu kopsavilkums",
       "starterAgentDigestDesc": "Katru pirmdienu apkopo nedēļu",
       "starterAgentDigestPrompt": "Katru pirmdienu apkopo pagājušās nedēļas jaunos darījumus un atzīmē tos, par kuriem iestājies klusums",
@@ -5756,11 +5734,8 @@
       "openApps": "Atvērt Classic Apps",
       "wizardConnectSubtitle": "Izvēlieties tabulu, no kuras šī lietotne lasīs un kurā rakstīs.",
       "dismiss": "Noraidīt",
-      "viewAllApps": "Skatīt {count} lietotni | Skatīt visas {count} lietotnes",
       "noAppsYet": "Vēl nav lietotņu",
       "noAppsYetSubtitle": "Izveidojiet lietotni kādā no saviem projektiem savai komandai, klientiem vai partneriem.",
-      "noAppsShared": "Ar jums vēl nav kopīgota neviena lietotne",
-      "noAppsSharedSubtitle": "Lietotnes, kurām saņemat piekļuvi, parādās šeit.",
       "classicHomeEmptyTitle": "Izveidojiet savu pirmo klasisko lietotni bāzē {base}",
       "classicHomeEmptySubtitle": "Pārvērtiet savus esošos skatus par uzskaiti, pieņemšanas veidlapu vai paneli, ko jūsu komanda var lietot.",
       "classicHomeAiTitle": "Kas nepieciešams jūsu komandai?",
@@ -6087,8 +6062,6 @@
     "workflowChangeRunAs": "Mainīt palaist kā",
     "workflowServiceAccount": "Pakalpojuma konts",
     "wsEmpty": {
-      "title": "Sāciet savu pirmo projektu",
-      "subtitle": "Projekts satur jūsu datus un uz tiem veidotās lietotnes.",
       "sharedTitle": "Ar jums vēl nekas nav kopīgots",
       "sharedSubtitle": "Projekti un lietotnes, uz kurām jūs uzaicina, parādās šeit."
     },
@@ -7577,7 +7550,182 @@
     "railClassicApps": "Klasiskās lietotnes",
     "holidayDecorations": "Svētku rotājumi",
     "hideHolidayDecorations": "Slēpt svētku rotājumus",
-    "showHolidayDecorations": "Rādīt svētku rotājumus"
+    "showHolidayDecorations": "Rādīt svētku rotājumus",
+    "firstRun": {
+      "start": "Sākam",
+      "askAi": "Ar kādu AI tu strādā?",
+      "noAi": "Vēl neviena",
+      "askRole": "Sapratu. Kāda veida darbu tu dari?",
+      "askRoleNoAi": "Nekādu problēmu. Kāda veida darbu tu dari?",
+      "askGoal": "Ko darām vispirms?",
+      "listening": "Es klausos.",
+      "confirmGoal": "Vai man to izveidot?",
+      "building": "Jau daru.",
+      "goHome": "Doties uz sākumu",
+      "copyFailed": "Tas neizdevās.",
+      "copyFailedHint": "Neizdevās iestatīt {name}. Mēģini vēlreiz vai sāc ar tukšu projektu un pievieno savas tabulas.",
+      "ready": "Tavs projekts ir gatavs.",
+      "speak": "Runāt",
+      "build": "Izveidot manu projektu",
+      "orStartWith": "Vai sāc ar kādu no šiem",
+      "goalPlaceholder": "Pasaki to vai ieraksti šeit",
+      "goalPlaceholderNoMic": "Ieraksti šeit",
+      "connect": "Savienot {name}",
+      "roles": {
+        "sales": "Pārdošana",
+        "marketing": "Mārketings",
+        "ops": "Darbība",
+        "eng": "Izstrāde",
+        "exec": "Vadība",
+        "support": "Klientu atbalsts",
+        "finance": "Finanses",
+        "people": "Cilvēki un HR",
+        "other": "Kaut kas cits"
+      },
+      "starters": {
+        "crm": {
+          "name": "CRM",
+          "goal": "Sekot katram darījumam no pirmā zvana līdz parakstam"
+        },
+        "orders": {
+          "name": "Pasūtījumi un rēķini",
+          "goal": "Sekot katram pasūtījumam līdz piegādei un apmaksai"
+        },
+        "competitors": {
+          "name": "Konkurentu uzraudzība",
+          "goal": "Salīdzināt konkurentus pēc cenas un funkcijām"
+        },
+        "content": {
+          "name": "Satura kalendārs",
+          "goal": "Plānot, ko publicējam, kur un kad"
+        },
+        "events": {
+          "name": "Pasākuma plāns",
+          "goal": "Noorganizēt pasākumu laikā un budžeta ietvaros"
+        },
+        "inventory": {
+          "name": "Noliktava",
+          "goal": "Zināt, kas ir noliktavā un kas jāpasūta"
+        },
+        "assets": {
+          "name": "Aktīvu reģistrs",
+          "goal": "Zināt, kuram ir kāds aprīkojums"
+        },
+        "bugs": {
+          "name": "Kļūdu izsekošana",
+          "goal": "Reģistrēt kļūdas un redzēt, kurš ko labo"
+        },
+        "feedback": {
+          "name": "Klientu atsauksmes",
+          "goal": "Vākt atsauksmes un pamanīt, kas atkārtojas visbiežāk"
+        },
+        "projects": {
+          "name": "Projektu izsekošana",
+          "goal": "Redzēt katru projektu, atbildīgo un termiņu"
+        },
+        "goals": {
+          "name": "Uzņēmuma mērķi",
+          "goal": "Izvirzīt mērķus un ik nedēļu pārbaudīt progresu"
+        },
+        "resources": {
+          "name": "Resursu plāns",
+          "goal": "Redzēt, kurš ir brīvs un kurš pārslogots"
+        },
+        "expenses": {
+          "name": "Izdevumi",
+          "goal": "Sekot, cik tērējam un kurš to apstiprināja"
+        },
+        "compliance": {
+          "name": "Atbilstība",
+          "goal": "Turēt visus auditus un termiņus vienuviet"
+        },
+        "hiring": {
+          "name": "Personāla atlase",
+          "goal": "Virzīt kandidātus no pieteikuma līdz darbā pieņemšanai"
+        },
+        "newhires": {
+          "name": "Jaunā darbinieka kontrolsaraksts",
+          "goal": "Palīdzēt jaunajiem darbiniekiem iejusties pirmajā mēnesī"
+        },
+        "directory": {
+          "name": "Darbinieku saraksts",
+          "goal": "Atrast jebkura komandu, lomu un kontaktinformāciju"
+        }
+      },
+      "cards": {
+        "month": "janv.",
+        "sales": {
+          "status": "Piedāvājums nosūtīts",
+          "event": "Demo ar Acme",
+          "metric": "Atvērtie darījumi",
+          "value": "$48,200",
+          "chart": "Pārdošanas piltuve"
+        },
+        "marketing": {
+          "record": "Pavasara starts",
+          "status": "Pārskatīšanā",
+          "event": "Tiek sūtīts jaunumu biļetens",
+          "metric": "Jauni pieteikumi",
+          "value": "1,284",
+          "chart": "Kampaņas"
+        },
+        "ops": {
+          "record": "Galda lampa, melna",
+          "status": "Zemi krājumi",
+          "event": "Pienāk piegāde",
+          "metric": "Vienības noliktavā",
+          "value": "3,410",
+          "chart": "Krājumi"
+        },
+        "eng": {
+          "record": "Pieteikšanās neizdodas pārlūkā Safari",
+          "status": "Procesā",
+          "event": "Iznāk versija 2.4",
+          "metric": "Atvērtās kļūdas",
+          "value": "17",
+          "chart": "Kļūdas"
+        },
+        "exec": {
+          "record": "Atvērt biroju Berlīnē",
+          "status": "Pēc plāna",
+          "event": "Valdes sēde",
+          "metric": "Ieņēmumi",
+          "value": "1,2 milj. $",
+          "chart": "Mērķi"
+        },
+        "support": {
+          "record": "Neizdodas atiestatīt paroli",
+          "status": "Gaida mūs",
+          "event": "Saruna ar Priju",
+          "metric": "Atvērtie pieprasījumi",
+          "value": "23",
+          "chart": "Pieprasījumi"
+        },
+        "finance": {
+          "record": "Lidojumi uz Lisabonu",
+          "status": "Apstiprināts",
+          "event": "Algu aprēķins",
+          "metric": "Iztērēts šomēnes",
+          "value": "$9,640",
+          "chart": "Izdevumi"
+        },
+        "people": {
+          "status": "Intervija",
+          "event": "Toma pirmā diena",
+          "metric": "Atvērtās vakances",
+          "value": "6",
+          "chart": "Personāla atlase"
+        },
+        "other": {
+          "record": "Virtuves remonts",
+          "status": "Pēc plāna",
+          "event": "Apmeklējums objektā",
+          "metric": "Atlikušie uzdevumi",
+          "value": "12",
+          "chart": "Projekti"
+        }
+      }
+    }
   },
   "activity": {
     "useTemplate": "Use template",

@@ -788,7 +788,8 @@
     "uploading": "Igotzen",
     "countAll": "Zenbatu guztiak",
     "config": "Konfigurazioa",
-    "dismiss": "Baztertu"
+    "dismiss": "Baztertu",
+    "reconnect": "Birkonektatu"
   },
   "objects": {
     "script": "Script",
@@ -3914,26 +3915,19 @@
     "onboarding": {
       "placeholder": "adib. CRM bat nire agentziaren aukerak, negozioak eta kontaktuak jarraitzeko",
       "creating": "Sortzen…",
-      "buildingTitle": "Zure proiektua eraikitzen…",
-      "readySubtitle": "Taulak, ikuspegiak eta funtzionatzen duen aplikazio bat.",
       "readyOpen": "Ireki zure proiektua",
       "readyOpenApp": "Ireki zure aplikazioa",
       "buildFailed": "Ezin izan da zure proiektua eraikitzen amaitu.",
       "openBaseToChat": "Ireki zure proiektua hizketan jarraitzeko",
       "placeholderWebsite": "adib. Nire okindegirako orri bat, menuarekin eta eskaera-inprimakiarekin",
-      "readySubtitleWebsite": "Orriak, edukia eta partekatzeko prest dagoen gune bat.",
       "readyOpenWebsite": "Ireki zure webgunea",
       "placeholderTable": "adib. Hiru biltegitako izakinak, hornitzaileekin eta berriz eskatzeko mailekin",
-      "readySubtitleTable": "Taulak, eremuak eta ikuspegiak, erabiltzeko prest.",
       "readyOpenTable": "Ireki zure datuak",
       "placeholderForm": "adib. Nire tailerrerako izena emateko inprimakia: izena, e-posta, saioa, elikadura-beharrak",
-      "readySubtitleForm": "Partekatzeko prest dagoen inprimaki bat eta erantzunetarako taula bat.",
       "readyOpenForm": "Ireki zure inprimakia",
       "placeholderInterfaces": "adib. Kontratazio-prozesu bat, lanpostu irekien aginte-panelarekin eta hautagai bakoitzarentzat orri batekin",
-      "readySubtitleInterfaces": "Taulak, ikuspegiak eta interfazeak, erabiltzeko prest.",
-      "readyOpenInterfaces": "Ireki zure interfazeak",
+      "readyOpenInterfaces": "Ireki zure aginte-panela",
       "placeholderWorkflow": "adib. Negozio bat 14 egunez geldi dagoenean, abisatu arduradunari Slack bidez",
-      "readySubtitleWorkflow": "Martxan dagoen automatizazio bat eta darabiltzan taulak.",
       "readyOpenWorkflow": "Ireki zure lan-fluxua",
       "homeHeadline": "Zer eraiki nahi duzu",
       "homeHeadlineAccent": "gaur?",
@@ -3951,8 +3945,7 @@
       "starterEvents": "Ekitaldien antolatzailea",
       "starterEventsPrompt": "Sortu ekitaldiak antolatzeko datu-base bat ekitaldiekin, partaideekin, lekuekin eta egutegi-bista batekin.",
       "starterEventsDesc": "Ekitaldiak, partaideak eta lekuak egutegi-bista batekin",
-      "readyTitle": "Zure {name} prest dago",
-      "skip": "Joan zuzenean zure proiektura",
+      "readyTitle": "{name} prest dago.",
       "subtitleWebsite": "Azaldu zure gunea eta guk orriak eta atzean duten edukia sortuko ditugu.",
       "subtitleTable": "Azaldu zure datuak eta guk taulak, eremuak eta bistak prestatuko ditugu.",
       "subtitleForm": "Azaldu zure inprimakia eta guk eremuak eta atzean duen taula sortuko ditugu.",
@@ -3991,28 +3984,13 @@
       "tabDatabase": "Datu-basea",
       "tabWebsite": "Webgunea",
       "tabWorkflow": "Lan-fluxuak",
-      "stepTemplate": "Hasi {name} txantiloitik",
-      "stepTailor": "Egokitu zure eskaerara",
-      "stepSchema": "Diseinatu datu-eredua",
-      "stepTables": "Sortu taulak",
-      "stepFields": "Gehitu eremuak",
-      "stepViews": "Konfiguratu bistak",
-      "stepInterfaces": "Antolatu interfazeak",
-      "stepApp": "Muntatu aplikazioa",
-      "countTables": "Taula {count} | {count} taula",
-      "countFields": "Eremu {count} | {count} eremu",
-      "countViews": "Bista {count} | {count} bista",
       "groupBuildSuite": "Eraikuntza-multzoa",
       "groupAgents": "Agenteak",
-      "stepRecords": "Gehitu adibide-erregistroak",
       "countRecords": "Erregistro {count} | {count} erregistro",
       "titleAgent": "Zer egin behar du zure agenteak?",
       "subtitleAgent": "Deskribatu lana eta guk konfiguratuko ditugu agentea, haren abiarazleak eta lantzen dituen taulak.",
       "placeholderAgent": "adib. sarrerako aukerak sailkatzen eta lehen bilerak antolatzen dituen agente bat",
-      "readySubtitleAgent": "Haren argibideak, sarbideak eta hasierako prompt-ak prest daude. Ireki ezazu probatzeko.",
       "readyOpenAgent": "Ireki zure agentea",
-      "stepAgent": "Konfiguratu agentea",
-      "stepPlanAgent": "Planifikatu agentea",
       "starterAgentDigest": "Asteko akordioen laburpena",
       "starterAgentDigestDesc": "Astelehenero laburbiltzen du astea",
       "starterAgentDigestPrompt": "Astelehenero, laburbildu aurreko asteko akordio berriak eta markatu isildu direnak",
@@ -5758,11 +5736,8 @@
       "openApps": "Ireki Classic Apps",
       "wizardConnectSubtitle": "Aukeratu aplikazio honek irakurriko eta idatziko duen taula.",
       "dismiss": "Baztertu",
-      "viewAllApps": "Ikusi {count} aplikazioa | Ikusi {count} aplikazio guztiak",
       "noAppsYet": "Oraindik ez dago aplikaziorik",
       "noAppsYetSubtitle": "Eraiki aplikazio bat zure proiektuetako batean, zure taldearentzat, bezeroentzat edo bazkideentzat.",
-      "noAppsShared": "Oraindik ez dizute aplikaziorik partekatu",
-      "noAppsSharedSubtitle": "Sarbidea ematen dizuten aplikazioak hemen agertuko dira.",
       "classicHomeEmptyTitle": "Sortu zure lehen aplikazio klasikoa {base} oinarrian",
       "classicHomeEmptySubtitle": "Bihurtu zure ikuspegiak zure taldeak erabil dezakeen jarraipen, harrera-inprimaki edo aginte-panel.",
       "classicHomeAiTitle": "Zer behar du zure taldeak?",
@@ -6089,8 +6064,6 @@
     "workflowChangeRunAs": "Aldatu nor bezala exekutatu",
     "workflowServiceAccount": "Zerbitzu-kontua",
     "wsEmpty": {
-      "title": "Hasi zure lehen proiektua",
-      "subtitle": "Proiektu batek zure datuak eta haien gainean eraikitako aplikazioak gordetzen ditu.",
       "sharedTitle": "Oraindik ez dute ezer partekatu zurekin",
       "sharedSubtitle": "Gonbidatzen zaituzten proiektuak eta aplikazioak hemen agertuko dira."
     },
@@ -7578,7 +7551,182 @@
     "railClassicApps": "Aplikazio klasikoak",
     "holidayDecorations": "Jaietako apaingarriak",
     "hideHolidayDecorations": "Ezkutatu jaietako apaingarriak",
-    "showHolidayDecorations": "Erakutsi jaietako apaingarriak"
+    "showHolidayDecorations": "Erakutsi jaietako apaingarriak",
+    "firstRun": {
+      "start": "Goazen",
+      "askAi": "Zein adimen artifizialekin lan egiten duzu?",
+      "noAi": "Oraindik bat ere ez",
+      "askRole": "Ulertuta. Zer-nolako lana egiten duzu?",
+      "askRoleNoAi": "Ez dago arazorik. Zer-nolako lana egiten duzu?",
+      "askGoal": "Zer egingo dugu lehenengo?",
+      "listening": "Entzuten ari naiz.",
+      "confirmGoal": "Sortu dezadan?",
+      "building": "Horretan nabil.",
+      "goHome": "Joan hasierara",
+      "copyFailed": "Horrek ez du funtzionatu.",
+      "copyFailedHint": "Ezin izan dugu {name} konfiguratu. Saiatu berriro edo hasi hutsetik eta gehitu zure taulak.",
+      "ready": "Zure proiektua prest dago.",
+      "speak": "Hitz egin",
+      "build": "Sortu nire proiektua",
+      "orStartWith": "Edo hasi hauetako batekin",
+      "goalPlaceholder": "Esan ezazu edo idatzi hemen",
+      "goalPlaceholderNoMic": "Idatzi hemen",
+      "connect": "Konektatu {name}",
+      "roles": {
+        "sales": "Salmentak",
+        "marketing": "Marketina",
+        "ops": "Eragiketak",
+        "eng": "Ingeniaritza",
+        "exec": "Zuzendaritza",
+        "support": "Bezeroarentzako arreta",
+        "finance": "Finantzak",
+        "people": "Pertsonak eta GGBB",
+        "other": "Beste zerbait"
+      },
+      "starters": {
+        "crm": {
+          "name": "CRM",
+          "goal": "Jarraitu akordio bakoitza lehen deitik sinaduraraino"
+        },
+        "orders": {
+          "name": "Eskaerak eta fakturak",
+          "goal": "Jarraitu eskaera bakoitza entregatu eta ordaindu arte"
+        },
+        "competitors": {
+          "name": "Lehiakideen jarraipena",
+          "goal": "Konparatu lehiakideak prezioaren eta ezaugarrien arabera"
+        },
+        "content": {
+          "name": "Edukien egutegia",
+          "goal": "Planifikatu zer argitaratzen dugun, non eta noiz"
+        },
+        "events": {
+          "name": "Ekitaldiaren plana",
+          "goal": "Antolatu ekitaldi bat garaiz eta aurrekontuaren barruan"
+        },
+        "inventory": {
+          "name": "Inbentarioa",
+          "goal": "Jakin zer dagoen izakinetan eta zer eskatu behar den"
+        },
+        "assets": {
+          "name": "Aktiboen erregistroa",
+          "goal": "Jakin nork duen tresna bakoitza"
+        },
+        "bugs": {
+          "name": "Akatsen jarraipena",
+          "goal": "Erregistratu akatsak eta ikusi nork zer konpontzen duen"
+        },
+        "feedback": {
+          "name": "Bezeroen iritziak",
+          "goal": "Bildu iritziak eta ikusi zer errepikatzen den gehien"
+        },
+        "projects": {
+          "name": "Proiektuen jarraipena",
+          "goal": "Ikusi proiektu, arduradun eta epe bakoitza"
+        },
+        "goals": {
+          "name": "Enpresaren helburuak",
+          "goal": "Ezarri helburuak eta berrikusi aurrerapena astero"
+        },
+        "resources": {
+          "name": "Baliabideen plana",
+          "goal": "Ikusi nor dagoen libre eta nor gainkargatuta"
+        },
+        "expenses": {
+          "name": "Gastuak",
+          "goal": "Jarraitu zenbat gastatzen dugun eta nork onartu duen"
+        },
+        "compliance": {
+          "name": "Araudia betetzea",
+          "goal": "Eduki auditoretza eta epe guztiak leku bakarrean"
+        },
+        "hiring": {
+          "name": "Kontratazioa",
+          "goal": "Eraman hautagaiak eskaeratik kontrataziora"
+        },
+        "newhires": {
+          "name": "Langile berrien kontrol-zerrenda",
+          "goal": "Lagundu langile berriei lehen hilabetean egokitzen"
+        },
+        "directory": {
+          "name": "Langileen direktorioa",
+          "goal": "Aurkitu edonoren taldea, rola eta harremanetarako datuak"
+        }
+      },
+      "cards": {
+        "month": "urt",
+        "sales": {
+          "status": "Proposamena bidalita",
+          "event": "Demoa Acme-rekin",
+          "metric": "Aukera irekiak",
+          "value": "$48,200",
+          "chart": "Salmenta-kanalizazioa"
+        },
+        "marketing": {
+          "record": "Udaberriko aurkezpena",
+          "status": "Berrikuspenean",
+          "event": "Buletina bidaltzen da",
+          "metric": "Izen-emate berriak",
+          "value": "1,284",
+          "chart": "Kanpainak"
+        },
+        "ops": {
+          "record": "Mahai-lanpara, beltza",
+          "status": "Izakin gutxi",
+          "event": "Bidalketa iristen da",
+          "metric": "Izakinetako unitateak",
+          "value": "3,410",
+          "chart": "Izakinak"
+        },
+        "eng": {
+          "record": "Saioa hastea huts egiten du Safarin",
+          "status": "Abian",
+          "event": "2.4 bertsioa kaleratuko da",
+          "metric": "Akats irekiak",
+          "value": "17",
+          "chart": "Akatsak"
+        },
+        "exec": {
+          "record": "Berlingo bulegoa irekitzea",
+          "status": "Aurreikusi bezala",
+          "event": "Administrazio-kontseilua",
+          "metric": "Diru-sarrerak",
+          "value": "1,2 M$",
+          "chart": "Helburuak"
+        },
+        "support": {
+          "record": "Ezin da pasahitza berrezarri",
+          "status": "Gure zain",
+          "event": "Deia Priyarekin",
+          "metric": "Txartel irekiak",
+          "value": "23",
+          "chart": "Txartelak"
+        },
+        "finance": {
+          "record": "Lisboarako hegaldiak",
+          "status": "Onartuta",
+          "event": "Nominak prozesatzen",
+          "metric": "Hilabete honetan gastatua",
+          "value": "$9,640",
+          "chart": "Gastuak"
+        },
+        "people": {
+          "status": "Elkarrizketa",
+          "event": "Tomen lehen eguna",
+          "metric": "Lanpostu irekiak",
+          "value": "6",
+          "chart": "Kontratazioa"
+        },
+        "other": {
+          "record": "Sukaldea berritzea",
+          "status": "Aurreikusi bezala",
+          "event": "Bisita gunera",
+          "metric": "Geratzen diren zereginak",
+          "value": "12",
+          "chart": "Proiektuak"
+        }
+      }
+    }
   },
   "activity": {
     "useTemplate": "Erabili txantiloia",

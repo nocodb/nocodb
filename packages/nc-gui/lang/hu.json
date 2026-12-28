@@ -788,7 +788,8 @@
     "uploading": "Feltöltés folyamatban",
     "countAll": "Összes megszámolása",
     "config": "Konfiguráció",
-    "dismiss": "Elvetés"
+    "dismiss": "Elvetés",
+    "reconnect": "Újracsatlakozás"
   },
   "objects": {
     "script": "Szkript",
@@ -3915,26 +3916,19 @@
     "onboarding": {
       "placeholder": "pl. Egy CRM az ügynökségem érdeklődőinek, üzleteinek és kapcsolatainak követésére",
       "creating": "Létrehozás…",
-      "buildingTitle": "A projekt felépítése folyamatban…",
-      "readySubtitle": "Táblák, nézetek és egy működő app.",
       "readyOpen": "Projekt megnyitása",
       "readyOpenApp": "Nyisd meg az appodat",
       "buildFailed": "Nem sikerült befejezni a projekt felépítését.",
       "openBaseToChat": "Nyissa meg a projektet a beszélgetés folytatásához",
       "placeholderWebsite": "pl. Egy nyitóoldal a pékségemnek étlappal és rendelési űrlappal",
-      "readySubtitleWebsite": "Oldalak, tartalom és egy megosztásra kész webhely.",
       "readyOpenWebsite": "Nyisd meg a weboldaladat",
       "placeholderTable": "pl. Készlet három raktárban, beszállítókkal és újrarendelési szintekkel",
-      "readySubtitleTable": "Táblák, mezők és nézetek, használatra készen.",
       "readyOpenTable": "Nyisd meg az adataidat",
       "placeholderForm": "pl. Jelentkezési űrlap a workshopomhoz: név, e-mail, szekció, étkezési igények",
-      "readySubtitleForm": "Egy megosztásra kész űrlap és egy tábla a válaszoknak.",
       "readyOpenForm": "Nyisd meg az űrlapodat",
       "placeholderInterfaces": "pl. Toborzási folyamat a nyitott pozíciók irányítópultjával és jelöltenkénti oldallal",
-      "readySubtitleInterfaces": "Táblák, nézetek és interfészek, használatra készen.",
-      "readyOpenInterfaces": "Nyisd meg az interfészeidet",
+      "readyOpenInterfaces": "Nyisd meg az irányítópultot",
       "placeholderWorkflow": "pl. Ha egy üzlet 14 napja nem mozdul, szólj a felelősnek a Slack-en",
-      "readySubtitleWorkflow": "Egy élő automatizálás és a táblák, amelyeken fut.",
       "readyOpenWorkflow": "Nyisd meg a munkafolyamatodat",
       "homeHeadline": "Mit szeretnél",
       "homeHeadlineAccent": "ma megépíteni?",
@@ -3952,8 +3946,7 @@
       "starterEvents": "Rendezvényszervező",
       "starterEventsPrompt": "Készíts rendezvényszervező adatbázist rendezvényekkel, résztvevőkkel, helyszínekkel és naptárnézettel.",
       "starterEventsDesc": "Rendezvények, résztvevők és helyszínek naptárnézettel",
-      "readyTitle": "A {name} készen áll",
-      "skip": "Ugrás egyenesen a projekthez",
+      "readyTitle": "A(z) {name} készen áll.",
       "subtitleWebsite": "Írd le az oldaladat, és megépítjük a lapokat és a mögöttük lévő tartalmat.",
       "subtitleTable": "Írd le az adataidat, és beállítjuk a táblákat, a mezőket és a nézeteket.",
       "subtitleForm": "Írd le az űrlapodat, és megépítjük a mezőket és a mögötte lévő táblát.",
@@ -3992,28 +3985,13 @@
       "tabDatabase": "Adatbázis",
       "tabWebsite": "Weboldal",
       "tabWorkflow": "Munkafolyamatok",
-      "stepTemplate": "Kezdés a(z) {name} sablonból",
-      "stepTailor": "Igazítás a kérésedhez",
-      "stepSchema": "Az adatmodell megtervezése",
-      "stepTables": "Táblák létrehozása",
-      "stepFields": "Mezők hozzáadása",
-      "stepViews": "Nézetek beállítása",
-      "stepInterfaces": "Felületek elrendezése",
-      "stepApp": "Az alkalmazás összeállítása",
-      "countTables": "{count} tábla | {count} tábla",
-      "countFields": "{count} mező | {count} mező",
-      "countViews": "{count} nézet | {count} nézet",
       "groupBuildSuite": "Építőkészlet",
       "groupAgents": "Ügynökök",
-      "stepRecords": "Mintarekordok hozzáadása",
       "countRecords": "{count} rekord | {count} rekord",
       "titleAgent": "Mit csináljon az ügynöke?",
       "subtitleAgent": "Írja le a feladatot, és beállítjuk az ügynököt, az eseményindítóit és a táblákat, amelyekkel dolgozik.",
       "placeholderAgent": "pl. egy ügynök, amely minősíti a beérkező érdeklődőket, és első találkozókat szervez",
-      "readySubtitleAgent": "Az utasításai, hozzáférései és induló promptjai készen állnak. Nyissa meg, és próbálja ki.",
       "readyOpenAgent": "Nyissa meg az ügynökét",
-      "stepAgent": "Az ügynök beállítása",
-      "stepPlanAgent": "Az ügynök megtervezése",
       "starterAgentDigest": "Heti üzleti összefoglaló",
       "starterAgentDigestDesc": "Minden hétfőn összefoglalja a hetet",
       "starterAgentDigestPrompt": "Minden hétfőn foglald össze a múlt heti új üzleteket, és jelöld meg azokat, amelyek elcsendesedtek",
@@ -5757,11 +5735,8 @@
       "openApps": "Classic Apps megnyitása",
       "wizardConnectSubtitle": "Válaszd ki a táblát, amelyből ez az alkalmazás olvas, és amelybe ír.",
       "dismiss": "Elvetés",
-      "viewAllApps": "Mind a(z) {count} alkalmazás megtekintése | Mind a(z) {count} alkalmazás megtekintése",
       "noAppsYet": "Még nincs alkalmazás",
       "noAppsYetSubtitle": "Építs alkalmazást az egyik projektedre a teamed, az ügyfeleid vagy a partnereid számára.",
-      "noAppsShared": "Még nem osztottak meg veled alkalmazást",
-      "noAppsSharedSubtitle": "Azok az alkalmazások, amelyekhez hozzáférést kapsz, itt jelennek meg.",
       "classicHomeEmptyTitle": "Hozza létre első klasszikus alkalmazását itt: {base}",
       "classicHomeEmptySubtitle": "Alakítsa meglévő nézeteit követővé, beérkezési űrlappá vagy irányítópulttá, amelyet a csapata használhat.",
       "classicHomeAiTitle": "Mire van szüksége a csapatának?",
@@ -6088,8 +6063,6 @@
     "workflowChangeRunAs": "Futtatás mint módosítása",
     "workflowServiceAccount": "Szolgáltatásfiók",
     "wsEmpty": {
-      "title": "Indítsd el az első projektedet",
-      "subtitle": "Egy projekt tartalmazza az adataidat és a rájuk épülő alkalmazásokat.",
       "sharedTitle": "Még semmit sem osztottak meg veled",
       "sharedSubtitle": "Azok a projektek és alkalmazások jelennek meg itt, amelyekbe meghívnak."
     },
@@ -7579,7 +7552,182 @@
     "railClassicApps": "Klasszikus alkalmazások",
     "holidayDecorations": "Ünnepi díszek",
     "hideHolidayDecorations": "Ünnepi díszek elrejtése",
-    "showHolidayDecorations": "Ünnepi díszek megjelenítése"
+    "showHolidayDecorations": "Ünnepi díszek megjelenítése",
+    "firstRun": {
+      "start": "Vágjunk bele",
+      "askAi": "Melyik AI-t használod?",
+      "noAi": "Még egy sem",
+      "askRole": "Értem. Milyen munkát végzel?",
+      "askRoleNoAi": "Semmi gond. Milyen munkát végzel?",
+      "askGoal": "Mit csináljunk először?",
+      "listening": "Hallgatlak.",
+      "confirmGoal": "Megépítsem?",
+      "building": "Már dolgozom rajta.",
+      "goHome": "Ugrás a főoldalra",
+      "copyFailed": "Ez nem sikerült.",
+      "copyFailedHint": "Nem sikerült beállítani: {name}. Próbáld újra, vagy kezdj üresen és add hozzá a saját tábláidat.",
+      "ready": "A projekted készen áll.",
+      "speak": "Beszéd",
+      "build": "Projekt létrehozása",
+      "orStartWith": "Vagy kezdj az alábbiak egyikével",
+      "goalPlaceholder": "Mondd ki, vagy írd ide",
+      "goalPlaceholderNoMic": "Írd ide",
+      "connect": "{name} csatlakoztatása",
+      "roles": {
+        "sales": "Értékesítés",
+        "marketing": "Marketing",
+        "ops": "Működés",
+        "eng": "Fejlesztés",
+        "exec": "Vezetőség",
+        "support": "Ügyfélszolgálat",
+        "finance": "Pénzügy",
+        "people": "Emberek és HR",
+        "other": "Valami más"
+      },
+      "starters": {
+        "crm": {
+          "name": "CRM",
+          "goal": "Kövess minden üzletet az első hívástól az aláírásig"
+        },
+        "orders": {
+          "name": "Rendelések és számlák",
+          "goal": "Kövess minden rendelést a kiszállításig és a fizetésig"
+        },
+        "competitors": {
+          "name": "Versenytárskövető",
+          "goal": "Hasonlítsd össze a versenytársakat ár és funkciók alapján"
+        },
+        "content": {
+          "name": "Tartalomnaptár",
+          "goal": "Tervezd meg, mit, hol és mikor teszünk közzé"
+        },
+        "events": {
+          "name": "Eseményterv",
+          "goal": "Bonyolíts le egy eseményt időben és a kereten belül"
+        },
+        "inventory": {
+          "name": "Készlet",
+          "goal": "Tudd, mi van készleten és mit kell újrarendelni"
+        },
+        "assets": {
+          "name": "Eszköznyilvántartás",
+          "goal": "Tudd, kinél melyik eszköz van"
+        },
+        "bugs": {
+          "name": "Hibakövető",
+          "goal": "Rögzítsd a hibákat, és lásd, ki min dolgozik"
+        },
+        "feedback": {
+          "name": "Ügyfél-visszajelzések",
+          "goal": "Gyűjts visszajelzéseket, és vedd észre, mi tér vissza legtöbbször"
+        },
+        "projects": {
+          "name": "Projektkövető",
+          "goal": "Láss minden projektet, felelőst és határidőt"
+        },
+        "goals": {
+          "name": "Céges célok",
+          "goal": "Tűzz ki célokat, és hetente nézd át a haladást"
+        },
+        "resources": {
+          "name": "Erőforrásterv",
+          "goal": "Lásd, ki szabad és ki van túlterhelve"
+        },
+        "expenses": {
+          "name": "Kiadások",
+          "goal": "Kövesd, mire költünk és ki hagyta jóvá"
+        },
+        "compliance": {
+          "name": "Megfelelőség",
+          "goal": "Tartsd egy helyen az auditokat és a határidőket"
+        },
+        "hiring": {
+          "name": "Toborzás",
+          "goal": "Vidd végig a jelölteket a jelentkezéstől a felvételig"
+        },
+        "newhires": {
+          "name": "Belépési ellenőrzőlista",
+          "goal": "Segítsd be az új belépőket az első hónapban"
+        },
+        "directory": {
+          "name": "Munkatársi névsor",
+          "goal": "Találd meg bárki csapatát, szerepét és elérhetőségét"
+        }
+      },
+      "cards": {
+        "month": "jan",
+        "sales": {
+          "status": "Ajánlat elküldve",
+          "event": "Demó az Acme-vel",
+          "metric": "Nyitott üzletek",
+          "value": "$48,200",
+          "chart": "Értékesítési tölcsér"
+        },
+        "marketing": {
+          "record": "Tavaszi indulás",
+          "status": "Ellenőrzés alatt",
+          "event": "Megy a hírlevél",
+          "metric": "Új regisztrációk",
+          "value": "1,284",
+          "chart": "Kampányok"
+        },
+        "ops": {
+          "record": "Asztali lámpa, fekete",
+          "status": "Alacsony készlet",
+          "event": "Megérkezik a szállítmány",
+          "metric": "Készleten lévő darab",
+          "value": "3,410",
+          "chart": "Készlet"
+        },
+        "eng": {
+          "record": "A bejelentkezés nem működik Safariban",
+          "status": "Folyamatban",
+          "event": "Megjelenik a 2.4-es verzió",
+          "metric": "Nyitott hibák",
+          "value": "17",
+          "chart": "Hibák"
+        },
+        "exec": {
+          "record": "Berlini iroda megnyitása",
+          "status": "Terv szerint",
+          "event": "Igazgatósági ülés",
+          "metric": "Bevétel",
+          "value": "1,2 M$",
+          "chart": "Célok"
+        },
+        "support": {
+          "record": "Nem sikerül a jelszó visszaállítása",
+          "status": "Ránk vár",
+          "event": "Hívás Priyával",
+          "metric": "Nyitott hibajegyek",
+          "value": "23",
+          "chart": "Hibajegyek"
+        },
+        "finance": {
+          "record": "Repülőjegyek Lisszabonba",
+          "status": "Jóváhagyva",
+          "event": "Bérszámfejtés",
+          "metric": "Ebben a hónapban elköltve",
+          "value": "$9,640",
+          "chart": "Kiadások"
+        },
+        "people": {
+          "status": "Interjú",
+          "event": "Tom első napja",
+          "metric": "Nyitott pozíciók",
+          "value": "6",
+          "chart": "Toborzás"
+        },
+        "other": {
+          "record": "Konyhafelújítás",
+          "status": "Terv szerint",
+          "event": "Helyszíni látogatás",
+          "metric": "Hátralévő feladatok",
+          "value": "12",
+          "chart": "Projektek"
+        }
+      }
+    }
   },
   "activity": {
     "useTemplate": "Sablon használata",

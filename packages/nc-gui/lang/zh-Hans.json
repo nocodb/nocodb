@@ -788,7 +788,8 @@
     "uploading": "上传中",
     "countAll": "统计全部",
     "config": "配置",
-    "dismiss": "关闭"
+    "dismiss": "关闭",
+    "reconnect": "重新连接"
   },
   "objects": {
     "script": "脚本",
@@ -3915,26 +3916,19 @@
     "onboarding": {
       "placeholder": "例如：一个 CRM，用来跟进我们公司的线索、商机和联系人",
       "creating": "正在创建…",
-      "buildingTitle": "正在构建你的项目…",
-      "readySubtitle": "表格、视图，以及一个能用的应用。",
       "readyOpen": "打开你的项目",
       "readyOpenApp": "打开你的应用",
       "buildFailed": "无法完成你的项目构建。",
       "openBaseToChat": "打开你的项目以继续对话",
       "placeholderWebsite": "例如：我家面包店的落地页，带菜单和订购表单",
-      "readySubtitleWebsite": "页面、内容，以及一个可以分享的站点。",
       "readyOpenWebsite": "打开你的网站",
       "placeholderTable": "例如：三个仓库的库存，含供应商和补货水位",
-      "readySubtitleTable": "表格、字段和视图，开箱即用。",
       "readyOpenTable": "打开你的数据",
       "placeholderForm": "例如：我的工作坊报名表，收集姓名、邮箱、场次和饮食需求",
-      "readySubtitleForm": "一份可以分享的表单，以及一张存放回复的表。",
       "readyOpenForm": "打开你的表单",
       "placeholderInterfaces": "例如：一条招聘流程，带在招职位的仪表盘和每位候选人的页面",
-      "readySubtitleInterfaces": "表格、视图和界面，开箱即用。",
-      "readyOpenInterfaces": "打开你的界面",
+      "readyOpenInterfaces": "打开你的仪表板",
       "placeholderWorkflow": "例如：商机停滞 14 天后，在 Slack 上提醒负责人",
-      "readySubtitleWorkflow": "一个已上线的自动化，以及它所依赖的表。",
       "readyOpenWorkflow": "打开你的工作流",
       "homeHeadline": "今天你想",
       "homeHeadlineAccent": "做点什么？",
@@ -3952,8 +3946,7 @@
       "starterEvents": "活动策划",
       "starterEventsPrompt": "搭建一个活动策划数据库，包含活动、参与者、场地和日历视图。",
       "starterEventsDesc": "活动、参与者和场地，配合日历视图",
-      "readyTitle": "你的{name}已就绪",
-      "skip": "直接前往你的项目",
+      "readyTitle": "{name} 已就绪。",
       "subtitleWebsite": "描述你的站点，我们来搭建页面和背后的内容。",
       "subtitleTable": "描述你的数据，我们来搭建数据表、字段和视图。",
       "subtitleForm": "描述你的表单，我们来搭建字段和它背后的数据表。",
@@ -3992,28 +3985,13 @@
       "tabDatabase": "数据库",
       "tabWebsite": "网站",
       "tabWorkflow": "工作流",
-      "stepTemplate": "从 {name} 模板开始",
-      "stepTailor": "按你的需求进行调整",
-      "stepSchema": "设计数据模型",
-      "stepTables": "创建表格",
-      "stepFields": "添加字段",
-      "stepViews": "配置视图",
-      "stepInterfaces": "布置界面",
-      "stepApp": "组装应用",
-      "countTables": "{count} 张表格 | {count} 张表格",
-      "countFields": "{count} 个字段 | {count} 个字段",
-      "countViews": "{count} 个视图 | {count} 个视图",
       "groupBuildSuite": "搭建套件",
       "groupAgents": "智能体",
-      "stepRecords": "添加示例记录",
       "countRecords": "{count} 条记录 | {count} 条记录",
       "titleAgent": "你的智能体应该做什么？",
       "subtitleAgent": "描述工作内容，我们会为你设置智能体、它的触发器以及它处理的表。",
       "placeholderAgent": "例如：一个筛选入站线索并预约首次会议的智能体",
-      "readySubtitleAgent": "它的指令、访问权限和初始提示词都已设置好。打开试试看。",
       "readyOpenAgent": "打开你的智能体",
-      "stepAgent": "设置智能体",
-      "stepPlanAgent": "规划智能体",
       "starterAgentDigest": "每周交易摘要",
       "starterAgentDigestDesc": "每周一汇总一周情况",
       "starterAgentDigestPrompt": "每周一汇总上周的新交易，并标记出没有进展的交易",
@@ -5762,11 +5740,8 @@
       "openApps": "打开 Classic Apps",
       "wizardConnectSubtitle": "选择该应用读取和写入的表。",
       "dismiss": "忽略",
-      "viewAllApps": "查看全部 {count} 个应用 | 查看全部 {count} 个应用",
       "noAppsYet": "还没有应用",
       "noAppsYetSubtitle": "在你的某个项目上构建一个应用，供团队、客户或合作伙伴使用。",
-      "noAppsShared": "还没有人与你共享应用",
-      "noAppsSharedSubtitle": "你获得访问权限的应用会显示在这里。",
       "classicHomeEmptyTitle": "在 {base} 中创建你的第一个经典应用",
       "classicHomeEmptySubtitle": "把现有视图变成团队可用的跟踪器、受理表单或仪表板。",
       "classicHomeAiTitle": "你的团队需要什么？",
@@ -6095,8 +6070,6 @@
     "workflowChangeRunAs": "更改运行身份",
     "workflowServiceAccount": "服务账号",
     "wsEmpty": {
-      "title": "开始你的第一个项目",
-      "subtitle": "项目保存你的数据，以及基于这些数据构建的应用。",
       "sharedTitle": "还没有人与你共享内容",
       "sharedSubtitle": "你被邀请加入的项目和应用会显示在这里。"
     },
@@ -7598,7 +7571,182 @@
     "railClassicApps": "经典应用",
     "holidayDecorations": "节日装饰",
     "hideHolidayDecorations": "隐藏节日装饰",
-    "showHolidayDecorations": "显示节日装饰"
+    "showHolidayDecorations": "显示节日装饰",
+    "firstRun": {
+      "start": "开始吧",
+      "askAi": "你在用哪种 AI？",
+      "noAi": "还没有",
+      "askRole": "明白了。你是做什么工作的？",
+      "askRoleNoAi": "没问题。你是做什么工作的？",
+      "askGoal": "我们先做什么？",
+      "listening": "我在听。",
+      "confirmGoal": "要我来创建吗？",
+      "building": "这就来。",
+      "goHome": "返回首页",
+      "copyFailed": "没有成功。",
+      "copyFailedHint": "我们无法设置 {name}。请重试，或从空白开始并添加你自己的数据表。",
+      "ready": "你的项目已就绪。",
+      "speak": "说话",
+      "build": "创建我的项目",
+      "orStartWith": "或从以下模板开始",
+      "goalPlaceholder": "说出来，或在这里输入",
+      "goalPlaceholderNoMic": "在这里输入",
+      "connect": "连接 {name}",
+      "roles": {
+        "sales": "销售",
+        "marketing": "市场营销",
+        "ops": "运营",
+        "eng": "工程",
+        "exec": "管理层",
+        "support": "客户支持",
+        "finance": "财务",
+        "people": "人力资源",
+        "other": "其他"
+      },
+      "starters": {
+        "crm": {
+          "name": "CRM",
+          "goal": "跟进每笔交易，从首次通话到签约"
+        },
+        "orders": {
+          "name": "订单与发票",
+          "goal": "跟踪每笔订单直到交付和付款"
+        },
+        "competitors": {
+          "name": "竞品跟踪",
+          "goal": "按价格和功能比较竞争对手"
+        },
+        "content": {
+          "name": "内容日历",
+          "goal": "规划我们发布什么、在哪里、什么时候"
+        },
+        "events": {
+          "name": "活动计划",
+          "goal": "按时按预算办好一场活动"
+        },
+        "inventory": {
+          "name": "库存",
+          "goal": "了解库存情况和需要补货的商品"
+        },
+        "assets": {
+          "name": "资产登记",
+          "goal": "了解谁在使用哪些设备"
+        },
+        "bugs": {
+          "name": "缺陷跟踪",
+          "goal": "记录缺陷，查看谁在修复什么"
+        },
+        "feedback": {
+          "name": "客户反馈",
+          "goal": "收集反馈，找出最常出现的问题"
+        },
+        "projects": {
+          "name": "项目跟踪",
+          "goal": "查看每个项目、负责人和截止日期"
+        },
+        "goals": {
+          "name": "公司目标",
+          "goal": "设定目标并每周检查进度"
+        },
+        "resources": {
+          "name": "资源计划",
+          "goal": "查看谁有空、谁超负荷"
+        },
+        "expenses": {
+          "name": "支出",
+          "goal": "跟踪我们的支出以及审批人"
+        },
+        "compliance": {
+          "name": "合规",
+          "goal": "把所有审计和截止日期集中在一处"
+        },
+        "hiring": {
+          "name": "招聘",
+          "goal": "推进候选人从投递到入职"
+        },
+        "newhires": {
+          "name": "新员工清单",
+          "goal": "帮助新同事在第一个月顺利适应"
+        },
+        "directory": {
+          "name": "员工通讯录",
+          "goal": "查找任何人的团队、职位和联系方式"
+        }
+      },
+      "cards": {
+        "month": "1月",
+        "sales": {
+          "status": "方案已发送",
+          "event": "与 Acme 的演示",
+          "metric": "进行中的交易",
+          "value": "$48,200",
+          "chart": "销售漏斗"
+        },
+        "marketing": {
+          "record": "春季发布",
+          "status": "审核中",
+          "event": "发送新闻通讯",
+          "metric": "新注册用户",
+          "value": "1,284",
+          "chart": "营销活动"
+        },
+        "ops": {
+          "record": "台灯，黑色",
+          "status": "库存不足",
+          "event": "货品到达",
+          "metric": "现有库存",
+          "value": "3,410",
+          "chart": "库存"
+        },
+        "eng": {
+          "record": "Safari 上登录失败",
+          "status": "进行中",
+          "event": "2.4 版本发布",
+          "metric": "未解决缺陷",
+          "value": "17",
+          "chart": "缺陷"
+        },
+        "exec": {
+          "record": "开设柏林办公室",
+          "status": "按计划进行",
+          "event": "董事会会议",
+          "metric": "收入",
+          "value": "120万美元",
+          "chart": "目标"
+        },
+        "support": {
+          "record": "无法重置密码",
+          "status": "等待我们处理",
+          "event": "与 Priya 通话",
+          "metric": "未处理工单",
+          "value": "23",
+          "chart": "工单"
+        },
+        "finance": {
+          "record": "飞往里斯本的机票",
+          "status": "已批准",
+          "event": "发放工资",
+          "metric": "本月支出",
+          "value": "$9,640",
+          "chart": "支出"
+        },
+        "people": {
+          "status": "面试",
+          "event": "Tom 的第一天",
+          "metric": "空缺职位",
+          "value": "6",
+          "chart": "招聘"
+        },
+        "other": {
+          "record": "厨房改造",
+          "status": "按计划进行",
+          "event": "现场走访",
+          "metric": "剩余任务",
+          "value": "12",
+          "chart": "项目"
+        }
+      }
+    }
   },
   "activity": {
     "useTemplate": "使用模板",

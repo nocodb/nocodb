@@ -788,7 +788,8 @@
     "uploading": "上傳中",
     "countAll": "計算全部",
     "config": "組態",
-    "dismiss": "關閉"
+    "dismiss": "關閉",
+    "reconnect": "重新連線"
   },
   "objects": {
     "script": "指令碼",
@@ -3915,26 +3916,19 @@
     "onboarding": {
       "placeholder": "例如：一個 CRM，用來追蹤我們公司的潛在客戶、案子與聯絡人",
       "creating": "正在建立…",
-      "buildingTitle": "正在建置您的專案…",
-      "readySubtitle": "資料表、檢視，以及一個可用的應用程式。",
       "readyOpen": "開啟您的專案",
       "readyOpenApp": "開啟你的應用程式",
       "buildFailed": "無法完成您的專案建置。",
       "openBaseToChat": "開啟您的專案以繼續聊天",
       "placeholderWebsite": "例如：我家麵包店的到達頁，附菜單與訂購表單",
-      "readySubtitleWebsite": "頁面、內容，以及一個可以分享的網站。",
       "readyOpenWebsite": "開啟你的網站",
       "placeholderTable": "例如：三個倉庫的庫存，含供應商與補貨水位",
-      "readySubtitleTable": "資料表、欄位與檢視，隨時可用。",
       "readyOpenTable": "開啟你的資料",
       "placeholderForm": "例如：我的工作坊報名表，收集姓名、電子郵件、場次與飲食需求",
-      "readySubtitleForm": "一份可以分享的表單，以及一張存放回覆的資料表。",
       "readyOpenForm": "開啟你的表單",
       "placeholderInterfaces": "例如：一條招募流程，附上職缺儀表板與每位候選人的頁面",
-      "readySubtitleInterfaces": "資料表、檢視與介面，隨時可用。",
-      "readyOpenInterfaces": "開啟你的介面",
+      "readyOpenInterfaces": "開啟你的儀表板",
       "placeholderWorkflow": "例如：案子停滯 14 天後，在 Slack 上提醒負責人",
-      "readySubtitleWorkflow": "一個已上線的自動化，以及它運作所依據的資料表。",
       "readyOpenWorkflow": "開啟你的工作流程",
       "homeHeadline": "今天你想",
       "homeHeadlineAccent": "做些什麼？",
@@ -3952,8 +3946,7 @@
       "starterEvents": "活動規劃",
       "starterEventsPrompt": "建立一個活動規劃資料庫，包含活動、參加者、場地與日曆檢視。",
       "starterEventsDesc": "活動、參加者與場地，搭配日曆檢視",
-      "readyTitle": "你的{name}已就緒",
-      "skip": "直接前往您的專案",
+      "readyTitle": "{name} 已就緒。",
       "subtitleWebsite": "描述你的網站，我們來建立頁面與背後的內容。",
       "subtitleTable": "描述你的資料，我們來建立資料表、欄位與檢視。",
       "subtitleForm": "描述你的表單，我們來建立欄位與其背後的資料表。",
@@ -3992,28 +3985,13 @@
       "tabDatabase": "資料庫",
       "tabWebsite": "網站",
       "tabWorkflow": "工作流程",
-      "stepTemplate": "從 {name} 範本開始",
-      "stepTailor": "依你的需求進行調整",
-      "stepSchema": "設計資料模型",
-      "stepTables": "建立表格",
-      "stepFields": "新增欄位",
-      "stepViews": "設定檢視",
-      "stepInterfaces": "配置介面",
-      "stepApp": "組裝應用程式",
-      "countTables": "{count} 張表格 | {count} 張表格",
-      "countFields": "{count} 個欄位 | {count} 個欄位",
-      "countViews": "{count} 個檢視 | {count} 個檢視",
       "groupBuildSuite": "建置套件",
       "groupAgents": "智慧代理",
-      "stepRecords": "新增範例記錄",
       "countRecords": "{count} 筆記錄 | {count} 筆記錄",
       "titleAgent": "你的代理應該做什麼？",
       "subtitleAgent": "描述工作內容，我們會為你設定代理、它的觸發條件以及它處理的資料表。",
       "placeholderAgent": "例如：一個篩選進站潛在客戶並預約首次會議的代理",
-      "readySubtitleAgent": "它的指示、存取權限和初始提示都已設定好。開啟來試試看。",
       "readyOpenAgent": "開啟你的代理",
-      "stepAgent": "設定代理",
-      "stepPlanAgent": "規劃代理",
       "starterAgentDigest": "每週交易摘要",
       "starterAgentDigestDesc": "每週一彙總一週情況",
       "starterAgentDigestPrompt": "每週一彙總上週的新交易，並標記出沒有進展的交易",
@@ -5762,11 +5740,8 @@
       "openApps": "開啟 Classic Apps",
       "wizardConnectSubtitle": "選擇這個應用程式要讀取與寫入的資料表。",
       "dismiss": "略過",
-      "viewAllApps": "檢視全部 {count} 個應用程式 | 檢視全部 {count} 個應用程式",
       "noAppsYet": "還沒有應用程式",
       "noAppsYetSubtitle": "在你的某個專案上建立應用程式，供團隊、客戶或合作夥伴使用。",
-      "noAppsShared": "還沒有人與你分享應用程式",
-      "noAppsSharedSubtitle": "你獲得存取權的應用程式會顯示在這裡。",
       "classicHomeEmptyTitle": "在 {base} 中建立你的第一個經典應用程式",
       "classicHomeEmptySubtitle": "把現有檢視變成團隊可用的追蹤器、受理表單或儀表板。",
       "classicHomeAiTitle": "你的團隊需要什麼？",
@@ -6095,8 +6070,6 @@
     "workflowChangeRunAs": "變更執行身分",
     "workflowServiceAccount": "服務帳戶",
     "wsEmpty": {
-      "title": "開始你的第一個專案",
-      "subtitle": "專案保存你的資料，以及建立在這些資料上的應用程式。",
       "sharedTitle": "還沒有人與你分享任何內容",
       "sharedSubtitle": "你受邀加入的專案與應用程式會顯示在這裡。"
     },
@@ -7598,7 +7571,182 @@
     "railClassicApps": "經典應用程式",
     "holidayDecorations": "節慶裝飾",
     "hideHolidayDecorations": "隱藏節慶裝飾",
-    "showHolidayDecorations": "顯示節慶裝飾"
+    "showHolidayDecorations": "顯示節慶裝飾",
+    "firstRun": {
+      "start": "開始吧",
+      "askAi": "你在用哪種 AI？",
+      "noAi": "還沒有",
+      "askRole": "明白了。你是做什麼工作的？",
+      "askRoleNoAi": "沒問題。你是做什麼工作的？",
+      "askGoal": "我們先做什麼？",
+      "listening": "我在聽。",
+      "confirmGoal": "要我來建立嗎？",
+      "building": "這就來。",
+      "goHome": "返回首頁",
+      "copyFailed": "沒有成功。",
+      "copyFailedHint": "我們無法設定 {name}。請重試，或從空白開始並加入你自己的資料表。",
+      "ready": "你的專案已就緒。",
+      "speak": "說話",
+      "build": "建立我的專案",
+      "orStartWith": "或從以下範本開始",
+      "goalPlaceholder": "說出來，或在這裡輸入",
+      "goalPlaceholderNoMic": "在這裡輸入",
+      "connect": "連線 {name}",
+      "roles": {
+        "sales": "銷售",
+        "marketing": "行銷",
+        "ops": "營運",
+        "eng": "工程",
+        "exec": "管理層",
+        "support": "客戶支援",
+        "finance": "財務",
+        "people": "人力資源",
+        "other": "其他"
+      },
+      "starters": {
+        "crm": {
+          "name": "CRM",
+          "goal": "追蹤每筆交易，從首次通話到簽約"
+        },
+        "orders": {
+          "name": "訂單與發票",
+          "goal": "追蹤每筆訂單直到交付與付款"
+        },
+        "competitors": {
+          "name": "競品追蹤",
+          "goal": "依價格與功能比較競爭對手"
+        },
+        "content": {
+          "name": "內容日曆",
+          "goal": "規劃我們發布什麼、在哪裡、什麼時候"
+        },
+        "events": {
+          "name": "活動計畫",
+          "goal": "準時且在預算內辦好一場活動"
+        },
+        "inventory": {
+          "name": "庫存",
+          "goal": "了解庫存狀況與需要補貨的商品"
+        },
+        "assets": {
+          "name": "資產登記",
+          "goal": "了解誰在使用哪些設備"
+        },
+        "bugs": {
+          "name": "缺陷追蹤",
+          "goal": "記錄缺陷，查看誰在修復什麼"
+        },
+        "feedback": {
+          "name": "客戶回饋",
+          "goal": "收集回饋，找出最常出現的問題"
+        },
+        "projects": {
+          "name": "專案追蹤",
+          "goal": "查看每個專案、負責人與截止日期"
+        },
+        "goals": {
+          "name": "公司目標",
+          "goal": "設定目標並每週檢查進度"
+        },
+        "resources": {
+          "name": "資源計畫",
+          "goal": "查看誰有空、誰超出負荷"
+        },
+        "expenses": {
+          "name": "支出",
+          "goal": "追蹤我們的支出以及核准人"
+        },
+        "compliance": {
+          "name": "法遵",
+          "goal": "把所有稽核與截止日期集中在一處"
+        },
+        "hiring": {
+          "name": "招募",
+          "goal": "推進候選人從投遞到報到"
+        },
+        "newhires": {
+          "name": "新進人員檢查清單",
+          "goal": "幫助新同事在第一個月順利適應"
+        },
+        "directory": {
+          "name": "員工通訊錄",
+          "goal": "查找任何人的團隊、職位與聯絡方式"
+        }
+      },
+      "cards": {
+        "month": "1月",
+        "sales": {
+          "status": "提案已送出",
+          "event": "與 Acme 的展示",
+          "metric": "進行中的交易",
+          "value": "$48,200",
+          "chart": "銷售漏斗"
+        },
+        "marketing": {
+          "record": "春季發布",
+          "status": "審核中",
+          "event": "發送電子報",
+          "metric": "新註冊用戶",
+          "value": "1,284",
+          "chart": "行銷活動"
+        },
+        "ops": {
+          "record": "檯燈，黑色",
+          "status": "庫存不足",
+          "event": "貨品到達",
+          "metric": "現有庫存",
+          "value": "3,410",
+          "chart": "庫存"
+        },
+        "eng": {
+          "record": "Safari 上登入失敗",
+          "status": "進行中",
+          "event": "2.4 版本發布",
+          "metric": "未解決缺陷",
+          "value": "17",
+          "chart": "缺陷"
+        },
+        "exec": {
+          "record": "開設柏林辦公室",
+          "status": "按計畫進行",
+          "event": "董事會會議",
+          "metric": "營收",
+          "value": "120萬美元",
+          "chart": "目標"
+        },
+        "support": {
+          "record": "無法重設密碼",
+          "status": "等待我們處理",
+          "event": "與 Priya 通話",
+          "metric": "未處理工單",
+          "value": "23",
+          "chart": "工單"
+        },
+        "finance": {
+          "record": "飛往里斯本的機票",
+          "status": "已核准",
+          "event": "發放薪資",
+          "metric": "本月支出",
+          "value": "$9,640",
+          "chart": "支出"
+        },
+        "people": {
+          "status": "面試",
+          "event": "Tom 的第一天",
+          "metric": "空缺職位",
+          "value": "6",
+          "chart": "招募"
+        },
+        "other": {
+          "record": "廚房改造",
+          "status": "按計畫進行",
+          "event": "現場走訪",
+          "metric": "剩餘任務",
+          "value": "12",
+          "chart": "專案"
+        }
+      }
+    }
   },
   "activity": {
     "useTemplate": "使用範本",

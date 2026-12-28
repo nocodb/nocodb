@@ -788,7 +788,8 @@
     "uploading": "Przesyłanie",
     "countAll": "Policz wszystkie",
     "config": "Konfiguracja",
-    "dismiss": "Zamknij"
+    "dismiss": "Zamknij",
+    "reconnect": "Połącz ponownie"
   },
   "objects": {
     "script": "Skrypt",
@@ -3913,26 +3914,19 @@
     "onboarding": {
       "placeholder": "np. CRM do śledzenia leadów, transakcji i kontaktów mojej agencji",
       "creating": "Tworzenie…",
-      "buildingTitle": "Tworzenie Twojego projektu…",
-      "readySubtitle": "Tabele, widoki i działająca aplikacja.",
       "readyOpen": "Otwórz swój projekt",
       "readyOpenApp": "Otwórz swoją aplikację",
       "buildFailed": "Nie udało się dokończyć tworzenia Twojego projektu.",
       "openBaseToChat": "Otwórz swój projekt, aby kontynuować rozmowę",
       "placeholderWebsite": "np. Strona docelowa mojej piekarni z menu i formularzem zamówienia",
-      "readySubtitleWebsite": "Strony, treści i witryna gotowa do udostępnienia.",
       "readyOpenWebsite": "Otwórz swoją stronę",
       "placeholderTable": "np. Stan magazynowy w trzech magazynach, z dostawcami i progami zamówień",
-      "readySubtitleTable": "Tabele, pola i widoki, gotowe do użycia.",
       "readyOpenTable": "Otwórz swoje dane",
       "placeholderForm": "np. Formularz zapisu na moje warsztaty: imię, e-mail, sesja, wymagania żywieniowe",
-      "readySubtitleForm": "Formularz gotowy do udostępnienia i tabela na odpowiedzi.",
       "readyOpenForm": "Otwórz swój formularz",
       "placeholderInterfaces": "np. Proces rekrutacji z pulpitem otwartych stanowisk i stroną dla każdego kandydata",
-      "readySubtitleInterfaces": "Tabele, widoki i interfejsy gotowe do użycia.",
-      "readyOpenInterfaces": "Otwórz swoje interfejsy",
+      "readyOpenInterfaces": "Otwórz swój panel",
       "placeholderWorkflow": "np. Gdy transakcja milczy od 14 dni, przypomnij właścicielowi przez Slack",
-      "readySubtitleWorkflow": "Działająca automatyzacja i tabele, na których pracuje.",
       "readyOpenWorkflow": "Otwórz swój przepływ pracy",
       "homeHeadline": "Co chcesz",
       "homeHeadlineAccent": "dziś zbudować?",
@@ -3950,8 +3944,7 @@
       "starterEvents": "Planer wydarzeń",
       "starterEventsPrompt": "Zbuduj bazę do planowania wydarzeń z wydarzeniami, uczestnikami, miejscami i widokiem kalendarza.",
       "starterEventsDesc": "Wydarzenia, uczestnicy i miejsca z widokiem kalendarza",
-      "readyTitle": "{name} jest gotowy",
-      "skip": "Przejdź od razu do projektu",
+      "readyTitle": "{name} jest gotowy.",
       "subtitleWebsite": "Opisz swoją witrynę, a my zbudujemy strony i treści, które za nimi stoją.",
       "subtitleTable": "Opisz swoje dane, a my przygotujemy tabele, pola i widoki.",
       "subtitleForm": "Opisz swój formularz, a my zbudujemy pola i tabelę, która za nimi stoi.",
@@ -3990,28 +3983,13 @@
       "tabDatabase": "Baza danych",
       "tabWebsite": "Witryna",
       "tabWorkflow": "Przepływy pracy",
-      "stepTemplate": "Zacznij od szablonu {name}",
-      "stepTailor": "Dopasuj to do Twojej prośby",
-      "stepSchema": "Zaprojektuj model danych",
-      "stepTables": "Utwórz tabele",
-      "stepFields": "Dodaj pola",
-      "stepViews": "Skonfiguruj widoki",
-      "stepInterfaces": "Rozmieść interfejsy",
-      "stepApp": "Złóż aplikację",
-      "countTables": "{count} tabela | {count} tabel",
-      "countFields": "{count} pole | {count} pól",
-      "countViews": "{count} widok | {count} widoków",
       "groupBuildSuite": "Zestaw do budowania",
       "groupAgents": "Agenci",
-      "stepRecords": "Dodaj przykładowe rekordy",
       "countRecords": "{count} rekord | {count} rekordów",
       "titleAgent": "Co ma robić Twój agent?",
       "subtitleAgent": "Opisz zadanie, a my skonfigurujemy agenta, jego wyzwalacze i tabele, na których pracuje.",
       "placeholderAgent": "np. agent, który kwalifikuje przychodzące leady i umawia pierwsze spotkania",
-      "readySubtitleAgent": "Jego instrukcje, uprawnienia i prompty startowe są gotowe. Otwórz go i wypróbuj.",
       "readyOpenAgent": "Otwórz swojego agenta",
-      "stepAgent": "Skonfiguruj agenta",
-      "stepPlanAgent": "Zaplanuj agenta",
       "starterAgentDigest": "Tygodniowe podsumowanie transakcji",
       "starterAgentDigestDesc": "Podsumowuje tydzień w każdy poniedziałek",
       "starterAgentDigestPrompt": "W każdy poniedziałek podsumuj nowe transakcje z ubiegłego tygodnia i oznacz te, które ucichły",
@@ -5755,11 +5733,8 @@
       "openApps": "Otwórz Classic Apps",
       "wizardConnectSubtitle": "Wybierz tabelę, z której ta aplikacja będzie czytać i do której będzie zapisywać.",
       "dismiss": "Odrzuć",
-      "viewAllApps": "Zobacz {count} aplikację | Zobacz wszystkie {count} aplikacji",
       "noAppsYet": "Brak aplikacji",
       "noAppsYetSubtitle": "Zbuduj aplikację w jednym ze swoich projektów — dla swojego teamu, klientów lub partnerów.",
-      "noAppsShared": "Nie udostępniono ci jeszcze żadnych aplikacji",
-      "noAppsSharedSubtitle": "Aplikacje, do których otrzymasz dostęp, pojawią się tutaj.",
       "classicHomeEmptyTitle": "Zbuduj swoją pierwszą klasyczną aplikację w {base}",
       "classicHomeEmptySubtitle": "Zamień istniejące widoki w rejestr, formularz przyjęcia lub pulpit, z którego skorzysta Twój zespół.",
       "classicHomeAiTitle": "Czego potrzebuje Twój zespół?",
@@ -6083,8 +6058,6 @@
     "workflowChangeRunAs": "Zmień uruchamianie jako",
     "workflowServiceAccount": "Konto serwisowe",
     "wsEmpty": {
-      "title": "Rozpocznij swój pierwszy projekt",
-      "subtitle": "Projekt zawiera Twoje dane i aplikacje na nich zbudowane.",
       "sharedTitle": "Nikt jeszcze nic Ci nie udostępnił",
       "sharedSubtitle": "Projekty i aplikacje, do których zostaniesz zaproszony, pojawią się tutaj."
     },
@@ -7573,7 +7546,182 @@
     "railClassicApps": "Klasyczne aplikacje",
     "holidayDecorations": "Świąteczne dekoracje",
     "hideHolidayDecorations": "Ukryj świąteczne dekoracje",
-    "showHolidayDecorations": "Pokaż świąteczne dekoracje"
+    "showHolidayDecorations": "Pokaż świąteczne dekoracje",
+    "firstRun": {
+      "start": "Zaczynamy",
+      "askAi": "Z jakiej AI korzystasz?",
+      "noAi": "Jeszcze żadna",
+      "askRole": "Jasne. Czym się zajmujesz?",
+      "askRoleNoAi": "Nie ma problemu. Czym się zajmujesz?",
+      "askGoal": "Od czego zaczynamy?",
+      "listening": "Słucham.",
+      "confirmGoal": "Mam to zbudować?",
+      "building": "Już się tym zajmuję.",
+      "goHome": "Przejdź do strony głównej",
+      "copyFailed": "To się nie udało.",
+      "copyFailedHint": "Nie udało się skonfigurować {name}. Spróbuj ponownie lub zacznij od pustego projektu i dodaj własne tabele.",
+      "ready": "Twój projekt jest gotowy.",
+      "speak": "Mów",
+      "build": "Zbuduj mój projekt",
+      "orStartWith": "Albo zacznij od jednego z tych",
+      "goalPlaceholder": "Powiedz to lub wpisz tutaj",
+      "goalPlaceholderNoMic": "Wpisz to tutaj",
+      "connect": "Połącz {name}",
+      "roles": {
+        "sales": "Sprzedaż",
+        "marketing": "Marketing",
+        "ops": "Operacje",
+        "eng": "Inżynieria",
+        "exec": "Zarząd",
+        "support": "Obsługa klienta",
+        "finance": "Finanse",
+        "people": "Ludzie i HR",
+        "other": "Coś innego"
+      },
+      "starters": {
+        "crm": {
+          "name": "CRM",
+          "goal": "Śledź każdą szansę od pierwszej rozmowy do podpisu"
+        },
+        "orders": {
+          "name": "Zamówienia i faktury",
+          "goal": "Śledź każde zamówienie aż do dostawy i zapłaty"
+        },
+        "competitors": {
+          "name": "Analiza konkurencji",
+          "goal": "Porównuj konkurentów pod kątem ceny i funkcji"
+        },
+        "content": {
+          "name": "Kalendarz treści",
+          "goal": "Planuj, co publikujemy, gdzie i kiedy"
+        },
+        "events": {
+          "name": "Plan wydarzenia",
+          "goal": "Zorganizuj wydarzenie na czas i w budżecie"
+        },
+        "inventory": {
+          "name": "Magazyn",
+          "goal": "Wiedz, co jest w magazynie i co zamówić"
+        },
+        "assets": {
+          "name": "Rejestr środków trwałych",
+          "goal": "Wiedz, kto ma jaki sprzęt"
+        },
+        "bugs": {
+          "name": "Śledzenie błędów",
+          "goal": "Zgłaszaj błędy i sprawdzaj, kto co naprawia"
+        },
+        "feedback": {
+          "name": "Opinie klientów",
+          "goal": "Zbieraj opinie i wychwytuj, co powtarza się najczęściej"
+        },
+        "projects": {
+          "name": "Śledzenie projektów",
+          "goal": "Zobacz każdy projekt, właściciela i termin"
+        },
+        "goals": {
+          "name": "Cele firmy",
+          "goal": "Wyznaczaj cele i co tydzień sprawdzaj postępy"
+        },
+        "resources": {
+          "name": "Plan zasobów",
+          "goal": "Zobacz, kto jest wolny, a kto przeciążony"
+        },
+        "expenses": {
+          "name": "Wydatki",
+          "goal": "Śledź, ile wydajemy i kto to zatwierdził"
+        },
+        "compliance": {
+          "name": "Zgodność",
+          "goal": "Trzymaj wszystkie audyty i terminy w jednym miejscu"
+        },
+        "hiring": {
+          "name": "Rekrutacja",
+          "goal": "Prowadź kandydatów od aplikacji do zatrudnienia"
+        },
+        "newhires": {
+          "name": "Lista zadań dla nowej osoby",
+          "goal": "Wdróż nowe osoby w pierwszym miesiącu"
+        },
+        "directory": {
+          "name": "Katalog pracowników",
+          "goal": "Znajdź zespół, stanowisko i dane kontaktowe każdego"
+        }
+      },
+      "cards": {
+        "month": "sty",
+        "sales": {
+          "status": "Oferta wysłana",
+          "event": "Demo z Acme",
+          "metric": "Otwarte szanse",
+          "value": "$48,200",
+          "chart": "Lejek sprzedaży"
+        },
+        "marketing": {
+          "record": "Wiosenna premiera",
+          "status": "W recenzji",
+          "event": "Wychodzi newsletter",
+          "metric": "Nowe rejestracje",
+          "value": "1,284",
+          "chart": "Kampanie"
+        },
+        "ops": {
+          "record": "Lampka biurkowa, czarna",
+          "status": "Niski stan magazynu",
+          "event": "Przyjeżdża dostawa",
+          "metric": "Sztuk w magazynie",
+          "value": "3,410",
+          "chart": "Stan magazynu"
+        },
+        "eng": {
+          "record": "Logowanie nie działa w Safari",
+          "status": "W toku",
+          "event": "Premiera wersji 2.4",
+          "metric": "Otwarte błędy",
+          "value": "17",
+          "chart": "Błędy"
+        },
+        "exec": {
+          "record": "Otworzyć biuro w Berlinie",
+          "status": "Zgodnie z planem",
+          "event": "Posiedzenie zarządu",
+          "metric": "Przychód",
+          "value": "1,2 mln $",
+          "chart": "Cele"
+        },
+        "support": {
+          "record": "Nie można zresetować hasła",
+          "status": "Czeka na nas",
+          "event": "Rozmowa z Priyą",
+          "metric": "Otwarte zgłoszenia",
+          "value": "23",
+          "chart": "Zgłoszenia"
+        },
+        "finance": {
+          "record": "Loty do Lizbony",
+          "status": "Zatwierdzone",
+          "event": "Nalicza się lista płac",
+          "metric": "Wydano w tym miesiącu",
+          "value": "$9,640",
+          "chart": "Wydatki"
+        },
+        "people": {
+          "status": "Rozmowa kwalifikacyjna",
+          "event": "Pierwszy dzień Toma",
+          "metric": "Otwarte rekrutacje",
+          "value": "6",
+          "chart": "Rekrutacja"
+        },
+        "other": {
+          "record": "Remont kuchni",
+          "status": "Zgodnie z planem",
+          "event": "Wizyta na miejscu",
+          "metric": "Pozostałe zadania",
+          "value": "12",
+          "chart": "Projekty"
+        }
+      }
+    }
   },
   "activity": {
     "useTemplate": "Użyj szablonu",

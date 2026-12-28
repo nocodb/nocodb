@@ -787,7 +787,8 @@
     "uploading": "Uploader",
     "countAll": "Tæl alle",
     "config": "Konfiguration",
-    "dismiss": "Afvis"
+    "dismiss": "Afvis",
+    "reconnect": "Opret forbindelse igen"
   },
   "objects": {
     "script": "Script",
@@ -3909,26 +3910,19 @@
     "onboarding": {
       "placeholder": "f.eks. Et CRM til at følge leads, handler og kontakter for mit bureau",
       "creating": "Opretter…",
-      "buildingTitle": "Bygger dit projekt…",
-      "readySubtitle": "Tabeller, visninger og en app, der virker.",
       "readyOpen": "Åbn dit projekt",
       "readyOpenApp": "Åbn din app",
       "buildFailed": "Kunne ikke bygge dit projekt færdigt.",
       "openBaseToChat": "Åbn dit projekt for at chatte videre",
       "placeholderWebsite": "f.eks. En landingsside til mit bageri med et menukort og en bestillingsformular",
-      "readySubtitleWebsite": "Sider, indhold og et site klar til deling.",
       "readyOpenWebsite": "Åbn dit website",
       "placeholderTable": "f.eks. Lagerbeholdning på tre lagre, med leverandører og genbestillingsniveauer",
-      "readySubtitleTable": "Tabeller, felter og visninger, klar til brug.",
       "readyOpenTable": "Åbn dine data",
       "placeholderForm": "f.eks. En tilmeldingsformular til min workshop: navn, e-mail, session, kostbehov",
-      "readySubtitleForm": "En formular klar til deling og en tabel til svarene.",
       "readyOpenForm": "Åbn din formular",
       "placeholderInterfaces": "f.eks. Et rekrutteringsforløb med et dashboard over ledige stillinger og en side pr. kandidat",
-      "readySubtitleInterfaces": "Tabeller, visninger og interfaces klar til brug.",
-      "readyOpenInterfaces": "Åbn dine interfaces",
+      "readyOpenInterfaces": "Åbn dit dashboard",
       "placeholderWorkflow": "f.eks. Når en handel har været stille i 14 dage, så puf til ejeren på Slack",
-      "readySubtitleWorkflow": "En kørende automatisering og de tabeller, den bygger på.",
       "readyOpenWorkflow": "Åbn dit workflow",
       "homeHeadline": "Hvad vil du",
       "homeHeadlineAccent": "bygge i dag?",
@@ -3946,8 +3940,7 @@
       "starterEvents": "Eventplanlægger",
       "starterEventsPrompt": "Byg en database til eventplanlægning med begivenheder, deltagere, lokationer og en kalendervisning.",
       "starterEventsDesc": "Begivenheder, deltagere og lokationer med en kalendervisning",
-      "readyTitle": "Din {name} er klar",
-      "skip": "Spring til dit projekt",
+      "readyTitle": "{name} er klar.",
       "subtitleWebsite": "Beskriv dit site, så bygger vi siderne og indholdet bag dem.",
       "subtitleTable": "Beskriv dine data, så opretter vi tabellerne, felterne og visningerne.",
       "subtitleForm": "Beskriv din formular, så bygger vi felterne og tabellen bag den.",
@@ -3985,28 +3978,13 @@
       "tabSoon": "Snart",
       "tabWebsite": "Website",
       "tabWorkflow": "Workflows",
-      "stepTemplate": "Start fra skabelonen {name}",
-      "stepTailor": "Tilpas det til din anmodning",
-      "stepSchema": "Design datamodellen",
-      "stepTables": "Opret tabeller",
-      "stepFields": "Tilføj felter",
-      "stepViews": "Opsæt visninger",
-      "stepInterfaces": "Udlæg grænseflader",
-      "stepApp": "Saml appen",
-      "countTables": "{count} tabel | {count} tabeller",
-      "countFields": "{count} felt | {count} felter",
-      "countViews": "{count} visning | {count} visninger",
       "groupBuildSuite": "Byggepakke",
       "groupAgents": "Agenter",
-      "stepRecords": "Tilføj eksempelposter",
       "countRecords": "{count} post | {count} poster",
       "titleAgent": "Hvad skal din agent gøre?",
       "subtitleAgent": "Beskriv opgaven, så opsætter vi agenten, dens triggere og de tabeller, den arbejder med.",
       "placeholderAgent": "f.eks. en agent, der kvalificerer indgående leads og booker første møder",
-      "readySubtitleAgent": "Dens instruktioner, adgange og startprompter er klar. Åbn den for at prøve den.",
       "readyOpenAgent": "Åbn din agent",
-      "stepAgent": "Opsæt agenten",
-      "stepPlanAgent": "Planlæg agenten",
       "starterAgentDigest": "Ugentligt aftaleresumé",
       "starterAgentDigestDesc": "Opsummerer ugen hver mandag",
       "starterAgentDigestPrompt": "Hver mandag skal du opsummere sidste uges nye aftaler og markere dem, der er gået i stå",
@@ -5739,11 +5717,8 @@
       "openApps": "Åbn Classic Apps",
       "wizardConnectSubtitle": "Vælg den tabel, denne app skal læse fra og skrive til.",
       "dismiss": "Afvis",
-      "viewAllApps": "Se {count} app | Se alle {count} apps",
       "noAppsYet": "Ingen apps endnu",
       "noAppsYetSubtitle": "Byg en app på et af dine projekter, som dit team, dine kunder eller partnere kan bruge.",
-      "noAppsShared": "Der er endnu ikke delt nogen apps med dig",
-      "noAppsSharedSubtitle": "Apps, du får adgang til, vises her.",
       "classicHomeEmptyTitle": "Byg din første klassiske app i {base}",
       "classicHomeEmptySubtitle": "Lav dine eksisterende visninger om til en oversigt, en modtagelsesformular eller et dashboard, som dit team kan bruge.",
       "classicHomeAiTitle": "Hvad har dit team brug for?",
@@ -6064,8 +6039,6 @@
     "workflowChangeRunAs": "Skift kør som",
     "workflowServiceAccount": "Servicekonto",
     "wsEmpty": {
-      "title": "Start dit første projekt",
-      "subtitle": "Et projekt indeholder dine data og de apps, der er bygget på dem.",
       "sharedTitle": "Der er endnu ikke delt noget med dig",
       "sharedSubtitle": "Projekter og apps, du bliver inviteret til, vises her."
     },
@@ -7547,7 +7520,180 @@
     "railClassicApps": "Klassiske apps",
     "holidayDecorations": "Højtidspynt",
     "hideHolidayDecorations": "Skjul højtidspynt",
-    "showHolidayDecorations": "Vis højtidspynt"
+    "showHolidayDecorations": "Vis højtidspynt",
+    "firstRun": {
+      "start": "Så er vi i gang",
+      "askAi": "Hvilken AI arbejder du med?",
+      "noAi": "Ingen endnu",
+      "askRole": "Forstået. Hvilken slags arbejde laver du?",
+      "askRoleNoAi": "Intet problem. Hvilken slags arbejde laver du?",
+      "askGoal": "Hvad skal vi lave først?",
+      "listening": "Jeg lytter.",
+      "confirmGoal": "Skal jeg bygge det?",
+      "building": "Jeg er i gang.",
+      "goHome": "Gå til forsiden",
+      "copyFailed": "Det virkede ikke.",
+      "copyFailedHint": "Vi kunne ikke opsætte {name}. Prøv igen, eller start tomt og tilføj dine egne tabeller.",
+      "ready": "Dit projekt er klar.",
+      "speak": "Tal",
+      "build": "Byg mit projekt",
+      "orStartWith": "Eller start med en af disse",
+      "goalPlaceholder": "Sig det, eller skriv det her",
+      "goalPlaceholderNoMic": "Skriv det her",
+      "connect": "Forbind {name}",
+      "roles": {
+        "sales": "Salg",
+        "marketing": "Marketing",
+        "ops": "Drift",
+        "eng": "Udvikling",
+        "exec": "Ledelse",
+        "support": "Kundesupport",
+        "finance": "Økonomi",
+        "people": "Mennesker og HR",
+        "other": "Noget andet"
+      },
+      "starters": {
+        "crm": {
+          "name": "CRM",
+          "goal": "Følg hver aftale fra første opkald til underskrift"
+        },
+        "orders": {
+          "name": "Ordrer og fakturaer",
+          "goal": "Følg hver ordre indtil den er leveret og betalt"
+        },
+        "competitors": {
+          "name": "Konkurrentoverblik",
+          "goal": "Sammenlign konkurrenter på pris og funktioner"
+        },
+        "content": {
+          "name": "Indholdskalender",
+          "goal": "Planlæg hvad vi udgiver, hvor og hvornår"
+        },
+        "events": {
+          "name": "Arrangementsplan",
+          "goal": "Afvikl et arrangement til tiden og inden for budgettet"
+        },
+        "inventory": {
+          "name": "Lagerbeholdning",
+          "goal": "Se hvad der er på lager, og hvad der skal bestilles"
+        },
+        "assets": {
+          "name": "Aktivregister",
+          "goal": "Få overblik over hvem der har hvilket udstyr"
+        },
+        "bugs": {
+          "name": "Fejlsporing",
+          "goal": "Registrer fejl og se hvem der retter hvad"
+        },
+        "feedback": {
+          "name": "Kundefeedback",
+          "goal": "Indsaml feedback og se hvad der går igen"
+        },
+        "projects": {
+          "name": "Projektoversigt",
+          "goal": "Se hvert projekt, ejer og deadline"
+        },
+        "goals": {
+          "name": "Virksomhedens mål",
+          "goal": "Sæt mål og følg op på fremdriften hver uge"
+        },
+        "resources": {
+          "name": "Ressourceplan",
+          "goal": "Se hvem der er ledig, og hvem der er overbooket"
+        },
+        "expenses": {
+          "name": "Udgifter",
+          "goal": "Hold styr på hvad vi bruger, og hvem der har godkendt det"
+        },
+        "compliance": {
+          "goal": "Saml alle revisioner og deadlines ét sted"
+        },
+        "hiring": {
+          "name": "Rekruttering",
+          "goal": "Flyt kandidater fra ansøgning til ansættelse"
+        },
+        "newhires": {
+          "name": "Tjekliste til nye medarbejdere",
+          "goal": "Få nye medarbejdere godt i gang den første måned"
+        },
+        "directory": {
+          "name": "Medarbejderoversigt",
+          "goal": "Find alles team, rolle og kontaktoplysninger"
+        }
+      },
+      "cards": {
+        "month": "jan.",
+        "sales": {
+          "status": "Tilbud sendt",
+          "event": "Demo med Acme",
+          "metric": "Åbne aftaler",
+          "value": "$48,200"
+        },
+        "marketing": {
+          "record": "Forårslancering",
+          "status": "Til gennemsyn",
+          "event": "Nyhedsbrevet sendes",
+          "metric": "Nye tilmeldinger",
+          "value": "1,284",
+          "chart": "Kampagner"
+        },
+        "ops": {
+          "record": "Skrivebordslampe, sort",
+          "status": "Lav lagerbeholdning",
+          "event": "Leveringen ankommer",
+          "metric": "Enheder på lager",
+          "value": "3,410",
+          "chart": "Lager"
+        },
+        "eng": {
+          "record": "Login fejler i Safari",
+          "status": "I gang",
+          "event": "Version 2.4 udkommer",
+          "metric": "Åbne fejl",
+          "value": "17",
+          "chart": "Fejl"
+        },
+        "exec": {
+          "record": "Åbn kontoret i Berlin",
+          "status": "Følger planen",
+          "event": "Bestyrelsesmøde",
+          "metric": "Omsætning",
+          "value": "1,2 mio. $",
+          "chart": "Mål"
+        },
+        "support": {
+          "record": "Kan ikke nulstille adgangskode",
+          "status": "Venter på os",
+          "event": "Opkald med Priya",
+          "metric": "Åbne sager",
+          "value": "23",
+          "chart": "Sager"
+        },
+        "finance": {
+          "record": "Flyrejser til Lissabon",
+          "status": "Godkendt",
+          "event": "Lønkørsel",
+          "metric": "Brugt denne måned",
+          "value": "$9,640",
+          "chart": "Udgifter"
+        },
+        "people": {
+          "status": "Samtale",
+          "event": "Toms første dag",
+          "metric": "Ledige stillinger",
+          "value": "6",
+          "chart": "Rekruttering"
+        },
+        "other": {
+          "record": "Køkkenrenovering",
+          "status": "Følger planen",
+          "event": "Besøg på stedet",
+          "metric": "Resterende opgaver",
+          "value": "12",
+          "chart": "Projekter"
+        }
+      }
+    }
   },
   "activity": {
     "useTemplate": "Brug skabelon",

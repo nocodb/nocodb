@@ -3,7 +3,8 @@ import { onKeyDown } from '@vueuse/core'
 
 const props = defineProps<{
   modelValue: boolean
-  rows: number
+  /** A string when the count is capped, e.g. "1,000+" */
+  rows: number | string
   isSelectedAll?: boolean
 }>()
 

@@ -1,12 +1,5 @@
 import dayjs from 'dayjs';
-import {
-  ClientType,
-  convertToTargetFormat,
-  FormulaDataTypes,
-  getDateFormat,
-  JSEPNode,
-  UITypes,
-} from 'nocodb-sdk';
+import { ClientType, FormulaDataTypes, JSEPNode, UITypes } from 'nocodb-sdk';
 import commonFns, {
   escapePlaceholders,
   extractDatetimeFormat,
@@ -332,20 +325,16 @@ const sqlite3 = {
   DATETIME_DIFF: async ({ fn, knex, pt }: MapFnArgs) => {
     let datetime_expr1 = (await fn(pt.arguments[0])).builder;
     let datetime_expr2 = (await fn(pt.arguments[1])).builder;
-    // JULIANDAY takes YYYY-MM-DD
+    // a typed date in any accepted format, as ISO text with its time
     if (datetime_expr1.sql === '?' && datetime_expr1.bindings?.[0]) {
-      datetime_expr1 = `'${convertToTargetFormat(
-        datetime_expr1.bindings[0],
-        getDateFormat(datetime_expr1.bindings[0]),
-        'YYYY-MM-DD',
+      datetime_expr1 = `'${parseLiteralDate(datetime_expr1.bindings[0]).format(
+        'YYYY-MM-DD HH:mm:ss.SSS',
       )}'`;
     }
 
     if (datetime_expr2.sql === '?' && datetime_expr2.bindings?.[0]) {
-      datetime_expr2 = `'${convertToTargetFormat(
-        datetime_expr2.bindings[0],
-        getDateFormat(datetime_expr2.bindings[0]),
-        'YYYY-MM-DD',
+      datetime_expr2 = `'${parseLiteralDate(datetime_expr2.bindings[0]).format(
+        'YYYY-MM-DD HH:mm:ss.SSS',
       )}'`;
     }
     // A side is UTC when it is a known instant or its text has a zone; NOW()
@@ -425,7 +414,8 @@ const sqlite3 = {
               END`;
         break;
       case 'days':
-        sql = `JULIANDAY(${datetime_expr1}) - JULIANDAY(${datetime_expr2})`;
+        // complete days, as weeks above
+        sql = `CAST(JULIANDAY(${datetime_expr1}) - JULIANDAY(${datetime_expr2}) AS INTEGER)`;
         break;
       default:
         sql = '';

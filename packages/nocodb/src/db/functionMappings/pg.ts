@@ -348,13 +348,21 @@ const pg = {
       builder: args.knex.raw(`POSITION(? in ?)`, [needle, source]),
     };
   },
-  INT(args: MapFnArgs) {
-    // todo: correction
+  INT: async ({ fn, knex, pt }: MapFnArgs) => {
+    const source = (await fn(pt.arguments[0])).builder;
+
+    if (!isPgIeeeEnabled(knex)) {
+      return {
+        builder: knex.raw(`TRUNC(COALESCE((?)::numeric, 0))`, [source]),
+      };
+    }
+    // non-finite values skip the numeric cast, as in ROUND
     return {
-      builder: args.knex.raw(
-        `REGEXP_REPLACE(COALESCE(${args.fn(
-          args.pt.arguments[0],
-        )}::character varying, '0'), '[^0-9]+|\\.[0-9]+' ,'')`,
+      builder: knex.raw(
+        `COALESCE(CASE WHEN ${isFiniteSql(
+          `(?)`,
+        )} THEN TRUNC((?)::numeric) ELSE (?) END, 0)`,
+        [source, source, source],
       ),
     };
   },

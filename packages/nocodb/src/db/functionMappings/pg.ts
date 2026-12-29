@@ -403,7 +403,7 @@ const pg = {
   DATEADD: async ({ fn, knex, pt }: MapFnArgs) => {
     const source = (await fn(pt.arguments[0])).builder;
     const typeCast =
-      pt.arguments[0].dataType !== FormulaDataTypes.DATE ? '::DATE' : '';
+      pt.arguments[0].dataType !== FormulaDataTypes.DATE ? '::TIMESTAMP' : '';
     const modifier = (await fn(pt.arguments[1])).builder;
 
     if (pt.arguments[2].type === 'Literal') {

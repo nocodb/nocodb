@@ -1,3 +1,4 @@
+import { roundScaledValueSql } from '~/db/functionMappings/roundScaleSql';
 import {
   findCreatedTimeColumn,
   FormulaDataTypes,
@@ -982,7 +983,12 @@ export default {
 
     return {
       builder: knex.raw(
-        `(FLOOR((${valueBuilder}) * POWER(10, ${precisionBuilder})) / POWER(10, ${precisionBuilder}))`,
+        roundScaledValueSql(
+          'FLOOR',
+          `${valueBuilder}`,
+          `${precisionBuilder}`,
+          'mysql',
+        ),
       ),
     };
   },
@@ -996,7 +1002,12 @@ export default {
 
     return {
       builder: knex.raw(
-        `(CEIL((${valueBuilder}) * POWER(10, ${precisionBuilder})) / POWER(10, ${precisionBuilder}))`,
+        roundScaledValueSql(
+          'CEIL',
+          `${valueBuilder}`,
+          `${precisionBuilder}`,
+          'mysql',
+        ),
       ),
     };
   },

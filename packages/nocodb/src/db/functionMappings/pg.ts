@@ -245,14 +245,17 @@ const pgSubstr = async ({ fn, knex, pt }: MapFnArgs) => {
 };
 
 // pg's left/right/repeat take only an integer count and round only an integer
-// scale, so a bigint or numeric argument is truncated to one
+// scale, so a bigint or numeric argument is truncated and clamped to one
 const pgIntArg = async ({ fn, knex }: MapFnArgs, node: any) => {
   const { builder } = await fn(node);
   return {
     builder:
       node.type === JSEPNode.LITERAL
         ? builder
-        : knex.raw(`TRUNC((?)::numeric)::INTEGER`, [builder]),
+        : knex.raw(pgSubstrInt('(?)::numeric', -2147483647), [
+            builder,
+            builder,
+          ]),
   };
 };
 

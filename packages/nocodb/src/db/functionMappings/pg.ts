@@ -244,8 +244,34 @@ const pgSubstr = async ({ fn, knex, pt }: MapFnArgs) => {
   };
 };
 
+// pg's left/right/repeat take only an integer count and round only an integer
+// scale, so a bigint or numeric argument is truncated and clamped to one
+const pgIntArg = async ({ fn, knex }: MapFnArgs, node: any) => {
+  const { builder } = await fn(node);
+  return {
+    builder:
+      node.type === JSEPNode.LITERAL
+        ? builder
+        : knex.raw(pgSubstrInt('(?)::numeric', -2147483647), [
+            builder,
+            builder,
+          ]),
+  };
+};
+
+const pgCountFn =
+  (name: 'LEFT' | 'RIGHT' | 'REPEAT') => async (args: MapFnArgs) => {
+    const { fn, knex, pt } = args;
+    const source = (await fn(pt.arguments[0])).builder;
+    const count = (await pgIntArg(args, pt.arguments[1])).builder;
+    return { builder: knex.raw(`${name}(?, ?)`, [source, count]) };
+  };
+
 const pg = {
   ...commonFns,
+  LEFT: pgCountFn('LEFT'),
+  RIGHT: pgCountFn('RIGHT'),
+  REPEAT: pgCountFn('REPEAT'),
   LEN: 'length',
   MIN: 'least',
   // pg's GREATEST ranks NaN above every number, so MAX(NaN, 5) is NaN — IEEE
@@ -343,10 +369,11 @@ const pg = {
       builder: knex.raw(`CAST(? as DOUBLE PRECISION)`, [source]).wrap('(', ')'),
     };
   },
-  ROUND: async ({ fn, knex, pt }: MapFnArgs) => {
+  ROUND: async (args: MapFnArgs) => {
+    const { fn, knex, pt } = args;
     const source = (await fn(pt.arguments[0])).builder;
     const precision = pt?.arguments[1]
-      ? (await fn(pt.arguments[1])).builder
+      ? (await pgIntArg(args, pt.arguments[1])).builder
       : 0;
 
     if (!isPgIeeeEnabled(knex)) {
@@ -435,18 +462,19 @@ const pg = {
 
     let sql;
     const unit = convertUnits(rawUnit, 'pg');
+    // BIGINT: a 32-bit count of seconds overflows after 68 years
     switch (unit) {
       case 'second':
-        sql = `EXTRACT(EPOCH from (${datetime_expr1}${expr1_typecast} - ${datetime_expr2}${expr2_typecast}))::INTEGER`;
+        sql = `EXTRACT(EPOCH from (${datetime_expr1}${expr1_typecast} - ${datetime_expr2}${expr2_typecast}))::BIGINT`;
         break;
       case 'minute':
-        sql = `EXTRACT(EPOCH from (${datetime_expr1}${expr1_typecast} - ${datetime_expr2}${expr2_typecast}))::INTEGER / 60`;
+        sql = `EXTRACT(EPOCH from (${datetime_expr1}${expr1_typecast} - ${datetime_expr2}${expr2_typecast}))::BIGINT / 60`;
         break;
       case 'milliseconds':
-        sql = `EXTRACT(EPOCH from (${datetime_expr1}${expr1_typecast} - ${datetime_expr2}${expr2_typecast}))::INTEGER * 1000`;
+        sql = `EXTRACT(EPOCH from (${datetime_expr1}${expr1_typecast} - ${datetime_expr2}${expr2_typecast}))::BIGINT * 1000`;
         break;
       case 'hour':
-        sql = `EXTRACT(EPOCH from (${datetime_expr1}${expr1_typecast} - ${datetime_expr2}${expr2_typecast}))::INTEGER / 3600`;
+        sql = `EXTRACT(EPOCH from (${datetime_expr1}${expr1_typecast} - ${datetime_expr2}${expr2_typecast}))::BIGINT / 3600`;
         break;
       case 'week':
         sql = `TRUNC(DATE_PART('day', ${datetime_expr1}${expr1_typecast} - ${datetime_expr2}${expr2_typecast}) / 7)`;

@@ -367,8 +367,13 @@ const pg = {
   },
   DATEADD: async ({ fn, knex, pt }: MapFnArgs) => {
     const source = (await fn(pt.arguments[0])).builder;
+    // A non-date value (a text literal or text field) may carry a time of
+    // day, so cast it to timestamp, not date: ::DATE dropped the time, e.g.
+    // DATEADD('2024-03-10 14:30', 1, 'hour') gave 01:00 instead of 15:30.
+    // Date-only text still works (midnight), and date + interval already
+    // returned a timestamp, so the result type is unchanged.
     const typeCast =
-      pt.arguments[0].dataType !== FormulaDataTypes.DATE ? '::DATE' : '';
+      pt.arguments[0].dataType !== FormulaDataTypes.DATE ? '::TIMESTAMP' : '';
     const modifier = (await fn(pt.arguments[1])).builder;
 
     if (pt.arguments[2].type === 'Literal') {

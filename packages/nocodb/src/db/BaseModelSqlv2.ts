@@ -11623,9 +11623,39 @@ class BaseModelSqlv2 implements IBaseModelSqlV2 {
       if (
         this.context.api_version !== NcApiVersion.V3 &&
         column.uidt === UITypes.Decimal &&
-        data[column.column_name] === ''
+        (data[column.column_name] === '' ||
+          (typeof data[column.column_name] === 'string' &&
+            data[column.column_name].trim() === ''))
       ) {
         data[column.column_name] = null;
+      }
+
+      // Decimal is not routed through parseUserInput on v1/v2 (see above),
+      // so validate the format here without casting: non-numeric text must
+      // be rejected like Number/Percent/Currency instead of being stored
+      // verbatim in a numeric column. The original string is kept, so
+      // precision is preserved. Same pattern as DecimalGeneralHandler.
+      // Trusted internal copies (duplication / snapshot / import) set
+      // skipPermissionCheck and must keep rows stored before this check.
+      if (
+        this.context.api_version !== NcApiVersion.V3 &&
+        column.uidt === UITypes.Decimal &&
+        !extra?.skipPermissionCheck &&
+        !ncIsUndefined(data[column.column_name]) &&
+        !ncIsNull(data[column.column_name]) &&
+        (typeof data[column.column_name] === 'boolean' ||
+          (typeof data[column.column_name] === 'string' &&
+            !/^[+-]?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?$/i.test(
+              data[column.column_name].trim(),
+            )) ||
+          (typeof data[column.column_name] !== 'string' &&
+            typeof data[column.column_name] !== 'number'))
+      ) {
+        NcError.invalidValueForField({
+          value: data[column.column_name],
+          column: column.title,
+          type: column.uidt,
+        });
       }
 
       if (

@@ -35,6 +35,10 @@ module.exports = {
       'ts-jest',
       {
         tsconfig: 'tsconfig.json',
+        // Transpile each file on its own. Type-checking the whole app through
+        // ts-jest's language service crashes on CI (TypeError reading
+        // 'sourceFile' in releaseDocumentWithKey); tsc covers types.
+        isolatedModules: true,
       },
     ],
   },

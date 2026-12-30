@@ -1,5 +1,6 @@
 import dayjs from 'dayjs';
 import { ClientType, FormulaDataTypes, JSEPNode, UITypes } from 'nocodb-sdk';
+import { roundScaledValueSql } from '~/db/functionMappings/roundScaleSql';
 import commonFns, {
   ALLOWED_DATEADD_UNITS,
   escapePlaceholders,
@@ -547,6 +548,45 @@ END)`,
       builder: knex.raw(
         `CASE WHEN JSON_VALID(?) = 1 THEN JSON_EXTRACT(?, CONCAT('$', TRIM(LEADING '$' FROM ?))) ELSE NULL END`,
         [source, source, needle],
+      ),
+    };
+  },
+
+  ROUNDDOWN: async ({ fn, knex, pt }: MapFnArgs) => {
+    const { builder: valueBuilder } = await fn(pt.arguments[0]);
+    let precisionBuilder = knex.raw('0');
+    if (pt.arguments[1]) {
+      const { builder } = await fn(pt.arguments[1]);
+      precisionBuilder = builder;
+    }
+
+    return {
+      builder: knex.raw(
+        roundScaledValueSql(
+          'FLOOR',
+          `${valueBuilder}`,
+          `${precisionBuilder}`,
+          'mysql',
+        ),
+      ),
+    };
+  },
+  ROUNDUP: async ({ fn, knex, pt }: MapFnArgs) => {
+    const { builder: valueBuilder } = await fn(pt.arguments[0]);
+    let precisionBuilder = knex.raw('0');
+    if (pt.arguments[1]) {
+      const { builder } = await fn(pt.arguments[1]);
+      precisionBuilder = builder;
+    }
+
+    return {
+      builder: knex.raw(
+        roundScaledValueSql(
+          'CEIL',
+          `${valueBuilder}`,
+          `${precisionBuilder}`,
+          'mysql',
+        ),
       ),
     };
   },

@@ -389,11 +389,28 @@ const sqlite3 = {
         sql = `CAST((JULIANDAY(${datetime_expr1}) - JULIANDAY(${datetime_expr2})) / 7 AS INTEGER)`;
         break;
       case 'months':
-        sql = `(strftime('%Y', ${datetime_expr1}) - strftime('%Y', ${datetime_expr2})) * 12 + (strftime('%m', ${datetime_expr1}) - strftime('%m', ${datetime_expr2})) `;
+      case 'quarters': {
+        const completeMonths = `CASE
+                WHEN (JULIANDAY(${datetime_expr2}) < JULIANDAY(${datetime_expr1})) THEN
+                (
+                  (strftime('%Y', ${datetime_expr1}) - strftime('%Y', ${datetime_expr2})) * 12
+                  + (strftime('%m', ${datetime_expr1}) - strftime('%m', ${datetime_expr2}))
+                  - (strftime('%d %H:%M:%f', ${datetime_expr1}) < strftime('%d %H:%M:%f', ${datetime_expr2}))
+                )
+                WHEN (JULIANDAY(${datetime_expr2}) > JULIANDAY(${datetime_expr1})) THEN
+                -1 * (
+                  (strftime('%Y', ${datetime_expr2}) - strftime('%Y', ${datetime_expr1})) * 12
+                  + (strftime('%m', ${datetime_expr2}) - strftime('%m', ${datetime_expr1}))
+                  - (strftime('%d %H:%M:%f', ${datetime_expr2}) < strftime('%d %H:%M:%f', ${datetime_expr1}))
+                )
+                WHEN (JULIANDAY(${datetime_expr2}) = JULIANDAY(${datetime_expr1})) THEN 0
+              END`;
+        sql =
+          unit === 'quarters'
+            ? `CAST((${completeMonths}) / 3 AS INTEGER)`
+            : completeMonths;
         break;
-      case 'quarters':
-        sql = `(strftime('%Y', ${datetime_expr1}) - strftime('%Y', ${datetime_expr2})) * 4 + (strftime('%m', ${datetime_expr1}) - strftime('%m', ${datetime_expr2})) / 3`;
-        break;
+      }
       case 'years':
         sql = `CASE
                 WHEN (${datetime_expr2} < ${datetime_expr1}) THEN

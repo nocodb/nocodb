@@ -85,46 +85,6 @@ nocodb/nocodb:latest
 
 > If you plan to input some special characters, you may need to change the character set and collation yourself when creating the database. Please check out the examples for [MySQL Docker](https://github.com/nocodb/nocodb/issues/1340#issuecomment-1049481043).
 
-## Binaries
-
-##### MacOS (x64)
-
-```bash
-curl http://get.nocodb.com/macos-x64 -o nocodb -L && chmod +x nocodb && ./nocodb
-```
-
-##### MacOS (arm64)
-
-```bash
-curl http://get.nocodb.com/macos-arm64 -o nocodb -L && chmod +x nocodb && ./nocodb
-```
-
-##### Linux (x64)
-
-```bash
-curl http://get.nocodb.com/linux-x64 -o nocodb -L && chmod +x nocodb && ./nocodb
-```
-
-##### Linux (arm64)
-
-```bash
-curl http://get.nocodb.com/linux-arm64 -o nocodb -L && chmod +x nocodb && ./nocodb
-```
-
-##### Windows (x64)
-
-```bash
-iwr http://get.nocodb.com/win-x64.exe
-.\Noco-win-x64.exe
-```
-
-##### Windows (arm64)
-
-```bash
-iwr http://get.nocodb.com/win-arm64.exe
-.\Noco-win-arm64.exe
-```
-
 ## Docker Compose
 
 We provide different docker-compose.yml files under [this directory](https://github.com/nocodb/nocodb/tree/master/docker-compose). Here are some examples.
@@ -176,7 +136,6 @@ Access Dashboard using: [http://localhost:8080/dashboard](http://localhost:8080/
   - [Audit](#audit)
 - [Production Setup](#production-setup)
   - [Environment variables](#environment-variables)
-- [Development Setup](#development-setup)
 - [Contributing](#contributing)
 - [Why are we building this?](#why-are-we-building-this)
 - [Our Mission](#our-mission)
@@ -226,10 +185,6 @@ By default, SQLite is used for storing metadata. However, you can specify your d
 ## Environment variables
 
 Please refer to the [Environment variables](https://nocodb.com/docs/self-hosting/environment-variables?utm_source=github&utm_medium=referral&utm_campaign=readme&utm_content=package)
-
-# Development Setup
-
-Please refer to [Development Setup](https://nocodb.com/docs/handbook/engineering/development-setup?utm_source=github&utm_medium=referral&utm_campaign=readme&utm_content=package)
 
 # Contributing
 

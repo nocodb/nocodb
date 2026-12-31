@@ -5,9 +5,8 @@ Thanks for spending your time to contribute! The following is a set of guideline
 ## Table of Contents
 
 - [Pull Request Guidelines](#pull-request-guidelines)
-- [Development Setup](#development-setup)
-  * [Committing Changes](#committing-changes)
-  * [Applying License](#applying-license)
+- [Committing Changes](#committing-changes)
+- [Applying License](#applying-license)
 
 ## Pull Request Guidelines
 
@@ -25,15 +24,11 @@ Thanks for spending your time to contribute! The following is a set of guideline
 
 - If your changes doesn't relate to any issues, we suggest you to create a new issue first and ask for assignment. Also, it'd be better to discuss the design or solutions with the team members via Discord first. 
 
-## Development Setup
-
-Please refer to [Development Setup](https://docs.nocodb.com/engineering/development-setup).
-
-### Committing Changes
+## Committing Changes
 
 We encourage all contributors to commit messages following [Commit Message Convention](/.github/COMMIT_CONVENTION.md).
 
-### Applying License
+## Applying License
 
 We require a CLA (Contributor License Agreement). This is a one-time process. Please click this [link](https://cla-assistant.io/nocodb/nocodb) to agree to the CLA for nocodb/nocodb. 
 

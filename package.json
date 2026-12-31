@@ -234,8 +234,7 @@
       "@modelcontextprotocol/server>zod": "^4.6.6"
     },
     "patchedDependencies": {
-      "splitpanes@3.1.5": "packages/nc-gui/.patches/splitpanes@3.1.5.patch",
-      "@react-email/preview-server@5.2.10": "packages/nocodb/.patches/@react-email__preview-server@5.2.10.patch"
+      "splitpanes@3.1.5": "packages/nc-gui/.patches/splitpanes@3.1.5.patch"
     },
     "onlyBuiltDependencies": [
       "@biomejs/biome",

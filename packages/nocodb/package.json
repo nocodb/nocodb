@@ -213,7 +213,6 @@
     "@nestjs/schematics": "^10.2.3",
     "@nestjs/testing": "^10.4.15",
     "@nestjsplus/dyn-schematics": "^1.0.12",
-    "@react-email/preview-server": "5.2.10",
     "@rspack/cli": "^2.0.6",
     "@rspack/core": "^2.0.6",
     "@swc-node/register": "^1.10.10",

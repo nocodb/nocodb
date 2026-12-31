@@ -620,7 +620,7 @@ export const formulas: Record<string, FormulaMeta> = {
     syntax: 'DAY(date | datetime)',
     description: 'Extract day from a date field (1-31)',
     examples: ['DAY({column1})'],
-    returnType: FormulaDataTypes.STRING,
+    returnType: FormulaDataTypes.NUMERIC,
   },
   MONTH: {
     docsUrl: `${API_DOC_PREFIX}/field-types/formula/date-functions#month`,
@@ -632,7 +632,7 @@ export const formulas: Record<string, FormulaMeta> = {
     syntax: 'MONTH(date | datetime)',
     description: 'Extract month from a date field (1-12)',
     examples: ['MONTH({column1})'],
-    returnType: FormulaDataTypes.STRING,
+    returnType: FormulaDataTypes.NUMERIC,
   },
   YEAR: {
     docsUrl: `${API_DOC_PREFIX}/field-types/formula/date-functions#year`,
@@ -644,7 +644,7 @@ export const formulas: Record<string, FormulaMeta> = {
     syntax: 'YEAR(date | datetime)',
     description: 'Extract year from a date field',
     examples: ['YEAR({column1})'],
-    returnType: FormulaDataTypes.STRING,
+    returnType: FormulaDataTypes.NUMERIC,
   },
   HOUR: {
     docsUrl: `${API_DOC_PREFIX}/field-types/formula/date-functions#hour`,
@@ -656,7 +656,7 @@ export const formulas: Record<string, FormulaMeta> = {
     syntax: 'HOUR(time | datetime)',
     description: 'Extract hour from a time field (0-23)',
     examples: ['HOUR({column1})'],
-    returnType: FormulaDataTypes.STRING,
+    returnType: FormulaDataTypes.NUMERIC,
   },
   DATETIME_DIFF: {
     docsUrl: `${API_DOC_PREFIX}/field-types/formula/date-functions#datetime_diff`,

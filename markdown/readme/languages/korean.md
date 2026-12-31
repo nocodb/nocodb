@@ -158,11 +158,11 @@ docker run -d \
 - **권한.** 역할에 더해 테이블·필드·행 수준 권한을 설정할 수 있습니다.
 - **SSO와 감사 로그.** 싱글 사인온, 그리고 누가 무엇을 했는지 남는 로그.
 
-### 모바일 앱 (출시 예정)
+### 모바일 앱
 
-NocoDB가 곧 iOS와 Android로 찾아옵니다. 모든 뷰, 모든 레코드, 그리고 NocoAI를 내 손안에서. NocoDB Cloud에서도, 자체 서버에서도 사용할 수 있습니다.
+이제 [iOS](https://apps.apple.com/app/nocodb/id6845404260)와 [Android](https://play.google.com/store/apps/details?id=com.nocodb.app)에서 NocoDB를 만나보세요. 모든 뷰와 모든 레코드를 내 손안에서. NocoDB Cloud에서도, 자체 서버에서도 사용할 수 있습니다.
 
-<img src="../assets/mobile.png" alt="휴대폰 두 대에 표시된 NocoDB. 칸반 보드와 그리드 뷰가 보입니다. iOS와 Android 출시 예정." width="720">
+<img src="../assets/mobile.png" alt="휴대폰 다섯 대에 표시된 NocoDB. 캘린더, 칸반 보드, 대시보드, 레코드, 갤러리가 보입니다. iOS와 Android에서 사용 가능." width="720">
 
 # 기여하기
 

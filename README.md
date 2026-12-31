@@ -177,11 +177,11 @@ For more installation methods such as Docker Compose, Kubernetes and Helm, pleas
 - **Permissions.** Table, field and row-level permissions on top of roles.
 - **SSO and audit logs.** Single sign-on, and a log of who did what.
 
-### Mobile apps (coming soon)
+### Mobile apps
 
-NocoDB is coming soon to iOS and Android: every view, every record and NocoAI in your pocket, on NocoDB Cloud or your own server.
+NocoDB is available on [iOS](https://apps.apple.com/app/nocodb/id6845404260) and [Android](https://play.google.com/store/apps/details?id=com.nocodb.app): every view and every record in your pocket, on NocoDB Cloud or your own server.
 
-<img src="markdown/readme/assets/mobile.png" alt="NocoDB on two phones, showing a kanban board and a grid view. Coming soon to iOS and Android." width="720">
+<img src="markdown/readme/assets/mobile.png" alt="NocoDB on five phones, showing a calendar, a kanban board, a dashboard, a record and a gallery. Available on iOS and Android." width="720">
 
 # Contributing
 

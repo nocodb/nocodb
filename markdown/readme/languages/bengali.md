@@ -158,11 +158,11 @@ docker run -d \
 - **পারমিশন।** রোলের ওপর টেবিল, ফিল্ড ও রো-লেভেল পারমিশন।
 - **SSO ও অডিট লগ।** সিঙ্গেল সাইন-অন, আর কে কী করেছে তার লগ।
 
-### মোবাইল অ্যাপ (শিগগিরই আসছে)
+### মোবাইল অ্যাপ
 
-NocoDB শিগগিরই আসছে iOS ও Android-এ: প্রতিটি ভিউ, প্রতিটি রেকর্ড আর NocoAI আপনার পকেটে, NocoDB Cloud-এ কিংবা আপনার নিজের সার্ভারে।
+NocoDB এখন [iOS](https://apps.apple.com/app/nocodb/id6845404260) ও [Android](https://play.google.com/store/apps/details?id=com.nocodb.app)-এ পাওয়া যাচ্ছে: প্রতিটি ভিউ আর প্রতিটি রেকর্ড আপনার পকেটে, NocoDB Cloud-এ কিংবা আপনার নিজের সার্ভারে।
 
-<img src="../assets/mobile.png" alt="দুটি ফোনে NocoDB, একটিতে kanban বোর্ড আর অন্যটিতে গ্রিড ভিউ। শিগগিরই আসছে iOS ও Android-এ।" width="720">
+<img src="../assets/mobile.png" alt="পাঁচটি ফোনে NocoDB: ক্যালেন্ডার, kanban বোর্ড, ড্যাশবোর্ড, রেকর্ড ও গ্যালারি। iOS ও Android-এ পাওয়া যাচ্ছে।" width="720">
 
 # কন্ট্রিবিউট করুন
 

@@ -158,11 +158,11 @@ docker run -d \
 - **Phân quyền.** Phân quyền ở cấp bảng, trường và hàng, bổ sung cho các vai trò.
 - **SSO và nhật ký kiểm toán.** Đăng nhập một lần, cùng nhật ký ghi lại ai đã làm gì.
 
-### Ứng dụng di động (sắp ra mắt)
+### Ứng dụng di động
 
-NocoDB sắp có mặt trên iOS và Android: mọi chế độ xem, mọi bản ghi và NocoAI nằm gọn trong túi bạn, trên NocoDB Cloud hoặc máy chủ của riêng bạn.
+NocoDB đã có mặt trên [iOS](https://apps.apple.com/app/nocodb/id6845404260) và [Android](https://play.google.com/store/apps/details?id=com.nocodb.app): mọi chế độ xem và mọi bản ghi nằm gọn trong túi bạn, trên NocoDB Cloud hoặc máy chủ của riêng bạn.
 
-<img src="../assets/mobile.png" alt="NocoDB trên hai chiếc điện thoại, hiển thị một bảng kanban và một chế độ xem dạng lưới. Sắp ra mắt trên iOS và Android." width="720">
+<img src="../assets/mobile.png" alt="NocoDB trên năm chiếc điện thoại, hiển thị lịch, bảng kanban, dashboard, bản ghi và thư viện ảnh. Đã có trên iOS và Android." width="720">
 
 # Đóng góp
 

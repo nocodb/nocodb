@@ -158,11 +158,11 @@ Untuk metode instalasi lainnya, silakan lihat [dokumentasi kami](https://nocodb.
 - **Izin akses.** Izin akses tingkat tabel, kolom, dan baris di atas peran.
 - **SSO dan log audit.** Single sign-on, serta log tentang siapa melakukan apa.
 
-### Aplikasi mobile (segera hadir)
+### Aplikasi mobile
 
-NocoDB segera hadir di iOS dan Android: setiap tampilan, setiap record, dan NocoAI dalam genggaman Anda, di NocoDB Cloud maupun di server Anda sendiri.
+NocoDB tersedia di [iOS](https://apps.apple.com/app/nocodb/id6845404260) dan [Android](https://play.google.com/store/apps/details?id=com.nocodb.app): setiap tampilan dan setiap record dalam genggaman Anda, di NocoDB Cloud maupun di server Anda sendiri.
 
-<img src="../assets/mobile.png" alt="NocoDB di dua ponsel, menampilkan papan kanban dan tampilan grid. Segera hadir di iOS dan Android." width="720">
+<img src="../assets/mobile.png" alt="NocoDB di lima ponsel, menampilkan kalender, papan kanban, dashboard, record, dan galeri. Tersedia di iOS dan Android." width="720">
 
 # Berkontribusi
 

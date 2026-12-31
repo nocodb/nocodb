@@ -158,11 +158,11 @@ Meer installatiemethoden vind je in [onze documentatie](https://nocodb.com/docs/
 - **Rechten.** Rechten op tabel-, veld- en rijniveau, boven op de rollen.
 - **SSO en auditlogs.** Single sign-on, en een logboek van wie wat heeft gedaan.
 
-### Mobiele apps (binnenkort)
+### Mobiele apps
 
-NocoDB komt binnenkort naar iOS en Android: elke weergave, elk record en NocoAI op zak, op NocoDB Cloud of op je eigen server.
+NocoDB is beschikbaar voor [iOS](https://apps.apple.com/app/nocodb/id6845404260) en [Android](https://play.google.com/store/apps/details?id=com.nocodb.app): elke weergave en elk record op zak, op NocoDB Cloud of op je eigen server.
 
-<img src="../assets/mobile.png" alt="NocoDB op twee telefoons, met een kanbanbord en een rasterweergave. Binnenkort op iOS en Android." width="720">
+<img src="../assets/mobile.png" alt="NocoDB op vijf telefoons, met een kalender, een kanbanbord, een dashboard, een record en een galerij. Beschikbaar voor iOS en Android." width="720">
 
 # Bijdragen
 

@@ -158,11 +158,11 @@ docker run -d \
 - **权限。** 在角色之上提供表级、字段级和行级权限。
 - **SSO 和审计日志。** 单点登录，以及记录谁做了什么的日志。
 
-### 移动应用（即将推出）
+### 移动应用
 
-NocoDB 即将登陆 iOS 和 Android：所有视图、所有记录和 NocoAI 尽在掌中，NocoDB Cloud 和自有服务器均可使用。
+NocoDB 现已登陆 [iOS](https://apps.apple.com/app/nocodb/id6845404260) 和 [Android](https://play.google.com/store/apps/details?id=com.nocodb.app)：所有视图和所有记录尽在掌中，NocoDB Cloud 和自有服务器均可使用。
 
-<img src="../assets/mobile.png" alt="两部手机上的 NocoDB，分别显示看板和表格视图。即将登陆 iOS 和 Android。" width="720">
+<img src="../assets/mobile.png" alt="五部手机上的 NocoDB，分别显示日历、看板、仪表盘、记录和画廊。现已登陆 iOS 和 Android。" width="720">
 
 # 参与贡献
 

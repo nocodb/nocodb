@@ -158,11 +158,11 @@ Para conocer más métodos de instalación, consulta [nuestra documentación](ht
 - **Permisos.** Permisos a nivel de tabla, campo y fila, además de los roles.
 - **SSO y registros de auditoría.** Inicio de sesión único, y un registro de quién hizo qué.
 
-### Aplicaciones móviles (próximamente)
+### Aplicaciones móviles
 
-NocoDB llegará pronto a iOS y Android: todas las vistas, todos los registros y NocoAI en tu bolsillo, en NocoDB Cloud o en tu propio servidor.
+NocoDB está disponible en [iOS](https://apps.apple.com/app/nocodb/id6845404260) y [Android](https://play.google.com/store/apps/details?id=com.nocodb.app): todas las vistas y todos los registros en tu bolsillo, en NocoDB Cloud o en tu propio servidor.
 
-<img src="../assets/mobile.png" alt="NocoDB en dos teléfonos, con un tablero kanban y una vista de cuadrícula. Próximamente en iOS y Android." width="720">
+<img src="../assets/mobile.png" alt="NocoDB en cinco teléfonos, con un calendario, un tablero kanban, un panel, un registro y una galería. Disponible en iOS y Android." width="720">
 
 # Cómo contribuir
 

@@ -389,7 +389,8 @@ const sqlite3 = {
         sql = `CAST((JULIANDAY(${datetime_expr1}) - JULIANDAY(${datetime_expr2})) / 7 AS INTEGER)`;
         break;
       case 'months':
-      case 'quarters': {
+      case 'quarters':
+      case 'years': {
         const completeMonths = `CASE
                 WHEN (JULIANDAY(${datetime_expr2}) < JULIANDAY(${datetime_expr1})) THEN
                 (
@@ -405,31 +406,10 @@ const sqlite3 = {
                 )
                 WHEN (JULIANDAY(${datetime_expr2}) = JULIANDAY(${datetime_expr1})) THEN 0
               END`;
-        sql =
-          unit === 'quarters'
-            ? `CAST((${completeMonths}) / 3 AS INTEGER)`
-            : completeMonths;
+        const monthsPerUnit = { months: 1, quarters: 3, years: 12 }[unit];
+        sql = `CAST((${completeMonths}) / ${monthsPerUnit} AS INTEGER)`;
         break;
       }
-      case 'years':
-        sql = `CASE
-                WHEN (${datetime_expr2} < ${datetime_expr1}) THEN
-                (
-                  (strftime('%Y', ${datetime_expr1}) - strftime('%Y', ${datetime_expr2}))
-                  - (strftime('%m', ${datetime_expr1}) < strftime('%m', ${datetime_expr2})
-                  OR (strftime('%m', ${datetime_expr1}) = strftime('%m', ${datetime_expr2})
-                  AND strftime('%d', ${datetime_expr1}) < strftime('%d', ${datetime_expr2})))
-                )
-                WHEN (${datetime_expr2} > ${datetime_expr1}) THEN
-                -1 * (
-                  (strftime('%Y', ${datetime_expr2}) - strftime('%Y', ${datetime_expr1}))
-                  - (strftime('%m', ${datetime_expr2}) < strftime('%m', ${datetime_expr1})
-                  OR (strftime('%m', ${datetime_expr2}) = strftime('%m', ${datetime_expr1})
-                  AND strftime('%d', ${datetime_expr2}) < strftime('%d', ${datetime_expr1})))
-                )
-                WHEN (${datetime_expr2} = ${datetime_expr1}) THEN 0
-              END`;
-        break;
       case 'days':
         // complete days, as weeks above
         sql = `CAST(JULIANDAY(${datetime_expr1}) - JULIANDAY(${datetime_expr2}) AS INTEGER)`;

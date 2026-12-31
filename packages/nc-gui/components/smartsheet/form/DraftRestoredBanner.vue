@@ -114,7 +114,7 @@ function close() {
   min-width: 0;
   font-size: 13px;
   line-height: 1.4;
-  font-weight: 500;
+  font-weight: 400;
   color: var(--nc-content-gray);
   letter-spacing: -0.005em;
   overflow: hidden;
@@ -131,7 +131,7 @@ function close() {
   border-radius: 4px;
   font: inherit;
   font-size: 13px;
-  font-weight: 500;
+  font-weight: 400;
   color: var(--nc-content-brand);
   cursor: pointer;
   transition: background-color 120ms ease, color 120ms ease;

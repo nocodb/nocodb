@@ -66,7 +66,7 @@ useEventListener(document, 'keydown', (e: KeyboardEvent) => {
 
 <template>
   <div
-    class="nc-cell-comments-popover flex flex-col w-[380px] max-h-[min(440px,70vh)] rounded-xl border-1 border-nc-border-gray-medium bg-nc-bg-elevated shadow-lg overflow-hidden"
+    class="nc-cell-comments-popover flex flex-col w-[380px] max-h-[min(440px,70vh)] rounded-xl border-1 border-nc-border-gray-medium bg-nc-bg-elevated shadow-overlay overflow-hidden"
     role="dialog"
     :aria-label="$t('activity.cellComments.title', { field: column.title })"
     data-testid="nc-cell-comments-popover"

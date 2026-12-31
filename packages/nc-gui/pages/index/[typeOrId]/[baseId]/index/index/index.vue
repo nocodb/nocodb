@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { UploadChangeParam, UploadFile } from 'ant-design-vue'
+import type { UploadChangeParam, UploadFile } from '~/utils/uploadUtils'
 import type { SourceType } from 'nocodb-sdk'
 
 const router = useRouter()

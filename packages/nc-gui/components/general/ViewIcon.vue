@@ -24,13 +24,13 @@ const viewMeta = toRef(props, 'meta')
     class="nc-view-icon group-hover"
     :style="{
       color: !props.ignoreColor ? viewIcons[viewMeta.type]?.color : undefined,
-      fontWeight: 500,
+      fontWeight: 400,
     }"
   />
 </template>
 
 <style>
 .nc-view-icon {
-  font-size: 1.05rem;
+  font-size: 16px;
 }
 </style>

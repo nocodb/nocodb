@@ -71,7 +71,12 @@ const onTextInput = (e: Event) => {
       :class="{ 'pointer-events-none opacity-50': disabled }"
       @click.stop="openColorPicker(isValidHex ? vModel : '#FFFFFF')"
     >
-      <div v-if="isValidHex" :class="shapeClass" :style="{ backgroundColor: vModel }" class="w-4 h-4 border-1 border-gray-300" />
+      <div
+        v-if="isValidHex"
+        :class="shapeClass"
+        :style="{ backgroundColor: vModel }"
+        class="w-4 h-4 border-1 border-nc-border-gray-dark"
+      />
       <component :is="iconMap.palette" v-else class="w-4 h-4 text-nc-content-gray-muted" />
     </div>
 
@@ -81,19 +86,14 @@ const onTextInput = (e: Event) => {
       :disabled="disabled"
       type="text"
       placeholder="#FFFFFF"
-      class="flex-1 h-full bg-transparent border-none !focus:(border-none outline-none ring-transparent) text-sm font-mono nc-cell-field !pl-0"
+      class="flex-1 h-full bg-transparent border-none focus:!border-none focus:!outline-none focus:!ring-transparent text-sm font-mono nc-cell-field !pl-0"
       @input="onTextInput"
       @keydown.stop
       @mousedown.stop
     />
 
     <!-- Color Picker Dropdown -->
-    <NcDropdown
-      v-model:visible="isOpen"
-      :auto-close="false"
-      use-backdrop
-      overlay-class-name="nc-colour-picker-dropdown !rounded-xl"
-    >
+    <NcDropdown v-model:visible="isOpen" :auto-close="false" use-backdrop overlay-class-name="nc-colour-picker-dropdown">
       <div class="sr-only w-5 h-5"></div>
       <template #overlay>
         <div>

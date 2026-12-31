@@ -29,10 +29,10 @@ function formatExample(format: string) {
 </script>
 
 <template>
-  <a-form-item :label="$t('labels.dateFormat')">
+  <NcFormItem :label="$t('labels.dateFormat')">
     <NcTooltip :disabled="!isSystem" placement="right" class="w-full">
       <template #title>{{ $t('labels.fieldEditor.systemFieldLocked') }}</template>
-      <a-select
+      <NcSelectBase
         v-model:value="vModel.meta.date_format"
         :disabled="isSystem"
         show-search
@@ -42,7 +42,7 @@ function formatExample(format: string) {
         <template #suffixIcon>
           <GeneralIcon icon="arrowDown" class="text-nc-content-gray-subtle" />
         </template>
-        <a-select-option v-for="(format, i) of allDateFormats" :key="i" :value="format">
+        <NcSelectOption v-for="(format, i) of allDateFormats" :key="i" :value="format">
           <div class="w-full flex items-center gap-2">
             <span class="nc-check-gutter flex-none w-4 h-4 flex items-center justify-center">
               <component
@@ -55,16 +55,16 @@ function formatExample(format: string) {
             <span class="nc-date-example flex-1 min-w-0 truncate text-nc-content-gray">{{ formatExample(format) }}</span>
             <span class="nc-format-token flex-none">{{ format }}</span>
           </div>
-        </a-select-option>
+        </NcSelectOption>
         <template #dropdownRender="{ menuNode: menu }">
           <div class="px-3 pt-2 pb-1 text-nc-content-gray-muted text-captionSm">
             {{ $t('labels.pickDateFormat') }}
           </div>
           <component :is="menu" />
         </template>
-      </a-select>
+      </NcSelectBase>
     </NcTooltip>
-  </a-form-item>
+  </NcFormItem>
 </template>
 
 <style lang="scss" scoped>

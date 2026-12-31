@@ -35,7 +35,7 @@ function onClick() {
   <NcButton
     v-if="isEnabled"
     size="small"
-    class="!hover:(bg-nc-bg-default text-nc-content-brand) !h-7 !text-small"
+    class="hover:!bg-nc-bg-default hover:!text-nc-content-brand !h-7 !text-small"
     type="secondary"
     data-testid="nc-link-record-create-btn"
     @click="onClick"

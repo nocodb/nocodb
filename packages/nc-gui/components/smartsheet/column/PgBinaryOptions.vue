@@ -19,19 +19,19 @@ vModel.value.meta = {
 </script>
 
 <template>
-  <a-row class="my-2" :gutter="8">
-    <a-col :span="24">
-      <a-form-item v-bind="validateInfos['meta.format']" :label="$t('labels.binaryEncodingFormat')">
-        <a-select
+  <NcRow class="my-2" :gutter="8">
+    <NcCol :span="24">
+      <NcFormItem v-bind="validateInfos['meta.format']" :label="$t('labels.binaryEncodingFormat')">
+        <NcSelectBase
           v-model:value="vModel.meta.format"
           dropdown-class-name="nc-field-editor-menu"
           :placeholder="$t('labels.binaryEncodingFormat')"
           class="!w-full nc-link-singular"
         >
-          <a-select-option value="escape">{{ $t('general.escape') }}</a-select-option>
-          <a-select-option value="hex">{{ $t('general.hex') }}</a-select-option>
-        </a-select>
-      </a-form-item>
-    </a-col>
-  </a-row>
+          <NcSelectOption value="escape">{{ $t('general.escape') }}</NcSelectOption>
+          <NcSelectOption value="hex">{{ $t('general.hex') }}</NcSelectOption>
+        </NcSelectBase>
+      </NcFormItem>
+    </NcCol>
+  </NcRow>
 </template>

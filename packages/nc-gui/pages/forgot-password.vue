@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { RuleObject } from 'ant-design-vue/es/form'
+import type { RuleObject } from '~/utils/formRules'
 
 definePageMeta({
   requiresAuth: false,
@@ -82,21 +82,21 @@ function resetError() {
       :subtitle="$t('labels.auth.forgotSubtitle')"
       :loading="isLoading"
     >
-      <a-form ref="formValidator" layout="vertical" :model="form" no-style @finish="resetPassword">
-        <a-form-item :label="$t('labels.auth.email')" name="email" :rules="formRules.email">
-          <a-input
+      <NcForm ref="formValidator" layout="vertical" :model="form" no-style @finish="resetPassword">
+        <NcFormItem :label="$t('labels.auth.email')" name="email" :rules="formRules.email">
+          <NcInput
             v-model:value="form.email"
             type="email"
             autocomplete="email"
             :placeholder="$t('labels.auth.emailPlaceholder')"
             @focus="resetError"
           />
-        </a-form-item>
+        </NcFormItem>
 
         <AuthSubmitButton html-type="submit" :error="error" :loading="isLoading">
           {{ $t('labels.auth.sendResetLink') }}
         </AuthSubmitButton>
-      </a-form>
+      </NcForm>
 
       <template #footer>
         <NuxtLink class="nc-auth-link" :to="{ path: '/signin', query: route.query }">{{

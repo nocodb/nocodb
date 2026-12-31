@@ -305,7 +305,7 @@ watch(
     </div>
 
     <div v-else-if="isProjectsLoaded && !isProjectsLoading && !basesList.length" class="nc-treeview-empty-state">
-      <a-empty :image="Empty.PRESENTED_IMAGE_SIMPLE" :description="$t('activity.noBasesFound')" class="!mb-1" />
+      <NcEmpty :description="$t('activity.noBasesFound')" class="!mb-1" />
 
       <WorkspaceCreateProjectBtn type="primary">
         <div class="flex items-center gap-1.5">

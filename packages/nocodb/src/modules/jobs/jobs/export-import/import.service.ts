@@ -2,6 +2,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import debug from 'debug';
 import {
   isAIPromptCol,
+  isCreatedOrLastModifiedByCol,
   isLinksOrLTAR,
   isLinkV2,
   isRollupFormula,
@@ -254,6 +255,9 @@ export class ImportService {
       attachmentHolder: AttachmentHolder | null;
       // Views the target could not take are left out and counted here.
       skippedViews?: SkippedViews;
+      // Set when the webhooks come from another instance: each is checked like
+      // one saved here, and a refused one is reported, not created.
+      onHookRefused?: (title: string, reason: string) => void;
     },
   ) {
     const targetContext = param.targetContext ?? context;
@@ -433,6 +437,7 @@ export class ImportService {
     }
 
     // create hooks
+    const pendingHookFields: { hook: Hook; fieldIds: string[] }[] = [];
     for (const data of param.data) {
       if (param.existingModel) break;
       if (!data?.hooks) break;
@@ -442,29 +447,55 @@ export class ImportService {
       const table = tableReferences.get(modelData.id);
 
       for (const hook of hookData) {
-        const { filters, ...rest } = hook;
+        const { filters, only_fields: onlyFields, ...rest } = hook;
 
         const hookData = withoutId({
           ...rest,
         });
+        if (onlyFields) {
+          hookData.trigger_field = true;
+          hookData.trigger_fields = onlyFields
+            .map((id: string) => getIdOrExternalId(id))
+            .filter(Boolean);
+        }
 
-        const hk = await this.hooksService.hookCreate(
-          targetContext,
-          {
-            tableId: table.id,
-            hook: {
-              ...hookData,
-            } as any,
-            req: param.req,
-          },
-          {
-            isTableDuplicate: true,
-          },
-        );
+        let hk: Hook;
+        try {
+          hk = await this.hooksService.hookCreate(
+            targetContext,
+            {
+              tableId: table.id,
+              hook: {
+                ...hookData,
+              } as any,
+              req: param.req,
+            },
+            {
+              isTableDuplicate: true,
+              isFromElsewhere: !!param.onHookRefused,
+            },
+          );
+        } catch (e) {
+          if (!param.onHookRefused || !(e instanceof NcBaseError)) throw e;
+          this.logger.error(e.message, e.stack);
+          param.onHookRefused(hook.title, e.message);
+        }
 
         if (!hk) continue;
 
         idMap.set(hook.id, hk.id);
+
+        // Link and lookup fields are created later in this import.
+        if (
+          onlyFields &&
+          (!hookData.trigger_fields.length ||
+            hookData.trigger_fields.length !== onlyFields.length)
+        ) {
+          pendingHookFields.push({
+            hook: hk,
+            fieldIds: onlyFields,
+          });
+        }
       }
     }
 
@@ -2207,6 +2238,8 @@ export class ImportService {
 
       for (const hook of hookData) {
         const { filters } = hook;
+        // Refused above.
+        if (!getIdOrExternalId(hook.id)) continue;
 
         // create filters
         for (const fl of filters) {
@@ -2245,6 +2278,19 @@ export class ImportService {
     }
 
     elapsedTime(hrTime, 'create link filters', 'importModels');
+
+    for (const { hook, fieldIds } of pendingHookFields) {
+      const trigger_fields = fieldIds
+        .map((id) => getIdOrExternalId(id))
+        .filter(Boolean);
+      await Hook.update(targetContext, hook.id, {
+        version: hook.version,
+        operation: hook.operation,
+        trigger_fields,
+        // Without its fields it would no longer fire for what it was set to.
+        ...(trigger_fields.length ? {} : { active: false }),
+      });
+    }
 
     for (const { commentId, columnId } of pendingCommentColumns) {
       const newColumnId = idMap.get(columnId);
@@ -2569,8 +2615,14 @@ export class ImportService {
       // destination storage. Returns the rewritten attachment array. When
       // omitted (same-domain / migrate), attachment cells are written verbatim.
       rehostAttachment?: (items: any[]) => Promise<any[]>;
-      // Keep the rows' system CreatedTime/LastModifiedTime (snapshots only).
+      // Keep the rows' system CreatedTime/LastModifiedTime (snapshots, migrate).
       keepSystemTimestamps?: boolean;
+      // Keep system CreatedBy/LastModifiedBy: email -> id of the users they may
+      // name here. Anyone else becomes null (migrate only).
+      systemUserIds?: Map<string, string>;
+      // Hold the source stream back while a batch is written, so what is still
+      // unread stays countable in it.
+      pauseSource?: boolean;
     },
   ): Promise<void> {
     const {
@@ -2586,6 +2638,7 @@ export class ImportService {
 
     const dataHashSet: Set<string> = new Set();
     const headers: string[] = [];
+    const systemUserCols = new Set<string>();
     // destination column_names that are Attachment type (for re-hosting)
     const attachmentCols = new Set<string>();
     // SmartText column_name → column, for re-hosting the images in its markdown
@@ -2645,6 +2698,8 @@ export class ImportService {
         }
       }
       if (!attachmentCols.size) return;
+      const queue = new PQueue({ concurrency: 8 });
+      const tasks: Promise<void>[] = [];
       for (const row of rows) {
         for (const colName of attachmentCols) {
           const val = row[colName];
@@ -2656,10 +2711,25 @@ export class ImportService {
             continue;
           }
           if (!Array.isArray(items) || !items.length) continue;
-          const rehosted = await rehostAttachment(items);
-          row[colName] = JSON.stringify(rehosted);
+          tasks.push(
+            queue.add(async () => {
+              row[colName] = JSON.stringify(await rehostAttachment(items));
+            }),
+          );
         }
       }
+      await Promise.all(tasks);
+    };
+
+    // Pausing the parser alone leaves its input flowing into its own queue.
+    const pause = (parser: papaparse.Parser) => {
+      parser.pause();
+      if (param.pauseSource) dataStream.pause();
+    };
+    // The source first: resuming the parser can pause both again.
+    const resume = (parser: papaparse.Parser) => {
+      if (param.pauseSource) dataStream.resume();
+      parser.resume();
     };
 
     return new Promise((resolve, reject) => {
@@ -2669,7 +2739,7 @@ export class ImportService {
         error: (e) => reject(e),
         step: async (results, parser) => {
           if (!headers.length) {
-            parser.pause();
+            pause(parser);
             for (const header of results.data as any) {
               const id = idMap.get(header);
               if (id) {
@@ -2697,6 +2767,13 @@ export class ImportService {
                     }
                   } else {
                     headers.push(col.column_name);
+                    if (
+                      param.systemUserIds &&
+                      col.system &&
+                      isCreatedOrLastModifiedByCol(col)
+                    ) {
+                      systemUserCols.add(col.column_name);
+                    }
                     if (col.uidt === UITypes.Attachment) {
                       attachmentCols.add(col.column_name);
                     } else if (isSmartText(col)) {
@@ -2712,7 +2789,7 @@ export class ImportService {
                 this.debugLog(`id not found (${header})`);
               }
             }
-            parser.resume();
+            resume(parser);
           } else {
             if (results.errors.length === 0) {
               const row = {};
@@ -2728,6 +2805,13 @@ export class ImportService {
                 }
               }
 
+              for (const name of systemUserCols) {
+                row[name] =
+                  param.systemUserIds.get(
+                    String(row[name] ?? '').toLowerCase(),
+                  ) ?? null;
+              }
+
               if (skipDuplicates) {
                 // check if the row already exists
                 const rowHash = hash(row);
@@ -2740,7 +2824,7 @@ export class ImportService {
               }
 
               if (chunk.length >= IMPORT_BATCH_SIZE) {
-                parser.pause();
+                pause(parser);
                 try {
                   await rehostChunkAttachments(chunk);
                   await dropAttachments(chunk);
@@ -2765,6 +2849,7 @@ export class ImportService {
                     // pass here; dropAttachments checks them against the holder
                     skipAttachmentOwnershipCheck: true,
                     keepSystemTimestamps: param.keepSystemTimestamps,
+                    keepSystemUsers: !!param.systemUserIds,
                     skipPayloadLimit: true,
                   });
                 } catch (e) {
@@ -2774,7 +2859,7 @@ export class ImportService {
                   return;
                 }
                 chunk = [];
-                parser.resume();
+                resume(parser);
               }
             }
           }
@@ -2802,6 +2887,7 @@ export class ImportService {
                 // see the chunked insert above
                 skipAttachmentOwnershipCheck: true,
                 keepSystemTimestamps: param.keepSystemTimestamps,
+                keepSystemUsers: !!param.systemUserIds,
                 skipPayloadLimit: true,
               });
             } catch (e) {
@@ -2867,6 +2953,7 @@ export class ImportService {
       destProject: Base;
       destBase: Source;
       handledLinks: string[];
+      pauseSource?: boolean;
     },
   ): Promise<string[]> {
     const { idMap, linkStream, destBase, destProject, handledLinks } = param;
@@ -2914,6 +3001,17 @@ export class ImportService {
     const mmColumns: Record<string, Column> = {};
     const mmParentChild: any = {};
 
+    // Pausing the parser alone leaves its input flowing into its own queue.
+    const pause = (parser: papaparse.Parser) => {
+      parser.pause();
+      if (param.pauseSource) linkStream.pause();
+    };
+    // The source first: resuming the parser can pause both again.
+    const resume = (parser: papaparse.Parser) => {
+      if (param.pauseSource) linkStream.resume();
+      parser.resume();
+    };
+
     return new Promise((resolve, reject) => {
       papaparse.parse<string[]>(linkStream, {
         error: (e) => reject(e),
@@ -2951,7 +3049,7 @@ export class ImportService {
                   });
 
                   if (lChunks[mmModelId].length >= IMPORT_BATCH_SIZE) {
-                    parser.pause();
+                    pause(parser);
                     try {
                       await insertChunks();
                     } catch (e) {
@@ -2959,11 +3057,11 @@ export class ImportService {
                       reject(e);
                       return;
                     }
-                    parser.resume();
+                    resume(parser);
                   }
                 } else {
                   // get column for the first time
-                  parser.pause();
+                  pause(parser);
 
                   try {
                     await insertChunks();
@@ -3009,7 +3107,7 @@ export class ImportService {
                     this.debugLog(`column not found (${columnId})`);
                   }
 
-                  parser.resume();
+                  resume(parser);
                 }
               }
             }

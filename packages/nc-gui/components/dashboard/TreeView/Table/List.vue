@@ -263,7 +263,7 @@ const filteredAvailableTables = computed(() => {
         class="py-0.5 text-nc-content-gray-muted font-normal"
         :class="{
           'nc-project-home-section-item': !nested,
-          'ml-9 xs:(ml-9.75)': nested,
+          'ml-9 xs:ml-9.75': nested,
         }"
       >
         {{

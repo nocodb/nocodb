@@ -185,7 +185,7 @@ watch(isOpen, (open) => {
         is-multi-select
         option-value-key="email"
         option-label-key="email"
-        :item-height="48"
+        :item-height="44"
         :close-on-select="false"
         show-search-always
         :search-input-placeholder="$t('placeholder.findBaseCollaborator')"
@@ -201,7 +201,7 @@ watch(isOpen, (open) => {
               :disabled="disabled"
               placement="right"
               size="xsmall"
-              content-wrapper-class="flex-1 min-w-0 !pl-0"
+              content-wrapper-class="flex-1 min-w-0 !ps-0"
               @change="(val: boolean) => toggle(option.email, val)"
             >
               <NcUserInfo :user="(option as UserType)" :disabled="disabled" />

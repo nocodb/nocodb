@@ -40,7 +40,7 @@ async function onSubmit(
 </script>
 
 <template>
-  <a-form
+  <NcForm
     v-model="formState"
     no-style
     name="column-create-or-edit"
@@ -55,5 +55,5 @@ async function onSubmit(
       :is-new-stack="isNewStack"
       @save-changes="onSubmit"
     />
-  </a-form>
+  </NcForm>
 </template>

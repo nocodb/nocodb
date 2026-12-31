@@ -44,6 +44,7 @@ import { GlobalGuard } from '~/guards/global/global.guard';
 import { UtilsService } from '~/services/utils.service';
 import { Acl } from '~/middlewares/extract-ids/extract-ids.middleware';
 import { MetaApiLimiterGuard } from '~/guards/meta-api-limiter.guard';
+import { VoiceSessionLimiterGuard } from '~/guards/voice-session-limiter.guard';
 import { PublicApiLimiterGuard } from '~/guards/public-api-limiter.guard';
 import { TelemetryService } from '~/services/telemetry.service';
 import { NcRequest } from '~/interface/config';
@@ -286,6 +287,18 @@ export class UtilsController {
   @Get('/api/v2/cloud-features')
   async cloudFeatures(@Request() req: NcRequest) {
     return await this.utilsService.cloudFeatures(req);
+  }
+
+  @UseGuards(MetaApiLimiterGuard, GlobalGuard, VoiceSessionLimiterGuard)
+  @Post('/api/v2/meta/voice-session')
+  @Acl('voiceSessionCreate', {
+    scope: 'org',
+    blockApiTokenAccess: true,
+    blockOAuthTokenAccess: true,
+  })
+  @HttpCode(200)
+  async voiceSession() {
+    return await this.utilsService.voiceSession();
   }
 
   @UseGuards(PublicApiLimiterGuard)

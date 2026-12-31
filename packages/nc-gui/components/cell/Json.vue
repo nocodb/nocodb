@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { defineAsyncComponent } from 'vue'
-import NcModal from '../nc/Modal.vue'
+import NcModal from 'nc-ui/Modal.vue'
 
 const props = defineProps<Props>()
 
@@ -318,7 +318,7 @@ onUnmounted(() => {
           <MonacoEditor
             ref="inputWrapperRef"
             :model-value="localValue ?? null"
-            class="min-w-full w-[40rem] resize overflow-auto expanded-editor"
+            class="min-w-full !w-[40rem] resize overflow-auto expanded-editor"
             :hide-minimap="true"
             :disable-deep-compare="true"
             :auto-focus="true"
@@ -326,6 +326,7 @@ onUnmounted(() => {
             :monaco-config="{
               wordWrap: 'on',
               wrappingStrategy: 'advanced',
+              padding: { top: 8, bottom: 8 },
             }"
             @update:model-value="localValue = $event"
             @keydown.enter.stop
@@ -333,7 +334,7 @@ onUnmounted(() => {
           />
         </template>
         <template #fallback>
-          <MonacoLoading class="min-w-full w-[40rem] expanded-editor" />
+          <MonacoLoading class="min-w-full !w-[40rem] expanded-editor" />
         </template>
       </Suspense>
 
@@ -362,7 +363,13 @@ onUnmounted(() => {
   height: min(600px, 80vh);
   min-height: 300px;
   max-height: 85vh;
-  max-width: 90vw;
+  // The dialog keeps 16px outside and 16px inside on both sides
+  max-width: min(90vw, calc(100vw - 4rem));
+  @apply border-1 border-nc-border-gray-medium rounded-lg;
+
+  &:focus-within {
+    @apply border-nc-border-brand shadow-selected;
+  }
 }
 </style>
 

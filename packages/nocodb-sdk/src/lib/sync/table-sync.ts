@@ -101,6 +101,10 @@ export interface TableSyncType {
 
   sync_job_id: string | null;
 
+  /** Populated by API responses: stopped because a source share password
+   *  changed, and the new one has to be entered. */
+  needs_reconnect?: boolean;
+
   created_at: string;
   updated_at: string;
   created_by: string | null;
@@ -108,4 +112,19 @@ export interface TableSyncType {
 
   /** Populated by API responses; not a persisted column. */
   mappings?: TableSyncMappingType[];
+}
+
+/** A source view whose share password changed since the sync was authorised. */
+export interface TableSyncReconnectViewType {
+  view_id: string;
+  view_title: string;
+  table_title: string;
+  /** false when the password was removed. */
+  has_password: boolean;
+}
+
+/** Syncs reading a source view, counted only. */
+export interface TableSyncViewUsageType {
+  total: number;
+  paste: number;
 }

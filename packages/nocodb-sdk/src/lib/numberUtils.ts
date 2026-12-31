@@ -1,5 +1,6 @@
 import type { ColumnType } from '~/lib/Api';
 import { parseProp, roundUpToPrecision } from '~/lib/helperFunctions';
+import { getNumberFormat } from '~/lib/numberFormat';
 
 export const numberize = (value?: string | number) => {
   if (value === undefined || value === null) {
@@ -48,7 +49,7 @@ export const getCurrencyValue = (
       currencyMeta.precision ?? 2
     );
 
-    return new Intl.NumberFormat(currencyMeta.currency_locale || 'en-US', {
+    return getNumberFormat(currencyMeta.currency_locale || 'en-US', {
       style: 'currency',
       currency: currencyMeta.currency_code || 'USD',
       minimumFractionDigits: currencyMeta.precision ?? 2,

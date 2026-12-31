@@ -19,7 +19,7 @@ const badge = computed(() => {
   <NcBadge
     :border="false"
     :color="badge.color"
-    class="flex-none flex items-center gap-1 text-[10px] leading-[14px] !h-[18px] font-semibold"
+    class="flex-none flex items-center gap-1 text-[11px] leading-[14px] !h-[18px] font-semibold"
     :class="{
       'text-nc-content-green-dark dark:!bg-nc-bg-green-light': seatType === 'full',
       'text-nc-content-blue-dark': seatType === 'app',

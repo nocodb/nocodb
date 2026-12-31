@@ -1,5 +1,9 @@
 <script lang="ts" setup>
+import { withUtm } from 'nocodb-sdk'
+
 const { isWhiteLabelled, faviconUrl, productName, config } = useBranding()
+
+const isPublic = inject(IsPublicInj, ref(false))
 
 // When white-labelled, clicking the footer goes to the configured footer URL
 // (if any) instead of nocodb.com — most on-prem deployments will leave this
@@ -10,7 +14,20 @@ const onClick = () => {
     if (url) openLink(url)
     return
   }
-  openLink('https://www.nocodb.com')
+
+  // The form builder shows this footer too: there it is the owner's click, not a referral.
+  if (!isPublic.value) {
+    openLink(selfHostedLink('https://www.nocodb.com', 'powered_by', 'form_builder'))
+    return
+  }
+
+  openLink(
+    withUtm('https://www.nocodb.com', {
+      source: 'shared_form',
+      medium: 'referral',
+      campaign: 'powered_by',
+    }),
+  )
 }
 </script>
 

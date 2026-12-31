@@ -152,8 +152,8 @@ function openComposableModal(type: ConfirmType) {
         </div>
       </template>
       <div class="flex flex-col gap-3 py-4">
-        <a-input class="nc-input-sm nc-input-shadow" placeholder="Table name" />
-        <a-textarea class="nc-input-sm nc-input-shadow" :rows="3" placeholder="Description (optional)" />
+        <NcInput class="nc-input-sm nc-input-shadow" placeholder="Table name" />
+        <NcTextarea class="nc-input-sm nc-input-shadow" :rows="3" placeholder="Description (optional)" />
         <div class="flex justify-end gap-2">
           <NcButton size="small" type="secondary" @click="isModalOpen = false">Cancel</NcButton>
           <NcButton size="small" @click="isModalOpen = false">Create table</NcButton>
@@ -179,7 +179,7 @@ function openComposableModal(type: ConfirmType) {
       </template>
       <div class="pt-2 flex flex-col gap-3">
         <div class="text-caption text-nc-content-gray-subtle">{{ activeDrawer.label }}</div>
-        <a-input class="nc-input-sm nc-input-shadow" value="Spring launch campaign" />
+        <NcInput class="nc-input-sm nc-input-shadow" value="Spring launch campaign" />
         <NcButton size="small" @click="isDrawerOpen = false">Close</NcButton>
       </div>
     </NcDrawer>

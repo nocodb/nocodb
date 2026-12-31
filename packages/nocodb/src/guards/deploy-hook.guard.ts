@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { AuthGuard } from '@nestjs/passport';
 
-// Its own class so the deploy credential can split from the operator one without touching routes.
+// Its own credential (DeployHookBasicStrategy), so the one CI holds can't call operator routes.
 @Injectable()
-export class DeployHookGuard extends AuthGuard('basic') {}
+export class DeployHookGuard extends AuthGuard('deploy-basic') {}

@@ -87,6 +87,7 @@ export interface IBaseModelSqlV2 {
       skipAttachmentOwnershipCheck?: boolean;
       // Keep incoming system CreatedTime/LastModifiedTime on those paths.
       keepSystemTimestamps?: boolean;
+      keepSystemUsers?: boolean;
     },
   ): Promise<void>;
 
@@ -254,8 +255,12 @@ export interface IBaseModelSqlV2 {
   /** Reads inserted rows back by pk (`___`-joined strings) and fires `afterBulkInsert` for them. */
   dispatchInsertHooks(pks: string[], req): Promise<void>;
 
-  /** Adds `titles` as options of a select column and broadcasts the change. */
+  /**
+   * Adds `titles` as options of a select column. Open grids aren't told until
+   * `broadcastSelectOptions`.
+   */
   addSelectOptions(column: Column, titles: string[]): Promise<void>;
+  broadcastSelectOptions(column: Column): Promise<void>;
 
   afterBulkDelete(
     data: any,

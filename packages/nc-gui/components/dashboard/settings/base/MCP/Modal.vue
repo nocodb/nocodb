@@ -49,7 +49,7 @@ const closeModal = () => {
       <div class="flex w-full items-center p-2 justify-between">
         <div class="flex items-center gap-3 pl-1 flex-1">
           <GeneralIcon class="text-nc-content-gray-emphasis h-5 w-5" icon="mcp" />
-          <span class="text-nc-content-gray-emphasis truncate font-semibold text-xl">
+          <span class="text-subHeading2 text-nc-content-gray-emphasis truncate">
             {{ token.title }}
           </span>
         </div>
@@ -117,7 +117,7 @@ const closeModal = () => {
 .nc-modal-mcp-token-create-edit {
   z-index: 1050;
   a {
-    @apply !no-underline !text-nc-content-gray-subtle !hover:text-primary;
+    @apply !no-underline !text-nc-content-gray-subtle hover:!text-primary;
   }
   .nc-modal-header {
     @apply !mb-0 !pb-0;

@@ -170,7 +170,7 @@ function onCellValueChange(colTitle: string | undefined) {
     v-for="col of fields"
     v-show="showCol(col)"
     :key="col.title"
-    :class="[`nc-expand-col-${col.title}`, { 'nc-row-compact': compactMode }]"
+    :class="[`nc-expand-col-${toSafeClassName(col.title)}`, { 'nc-row-compact': compactMode }]"
     :col-id="col.id"
     :data-testid="`nc-expand-col-${col.title}`"
     class="nc-expanded-form-row w-full"
@@ -178,14 +178,14 @@ function onCellValueChange(colTitle: string | undefined) {
     <div
       class="flex items-start nc-expanded-cell min-h-[32px]"
       :class="{
-        'flex-row lt-lg:(flex-col w-full)': !props.forceVerticalMode,
+        'flex-row max-lg:flex-col max-lg:w-full': !props.forceVerticalMode,
         'flex-col w-full': props.forceVerticalMode,
       }"
     >
       <div
         class="relative flex-none flex items-center rounded-lg overflow-hidden"
         :class="{
-          'w-45 lt-lg:(w-full px-0 mb-2) h-[32px] xs:(h-auto) sm:(mx-2)': !props.forceVerticalMode,
+          'w-45 max-lg:w-full max-lg:px-0 max-lg:mb-2 h-[32px] xs:h-auto sm:mx-2': !props.forceVerticalMode,
           'w-full px-0 mb-2 h-auto': props.forceVerticalMode,
         }"
       >
@@ -209,10 +209,10 @@ function onCellValueChange(colTitle: string | undefined) {
         <SmartsheetExpandedFormFieldCommentCount :column-id="col.id" />
       </div>
 
-      <a-skeleton-input
+      <NcSkeletonInput
         v-if="isLoading"
         active
-        class="flex-none h-8 lt-lg:!w-full lg:flex-1 !rounded-lg !overflow-hidden"
+        class="flex-none h-8 max-lg:!w-full lg:flex-1 !rounded-lg !overflow-hidden"
         :class="{
           '!h-[151px]': isTextArea(col),
           '!h-[118px]': isAttachment(col),
@@ -225,10 +225,10 @@ function onCellValueChange(colTitle: string | undefined) {
       <NcTooltip
         v-else
         :tooltip-style="{ zIndex: '1049' }"
-        class="lt-lg:(!w-full !flex-none) lg:flex-1 flex"
+        class="max-lg:!w-full max-lg:!flex-none lg:flex-1 flex"
         :class="{
           'w-full !flex-none': props.forceVerticalMode,
-          'lg:max-w-[calc(100%_-_188px)]': !props.forceVerticalMode,
+          'lg:min-w-0 lg:max-w-[calc(100%_-_188px)]': !props.forceVerticalMode,
         }"
         :placement="isMobileMode ? 'top' : 'right'"
         :disabled="!showReadonlyColumnTooltip(col) && !isParentLtarColumn(col)"
@@ -305,11 +305,11 @@ function onCellValueChange(colTitle: string | undefined) {
       v-if="isTemplateMode && isLinksOrLTAR(col) && !isCrossBaseLink(col) && !readOnly && !isParentLtarColumn(col)"
       class="flex items-center"
       :class="{
-        'flex-row lt-lg:pl-0': !props.forceVerticalMode,
+        'flex-row max-lg:pl-0': !props.forceVerticalMode,
         'pl-0': props.forceVerticalMode,
       }"
     >
-      <div v-if="!props.forceVerticalMode" class="flex-none w-45 lt-lg:hidden sm:mx-2" />
+      <div v-if="!props.forceVerticalMode" class="flex-none w-45 max-lg:hidden sm:mx-2" />
       <div class="flex flex-col gap-1.5 mt-3">
         <span class="text-[11px] text-nc-content-gray-muted">{{ $t('labels.orCreateAndLinkNewRecord') }}</span>
         <div class="flex items-center gap-2">
@@ -333,7 +333,7 @@ function onCellValueChange(colTitle: string | undefined) {
 
 <style lang="scss" scoped>
 :deep(.ant-select-selector) {
-  @apply !xs:(h-full);
+  @apply xs:!h-full;
 }
 
 .nc-data-cell {
@@ -342,12 +342,12 @@ function onCellValueChange(colTitle: string | undefined) {
 
   // dark: filled inputs — tinted overlay from the palette's input token.
   // Cells that paint their own container stay unfilled: barcode/QR render a
-  // scannable block, buttons are self-contained, attachments are a dashed
-  // drop zone. A fill behind those reads as a stray slab.
+  // scannable block, buttons and AI text are self-contained, attachments are a
+  // dashed drop zone. A fill behind those reads as a stray slab.
   [theme='dark']
     &:not(.nc-data-cell-compact):not(.nc-system-field):not(:has(.nc-virtual-cell-qrcode)):not(:has(.nc-virtual-cell-barcode)):not(
       :has(.nc-virtual-cell-button)
-    ):not(:has(.nc-cell-attachment)) {
+    ):not(:has(.nc-cell-attachment)):not(:has(.nc-cell-longtext-ai)) {
     background-color: var(--nc-bg-input);
     border-color: var(--nc-border-input);
   }
@@ -357,8 +357,9 @@ function onCellValueChange(colTitle: string | undefined) {
     ) {
     @apply !border-1;
 
-    &:not(.nc-attachment-cell):not(.nc-virtual-cell-button) {
-      box-shadow: 0px 0px 4px 0px rgba(var(--rgb-base), 0.12);
+    &:not(:has(.form-attachment-cell, .nc-virtual-cell-button)) {
+      border-color: var(--nc-border-gray-dark);
+      box-shadow: var(--nc-shadow-field-hover);
     }
   }
 
@@ -386,6 +387,10 @@ function onCellValueChange(colTitle: string | undefined) {
     @apply !shadow-selected;
   }
 
+  &[data-popup-open]:not(.nc-data-cell-compact) {
+    @apply !border-nc-border-brand !shadow-selected;
+  }
+
   :deep(.nc-lookup-cell) {
     .nc-qrcode-container {
       height: 100%;
@@ -400,13 +405,14 @@ function onCellValueChange(colTitle: string | undefined) {
 
   &:has(.nc-virtual-cell-qrcode .nc-qrcode-container),
   &:has(.nc-virtual-cell-barcode .nc-barcode-container) {
-    @apply !border-none px-0 !rounded-none;
+    @apply !border-none !px-0 !rounded-none;
 
     :deep(.nc-virtual-cell-qrcode),
     :deep(.nc-virtual-cell-barcode) {
       @apply px-0;
 
-      & > div {
+      & > .nc-qrcode-container,
+      & > .nc-barcode-container {
         @apply !px-0;
       }
 
@@ -416,7 +422,7 @@ function onCellValueChange(colTitle: string | undefined) {
     }
 
     :deep(.nc-virtual-cell-qrcode) {
-      img {
+      .nc-qrcode-image {
         @apply !h-full border-1 border-solid border-nc-border-gray-medium rounded;
       }
     }
@@ -425,7 +431,7 @@ function onCellValueChange(colTitle: string | undefined) {
       .nc-barcode-container {
         @apply border-1 rounded-lg border-nc-border-gray-medium h-[64px] max-w-full p-2 dark:bg-white;
 
-        svg {
+        .nc-barcode-svg {
           @apply !h-full;
         }
       }
@@ -438,7 +444,7 @@ function onCellValueChange(colTitle: string | undefined) {
 }
 
 .nc-mentioned-cell {
-  box-shadow: 0px 0px 0px 2px var(--ant-primary-color-outline) !important;
+  box-shadow: 0px 0px 0px 2px rgba(var(--rgb-color-brand-500), 0.24) !important;
   @apply !border-nc-border-brand !border-1;
 }
 
@@ -462,6 +468,12 @@ function onCellValueChange(colTitle: string | undefined) {
   @apply px-0;
 }
 
+// The date part has its own padded hover box; its text lines up with the other fields
+.nc-data-cell:not(.nc-data-cell-compact)
+  :deep(:is(.nc-cell-datetime, .nc-virtual-cell-createdtime, .nc-virtual-cell-lastmodifiedtime) .nc-date-picker) {
+  @apply -ml-1;
+}
+
 // Selects pad inside their selector instead, so the dropdown (sized to the select) spans the whole field.
 .nc-data-cell:not(.nc-data-cell-compact):has(.nc-cell .ant-select) {
   @apply !px-0;
@@ -470,20 +482,25 @@ function onCellValueChange(colTitle: string | undefined) {
     @apply !px-0;
   }
 
+  // The field draws the border, so the select is 30px inside a 32px box
   :deep(.ant-select-selector) {
-    @apply !border-x-0 !pl-3;
+    @apply !border-0 !ps-3;
   }
 
   :deep(.ant-select-single .ant-select-selector) {
-    @apply !pr-7;
+    @apply !h-[30px] !pe-7;
   }
 
   :deep(.ant-select-multiple .ant-select-selector) {
-    @apply !pr-9;
+    @apply !min-h-[30px] !py-0 !pe-9;
+  }
+
+  :deep(.ant-select-multiple .ant-select-selection-overflow) {
+    @apply !py-[3px];
   }
 
   :deep(:is(.ant-select-arrow, .ant-select-clear)) {
-    @apply !right-[23px];
+    @apply !end-[23px];
   }
 }
 

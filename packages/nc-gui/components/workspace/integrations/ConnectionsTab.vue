@@ -373,7 +373,7 @@ const columns = computed(
       {
         key: 'created_by',
         title: t('labels.addedBy'),
-        minWidth: 250,
+        minWidth: 200,
         basis: '20%',
         dataIndex: 'created_by',
         showOrderBy: true,
@@ -439,7 +439,7 @@ const customRow = (record: Record<string, any>) => ({
     </div>
 
     <div class="flex flex-wrap items-center justify-between gap-3">
-      <a-input
+      <NcInput
         ref="connectionsSearchInputRef"
         v-model:value="searchQuery"
         type="text"
@@ -451,18 +451,18 @@ const customRow = (record: Record<string, any>) => ({
         <template #prefix>
           <GeneralIcon icon="search" class="mr-2 h-4 w-4 text-nc-content-gray-muted" />
         </template>
-      </a-input>
+      </NcInput>
 
       <!-- Manage environments lives at the foot of this dropdown, not as a second button. -->
       <NcTooltip v-if="showEnvUI" class="flex-none" :title="$t('msg.info.showingEnvConfig', { env: activeEnvironment?.title })">
         <NcSelect
           :value="activeEnvironmentKey"
-          class="nc-environment-select !w-52 flex-none"
+          class="nc-environment-select !w-52 flex-none nc-select-shadow"
           data-testid="nc-environment-select"
           :dropdown-match-select-width="false"
           @change="onEnvironmentChange"
         >
-          <a-select-option v-for="env in environments" :key="env.key" :value="env.key">
+          <NcSelectOption v-for="env in environments" :key="env.key" :value="env.key">
             <div class="flex items-center gap-2">
               <span class="w-2.5 h-2.5 rounded-full flex-none" :style="{ backgroundColor: env.color || '#6a7184' }" />
               <span class="truncate">{{ env.title }}</span>
@@ -474,11 +474,11 @@ const customRow = (record: Record<string, any>) => ({
                 class="ml-auto"
               />
             </div>
-          </a-select-option>
+          </NcSelectOption>
 
           <template v-if="isUIAllowed('environmentCreate')" #dropdownRender="{ menuNode: menu }">
             <component :is="menu" />
-            <a-divider style="margin: 4px 0" />
+            <NcDivider style="margin: 4px 0" />
             <!-- mousedown.prevent so the select does not close-and-blur before the click lands -->
             <div
               class="px-1.5 flex items-center text-sm cursor-pointer"
@@ -720,19 +720,19 @@ const customRow = (record: Record<string, any>) => ({
       <template #entity-preview>
         <template v-if="isLoadingGetLinkedSources">
           <div class="rounded-lg overflow-hidden">
-            <a-skeleton-input active class="h-9 !rounded-md !w-full"></a-skeleton-input>
+            <NcSkeletonInput active class="h-9 !rounded-md !w-full"></NcSkeletonInput>
           </div>
           <div class="rounded-lg overflow-hidden mt-2">
-            <a-skeleton-input active class="h-9 !rounded-md !w-full"></a-skeleton-input>
+            <NcSkeletonInput active class="h-9 !rounded-md !w-full"></NcSkeletonInput>
           </div>
         </template>
         <div v-else-if="toBeDeletedIntegration" class="w-full flex flex-col text-nc-content-gray">
           <div
-            class="flex flex-row items-center py-2 px-3.25 bg-nc-bg-gray-extralight rounded-lg text-nc-content-inverted-secondary mb-4"
+            class="flex flex-row items-center py-2.25 px-2.5 bg-nc-bg-gray-extralight rounded-lg text-nc-content-gray-subtle mb-4"
           >
-            <GeneralIntegrationIcon :type="toBeDeletedIntegration.sub_type" />
+            <GeneralIntegrationIcon class="flex-none" :type="toBeDeletedIntegration.sub_type" />
             <div
-              class="text-ellipsis overflow-hidden select-none w-full pl-3"
+              class="text-ellipsis overflow-hidden select-none w-full pl-1.75"
               :style="{ wordBreak: 'keep-all', whiteSpace: 'nowrap', display: 'inline' }"
             >
               {{ toBeDeletedIntegration.title }}
@@ -744,11 +744,7 @@ const customRow = (record: Record<string, any>) => ({
           >
             <div class="mb-1">{{ $t('msg.deleteIntegrationSourcesWarning') }}</div>
             <ul class="!list-disc ml-6 mb-0">
-              <li
-                v-for="(source, idx) of toBeDeletedIntegration.sources"
-                :key="idx"
-                class="marker:text-nc-content-gray-muted !marker:(flex items-center !-mt-1)"
-              >
+              <li v-for="(source, idx) of toBeDeletedIntegration.sources" :key="idx" class="marker:text-nc-content-gray-muted">
                 <div class="flex items-center gap-1">
                   <div class="flex items-center">
                     &nbsp;
@@ -798,9 +794,9 @@ const customRow = (record: Record<string, any>) => ({
           <GeneralIcon icon="circleCheckSolid" class="flex-none !text-green-700 mt-0.5 !h-6 !w-6" />
         </div>
 
-        <div class="flex flex-col gap-3">
+        <div class="flex-1 min-w-0 flex flex-col gap-3">
           <div class="flex">
-            <h3 class="!m-0 text-base font-weight-700 flex-1">
+            <h3 class="!m-0 text-subHeading2 text-nc-content-gray-emphasis flex-1">
               {{ successConfirmModal.title }}
             </h3>
             <NcButton size="xsmall" type="text" @click="successConfirmModal.isOpen = false">
@@ -837,7 +833,7 @@ const customRow = (record: Record<string, any>) => ({
   @apply !text-nc-content-gray-extreme !no-underline;
 
   .nc-new-integration-type-title {
-    @apply text-sm font-weight-600 text-nc-content-gray-subtle2;
+    @apply text-sm font-medium text-nc-content-gray-subtle2;
   }
 }
 
@@ -846,13 +842,13 @@ const customRow = (record: Record<string, any>) => ({
   width: 288px;
 
   .name {
-    @apply ml-4 text-md font-semibold;
+    @apply ml-4 text-base font-semibold;
   }
 }
 
 :deep(.ant-input-affix-wrapper.nc-search-integration-input) {
   &:not(:has(.ant-input-clear-icon-hidden)):has(.ant-input-clear-icon) {
-    @apply border-[var(--ant-primary-5)];
+    @apply border-[var(--color-brand-400)];
   }
 }
 

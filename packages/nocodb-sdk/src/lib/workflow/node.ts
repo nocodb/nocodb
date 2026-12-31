@@ -34,6 +34,19 @@ export interface WorkflowNodeDynamicPorts {
   defaultItems?: Array<{ id: string; title?: string }>;
 }
 
+/**
+ * What a test of this node type does. Steps: `check` (probe, changes nothing),
+ * `declared` (check on declared outputs only), `run_only` (must really run).
+ * Triggers: `sample`, `listen` (needs a real call), `event` (fire it externally).
+ */
+export type WorkflowNodeTestKind =
+  | 'check'
+  | 'declared'
+  | 'run_only'
+  | 'sample'
+  | 'listen'
+  | 'event';
+
 export interface WorkflowNodeDefinition {
   id: string;
 
@@ -50,6 +63,18 @@ export interface WorkflowNodeDefinition {
   dynamicPorts?: WorkflowNodeDynamicPorts;
 
   form?: FormDefinition;
+
+  /** Config keys a custom panel sets outside the form; with the form's, every key the node reads. */
+  configKeys?: string[];
+
+  /** What a setting takes, by config key: for keys a custom panel sets, which have no form help. */
+  configHelp?: Record<string, string>;
+
+  /**
+   * Its check (probe, or a trigger's sample) reads only NocoDB, so saving a draft runs it.
+   * Unset, the check may call out and runs only on an explicit test or at publish.
+   */
+  localCheck?: boolean;
 
   keywords?: string[];
 
@@ -74,6 +99,9 @@ export interface WorkflowNodeDefinition {
    * If not specified, defaults to [SAMPLE_DATA]
    */
   testModes?: TriggerTestMode[];
+
+  /** Set by the node catalog endpoint; not declared by nodes. */
+  test?: WorkflowNodeTestKind;
 
   package?: {
     name: string; // e.g., 'github', 'google', 'core', 'nocodb'

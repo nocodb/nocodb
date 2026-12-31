@@ -143,7 +143,7 @@ watch(allBases, () => {
 <template>
   <NcModal v-model:visible="isOpen" size="sm" wrap-class-name="nc-modal-base-assignment">
     <template #header>
-      <span class="text-heading3">
+      <span class="text-subHeading2 text-nc-content-gray-emphasis">
         {{ t('labels.manageBaseAccess') }}
       </span>
     </template>
@@ -153,7 +153,7 @@ watch(allBases, () => {
     <div v-else class="flex flex-col flex-1 min-h-0 overflow-hidden">
       <div
         class="flex items-center justify-between p-3 rounded-lg border-1 cursor-pointer"
-        :class="allBases ? 'border-nc-border-brand bg-nc-bg-brand-soft' : 'border-nc-border-gray-medium'"
+        :class="allBases ? 'border-nc-border-brand bg-nc-bg-brand' : 'border-nc-border-gray-medium'"
         @click="allBases = !allBases"
       >
         <div class="flex flex-col gap-1">
@@ -185,7 +185,7 @@ watch(allBases, () => {
                 :color="parseProp(base.meta).iconColor"
                 :icon="parseProp(base.meta).icon"
                 :type="base.type"
-                class="h-4.5 w-4.5 flex-none"
+                class="!h-4.5 !w-4.5 flex-none"
               />
               <NcTooltip show-on-truncate-only class="truncate text-sm font-medium text-nc-content-gray">
                 {{ base.title }}

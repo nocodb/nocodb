@@ -357,7 +357,7 @@ onMounted(async () => {
       >
         <div class="flex items-center justify-between gap-2.5 flex-wrap">
           <div
-            class="nc-data-exporter-select-wrapper flex-1 flex items-center border-1 border-nc-border-gray-medium rounded-lg relative shadow-default"
+            class="nc-data-exporter-select-wrapper flex-1 flex items-center border-1 border-nc-border-gray-medium rounded-lg relative shadow-input"
             :class="{
               'max-w-[min(350px,calc(100%-124px))]': isExporting && !fullscreen && width > 325,
               'max-w-[min(350px,calc(100%_-_76px))]': !isExporting && !fullscreen && width > 325,
@@ -365,7 +365,7 @@ onMounted(async () => {
               'max-w-[480px]': fullscreen,
             }"
           >
-            <a-form-item
+            <NcFormItem
               class="!my-0"
               :class="{
                 'flex-1 max-w-[240px]': fullscreen,
@@ -382,14 +382,10 @@ onMounted(async () => {
                 show-search
                 @change="onTableSelect"
               >
-                <a-select-option v-for="table of tableList" :key="table.label" :value="table.value">
+                <NcSelectOption v-for="table of tableList" :key="table.label" :value="table.value">
                   <div class="w-full flex items-center gap-2">
-                    <div class="min-w-5 flex items-center justify-center">
-                      <GeneralTableIcon
-                        size="xsmall"
-                        :meta="{ meta: table.meta, synced: table.synced }"
-                        class="text-nc-content-gray-muted"
-                      />
+                    <div class="min-w-3.5 flex items-center justify-center">
+                      <GeneralTableIcon size="xsmall" :meta="{ meta: table.meta, synced: table.synced }" />
                     </div>
                     <NcTooltip class="flex-1 truncate" show-on-truncate-only>
                       <template #title>{{ table.label }}</template>
@@ -402,11 +398,11 @@ onMounted(async () => {
                       class="flex-none text-nc-content-brand w-4 h-4"
                     />
                   </div>
-                </a-select-option>
+                </NcSelectOption>
               </NcSelect>
-            </a-form-item>
+            </NcFormItem>
 
-            <a-form-item
+            <NcFormItem
               class="!my-0"
               :class="{
                 'flex-1 max-w-[240px]': fullscreen,
@@ -424,13 +420,10 @@ onMounted(async () => {
                 placement="bottomRight"
                 @change="onViewSelect"
               >
-                <a-select-option v-for="view of viewList" :key="view.label" :value="view.value">
+                <NcSelectOption v-for="view of viewList" :key="view.label" :value="view.value">
                   <div class="w-full flex items-center gap-2">
-                    <div class="min-w-5 flex items-center justify-center">
-                      <GeneralViewIcon
-                        :meta="{ meta: view.meta, type: view.type }"
-                        class="flex-none text-nc-content-gray-muted"
-                      />
+                    <div class="min-w-3.5 flex items-center justify-center">
+                      <GeneralViewIcon :meta="{ meta: view.meta, type: view.type }" class="flex-none" />
                     </div>
                     <NcTooltip class="flex-1 truncate" show-on-truncate-only>
                       <template #title>{{ view.label }}</template>
@@ -442,9 +435,9 @@ onMounted(async () => {
                       id="nc-selected-item-icon"
                       class="flex-none text-nc-content-brand w-4 h-4"
                     />
-                  </div> </a-select-option
+                  </div> </NcSelectOption
               ></NcSelect>
-            </a-form-item>
+            </NcFormItem>
           </div>
           <div class="flex-none flex justify-end">
             <NcTooltip class="flex" placement="topRight" :disabled="!isExporting">
@@ -465,12 +458,12 @@ onMounted(async () => {
       >
         <div
           v-if="fullscreen"
-          class="w-[320px] border-r-1 border-r-nc-border-gray-medium bg-nc-bg-default p-4 pt-t flex flex-col gap-5 nc-scrollbar-thin"
+          class="w-[320px] border-r-1 border-r-nc-border-gray-medium bg-nc-bg-default p-4 flex flex-col gap-5 nc-scrollbar-thin"
         >
           <div class="text-base font-bold text-nc-content-gray-extreme">Settings</div>
           <div class="flex flex-col gap-2">
             <div class="text-nc-content-gray font-medium">Table</div>
-            <a-form-item class="!my-0">
+            <NcFormItem class="!my-0">
               <NcSelect
                 v-model:value="exportPayload.tableId"
                 placeholder="-select table-"
@@ -481,14 +474,10 @@ onMounted(async () => {
                 show-search
                 @change="onTableSelect"
               >
-                <a-select-option v-for="table of tableList" :key="table.label" :value="table.value">
+                <NcSelectOption v-for="table of tableList" :key="table.label" :value="table.value">
                   <div class="w-full flex items-center gap-2">
-                    <div class="min-w-5 flex items-center justify-center">
-                      <GeneralTableIcon
-                        size="xsmall"
-                        :meta="{ meta: table.meta, synced: table.synced }"
-                        class="text-nc-content-gray-muted"
-                      />
+                    <div class="min-w-3.5 flex items-center justify-center">
+                      <GeneralTableIcon size="xsmall" :meta="{ meta: table.meta, synced: table.synced }" />
                     </div>
                     <NcTooltip class="flex-1 truncate" show-on-truncate-only>
                       <template #title>{{ table.label }}</template>
@@ -501,13 +490,13 @@ onMounted(async () => {
                       class="flex-none text-nc-content-brand w-4 h-4"
                     />
                   </div>
-                </a-select-option>
+                </NcSelectOption>
               </NcSelect>
-            </a-form-item>
+            </NcFormItem>
           </div>
           <div class="flex flex-col gap-2">
             <div class="text-nc-content-gray font-medium">View</div>
-            <a-form-item class="!my-0 min-w-1/2">
+            <NcFormItem class="!my-0 min-w-1/2">
               <NcSelect
                 v-model:value="exportPayload.viewId"
                 placeholder="-select view-"
@@ -519,13 +508,10 @@ onMounted(async () => {
                 placement="bottomRight"
                 @change="onViewSelect"
               >
-                <a-select-option v-for="view of viewList" :key="view.label" :value="view.value">
+                <NcSelectOption v-for="view of viewList" :key="view.label" :value="view.value">
                   <div class="w-full flex items-center gap-2">
-                    <div class="min-w-5 flex items-center justify-center">
-                      <GeneralViewIcon
-                        :meta="{ meta: view.meta, type: view.type }"
-                        class="flex-none text-nc-content-gray-muted"
-                      />
+                    <div class="min-w-3.5 flex items-center justify-center">
+                      <GeneralViewIcon :meta="{ meta: view.meta, type: view.type }" class="flex-none" />
                     </div>
                     <NcTooltip class="flex-1 truncate" show-on-truncate-only>
                       <template #title>{{ view.label }}</template>
@@ -538,13 +524,13 @@ onMounted(async () => {
                       class="flex-none text-nc-content-brand w-4 h-4"
                     />
                   </div>
-                </a-select-option>
+                </NcSelectOption>
               </NcSelect>
-            </a-form-item>
+            </NcFormItem>
           </div>
           <div class="flex flex-col gap-2">
             <div>Separator</div>
-            <a-form-item class="!my-0 flex-1">
+            <NcFormItem class="!my-0 flex-1">
               <NcSelect
                 v-model:value="exportPayload.delimiter"
                 placeholder="-select separator-"
@@ -553,7 +539,7 @@ onMounted(async () => {
                 dropdown-class-name="w-[180px]"
                 @change="saveChanges"
               >
-                <a-select-option v-for="delimiter of csvColumnSeparatorOptions" :key="delimiter.value" :value="delimiter.value">
+                <NcSelectOption v-for="delimiter of csvColumnSeparatorOptions" :key="delimiter.value" :value="delimiter.value">
                   <div class="w-full flex items-center gap-2">
                     <NcTooltip class="flex-1 truncate" show-on-truncate-only>
                       <template #title>{{ delimiter.label }}</template>
@@ -566,13 +552,13 @@ onMounted(async () => {
                       class="flex-none text-nc-content-brand w-4 h-4"
                     />
                   </div>
-                </a-select-option>
+                </NcSelectOption>
               </NcSelect>
-            </a-form-item>
+            </NcFormItem>
           </div>
           <div class="flex flex-col gap-2">
             <div class="min-w-[65px]">Encoding</div>
-            <a-form-item class="!my-0 flex-1">
+            <NcFormItem class="!my-0 flex-1">
               <NcSelect
                 v-model:value="exportPayload.encoding"
                 placeholder="-select encoding-"
@@ -582,7 +568,7 @@ onMounted(async () => {
                 show-search
                 @change="saveChanges"
               >
-                <a-select-option v-for="encoding of charsetOptions" :key="encoding.label" :value="encoding.value">
+                <NcSelectOption v-for="encoding of charsetOptions" :key="encoding.label" :value="encoding.value">
                   <div class="w-full flex items-center gap-2">
                     <NcTooltip class="flex-1 truncate" show-on-truncate-only>
                       <template #title>{{ encoding.label }}</template>
@@ -595,13 +581,13 @@ onMounted(async () => {
                       class="flex-none text-nc-content-brand w-4 h-4"
                     />
                   </div>
-                </a-select-option>
+                </NcSelectOption>
               </NcSelect>
-            </a-form-item>
+            </NcFormItem>
           </div>
         </div>
         <div class="flex flex-col flex-1 nc-scrollbar-thin">
-          <div v-if="fullscreen" class="data-exporter-header sticky top-0 z-100">Recent Exports</div>
+          <div v-if="fullscreen" class="data-exporter-header sticky top-0 z-100">Recent exports</div>
           <div v-if="exportedFiles.length" class="flex-1 flex flex-col max-h-[calc(100%_-_25px)]">
             <template v-for="exp of exportedFiles">
               <div
@@ -707,11 +693,10 @@ onMounted(async () => {
             </template>
           </div>
           <div v-else-if="fullscreen" class="px-3 py-2 flex-1 flex items-center justify-center text-nc-content-gray">
-            <a-empty
+            <NcEmpty
               :image-style="{
                 height: '24px',
               }"
-              :image="Empty.PRESENTED_IMAGE_SIMPLE"
               description="No exports"
               class="!my-0"
             />
@@ -740,7 +725,7 @@ onMounted(async () => {
   :deep(.nc-data-exporter-table-select.ant-select) {
     &.ant-select-focused {
       .ant-select-selector {
-        @apply z-10 !rounded-r-lg;
+        @apply !z-10 !rounded-r-lg;
       }
     }
 
@@ -751,14 +736,14 @@ onMounted(async () => {
     }
 
     .ant-select-selector {
-      @apply relative !rounded-lg !text-sm;
+      @apply !relative !rounded-lg !text-sm;
     }
   }
 
   :deep(.nc-data-exporter-view-select.ant-select) {
     &.ant-select-focused {
       .ant-select-selector {
-        @apply z-10 !rounded-l-lg;
+        @apply !z-10 !rounded-l-lg;
       }
     }
 
@@ -769,14 +754,14 @@ onMounted(async () => {
     }
 
     .ant-select-selector {
-      @apply relative !rounded-lg !text-sm;
+      @apply !relative !rounded-lg !text-sm;
     }
   }
 
   :deep(.nc-data-exporter-separator.ant-select),
   :deep(.nc-data-exporter-encoding.ant-select) {
     .ant-select-selector {
-      @apply !rounded-lg h-8;
+      @apply !rounded-lg !h-8;
     }
   }
 

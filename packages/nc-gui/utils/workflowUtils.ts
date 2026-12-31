@@ -1,21 +1,27 @@
 import type { Edge, Node } from '@vue-flow/core'
 import dayjs from 'dayjs'
 import type {
+  FormBuilderValidator,
   IWorkflowExecution,
   VariableDefinition,
   WorkflowExecutionStatus,
   WorkflowGeneralEdge,
   WorkflowGeneralNode,
+  WorkflowLoop,
   WorkflowNodeDefinition,
   WorkflowRun,
   WorkflowType,
 } from 'nocodb-sdk'
 import {
+  FormBuilderInputType,
+  FormBuilderValidatorType,
   GeneralNodeID,
   INIT_WORKFLOW_NODES,
   TRIGGER_MAX_CHAIN_DEPTH,
   WorkflowNodeCategory,
   WorkflowSkipReason,
+  getWorkflowLoops,
+  ncIsArray,
   resolveWorkflowNodePorts,
 } from 'nocodb-sdk'
 import { parseStoredTime } from '~/utils/datetimeUtils'
@@ -148,6 +154,47 @@ const getStepTestIssue = (testResult: any): 'notTested' | 'outOfDate' | 'testFai
   if (testResult.isStale) return 'outOfDate'
   if (testResult.status === 'error') return 'testFailed'
   return null
+}
+
+/** A required, always-visible input of a step that is still empty. */
+const isRequiredFieldEmpty = (
+  field: { model?: string; condition?: unknown; validators?: FormBuilderValidator[] },
+  nodeData?: Record<string, any>,
+): boolean => {
+  if (!field.model || field.condition) return false
+  if (!field.validators?.some((validator) => validator.type === FormBuilderValidatorType.Required)) return false
+  const value = field.model.split('.').reduce<any>((obj, key) => obj?.[key], nodeData)
+  return value === undefined || value === null || value === '' || (ncIsArray(value) && !value.length)
+}
+
+/**
+ * Whether a step's required table is still unpicked. A step can't be tested without its table, so
+ * testing is blocked until it is set. Only the table is checked: steps with a custom config panel
+ * store their other inputs in ways the form definition doesn't describe.
+ */
+const isStepTableMissing = (nodeMeta?: Pick<WorkflowNodeDefinition, 'form'> | null, nodeData?: Record<string, any>): boolean =>
+  (nodeMeta?.form ?? []).some((field) => field.type === FormBuilderInputType.SelectTable && isRequiredFieldEmpty(field, nodeData))
+
+const NODE_PICKER_MAX_HEIGHT = 420
+
+const NODE_PICKER_MIN_HEIGHT = 200
+
+interface NodePickerPlacement {
+  placement: 'bottomLeft' | 'topLeft'
+  maxHeight: number
+  /** False when neither side has room for the shortest picker. */
+  fits: boolean
+}
+
+/** Which side of its step the node picker opens on, given the room below and above it inside the canvas. */
+const getNodePickerPlacement = (below: number, above: number): NodePickerPlacement => {
+  const opensBelow = below >= NODE_PICKER_MAX_HEIGHT || below >= above
+  const room = opensBelow ? below : above
+  return {
+    placement: opensBelow ? 'bottomLeft' : 'topLeft',
+    maxHeight: Math.max(NODE_PICKER_MIN_HEIGHT, Math.min(NODE_PICKER_MAX_HEIGHT, room)),
+    fits: room >= NODE_PICKER_MIN_HEIGHT,
+  }
 }
 
 /**
@@ -598,7 +645,7 @@ const getWorkflowExecutionStatusDisplay = (execution?: StatusExecution | null): 
   return (status && WORKFLOW_EXECUTION_STATUS_DISPLAY[status]) || WORKFLOW_EXECUTION_STATUS_DISPLAY.queued
 }
 
-// Literal class strings: this file is on UnoCSS's scan list.
+// Literal class strings: this file is on Tailwind's `@source` list.
 const WORKFLOW_NODE_TINTS = {
   purple: 'bg-nc-purple-100 dark:bg-nc-purple-20 text-nc-content-purple-dark',
   orange: 'bg-nc-orange-100 dark:bg-nc-orange-20 text-nc-content-orange-dark',
@@ -608,51 +655,22 @@ const WORKFLOW_NODE_TINTS = {
   neutral: 'bg-nc-bg-gray-light text-nc-content-gray-subtle',
 }
 
+type WorkflowNodeTint = keyof typeof WORKFLOW_NODE_TINTS
+
 /** Icon tile colour by what a step does. Third-party steps carry brand logos, so they stay neutral. */
-function getWorkflowNodeIconClass(node: Pick<WorkflowNodeDefinition, 'id' | 'category'>) {
+function getWorkflowNodeTint(node: Pick<WorkflowNodeDefinition, 'id' | 'category'>): WorkflowNodeTint {
   const id = node.id ?? ''
-  if (node.category === WorkflowNodeCategory.TRIGGER) return WORKFLOW_NODE_TINTS.purple
-  if (node.category === WorkflowNodeCategory.FLOW) return WORKFLOW_NODE_TINTS.orange
-  if (id.startsWith('ai.') || id === 'nocodb.run_agent') return WORKFLOW_NODE_TINTS.pink
-  if (id === 'nocodb.run_script' || id === 'core.action.http') return WORKFLOW_NODE_TINTS.neutral
-  if (id.startsWith('nocodb.')) return WORKFLOW_NODE_TINTS.blue
-  if (id.startsWith('core.action.send')) return WORKFLOW_NODE_TINTS.green
-  return WORKFLOW_NODE_TINTS.neutral
+  if (node.category === WorkflowNodeCategory.TRIGGER) return 'purple'
+  if (node.category === WorkflowNodeCategory.FLOW) return 'orange'
+  if (id.startsWith('ai.') || id === 'nocodb.run_agent') return 'pink'
+  if (id === 'nocodb.run_script' || id === 'core.action.http') return 'neutral'
+  if (id.startsWith('nocodb.')) return 'blue'
+  if (id.startsWith('core.action.send')) return 'green'
+  return 'neutral'
 }
 
-interface WorkflowLoop {
-  loopNodeId: string
-  bodyNodeIds: Set<string>
-  exitNodeId?: string
-  exitEdgeId?: string
-}
-
-/** Each iterate node with the steps inside its loop and the step it continues to when done. */
-function getWorkflowLoops(nodes: Pick<Node, 'id' | 'type'>[], edges: Pick<Edge, 'id' | 'source' | 'target' | 'sourceHandle'>[]) {
-  const outgoing = new Map<string, string[]>()
-  for (const edge of edges) {
-    outgoing.set(edge.source, [...(outgoing.get(edge.source) ?? []), edge.target])
-  }
-
-  const loops: WorkflowLoop[] = []
-  for (const node of nodes) {
-    if (node.type !== 'core.flow.iterate') continue
-    const bodyEdge = edges.find((e) => e.source === node.id && e.sourceHandle === 'body')
-    if (!bodyEdge) continue
-    const exitEdge = edges.find((e) => e.source === node.id && e.sourceHandle === 'output')
-
-    const bodyNodeIds = new Set<string>()
-    const queue = [bodyEdge.target]
-    while (queue.length) {
-      const id = queue.shift()!
-      if (bodyNodeIds.has(id) || id === node.id) continue
-      bodyNodeIds.add(id)
-      queue.push(...(outgoing.get(id) ?? []))
-    }
-
-    loops.push({ loopNodeId: node.id, bodyNodeIds, exitNodeId: exitEdge?.target, exitEdgeId: exitEdge?.id })
-  }
-  return loops
+function getWorkflowNodeIconClass(node: Pick<WorkflowNodeDefinition, 'id' | 'category'>) {
+  return WORKFLOW_NODE_TINTS[getWorkflowNodeTint(node)]
 }
 
 /** Ids of the steps inside an Iterate body: a run keeps a result per item for them, not one. */
@@ -736,6 +754,7 @@ export {
   getRunStepVariableGroups,
   getWorkflowLoops,
   getWorkflowNodeIconClass,
+  getWorkflowNodeTint,
   isWorkflowFailing,
   getWorkflowExecutionStatusDisplay,
   formatWorkflowResumeTime,
@@ -748,6 +767,10 @@ export {
   findAllParentNodes,
   findBlockingParentNodes,
   getStepTestIssue,
+  isRequiredFieldEmpty,
+  isStepTableMissing,
+  getNodePickerPlacement,
+  NODE_PICKER_MAX_HEIGHT,
   prefixVariableKeysRecursive,
   generateUniqueNodeTitle,
   findAllChildNodes,
@@ -757,4 +780,4 @@ export {
   withRepairedNodeTitles,
 }
 
-export type { UIWorkflowNodeDefinition, WorkflowLoop }
+export type { NodePickerPlacement, UIWorkflowNodeDefinition, WorkflowLoop, WorkflowNodeTint }

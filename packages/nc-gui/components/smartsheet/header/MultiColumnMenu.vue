@@ -238,12 +238,12 @@ const onPermissionsSaved = () => {
           @click="click(PlanFeatureTypes.FEATURE_TABLE_AND_FIELD_PERMISSIONS, onPermissions)"
         >
           <div v-e="['a:field:permissions:multi']" class="nc-multi-column-permissions nc-header-menu-item w-full">
-            <GeneralIcon icon="ncLock" class="opacity-80 !w-4 !h-4" />
+            <GeneralIcon icon="ncLock" />
             <div class="flex-1">
               {{ t('labels.editNFieldPermissions', { count: permissionColumns.length }) }}
             </div>
 
-            <LazyPaymentUpgradeBadge
+            <PaymentUpgradeBadge
               :feature="PlanFeatureTypes.FEATURE_TABLE_AND_FIELD_PERMISSIONS"
               :title="t('upgrade.upgradeToUseTableAndFieldPermissions')"
               :content="
@@ -277,7 +277,7 @@ const onPermissionsSaved = () => {
         @click="filterByAllSelected"
       >
         <div class="nc-multi-column-filter nc-header-menu-item">
-          <component :is="iconMap.filter" class="opacity-80" />
+          <component :is="iconMap.filter" />
           {{ t('activity.filterByTheseFields') }}
         </div>
       </NcMenuItem>
@@ -299,8 +299,12 @@ const onPermissionsSaved = () => {
         @click="groupByAllSelected"
       >
         <div class="nc-multi-column-groupby nc-header-menu-item">
-          <component :is="iconMap.group" class="opacity-80" />
-          {{ t('activity.groupByNFields', { count: groupableColumns.length }) }}
+          <component :is="iconMap.group" />
+          {{
+            groupableColumns.length === 1
+              ? t('activity.groupByThisField')
+              : t('activity.groupByNFields', { count: groupableColumns.length })
+          }}
         </div>
       </NcMenuItem>
     </NcTooltip>
@@ -312,8 +316,8 @@ const onPermissionsSaved = () => {
       <NcMenuItem :disabled="isLocked || isHiding" data-testid="nc-multi-field-hide" @click="hideAllSelected">
         <div class="nc-multi-column-hide nc-header-menu-item">
           <GeneralLoader v-if="isHiding" size="regular" />
-          <component :is="iconMap.eyeSlash" v-else class="!w-4 !h-4 opacity-80" />
-          {{ t('labels.hideNFields', { count: nonPvColumns.length }) }}
+          <component :is="iconMap.eyeSlash" v-else />
+          {{ nonPvColumns.length === 1 ? t('general.hideField') : t('labels.hideNFields', { count: nonPvColumns.length }) }}
         </div>
       </NcMenuItem>
     </NcTooltip>
@@ -329,8 +333,12 @@ const onPermissionsSaved = () => {
       </template>
       <NcMenuItem danger :disabled="!!fieldDeleteReason" data-testid="nc-multi-field-delete" @click="onDelete">
         <div class="nc-multi-column-delete nc-header-menu-item">
-          <component :is="iconMap.delete" class="opacity-80" />
-          {{ t('labels.deleteNFields', { count: nonPvColumns.length }) }}
+          <component :is="iconMap.delete" />
+          {{
+            nonPvColumns.length === 1
+              ? `${t('general.delete')} ${toMidSentence(t('objects.field'))}`
+              : t('labels.deleteNFields', { count: nonPvColumns.length })
+          }}
         </div>
       </NcMenuItem>
     </NcTooltip>
@@ -357,7 +365,7 @@ const onPermissionsSaved = () => {
 }
 
 :deep(.nc-header-menu-item) {
-  @apply text-dropdown flex items-center gap-2;
+  @apply flex items-center gap-2;
 }
 
 .nc-multi-column-options {

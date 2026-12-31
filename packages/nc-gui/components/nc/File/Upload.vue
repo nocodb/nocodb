@@ -270,7 +270,7 @@ onUnmounted(() => {
             'rounded-full overflow-hidden': imageCropperData.cropperConfig?.stencilProps?.circlePreview,
           }"
         >
-          <img :src="previewImage.src" alt="Preview Image" />
+          <img :src="previewImage.src" alt="Preview image" />
         </div>
       </div>
       <div class="flex justify-between items-center mt-4 space-x-4">

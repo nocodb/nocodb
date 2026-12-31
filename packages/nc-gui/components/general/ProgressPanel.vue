@@ -1,10 +1,9 @@
 <script lang="ts" setup>
-import type { Card as AntCard } from 'ant-design-vue'
 import { JobStatus, iconMap } from '#imports'
 
 const progress = ref<Record<string, any>[]>([])
 
-const logRef = ref<typeof AntCard>()
+const logRef = ref<any>()
 
 const autoScroll = ref(true)
 
@@ -69,7 +68,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <a-card
+  <NcCard
     ref="logRef"
     :bordered="false"
     :body-style="{
@@ -110,7 +109,7 @@ onMounted(() => {
 
     <NcButton
       v-if="progressEnd"
-      class="!absolute z-1 right-2 bottom-2 opacity-75 hover:opacity-100 !rounded-md !w-8 !h-8"
+      class="!absolute z-1 right-2 bottom-2 opacity-75 hover:opacity-100 !w-8 !h-8"
       size="small"
       type="secondary"
       @click="downloadLogs('logs.txt')"
@@ -120,7 +119,7 @@ onMounted(() => {
         <component :is="iconMap.download" />
       </nc-tooltip>
     </NcButton>
-  </a-card>
+  </NcCard>
 </template>
 
 <style lang="scss" scoped>

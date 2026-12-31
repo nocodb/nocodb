@@ -5350,7 +5350,7 @@
     "/api/v3/meta/bases/{baseId}/workflows": {
       "get": {
         "summary": "List Workflows",
-        "description": "Retrieve a list of workflows associated with a specific base.\n\n**Note**: Workflow APIs are available on cloud-hosted **Business** plans and above, and on licensed self-hosted deployments (**Business** plan and above).",
+        "description": "Retrieve a list of workflows associated with a specific base, paged with `limit` and `offset`. Each item is a `WorkflowObject`: read a workflow's steps with GET .../workflows/{workflowId}/draft.\n\nErrors: 400 `ERR_INVALID_REQUEST_BODY` when `limit`, `offset` or `enabled` is out of range.\n\n**Note**: Workflow APIs are available on cloud-hosted **Business** plans and above, and on licensed self-hosted deployments (**Business** plan and above).",
         "operationId": "workflows-list",
         "tags": ["Workflows"],
         "parameters": [
@@ -5360,6 +5360,24 @@
             "in": "path",
             "required": true,
             "description": "Unique identifier for the base."
+          },
+          {
+            "schema": { "type": "integer", "default": 25, "minimum": 1, "maximum": 100 },
+            "name": "limit",
+            "in": "query",
+            "description": "Maximum number of workflows to return."
+          },
+          {
+            "schema": { "type": "integer", "default": 0, "minimum": 0 },
+            "name": "offset",
+            "in": "query",
+            "description": "Number of workflows to skip."
+          },
+          {
+            "schema": { "type": "boolean" },
+            "name": "enabled",
+            "in": "query",
+            "description": "Only workflows that are on (true) or off (false)."
           }
         ],
         "responses": {
@@ -5373,6 +5391,87 @@
               }
             }
           },
+          "400": { "$ref": "#/components/responses/BadRequestV3" },
+          "403": { "$ref": "#/components/responses/ForbiddenV3" },
+          "500": { "$ref": "#/components/responses/InternalServerErrorV3" }
+        }
+      },
+      "post": {
+        "summary": "Create Workflow",
+        "description": "Create a workflow, optionally with a whole draft: a `trigger` and its `steps`, written as a path (see `WorkflowDraftStep`). Look up node types first with GET .../workflow-node-types and GET .../workflow-node-types/{type}; never guess a type id or setting key. Tables, fields, views and integrations in `with` are given by name.\n\nThe new workflow is unpublished and off. The response has the draft checked, every step whose check stays inside NocoDB already tested (a step whose check calls a provider or URL, such as an HTTP GET, waits for a test or the publish), and `draft.state.next` naming the one thing to do next. Then:\n1. Fix or complete the draft with PATCH (or PUT) .../draft, passing `draft.revision` as `if_revision`.\n2. Test with POST .../draft/test until `draft.state.ready` is true. A step whose status is `needs_run` can only be tested with `mode: \"run\"`.\n3. Publish with POST .../publish; it goes live unless `enable: false`.\n\nErrors: 400 `ERR_INVALID_REQUEST_BODY` (the body doesn't fit the schema); 400 `ERR_WORKFLOW_CHANGE_INVALID` when the draft has a shape the graph can't hold, with `details: { index, reason, step, setting?, message }`. `reason` is one of STEP_NOT_FOUND, PORT_NOT_FOUND, NAME_TAKEN, AFTER_FORK, REST_TO_REQUIRED, BRANCH_NOT_EMPTY, KEEP_PATH_REQUIRED, GO_TO_CYCLE, GO_TO_UNKNOWN, TRIGGER_REQUIRED, TRIGGER_TYPE_INVALID, STEP_IS_TRIGGER, TYPE_PORTS_DIFFER, SETTING_UNKNOWN (a key the node type doesn't read) or SETTING_INVALID (a value of the wrong shape) or TOO_LARGE (branches and loops nested more than 25 deep). Problems that don't stop a save, suchas a name that matches no table, are saved and listed in each step's `state.issues`.",
+        "operationId": "workflow-create",
+        "tags": ["Workflows"],
+        "parameters": [
+          { "schema": { "type": "string" }, "name": "baseId", "in": "path", "required": true, "description": "Unique identifier for the base." }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/WorkflowCreateDraftReq" },
+              "example": {
+                "title": "Lead intake",
+                "description": "Tag each new lead hot or cold, then notify the owner.",
+                "trigger": {
+                  "name": "New lead",
+                  "do": "nocodb.trigger.after_insert",
+                  "with": { "model_id": "Leads" }
+                },
+                "steps": [
+                  {
+                    "name": "Hot?",
+                    "do": "core.flow.if",
+                    "with": {
+                      "conditions": [
+                        {
+                          "field": "{{ $('New lead').record.fields.Score }}",
+                          "data_type": "number",
+                          "comparison_op": "gte",
+                          "value": 80
+                        }
+                      ]
+                    },
+                    "paths": {
+                      "true": [
+                        {
+                          "name": "Tag hot",
+                          "do": "nocodb.update_record",
+                          "with": {
+                            "model_id": "Leads",
+                            "row_id": "{{ $('New lead').record.id }}",
+                            "fields": { "Temperature": "Hot" }
+                          }
+                        },
+                        {
+                          "name": "Notify owner",
+                          "do": "core.action.http",
+                          "with": { "method": "POST", "url": "https://example.com/notify" }
+                        }
+                      ],
+                      "false": [
+                        {
+                          "name": "Tag cold",
+                          "do": "nocodb.update_record",
+                          "with": {
+                            "model_id": "Leads",
+                            "row_id": "{{ $('New lead').record.id }}",
+                            "fields": { "Temperature": "Cold" }
+                          }
+                        },
+                        { "go_to": "Notify owner" }
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Workflow created.",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/WorkflowWithDraft" } } }
+          },
+          "400": { "$ref": "#/components/responses/BadRequestV3" },
           "403": { "$ref": "#/components/responses/ForbiddenV3" },
           "500": { "$ref": "#/components/responses/InternalServerErrorV3" }
         }
@@ -5381,7 +5480,7 @@
     "/api/v3/meta/bases/{baseId}/workflows/{workflowId}": {
       "get": {
         "summary": "Get Workflow",
-        "description": "Retrieve the details of a specific workflow.\n\n**Note**: Workflow APIs are available on cloud-hosted **Business** plans and above, and on licensed self-hosted deployments (**Business** plan and above).",
+        "description": "Retrieve a workflow: whether it is published and on, its draft revision and its last run. Its steps are read with GET .../draft.\n\nErrors: 422 `ERR_WORKFLOW_NOT_FOUND` when the workflow doesn't exist in this base.\n\n**Note**: Workflow APIs are available on cloud-hosted **Business** plans and above, and on licensed self-hosted deployments (**Business** plan and above).",
         "operationId": "workflow-read",
         "tags": ["Workflows"],
         "parameters": [
@@ -5406,7 +5505,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/WorkflowGetResponse"
+                  "$ref": "#/components/schemas/WorkflowObject"
                 }
               }
             }
@@ -5415,12 +5514,445 @@
           "422": { "$ref": "#/components/responses/UnprocessableEntityV3" },
           "500": { "$ref": "#/components/responses/InternalServerErrorV3" }
         }
+      },
+      "patch": {
+        "summary": "Update Workflow",
+        "description": "Rename a workflow, change its description, or turn it on or off. Only the fields sent change; no `if_revision` is needed, as the draft is not touched. Turning it on needs a published version (POST .../publish); turning it off stops its triggers and refuses execute until it is on again. The draft's title is the workflow's title, so a rename shows in the draft too.\n\nErrors: 400 `ERR_INVALID_REQUEST_BODY` (an unknown field or a wrong type); 409 `ERR_WORKFLOW_NOT_PUBLISHED` when `enabled: true` is sent for a workflow that was never published; 422 `ERR_WORKFLOW_NOT_FOUND`.",
+        "operationId": "workflow-update",
+        "tags": ["Workflows"],
+        "parameters": [
+          { "schema": { "type": "string" }, "name": "baseId", "in": "path", "required": true, "description": "Unique identifier for the base." },
+          { "schema": { "type": "string" }, "name": "workflowId", "in": "path", "required": true, "description": "Unique identifier for the workflow." }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/WorkflowPatchReq" },
+              "example": { "title": "Lead intake (EU)", "enabled": false }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Workflow updated.",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/WorkflowObject" } } }
+          },
+          "400": { "$ref": "#/components/responses/BadRequestV3" },
+          "403": { "$ref": "#/components/responses/ForbiddenV3" },
+          "409": { "description": "ERR_WORKFLOW_NOT_PUBLISHED: turning on a workflow with no published version." },
+          "422": { "$ref": "#/components/responses/UnprocessableEntityV3" }
+        }
+      },
+      "delete": {
+        "summary": "Delete Workflow",
+        "description": "Turns its triggers off and moves it, with its runs, to the base's trash.\n\nErrors: 422 `ERR_WORKFLOW_NOT_FOUND`.",
+        "operationId": "workflow-delete",
+        "tags": ["Workflows"],
+        "parameters": [
+          { "schema": { "type": "string" }, "name": "baseId", "in": "path", "required": true, "description": "Unique identifier for the base." },
+          { "schema": { "type": "string" }, "name": "workflowId", "in": "path", "required": true, "description": "Unique identifier for the workflow." }
+        ],
+        "responses": {
+          "200": { "description": "Workflow deleted. Empty body." },
+          "403": { "$ref": "#/components/responses/ForbiddenV3" },
+          "422": { "$ref": "#/components/responses/UnprocessableEntityV3" }
+        }
+      }
+    },
+    "/api/v3/meta/bases/{baseId}/workflow-node-types": {
+      "get": {
+        "summary": "List Workflow Node Types",
+        "description": "Every node type usable in this base, with its ports, settings, outputs and how it tests. Locked types carry required_plan. Not paged. With `search`, types matching any word come back best first; `category` narrows them only while every word finds a type in it, and `note` says when it didn't.\n\nUse a type's `type` as a step's `do`, and its `settings[].key` values as the keys of the step's `with`. Read one type in full with GET .../workflow-node-types/{type} before adding a step of it.\n\nErrors: 400 `ERR_INVALID_REQUEST_BODY` for an unknown `category`.",
+        "operationId": "workflow-node-types-list",
+        "tags": ["Workflows"],
+        "parameters": [
+          { "schema": { "type": "string" }, "name": "baseId", "in": "path", "required": true, "description": "Unique identifier for the base." },
+          { "schema": { "type": "string", "enum": ["trigger", "action", "flow"] }, "name": "category", "in": "query", "description": "Only this category." },
+          { "schema": { "type": "string" }, "name": "search", "in": "query", "description": "Matches type, title, description and keywords." }
+        ],
+        "responses": {
+          "200": {
+            "description": "Node types.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "list": { "type": "array", "description": "The matching node types; with `search`, best match first.", "items": { "$ref": "#/components/schemas/WorkflowNodeType" } },
+                    "note": { "type": "string", "description": "Present only when the result needs explaining: nothing matched, or not every search word matched in `category`, so every category was searched." }
+                  }
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/BadRequestV3" },
+          "403": { "$ref": "#/components/responses/ForbiddenV3" }
+        }
+      }
+    },
+    "/api/v3/meta/bases/{baseId}/workflow-node-types/{type}": {
+      "get": {
+        "summary": "Get Workflow Node Type",
+        "description": "One node type in full: its ports (the keys of a step's `paths`), its settings (the keys of a step's `with`, with which ones are required and which take a name), a trigger's outputs and `sample_shape`, how it tests (`test`) and whether execute can start it (`manual_run`). Read it before adding a step of this type. For a setting whose `lookup` is set, list valid values with GET .../draft/steps/{stepName}/options/{setting} once the step is in the draft.\n\nErrors: 422 `ERR_WORKFLOW_NODE_TYPE_NOT_FOUND` when the type is unknown, hidden or not available in this base.",
+        "operationId": "workflow-node-type-read",
+        "tags": ["Workflows"],
+        "parameters": [
+          { "schema": { "type": "string" }, "name": "baseId", "in": "path", "required": true, "description": "Unique identifier for the base." },
+          { "schema": { "type": "string" }, "name": "type", "in": "path", "required": true, "description": "Node type id, e.g. nocodb.update_record." }
+        ],
+        "responses": {
+          "200": {
+            "description": "Node type.",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/WorkflowNodeType" } } }
+          },
+          "403": { "$ref": "#/components/responses/ForbiddenV3" },
+          "422": { "description": "ERR_WORKFLOW_NODE_TYPE_NOT_FOUND: unknown, or not available here." }
+        }
+      }
+    },
+    "/api/v3/meta/bases/{baseId}/workflows/{workflowId}/duplicate": {
+      "post": {
+        "summary": "Duplicate Workflow",
+        "description": "Copy the draft into a new unpublished workflow that is off. Its tests are copied as stale, so test it (POST .../draft/test) before publishing; webhook triggers get new URLs. Runs are not copied.\n\nErrors: 400 `ERR_INVALID_REQUEST_BODY`; 422 `ERR_WORKFLOW_NOT_FOUND` for the source workflow.",
+        "operationId": "workflow-duplicate",
+        "tags": ["Workflows"],
+        "parameters": [
+          { "schema": { "type": "string" }, "name": "baseId", "in": "path", "required": true, "description": "Unique identifier for the base." },
+          { "schema": { "type": "string" }, "name": "workflowId", "in": "path", "required": true, "description": "Unique identifier for the workflow." }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/WorkflowDuplicateReq" },
+              "example": { "title": "Lead intake (EU)" }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Workflow duplicated.",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/WorkflowWithDraft" } } }
+          },
+          "400": { "$ref": "#/components/responses/BadRequestV3" },
+          "403": { "$ref": "#/components/responses/ForbiddenV3" },
+          "422": { "$ref": "#/components/responses/UnprocessableEntityV3" }
+        }
+      }
+    },
+    "/api/v3/meta/bases/{baseId}/workflows/{workflowId}/draft": {
+      "get": {
+        "summary": "Get Workflow Draft",
+        "description": "The draft as a trigger and a path of steps, with state. Lookups come back as names; joins come back as go_to. Keep `revision`: every draft write, test, discard and publish takes it as `if_revision`. `state.next` names the one thing to do next, and `state.ready` says whether it can be published.\n\nErrors: 422 `ERR_WORKFLOW_NOT_FOUND`.",
+        "operationId": "workflow-draft-read",
+        "tags": ["Workflows"],
+        "parameters": [
+          { "schema": { "type": "string" }, "name": "baseId", "in": "path", "required": true, "description": "Unique identifier for the base." },
+          { "schema": { "type": "string" }, "name": "workflowId", "in": "path", "required": true, "description": "Unique identifier for the workflow." }
+        ],
+        "responses": {
+          "200": {
+            "description": "The draft.",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/WorkflowDraftPath" } } }
+          },
+          "403": { "$ref": "#/components/responses/ForbiddenV3" },
+          "422": { "$ref": "#/components/responses/UnprocessableEntityV3" }
+        }
+      },
+      "put": {
+        "summary": "Replace Workflow Draft",
+        "description": "Replace the whole draft, title included. Steps keep their tests by id, or by name when no id is sent, unless they or an earlier step changed. Nothing reaches the live workflow until POST .../publish. The saved draft comes back with every step whose check stays inside NocoDB already tested; one that calls a provider or URL waits for a test or the publish. Follow `state.next`.\n\nErrors: 400 `ERR_INVALID_REQUEST_BODY`; 400 `ERR_WORKFLOW_CHANGE_INVALID` when the shape can't be stored (duplicate names, a step after an If, an unknown go_to, a cycle, an unknown port) or a setting is unknown (`details.reason` SETTING_UNKNOWN) or of the wrong shape (SETTING_INVALID), with `details: { index, reason, step, setting?, message }`; 409 `ERR_WORKFLOW_REVISION_CONFLICT` when `if_revision` is not the current revision, with `details: { current_revision, draft }`: redo the change on that draft; 422 `ERR_WORKFLOW_NOT_FOUND`. Other setting problems are saved and listed in each step's `state.issues`.",
+        "operationId": "workflow-draft-replace",
+        "tags": ["Workflows"],
+        "parameters": [
+          { "schema": { "type": "string" }, "name": "baseId", "in": "path", "required": true, "description": "Unique identifier for the base." },
+          { "schema": { "type": "string" }, "name": "workflowId", "in": "path", "required": true, "description": "Unique identifier for the workflow." }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/WorkflowDraftPutReq" },
+              "example": {
+                "if_revision": 3,
+                "title": "Chase overdue invoices",
+                "description": "Every Monday, escalate invoices over 30 days and remind the rest.",
+                "trigger": {
+                  "name": "Every Monday",
+                  "do": "core.trigger.cron",
+                  "with": { "cron_expression": "0 9 * * 1", "timezone": "Europe/Berlin" }
+                },
+                "steps": [
+                  {
+                    "name": "Overdue invoices",
+                    "do": "nocodb.list_records",
+                    "with": {
+                      "model_id": "Invoices",
+                      "filters": [{ "field": "Status", "comparison_op": "eq", "value": "Overdue" }],
+                      "limit": 200
+                    }
+                  },
+                  {
+                    "name": "Each invoice",
+                    "do": "core.flow.iterate",
+                    "with": { "mode": "list", "array": "{{ $('Overdue invoices').records }}" },
+                    "paths": {
+                      "body": [
+                        {
+                          "name": "Over 30 days?",
+                          "do": "core.flow.if",
+                          "with": {
+                            "conditions": [
+                              {
+                                "field": "{{ $('Each invoice').item.fields['Days overdue'] }}",
+                                "data_type": "number",
+                                "comparison_op": "gt",
+                                "value": 30
+                              }
+                            ]
+                          },
+                          "paths": {
+                            "true": [
+                              {
+                                "name": "Escalate",
+                                "do": "nocodb.update_record",
+                                "with": {
+                                  "model_id": "Invoices",
+                                  "row_id": "{{ $('Each invoice').item.id }}",
+                                  "fields": { "Stage": "Escalated" }
+                                }
+                              }
+                            ],
+                            "false": [
+                              {
+                                "name": "Mark reminded",
+                                "do": "nocodb.update_record",
+                                "with": {
+                                  "model_id": "Invoices",
+                                  "row_id": "{{ $('Each invoice').item.id }}",
+                                  "fields": { "Last reminder": "{{ $now() }}" }
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "name": "Post summary",
+                    "do": "core.action.http",
+                    "with": { "method": "POST", "url": "https://example.com/summary" }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The saved draft.",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/WorkflowDraftPath" } } }
+          },
+          "400": { "$ref": "#/components/responses/BadRequestV3" },
+          "409": { "description": "ERR_WORKFLOW_REVISION_CONFLICT: if_revision is stale; details: { current_revision, draft }." },
+          "422": { "$ref": "#/components/responses/UnprocessableEntityV3" }
+        }
+      },
+      "patch": {
+        "summary": "Change Workflow Draft",
+        "description": "Edits by step name, applied in order, all or nothing: set_details, set_trigger, add, set, rename, move, remove, sample (see `WorkflowDraftChange` for the fields each takes). A later change sees the earlier ones, so a step renamed in change 1 is addressed by its new name in change 2. Steps whose settings change, and the steps after them, are checked again and come back with fresh tests where a check can tell; follow `state.next`. Nothing reaches the live workflow until POST .../publish.\n\nErrors: 400 `ERR_INVALID_REQUEST_BODY`; 400 `ERR_WORKFLOW_CHANGE_INVALID` with `details: { index, reason, step, setting?, message }`, where `index` is the refused change (null when the result as a whole is refused) and `reason` says why, e.g. STEP_NOT_FOUND, NAME_TAKEN, REST_TO_REQUIRED, KEEP_PATH_REQUIRED, SETTING_UNKNOWN or SETTING_INVALID; nothing is saved; 409 `ERR_WORKFLOW_REVISION_CONFLICT` when `if_revision` is stale, with `details: { current_revision, draft }`: re-read and redo the changes; 422 `ERR_WORKFLOW_NOT_FOUND`.",
+        "operationId": "workflow-draft-update",
+        "tags": ["Workflows"],
+        "parameters": [
+          { "schema": { "type": "string" }, "name": "baseId", "in": "path", "required": true, "description": "Unique identifier for the base." },
+          { "schema": { "type": "string" }, "name": "workflowId", "in": "path", "required": true, "description": "Unique identifier for the workflow." }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/WorkflowDraftPatchReq" },
+              "example": {
+                "if_revision": 4,
+                "changes": [
+                  { "op": "set_details", "description": "Tag new leads, then message the owner." },
+                  { "op": "set", "step": "Tag hot", "with": { "fields": { "Temperature": "Very hot" } } },
+                  { "op": "rename", "step": "Notify owner", "to": "Message the owner" },
+                  {
+                    "op": "add",
+                    "after": "Message the owner",
+                    "step": {
+                      "name": "Log it",
+                      "do": "core.action.http",
+                      "with": { "method": "POST", "url": "https://example.com/log" }
+                    }
+                  },
+                  { "op": "remove", "step": "Tag cold" },
+                  { "op": "sample", "record_id": 42 }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The saved draft.",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/WorkflowDraftPath" } } }
+          },
+          "400": { "$ref": "#/components/responses/BadRequestV3" },
+          "409": { "description": "ERR_WORKFLOW_REVISION_CONFLICT: if_revision is stale; details: { current_revision, draft }." },
+          "422": { "$ref": "#/components/responses/UnprocessableEntityV3" }
+        }
+      }
+    },
+    "/api/v3/meta/bases/{baseId}/workflows/{workflowId}/draft/steps/{stepName}/options/{setting}": {
+      "get": {
+        "summary": "List Choices for a Step Setting",
+        "description": "What the editor's dropdown would show for a setting, knowing the step's other settings: the tables, fields, views, integrations or options a name in that setting can stand for (settings whose `WorkflowNodeType.settings[].lookup` is set), or the `comparison_op` values a filter or condition takes. Put a choice's `value` into the step's `with` with PATCH .../draft (`op: set`). The step must already be in the draft.\n\nErrors: 400 `ERR_INVALID_REQUEST_BODY` when `limit` is out of range, the setting has no choices on this step, or a setting it depends on is unset (`Set model_id first`); 422 `ERR_WORKFLOW_NOT_FOUND`, or `ERR_WORKFLOW_NODE_NOT_FOUND` when no step has that name.",
+        "operationId": "workflow-draft-step-options",
+        "tags": ["Workflows"],
+        "parameters": [
+          { "schema": { "type": "string" }, "name": "baseId", "in": "path", "required": true, "description": "Unique identifier for the base." },
+          { "schema": { "type": "string" }, "name": "workflowId", "in": "path", "required": true, "description": "Unique identifier for the workflow." },
+          { "schema": { "type": "string" }, "name": "stepName", "in": "path", "required": true, "description": "Step name, URL-encoded." },
+          { "schema": { "type": "string" }, "name": "setting", "in": "path", "required": true, "description": "Setting path in with, snake_case, e.g. model_id, or filters[0].comparison_op / conditions[0].comparison_op for the operators a filter or condition takes." },
+          { "schema": { "type": "string" }, "name": "search", "in": "query", "required": false, "description": "Only choices whose name or alias contains this text, case ignored." },
+          { "schema": { "type": "integer", "minimum": 1, "maximum": 100 }, "name": "limit", "in": "query", "required": false, "description": "Most choices to return, 1 to 100. Default 50." }
+        ],
+        "responses": {
+          "200": {
+            "description": "Choices.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "list": { "type": "array", "description": "Up to `limit` choices, filtered by `search`.", "items": { "$ref": "#/components/schemas/WorkflowDraftChoice" } },
+                    "more": { "type": "boolean", "description": "True when more choices match than `limit` returned: narrow with `search` or raise `limit`." },
+                    "error": { "type": "string", "description": "Why the choices could not be loaded, e.g. Bad credentials. list is empty then." },
+                    "details": {
+                      "type": "object",
+                      "description": "How the choices were worked out.",
+                      "properties": {
+                        "depends_on": { "type": "array", "items": { "type": "string" }, "description": "Settings these choices are read from." },
+                        "free_text": { "type": "boolean", "description": "A value not in the list is kept as typed." }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/BadRequestV3" },
+          "422": { "$ref": "#/components/responses/UnprocessableEntityV3" }
+        }
+      }
+    },
+    "/api/v3/meta/bases/{baseId}/workflows/{workflowId}/draft/test": {
+      "post": {
+        "summary": "Test Workflow Draft Steps",
+        "description": "Tests steps in order and stores the results publish needs. Without `steps`, every step not yet tested, stale, failed or waiting on a run is tested. Untested earlier steps are tested first; a failure skips the steps after it on its path (they come back `skipped`), not other branches. A test may save the draft, so read the next `if_revision` from `draft.revision` in the response.\n\n`mode: \"check\"` (the default) tests without side effects: nothing is written, sent or called. A step a check can't judge comes back `needs_run` with `error_code` STEP_NEEDS_RUN (its node type's `test` is `run_only`); test it again with `mode: \"run\"`, which really runs it: it writes, sends and calls. Run tests are limited to 10 steps a minute per user.\n\n`sample` changes what the trigger tests on (a row by `record_id`, or `data` in the trigger's `sample_shape`); the trigger and every step after it test again. A trigger whose `test` is `listen` or `event` waits for a real event and can only be tested in the editor.\n\nWhen `draft.state.ready` is true, publish with POST .../publish.\n\nErrors: 400 `ERR_INVALID_REQUEST_BODY`; 409 `ERR_WORKFLOW_REVISION_CONFLICT` (`details: { current_revision, draft }`); 409 `ERR_WORKFLOW_STEP_NOT_READY` when a step to test, or one before it, needs input or has an error (`details.step`): fix it first; 422 `ERR_WORKFLOW_NOT_FOUND`, or `ERR_WORKFLOW_NODE_NOT_FOUND` for a name in `steps` that is no step; 429 for too many run tests.",
+        "operationId": "workflow-draft-test",
+        "tags": ["Workflows"],
+        "parameters": [
+          { "schema": { "type": "string" }, "name": "baseId", "in": "path", "required": true, "description": "Unique identifier for the base." },
+          { "schema": { "type": "string" }, "name": "workflowId", "in": "path", "required": true, "description": "Unique identifier for the workflow." }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/WorkflowDraftTestReq" },
+              "example": {
+                "if_revision": 5,
+                "steps": ["Tag hot"],
+                "mode": "check",
+                "sample": { "record_id": 42 }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Each result, and the draft.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "results": { "type": "array", "description": "One result per step tested, in the order they ran, earlier steps tested for them included. When nothing failed, steps checked afterwards because their earlier steps became tested are added too.", "items": { "$ref": "#/components/schemas/WorkflowDraftTestResult" } },
+                    "draft": { "$ref": "#/components/schemas/WorkflowDraftPath" }
+                  }
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/BadRequestV3" },
+          "409": { "description": "ERR_WORKFLOW_REVISION_CONFLICT, or ERR_WORKFLOW_STEP_NOT_READY: a step to test, or one before it, needs input or has an error." },
+          "422": { "$ref": "#/components/responses/UnprocessableEntityV3" },
+          "429": { "description": "Run tests (`mode: \"run\"`) are limited to 10 steps a minute per user and workspace; one call naming more than 10 is refused too. Wait the seconds in the `Retry-After` header, then retry." }
+        }
+      }
+    },
+    "/api/v3/meta/bases/{baseId}/workflows/{workflowId}/draft/discard": {
+      "post": {
+        "summary": "Discard Workflow Draft",
+        "description": "Throw away the unpublished changes: the draft goes back to the published version. The live workflow and whether it is on don't change.\n\nErrors: 400 `ERR_INVALID_REQUEST_BODY`; 409 `ERR_WORKFLOW_REVISION_CONFLICT` (`details: { current_revision, draft }`); 409 `ERR_WORKFLOW_NOT_PUBLISHED` when it was never published, so there is nothing to go back to; 422 `ERR_WORKFLOW_NOT_FOUND`.",
+        "operationId": "workflow-draft-discard",
+        "tags": ["Workflows"],
+        "parameters": [
+          { "schema": { "type": "string" }, "name": "baseId", "in": "path", "required": true, "description": "Unique identifier for the base." },
+          { "schema": { "type": "string" }, "name": "workflowId", "in": "path", "required": true, "description": "Unique identifier for the workflow." }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/WorkflowRevisionReq" },
+              "example": { "if_revision": 7 }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The draft, now the published version.",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/WorkflowDraftPath" } } }
+          },
+          "400": { "$ref": "#/components/responses/BadRequestV3" },
+          "409": { "description": "ERR_WORKFLOW_REVISION_CONFLICT, or ERR_WORKFLOW_NOT_PUBLISHED: nothing to go back to." },
+          "422": { "$ref": "#/components/responses/UnprocessableEntityV3" }
+        }
+      }
+    },
+    "/api/v3/meta/bases/{baseId}/workflows/{workflowId}/publish": {
+      "post": {
+        "summary": "Publish Workflow",
+        "description": "Make the draft the live version. Same rules as the editor: every step tested and fresh (`draft.state.ready` true). Runs the triggers' activation hooks (webhooks, schedules, record listeners); if one fails, nothing changes. With `enable` (default true) it also turns the workflow on, so its trigger starts firing; `enable: false` publishes and leaves it off (turning off one that was on). Publishing one that is on changes what runs live straight away.\n\nWhen runs of the old version are waiting (on a delay or a wait step), say what happens to them with `cancel_pending_executions`.\n\nA retry with the same `if_revision` after a publish that landed answers 200 again without publishing twice. After publishing, start a run with POST .../execute (if the trigger allows manual runs) and follow it under .../executions.\n\nErrors: 400 `ERR_INVALID_REQUEST_BODY`; 400 `ERR_WORKFLOW_NOT_READY` when steps need input, a test or a fresh test (`details.draft` is the draft; follow its `state.next`); 400 `ERR_WORKFLOW_WAITING_EXECUTIONS` when runs are waiting and `cancel_pending_executions` is unset (`details.count`); 409 `ERR_WORKFLOW_REVISION_CONFLICT` when a save landed since `if_revision` (`details: { current_revision, draft }`), nothing published; 422 `ERR_WORKFLOW_ACTIVATION_FAILED`, `ERR_WORKFLOW_NOT_FOUND`.",
+        "operationId": "workflow-publish",
+        "tags": ["Workflows"],
+        "parameters": [
+          { "schema": { "type": "string" }, "name": "baseId", "in": "path", "required": true, "description": "Unique identifier for the base." },
+          { "schema": { "type": "string" }, "name": "workflowId", "in": "path", "required": true, "description": "Unique identifier for the workflow." }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/WorkflowPublishReq" },
+              "example": { "if_revision": 6, "enable": true, "cancel_pending_executions": false }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The published workflow: `published` true, `has_unpublished_changes` false, `enabled` as asked. Its `revision` has moved on: read the draft again before the next edit.",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/WorkflowObject" } } }
+          },
+          "400": { "description": "ERR_INVALID_REQUEST_BODY; ERR_WORKFLOW_NOT_READY: steps need input, a test or a fresh test, with details.draft; ERR_WORKFLOW_WAITING_EXECUTIONS: runs are waiting and cancel_pending_executions is unset, with details.count." },
+          "409": { "description": "ERR_WORKFLOW_REVISION_CONFLICT: a save landed since if_revision; nothing was published. details: { current_revision, draft }." },
+          "422": { "description": "ERR_WORKFLOW_ACTIVATION_FAILED: a trigger couldn't register and the previous version was restored; details: { step, message, failed_new: [{ step, message }], failed_restore: [{ step, message }] }. ERR_WORKFLOW_NOT_FOUND: no such workflow in this base." }
+        }
       }
     },
     "/api/v3/meta/bases/{baseId}/workflows/{workflowId}/execute": {
       "post": {
         "summary": "Execute Workflow",
-        "description": "Manually trigger a workflow execution. This endpoint only works for workflows whose trigger type is `manual-trigger`.\n\n**Note**: Workflow APIs are available on cloud-hosted **Business** plans and above, and on licensed self-hosted deployments (**Business** plan and above).",
+        "description": "Start a run of the published version now. The trigger must allow manual runs (`WorkflowNodeType.manual_run`): manual, schedule, webhook and called-by-workflow triggers take `data` as their input (a webhook's as the request: `{\"request\": {\"body\": …, \"query\": …, \"headers\": …}}`, or the body itself); record triggers run on the row in `data.record_id`, read with the caller's access, as if that event had just happened to it. Below Creator only a manual trigger runs, and `data` is ignored. The workflow must be published and on. Returns before the run finishes; follow it with GET .../executions/{executionId}, .../steps or .../stream.\n\nErrors: 400 `ERR_INVALID_REQUEST_BODY` (a field other than `data`, or `data` not an object); 400 `ERR_WORKFLOW_MANUAL_RUN_NOT_ALLOWED` when the trigger stands for an outside event (e.g. a comment) or a record trigger got no `data.record_id`; 403 below Creator when the trigger isn't a manual one; 409 `ERR_WORKFLOW_NOT_PUBLISHED` when it was never published; 409 `ERR_WORKFLOW_DISABLED` when it is published but off (turn it on with PATCH .../workflows/{workflowId} `enabled: true`); 404 `ERR_RECORD_NOT_FOUND` when no row the caller can read has that `record_id`; 422 `ERR_WORKFLOW_NOT_FOUND`.\n\n**Note**: Workflow APIs are available on cloud-hosted **Business** plans and above, and on licensed self-hosted deployments (**Business** plan and above).",
         "operationId": "workflow-execute",
         "tags": ["Workflows"],
         "parameters": [
@@ -5444,29 +5976,45 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/WorkflowExecuteReq"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Workflow execution queued.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "id": {
-                      "type": "string",
-                      "description": "Execution identifier. Use this ID with the `GET /api/v3/meta/bases/{baseId}/workflows/{workflowId}/executions/{executionId}` endpoint to poll the execution status and retrieve results."
+              },
+              "examples": {
+                "manual": {
+                  "summary": "Manual or schedule trigger: data is the trigger's output",
+                  "value": { "data": { "customer": "Acme Corp", "amount": 1200 } }
+                },
+                "record": {
+                  "summary": "Record trigger: run on one row",
+                  "value": { "data": { "record_id": 42 } }
+                },
+                "webhook": {
+                  "summary": "Webhook trigger: data is the request",
+                  "value": {
+                    "data": {
+                      "request": {
+                        "body": { "order_id": "A-1001", "total": 99.5 },
+                        "query": { "source": "shop" },
+                        "headers": { "x-shop": "main" }
+                      }
                     }
                   }
                 }
               }
             }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "The run, usually queued.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/WorkflowRun" }
+              }
+            }
           },
-          "400": { "$ref": "#/components/responses/BadRequestV3" },
+          "400": { "description": "ERR_INVALID_REQUEST_BODY, or ERR_WORKFLOW_MANUAL_RUN_NOT_ALLOWED: the trigger doesn't accept manual runs, or a record trigger got no data.record_id." },
           "403": { "$ref": "#/components/responses/ForbiddenV3" },
+          "404": { "description": "ERR_RECORD_NOT_FOUND: a record trigger's data.record_id names no row the caller can read." },
+          "409": { "description": "ERR_WORKFLOW_NOT_PUBLISHED: never published. ERR_WORKFLOW_DISABLED: published but turned off; turn it on with PATCH .../workflows/{workflowId} { enabled: true }." },
           "422": { "$ref": "#/components/responses/UnprocessableEntityV3" },
           "500": { "$ref": "#/components/responses/InternalServerErrorV3" }
         }
@@ -5475,7 +6023,7 @@
     "/api/v3/meta/bases/{baseId}/workflows/{workflowId}/executions": {
       "get": {
         "summary": "List Workflow Executions",
-        "description": "Retrieve a list of executions for a specific workflow.\n\n**Note**: Workflow APIs are available on cloud-hosted **Business** plans and above, and on licensed self-hosted deployments (**Business** plan and above).",
+        "description": "List a workflow's executions, newest first. Every execution has the same `WorkflowRun` shape. Editor test runs are not listed; below Creator, only the executions you triggered. Open one with GET .../executions/{executionId} and its steps with .../steps.\n\nErrors: 400 `ERR_INVALID_REQUEST_BODY` for a bad `limit`, `offset` or `status`; 422 `ERR_WORKFLOW_NOT_FOUND`.\n\n**Note**: Workflow APIs are available on cloud-hosted **Business** plans and above, and on licensed self-hosted deployments (**Business** plan and above).",
         "operationId": "workflow-executions-list",
         "tags": ["Workflows"],
         "parameters": [
@@ -5494,16 +6042,22 @@
             "description": "Unique identifier for the workflow."
           },
           {
-            "schema": { "type": "integer", "default": 25 },
+            "schema": { "type": "integer", "default": 25, "minimum": 1, "maximum": 100 },
             "name": "limit",
             "in": "query",
             "description": "Maximum number of executions to return."
           },
           {
-            "schema": { "type": "integer", "default": 0 },
+            "schema": { "type": "integer", "default": 0, "minimum": 0 },
             "name": "offset",
             "in": "query",
             "description": "Number of executions to skip."
+          },
+          {
+            "schema": { "type": "string" },
+            "name": "status",
+            "in": "query",
+            "description": "Only executions with this status, or one of several comma-separated: `error,cancelled`. Values are `WorkflowRunStatus`."
           }
         ],
         "responses": {
@@ -5517,6 +6071,7 @@
               }
             }
           },
+          "400": { "$ref": "#/components/responses/BadRequestV3" },
           "403": { "$ref": "#/components/responses/ForbiddenV3" },
           "422": { "$ref": "#/components/responses/UnprocessableEntityV3" },
           "500": { "$ref": "#/components/responses/InternalServerErrorV3" }
@@ -5526,7 +6081,7 @@
     "/api/v3/meta/bases/{baseId}/workflows/{workflowId}/executions/{executionId}": {
       "get": {
         "summary": "Get Workflow Execution",
-        "description": "Retrieve the details of a specific workflow execution.\n\n**Note**: Workflow APIs are available on cloud-hosted **Business** plans and above, and on licensed self-hosted deployments (**Business** plan and above).",
+        "description": "Retrieve one execution. Its steps come from the steps endpoint; the graph it ran is the workflow's. To wait for it, poll this until `status` is final (`completed`, `error`, `cancelled` or `skipped`), or open .../stream. A failed run names the failing step in `error.step_id`.\n\nErrors: 422 `ERR_WORKFLOW_NOT_FOUND`, or `ERR_WORKFLOW_EXECUTION_NOT_FOUND` when the execution doesn't exist, belongs to another workflow or, below Creator, was started by someone else.\n\n**Note**: Workflow APIs are available on cloud-hosted **Business** plans and above, and on licensed self-hosted deployments (**Business** plan and above).",
         "operationId": "workflow-execution-read",
         "tags": ["Workflows"],
         "parameters": [
@@ -5558,7 +6113,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/WorkflowExecutionGetResponse"
+                  "$ref": "#/components/schemas/WorkflowRun"
                 }
               }
             }
@@ -5569,20 +6124,96 @@
         }
       }
     },
+    "/api/v3/meta/bases/{baseId}/workflows/{workflowId}/executions/{executionId}/cancel": {
+      "post": {
+        "summary": "Cancel Workflow Execution",
+        "description": "Stops a queued or waiting run now; a running one stops after its current step. No body.\n\nErrors: 409 `ERR_WORKFLOW_EXECUTION_STATE` when the run already finished; 422 `ERR_WORKFLOW_NOT_FOUND` or `ERR_WORKFLOW_EXECUTION_NOT_FOUND`.",
+        "operationId": "workflow-execution-cancel",
+        "tags": ["Workflows"],
+        "parameters": [
+          { "schema": { "type": "string" }, "name": "baseId", "in": "path", "required": true, "description": "Unique identifier for the base." },
+          { "schema": { "type": "string" }, "name": "workflowId", "in": "path", "required": true, "description": "Unique identifier for the workflow." },
+          { "schema": { "type": "string" }, "name": "executionId", "in": "path", "required": true, "description": "Unique identifier for the execution." }
+        ],
+        "responses": {
+          "200": { "description": "The run.", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/WorkflowRun" } } } },
+          "403": { "$ref": "#/components/responses/ForbiddenV3" },
+          "409": { "description": "ERR_WORKFLOW_EXECUTION_STATE: already finished." },
+          "422": { "$ref": "#/components/responses/UnprocessableEntityV3" }
+        }
+      }
+    },
+    "/api/v3/meta/bases/{baseId}/workflows/{workflowId}/executions/{executionId}/pause": {
+      "post": {
+        "summary": "Pause Workflow Execution",
+        "description": "Pauses a queued or waiting run now; a running one pauses before its next step. No body. Continue it with .../resume.\n\nErrors: 409 `ERR_WORKFLOW_EXECUTION_STATE` when the run is not active; 422 `ERR_WORKFLOW_NOT_FOUND` or `ERR_WORKFLOW_EXECUTION_NOT_FOUND`.",
+        "operationId": "workflow-execution-pause",
+        "tags": ["Workflows"],
+        "parameters": [
+          { "schema": { "type": "string" }, "name": "baseId", "in": "path", "required": true, "description": "Unique identifier for the base." },
+          { "schema": { "type": "string" }, "name": "workflowId", "in": "path", "required": true, "description": "Unique identifier for the workflow." },
+          { "schema": { "type": "string" }, "name": "executionId", "in": "path", "required": true, "description": "Unique identifier for the execution." }
+        ],
+        "responses": {
+          "200": { "description": "The run.", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/WorkflowRun" } } } },
+          "403": { "$ref": "#/components/responses/ForbiddenV3" },
+          "409": { "description": "ERR_WORKFLOW_EXECUTION_STATE: not active." },
+          "422": { "$ref": "#/components/responses/UnprocessableEntityV3" }
+        }
+      }
+    },
+    "/api/v3/meta/bases/{baseId}/workflows/{workflowId}/executions/{executionId}/resume": {
+      "post": {
+        "summary": "Resume Workflow Execution",
+        "description": "Continues a paused run from the step it stopped before. No body.\n\nErrors: 409 `ERR_WORKFLOW_EXECUTION_STATE` when the run is not paused; 422 `ERR_WORKFLOW_NOT_FOUND` or `ERR_WORKFLOW_EXECUTION_NOT_FOUND`.",
+        "operationId": "workflow-execution-resume",
+        "tags": ["Workflows"],
+        "parameters": [
+          { "schema": { "type": "string" }, "name": "baseId", "in": "path", "required": true, "description": "Unique identifier for the base." },
+          { "schema": { "type": "string" }, "name": "workflowId", "in": "path", "required": true, "description": "Unique identifier for the workflow." },
+          { "schema": { "type": "string" }, "name": "executionId", "in": "path", "required": true, "description": "Unique identifier for the execution." }
+        ],
+        "responses": {
+          "200": { "description": "The run.", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/WorkflowRun" } } } },
+          "403": { "$ref": "#/components/responses/ForbiddenV3" },
+          "409": { "description": "ERR_WORKFLOW_EXECUTION_STATE: not paused." },
+          "422": { "$ref": "#/components/responses/UnprocessableEntityV3" }
+        }
+      }
+    },
+    "/api/v3/meta/bases/{baseId}/workflows/{workflowId}/executions/{executionId}/retry": {
+      "post": {
+        "summary": "Retry Workflow Execution",
+        "description": "A new run with the same trigger data, on the published version, from the start. Its retry_of_id is this run. No body; follow the new run by its `id`.\n\nErrors: 409 `ERR_WORKFLOW_EXECUTION_STATE` unless the run ended in `error` or `cancelled`; test runs and a run already being retried are refused too; 422 `ERR_WORKFLOW_NOT_FOUND` or `ERR_WORKFLOW_EXECUTION_NOT_FOUND`.",
+        "operationId": "workflow-execution-retry",
+        "tags": ["Workflows"],
+        "parameters": [
+          { "schema": { "type": "string" }, "name": "baseId", "in": "path", "required": true, "description": "Unique identifier for the base." },
+          { "schema": { "type": "string" }, "name": "workflowId", "in": "path", "required": true, "description": "Unique identifier for the workflow." },
+          { "schema": { "type": "string" }, "name": "executionId", "in": "path", "required": true, "description": "Unique identifier for the execution." }
+        ],
+        "responses": {
+          "201": { "description": "The new run.", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/WorkflowRun" } } } },
+          "403": { "$ref": "#/components/responses/ForbiddenV3" },
+          "409": { "description": "ERR_WORKFLOW_EXECUTION_STATE: only error or cancelled runs, not test runs, and not one already being retried." },
+          "422": { "$ref": "#/components/responses/UnprocessableEntityV3" }
+        }
+      }
+    },
     "/api/v3/meta/bases/{baseId}/workflows/{workflowId}/executions/{executionId}/steps": {
       "get": {
         "summary": "List Workflow Execution Steps",
-        "description": "Page through the steps of an execution with `version: 2`. Without `parent`, the top-level steps in run order; with `parent` (a loop step's id), that loop's steps ordered by iteration; add `iteration` for one iteration. Executions without `version` keep their steps in `execution_data` and get a 400.\n\n**Note**: Workflow APIs are available on cloud-hosted **Business** plans and above, and on licensed self-hosted deployments (**Business** plan and above).",
+        "description": "Page through an execution's steps in the order they started; that order never changes. To poll, re-read from the first step that wasn't final at your last read (status `running` or `waiting`, or a loop step the run is still inside, whose `iterations.done` can still grow): pass its position as `offset`. Steps before it don't change. Without `loop_step_id`, the top level, where a loop is one step with `iterations` and the steps it ran are not listed: pass its `iterations.loop_step_id` to see them. With `loop_step_id`, that loop's steps ordered by iteration; add `iteration` for one item. A loop inside a loop is a step of the outer loop's iteration: page it the same way with its own id.\n\nErrors: 400 `ERR_INVALID_REQUEST_BODY` for a bad `limit`, `offset` or `iteration`, or `iteration` without `loop_step_id`; 422 `ERR_WORKFLOW_NOT_FOUND`, `ERR_WORKFLOW_EXECUTION_NOT_FOUND`, or `ERR_WORKFLOW_NODE_NOT_FOUND` when `loop_step_id` is no step of this run.\n\n**Note**: Workflow APIs are available on cloud-hosted **Business** plans and above, and on licensed self-hosted deployments (**Business** plan and above).",
         "operationId": "workflow-execution-steps-list",
         "tags": ["Workflows"],
         "parameters": [
-          { "schema": { "type": "string" }, "name": "baseId", "in": "path", "required": true },
-          { "schema": { "type": "string" }, "name": "workflowId", "in": "path", "required": true },
-          { "schema": { "type": "string" }, "name": "executionId", "in": "path", "required": true },
-          { "schema": { "type": "string" }, "name": "parent", "in": "query", "description": "A loop step's id" },
-          { "schema": { "type": "integer", "minimum": 0 }, "name": "iteration", "in": "query", "description": "With `parent`: one iteration's steps" },
-          { "schema": { "type": "integer", "minimum": 0 }, "name": "after_seq", "in": "query", "description": "The previous page's `next_after_seq`" },
-          { "schema": { "type": "integer", "default": 20, "minimum": 1, "maximum": 50 }, "name": "limit", "in": "query", "description": "Page size; at most 50" }
+          { "schema": { "type": "string" }, "name": "baseId", "in": "path", "required": true, "description": "Unique identifier for the base." },
+          { "schema": { "type": "string" }, "name": "workflowId", "in": "path", "required": true, "description": "Unique identifier for the workflow." },
+          { "schema": { "type": "string" }, "name": "executionId", "in": "path", "required": true, "description": "Unique identifier for the execution." },
+          { "schema": { "type": "string" }, "name": "loop_step_id", "in": "query", "description": "A loop step's id: list the steps inside it" },
+          { "schema": { "type": "integer", "minimum": 0 }, "name": "iteration", "in": "query", "description": "With `loop_step_id`: one item's steps (0-based)" },
+          { "schema": { "type": "integer", "default": 50, "minimum": 1, "maximum": 100 }, "name": "limit", "in": "query", "description": "Page size; a shorter page is the last" },
+          { "schema": { "type": "integer", "default": 0, "minimum": 0 }, "name": "offset", "in": "query", "description": "Number of steps to skip" }
         ],
         "responses": {
           "200": {
@@ -5595,7 +6226,7 @@
           },
           "400": { "$ref": "#/components/responses/BadRequestV3" },
           "403": { "$ref": "#/components/responses/ForbiddenV3" },
-          "404": { "$ref": "#/components/responses/NotFoundV3" },
+          "422": { "$ref": "#/components/responses/UnprocessableEntityV3" },
           "500": { "$ref": "#/components/responses/InternalServerErrorV3" }
         }
       }
@@ -5603,28 +6234,32 @@
     "/api/v3/meta/bases/{baseId}/workflows/{workflowId}/executions/{executionId}/stream": {
       "get": {
         "summary": "Stream Workflow Execution",
-        "description": "Server-sent events for an execution with `version: 2`: every step written after `after_seq` (or the `Last-Event-ID` header), then live `step` and `status` events, then one `end` event when the run finishes. `step` events carry the step's seq as their id.\n\n**Note**: Workflow APIs are available on cloud-hosted **Business** plans and above, and on licensed self-hosted deployments (**Business** plan and above).",
+        "description": "Server-sent events: `step` (a `WorkflowRunStep` that started, finished or failed; the same id can come again and the latest wins), `run` (the `WorkflowRun` when what it shows changed) and `end` (the final `WorkflowRun`, after which the server closes the stream). A `: ping` comment every 15 seconds keeps proxies open. A loop step comes again when it gains an iteration. Streams close after 2 minutes: reconnect with the last event id as `Last-Event-ID` to resume. Executions from before step storage are polled every 3 seconds for each open stream; their step ids count the finished steps up to that step, so `Last-Event-ID` skips only steps already sent finished.\n\nErrors, answered as JSON before the stream opens: 400 `ERR_INVALID_REQUEST_BODY` for a `Last-Event-ID` that is not a non-negative integer; 422 `ERR_WORKFLOW_NOT_FOUND` or `ERR_WORKFLOW_EXECUTION_NOT_FOUND`.\n\n**Note**: Workflow APIs are available on cloud-hosted **Business** plans and above, and on licensed self-hosted deployments (**Business** plan and above).",
         "operationId": "workflow-execution-stream",
         "tags": ["Workflows"],
         "parameters": [
-          { "schema": { "type": "string" }, "name": "baseId", "in": "path", "required": true },
-          { "schema": { "type": "string" }, "name": "workflowId", "in": "path", "required": true },
-          { "schema": { "type": "string" }, "name": "executionId", "in": "path", "required": true },
-          { "schema": { "type": "integer", "default": 0, "minimum": 0 }, "name": "after_seq", "in": "query", "description": "Send steps written after this seq" },
-          { "schema": { "type": "string" }, "name": "Last-Event-ID", "in": "header", "description": "Resume after this seq; wins over `after_seq`" }
+          { "schema": { "type": "string" }, "name": "baseId", "in": "path", "required": true, "description": "Unique identifier for the base." },
+          { "schema": { "type": "string" }, "name": "workflowId", "in": "path", "required": true, "description": "Unique identifier for the workflow." },
+          { "schema": { "type": "string" }, "name": "executionId", "in": "path", "required": true, "description": "Unique identifier for the execution." },
+          { "schema": { "type": "string" }, "name": "Last-Event-ID", "in": "header", "description": "The last event id received; the stream resumes after it" }
         ],
         "responses": {
           "200": {
-            "description": "An event stream; each event's `data` is a WorkflowRunStreamEvent.",
+            "description": "An event stream; each event's `data` is a WorkflowRunStep (`step`) or a WorkflowRun (`run`, `end`).",
             "content": {
               "text/event-stream": {
-                "schema": { "$ref": "#/components/schemas/WorkflowRunStreamEvent" }
+                "schema": {
+                  "oneOf": [
+                    { "$ref": "#/components/schemas/WorkflowRunStep" },
+                    { "$ref": "#/components/schemas/WorkflowRun" }
+                  ]
+                }
               }
             }
           },
           "400": { "$ref": "#/components/responses/BadRequestV3" },
           "403": { "$ref": "#/components/responses/ForbiddenV3" },
-          "404": { "$ref": "#/components/responses/NotFoundV3" },
+          "422": { "$ref": "#/components/responses/UnprocessableEntityV3" },
           "500": { "$ref": "#/components/responses/InternalServerErrorV3" }
         }
       }
@@ -19864,84 +20499,15 @@
       },
       "WorkflowList": {
         "type": "object",
+        "description": "A page of workflows.",
         "properties": {
           "list": {
             "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "id": {
-                  "type": "string",
-                  "description": "Unique identifier for the workflow"
-                },
-                "title": {
-                  "type": "string",
-                  "description": "Title of the workflow"
-                },
-                "description": {
-                  "type": ["string", "null"],
-                  "description": "Description of the workflow"
-                },
-                "base_id": {
-                  "type": "string",
-                  "description": "Unique identifier for the base"
-                },
-                "workspace_id": {
-                  "type": "string",
-                  "description": "Unique identifier for the workspace"
-                },
-                "enabled": {
-                  "type": "boolean",
-                  "description": "Whether the workflow is enabled"
-                },
-                "created_at": {
-                  "type": "string",
-                  "format": "date-time",
-                  "description": "Timestamp when the workflow was created"
-                },
-                "updated_at": {
-                  "type": "string",
-                  "format": "date-time",
-                  "description": "Timestamp when the workflow was last updated"
-                },
-                "created_by": {
-                  "type": "string",
-                  "description": "User ID of the creator"
-                },
-                "updated_by": {
-                  "type": "string",
-                  "description": "User ID of the last updater"
-                }
-              },
-              "required": ["id", "title", "base_id", "workspace_id"]
-            }
+            "description": "The workflows on this page. A page shorter than `limit` is the last.",
+            "items": { "$ref": "#/components/schemas/WorkflowObject" }
           }
         },
         "required": ["list"]
-      },
-      "WorkflowNodePort": {
-        "description": "Port definition for a workflow node (input/output connection point)",
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "description": "Unique port identifier within the node (e.g. 'true', 'false', 'body', 'output')"
-          },
-          "label": {
-            "type": "string",
-            "description": "Display label for the port (e.g. 'True', 'False', 'For Each Item')"
-          },
-          "direction": {
-            "type": "string",
-            "enum": ["input", "output"],
-            "description": "Whether this port accepts incoming or outgoing connections"
-          },
-          "order": {
-            "type": "number",
-            "description": "Display order of the port"
-          }
-        },
-        "required": ["id", "direction"]
       },
       "WorkflowVariableDefinition": {
         "description": "Variable definition describing an input or output of a workflow node",
@@ -20009,159 +20575,6 @@
           }
         },
         "required": ["key", "name", "type"]
-      },
-      "WorkflowNodeData": {
-        "description": "Data payload of a workflow node containing its configuration and metadata",
-        "type": "object",
-        "properties": {
-          "title": {
-            "type": "string",
-            "description": "Display title of the node"
-          },
-          "description": {
-            "type": "string",
-            "description": "Description of the node"
-          },
-          "config": {
-            "type": "object",
-            "description": "Node-specific configuration. Structure varies by node type — e.g. table ID for record triggers, conditions array for If nodes, duration/unit for Delay nodes, array expression for Iterate nodes"
-          },
-          "testResult": {
-            "$ref": "#/components/schemas/WorkflowNodeExecutionResult",
-            "description": "Result from the most recent test execution of this node (only present on draft nodes)"
-          },
-          "inputVariables": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/WorkflowVariableDefinition"
-            },
-            "description": "Input variable definitions for this node"
-          },
-          "outputVariables": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/WorkflowVariableDefinition"
-            },
-            "description": "Output variable definitions produced by this node"
-          }
-        },
-        "required": ["title", "config"]
-      },
-      "WorkflowNode": {
-        "description": "A node in the workflow graph representing a trigger, action, or flow control operation. Node type IDs follow the pattern '{provider}.{category}.{name}' (e.g. 'nocodb.trigger.after_insert', 'core.flow.if', 'slack.send_message').",
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "description": "Unique identifier for this node within the workflow"
-          },
-          "type": {
-            "type": "string",
-            "description": "Node type identifier determining behavior and available configuration. Categories: trigger (start events), action (operations), flow (control flow). Examples: 'nocodb.trigger.after_insert', 'core.action.http', 'core.flow.if', 'core.flow.iterate', 'core.flow.delay', 'slack.send_message', 'ai.action.generate-text'",
-            "examples": [
-              "nocodb.trigger.after_insert",
-              "nocodb.trigger.after_update",
-              "nocodb.trigger.record_created_or_updated",
-              "nocodb.trigger.after_delete",
-              "nocodb.trigger.form_submitted",
-              "nocodb.trigger.record_enters_view",
-              "nocodb.trigger.record_matches_condition",
-              "nocodb.trigger.field_changed",
-              "nocodb.trigger.workflow_completed",
-              "core.trigger.webhook",
-              "core.trigger.manual",
-              "core.trigger.cron",
-              "core.flow.if",
-              "core.flow.iterate",
-              "core.flow.delay",
-              "core.flow.wait-until",
-              "core.action.http",
-              "core.action.send-email",
-              "nocodb.create_record",
-              "nocodb.update_record",
-              "nocodb.find_record",
-              "nocodb.list_records",
-              "nocodb.delete_record",
-              "nocodb.run_script",
-              "ai.action.generate-text",
-              "ai.action.generate-structured",
-              "slack.send_message",
-              "google.send_email",
-              "twilio.action.send_sms",
-              "twilio.action.call_phone",
-              "twilio.action.send_whatsapp",
-              "github.trigger",
-              "outlook.send_email",
-              "google_calendar.trigger.new_event",
-              "hubspot_crm.action.contact_create",
-              "hubspot_crm.action.deal_create"
-            ]
-          },
-          "position": {
-            "type": "object",
-            "description": "Position of the node on the workflow canvas",
-            "properties": {
-              "x": {
-                "type": "number",
-                "description": "X coordinate"
-              },
-              "y": {
-                "type": "number",
-                "description": "Y coordinate"
-              }
-            },
-            "required": ["x", "y"]
-          },
-          "data": {
-            "$ref": "#/components/schemas/WorkflowNodeData"
-          },
-          "targetPosition": {
-            "type": "string",
-            "enum": ["top", "bottom", "left", "right"],
-            "description": "Position of the incoming connection handle"
-          },
-          "sourcePosition": {
-            "type": "string",
-            "enum": ["top", "bottom", "left", "right"],
-            "description": "Position of the outgoing connection handle"
-          }
-        },
-        "required": ["id", "type", "position", "data"]
-      },
-      "WorkflowEdge": {
-        "description": "A directed connection between two workflow nodes defining execution flow. For conditional/loop nodes, sourcePortId determines which branch is followed.",
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "description": "Unique identifier for this edge"
-          },
-          "source": {
-            "type": "string",
-            "description": "ID of the source node"
-          },
-          "target": {
-            "type": "string",
-            "description": "ID of the target node"
-          },
-          "animated": {
-            "type": "boolean",
-            "description": "Whether the edge should be animated in the UI"
-          },
-          "label": {
-            "type": "string",
-            "description": "Display label on the edge (e.g. 'True', 'False', 'For Each Item')"
-          },
-          "sourcePortId": {
-            "type": "string",
-            "description": "Output port ID on the source node. Used for branching — e.g. 'true'/'false' for If nodes, 'body'/'output' for Iterate nodes"
-          },
-          "targetPortId": {
-            "type": "string",
-            "description": "Input port ID on the target node"
-          }
-        },
-        "required": ["id", "source", "target"]
       },
       "WorkflowNodeExecutionResult": {
         "description": "Result of executing a single workflow node",
@@ -20335,751 +20748,450 @@
         },
         "required": ["nodeId", "nodeTitle", "totalIterations"]
       },
-      "WorkflowExecutionData": {
-        "description": "Full execution state of a workflow run, including all node results, loop data, and pause/resume information",
+      "WorkflowDraftStep": {
+        "description": "A step, trigger included. Steps in a list run top to bottom. paths holds one list per port other than output; a list may end with { go_to }. A branching step (If, Router) ends its list: nothing follows it there, and its branches live in `paths`. A loop (core.flow.iterate) keeps its body in `paths.body`; the steps after it in the same list run once the loop is done.",
         "type": "object",
+        "required": ["name", "do"],
         "properties": {
-          "id": {
-            "type": "string",
-            "description": "Execution state ID"
-          },
-          "workflowId": {
-            "type": "string",
-            "description": "ID of the workflow being executed"
-          },
-          "status": {
-            "type": "string",
-            "enum": ["queued", "running", "waiting", "paused", "completed", "error", "cancelled", "skipped"],
-            "description": "Execution status. A new execution starts as `queued`; `completed`, `error`, `cancelled` and `skipped` are terminal."
-          },
-          "startTime": {
-            "type": "number",
-            "description": "Execution start time (Unix timestamp in milliseconds)"
-          },
-          "endTime": {
-            "type": "number",
-            "description": "Execution end time (Unix timestamp in milliseconds)"
-          },
-          "nodeResults": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/WorkflowNodeExecutionResult"
-            },
-            "description": "Ordered list of node execution results"
-          },
-          "currentNodeId": {
-            "type": "string",
-            "description": "ID of the currently executing node (when status is 'running')"
-          },
-          "triggerData": {
+          "id": { "type": "string", "description": "Node id; read-only, send it back to keep a renamed step's tests." },
+          "name": { "type": "string", "minLength": 1, "maxLength": 255, "description": "A short name, unique in the workflow, in plain product terms (\"Message the owner\"). Changes, go_to and expressions (`{{ $('Message the owner').field }}`) address the step by it. Required." },
+          "do": { "type": "string", "minLength": 1, "description": "Node type id (`WorkflowNodeType.type`), e.g. nocodb.trigger.after_insert, nocodb.update_record, core.flow.if. The trigger takes a trigger type; a step never does." },
+          "with": { "type": "object", "description": "The node's settings, snake_case; lookups take names. Use only the keys the node type lists in `settings`; an unknown key is refused (SETTING_UNKNOWN). Tables, fields, views and integrations are given by name and resolved for you (listed in `state.resolved`). Strings may interpolate earlier steps' output: `{{ $('Step name').path.to.value }}`; a record trigger's field reads `{{ $('Trigger name').record.fields.Name }}`. Omitted means no settings." },
+          "paths": {
             "type": "object",
-            "description": "Data that triggered the workflow execution"
+            "description": "Branching and loop steps only: one list of steps per output port, keyed by port id from `WorkflowNodeType.ports`, e.g. `{ \"true\": [...], \"false\": [...] }` for an If, branch ids plus `fallback` for a Router, `body` for a loop. Each list is that branch; it may end with `{ \"go_to\": \"Step name\" }` to join another step. Omit for other steps.",
+            "additionalProperties": { "type": "array", "items": { "$ref": "#/components/schemas/WorkflowDraftItem" } }
           },
-          "triggerNodeTitle": {
+          "retry": { "type": ["object", "null"], "description": "Retry the step when it fails: `{ retries, delay_seconds, backoff, max_delay_seconds, retry_on }`. `retries` is how many more tries (default 0), `delay_seconds` the wait before one (default 0), `backoff` `fixed` (default) or `exponential`, `max_delay_seconds` caps an exponential wait, `retry_on` `temporary` (default: timeouts, rate limits and server errors only) or `any`. Null or omitted: the node type's default, which retries retry-safe steps twice on temporary errors and others not at all; `retries: 0` turns retrying off." },
+          "state": { "type": "object", "description": "Read-only; ignored on write. How the step stands: `status` (needs_input, error, needs_test, stale, test_failed, needs_run or tested), `missing` (required settings still unset, with choices), `issues` (`WorkflowDraftIssue` list), `resolved` (each name in `with` and the id it stands for), `outputs` (the expressions later steps can read, once tested), `info` (facts such as a webhook trigger's `url`, a schedule's `next_runs`, or who calls a called-by-workflow trigger) and `test` (the last test: status, how, stale, at, port, sample, output, error, error_code)." }
+        }
+      },
+      "WorkflowDraftGoTo": {
+        "type": "object",
+        "description": "Ends a path by joining another step, so two branches can meet again. Always the last item of its list.",
+        "required": ["go_to"],
+        "properties": { "go_to": { "type": "string", "minLength": 1, "description": "The name of an existing step to continue at. A go_to back up its own path (a cycle) is refused; use core.flow.iterate for loops." } },
+        "additionalProperties": false
+      },
+      "WorkflowDraftItem": {
+        "description": "An item of a step list: a step, or a go_to that ends the list.",
+        "oneOf": [
+          { "$ref": "#/components/schemas/WorkflowDraftGoTo" },
+          { "$ref": "#/components/schemas/WorkflowDraftStep" }
+        ]
+      },
+      "WorkflowDraftPutReq": {
+        "type": "object",
+        "description": "The whole draft, replacing the stored one.",
+        "required": ["if_revision", "title", "steps"],
+        "properties": {
+          "if_revision": { "type": "integer", "description": "The draft `revision` this replaces, as last read. Required. A stale one is refused with 409 ERR_WORKFLOW_REVISION_CONFLICT and nothing is saved." },
+          "title": { "type": "string", "minLength": 1, "maxLength": 255, "description": "The workflow's title. Required." },
+          "description": { "type": ["string", "null"], "description": "What the workflow does. Omitted or null clears it." },
+          "trigger": {
+            "description": "The step that starts the workflow: a `WorkflowDraftStep` whose `do` is a trigger type. Omitted or null leaves the draft without one; it can't be published until it has one.",
+            "oneOf": [{ "type": "null" }, { "$ref": "#/components/schemas/WorkflowDraftStep" }]
+          },
+          "steps": { "type": "array", "description": "The main path after the trigger, top to bottom. Required; may be empty.", "items": { "$ref": "#/components/schemas/WorkflowDraftItem" } }
+        }
+      },
+      "WorkflowDraftChange": {
+        "type": "object",
+        "description": "One edit. `op` says which, and which other fields it reads: set_details { title?, description? }; set_trigger { trigger }; add { step (a step or a go_to), after? | before? | on?, rest_to? }; set { step (a name), do?, with?, paths?, retry? }; rename { step, to }; move { step, after? | before? | on?, rest_to? }; remove { step, keep_path? }; sample { record_id?, data? }. Fields an op doesn't read are ignored.",
+        "required": ["op"],
+        "properties": {
+          "op": {
             "type": "string",
-            "description": "Title of the trigger node"
+            "description": "set_details: change title and description. set_trigger: set or replace the trigger. add: add a step or a go_to; with no place, it is appended to the main path. set: change a step's type, settings (merged into the old ones; null clears a key), whole port paths or retry. rename: rename a step; expressions and go_to that name it follow. move: move a step to another place. remove: remove a step. sample: choose the row (record_id) or data the trigger is tested with; the trigger and the steps after it test again.",
+            "enum": ["set_details", "set_trigger", "add", "set", "rename", "move", "remove", "sample"]
           },
-          "loops": {
+          "title": { "type": "string", "minLength": 1, "maxLength": 255, "description": "set_details: the new title. Omitted keeps it." },
+          "description": { "type": ["string", "null"], "description": "set_details: the new description; null clears it. Omitted keeps it." },
+          "trigger": { "$ref": "#/components/schemas/WorkflowDraftStep" },
+          "step": {
+            "description": "add: the step (a `WorkflowDraftStep`) or `{ go_to }` to insert. set, rename, move, remove: the name of the step to act on. Required for those ops.",
+            "oneOf": [{ "type": "string" }, { "$ref": "#/components/schemas/WorkflowDraftItem" }]
+          },
+          "after": { "type": "string", "description": "add, move: place right after the step with this name. Placing after an If or Router is refused (AFTER_FORK): use `on`." },
+          "before": { "type": "string", "description": "add, move: place right before the step with this name." },
+          "on": {
             "type": "object",
-            "description": "Loop execution data keyed by iterate node ID",
-            "additionalProperties": {
-              "$ref": "#/components/schemas/WorkflowLoopData"
+            "description": "add, move: place first on this port of a branching step, e.g. `{ \"step\": \"Hot?\", \"port\": \"true\" }`.",
+            "required": ["step", "port"],
+            "properties": {
+              "step": { "type": "string", "description": "The branching step's name." },
+              "port": { "type": "string", "description": "The port id: true/false for an If, a branch id or `fallback` for a Router, `body` for a loop." }
             }
           },
-          "pausedAt": {
-            "type": "number",
-            "description": "Timestamp when execution was paused (for delay/wait-until nodes)"
-          },
-          "resumeAt": {
-            "type": "number",
-            "description": "Timestamp when execution should resume"
-          },
-          "nextNodeId": {
+          "rest_to": { "type": "string", "description": "add, move: when the step placed mid-path is an If or Router, the port the steps after it move into. Required then; otherwise refused with reason REST_TO_REQUIRED." },
+          "do": { "type": "string", "description": "set: a new node type id. A type whose ports differ from the old one's is refused (TYPE_PORTS_DIFFER), e.g. turning an If into an action." },
+          "with": { "type": "object", "description": "set: settings merged into the step's own; a key set to null is cleared. Keys as in `WorkflowDraftStep.with`." },
+          "paths": { "type": "object", "description": "set: whole port paths, `{ port: [items] }`, each replacing that port's list." },
+          "retry": { "type": ["object", "null"], "description": "set: the step's retry policy, as in `WorkflowDraftStep.retry`; null goes back to the node type's default." },
+          "to": { "type": "string", "minLength": 1, "maxLength": 255, "description": "rename: the new name. Must not be taken (NAME_TAKEN)." },
+          "keep_path": {
             "type": "string",
-            "description": "ID of the node to resume execution from"
+            "description": "remove: the port whose path takes the step's place, or 'none' to delete its paths. Required when its paths hold steps; otherwise refused with reason KEEP_PATH_REQUIRED."
           },
-          "skipReason": {
-            "type": "string",
-            "enum": ["self_triggered", "chain_depth_exceeded"],
-            "description": "Why a `skipped` execution was not run by the trigger loop guard: the event came from this workflow's own write, or the trigger chain reached its limit of 3"
-          },
-          "skippedCount": {
-            "type": "integer",
-            "description": "How many trigger events this `skipped` execution stands for, e.g. every record of a bulk change; the trigger data keeps the first"
-          },
-          "errorMessage": {
-            "type": "string",
-            "description": "Plain-language reason shown with the status, e.g. why a run was not run or was stopped"
-          }
-        },
-        "required": ["id", "workflowId", "status", "startTime", "nodeResults"]
+          "record_id": { "type": ["string", "number"], "description": "sample: test a record trigger on this row of its table instead of the newest." },
+          "data": { "type": "object", "description": "sample: trigger output to test with, in the trigger's `sample_shape` (WorkflowNodeType.sample_shape); laid over its test output. A webhook takes `{ request: { body, headers, query, method } }`." }
+        }
       },
-      "WorkflowDraft": {
-        "description": "Draft version of workflow nodes and edges with unpublished changes. Must be published via the publish endpoint for changes to take effect.",
+      "WorkflowDraftPatchReq": {
         "type": "object",
+        "description": "Changes to apply to the draft, in order, all or nothing.",
+        "required": ["if_revision", "changes"],
         "properties": {
-          "nodes": {
+          "if_revision": { "type": "integer", "description": "The draft `revision` these changes apply to, as last read. Required. A stale one is refused with 409 ERR_WORKFLOW_REVISION_CONFLICT and nothing is saved." },
+          "changes": {
             "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/WorkflowNode"
-            },
-            "description": "Draft workflow node definitions"
-          },
-          "edges": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/WorkflowEdge"
-            },
-            "description": "Draft connections between nodes"
+            "description": "1 to 100 edits, applied in order; each sees the ones before it. If one is refused, none is saved.",
+            "minItems": 1,
+            "maxItems": 100,
+            "items": { "$ref": "#/components/schemas/WorkflowDraftChange" }
           }
         }
       },
-      "WorkflowNodeDataRequest": {
-        "description": "Data payload for a workflow node in create/update requests. Does not accept testResult — that field is server-managed.",
+      "WorkflowRevisionReq": {
         "type": "object",
-        "properties": {
-          "title": {
-            "type": "string",
-            "description": "Display title of the node"
-          },
-          "description": {
-            "type": "string",
-            "description": "Description of the node"
-          },
-          "config": {
-            "type": "object",
-            "description": "Node-specific configuration. Structure varies by node type — e.g. table ID for record triggers, conditions array for If nodes, duration/unit for Delay nodes, array expression for Iterate nodes"
-          },
-          "inputVariables": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/WorkflowVariableDefinition"
-            },
-            "description": "Input variable definitions for this node"
-          },
-          "outputVariables": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/WorkflowVariableDefinition"
-            },
-            "description": "Output variable definitions produced by this node"
-          }
-        },
-        "required": ["title", "config"]
+        "description": "Names the draft revision an action applies to.",
+        "required": ["if_revision"],
+        "properties": { "if_revision": { "type": "integer", "description": "The draft `revision` as last read. Required. A stale one is refused with 409 ERR_WORKFLOW_REVISION_CONFLICT." } }
       },
-      "WorkflowNodeRequest": {
-        "description": "A workflow node in create/update requests. Same as WorkflowNode but node data does not accept testResult.",
+      "WorkflowPublishReq": {
         "type": "object",
+        "description": "Which draft to publish, and what to do with the workflow after.",
+        "required": ["if_revision"],
         "properties": {
-          "id": {
-            "type": "string",
-            "description": "Unique identifier for this node within the workflow"
-          },
-          "type": {
-            "type": "string",
-            "description": "Node type identifier determining behavior and available configuration."
-          },
-          "position": {
-            "type": "object",
-            "description": "Position of the node on the workflow canvas",
-            "properties": {
-              "x": {
-                "type": "number",
-                "description": "X coordinate"
-              },
-              "y": {
-                "type": "number",
-                "description": "Y coordinate"
-              }
-            },
-            "required": ["x", "y"]
-          },
-          "data": {
-            "$ref": "#/components/schemas/WorkflowNodeDataRequest"
-          },
-          "targetPosition": {
-            "type": "string",
-            "enum": ["top", "bottom", "left", "right"],
-            "description": "Position of the incoming connection handle"
-          },
-          "sourcePosition": {
-            "type": "string",
-            "enum": ["top", "bottom", "left", "right"],
-            "description": "Position of the outgoing connection handle"
-          }
-        },
-        "required": ["id", "type", "position", "data"]
-      },
-      "WorkflowDraftRequest": {
-        "description": "Draft version of workflow nodes and edges for create/update requests. Node data does not accept testResult.",
-        "type": "object",
-        "properties": {
-          "nodes": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/WorkflowNodeRequest"
-            },
-            "description": "Draft workflow node definitions"
-          },
-          "edges": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/WorkflowEdge"
-            },
-            "description": "Draft connections between nodes"
-          }
-        }
-      },
-      "WorkflowOptions": {
-        "description": "Workflow options including execution configuration and display settings",
-        "type": "object",
-        "properties": {
-          "run_as": {
-            "type": "object",
-            "description": "Execution identity — determines the permissions context under which the workflow runs",
-            "properties": {
-              "type": {
-                "type": "string",
-                "enum": ["service_account", "role", "user"],
-                "description": "Identity type. 'service_account' runs as a system user with creator role, 'role' runs with a specified role, 'user' runs as a specific user"
-              },
-              "value": {
-                "type": "string",
-                "description": "Role name (when type='role') or user ID (when type='user'). Not required for 'service_account'"
-              }
-            },
-            "required": ["type"]
-          },
-          "icon": {
-            "type": "string",
-            "description": "Custom emoji icon for the workflow"
-          }
-        }
-      },
-      "WorkflowGetResponse": {
-        "description": "Workflow with full details including nodes and edges",
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "description": "Unique identifier for the workflow"
-          },
-          "title": {
-            "type": "string",
-            "description": "Title of the workflow"
-          },
-          "description": {
-            "type": ["string", "null"],
-            "description": "Description of the workflow"
-          },
-          "base_id": {
-            "type": "string",
-            "description": "Unique identifier for the base"
-          },
-          "workspace_id": {
-            "type": "string",
-            "description": "Unique identifier for the workspace"
-          },
-          "enabled": {
+          "if_revision": { "type": "integer", "description": "The draft `revision` to publish, as last read (after the last test). Required. If a save landed since, nothing is published (409 ERR_WORKFLOW_REVISION_CONFLICT); a repeat of a publish that landed answers 200." },
+          "enable": { "type": "boolean", "description": "Default true: turn the workflow on after publishing, so its trigger fires. false leaves it off, turning off one that was on." },
+          "cancel_pending_executions": {
             "type": "boolean",
-            "description": "Whether the workflow is enabled"
-          },
-          "nodes": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/WorkflowNode"
-            },
-            "description": "Published workflow node definitions"
-          },
-          "edges": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/WorkflowEdge"
-            },
-            "description": "Published connections between workflow nodes"
-          },
-          "draft": {
-            "$ref": "#/components/schemas/WorkflowDraft",
-            "description": "Draft configuration with unpublished changes. Null when no draft exists."
-          },
-          "options": {
-            "$ref": "#/components/schemas/WorkflowOptions",
-            "description": "Workflow options including execution configuration and display settings"
-          },
-          "created_at": {
-            "type": "string",
-            "format": "date-time",
-            "description": "Timestamp when the workflow was created"
-          },
-          "updated_at": {
-            "type": "string",
-            "format": "date-time",
-            "description": "Timestamp when the workflow was last updated"
-          },
-          "created_by": {
-            "type": "string",
-            "description": "User ID of the creator"
-          },
-          "updated_by": {
-            "type": "string",
-            "description": "User ID of the last updater"
+            "description": "Required when runs are waiting: true cancels them, false lets them finish on the old version. Unset with waiting runs is refused (400 ERR_WORKFLOW_WAITING_EXECUTIONS, details.count). Ignored when no run is waiting."
           }
+        }
+      },
+      "WorkflowDraftTestReq": {
+        "type": "object",
+        "description": "Which steps to test, how, and on what.",
+        "required": ["if_revision"],
+        "properties": {
+          "if_revision": { "type": "integer", "description": "The draft `revision` as last read. Required. A stale one is refused with 409 ERR_WORKFLOW_REVISION_CONFLICT." },
+          "steps": { "type": "array", "description": "Names of the steps to test (the trigger included, by its name). Untested steps before them are tested first. Omitted or empty: every step not yet tested, stale, failed or waiting on a run.", "items": { "type": "string" } },
+          "mode": { "type": "string", "enum": ["check", "run"], "description": "check (default) validates without acting; run really runs. check: nothing is written, sent or called; a step that can't be judged that way comes back needs_run. run: each step really runs (writes rows, sends messages, calls APIs); use it for needs_run steps, at most 10 steps a minute per user (429 with Retry-After)." },
+          "sample": {
+            "type": "object",
+            "description": "What the trigger tests on, saved with the draft. A sample that differs from the saved one tests the trigger again, and with no `steps` named every step after it. Omitted: the saved sample, else the newest row for a record trigger.",
+            "properties": {
+              "record_id": { "type": ["string", "number"], "description": "Record triggers: test on this row of the trigger's table instead of the newest." },
+              "data": { "type": "object", "description": "Laid over the trigger's test output; keys must be ones it outputs (WorkflowNodeType.sample_shape). A webhook takes { request: { body, headers, query, method } }." }
+            }
+          }
+        }
+      },
+      "WorkflowDraftIssue": {
+        "type": "object",
+        "description": "A problem found in the draft. An `error` keeps the draft from being ready to publish; a `warning` doesn't.",
+        "properties": {
+          "setting": { "type": ["string", "null"], "description": "Where in the step it is: a path in `with` (e.g. `conditions[0].comparison_op`), or `name`, `do`, `paths.<port>`; null for the step as a whole." },
+          "code": { "type": "string", "description": "Path issue codes, plus OUTPUT_UNKNOWN, SAMPLE_UNAVAILABLE, SAMPLE_SHAPE_INVALID (sample.data doesn't fit the trigger's output), TEST_WARNING (the test passed with a warning) and CHOICES_UNAVAILABLE. Path and setting codes: STEP_AFTER_FORK, PORT_UNKNOWN, DUPLICATE_NAME, GO_TO_UNKNOWN, CYCLE, UNKNOWN_NODE_TYPE, TRIGGER_TYPE_INVALID, STEP_IS_TRIGGER, PLAN_REQUIRED (the node type needs a higher plan), REFERENCE_INVALID, REFERENCE_NOT_UPSTREAM (an expression names a step that doesn't run before this one), REFERENCE_OUT_OF_LOOP, UNREACHABLE_STEP, EDGE_IGNORED, NAME_NOT_FOUND (no table, field, view or integration has that name; see `choices`), NAME_AMBIGUOUS (several do; pick one from `choices`), SETTING_INVALID, NO_TRIGGER, MULTIPLE_TRIGGERS, TRIGGER_HAS_INCOMING, EXPRESSION_INVALID, EXPRESSION_STRING_ARITHMETIC, EXPRESSION_UNKNOWN_IDENTIFIER and EXPRESSION_NON_UPSTREAM_REF." },
+          "severity": { "type": "string", "enum": ["error", "warning"], "description": "error: must be fixed before publishing. warning: worth a look; doesn't block." },
+          "message": { "type": "string", "description": "What is wrong, in plain words, usually with the fix." },
+          "choices": { "type": "array", "description": "For name issues, the closest or matching values to use instead; empty otherwise.", "items": { "$ref": "#/components/schemas/WorkflowDraftChoice" } }
+        }
+      },
+      "WorkflowCreateDraftReq": {
+        "type": "object",
+        "description": "A new workflow, with its first draft if `trigger` or `steps` is given.",
+        "required": ["title"],
+        "properties": {
+          "title": { "type": "string", "minLength": 1, "maxLength": 255, "description": "The workflow's title. Required." },
+          "description": { "type": ["string", "null"], "description": "What the workflow does. Default null." },
+          "trigger": {
+            "description": "The step that starts the workflow: a `WorkflowDraftStep` whose `do` is a trigger type (category trigger in GET .../workflow-node-types). Omitted or null: no trigger yet; set one later with PATCH .../draft `set_trigger`.",
+            "oneOf": [{ "type": "null" }, { "$ref": "#/components/schemas/WorkflowDraftStep" }]
+          },
+          "steps": { "type": "array", "description": "The main path after the trigger, top to bottom. Default empty.", "items": { "$ref": "#/components/schemas/WorkflowDraftItem" } }
+        }
+      },
+      "WorkflowDuplicateReq": {
+        "type": "object",
+        "description": "Optional settings for the copy. The body may be empty.",
+        "properties": { "title": { "type": "string", "minLength": 1, "maxLength": 255, "description": "The copy's title. Default: the source's title followed by \" copy\"." } }
+      },
+      "WorkflowPatchReq": {
+        "type": "object",
+        "description": "The fields to change; omitted ones stay as they are. No other field is accepted.",
+        "properties": {
+          "title": { "type": "string", "minLength": 1, "maxLength": 255, "description": "The new title." },
+          "description": { "type": ["string", "null"], "description": "The new description; null clears it." },
+          "enabled": { "type": "boolean", "description": "true turns the workflow on (it must have been published, else 409 ERR_WORKFLOW_NOT_PUBLISHED); false turns it off, so its trigger stops firing and execute is refused." }
         },
-        "required": ["id", "title", "base_id", "workspace_id", "created_at", "updated_at"]
+        "additionalProperties": false
+      },
+      "WorkflowDraftChoice": {
+        "type": "object",
+        "description": "One value a setting can take.",
+        "properties": {
+          "value": { "type": "string", "description": "What to put in the step's `with`: the name, or `Name (id)` when several share the name." },
+          "label": { "type": "string", "description": "The name to show." },
+          "id": { "type": ["string", "null"], "description": "The id the name stands for, e.g. a table or field id; null for plain values such as operators." },
+          "note": { "type": "string", "description": "A hint about this choice, when there is one." }
+        }
+      },
+      "WorkflowDraftTestResult": {
+        "type": "object",
+        "description": "How one step's test went.",
+        "properties": {
+          "step": { "type": "string", "description": "The step's name." },
+          "status": { "type": "string", "enum": ["passed", "failed", "skipped", "needs_run"], "description": "passed; failed (see `error`); skipped (an earlier step it depends on failed or needs a run, so it wasn't tested); needs_run (a check can't judge it: test it with mode run)." },
+          "how": { "type": ["string", "null"], "enum": ["check", "run", null], "description": "check: tested without side effects. run: really ran. null when skipped." },
+          "output": { "description": "What the step produced when it passed; null otherwise. Later steps read it through expressions." },
+          "error": { "type": ["string", "null"], "description": "Why it failed or was skipped; null when it passed." },
+          "error_code": { "type": ["string", "null"], "description": "STEP_NEEDS_RUN when a check can't tell without running it; null otherwise." }
+        }
+      },
+      "WorkflowObject": {
+        "type": "object",
+        "description": "A workflow: its title, whether it is published and on, its draft revision and its last run. Its steps are in the draft (`WorkflowDraftPath`).",
+        "properties": {
+          "id": { "type": "string", "description": "Unique identifier for the workflow." },
+          "title": { "type": "string", "description": "The workflow's title." },
+          "description": { "type": ["string", "null"], "description": "What the workflow does; null when unset." },
+          "enabled": { "type": "boolean", "description": "Whether it is on: its trigger fires and execute accepts runs. Only a published workflow can be on." },
+          "published": { "type": "boolean", "description": "Whether it has a published (live) version." },
+          "revision": { "type": "integer", "description": "The draft's revision, starting at 1 and rising with every save, test result and publish. Send it as `if_revision` on draft writes, tests, discard and publish." },
+          "has_unpublished_changes": { "type": "boolean", "description": "True when the draft differs from the published version, or it was never published." },
+          "trigger_type": { "type": ["string", "null"], "description": "The trigger's node type, e.g. `nocodb.trigger.after_insert`, read from the published version when there is one; null when there is no trigger." },
+          "published_at": { "type": ["string", "null"], "format": "date-time", "description": "When it was last published; null for workflows published before this was kept." },
+          "last_run": {
+            "type": ["object", "null"],
+            "description": "The latest run, test and skipped runs left out. Below Creator, your own.",
+            "properties": {
+              "id": { "type": "string", "description": "The execution id; read it with GET .../executions/{executionId}." },
+              "status": { "$ref": "#/components/schemas/WorkflowRunStatus" },
+              "created_at": { "type": ["string", "null"], "format": "date-time", "description": "When the run was queued." },
+              "started_at": { "type": ["string", "null"], "format": "date-time", "description": "When it started running; null while queued." }
+            }
+          },
+          "created_at": { "type": ["string", "null"], "format": "date-time", "description": "When the workflow was created." },
+          "updated_at": { "type": ["string", "null"], "format": "date-time", "description": "When it last changed." },
+          "created_by": { "type": ["string", "null"], "description": "Id of the user who created it." },
+          "updated_by": { "type": ["string", "null"], "description": "Id of the user who last changed it." }
+        }
+      },
+      "WorkflowDraftPath": {
+        "type": "object",
+        "description": "A draft as a trigger and a path of steps; every step carries state.",
+        "properties": {
+          "revision": { "type": "integer", "description": "The draft's current revision: send it as `if_revision` on the next write, test, discard or publish." },
+          "title": { "type": "string", "description": "The workflow's title." },
+          "description": { "type": ["string", "null"], "description": "The workflow's description; null when unset." },
+          "trigger": { "description": "The trigger as a `WorkflowDraftStep` with its `state`, without `paths`; null until one is set.", "oneOf": [{ "type": "null" }, { "$ref": "#/components/schemas/WorkflowDraftStep" }] },
+          "steps": { "type": "array", "description": "The main path after the trigger, top to bottom; each step with its `state`, branches nested in `paths`, joins as `{ go_to }`.", "items": { "$ref": "#/components/schemas/WorkflowDraftItem" } },
+          "state": {
+            "type": "object",
+            "description": "The draft as a whole: whether it can be published, and what to do next.",
+            "properties": {
+              "ready": { "type": "boolean", "description": "True when it can be published: it has a trigger and at least one step, every step is tested and fresh, and no draft-level issue is an error." },
+              "published": { "type": "boolean", "description": "Whether the workflow has a published version." },
+              "enabled": { "type": "boolean", "description": "Whether the workflow is on." },
+              "has_unpublished_changes": { "type": "boolean", "description": "True when the draft differs from the published version, or it was never published." },
+              "counts": { "type": "object", "description": "How many steps, trigger included, are in each status: `{ tested, needs_input, needs_test, stale, test_failed, needs_run, error }`." },
+              "sample": {
+                "type": ["object", "null"],
+                "description": "What the trigger's test reads.",
+                "properties": {
+                  "source": { "type": "string", "enum": ["newest_row", "record", "given", "example", "none"], "description": "example: built from the trigger's sample shape (WorkflowNodeType.sample_shape). newest_row: the newest row of the trigger's table. record: the row in `record_id`, set with a sample. given: `sample.data`. none: nothing to test on." },
+                  "record_id": { "type": ["string", "number", "null"], "description": "The row the trigger's test read, when it read one." }
+                }
+              },
+              "next": { "type": ["object", "null"], "description": "The one thing to do next, or null when there is nothing left (published and unchanged): `{ action, steps, setting, on, message }`. `action` is set_trigger, add_step, set (fill `setting` on `steps[0]`), fix (an error or failed test; `message` carries it), test (test `steps`; with mode run when `message` says so) or publish. `on` names a port `{ step, port }` when the place matters." },
+              "issues": {
+                "type": "array",
+                "description": "Issues on no placed step: unreachable steps, ignored edges. Each also names its `step` (or null).",
+                "items": { "$ref": "#/components/schemas/WorkflowDraftIssue" }
+              }
+            }
+          }
+        }
+      },
+      "WorkflowWithDraft": {
+        "type": "object",
+        "description": "A workflow with its draft, as create and duplicate return it.",
+        "properties": {
+          "workflow": { "description": "The workflow.", "$ref": "#/components/schemas/WorkflowObject" },
+          "draft": { "$ref": "#/components/schemas/WorkflowDraftPath" }
+        }
       },
       "WorkflowExecuteReq": {
         "description": "Workflow execute request body",
         "type": "object",
         "properties": {
-          "trigger_data": {
-            "type": "object",
-            "description": "Data to pass to the workflow trigger."
-          }
-        }
-      },
-      "WorkflowTestNodeReq": {
-        "description": "Workflow test node request body",
-        "type": "object",
-        "required": ["node_id"],
-        "properties": {
-          "node_id": {
-            "type": "string",
-            "description": "Unique identifier of the node to test."
-          },
-          "test_trigger_data": {
-            "type": "object",
-            "description": "Optional test data to pass to the node."
-          },
-          "test_mode": {
-            "type": "string",
-            "enum": ["sample_data", "listen_webhook", "trigger_event"],
-            "description": "Test mode. Defaults to sample_data if not specified."
-          }
-        }
-      },
-      "WorkflowNodeGetResponse": {
-        "description": "A single workflow node",
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "description": "Unique identifier for the node."
-          },
-          "type": {
-            "type": "string",
-            "description": "Node type identifier."
-          },
-          "position": {
-            "type": "object",
-            "properties": {
-              "x": { "type": "number", "description": "X coordinate." },
-              "y": { "type": "number", "description": "Y coordinate." }
-            },
-            "required": ["x", "y"],
-            "description": "Position of the node on the canvas."
-          },
-          "data": {
-            "$ref": "#/components/schemas/WorkflowNodeData",
-            "description": "Node configuration and metadata."
-          },
-          "targetPosition": {
-            "type": "string",
-            "enum": ["top", "bottom", "left", "right"],
-            "description": "Position of the incoming connection handle."
-          },
-          "sourcePosition": {
-            "type": "string",
-            "enum": ["top", "bottom", "left", "right"],
-            "description": "Position of the outgoing connection handle."
-          }
-        },
-        "required": ["id", "type", "position", "data"]
-      },
-      "WorkflowNodeListResponse": {
-        "description": "List of workflow nodes and edges",
-        "type": "object",
-        "properties": {
-          "nodes": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/WorkflowNodeGetResponse"
-            },
-            "description": "Workflow nodes."
-          },
-          "edges": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/WorkflowEdge"
-            },
-            "description": "Connections between nodes."
-          }
-        }
-      },
-      "WorkflowNodeCreateReq": {
-        "description": "Create a new workflow node",
-        "type": "object",
-        "required": ["type", "position", "data"],
-        "properties": {
-          "type": {
-            "type": "string",
-            "description": "Node type identifier."
-          },
-          "position": {
-            "type": "object",
-            "properties": {
-              "x": { "type": "number", "description": "X coordinate." },
-              "y": { "type": "number", "description": "Y coordinate." }
-            },
-            "required": ["x", "y"],
-            "description": "Position of the node on the canvas."
-          },
           "data": {
             "type": "object",
-            "description": "Node configuration and metadata.",
-            "properties": {
-              "config": {
-                "type": "object",
-                "description": "Node-specific configuration."
-              },
-              "title": {
-                "type": "string",
-                "description": "Display title for the node."
-              },
-              "description": {
-                "type": ["string", "null"],
-                "description": "Optional description."
+            "description": "Becomes the run's trigger.data. A record trigger runs on the row in `record_id`. Ignored below Creator, where only a manual trigger runs."
+          }
+        }
+      },
+      "WorkflowNodeType": {
+        "type": "object",
+        "description": "What a step can be.",
+        "properties": {
+          "type": { "type": "string", "description": "The node type id: a step's `do`, e.g. `nocodb.update_record`." },
+          "title": { "type": "string", "description": "The name the editor shows." },
+          "description": { "type": ["string", "null"], "description": "What it does." },
+          "category": { "type": "string", "enum": ["trigger", "action", "flow"], "description": "trigger: starts a workflow (only as the trigger). action: does something (writes a row, sends, calls). flow: shapes the path (If, Router, loop, delay)." },
+          "ports": {
+            "type": "array",
+            "description": "Its output ports. `output` is where the path goes on; any other port is a key of the step's `paths`.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": { "type": "string", "description": "The port id, e.g. `output`, `true`, `false`, `body`." },
+                "label": { "type": ["string", "null"], "description": "The port's label in the editor." },
+                "continues": { "type": "boolean", "description": "True for `output`, the port a path goes on through." }
               }
             }
           },
-          "targetPosition": {
-            "type": "string",
-            "enum": ["top", "bottom", "left", "right"],
-            "description": "Position of the incoming connection handle. Defaults to 'top'."
-          },
-          "sourcePosition": {
-            "type": "string",
-            "enum": ["top", "bottom", "left", "right"],
-            "description": "Position of the outgoing connection handle. Defaults to 'bottom'."
-          },
-          "edges": {
+          "dynamic_ports": { "type": ["object", "null"], "description": "Router: `{ config_key }`, one port per item of that setting." },
+          "settings": {
             "type": "array",
+            "description": "The keys of a step's `with`.",
             "items": {
-              "$ref": "#/components/schemas/WorkflowEdge"
-            },
-            "description": "Optional edges to add along with the node."
-          }
-        }
-      },
-      "WorkflowNodeUpdateReq": {
-        "description": "Update an existing workflow node",
-        "type": "object",
-        "properties": {
-          "type": {
-            "type": "string",
-            "description": "Node type identifier."
-          },
-          "position": {
-            "type": "object",
-            "properties": {
-              "x": { "type": "number", "description": "X coordinate." },
-              "y": { "type": "number", "description": "Y coordinate." }
-            },
-            "description": "Position of the node on the canvas."
-          },
-          "data": {
-            "type": "object",
-            "description": "Node configuration and metadata.",
-            "properties": {
-              "config": {
-                "type": "object",
-                "description": "Node-specific configuration."
-              },
-              "title": {
-                "type": "string",
-                "description": "Display title for the node."
-              },
-              "description": {
-                "type": ["string", "null"],
-                "description": "Optional description."
+              "type": "object",
+              "properties": {
+                "key": { "type": "string", "description": "The key in the step's `with`, snake_case, e.g. `model_id`." },
+                "label": { "type": ["string", "null"], "description": "The setting's label in the editor." },
+                "input": { "type": "string", "description": "The canvas input kind." },
+                "required": { "type": "boolean", "description": "Whether the step needs it; an unset required setting leaves the step `needs_input`." },
+                "lookup": { "type": ["string", "null"], "description": "What a name here stands for: table, view, column, integration, option…" },
+                "help": { "type": ["string", "null"], "description": "How to fill it in, e.g. the keys a condition or filter takes." },
+                "choices": {
+                  "type": ["array", "null"],
+                  "description": "A fixed list: the values the setting takes, by label or value. null where the choices come from the step's options endpoint, or there are none.",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "label": { "type": "string", "description": "The choice's name in the editor." },
+                      "value": { "type": "string", "description": "What is stored." }
+                    }
+                  }
+                }
               }
             }
           },
-          "targetPosition": {
-            "type": "string",
-            "enum": ["top", "bottom", "left", "right"],
-            "description": "Position of the incoming connection handle."
-          },
-          "sourcePosition": {
-            "type": "string",
-            "enum": ["top", "bottom", "left", "right"],
-            "description": "Position of the outgoing connection handle."
-          }
+          "outputs": { "type": ["array", "null"], "items": { "type": "string" }, "description": "A trigger's output paths; null where the type doesn't declare them." },
+          "sample_shape": { "type": ["object", "null"], "description": "An example of a trigger's output: the shape of a test's sample.data." },
+          "test": { "type": ["string", "null"], "description": "check, declared or run_only; triggers: sample, listen or event." },
+          "manual_run": { "type": "boolean", "description": "Execute accepts it. Record triggers need data.record_id." },
+          "required_plan": { "type": ["string", "null"], "description": "The plan this type needs when the workspace's plan doesn't include it (a step of it gets a PLAN_REQUIRED issue); null when it is usable." }
         }
       },
       "WorkflowExecutionList": {
         "type": "object",
+        "description": "A page of executions.",
         "properties": {
           "list": {
             "type": "array",
-            "items": {
-              "oneOf": [
-                { "$ref": "#/components/schemas/WorkflowExecutionListItem" },
-                { "$ref": "#/components/schemas/WorkflowRun" }
-              ]
-            }
+            "description": "The executions on this page, newest first. A page shorter than `limit` is the last.",
+            "items": { "$ref": "#/components/schemas/WorkflowRun" }
           }
         },
         "required": ["list"]
       },
-      "WorkflowExecutionListItem": {
-        "description": "A run in the original format, without `version`",
-        "type": "object",
-        "not": { "required": ["version"] },
-        "properties": {
-          "id": {
-            "type": "string",
-            "description": "Unique identifier for the execution"
-          },
-          "workflow_id": {
-            "type": "string",
-            "description": "Unique identifier for the workflow"
-          },
-          "status": {
-            "type": "string",
-            "description": "Execution status. A new execution starts as `queued`; `completed`, `error`, `cancelled` and `skipped` are terminal.",
-            "enum": ["queued", "running", "waiting", "paused", "completed", "error", "cancelled", "skipped"]
-          },
-          "started_at": {
-            "type": ["string", "null"],
-            "format": "date-time",
-            "description": "Timestamp when the execution started"
-          },
-          "finished_at": {
-            "type": ["string", "null"],
-            "format": "date-time",
-            "description": "Timestamp when the execution finished"
-          },
-          "parent_execution_id": {
-            "type": ["string", "null"],
-            "description": "The execution whose record write triggered this one; null when not triggered by a workflow"
-          },
-          "execution_depth": {
-            "type": "integer",
-            "description": "Trigger hops (workflow or agent writes) that led to this execution; 0 when started by a person or a schedule"
-          },
-          "triggered_by": {
-            "type": ["string", "null"],
-            "description": "ID of the person who started this execution: a manual run, retry, button click or record change. Null for schedules, webhooks, service accounts, agents and other workflows' writes. The execution still runs as the workflow's run-as identity. Below Creator, only executions the caller started are returned."
-          },
-          "created_at": {
-            "type": "string",
-            "format": "date-time",
-            "description": "Timestamp when the execution record was created"
-          }
-        },
-        "required": ["id", "workflow_id", "status"]
-      },
-      "WorkflowExecutionGetResponse": {
-        "description": "A workflow execution. Runs stored in the step format carry `version: 2` and are a `WorkflowRun` whose steps are read from the steps endpoint; other runs carry their whole state in `execution_data`.",
-        "oneOf": [
-          { "$ref": "#/components/schemas/WorkflowExecutionV1" },
-          { "$ref": "#/components/schemas/WorkflowRun" }
-        ]
+      "WorkflowRunStatus": {
+        "type": "string",
+        "enum": ["queued", "running", "waiting", "paused", "completed", "error", "cancelled", "skipped"],
+        "description": "`waiting`: on a delay, a wait step or another run; `resume_at` says until when, if known. `paused`: paused by a person; resume continues it."
       },
       "WorkflowRun": {
-        "description": "A workflow run stored in the step format (`version: 2`). Its steps are paged from `GET .../executions/{executionId}/steps` or streamed from `GET .../executions/{executionId}/stream`.",
         "type": "object",
+        "description": "One execution of a workflow. Every execution has every field; a field with no value is null.",
         "properties": {
-          "id": { "type": "string", "description": "Unique identifier for the execution" },
-          "version": { "type": "integer", "const": 2, "description": "Storage format of the run" },
-          "workflow_id": { "type": "string", "description": "Unique identifier for the workflow" },
-          "base_id": { "type": "string" },
-          "status": {
-            "type": "string",
-            "enum": ["queued", "running", "waiting", "paused", "completed", "error", "cancelled", "skipped"]
-          },
-          "finished": { "type": "boolean" },
-          "started_at": { "type": ["string", "null"], "format": "date-time" },
-          "finished_at": { "type": ["string", "null"], "format": "date-time" },
-          "resume_at": { "type": ["string", "null"], "format": "date-time", "description": "When a waiting run continues" },
-          "duration_ms": { "type": ["number", "null"], "description": "Milliseconds from start to finish; null until the run has both" },
-          "created_at": { "type": "string", "format": "date-time" },
-          "updated_at": { "type": "string", "format": "date-time" },
-          "control": { "type": ["string", "null"], "enum": ["pause", "cancel", null] },
-          "retry_of_id": { "type": ["string", "null"], "description": "The run this one retries" },
-          "parent_execution_id": { "type": ["string", "null"] },
-          "execution_depth": { "type": "integer" },
-          "triggered_by": { "type": ["string", "null"] },
-          "is_test": { "type": "boolean" },
+          "id": { "type": "string", "description": "Unique identifier for the execution: the `executionId` of the execution routes." },
+          "workflow_id": { "type": "string", "description": "The workflow it ran." },
+          "status": { "$ref": "#/components/schemas/WorkflowRunStatus" },
           "trigger": {
             "type": ["object", "null"],
+            "description": "What started the run. Below Creator, credential values in `data` are masked.",
             "properties": {
-              "node_id": { "type": ["string", "null"] },
-              "inputs": { "description": "What the trigger received" },
-              "data": { "description": "The data the run started on, when it differs from `inputs`" }
-            }
+              "type": { "type": ["string", "null"], "description": "The trigger node's type, e.g. `core.trigger.webhook`" },
+              "data": { "description": "What the trigger produced, e.g. the record or the request" }
+            },
+            "required": ["type", "data"]
           },
           "error": {
             "type": ["object", "null"],
+            "description": "Why the run failed or was skipped; null otherwise.",
             "properties": {
-              "code": { "type": ["string", "null"] },
-              "message": { "type": ["string", "null"] },
-              "step_id": { "type": ["string", "null"], "description": "The first failed step" },
-              "node_id": { "type": ["string", "null"] }
-            }
+              "message": { "type": ["string", "null"], "description": "What went wrong" },
+              "step_id": { "type": ["string", "null"], "description": "The step that failed" },
+              "node_id": { "type": ["string", "null"], "description": "The node of that step" }
+            },
+            "required": ["message", "step_id", "node_id"]
           },
-          "skip_reason": { "type": ["string", "null"] },
-          "skipped_count": { "type": ["integer", "null"] },
-          "last_seq": { "type": "integer", "description": "Seq of the run's latest step write; a stream resumes after it" },
-          "current_node_id": { "type": ["string", "null"] },
-          "current_node_started_at": { "type": ["number", "null"] },
-          "active_loops": {
-            "type": "array",
-            "description": "Where each loop the run is inside stands, outermost first",
-            "items": {
-              "type": "object",
-              "properties": {
-                "node_id": { "type": "string" },
-                "step_id": { "type": ["string", "null"] },
-                "index": { "type": "integer" },
-                "total": { "type": ["integer", "null"] }
-              }
-            }
-          },
-          "pending_retry": { "type": ["object", "null"] },
-          "awaiting_run": { "type": ["object", "null"] },
-          "hold": { "type": ["object", "null"] },
-          "workflow_data": { "type": "object", "description": "Get only: the graph the run executes, with its trigger" }
+          "current_step_id": { "type": ["string", "null"], "description": "The step in flight, while `running` or `waiting`" },
+          "created_at": { "type": ["string", "null"], "format": "date-time", "description": "When the run was queued" },
+          "started_at": { "type": ["string", "null"], "format": "date-time", "description": "When it started running; null while queued" },
+          "finished_at": { "type": ["string", "null"], "format": "date-time", "description": "When it reached a final status; null until then" },
+          "resume_at": { "type": ["string", "null"], "format": "date-time", "description": "When a waiting run continues" },
+          "duration_ms": { "type": ["integer", "null"], "description": "`finished_at` minus `started_at`; null until finished" },
+          "triggered_by": { "type": ["string", "null"], "description": "The user who started it, when a user did" },
+          "retry_of_id": { "type": ["string", "null"], "description": "The execution this one retried" },
+          "parent_execution_id": { "type": ["string", "null"], "description": "The execution that started this one through a Run workflow step" }
         },
-        "required": ["id", "version", "workflow_id", "status", "last_seq"]
+        "required": [
+          "id", "workflow_id", "status", "trigger", "error", "current_step_id", "created_at",
+          "started_at", "finished_at", "resume_at", "duration_ms", "triggered_by", "retry_of_id",
+          "parent_execution_id"
+        ]
       },
       "WorkflowRunStep": {
-        "description": "One step of a run. A step inside a loop has the loop's step as `parent_id` and its item index as `iteration`.",
         "type": "object",
+        "description": "One node running once. A node inside a loop has one step per item.",
         "properties": {
-          "id": { "type": "string" },
-          "seq": { "type": "integer", "description": "Run-wide and increasing; a step gets a new one each time it is written" },
-          "node_id": { "type": "string" },
-          "parent_id": { "type": ["string", "null"] },
-          "iteration": { "type": ["integer", "null"] },
-          "status": { "type": "string", "enum": ["running", "success", "error", "skipped", "pending"] },
-          "started_at": { "type": ["number", "null"], "description": "Epoch ms" },
-          "ended_at": { "type": ["number", "null"], "description": "Epoch ms" },
-          "input": {},
-          "output": {},
-          "error": { "type": ["string", "null"] },
-          "child_count": { "type": "integer", "description": "Loop steps: iterations with at least one step so far" },
-          "title": { "type": "string" },
-          "logs": { "type": "array", "items": { "type": "object" } },
-          "attempts": { "type": "array", "items": { "type": "object" } },
-          "metrics": { "type": "object", "additionalProperties": { "type": "number" }, "description": "e.g. AI token counts" },
-          "retryable": { "type": "boolean" },
-          "total_iterations": { "type": "integer", "description": "Loop steps: how many items the loop goes over" }
+          "id": { "type": "string", "description": "Unique identifier for this step of the run; for a step inside a loop, one per iteration" },
+          "node_id": { "type": "string", "description": "The node (draft step `id`) that ran" },
+          "title": { "type": ["string", "null"], "description": "The node's title when it ran" },
+          "type": { "type": ["string", "null"], "description": "The node's type" },
+          "status": { "type": "string", "enum": ["running", "waiting", "completed", "error", "skipped"], "description": "running; waiting (on a delay, a wait or another run); completed; error (see `error`); skipped (passed over without running). running and waiting are not final." },
+          "input": { "description": "What went in. Below Creator, credential values in its config are masked." },
+          "output": { "description": "What came out" },
+          "error": { "type": ["string", "null"], "description": "Why it failed; null unless `status` is error" },
+          "started_at": { "type": ["string", "null"], "format": "date-time", "description": "When it started" },
+          "finished_at": { "type": ["string", "null"], "format": "date-time", "description": "When it ended; null while running or waiting" },
+          "duration_ms": { "type": ["integer", "null"], "description": "`finished_at` minus `started_at`; null until it ends" },
+          "attempts": { "type": "integer", "minimum": 1, "description": "More than 1 when the node's retry setting ran it again" },
+          "loop_step_id": { "type": ["string", "null"], "description": "Inside a loop: the loop's step" },
+          "iteration": { "type": ["integer", "null"], "minimum": 0, "description": "Inside a loop: the item, 0-based" },
+          "iterations": {
+            "type": ["object", "null"],
+            "description": "Loop steps only. Its steps are not in this list: page them with `loop_step_id`",
+            "properties": {
+              "total": { "type": "integer", "description": "Items the loop goes over" },
+              "done": { "type": "integer", "description": "Items it has reached" },
+              "loop_step_id": { "type": "string", "description": "This loop step's own id: pass it as `loop_step_id` to list its iterations" }
+            },
+            "required": ["total", "done", "loop_step_id"]
+          }
         },
-        "required": ["id", "seq", "node_id", "parent_id", "iteration", "status", "child_count"]
+        "required": [
+          "id", "node_id", "title", "type", "status", "input", "output", "error", "started_at",
+          "finished_at", "duration_ms", "attempts", "loop_step_id", "iteration", "iterations"
+        ]
       },
       "WorkflowRunStepList": {
         "type": "object",
+        "description": "A page of an execution's steps.",
         "properties": {
-          "list": { "type": "array", "items": { "$ref": "#/components/schemas/WorkflowRunStep" } },
-          "next_after_seq": { "type": ["integer", "null"], "description": "Pass as `after_seq` for the next page; null on the last page" }
-        },
-        "required": ["list", "next_after_seq"]
-      },
-      "WorkflowRunStreamEvent": {
-        "description": "The `data` of one server-sent event. `step` events carry the step's seq as the event id.",
-        "oneOf": [
-          {
-            "type": "object",
-            "properties": {
-              "type": { "const": "step" },
-              "seq": { "type": "integer" },
-              "step": { "$ref": "#/components/schemas/WorkflowRunStep" }
-            },
-            "required": ["type", "seq", "step"]
-          },
-          {
-            "type": "object",
-            "description": "The run fields that changed, with `id` and `last_seq`",
-            "properties": {
-              "type": { "const": "status" },
-              "seq": { "type": "integer" },
-              "run": { "type": "object" }
-            },
-            "required": ["type", "seq", "run"]
-          },
-          {
-            "type": "object",
-            "properties": {
-              "type": { "const": "end" },
-              "seq": { "type": "integer" },
-              "run": { "$ref": "#/components/schemas/WorkflowRun" }
-            },
-            "required": ["type", "seq", "run"]
-          },
-          {
-            "type": "object",
-            "description": "Sent every 15 s with no event id, so Last-Event-ID stays on the last step. `seq` is the last one sent on this stream.",
-            "properties": {
-              "type": { "const": "heartbeat" },
-              "seq": { "type": "integer" },
-              "at": { "type": "string", "format": "date-time", "description": "Server time" }
-            },
-            "required": ["type", "seq", "at"]
-          }
-        ]
-      },
-      "WorkflowExecutionV1": {
-        "description": "Workflow execution with full details",
-        "type": "object",
-        "not": { "required": ["version"] },
-        "properties": {
-          "id": {
-            "type": "string",
-            "description": "Unique identifier for the execution"
-          },
-          "workflow_id": {
-            "type": "string",
-            "description": "Unique identifier for the workflow"
-          },
-          "status": {
-            "type": "string",
-            "description": "Execution status. A new execution starts as `queued`; `completed`, `error`, `cancelled` and `skipped` are terminal.",
-            "enum": ["queued", "running", "waiting", "paused", "completed", "error", "cancelled", "skipped"]
-          },
-          "execution_data": {
-            "$ref": "#/components/schemas/WorkflowExecutionData",
-            "description": "Full execution state including node results, loops, and pause/resume data"
-          },
-          "started_at": {
-            "type": ["string", "null"],
-            "format": "date-time",
-            "description": "Timestamp when the execution started"
-          },
-          "finished_at": {
-            "type": ["string", "null"],
-            "format": "date-time",
-            "description": "Timestamp when the execution finished"
-          },
-          "parent_execution_id": {
-            "type": ["string", "null"],
-            "description": "The execution whose record write triggered this one; null when not triggered by a workflow"
-          },
-          "execution_depth": {
-            "type": "integer",
-            "description": "Trigger hops (workflow or agent writes) that led to this execution; 0 when started by a person or a schedule"
-          },
-          "triggered_by": {
-            "type": ["string", "null"],
-            "description": "ID of the person who started this execution: a manual run, retry, button click or record change. Null for schedules, webhooks, service accounts, agents and other workflows' writes. The execution still runs as the workflow's run-as identity. Below Creator, only executions the caller started are returned."
-          },
-          "created_at": {
-            "type": "string",
-            "format": "date-time",
-            "description": "Timestamp when the execution record was created"
+          "list": {
+            "type": "array",
+            "description": "The steps on this page, in the order they started (by iteration inside a loop). A page shorter than `limit` is the last.",
+            "items": { "$ref": "#/components/schemas/WorkflowRunStep" }
           }
         },
-        "required": ["id", "workflow_id", "status"]
+        "required": ["list"]
       }
     },
     "responses": {

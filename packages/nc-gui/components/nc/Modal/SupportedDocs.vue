@@ -25,7 +25,7 @@ withDefaults(defineProps<Props>(), {
           :href="doc.href"
           target="_blank"
           rel="noopener noreferrer"
-          class="!text-nc-content-gray-subtle text-sm nc-modal-docs-link !no-underline !hover:underline"
+          class="!text-nc-content-gray-subtle text-sm nc-modal-docs-link !no-underline hover:!underline"
         >
           {{ doc.title }}
         </a>

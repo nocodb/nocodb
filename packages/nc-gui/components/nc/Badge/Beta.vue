@@ -1,5 +1,6 @@
 <script lang="ts" setup>
-import type { NcBadgeProps } from './index.vue'
+// Relative: the compiler reads this type, and can't follow the alias before the first EE dev run
+import type { NcBadgeProps } from 'nc-ui/types'
 
 withDefaults(defineProps<NcBadgeProps>(), {
   border: false,

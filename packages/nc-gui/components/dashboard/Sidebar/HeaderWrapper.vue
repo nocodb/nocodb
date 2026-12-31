@@ -51,7 +51,7 @@ const showSidebarBtn = computed(() => {
             v-e="['c:quick-actions']"
             type="text"
             size="small"
-            class="!text-nc-content-gray-muted !md:(hover:bg-nc-bg-gray-medium) !rounded-md"
+            class="!text-nc-content-gray-muted md:hover:!bg-nc-bg-gray-medium"
             data-testid="nc-sidebar-search-btn"
             data-tour="sidebar-search"
             :aria-label="$t('labels.quickSearch')"
@@ -77,7 +77,7 @@ const showSidebarBtn = computed(() => {
             v-e="['c:leftSidebar:hideToggle']"
             :type="isMobileMode ? 'secondary' : 'text'"
             :size="isMobileMode ? 'medium' : 'small'"
-            class="nc-sidebar-left-toggle-icon !text-nc-content-gray-subtle !hover:text-nc-content-gray !xs:(h-10.5 max-h-10.5 max-w-10.5) !md:(hover:bg-nc-bg-gray-medium) !rounded-md"
+            class="nc-sidebar-left-toggle-icon !text-nc-content-gray-subtle hover:!text-nc-content-gray xs:!h-10.5 xs:!max-h-10.5 xs:!max-w-10.5 md:hover:!bg-nc-bg-gray-medium"
             :aria-label="isLeftSidebarOpen ? $t('title.hideSidebar') : $t('title.showSidebar')"
             @click="isLeftSidebarOpen = !isLeftSidebarOpen"
           >
@@ -86,7 +86,7 @@ const showSidebarBtn = computed(() => {
               <GeneralIcon
                 v-else
                 icon="doubleLeftArrow"
-                class="duration-150 transition-all !text-lg -mt-0.5 !text-nc-content-gray-muted bg-opacity-50 transform rtl:rotate-180"
+                class="duration-150 transition-all !text-[18px] -mt-0.5 !text-nc-content-gray-muted transform rtl:rotate-180"
                 :class="{
                   'rotate-180 rtl:rotate-0': !isLeftSidebarOpen,
                 }"
@@ -97,8 +97,8 @@ const showSidebarBtn = computed(() => {
       </div>
     </template>
     <template v-else>
-      <a-skeleton-input :active="true" class="!flex-1 !h-7 !rounded overflow-hidden" />
-      <a-skeleton-input :active="true" class="!w-7 !h-7 !rounded overflow-hidden" />
+      <NcSkeletonInput :active="true" class="!flex-1 !h-7 !rounded overflow-hidden" />
+      <NcSkeletonInput :active="true" class="!w-7 !h-7 !rounded overflow-hidden" />
     </template>
   </div>
 </template>
@@ -117,6 +117,6 @@ const showSidebarBtn = computed(() => {
 }
 
 :deep(.nc-sidebar-node-btn) {
-  @apply !hover:bg-nc-bg-gray-medium !rounded-md text-nc-content-gray-subtle;
+  @apply hover:!bg-nc-bg-gray-medium !rounded-md !text-nc-content-gray-subtle;
 }
 </style>

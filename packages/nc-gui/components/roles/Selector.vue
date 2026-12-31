@@ -1,7 +1,6 @@
 <script lang="ts" setup>
 import type { RoleLabels } from 'nocodb-sdk'
 import { RoleDescriptions } from 'nocodb-sdk'
-import type { SelectValue } from 'ant-design-vue/es/select'
 
 const props = withDefaults(
   defineProps<{
@@ -35,7 +34,7 @@ const sizeRef = toRef(props, 'size')
 
 const newRole = ref<null | keyof typeof RoleLabels>(null)
 
-async function onChangeRole(val: SelectValue) {
+async function onChangeRole(val: any) {
   newRole.value = val as keyof typeof RoleLabels
 
   await props.onRoleChange(val as keyof typeof RoleLabels)
@@ -78,7 +77,7 @@ const closeOnClickOption = (optionValue: keyof typeof RoleLabels) => {
     />
     <NcTooltip
       v-if="showInherit && inheritRef === role"
-      class="uppercase text-[10px] leading-4 text-nc-content-gray-muted"
+      class="uppercase text-[11px] leading-4 text-nc-content-gray-muted"
       placement="bottom"
     >
       <template #title>
@@ -87,7 +86,7 @@ const closeOnClickOption = (optionValue: keyof typeof RoleLabels) => {
       {{ $t('objects.workspace') }}
     </NcTooltip>
 
-    <a-select
+    <NcSelectBase
       :value="roleRef"
       :open="isDropdownOpen"
       :dropdown-match-select-width="false"
@@ -100,7 +99,7 @@ const closeOnClickOption = (optionValue: keyof typeof RoleLabels) => {
       :placement="placement"
       @change="onChangeRole"
     >
-      <a-select-option v-for="rl in props.disabledRoles || []" :key="rl" :value="rl" disabled>
+      <NcSelectOption v-for="rl in props.disabledRoles || []" :key="rl" :value="rl" disabled>
         <div
           :class="{
             'w-full': descriptionRef,
@@ -114,8 +113,8 @@ const closeOnClickOption = (optionValue: keyof typeof RoleLabels) => {
           </div>
           <div v-if="descriptionRef" class="text-nc-content-gray-muted text-xs">{{ RoleDescriptions[rl] }}</div>
         </div>
-      </a-select-option>
-      <a-select-option
+      </NcSelectOption>
+      <NcSelectOption
         v-for="rl in props.roles"
         :key="rl"
         v-e="['c:workspace:settings:user-role-change']"
@@ -139,16 +138,17 @@ const closeOnClickOption = (optionValue: keyof typeof RoleLabels) => {
           </div>
           <div v-if="descriptionRef" class="text-nc-content-gray-muted text-xs">{{ RoleDescriptions[rl] }}</div>
         </div>
-      </a-select-option>
-    </a-select>
+      </NcSelectOption>
+    </NcSelectBase>
   </div>
 </template>
 
 <style lang="scss">
-.ant-select-item-option-content {
-  white-space: normal; /* Change from 'nowrap' to 'normal' */
-}
 .nc-role-selector-dropdown {
+  .ant-select-item-option-content {
+    white-space: normal;
+  }
+
   .rc-virtual-list-holder {
     &::-webkit-scrollbar {
       width: 4px;

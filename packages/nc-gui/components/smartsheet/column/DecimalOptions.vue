@@ -44,10 +44,10 @@ if (!vModel.value.meta.separator) {
 
 <template>
   <div class="grid grid-cols-3 gap-3">
-    <a-form-item :label="$t('placeholder.precision')">
+    <NcFormItem :label="$t('placeholder.precision')">
       <NcTooltip :disabled="!disableConfiguration" placement="right" class="w-full">
         <template #title>{{ $t('msg.info.schemaReadOnly') }}</template>
-        <a-select
+        <NcSelectBase
           v-if="vModel.meta?.precision || vModel.meta?.precision === 0"
           v-model:value="vModel.meta.precision"
           :disabled="disableConfiguration"
@@ -57,7 +57,7 @@ if (!vModel.value.meta.separator) {
           <template #suffixIcon>
             <GeneralIcon icon="arrowDown" class="text-nc-content-gray-subtle" />
           </template>
-          <a-select-option v-for="(format, i) of precisionFormats" :key="i" :value="format">
+          <NcSelectOption v-for="(format, i) of precisionFormats" :key="i" :value="format">
             <div class="flex gap-2 w-full justify-between items-center">
               {{ (precisionFormatsDisplay as any)[format] }}
               <component
@@ -67,10 +67,10 @@ if (!vModel.value.meta.separator) {
                 class="text-nc-content-brand w-4 h-4"
               />
             </div>
-          </a-select-option>
-        </a-select>
+          </NcSelectOption>
+        </NcSelectBase>
       </NcTooltip>
-    </a-form-item>
+    </NcFormItem>
 
     <NcTooltip :disabled="!disableConfiguration" placement="right" class="w-full">
       <template #title>{{ $t('msg.info.schemaReadOnly') }}</template>

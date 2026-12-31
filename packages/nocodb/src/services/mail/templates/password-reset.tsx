@@ -1,19 +1,17 @@
-import {
-  Body,
-  Button,
-  Head,
-  Heading,
-  Html,
-  Preview,
-  Section,
-  Text,
-} from '@react-email/components';
 import * as React from 'react';
 import type { WhiteLabelConfig } from 'nocodb-sdk';
 import {
+  Button,
+  ButtonRow,
   ContentWrapper,
   Footer,
+  Heading,
+  Kicker,
+  Muted,
   RootWrapper,
+  Section,
+  Strong,
+  Text,
 } from '~/services/mail/templates/components';
 
 interface PasswordResetTemplateProps {
@@ -22,38 +20,38 @@ interface PasswordResetTemplateProps {
   branding?: WhiteLabelConfig | null;
 }
 
-export const PasswordReset = ({ email, link, branding }: PasswordResetTemplateProps) => (
-  <Html>
-    <RootWrapper branding={branding}>
-      <Head />
-      <Preview>Password reset requested</Preview>
-      <Body className="bg-white">
-        <ContentWrapper branding={branding}>
-          <Heading className="text-gray-900 text-center font-bold m-auto text-xl md:text-2xl">
-            Password reset requested
-          </Heading>
-          <Section className="py-6 mx-auto font-bold text-center text-gray-900 text-base">
-            {email}
-          </Section>
-          <Text className="text-gray-600 text-center text-sm !mt-0 !mb-6">
-            You’ve requested for a password reset, click on the ‘Reset Password’
-            button to reset your password.
-          </Text>
-          <Button
-            className="text-center w-full text-base font-bold bg-brand-500 text-white rounded-lg h-10"
-            href={link}
-          >
-            <Text className="!my-[8px]">Reset Password</Text>
-          </Button>
-        </ContentWrapper>
-        <Footer branding={branding} />
-      </Body>
-    </RootWrapper>
-  </Html>
+export const PasswordReset = ({
+  email,
+  link,
+  branding,
+}: PasswordResetTemplateProps) => (
+  <RootWrapper
+    branding={branding}
+    preview="Use the link inside to choose a new password."
+  >
+    <ContentWrapper branding={branding}>
+      <Section>
+        <Kicker>Security</Kicker>
+        <Heading>Reset your password</Heading>
+        <Text last>
+          Someone asked to reset the password for <Strong>{email}</Strong>.
+          Choose a new one with the button below.
+        </Text>
+        <ButtonRow>
+          <Button href={link}>Reset password</Button>
+        </ButtonRow>
+        <Muted>
+          If you didn't ask for this, you can ignore this email. Your password
+          stays the same.
+        </Muted>
+      </Section>
+      <Footer variant="transactional" branding={branding} />
+    </ContentWrapper>
+  </RootWrapper>
 );
 
 PasswordReset.PreviewProps = {
-  email: 'janedoe@nocodb.com',
+  email: 'janedoe@example.com',
   link: 'https://nocodb.com',
 };
 

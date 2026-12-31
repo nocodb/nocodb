@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import type { VNodeRef } from '@vue/runtime-core'
-import type { Input } from 'ant-design-vue'
 
 const props = withDefaults(
   defineProps<{
@@ -15,7 +14,7 @@ const vModel = useVModel(props, 'modelValue', emits)
 
 const inputValue = ref('')
 
-const inputRef = ref<typeof Input>()
+const inputRef = ref<any>()
 
 const isMultiWorkspace = ref(false)
 
@@ -66,32 +65,32 @@ const inputTextEl: VNodeRef = (el) => {
 <template>
   <div
     v-if="isMultiWorkspace"
-    class="min-h-10 border-nc-border-gray-dark border-1 rounded-sm flex items-center flex-wrap p-2 gap-y-2"
+    class="min-h-10 border-nc-border-gray-medium shadow-input hover:border-nc-border-gray-dark hover:shadow-input-hover border-1 rounded-lg flex items-center flex-wrap p-2 gap-y-2"
     @click="focusInput"
   >
     <template v-for="(tag, index) in title" :key="tag">
-      <a-tooltip v-if="tag.length > 20" closable :title="tag">
-        <a-tag @close="title = title.filter((_, i) => i !== index)" @click.stop>
+      <NcTooltip v-if="tag.length > 20" :title="tag">
+        <NcTag closable @close="title = title.filter((_, i) => i !== index)" @click.stop>
           {{ `${tag.slice(0, 20)}...` }}
-        </a-tag>
-      </a-tooltip>
-      <a-tag v-else closable @close="title = title.filter((_, i) => i !== index)" @click.stop>
+        </NcTag>
+      </NcTooltip>
+      <NcTag v-else closable @close="title = title.filter((_, i) => i !== index)" @click.stop>
         {{ tag }}
-      </a-tag>
+      </NcTag>
     </template>
-    <a-input
+    <NcInput
       ref="inputRef"
       v-model:value="inputValue"
       type="text"
       size="small"
-      class="min-w-20 flex-grow !w-auto"
+      class="flex-grow !w-auto"
       @click.stop
       @blur="handleInputConfirm"
       @keyup.enter="handleInputConfirm"
       @keydown.stop="onKeydown"
     />
   </div>
-  <a-input
+  <NcInput
     v-else
     ref="inputTextEl"
     v-model:value="title"
@@ -102,7 +101,7 @@ const inputTextEl: VNodeRef = (el) => {
   />
 </template>
 
-<style scoped>
+<style lang="scss" scoped>
 :deep(.ant-tag) {
   @apply flex items-center;
 }

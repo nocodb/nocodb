@@ -1,19 +1,18 @@
 import * as React from 'react';
-import {
-  Body,
-  Button,
-  Head,
-  Heading,
-  Html,
-  Preview,
-  Text,
-} from '@react-email/components';
 import type { WhiteLabelConfig } from 'nocodb-sdk';
 import {
+  Button,
+  ButtonRow,
   ContentWrapper,
   Footer,
+  Heading,
+  Kicker,
+  Muted,
   resolveProductName,
   RootWrapper,
+  Section,
+  Strong,
+  Text,
 } from '~/services/mail/templates/components';
 
 interface OrganizationInviteTemplateProps {
@@ -28,34 +27,33 @@ export const OrganizationInvite = ({
   email,
   link,
   branding,
-}: OrganizationInviteTemplateProps) => (
-  <Html>
-    <RootWrapper branding={branding}>
-      <Head />
-      <Preview>You’ve been invited to {resolveProductName(branding)}</Preview>
-      <Body className="bg-white">
-        <ContentWrapper branding={branding}>
-          <Heading className="text-gray-900 text-center font-bold m-auto text-xl md:text-2xl">
-            You’ve been invited to {resolveProductName(branding)}
-          </Heading>
-          <Text className="text-gray-600 text-center !my-6 text-sm">
-            <span className="font-bold text-gray-800">{name}</span> ( {email})
-            has invited you to collaborate on {resolveProductName(branding)}.
+}: OrganizationInviteTemplateProps) => {
+  const product = resolveProductName(branding);
+  return (
+    <RootWrapper
+      branding={branding}
+      preview={`${name} invited you to collaborate on ${product}.`}
+    >
+      <ContentWrapper branding={branding}>
+        <Section>
+          <Kicker>Invitation</Kicker>
+          <Heading>Join {product}</Heading>
+          <Text last>
+            <Strong>{name}</Strong> ({email}) invited you to collaborate with
+            them. Accept to set up your account.
           </Text>
-          <Button
-            className="text-center w-full text-base font-bold bg-brand-500 text-white rounded-lg h-10"
-            href={link}
-          >
-            <Text className="!my-[8px]">
-              Go to {resolveProductName(branding)}
-            </Text>
-          </Button>
-        </ContentWrapper>
-        <Footer branding={branding} />
-      </Body>
+          <ButtonRow>
+            <Button href={link}>Accept invite</Button>
+          </ButtonRow>
+          <Muted>
+            If you weren't expecting this invite, you can ignore this email.
+          </Muted>
+        </Section>
+        <Footer variant="transactional" branding={branding} />
+      </ContentWrapper>
     </RootWrapper>
-  </Html>
-);
+  );
+};
 
 OrganizationInvite.PreviewProps = {
   name: 'John Doe',

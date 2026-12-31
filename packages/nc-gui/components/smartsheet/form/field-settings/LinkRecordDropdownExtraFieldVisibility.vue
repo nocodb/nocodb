@@ -32,7 +32,7 @@ const vShowExtraFields = computed({
         </div>
       </div>
 
-      <a-switch
+      <NcSwitch
         v-model:checked="vShowExtraFields"
         v-e="['a:form-view:field:show-extra-fields']"
         size="small"

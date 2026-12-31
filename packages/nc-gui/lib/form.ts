@@ -1,4 +1,4 @@
-import type { ColumnType } from 'ant-design-vue/lib/table'
+import type { ColumnType } from 'nocodb-sdk'
 import dayjs from 'dayjs'
 import {
   DATE_RANGE_SUB_OP,

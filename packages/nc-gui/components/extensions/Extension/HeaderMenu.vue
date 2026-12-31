@@ -72,7 +72,7 @@ const onDuplicate = () => {
               <div class="flex-1">{{ $t('general.duplicate') }}</div>
 
               <!-- A limit: Plus is the first plan without the extension cap. -->
-              <LazyPaymentUpgradeBadge
+              <PaymentUpgradeBadge
                 :plan-title="PlanTitles.PLUS"
                 :limit-or-feature="PlanLimitTypes.LIMIT_EXTENSION_PER_WORKSPACE"
                 :feature-enabled-callback="() => !isDuplicateBlocked"

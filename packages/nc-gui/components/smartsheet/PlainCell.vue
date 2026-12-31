@@ -58,7 +58,7 @@ const parsedValue = computed(() => {
     </template>
 
     <span
-      class="plain-cell before:px-1"
+      class="plain-cell"
       :class="{
         '!font-bold': bold,
         '!italic': italic,
@@ -71,7 +71,7 @@ const parsedValue = computed(() => {
   </NcTooltip>
   <span
     v-else
-    class="plain-cell before:px-1"
+    class="plain-cell"
     :class="{
       '!font-bold': bold,
       '!italic': italic,

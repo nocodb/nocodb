@@ -1843,7 +1843,7 @@ watch(readOnly, (newValue) => {
   .tiptap p.is-editor-empty:first-child::before {
     @apply text-nc-content-gray-disabled;
     content: attr(data-placeholder);
-    float: left;
+    float: inline-start;
     height: 0;
     pointer-events: none;
   }
@@ -1967,7 +1967,7 @@ watch(readOnly, (newValue) => {
   .nc-email-editor .ProseMirror {
     // The shell owns the border and focus ring; the legacy .nc-workflow-input rules
     // put both on the editor itself, so they are overridden rather than out-specified.
-    @apply h-auto min-h-35 w-full px-3.5 py-3 outline-none !border-0 !rounded-none !shadow-none;
+    @apply !h-auto !min-h-35 !w-full !px-3.5 !py-3 !outline-none !border-0 !rounded-none !shadow-none;
 
     // Legacy .ProseMirror:not(.multiline) forces nowrap + overflow-hidden; the shell wraps and
     // scrolls at the .nc-email-editor level instead.
@@ -2076,7 +2076,7 @@ watch(readOnly, (newValue) => {
     }
 
     strong {
-      font-weight: 600;
+      font-weight: 500;
     }
 
     em {
@@ -2121,7 +2121,7 @@ watch(readOnly, (newValue) => {
     @apply bg-nc-bg-brand text-nc-content-brand rounded-md px-1.5 cursor-pointer whitespace-nowrap;
     @apply inline-flex items-center hover:bg-nc-brand-100 transition-colors;
     font-family: 'DM Mono', monospace;
-    font-size: 12.5px;
+    font-size: 12px;
     user-select: none;
   }
 
@@ -2137,7 +2137,7 @@ watch(readOnly, (newValue) => {
   .tiptap p.is-editor-empty:first-child::before {
     @apply text-nc-content-gray-muted;
     content: attr(data-placeholder);
-    float: left;
+    float: inline-start;
     height: 0;
     pointer-events: none;
   }
@@ -2209,7 +2209,7 @@ watch(readOnly, (newValue) => {
     }
 
     .nc-workflow-link-var-btn {
-      @apply !h-6 !min-w-6 !px-1 -mr-1;
+      @apply !h-6 !min-w-6 !px-1 !-mr-1;
     }
   }
 }

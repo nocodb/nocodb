@@ -157,7 +157,7 @@ const hasNoSearchResults = computed(() => {
         v-if="!isCompactView"
         class="flex items-center px-4 py-3 border-b border-nc-border-gray-medium dark:bg-nc-bg-gray-extralight"
       >
-        <a-input
+        <NcInput
           ref="searchInputRef"
           v-model:value="modalState.searchQuery"
           class="nc-workspace-base-search"
@@ -168,7 +168,7 @@ const hasNoSearchResults = computed(() => {
           <template #prefix>
             <GeneralIcon icon="search" class="text-nc-content-gray-muted mr-1" />
           </template>
-        </a-input>
+        </NcInput>
       </div>
 
       <!-- Main Content -->
@@ -207,11 +207,11 @@ const hasNoSearchResults = computed(() => {
               :model-value="true"
               inline
               transition
-              class="!bg-opacity-15"
+              class=""
               data-testid="nc-base-list-loading"
             >
               <div class="flex flex-col items-center justify-center h-full w-full">
-                <a-spin size="large" />
+                <GeneralLoader size="xlarge" />
               </div>
             </GeneralOverlay>
 
@@ -220,7 +220,7 @@ const hasNoSearchResults = computed(() => {
               v-else-if="emptyFilterResult"
               class="flex flex-col items-center justify-center h-full text-nc-content-gray-muted"
             >
-              <a-empty :image="Empty.PRESENTED_IMAGE_SIMPLE" :description="$t('activity.noBases')" />
+              <NcEmpty :description="$t('activity.noBases')" />
             </div>
 
             <!-- No Search Results -->
@@ -289,7 +289,7 @@ kbd {
   backdrop-filter: blur(4px);
 
   .ant-modal-content {
-    @apply !p-0 !rounded-xl overflow-hidden;
+    @apply !p-0 !rounded-xl !overflow-hidden;
   }
 }
 </style>

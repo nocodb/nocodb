@@ -28,10 +28,10 @@ vModel.value.meta = {
 </script>
 
 <template>
-  <a-form-item v-if="vModel.meta" :label="$t('labels.timeFormat')">
+  <NcFormItem v-if="vModel.meta" :label="$t('labels.timeFormat')">
     <NcTooltip :disabled="!isSystem" placement="right" class="w-full">
       <template #title>{{ $t('labels.fieldEditor.systemFieldLocked') }}</template>
-      <a-select
+      <NcSelectBase
         v-model:value="vModel.meta.is12hrFormat"
         :disabled="isSystem"
         class="nc-time-select"
@@ -41,7 +41,7 @@ vModel.value.meta = {
           <GeneralIcon icon="arrowDown" class="text-nc-content-gray-subtle" />
         </template>
 
-        <a-select-option v-for="option of timeFormatOptions" :key="option.token" :value="option.is12hr">
+        <NcSelectOption v-for="option of timeFormatOptions" :key="option.token" :value="option.is12hr">
           <div class="w-full flex items-center gap-2" :data-testid="`nc-time-${option.token}`">
             <span class="nc-check-gutter flex-none w-4 h-4 flex items-center justify-center">
               <component
@@ -54,10 +54,10 @@ vModel.value.meta = {
             <span class="flex-1 min-w-0 truncate text-nc-content-gray">{{ now.format(option.token) }}</span>
             <span class="nc-format-token flex-none">{{ option.token }}</span>
           </div>
-        </a-select-option>
-      </a-select>
+        </NcSelectOption>
+      </NcSelectBase>
     </NcTooltip>
-  </a-form-item>
+  </NcFormItem>
 </template>
 
 <style lang="scss" scoped>

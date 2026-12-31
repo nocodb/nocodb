@@ -99,8 +99,10 @@ watch(
               @mouseenter="onItemHover(item)"
               @click="onItemClick(item)"
             >
-              <span v-if="item.column" class="nc-formula-dot-menu-icon"><SmartsheetHeaderIcon :column="item.column" /></span>
-              <GeneralIcon v-else icon="function" class="flex-none w-4 h-4 text-nc-content-brand" />
+              <span v-if="item.column" class="nc-formula-dot-menu-icon"
+                ><SmartsheetHeaderIcon :column="item.column" color="text-nc-content-gray-muted"
+              /></span>
+              <GeneralIcon v-else icon="function" class="flex-none w-3.5 h-3.5 text-nc-content-brand" />
               <span v-if="item.kind === 'function'" class="nc-formula-dot-menu-fn"> {{ item.label }}() </span>
               <span v-else class="truncate">{{ item.label }}</span>
               <span class="flex-1" />
@@ -170,14 +172,14 @@ watch(
 }
 
 .nc-formula-dot-menu-section-title {
-  @apply px-3 pt-2 pb-1 text-[11px] font-semibold uppercase tracking-wide text-nc-content-gray-muted;
+  @apply px-3 pt-2 pb-1 text-bodySmBold text-nc-content-gray-muted;
 }
 
 .nc-formula-dot-menu-item {
-  @apply mx-1 px-2 h-8 flex items-center gap-2 rounded-lg cursor-pointer text-bodyDefaultSm text-nc-content-gray;
+  @apply mx-1 px-2 h-8 mb-px flex items-center gap-2 rounded-md cursor-pointer text-small font-row text-nc-content-gray;
 
   &.is-active {
-    @apply bg-nc-bg-brand;
+    @apply bg-nc-bg-gray-light;
   }
 
   &.is-unsupported {
@@ -216,7 +218,7 @@ watch(
 }
 
 .nc-formula-dot-menu-kbd {
-  @apply inline-flex items-center justify-center min-w-4 h-4 px-1 mr-1 rounded border-1 border-nc-border-gray-medium bg-nc-bg-default text-[10px] leading-none text-nc-content-gray-subtle2;
+  @apply inline-flex items-center justify-center min-w-4 h-4 px-1 mr-1 rounded border-1 border-nc-border-gray-medium bg-nc-bg-default text-[11px] leading-none text-nc-content-gray-subtle2;
 }
 
 .nc-formula-dot-menu-footer {

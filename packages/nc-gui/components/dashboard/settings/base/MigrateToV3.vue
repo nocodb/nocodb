@@ -90,7 +90,7 @@ const migrateToV3 = async () => {
 
     <GeneralModal v-model:visible="isModalVisible" size="small" centered>
       <div class="flex flex-col p-6">
-        <div class="mb-4 text-lg font-semibold text-nc-content-gray-emphasis">
+        <div class="text-subHeading2 mb-4 text-nc-content-gray-emphasis">
           {{ $t('labels.migrateToV3') }}
         </div>
 
@@ -109,7 +109,7 @@ const migrateToV3 = async () => {
           </div>
         </div>
 
-        <div class="flex gap-2 pt-4 border-t-1 border-nc-border-gray-medium justify-end">
+        <div class="flex gap-2 justify-end">
           <NcButton type="secondary" size="small" @click="isModalVisible = false">{{ $t('general.cancel') }}</NcButton>
 
           <NcButton

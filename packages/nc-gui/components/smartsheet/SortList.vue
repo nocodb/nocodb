@@ -95,7 +95,7 @@ const onOrderBySelect = (sort: SortType, value: SortOrderBy) => {
         <template #item="{ element: sort }">
           <div
             :key="sort.id || sort.fk_column_id"
-            class="flex first:mb-0 !mb-1.5 !last:mb-0 items-center gap-2"
+            class="flex first:mb-0 !mb-1.5 last:!mb-0 items-center gap-2"
             :class="{ 'nc-sort-disabled-row': sort.enabled === false }"
           >
             <NcCheckbox
@@ -103,7 +103,7 @@ const onOrderBySelect = (sort: SortType, value: SortOrderBy) => {
               :checked="sort.enabled !== false"
               size="default"
               :disabled="disabled"
-              class="nc-sort-enabled-checkbox xs:(flex min-h-8)"
+              class="nc-sort-enabled-checkbox xs:flex xs:min-h-8"
               @change="emit('toggleEnabled', sort)"
             />
             <!-- joined control group (no internal gap so the field/dir/reorder/remove stay connected) -->
@@ -129,7 +129,7 @@ const onOrderBySelect = (sort: SortType, value: SortOrderBy) => {
                 @click.stop
                 @select="emit('saveOrUpdate', sort)"
               >
-                <a-select-option
+                <NcSelectOption
                   v-for="(option, j) of getSortDirectionOptions(getColumnUidtByID(sort.fk_column_id))"
                   :key="j"
                   v-e="['c:sort:operation:select']"
@@ -144,7 +144,7 @@ const onOrderBySelect = (sort: SortType, value: SortOrderBy) => {
                       class="text-primary w-4 h-4"
                     />
                   </div>
-                </a-select-option>
+                </NcSelectOption>
               </NcSelect>
 
               <NcSelect
@@ -156,7 +156,7 @@ const onOrderBySelect = (sort: SortType, value: SortOrderBy) => {
                 @click.stop
                 @select="onOrderBySelect(sort, $event)"
               >
-                <a-select-option v-for="option of orderByOptions" :key="option.value" :value="option.value">
+                <NcSelectOption v-for="option of orderByOptions" :key="option.value" :value="option.value">
                   <div class="w-full flex items-center justify-between gap-2">
                     <div class="truncate flex-1">{{ option.text }}</div>
                     <component
@@ -166,14 +166,14 @@ const onOrderBySelect = (sort: SortType, value: SortOrderBy) => {
                       class="text-primary w-4 h-4"
                     />
                   </div>
-                </a-select-option>
+                </NcSelectOption>
               </NcSelect>
 
               <NcButton
                 v-if="draggable"
                 type="secondary"
                 size="small"
-                class="nc-sort-item-reorder-btn !border-l-transparent !rounded-none"
+                class="nc-row-action nc-sort-item-reorder-btn !border-l-transparent !rounded-none"
                 :shadow="false"
                 :disabled="disabled"
               >
@@ -187,7 +187,7 @@ const onOrderBySelect = (sort: SortType, value: SortOrderBy) => {
                   type="secondary"
                   :shadow="false"
                   :disabled="disabled"
-                  class="nc-sort-item-remove-btn !max-w-8 !border-l-transparent !rounded-l-none"
+                  class="nc-row-action nc-sort-item-remove-btn !max-w-8 !border-l-transparent !rounded-l-none"
                   @click.stop="emit('delete', sort)"
                 >
                   <component :is="iconMap.deleteListItem" />
@@ -204,7 +204,7 @@ const onOrderBySelect = (sort: SortType, value: SortOrderBy) => {
       <div
         v-for="(sort, i) of sorts"
         :key="`existing-${sort.id || i}`"
-        class="flex first:mb-0 !mb-1.5 !last:mb-0 items-center opacity-70"
+        class="flex first:mb-0 !mb-1.5 last:!mb-0 items-center opacity-70"
       >
         <SmartsheetToolbarFieldListAutoCompleteDropdown
           :model-value="sort.fk_column_id"
@@ -224,7 +224,7 @@ const onOrderBySelect = (sort: SortType, value: SortOrderBy) => {
           dropdown-class-name="sort-dir-dropdown nc-dropdown-sort-dir !rounded-lg"
           :disabled="true"
         >
-          <a-select-option
+          <NcSelectOption
             v-for="(option, j) of getSortDirectionOptions(getColumnUidtByID(sort.fk_column_id))"
             :key="j"
             :value="option.value"
@@ -238,7 +238,7 @@ const onOrderBySelect = (sort: SortType, value: SortOrderBy) => {
                 class="text-primary w-4 h-4"
               />
             </div>
-          </a-select-option>
+          </NcSelectOption>
         </NcSelect>
 
         <NcSelect
@@ -248,9 +248,9 @@ const onOrderBySelect = (sort: SortType, value: SortOrderBy) => {
           dropdown-class-name="nc-dropdown-sort-order-by !rounded-lg"
           :disabled="true"
         >
-          <a-select-option v-for="option of orderByOptions" :key="option.value" :value="option.value">
+          <NcSelectOption v-for="option of orderByOptions" :key="option.value" :value="option.value">
             <div class="truncate flex-1">{{ option.text }}</div>
-          </a-select-option>
+          </NcSelectOption>
         </NcSelect>
 
         <NcTooltip placement="top" :title="$t('general.remove')" class="flex-none">
@@ -260,7 +260,7 @@ const onOrderBySelect = (sort: SortType, value: SortOrderBy) => {
             type="secondary"
             :shadow="false"
             :disabled="true"
-            class="nc-sort-item-remove-btn !max-w-8 !border-l-transparent !rounded-l-none"
+            class="nc-row-action nc-sort-item-remove-btn !max-w-8 !border-l-transparent !rounded-l-none"
           >
             <component :is="iconMap.deleteListItem" />
           </NcButton>
@@ -273,12 +273,13 @@ const onOrderBySelect = (sort: SortType, value: SortOrderBy) => {
 <style scoped lang="scss">
 :deep(.nc-sort-field-select) {
   @apply !w-44;
-  .ant-select-selector {
-    @apply !rounded-none !rounded-l-lg !border-r-0 !border-nc-border-gray-medium !shadow-none !w-44;
 
-    &.ant-select-focused:not(.ant-select-disabled) {
-      @apply !border-r-transparent;
-    }
+  &.ant-select-focused .ant-select-selector {
+    border-right-width: 1px !important;
+  }
+
+  .ant-select-selector {
+    @apply !rounded-none !rounded-l-lg !border-r-0 !shadow-none !w-44;
 
     .field-selection-tooltip-wrapper {
       @apply !max-w-30;
@@ -296,11 +297,11 @@ const onOrderBySelect = (sort: SortType, value: SortOrderBy) => {
 :deep(.nc-sort-dir-select),
 :deep(.nc-sort-order-by-select) {
   .ant-select-selector {
-    @apply !rounded-none !border-nc-border-gray-medium !shadow-none;
+    @apply !rounded-none !shadow-none;
   }
 }
 
-:deep(.nc-sort-order-by-select) .ant-select-selector {
+:deep(.nc-sort-order-by-select:not(.ant-select-focused)) .ant-select-selector {
   @apply !border-l-transparent;
 }
 

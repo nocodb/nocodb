@@ -120,7 +120,7 @@ defineExpose({
 </script>
 
 <template>
-  <a-form-item
+  <NcFormItem
     name="scriptId"
     class="!mb-0 nc-script-selector"
     :class="`nc-force-layout-${forceLayout}`"
@@ -140,7 +140,7 @@ defineExpose({
       :has-error="!!selectedScript?.ncItemDisabled"
     >
       <div class="flex-1 flex items-center gap-2 min-w-0">
-        <div v-if="selectedScript" class="min-w-5 flex items-center justify-center">
+        <div v-if="selectedScript" class="min-w-3.5 flex items-center justify-center">
           <NcIconScript :script="selectedScript" />
         </div>
         <NcTooltip hide-on-click class="flex-1 truncate" show-on-truncate-only>
@@ -162,8 +162,8 @@ defineExpose({
         </NcTooltip>
 
         <GeneralIcon
-          icon="ncChevronDown"
-          class="flex-none h-4 w-4 transition-transform opacity-70"
+          icon="arrowDown"
+          class="nc-select-arrow transition-transform"
           :class="{ 'transform rotate-180': isOpenScriptSelectDropdown }"
         />
       </div>
@@ -184,5 +184,5 @@ defineExpose({
         </NcList>
       </template>
     </NcListDropdown>
-  </a-form-item>
+  </NcFormItem>
 </template>

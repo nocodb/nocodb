@@ -132,18 +132,4 @@ onMounted(() => {
     border-right: 6px solid var(--nc-bg-default);
   }
 }
-
-.nc-lang-menu-overlay {
-  .ant-popover-arrow-content {
-    @apply dark:(border-1 border-nc-border-gray-medium);
-  }
-
-  .ant-popover-inner {
-    @apply dark:(border-1 border-nc-border-gray-medium) !rounded-lg;
-  }
-
-  .ant-popover-inner-content {
-    @apply !bg-transparent;
-  }
-}
 </style>

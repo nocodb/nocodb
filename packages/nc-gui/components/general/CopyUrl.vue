@@ -49,7 +49,7 @@ const copyUrl = async () => {
         </template>
 
         <div class="button" @click="openUrl">
-          <RiExternalLinkLine class="h-3.75" />
+          <RiExternalLinkLine class="h-3.5 w-3.5" />
         </div>
       </NcTooltip>
       <NcTooltip>
@@ -69,7 +69,7 @@ const copyUrl = async () => {
       <div class="button" data-testid="docs-share-page-copy-link" @click="copyUrl">
         <MdiCheck v-if="isCopied.link" class="h-3.5" />
         <MdiContentCopy v-else class="h-3.5" />
-        <div class="flex text-xs" :style="{ fontWeight: 500 }">
+        <div class="flex text-xs" :style="{ fontWeight: 400 }">
           <template v-if="isCopied.link"> {{ $t('activity.copiedLink') }} </template>
           <template v-else> {{ $t('activity.copyUrl') }} </template>
         </div>

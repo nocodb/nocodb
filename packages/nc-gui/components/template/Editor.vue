@@ -13,7 +13,6 @@ import {
   resolveColumnSeparator,
   serializeImportValue,
 } from 'nocodb-sdk'
-import type { CheckboxChangeEvent } from 'ant-design-vue/es/checkbox/interface'
 import { srcDestMappingColumns, tableColumns } from './utils'
 import type { InterfacePageDataApi } from '~/lib/interfaceData'
 
@@ -160,8 +159,6 @@ const reloadHook = inject(ReloadViewDataHookInj, createEventHook())
 
 const reloadMetaHook = inject(ReloadViewMetaHookInj, createEventHook())
 
-const useForm = Form.useForm
-
 const { $api, $poller } = useNuxtApp()
 
 const { getMeta } = useMetas()
@@ -222,7 +219,7 @@ const data = reactive<{
   })[]
 }>({
   title: null,
-  name: 'Project Name',
+  name: 'Project name',
   tables: [],
 })
 
@@ -404,7 +401,12 @@ const canImport = computed(() => {
 const formRef = ref()
 
 watch(
-  [() => srcDestMapping.value, () => data.tables.map((t) => t.selected)],
+  [
+    () => srcDestMapping.value,
+    () => data.tables.map((t) => t.selected),
+    // The check finishes after a sheet is unticked
+    () => Object.values(validateInfos).map((info) => info?.validateStatus),
+  ],
   () => {
     let res = true
     if (importDataOnly) {
@@ -1128,7 +1130,7 @@ function isAllMappedSelected(tableName: string) {
 function isSomeMappedSelected(tableName: string) {
   const cols = getMappedColumns(tableName)
 
-  return cols.length && getMappedColumns(tableName).some((item) => item.destCn && item.enabled)
+  return cols.length > 0 && getMappedColumns(tableName).some((item) => item.destCn && item.enabled)
 }
 
 function handleCheckAllRecord(event: CheckboxChangeEvent, tableName: string) {
@@ -1209,7 +1211,7 @@ const getErrorForTable = (tableIdx: number) => {
   const errors = [...(formError.value?.[`tables.${tableIdx}.table_name`] || [])]
 
   // "At least one field" is derived reactively from the live selection instead of
-  // ant's validate() — validate() skips a field whose value hasn't changed, so it
+  // the form's validate() — validate() skips a field whose value hasn't changed, so it
   // wouldn't refresh when a sheet is re-included without touching its fields. An
   // excluded sheet (checkbox off) is exempt.
   const table = data.tables[tableIdx]
@@ -1245,14 +1247,14 @@ function getErrorByTableName(tableName: string) {
 <template>
   <div class="relative text-nc-content-gray">
     <div v-if="importDataOnly">
-      <a-form :model="data" name="import-only">
+      <NcForm :model="data" name="import-only">
         <p v-if="data.tables && quickImportType === 'excel'" class="text-center">
           {{ data.tables.length }} sheet{{ data.tables.length > 1 ? 's' : '' }}
           available for import
         </p>
-      </a-form>
+      </NcForm>
 
-      <a-collapse
+      <NcCollapse
         v-if="data.tables && data.tables.length"
         v-model:active-key="expansionPanel"
         class="template-collapse !rounded-lg !overflow-hidden"
@@ -1263,12 +1265,12 @@ function getErrorByTableName(tableName: string) {
           <GeneralIcon
             v-if="!isImporting"
             icon="ncChevronDown"
-            class="text-lg !-translate-y-1/2 !transition text-nc-content-gray-subtle"
+            class="absolute right-4 top-1/2 text-[18px] !-translate-y-1/2 !transition text-nc-content-gray-subtle"
             :class="{ '!transform !rotate-180': isActive }"
           />
         </template>
 
-        <a-collapse-panel
+        <NcCollapsePanel
           v-for="(table, tableIdx) of data.tables"
           :key="tableIdx"
           class="nc-import-table-box nc-upload-box !overflow-hidden"
@@ -1305,7 +1307,7 @@ function getErrorByTableName(tableName: string) {
               >
                 {{ $t('activity.sheetExcludedFromImport') }}
               </span>
-              <NcTooltip v-if="!isImporting && getErrorByTableName(table.table_name).length" class="ml-2">
+              <NcTooltip v-if="!isImporting && getErrorByTableName(table.table_name).length">
                 <template #title>
                   <div v-for="(err, idx) of getErrorByTableName(table.table_name)" :key="idx" class="mb-1 last-of-type:mb-0">
                     {{ idx > 0 ? `${idx + 1}.` : '' }} {{ err }}
@@ -1316,10 +1318,9 @@ function getErrorByTableName(tableName: string) {
                 </NcBadge>
               </NcTooltip>
               <div v-if="isImporting && table.selected !== false" class="w-[150px]">
-                <a-progress
+                <NcProgress
                   :percent="importingTableTips[table.table_name] ?? 0"
                   size="small"
-                  status="normal"
                   stroke-color="var(--nc-content-brand)"
                   trail-color="var(--nc-bg-brand-inverted)"
                 />
@@ -1364,7 +1365,7 @@ function getErrorByTableName(tableName: string) {
 
                 <span
                   v-if="column.key !== 'action'"
-                  class="font-weight-700 text-nc-content-gray-subtle2 text-small"
+                  class="font-bold text-nc-content-gray-subtle2 text-small"
                   :class="{
                     'pl-3': column.key !== 'source_column',
                   }"
@@ -1382,7 +1383,7 @@ function getErrorByTableName(tableName: string) {
                     </NcTooltip>
 
                     <NcTooltip
-                      class="inline-block flex-1 max-w-[calc(100%_-_50px)] truncate text-nc-content-gray text-sm font-weight-500"
+                      class="inline-block flex-1 max-w-[calc(100%_-_50px)] truncate text-nc-content-gray text-sm font-normal"
                       show-on-truncate-only
                     >
                       <template #title>{{ record.srcTitle }}</template>
@@ -1405,7 +1406,7 @@ function getErrorByTableName(tableName: string) {
                       data-testid="nc-import-new-field"
                     >
                       <GeneralIcon icon="ncPlus" class="flex-none w-4 h-4" />
-                      <NcTooltip class="truncate flex-1 text-sm font-weight-500" show-on-truncate-only>
+                      <NcTooltip class="truncate flex-1 text-sm font-normal" show-on-truncate-only>
                         <template #title>{{ record.destCn }}</template>
                         {{ record.destCn }}
                       </NcTooltip>
@@ -1425,7 +1426,7 @@ function getErrorByTableName(tableName: string) {
                         </template>
                       </NcButton>
                     </div>
-                    <a-form-item v-else class="!my-0 flex-1 min-w-0">
+                    <NcFormItem v-else class="!my-0 flex-1 min-w-0">
                       <NcSelect
                         v-model:value="record.destCn"
                         class="nc-field-select-input w-full nc-select-shadow !border-none"
@@ -1439,18 +1440,14 @@ function getErrorByTableName(tableName: string) {
                         <template #suffixIcon>
                           <GeneralIcon icon="arrowDown" class="text-current" />
                         </template>
-                        <a-select-option
+                        <NcSelectOption
                           v-for="(col, i) of getUnselectedFields(record, table.table_name)"
                           :key="i"
                           :value="col.title"
                           :disabled="col.readonly"
                         >
                           <div class="flex items-center gap-2 w-full">
-                            <SmartsheetHeaderIcon
-                              :column="col"
-                              class="flex-none w-3.5 h-3.5 !mx-0"
-                              color="text-nc-content-gray-muted"
-                            />
+                            <SmartsheetHeaderIcon :column="col" class="flex-none" />
                             <NcTooltip class="truncate flex-1" :show-on-truncate-only="!col.readonly">
                               <template #title>
                                 {{ col.readonly ? col.permissions?.tooltip || t('msg.info.fieldReadonly') : col.title }}
@@ -1464,20 +1461,20 @@ function getErrorByTableName(tableName: string) {
                               class="flex-none text-primary w-4 h-4"
                             />
                           </div>
-                        </a-select-option>
-                        <a-select-option
+                        </NcSelectOption>
+                        <NcSelectOption
                           v-if="!interfaceImport && isUIAllowed('fieldAdd')"
                           :key="CREATE_NEW_FIELD_VALUE"
                           :value="CREATE_NEW_FIELD_VALUE"
                           class="nc-import-create-new-field-option"
                         >
                           <div class="flex items-center gap-2 w-full text-nc-content-brand">
-                            <GeneralIcon icon="ncPlus" class="flex-none w-3.5 h-3.5" />
-                            <span class="truncate flex-1 text-sm font-weight-500">{{ $t('labels.createNewField') }}</span>
+                            <GeneralIcon icon="ncPlus" class="flex-none" />
+                            <span class="truncate flex-1 text-sm font-normal">{{ $t('labels.createNewField') }}</span>
                           </div>
-                        </a-select-option>
+                        </NcSelectOption>
                       </NcSelect>
-                    </a-form-item>
+                    </NcFormItem>
                     <NcTooltip v-if="isReassigningLinkDest(record.destCn)" class="flex-none flex">
                       <template #title>
                         {{ $t('msg.warning.importLinkReassignField', { field: record.destCn }) }}
@@ -1493,9 +1490,9 @@ function getErrorByTableName(tableName: string) {
                         <template #title>{{ $t('tooltip.linkValueDelimiter') }}</template>
                         {{ $t('labels.linkValueDelimiter') }}
                       </NcTooltip>
-                      <a-input
+                      <NcInput
                         v-model:value="record.delimiter"
-                        class="!w-14 !rounded-md nc-link-delimiter-input"
+                        class="!w-14 nc-link-delimiter-input"
                         size="small"
                         :maxlength="3"
                         :placeholder="DEFAULT_LINK_DELIMITER"
@@ -1507,8 +1504,8 @@ function getErrorByTableName(tableName: string) {
               </template>
             </NcTable>
           </div>
-        </a-collapse-panel>
-      </a-collapse>
+        </NcCollapsePanel>
+      </NcCollapse>
 
       <div v-if="showAutoInsertOption" class="pt-4 pr-2">
         <label class="flex">
@@ -1518,9 +1515,9 @@ function getErrorByTableName(tableName: string) {
       </div>
     </div>
 
-    <a-card v-else class="!border-none !px-0 !mx-0" :body-style="{ padding: '0 !important' }">
-      <a-form ref="formRef" :model="data" name="template-editor-form" @keydown.enter="emit('import')">
-        <a-collapse
+    <NcCard v-else class="!border-none !px-0 !mx-0" :body-style="{ padding: '0 !important' }">
+      <NcForm ref="formRef" :model="data" name="template-editor-form" @keydown.enter="emit('import')">
+        <NcCollapse
           v-if="data.tables && data.tables.length"
           v-model:active-key="expansionPanel"
           class="template-collapse !rounded-lg !overflow-hidden"
@@ -1531,12 +1528,12 @@ function getErrorByTableName(tableName: string) {
             <GeneralIcon
               v-if="!isImporting"
               icon="ncChevronDown"
-              class="text-lg !-translate-y-1/2 !transition text-nc-content-gray-subtle"
+              class="absolute right-4 top-1/2 text-[18px] !-translate-y-1/2 !transition text-nc-content-gray-subtle"
               :class="{ '!transform !rotate-180': isActive }"
             />
           </template>
 
-          <a-collapse-panel v-for="(table, tableIdx) of data.tables" :key="tableIdx" class="nc-import-table-box !overflow-hidden">
+          <NcCollapsePanel v-for="(table, tableIdx) of data.tables" :key="tableIdx" class="nc-import-table-box !overflow-hidden">
             <template #header>
               <div
                 class="flex items-center space-x-3 nc-table-name-wrapper group min-h-6"
@@ -1553,15 +1550,15 @@ function getErrorByTableName(tableName: string) {
                   />
                 </span>
                 <GeneralIcon icon="table" class="w-4 h-4 text-nc-content-gray-subtle" />
-                <a-form-item
+                <NcFormItem
                   v-if="!isImporting && currentTableToEdit === tableIdx"
                   v-bind="validateInfos[`tables.${tableIdx}.table_name`]"
                   class="!flex-1 !-my-1"
                 >
-                  <a-input
+                  <NcInput
                     :ref="(el: HTMLInputElement) => el?.focus?.()"
                     v-model:value="table.table_name"
-                    class="!rounded-md animate-sidebar-node-input-padding !text-nc-content-gray"
+                    class="animate-sidebar-node-input-padding !text-nc-content-gray"
                     hide-details
                     :bordered="true"
                     @click.stop
@@ -1569,7 +1566,7 @@ function getErrorByTableName(tableName: string) {
                     @keydown.esc.prevent.stop="currentTableToEdit = undefined"
                     @blur.prevent.stop="currentTableToEdit = undefined"
                   />
-                </a-form-item>
+                </NcFormItem>
                 <template v-else>
                   <NcTooltip :title="table.table_name" show-on-truncate-only class="flex-1 truncate text-nc-content-gray">
                     <span class="nc-import-table-name" @click.stop="currentTableToEdit = tableIdx">
@@ -1597,7 +1594,7 @@ function getErrorByTableName(tableName: string) {
                   {{ $t('activity.sheetExcludedFromImport') }}
                 </span>
 
-                <NcTooltip v-if="!isImporting && getErrorForTable(tableIdx).length" class="ml-2">
+                <NcTooltip v-if="!isImporting && getErrorForTable(tableIdx).length">
                   <template #title>
                     <div v-for="(err, idx) of getErrorForTable(tableIdx)" :key="idx" class="mb-1 last-of-type:mb-0">
                       {{ idx > 0 ? `${idx + 1}.` : '' }} {{ err }}
@@ -1609,10 +1606,9 @@ function getErrorByTableName(tableName: string) {
                 </NcTooltip>
 
                 <div v-if="isImporting && table.selected !== false" class="w-[150px]">
-                  <a-progress
+                  <NcProgress
                     :percent="importingTableTips[table.table_name] ?? 0"
                     size="small"
-                    status="normal"
                     stroke-color="var(--nc-content-brand)"
                     trail-color="var(--nc-bg-brand-inverted)"
                   />
@@ -1649,7 +1645,7 @@ function getErrorByTableName(tableName: string) {
                     />
                   </template>
                   <template v-if="column.key === 'column_name'">
-                    <span class="font-weight-700 text-small text-nc-content-gray-subtle2">
+                    <span class="font-bold text-small text-nc-content-gray-subtle2">
                       {{
                         table.columns.every((it) => it.selected)
                           ? $t('activity.deselectAllFields')
@@ -1665,20 +1661,20 @@ function getErrorByTableName(tableName: string) {
                   </template>
                   <template v-if="column.key === 'column_name'">
                     <template v-if="`${tableIdx}-${record.column_name}` === currentColumnToEdit">
-                      <a-form-item
+                      <NcFormItem
                         v-bind="validateInfos[`tables.${tableIdx}.columns.${record.key}.title`]"
                         class="nc-table-field-name !mb-0 w-full"
                       >
-                        <a-input
+                        <NcInput
                           :ref="(el: HTMLInputElement) => {inputRefs[record.key] = el; el?.focus?.(); return el;}"
                           v-model:value="record.title"
-                          class="!rounded-md animate-sidebar-node-input-padding !font-weight-500 !text-nc-content-gray"
+                          class="animate-sidebar-node-input-padding !font-normal !text-nc-content-gray"
                           :autofocus="true"
                           @keydown.enter.prevent.stop="currentColumnToEdit = ''"
                           @keydown.esc.prevent.stop="currentColumnToEdit = ''"
                           @blur.esc.prevent.stop="currentColumnToEdit = ''"
                         />
-                      </a-form-item>
+                      </NcFormItem>
                     </template>
                     <template v-else>
                       <div
@@ -1686,7 +1682,7 @@ function getErrorByTableName(tableName: string) {
                         @click="currentColumnToEdit = `${tableIdx}-${record.column_name}`"
                       >
                         <span
-                          class="font-weight-500 text-nc-content-gray max-w-[300px] inline-block truncate nc-import-table-field-name"
+                          class="font-normal text-nc-content-gray max-w-[300px] inline-block truncate nc-import-table-field-name"
                         >
                           {{ record.title }}
                         </span>
@@ -1717,10 +1713,10 @@ function getErrorByTableName(tableName: string) {
                 </template>
               </NcTable>
             </div>
-          </a-collapse-panel>
-        </a-collapse>
-      </a-form>
-    </a-card>
+          </NcCollapsePanel>
+        </NcCollapse>
+      </NcForm>
+    </NcCard>
   </div>
 </template>
 
@@ -1755,7 +1751,7 @@ function getErrorByTableName(tableName: string) {
 
   .nc-table-header-row,
   .nc-table-row {
-    @apply !border-none relative;
+    @apply !border-none !relative;
   }
 }
 
@@ -1764,9 +1760,9 @@ function getErrorByTableName(tableName: string) {
 }
 :deep(.nc-import-table-box.nc-upload-box .ant-collapse-content-box) {
   .nc-table-header-row {
-    @apply !flex !h-auto !border-none !h-10;
+    @apply !flex !border-none !h-10;
     span {
-      @apply !font-weight-700 text-[13px];
+      @apply !font-bold !text-[13px];
     }
   }
 }
@@ -1786,10 +1782,10 @@ function getErrorByTableName(tableName: string) {
 
 :deep(.nc-field-select-input.ant-select) {
   .ant-select-selector {
-    @apply !bg-transparent rounded-lg;
+    @apply !bg-transparent !rounded-lg;
 
     .ant-select-selection-item {
-      @apply text-nc-content-gray text-sm font-weight-500;
+      @apply text-nc-content-gray text-sm font-normal;
     }
   }
 

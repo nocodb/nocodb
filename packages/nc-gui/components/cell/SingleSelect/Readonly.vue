@@ -56,7 +56,7 @@ const selectedOpt = computed(() => {
     </div>
 
     <div v-else class="w-full flex items-center">
-      <a-tag v-if="selectedOpt" class="rounded-tag !h-[22px] max-w-full" :color="selectedOpt.bgColor">
+      <NcTag v-if="selectedOpt" class="rounded-tag !h-[22px] max-w-full" :color="selectedOpt.bgColor">
         <span
           :style="{
             color: selectedOpt.textColor,
@@ -79,18 +79,18 @@ const selectedOpt = computed(() => {
             </span>
           </NcTooltip>
         </span>
-      </a-tag>
+      </NcTag>
     </div>
   </div>
 </template>
 
 <style scoped lang="scss">
 .rounded-tag {
-  @apply py-[1px] px-2 rounded-[12px];
+  @apply py-[1px] px-2 rounded-xl;
 }
 
 :deep(.ant-tag) {
   /* keep in sync with .rounded-tag above */
-  @apply py-[1px] px-2 rounded-[12px];
+  @apply py-[1px] px-2 rounded-xl;
 }
 </style>

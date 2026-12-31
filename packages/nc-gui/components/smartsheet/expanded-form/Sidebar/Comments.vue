@@ -5,6 +5,7 @@ import type { ColumnType } from 'nocodb-sdk'
 import type { CommentThread, CommentTypeExtended } from '~/composables/useRowComments'
 import { commentDrafts } from '~/composables/useRowComments'
 import { threadComments } from '~/composables/useCommentThreadList'
+import { useCommentFilterLift } from '~/composables/useCommentFilterLift'
 
 /**
  * Copy URL builds a base-data deep link — hosts whose consumers have no data
@@ -33,6 +34,10 @@ const props = defineProps<{
   fieldId?: string | null
   /** Keeps an unsent comment under this key, so closing and reopening restores it. */
   draftKey?: string
+  /** Changes on every filter pick in the host's menu, so picking the current filter again ends an Ask AI lift. */
+  filterPickKey?: number
+  /** Show the Ask AI box: only the record panel's Comments feed opts in (not "Comments and revisions" or the Discussion layout). */
+  askAi?: boolean
 }>()
 
 const emits = defineEmits<{
@@ -71,6 +76,23 @@ const {
 /** Field picked from a comment's field chip (record view only). */
 const fieldFilterId = ref<string | null>(null)
 
+// Lifted by an Ask AI source chip; the field filter keeps its value meanwhile, so restore brings it back.
+const {
+  isFilterLifted,
+  focusedFieldId,
+  lift: liftFilters,
+  restore: restoreFilters,
+  pickField,
+} = useCommentFilterLift({
+  // It ends when what the feed shows changes (filter, resolved, a re-pick, the feed itself), not on Dismiss or a new answer:
+  // those mustn't pull away the comment the user just went to; "Restore filter" is there for that.
+  filters: [() => props.commentFilter, () => props.showResolved, () => props.filterPickKey, () => props.showRevisions],
+  fieldFilterId,
+  fieldId: () => props.fieldId,
+  commentFieldId,
+  recordKey: primaryKey,
+})
+
 const activeFieldId = computed(() => props.fieldId ?? fieldFilterId.value)
 
 const columnById = computed(() => {
@@ -82,28 +104,14 @@ const columnById = computed(() => {
 })
 
 /** The record panel is narrowed to one field's threads (not the cell popover, which is always one field). */
-const isFieldFiltered = computed(() => !!fieldFilterId.value && !props.fieldId)
+const isFieldFiltered = computed(() => !!fieldFilterId.value && !props.fieldId && !isFilterLifted.value)
 
 // The composer names the field a new comment goes to.
 const composerPlaceholder = computed(() => {
-  const column = activeFieldId.value ? columnById.value[activeFieldId.value] : undefined
+  const column = focusedFieldId.value ? columnById.value[focusedFieldId.value] : undefined
   return column?.title
     ? t('activity.cellComments.commentOnFieldPlaceholder', { field: column.title })
     : `${t('general.comment')}...`
-})
-
-// New threads are about the field in focus.
-watch(
-  activeFieldId,
-  (id) => {
-    commentFieldId.value = id ?? null
-  },
-  { immediate: true },
-)
-
-// A field label badge clears the filter by clearing the shared field.
-watch(commentFieldId, (id) => {
-  if (!id && fieldFilterId.value && !props.fieldId) fieldFilterId.value = null
 })
 
 watch(primaryKey, (pk, prev) => {
@@ -112,7 +120,7 @@ watch(primaryKey, (pk, prev) => {
 
 function filterByField(fieldId?: string | null) {
   if (props.fieldId || !fieldId || !columnById.value[fieldId]) return
-  fieldFilterId.value = fieldId
+  pickField(fieldId)
   $e('c:comment:field:filter')
 }
 
@@ -131,6 +139,16 @@ const {
 } = useCommentAttachments()
 
 const commentsWrapperEl = ref<HTMLDivElement>()
+
+/** A cited comment for the list's mount scroll to reveal: there was no list yet, or its first scroll hadn't run. */
+const pendingCitationId = ref<string | null>(null)
+
+/** The list just mounted and its first scroll (to the bottom, a deep link or a citation) hasn't run yet. */
+let isMountScrollPending = false
+
+watch(primaryKey, () => {
+  pendingCitationId.value = null
+})
 
 const searchQuery = ref('')
 
@@ -154,7 +172,18 @@ const {
   handleResetHoverEffect,
   firstName,
   handleKeyPress,
+  canUseCommentAi,
 } = commentList
+
+const showAskAi = computed(
+  () => !!props.askAi && canUseCommentAi.value && comments.value.some((c) => c.id && !c.id.startsWith('temp-')),
+)
+
+/** The bar goes and the list shifts under the pointer: a double-click's second click would land on a comment. */
+function onRestoreFilters() {
+  swallowRepeatClicks()
+  restoreFilters()
+}
 
 function mentionsMe(commentItem: CommentTypeExtended) {
   return !!user.value?.id && !!commentItem.comment?.includes(`@(${user.value.id}|`)
@@ -166,6 +195,8 @@ function mentionsMe(commentItem: CommentTypeExtended) {
 // keep a thread when any of its comments match. Resolved threads are hidden
 // unless the toggle is on — it is only offered for the all/record filters.
 const visibleThreads = computed(() => {
+  if (isFilterLifted.value) return threads.value
+
   if (activeFieldId.value) {
     const fieldThreads = threads.value.filter((t) => t.root.fk_column_id === activeFieldId.value)
     return props.showResolved ? fieldThreads : fieldThreads.filter((t) => !t.root.resolved_by)
@@ -187,6 +218,25 @@ const visibleThreads = computed(() => {
 
   return list
 })
+
+/** An Ask AI source chip: lift whatever filter hides the cited comment, without saving that, then show it. */
+async function revealCitation(commentId: string) {
+  const thread = threads.value.find((t) => threadComments(t).some((c) => c.id === commentId))
+  if (!thread) return
+
+  // A chip click is the user's own navigation: it ends a notification's deep-link anchor, as posting does.
+  deepLinkCommentId.value = null
+
+  // No list yet (an empty filter result), or one whose mount scroll hasn't run: that scroll reveals the comment.
+  const isListMounting = !commentsWrapperEl.value || isMountScrollPending
+  pendingCitationId.value = isListMounting ? commentId : null
+
+  if (!visibleThreads.value.includes(thread)) liftFilters()
+  if (isListMounting) return
+
+  await nextTick()
+  revealComment(commentId)
+}
 
 /** A cell thread with only resolved threads says so, instead of inviting a first comment. */
 const hiddenResolvedCount = computed(() => {
@@ -253,7 +303,7 @@ watch(
     expandedFormCommentFieldId.value = null
     // A leftover from another table must never tag this record's comments
     if (!columnById.value[id]) return
-    fieldFilterId.value = id
+    pickField(id)
     focusComposer()
   },
   { immediate: true },
@@ -362,8 +412,17 @@ function closeSearch() {
 
 watch(commentsWrapperEl, (el) => {
   if (!el) return
+  isMountScrollPending = true
   setTimeout(() => {
     nextTick(() => {
+      isMountScrollPending = false
+      // An Ask AI citation the user just clicked wins over a deep link and the bottom scroll.
+      const citationId = pendingCitationId.value
+      pendingCitationId.value = null
+      if (citationId) {
+        revealComment(citationId)
+        return
+      }
       // Deep-link in progress (initial mount OR remount after the loader
       // toggled) — anchor on the linked comment. If the comment isn't in
       // the DOM yet, the length watcher will retry once comments load.
@@ -483,6 +542,22 @@ onBeforeUnmount(() => {
           @close="closeSearch"
         />
       </div>
+      <SmartsheetExpandedFormSidebarCommentAskAi v-if="showAskAi" @cite="revealCitation" />
+      <div
+        v-if="isFilterLifted"
+        class="nc-comment-filter-lifted flex-none mx-3 mb-1 flex items-center gap-1.5 h-8 pl-2.5 pr-1 rounded-lg border-1 border-nc-border-brand-medium bg-nc-bg-brand text-captionSm"
+        data-testid="nc-comment-filter-lifted"
+      >
+        <span class="flex-1 truncate text-nc-content-gray-subtle">{{ $t('activity.commentAskAi.showingAll') }}</span>
+        <button
+          type="button"
+          class="flex-none h-6 px-1.5 rounded-md text-captionSm font-medium text-nc-content-brand hover:bg-nc-brand-100 cursor-pointer"
+          data-testid="nc-comment-filter-restore"
+          @click="onRestoreFilters"
+        >
+          {{ $t('activity.commentAskAi.restoreFilter') }}
+        </button>
+      </div>
       <div
         v-if="(activeFieldId ? visibleThreads.length === 0 : comments.length === 0) && !feedEntries.length"
         class="flex flex-col my-1 text-center justify-center nc-scrollbar-thin"
@@ -556,7 +631,7 @@ onBeforeUnmount(() => {
               v-else
               :thread="entry.thread"
               :show-new-divider="entry.thread.root.id === firstUnreadRootId"
-              :show-field="!activeFieldId"
+              :show-field="!focusedFieldId"
               :column-by-id="columnById"
               @filter-field="filterByField"
             />
@@ -613,7 +688,7 @@ onBeforeUnmount(() => {
           :hide-options="false"
           :extra-save-enabled="pendingAttachments.length > 0"
           :placeholder="composerPlaceholder"
-          class="expanded-form-comment-input !py-2 !px-2 cursor-text border-1 rounded-lg w-full bg-transparent !text-nc-content-gray !text-small !leading-18px !max-h-[240px]"
+          class="expanded-form-comment-input !py-2 !px-2 cursor-text border-1 rounded-lg w-full bg-transparent !text-nc-content-gray !text-small !leading-[18px] !max-h-[240px]"
           :class="{ '!rounded-t-none': isFieldFiltered }"
           :autofocus="isExpandedFormCommentMode"
           data-testid="expanded-form-comment-input"
@@ -657,13 +732,17 @@ onBeforeUnmount(() => {
 :deep(.expanded-form-comment-input) {
   @apply transition-all duration-150 min-h-8;
   box-shadow: none;
+
+  &:hover:not(:focus-within) {
+    @apply border-nc-border-gray-dark;
+  }
   &:focus,
   &:focus-within {
-    @apply min-h-16 !bg-nc-bg-elevated border-nc-border-brand;
+    @apply !min-h-16 !bg-nc-bg-elevated !border-nc-border-brand;
     box-shadow: 0px 0px 0px 2px rgba(var(--nc-brand-accent-rgb), 0.24);
   }
   &::placeholder {
-    @apply !text-gray-400;
+    @apply !text-nc-content-gray-muted;
   }
 }
 

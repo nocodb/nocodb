@@ -46,6 +46,8 @@ const { $e } = useNuxtApp()
 
 const { locale } = useI18n()
 
+const { inlineOffset } = useCalendarInlineOffset()
+
 // Sunday-first, so it can be indexed with dayjs().day()
 const weekdayLabels = computed(() => getCalendarWeekdayLabels(locale.value, { weekStartsOn: 0 }))
 
@@ -174,7 +176,7 @@ const overlayStyle = computed(() => {
   if (!containerWidth.value)
     return {
       top: 0,
-      left: 0,
+      insetInlineStart: 0,
     }
 
   const dayIndex = getDayIndex(currTime.value)
@@ -186,7 +188,7 @@ const overlayStyle = computed(() => {
   return {
     width: `${columnWidthPx(dayIndex)}px`,
     top: `${top}px`,
-    left: `${left}px`,
+    insetInlineStart: `${left}px`,
   }
 })
 
@@ -568,7 +570,7 @@ const recordsAcrossAllRange = computed<{
 
       record.rowMeta.style = {
         ...record.rowMeta.style,
-        left: `${left}px`,
+        insetInlineStart: `${left}px`,
         width: `${width}px`,
         display,
       }
@@ -635,7 +637,8 @@ const onResize = (event: MouseEvent) => {
   if (!canEditCalendarData.value || !container.value || !resizeRecord.value || !scrollContainer.value) return
   if (resizeRecord.value.rowMeta.range?.is_readonly) return
 
-  const { width, left, top, bottom } = container.value.getBoundingClientRect()
+  const rect = container.value.getBoundingClientRect()
+  const { width, top, bottom } = rect
   const { scrollHeight, scrollTop } = container.value
 
   // If the mouse is near the bottom of the container, we scroll down
@@ -646,7 +649,7 @@ const onResize = (event: MouseEvent) => {
     container.value.scrollTop -= 10
   }
 
-  const percentX = (event.clientX - left - window.scrollX) / width
+  const percentX = inlineOffset(event.clientX, rect) / width
   const percentY = (event.clientY - top + scrollTop) / scrollHeight
 
   const { range } = resizeRecord.value.rowMeta
@@ -740,11 +743,12 @@ const calculateNewRow = (
   skipChangeCheck?: boolean
 } => {
   if (!container.value) return { newRow: null, updatedProperty: [] }
-  const { width, left, top } = container.value.getBoundingClientRect()
+  const rect = container.value.getBoundingClientRect()
+  const { width, top } = rect
 
   const { scrollHeight, scrollTop } = container.value
 
-  const percentX = (event.clientX - left - window.scrollX) / width
+  const percentX = inlineOffset(event.clientX, rect) / width
   const percentY = (event.clientY - top + scrollTop - 36.8) / scrollHeight
 
   const fromCol = dragRecord.value.rowMeta.range?.fk_from_col
@@ -1018,7 +1022,7 @@ watch(
   >
     <div
       v-if="!isPublic && timezoneDayjs.dayjsTz().isBetween(selectedDateRange.start, selectedDateRange.end)"
-      class="absolute top-16 ml-16 pointer-events-none z-4"
+      class="absolute top-16 ms-16 pointer-events-none z-4"
       :class="{
         '!mt-38.5': isExpanded && isRangeEnabled,
         'mt-27': !isExpanded && isRangeEnabled,
@@ -1033,18 +1037,18 @@ watch(
         >
           {{ currTime.format(is12hrAxis ? 'hh:mm A' : 'HH:mm') }}
         </span>
-        <div class="flex-1 relative ml-1 nc-calendar-border-line border-b-2 border-nc-border-brand"></div>
+        <div class="flex-1 relative ms-1 nc-calendar-border-line border-b-2 border-nc-border-brand"></div>
       </div>
     </div>
-    <div class="flex sticky h-6 z-4 top-0 pl-16 bg-nc-bg-gray-extralight w-full">
+    <div class="flex sticky h-6 z-4 top-0 ps-16 bg-nc-bg-gray-extralight w-full">
       <div
         v-for="(date, index) in datesHours"
         :key="date[0].toISOString()"
         :class="{
-          'text-nc-content-brand': date[0].isSame(timezoneDayjs.dayjsTz(), 'date'),
+          '!text-nc-content-brand': date[0].isSame(timezoneDayjs.dayjsTz(), 'date'),
         }"
         :style="{ width: columnWidthPct(index) }"
-        class="text-center text-[10px] font-semibold leading-4 flex items-center justify-center uppercase text-nc-content-gray-muted py-1 border-nc-border-gray-medium last:border-r-0 border-b-1 border-l-1 border-r-0 bg-nc-bg-gray-extralight"
+        class="text-center text-[11px] font-semibold leading-4 flex items-center justify-center uppercase text-nc-content-gray-muted py-1 border-nc-border-gray-medium last:border-r-0 border-b-1 border-l-1 border-r-0 bg-nc-bg-gray-extralight"
       >
         <span class="truncate">
           {{ timezoneDayjs.dayjsTz(date[0]).format('DD') }} {{ weekdayLabels[timezoneDayjs.dayjsTz(date[0]).day()] }}
@@ -1062,7 +1066,7 @@ watch(
       <div
         v-for="(hour, index) in datesHours[0]"
         :key="index"
-        class="h-13 first:mt-0 pt-7.1 nc-calendar-day-hour text-right pr-2 font-semibold text-xs text-nc-content-gray-muted py-1"
+        class="h-13 first:mt-0 pt-[28.4px] nc-calendar-day-hour text-right pr-2 font-semibold text-xs text-nc-content-gray-muted py-1"
       >
         {{ hour.format(is12hrAxis ? 'hh a' : 'HH:00') }}
       </div>
@@ -1085,13 +1089,13 @@ watch(
         'mt-32': isExpanded && isRangeEnabled,
         '!mt-0': !recordsAcrossAllRange.spanningRecords?.length,
       }"
-      class="absolute ml-16 flex w-[calc(100%-64px)]"
+      class="absolute ms-16 flex w-[calc(100%-64px)]"
     >
       <div
         v-for="(date, index) in datesHours"
         :key="index"
         :style="{ width: columnWidthPct(index) }"
-        class="h-full mt-5.95"
+        class="h-full mt-[23.8px]"
         data-testid="nc-calendar-week-day"
       >
         <div
@@ -1112,7 +1116,7 @@ watch(
       </div>
 
       <div
-        class="absolute pointer-events-none z-2 inset-0 overflow-hidden !mt-5.95"
+        class="absolute pointer-events-none z-2 inset-0 overflow-hidden !mt-[23.8px]"
         data-testid="nc-calendar-week-record-container"
       >
         <template v-for="record in recordsAcrossAllRange.records" :key="record.rowMeta.id">
@@ -1183,12 +1187,12 @@ watch(
            unreadable slivers gets an overlay. Hovering it highlights that band and reveals a
            "View all N events in day view" pill (N = cluster size); clicking opens that day in
            the readable day view. Readable cards elsewhere in the day are left untouched. -->
-      <div class="absolute inset-0 z-3 overflow-hidden !mt-5.95 pointer-events-none">
+      <div class="absolute inset-0 z-3 overflow-hidden !mt-[23.8px] pointer-events-none">
         <template v-for="(band, bandIndex) in recordsAcrossAllRange.denseBands" :key="`dense-${bandIndex}`">
           <div
             v-if="isDenseBand(band)"
             :style="{
-              left: `${columnOffsetPx(band.dayIndex)}px`,
+              insetInlineStart: `${columnOffsetPx(band.dayIndex)}px`,
               width: `${columnWidthPx(band.dayIndex)}px`,
               top: `${band.top}px`,
               height: `${band.height}px`,
@@ -1223,7 +1227,7 @@ watch(
 }
 
 .selected-hour {
-  @apply relative !bg-nc-bg-brand;
+  @apply !relative !bg-nc-bg-brand;
 }
 
 .nc-calendar-border-line::after {
@@ -1231,6 +1235,6 @@ watch(
   content: '';
   top: -5px;
   bottom: -6px;
-  left: 0px;
+  inset-inline-start: 0px;
 }
 </style>

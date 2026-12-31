@@ -74,7 +74,7 @@ onBeforeMount(() => {
         <div class="w-3"></div>
       </template>
       <template v-if="isUIAllowed('integrationManage')">
-        <a-tab-pane key="integrations" class="w-full">
+        <NcTabPane key="integrations" class="w-full">
           <template #tab>
             <div class="tab-title" data-testid="nc-workspace-settings-tab-integrations">
               <GeneralIcon icon="integration" />
@@ -84,10 +84,10 @@ onBeforeMount(() => {
           <div class="h-[calc(100vh-92px)]">
             <WorkspaceIntegrationsTab show-filter />
           </div>
-        </a-tab-pane>
+        </NcTabPane>
       </template>
       <template v-if="isUIAllowed('workspaceIntegrations')">
-        <a-tab-pane key="connections" class="w-full">
+        <NcTabPane key="connections" class="w-full">
           <template #tab>
             <div class="tab-title" data-testid="nc-workspace-settings-tab-integrations">
               <GeneralIcon icon="gitCommit" />
@@ -107,7 +107,7 @@ onBeforeMount(() => {
           <div class="px-6 h-[calc(100vh-92px)]">
             <WorkspaceIntegrationsConnectionsTab />
           </div>
-        </a-tab-pane>
+        </NcTabPane>
       </template>
     </NcTabs>
     <WorkspaceIntegrationsEditOrAdd></WorkspaceIntegrationsEditOrAdd>
@@ -116,8 +116,8 @@ onBeforeMount(() => {
 
 <style lang="scss" scoped>
 .nc-workspace-avatar {
-  @apply min-w-6 h-6 rounded-[6px] flex items-center justify-center text-white font-weight-bold uppercase;
-  font-size: 0.7rem;
+  @apply min-w-6 h-6 rounded-md flex items-center justify-center text-white font-bold uppercase;
+  font-size: 11px;
 }
 
 .tab {

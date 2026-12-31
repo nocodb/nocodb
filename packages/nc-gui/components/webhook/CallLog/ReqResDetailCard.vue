@@ -32,10 +32,10 @@ const formattedPayload = computed(() => {
 
 <template>
   <div class="detail-card">
-    <div class="detail-title font-weight-bold">{{ title }}</div>
+    <div class="detail-title font-bold">{{ title }}</div>
     <div class="content">
       <div v-if="headers" class="detail-headers">
-        <span v-if="!headers['nc-script-id']" class="text-nc-content-gray-muted font-weight-bold text-small1">{{
+        <span v-if="!headers['nc-script-id']" class="text-nc-content-gray-muted font-bold text-small1">{{
           $t('labels.header')
         }}</span>
         <div v-if="headers['nc-script-id']" class="log-details">
@@ -74,14 +74,14 @@ const formattedPayload = computed(() => {
         </div>
       </div>
       <div v-if="params && Object.keys(params).length" class="detail-params">
-        <span class="text-nc-content-gray-muted font-weight-bold text-small1">{{ $t('title.parameter') }}</span>
+        <span class="text-nc-content-gray-muted font-bold text-small1">{{ $t('title.parameter') }}</span>
         <div class="log-details">
           <div v-for="(value, key) in params" :key="key" class="log-detail-item">
             <NcTooltip class="text-small1 min-w-40" show-on-truncate-only>
               <template #title>{{ key }}</template>
               <span class="label"> {{ key }}</span>
             </NcTooltip>
-            <NcTooltip class="text-small1 max-w-[calc(100%_-_160px)]" show-on-truncate-only>
+            <NcTooltip class="text-small1 max-w-[calc(100%_-_160px)] truncate" show-on-truncate-only>
               <template #title>{{ value }}</template>
               <span class="value"> {{ value }}</span>
             </NcTooltip>
@@ -89,7 +89,7 @@ const formattedPayload = computed(() => {
         </div>
       </div>
       <div v-if="payload && Object.keys(payload).length" class="detail-payload -mt-1">
-        <div class="text-sm text-nc-content-gray-muted font-weight-bold pb-2 flex justify-between items-center">
+        <div class="text-sm text-nc-content-gray-muted font-bold pb-2 flex justify-between items-center">
           <span class="text-xs leading-[18px]">{{ $t('labels.payload') }}</span>
           <GeneralCopyButton :content="copyPayloadContent" size="xs" class="!px-1" />
         </div>
@@ -156,11 +156,11 @@ const formattedPayload = computed(() => {
       .log-detail-item {
         @apply flex flex-row w-full;
         .label:not(.script) {
-          @apply min-w-40 font-weight-600 text-nc-content-gray-subtle text-small1 lowercase;
+          @apply min-w-40 font-medium text-nc-content-gray-subtle text-small1 lowercase;
         }
 
         .value {
-          @apply min-w-0 text-nc-content-gray-subtle2 font-500 text-small1;
+          @apply min-w-0 text-nc-content-gray-subtle2 font-normal text-small1;
         }
       }
     }

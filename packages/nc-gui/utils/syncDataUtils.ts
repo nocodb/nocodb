@@ -481,6 +481,7 @@ const NON_APP_SUB_TYPES = new Set([
   'clickhouse',
   'snowflake',
   'databricks',
+  'lakebase',
   'redis',
   'http-api',
   'smtp',
@@ -488,6 +489,17 @@ const NON_APP_SUB_TYPES = new Set([
 ])
 
 export const isAppIntegration = (integration: IntegrationItemType) => !NON_APP_SUB_TYPES.has(String(integration.sub_type))
+
+// Auth connections that add a database source; galleries offer them under Database.
+const DATA_SOURCE_AUTH_SUB_TYPES = new Set(['lakebase'])
+
+/** The category a gallery lists `integration` under. With EE features blocked it keeps its own, so its gating is unchanged. */
+export const listedCategoryOf = (integration: IntegrationItemType, eeFeatureBlocked = false) =>
+  !eeFeatureBlocked &&
+  integration.type === IntegrationCategoryType.AUTH &&
+  DATA_SOURCE_AUTH_SUB_TYPES.has(String(integration.sub_type))
+    ? IntegrationCategoryType.DATABASE
+    : integration.type
 
 export const allIntegrationsMapBySubType = allIntegrations.reduce((acc, integration) => {
   acc[integration.sub_type] = integration

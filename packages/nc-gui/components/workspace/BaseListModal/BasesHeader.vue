@@ -73,7 +73,7 @@ const clearFilter = () => {
 <template>
   <div class="nc-bases-header flex items-center gap-2 px-4 py-2 border-b border-nc-border-gray-medium">
     <!-- Search Input -->
-    <a-input
+    <NcInput
       v-if="['xs', 'sm'].includes(activeBreakpoint)"
       v-model:value="vSearchQuery"
       class="nc-bases-search nc-input-sm flex-1"
@@ -85,7 +85,7 @@ const clearFilter = () => {
       <template #prefix>
         <GeneralIcon icon="search" class="text-nc-content-gray-muted" />
       </template>
-    </a-input>
+    </NcInput>
 
     <div class="md:flex-1 flex items-center gap-2 flex-row-reverse">
       <div
@@ -101,7 +101,7 @@ const clearFilter = () => {
           type="primary"
           placement="bottomRight"
           centered
-          inner-class="children:justify-center"
+          inner-class="*:justify-center"
         >
           <div class="flex items-center gap-1.5">
             <GeneralIcon icon="plus" />
@@ -153,7 +153,7 @@ const clearFilter = () => {
               @escape="onEsc"
             >
               <template #listItemExtraLeft="{ option }">
-                <GeneralIcon :icon="option.icon" class="w-4 h-4 text-nc-content-gray-muted" />
+                <GeneralIcon :icon="option.icon" />
               </template>
             </NcList>
           </template>
@@ -165,9 +165,7 @@ const clearFilter = () => {
 
 <style scoped lang="scss">
 .nc-filter-pill {
-  @apply flex items-center gap-1.5 px-2 py-1 rounded-full
-    bg-nc-bg-brand-soft text-nc-content-brand text-xs font-medium
-    border-1 border-nc-border-brand;
+  @apply flex items-center gap-1.5 px-2 py-1 rounded-full bg-nc-bg-brand text-nc-content-brand text-xs font-medium border-1 border-nc-border-brand;
 
   .nc-filter-pill-close {
     @apply rounded-full opacity-70 transition-opacity;

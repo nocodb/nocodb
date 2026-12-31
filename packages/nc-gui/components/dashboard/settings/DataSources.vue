@@ -3,6 +3,10 @@ import Draggable from 'vuedraggable'
 import { PlanLimitTypes, type SourceType } from 'nocodb-sdk'
 import { ClientType, DataSourcesSubTab } from '#imports'
 
+const props = defineProps<Props>()
+
+const emits = defineEmits(['update:state', 'update:reload'])
+
 const { t } = useI18n()
 
 interface Props {
@@ -11,10 +15,6 @@ interface Props {
   baseId: string
   reload?: boolean
 }
-
-const props = defineProps<Props>()
-
-const emits = defineEmits(['update:state', 'update:reload'])
 
 // `passive` keeps a local copy in step with the prop, so "New Data Source" still
 // opens when no host is listening for the update.
@@ -332,7 +332,7 @@ const handleClickRow = (source: SourceType, tab?: string) => {
   <!-- pt-3 rather than p-6: lines the search box up with the sidebar's own search. -->
   <div class="flex flex-col h-full nc-shell-gutter pb-6 pt-3" data-testid="nc-settings-datasources-tab">
     <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
-      <a-input
+      <NcInput
         v-model:value="searchQuery"
         type="text"
         class="nc-search-data-source-input nc-input-border-on-value flex-1 !min-w-60 !max-w-90 nc-input-sm"
@@ -342,7 +342,7 @@ const handleClickRow = (source: SourceType, tab?: string) => {
         <template #prefix>
           <GeneralIcon icon="search" class="mr-2 h-4 w-4 text-nc-content-gray-muted" />
         </template>
-      </a-input>
+      </NcInput>
 
       <ShellActions>
         <NcTooltip
@@ -363,7 +363,7 @@ const handleClickRow = (source: SourceType, tab?: string) => {
               }
             "
           >
-            <div class="flex flex-row items-center w-full gap-x-1">
+            <div class="flex flex-row items-center w-full gap-2">
               <GeneralIcon icon="plus" />
               <span>{{ $t('activity.newSource') }}</span>
             </div>
@@ -382,14 +382,13 @@ const handleClickRow = (source: SourceType, tab?: string) => {
       >
         <div v-if="activeSource" class="h-full">
           <div class="px-4 pt-4 pb-2 flex items-center justify-between gap-3">
-            <a-breadcrumb separator=">" class="flex-1 cursor-pointer font-weight-bold !ml-1">
-              <a-breadcrumb-item @click="activeSource = null">
-                <a class="!no-underline text-base">{{ $t('labels.dataSources') }}</a>
-              </a-breadcrumb-item>
-              <a-breadcrumb-item v-if="activeSource">
-                <span class="capitalize text-base">{{ activeSource.alias || 'Default Source' }}</span>
-              </a-breadcrumb-item>
-            </a-breadcrumb>
+            <nav class="flex-1 flex items-center gap-2 cursor-pointer font-bold ml-1 text-base">
+              <a class="!no-underline text-nc-content-gray-muted hover:text-nc-content-gray" @click="activeSource = null">
+                {{ $t('labels.dataSources') }}
+              </a>
+              <span class="text-nc-content-gray-muted">&gt;</span>
+              <span class="capitalize">{{ activeSource.alias || 'Default source' }}</span>
+            </nav>
 
             <NcButton size="small" type="text" class="nc-close-btn" @click="isOpenModal = false">
               <GeneralIcon icon="close" class="text-nc-content-gray-subtle2" />
@@ -397,7 +396,7 @@ const handleClickRow = (source: SourceType, tab?: string) => {
           </div>
 
           <NcTabs v-model:active-key="openedTab" class="nc-source-tab w-full h-[calc(100%_-_58px)] max-h-[calc(100%_-_58px)]">
-            <a-tab-pane v-if="!activeSource.is_meta && !activeSource.is_local" key="edit">
+            <NcTabPane v-if="!activeSource.is_meta && !activeSource.is_local" key="edit">
               <template #tab>
                 <div class="tab" data-testid="nc-connection-tab">
                   <div>{{ $t('labels.connectionDetails') }}</div>
@@ -410,8 +409,8 @@ const handleClickRow = (source: SourceType, tab?: string) => {
                   @close="activeSource = null"
                 />
               </div>
-            </a-tab-pane>
-            <a-tab-pane key="erd">
+            </NcTabPane>
+            <NcTabPane key="erd">
               <template #tab>
                 <div class="tab" data-testid="nc-erd-tab">
                   <div>{{ $t('title.erdView') }}</div>
@@ -425,9 +424,9 @@ const handleClickRow = (source: SourceType, tab?: string) => {
                   :show-all-columns="false"
                 />
               </div>
-            </a-tab-pane>
+            </NcTabPane>
 
-            <a-tab-pane key="acl">
+            <NcTabPane key="acl">
               <template #tab>
                 <div class="tab" data-testid="nc-acl-tab">
                   <div>{{ $t('labels.viewHide') }}</div>
@@ -437,8 +436,8 @@ const handleClickRow = (source: SourceType, tab?: string) => {
               <div class="p-6 h-full">
                 <LazyDashboardSettingsUIAcl :source-id="activeSource.id" />
               </div>
-            </a-tab-pane>
-            <a-tab-pane v-if="!activeSource.is_meta && !activeSource.is_local" key="meta-sync">
+            </NcTabPane>
+            <NcTabPane v-if="!activeSource.is_meta && !activeSource.is_local" key="meta-sync">
               <template #tab>
                 <div class="tab" data-testid="nc-meta-sync-tab">
                   <div>{{ $t('labels.metaSync') }}</div>
@@ -447,7 +446,7 @@ const handleClickRow = (source: SourceType, tab?: string) => {
               <div class="p-6 h-full">
                 <DashboardSettingsMetadata :source-id="activeSource.id" @source-synced="loadBases(true)" />
               </div>
-            </a-tab-pane>
+            </NcTabPane>
           </NcTabs>
         </div>
       </NcModal>
@@ -567,7 +566,7 @@ const handleClickRow = (source: SourceType, tab?: string) => {
                   </div>
 
                   <div class="ds-table-col ds-table-type">
-                    <NcBadge rounded="lg" class="flex items-center gap-2 px-0 py-1 !h-7 truncate !border-transparent">
+                    <NcBadge rounded="lg" class="flex items-center gap-2 !px-0 py-1 !h-7 truncate !border-transparent">
                       <GeneralBaseLogo :source-type="source.type" class="flex-none !w-4 !h-4" />
                       <NcTooltip placement="bottom" show-on-truncate-only class="text-sm truncate">
                         <template #title> {{ clientTypesMap[source.type]?.text || source.type }}</template>
@@ -627,7 +626,7 @@ const handleClickRow = (source: SourceType, tab?: string) => {
             class="flex items-center justify-center absolute left-0 top-[54px] w-full h-[calc(100%_-_54px)] z-10 pointer-events-none"
           >
             <div class="flex flex-col justify-center items-center gap-2">
-              <a-spin size="large" />
+              <GeneralLoader size="xlarge" />
               <span class="text-center">{{ $t('general.loading') }}</span>
             </div>
           </div>
@@ -642,11 +641,11 @@ const handleClickRow = (source: SourceType, tab?: string) => {
           <template #entity-preview>
             <div
               v-if="toBeDeletedBase"
-              class="flex flex-row items-center py-2 px-3.25 bg-nc-bg-gray-extralight rounded-lg text-nc-content-gray-subtle mb-4"
+              class="flex flex-row items-center py-2.25 px-2.5 bg-nc-bg-gray-extralight rounded-lg text-nc-content-gray-subtle mb-4"
             >
-              <GeneralBaseLogo :source-type="toBeDeletedBase.type" />
+              <GeneralBaseLogo class="flex-none" :source-type="toBeDeletedBase.type" />
               <div
-                class="capitalize text-ellipsis overflow-hidden select-none w-full pl-3"
+                class="text-ellipsis overflow-hidden select-none w-full pl-1.75"
                 :style="{ wordBreak: 'keep-all', whiteSpace: 'nowrap', display: 'inline' }"
               >
                 {{ toBeDeletedBase.alias }}
@@ -666,7 +665,7 @@ const handleClickRow = (source: SourceType, tab?: string) => {
 }
 
 .ds-table-head {
-  @apply bg-nc-bg-gray-extralight text-sm text-nc-content-gray-muted font-weight-500;
+  @apply bg-nc-bg-gray-extralight text-sm text-nc-content-gray-muted font-normal;
 }
 
 .ds-table-body {
@@ -701,31 +700,21 @@ const handleClickRow = (source: SourceType, tab?: string) => {
 }
 
 .ds-table-row {
-  @apply grid grid-cols-18 w-full h-[54px] border-b-1 border-nc-border-gray-medium;
+  @apply grid w-full h-[54px] border-b-1 border-nc-border-gray-medium;
+  // The visibility column keeps room for its handle and switch on narrow windows.
+  grid-template-columns: minmax(108px, 2fr) minmax(0, 6fr) minmax(0, 5fr) minmax(0, 3fr) minmax(56px, 2fr);
 }
 
 .ds-table-col {
-  @apply flex items-center min-w-0 px-6;
-}
-
-.ds-table-enabled {
-  @apply col-span-2;
-}
-
-.ds-table-name {
-  @apply col-span-6;
-}
-
-.ds-table-integration-name {
-  @apply col-span-5;
+  @apply flex items-center min-w-0 px-3 lg:px-6;
 }
 
 .ds-table-type {
-  @apply col-span-3;
+  @apply !pr-0;
 }
 
 .ds-table-actions {
-  @apply col-span-2 justify-end;
+  @apply justify-end;
 }
 
 .ds-table-handle {

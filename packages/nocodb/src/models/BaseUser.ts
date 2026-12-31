@@ -431,6 +431,68 @@ export default class BaseUser {
     return res;
   }
 
+  /** The base role stored in the table, ignoring the cache. */
+  static async getStoredRoles(
+    context: NcContext,
+    baseId: string,
+    userId: string,
+    ncMeta = Noco.ncMeta,
+  ): Promise<string | null> {
+    const row = await ncMeta.metaGet2(
+      context.workspace_id,
+      context.base_id,
+      MetaTable.PROJECT_USERS,
+      { base_id: baseId, fk_user_id: userId },
+      ['roles'],
+    );
+    return row ? row.roles ?? null : null;
+  }
+
+  /**
+   * Sets the base role, writing the row if the member has none. One statement,
+   * so a stale cache or a concurrent write cannot make it hit the primary key.
+   */
+  static async upsertRoles(
+    context: NcContext,
+    baseUser: {
+      base_id: string;
+      fk_user_id: string;
+      roles: string;
+      invited_by?: string;
+    },
+    ncMeta = Noco.ncMeta,
+  ) {
+    const at = ncMeta.now();
+    await ncMeta
+      .knexConnection(MetaTable.PROJECT_USERS)
+      .insert({
+        fk_workspace_id: context.workspace_id,
+        base_id: baseUser.base_id,
+        fk_user_id: baseUser.fk_user_id,
+        roles: baseUser.roles,
+        invited_by: baseUser.invited_by,
+        created_at: at,
+        updated_at: at,
+      })
+      .onConflict(['base_id', 'fk_user_id'])
+      .merge({ roles: baseUser.roles, updated_at: at });
+
+    // The cached entry may predate the row; drop it rather than patch it.
+    await NocoCache.deepDel(
+      context,
+      `${CacheScope.BASE_USER}:${baseUser.base_id}:list`,
+      CacheDelDirection.PARENT_TO_CHILD,
+    );
+    await NocoCache.del(
+      context,
+      `${CacheScope.BASE_USER}:${baseUser.base_id}:${baseUser.fk_user_id}`,
+    );
+
+    cleanCommandPaletteCacheForUser(baseUser.fk_user_id).catch(() => {
+      logger.error('Error cleaning command palette cache');
+    });
+  }
+
   static async update(
     context: NcContext,
     baseId,

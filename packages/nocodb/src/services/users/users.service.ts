@@ -1,4 +1,4 @@
-import { createHash, randomBytes, timingSafeEqual } from 'crypto';
+import { createHash, createHmac, randomBytes, timingSafeEqual } from 'crypto';
 import { promisify } from 'util';
 import dayjs from 'dayjs';
 import * as jwt from 'jsonwebtoken';
@@ -23,6 +23,7 @@ import type {
   SessionExtra,
   SessionInfoType,
   SignUpReqType,
+  UserOnboardingReqType,
   UserType,
 } from 'nocodb-sdk';
 import type { Response } from 'express';
@@ -35,14 +36,19 @@ import { ensureUserInDefaultOrg } from '~/helpers/verifyDefaultOrg';
 import { isEE, isOnPrem, sanitiseUserObj, T } from '~/utils';
 import {
   clearAuthCookie,
+  DEVICE_COOKIE,
   genJwt,
+  setDeviceCookie,
   setTokenCookie,
 } from '~/services/users/helpers';
+import { parseMetaProp } from '~/utils/modelUtils';
 import { AppHooksService } from '~/services/app-hooks/app-hooks.service';
 import { validatePayload } from '~/helpers';
 import { MetaService } from '~/meta/meta.service';
 import { MetaTable, RootScopes } from '~/utils/globals';
 import Noco from '~/Noco';
+import NocoCache from '~/cache/NocoCache';
+import { runWithoutCache } from '~/cache/cacheBypassScope';
 import NocoSocket from '~/socket/NocoSocket';
 import {
   ApiToken,
@@ -87,6 +93,8 @@ const MOBILE_HANDOFF_TTL_SECONDS = 120;
 
 // Live sessions a user may hold per client kind: a phone and a tablet, one browser.
 const SESSION_LIMIT: Record<SessionClient, number> = { web: 1, mobile: 2 };
+const MAX_KNOWN_DEVICES = 20;
+const NEW_SIGN_IN_ALERTS_PER_HOUR = 3;
 
 export interface MobileHandoffRequest {
   challenge: unknown;
@@ -176,9 +184,17 @@ export class UsersService {
       avatar?: string;
       is_new_user?: boolean;
       meta?: MetaType;
+      onboarding?: UserOnboardingReqType;
     };
     req: NcRequest;
   }) {
+    if (params.onboarding !== undefined) {
+      validatePayload(
+        'swagger.json#/components/schemas/UserOnboardingReq',
+        params.onboarding,
+      );
+    }
+
     const oldUser = await User.get(id);
     const updateObj = extractProps(params, [
       'display_name',
@@ -204,6 +220,15 @@ export class UsersService {
       },
     );
 
+    // Server-owned: a client writing back stale meta must not drop known devices.
+    if (updateObj.meta !== undefined) {
+      const known = parseMetaProp(oldUser)?.known_devices;
+      updateObj.meta = {
+        ...(parseMetaProp({ meta: updateObj.meta }) ?? {}),
+        known_devices: known,
+      };
+    }
+
     const user = await User.update(id, updateObj);
 
     this.appHooksService.emit(AppEvents.USER_PROFILE_UPDATE, {
@@ -211,6 +236,11 @@ export class UsersService {
       oldUser,
       req,
     });
+
+    // Saved once. A repeat is ignored, not refused: it may be a retry to clear is_new_user.
+    if (params.onboarding) {
+      await User.addInternalMeta(id, { onboarding: params.onboarding });
+    }
 
     await PresignedUrl.signMetaIconImage(user);
 
@@ -874,6 +904,11 @@ export class UsersService {
 
     setTokenCookie(param.res, refreshToken);
 
+    // The first device is learnt silently: seed it with the signup's own.
+    await this.noteSignInDevice(param.req, param.res, user, 'web').catch((e) =>
+      this.logger.warn(`Sign-up device: ${e?.message}`),
+    );
+
     this.appHooksService.emit(AppEvents.USER_SIGNUP, {
       user: user,
       req: param.req,
@@ -1122,14 +1157,83 @@ export class UsersService {
     } as NcRequest['user'];
   }
 
-  /** Tells the account owner a phone signed in. Not awaited by sign-in. */
-  notifyMobileSignIn(req: NcRequest) {
+  /**
+   * Emails the user when a sign-in comes from a device not seen before. The
+   * first device ever recorded is learnt silently, so existing users are not
+   * alerted on their next sign-in after this ships.
+   */
+  protected async noteSignInDevice(
+    req: NcRequest,
+    res: Response,
+    user: User,
+    client: SessionClient,
+    installId?: string,
+  ) {
+    const ua =
+      typeof req.headers?.['user-agent'] === 'string'
+        ? req.headers['user-agent']
+        : '';
+    const device = deviceLabel(ua, client);
+    // Keyed per user with the server secret: meta is visible to other members.
+    const digest = (material: string) =>
+      createHmac('sha256', Noco.getConfig().auth.jwt.secret)
+        .update(`${user.id}:${material}`)
+        .digest('hex');
+    let key: string | undefined;
+    if (client === 'mobile') {
+      key = installId ? digest(`install:${installId}`) : undefined;
+    } else if (device === 'Web browser') {
+      // Scripts drop cookies; their user agent is the steadiest id they have.
+      key = digest(`ua:${ua}`);
+    } else {
+      let id = req.cookies?.[DEVICE_COOKIE];
+      if (typeof id !== 'string' || !/^[a-f0-9]{32}$/.test(id)) {
+        id = randomBytes(16).toString('hex');
+      }
+      setDeviceCookie(res, id, req);
+      key = digest(`cookie:${id}`);
+    }
+    const short = key?.slice(0, 24);
+
+    // Fresh from the DB, so a concurrent sign-in's device is merged, not lost.
+    const meta = ((await runWithoutCache(() => User.get(user.id)))?.meta ??
+      {}) as Record<string, unknown>;
+    const known = Array.isArray(meta.known_devices)
+      ? (meta.known_devices as unknown[]).filter(
+          (k): k is string => typeof k === 'string',
+        )
+      : undefined;
+    if (short && known?.[0] === short) return;
+
+    const isNew = !short || !known?.includes(short);
+    if (short) {
+      await User.update(user.id, {
+        meta: {
+          ...meta,
+          known_devices: [
+            short,
+            ...(known ?? []).filter((k) => k !== short),
+          ].slice(0, MAX_KNOWN_DEVICES),
+        },
+      });
+    }
+    if (!isNew || !known) return;
+
+    // A browser that drops cookies is new on every sign-in: cap the emails.
+    const sent = await NocoCache.incrbyExpiring(
+      'root',
+      `newSignInAlerts:${user.id}`,
+      1,
+      60 * 60,
+    );
+    if (sent > NEW_SIGN_IN_ALERTS_PER_HOUR) return;
+
     this.mailService
       .sendMail({
-        mailEvent: MailEvent.MOBILE_SIGN_IN,
-        payload: { req, user: req.user },
+        mailEvent: MailEvent.NEW_SIGN_IN,
+        payload: { req, user, device, ip: req.clientIp ?? req.ip },
       })
-      .catch((e) => this.logger.warn(`Mobile sign-in mail: ${e?.message}`));
+      .catch((e) => this.logger.warn(`New sign-in mail: ${e?.message}`));
   }
 
   /**
@@ -1155,6 +1259,11 @@ export class UsersService {
     const userId = req.user?.id;
 
     if (!userId) return;
+
+    // A re-issue (password change, sign-out of others) carries the session's sid.
+    // A re-issue carries a sid; API and OAuth tokens never start a sign-in.
+    const isSignIn =
+      !req.user?.sid && !req.user?.is_api_token && !req.user?.is_oauth_token;
 
     const user = await User.get(userId);
 
@@ -1245,6 +1354,12 @@ export class UsersService {
     }
 
     setTokenCookie(res, refreshToken, req);
+
+    if (isSignIn) {
+      await this.noteSignInDevice(req, res, user, client, installId).catch(
+        (e) => this.logger.warn(`Sign-in device check: ${e?.message}`),
+      );
+    }
   }
 
   /** The user's signed-in devices; `current` is the one asking. */

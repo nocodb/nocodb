@@ -46,7 +46,7 @@ const isNonFiniteResult = computed(
 const showAsLongText = computed(() => {
   if (!width.value || !isTextArea(column.value)) return false
 
-  defaultOffscreen2DContext.font = '500 13px Inter'
+  defaultOffscreen2DContext.font = '400 13px Inter'
 
   return (
     isTextArea(column.value) &&
@@ -113,13 +113,13 @@ provide(ColumnInj, column)
     <!-- one chip per linked record's value, styled like a lookup cell -->
     <div
       v-else-if="listItems"
-      class="nc-formula-list-cell flex gap-1.5 w-full py-[3px]"
+      class="nc-formula-list-cell flex gap-1 w-full py-[3px]"
       :class="isMultiLine ? 'flex-wrap items-start' : 'items-center overflow-hidden'"
     >
       <div
         v-for="(v, i) of listItems"
         :key="i"
-        class="flex-none bg-nc-bg-default rounded-full border-nc-border-gray-medium rounded border-1 max-w-full"
+        class="flex-none px-[3px] bg-nc-bg-default rounded-md border-nc-border-gray-medium border-1 max-w-full"
       >
         <LazySmartsheetCell
           :model-value="v"
@@ -174,18 +174,18 @@ provide(ColumnInj, column)
 
 .nc-cell {
   @apply text-sm;
-  font-weight: 500;
+  font-weight: 400;
 
   :deep(.nc-cell-field) {
     @apply !text-sm;
-    font-weight: 500;
+    font-weight: 400;
   }
 
   &.nc-display-value-cell {
-    @apply !text-nc-content-brand !font-semibold;
+    @apply !text-nc-content-brand !font-medium;
 
     :deep(.nc-cell-field) {
-      @apply !font-semibold;
+      @apply !font-medium;
     }
   }
 

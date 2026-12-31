@@ -26,7 +26,7 @@ const { base } = storeToRefs(useBase())
         managed_app_master: base?.managed_app_master,
         managed_app_id: base?.managed_app_id,
       }"
-      :class="[iconClass, { '!grayscale': grayscale }]"
+      :class="[iconClass, { '!grayscale dark:!brightness-200': grayscale }]"
     />
     <SmartsheetTopbarBaseEnvDot />
   </span>

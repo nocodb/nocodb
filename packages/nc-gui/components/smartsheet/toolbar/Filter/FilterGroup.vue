@@ -377,7 +377,7 @@ const onMove = async (event: { moved: { newIndex: number; oldIndex: number; elem
           </NcButton>
 
           <template #overlay>
-            <NcMenu>
+            <NcMenu variant="small">
               <template v-if="!isEeUI && !isPublic">
                 <template v-if="filtersCount < filterPerViewLimit">
                   <NcMenuItem data-testid="add-filter-menu" @click.stop="addFilter">
@@ -442,7 +442,7 @@ const onMove = async (event: { moved: { newIndex: number; oldIndex: number; elem
       handle=".nc-filter-group-row-drag-handler"
       class="flex flex-col gap-y-1.5 nc-filter-grid min-w-full w-min"
       :class="{
-        'max-h-420px nc-scrollbar-thin nc-filter-top-wrapper pr-4 mt-1 mb-2 py-1': !nested && !queryFilter,
+        'max-h-[420px] nc-scrollbar-thin nc-filter-top-wrapper pr-4 mt-1 mb-2 py-1': !nested && !queryFilter,
         '!pr-0': webHook && !nested,
       }"
       :move="onMoveCallback"
@@ -606,14 +606,7 @@ const onMove = async (event: { moved: { newIndex: number; oldIndex: number; elem
         </div>
       </template>
     </template>
-    <div
-      v-if="!visibleFilters || !visibleFilters.length"
-      class="flex flex-row text-nc-content-gray-disabled mt-2"
-      :class="{
-        'ml-1': nested,
-        'ml-0.5': !nested,
-      }"
-    >
+    <div v-if="!visibleFilters || !visibleFilters.length" class="flex flex-row text-nc-content-gray-disabled mt-2">
       {{ isForm && !webHook ? $t('title.noConditionsAdded') : $t('title.noFiltersAdded') }}
     </div>
 
@@ -646,11 +639,19 @@ const onMove = async (event: { moved: { newIndex: number; oldIndex: number; elem
 }
 
 :deep(.ant-select-item-option) {
-  @apply "!min-w-full";
+  @apply !min-w-full;
 }
 
 :deep(.ant-select-selector) {
   @apply !min-h-8;
+}
+
+// One weight with the value box beside them, here and in the field editor
+.nc-filter-grid,
+.nc-filter-logical-op {
+  :deep(.ant-select-selection-item) {
+    font-weight: 400;
+  }
 }
 
 .nc-disabled-logical-op :deep(.ant-select-arrow) {
@@ -658,7 +659,11 @@ const onMove = async (event: { moved: { newIndex: number; oldIndex: number; elem
 }
 
 .nc-filter-wrapper {
-  @apply bg-nc-bg-default !rounded-lg border-1px border-nc-border-gray-medium;
+  @apply bg-nc-bg-default !rounded-lg border-[1px] border-nc-border-gray-medium;
+
+  &:has(:is(input, textarea):focus, .ant-select-focused) {
+    @apply border-nc-border-brand;
+  }
 
   & > *,
   .nc-filter-value-select {
@@ -691,7 +696,7 @@ const onMove = async (event: { moved: { newIndex: number; oldIndex: number; elem
     @apply relative;
     &::after {
       content: '';
-      @apply absolute h-full w-1px bg-[var(--nc-bg-gray-medium)] -left-1px top-0;
+      @apply absolute h-full w-[1px] bg-[var(--nc-bg-gray-medium)] -left-[1px] top-0;
     }
   }
 
@@ -732,7 +737,7 @@ const onMove = async (event: { moved: { newIndex: number; oldIndex: number; elem
 .nc-filter-logical-op-level-3,
 .nc-filter-logical-op-level-5 {
   :deep(.nc-select.ant-select .ant-select-selector) {
-    @apply border-[#d9d9d9];
+    @apply border-nc-border-gray-medium;
   }
 }
 

@@ -114,7 +114,7 @@ function openQuickImportDialog(type: string) {
   >
     <template #title>
       <slot name="title">
-        <GeneralIcon icon="download" class="opacity-80" />
+        <GeneralIcon icon="download" />
         {{ $t('labels.importData') }}
       </slot>
     </template>
@@ -136,8 +136,8 @@ function openQuickImportDialog(type: string) {
         :disabled="!!airtableImportReason"
         @click="!airtableImportReason && openAirtableImportDialog(source.base_id, source.id)"
       >
-        <GeneralIcon icon="airtable" class="max-w-3.75" />
-        <div class="ml-0.5">{{ $t('labels.airtableBase') }}</div>
+        <GeneralIcon icon="airtable" />
+        <div>{{ $t('labels.airtableBase') }}</div>
       </NcMenuItem>
     </NcTooltip>
 
@@ -152,7 +152,7 @@ function openQuickImportDialog(type: string) {
         :disabled="!!csvImportReason"
         @click="!csvImportReason && openQuickImportDialog('csv')"
       >
-        <GeneralIcon icon="ncFileTypeCsvSmall" class="w-4 h-4" />
+        <GeneralIcon icon="ncFileTypeCsvSmall" />
         {{ $t('labels.csvFile') }}
       </NcMenuItem>
     </NcTooltip>
@@ -168,7 +168,7 @@ function openQuickImportDialog(type: string) {
         :disabled="!!jsonImportReason"
         @click="!jsonImportReason && openQuickImportDialog('json')"
       >
-        <GeneralIcon icon="ncFileTypeJson" class="h-4" />
+        <GeneralIcon icon="ncFileTypeJson" />
         {{ $t('labels.jsonFile') }}
       </NcMenuItem>
     </NcTooltip>
@@ -184,7 +184,7 @@ function openQuickImportDialog(type: string) {
         :disabled="!!excelImportReason"
         @click="!excelImportReason && openQuickImportDialog('excel')"
       >
-        <GeneralIcon icon="ncFileTypeExcel" class="w-4 h-4" />
+        <GeneralIcon icon="ncFileTypeExcel" />
         {{ $t('labels.microsoftExcel') }}
       </NcMenuItem>
     </NcTooltip>

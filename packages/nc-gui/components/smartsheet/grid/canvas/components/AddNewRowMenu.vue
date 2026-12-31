@@ -112,9 +112,8 @@ const templatesList = computed(() => {
           value: 'manage-templates',
         },
       ]"
-      variant="small"
-      class="!h-auto !pt-1"
-      :item-height="30"
+      variant="medium"
+      class="!h-auto"
       reset-hover-effect-on-mouse-leave
       @change="
         () => {
@@ -125,7 +124,7 @@ const templatesList = computed(() => {
       "
     >
       <template #listItemExtraLeft>
-        <GeneralIcon icon="settings" class="w-4 h-4" />
+        <GeneralIcon icon="settings" />
       </template>
       <template #listItemExtraRight>
         <PaymentUpgradeBadge
@@ -146,9 +145,7 @@ const templatesList = computed(() => {
       <NcList
         :value="selectedTemplate?.id ?? ''"
         :list="templatesList"
-        variant="small"
-        class="!pt-1"
-        :item-height="interfacePageDataApi ? 38 : 30"
+        variant="medium"
         :search-input-placeholder="$t('placeholder.searchRecordTemplates')"
         reset-hover-effect-on-mouse-leave
         @change="
@@ -159,7 +156,7 @@ const templatesList = computed(() => {
       "
       >
         <template #listItemExtraLeft>
-          <GeneralIcon icon="ncClipboardType" class="h-4 w-4 flex-none" />
+          <GeneralIcon icon="ncClipboardType" class="flex-none" />
         </template>
       </NcList>
     </template>
@@ -169,9 +166,8 @@ const templatesList = computed(() => {
     <NcList
       :value="!selectedTemplate ? `${!!isAddNewRecordGridMode}` : ''"
       :list="defaultOptions"
-      variant="small"
-      class="!h-auto !pt-1"
-      :item-height="interfacePageDataApi ? 38 : 30"
+      variant="medium"
+      class="!h-auto"
       reset-hover-effect-on-mouse-leave
       @change="
         (option) => {
@@ -180,7 +176,7 @@ const templatesList = computed(() => {
       "
     >
       <template #listItemExtraLeft="{ option }">
-        <component :is="option.icon" class="nc-view-icon text-inherit" />
+        <component :is="option.icon" class="nc-view-icon" />
       </template>
     </NcList>
   </div>

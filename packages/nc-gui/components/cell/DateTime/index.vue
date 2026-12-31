@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import dayjs from 'dayjs'
-import { dateFormats, isSystemColumn, timeFormats } from 'nocodb-sdk'
+import { dateFormats, isSystemColumn, parseDateWithFormat, timeFormats } from 'nocodb-sdk'
 import { timeFormatsObj } from './utils'
 
 interface Props {
@@ -137,6 +137,17 @@ const timeZoneDisplay = computed(() => {
 
 const savingValue = ref()
 
+// Cleared from outside: the same value can be entered again
+watch(
+  () => modelValue,
+  (value) => {
+    if (value) return
+    savingValue.value = null
+    // Leaving the field would save it again
+    tempDate.value = undefined
+  },
+)
+
 function saveChanges(val?: dayjs.Dayjs, saveOnChange = false) {
   if (!val) {
     if (savingValue.value === val && !ncIsUndefined(val)) {
@@ -253,8 +264,16 @@ const onFocus = (_isDatePicker: boolean) => {
   open.value = true
 }
 
+const cellValue = computed(
+  () =>
+    localState.value?.format(parseProp(column.value.meta).is12hrFormat ? timeFormatsObj[timeFormat.value] : timeFormat.value) ??
+    '',
+)
+
 const onBlur = (e: Event, _isDatePicker: boolean) => {
-  handleUpdateValue(e, _isDatePicker, true)
+  // The text has no seconds, so saving it unchanged would drop them
+  const shown = _isDatePicker ? localState.value?.format(dateFormat.value) ?? '' : cellValue.value
+  if ((e.target as HTMLInputElement).value !== shown) handleUpdateValue(e, _isDatePicker, true)
 }
 
 watch(
@@ -353,6 +372,7 @@ const handleKeydown = (e: KeyboardEvent, _open?: boolean, _isDatePicker = false)
 
       return
     case 'Escape':
+      cancelTyping(e, _isDatePicker)
       if (_open) {
         open.value = false
         editable.value = false
@@ -365,8 +385,24 @@ const handleKeydown = (e: KeyboardEvent, _open?: boolean, _isDatePicker = false)
         _isDatePicker ? datePickerRef.value?.blur?.() : timePickerRef.value?.blur?.()
       }
 
+      // Blur on an empty time input sets today 00:00
+      tempDate.value = localState.value
+
       return
-    case 'Tab':
+    case 'Tab': {
+      // Closing re-renders the input with the stored value before blur runs, so commit typed text here
+      const is12hr = !!parseProp(column.value.meta).is12hrFormat
+      const format = _isDatePicker ? dateFormat.value : is12hr ? timeFormatsObj[timeFormat.value] : timeFormat.value
+      const typed = (e.target as HTMLInputElement).value
+      const typedText = _isDatePicker
+        ? typed
+        : typed
+            .trim()
+            .toUpperCase()
+            .replace(/\s*(AM|PM)$/, ' $1')
+      if (typed !== (localState.value?.format(format) ?? '') && parseDateWithFormat(typedText, format).isValid()) {
+        handleUpdateValue(e, _isDatePicker, true)
+      }
       open.value = false
       if (isGrid.value && !isExpandedForm.value && !isEditColumn.value) {
         _isDatePicker ? datePickerRef.value?.blur?.() : timePickerRef.value?.blur?.()
@@ -381,6 +417,7 @@ const handleKeydown = (e: KeyboardEvent, _open?: boolean, _isDatePicker = false)
       }
 
       return
+    }
     default:
       if (!_open && /^[0-9a-z]$/i.test(e.key)) {
         open.value = true
@@ -465,11 +502,11 @@ const timeCellMaxWidth = computed(() => {
   }[timeFormat.value][parseProp(column.value.meta).is12hrFormat ? 12 : 24]
 })
 
-const cellValue = computed(
-  () =>
-    localState.value?.format(parseProp(column.value.meta).is12hrFormat ? timeFormatsObj[timeFormat.value] : timeFormat.value) ??
-    '',
-)
+/** Escape drops what was typed; blur and unmount would save it otherwise. */
+function cancelTyping(e: KeyboardEvent, _isDatePicker: boolean) {
+  ;(e.target as HTMLInputElement).value = _isDatePicker ? localState.value?.format(dateFormat.value) ?? '' : cellValue.value
+  tempDate.value = localState.value
+}
 
 const currentDate = ($event) => {
   open.value = false
@@ -514,7 +551,7 @@ const minimizeMaxWidth = computed(() => {
             :aria-label="`${cellAriaLabel ?? ''} ${$t('datatype.Date')}`.trim()"
             :value="localState?.format(dateFormat) ?? ''"
             :placeholder="typeof placeholder === 'string' ? placeholder : placeholder?.date"
-            class="nc-date-input w-full !truncate border-transparent outline-none !text-current !bg-transparent !focus:(border-none ring-transparent)"
+            class="nc-date-input w-full !truncate border-transparent outline-none !text-current !bg-transparent focus:!border-none focus:!ring-transparent"
             :readonly="isColDisabled"
             @focus="onFocus(true)"
             @blur="onBlur($event, true)"
@@ -546,7 +583,7 @@ const minimizeMaxWidth = computed(() => {
             :aria-label="`${cellAriaLabel ?? ''} ${$t('datatype.Time')}`.trim()"
             :value="cellValue"
             :placeholder="typeof placeholder === 'string' ? placeholder : placeholder?.time"
-            class="nc-time-input w-full !truncate border-transparent outline-none !text-current !bg-transparent !focus:(border-none ring-transparent)"
+            class="nc-time-input w-full !truncate border-transparent outline-none !text-current !bg-transparent focus:!border-none focus:!ring-transparent"
             :readonly="isColDisabled"
             @focus="onFocus(false)"
             @blur="onBlur($event, false)"
@@ -610,7 +647,7 @@ const minimizeMaxWidth = computed(() => {
     <GeneralIcon
       v-if="localState && minimizeMaxWidth && !readOnly"
       icon="closeCircle"
-      class="nc-clear-date-time-icon nc-action-icon h-4 w-4 absolute right-0 top-[50%] transform -translate-y-1/2 invisible cursor-pointer"
+      class="nc-clear-date-time-icon nc-action-icon h-4 w-4 absolute right-0 rtl:right-auto rtl:left-0 top-[50%] transform -translate-y-1/2 invisible cursor-pointer"
       @click.stop="handleSelectDate()"
     />
   </div>

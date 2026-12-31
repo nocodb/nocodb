@@ -24,7 +24,10 @@ import {
   personalViewOwnerAllowedPermissions,
   personalViewOwnerOnlyOps,
   resolveFilterTableId,
+  resolveFilterViewId,
+  resolveRequestChildView,
   resolveRequestTable,
+  resolveSortTableId,
   roleAllowsPermission,
   VIEW_KEY,
 } from './extract-ids.helpers';
@@ -408,8 +411,9 @@ export class ExtractIdsMiddleware implements NestMiddleware, CanActivate {
           NcError.genericNotFound('Filter', filterId);
         }
 
-        if (filter.fk_view_id) {
-          view = await View.get(context, filter.fk_view_id);
+        const filterViewId = await resolveFilterViewId(context, filter);
+        if (filterViewId) {
+          view = await View.get(context, filterViewId);
         }
 
         req.ncSourceId = filter.source_id;
@@ -421,8 +425,9 @@ export class ExtractIdsMiddleware implements NestMiddleware, CanActivate {
           NcError.genericNotFound('Filter', filterParentId);
         }
 
-        if (filter.fk_view_id) {
-          view = await View.get(context, filter.fk_view_id);
+        const filterViewId = await resolveFilterViewId(context, filter);
+        if (filterViewId) {
+          view = await View.get(context, filterViewId);
         }
 
         req.ncSourceId = filter.source_id;
@@ -473,6 +478,8 @@ export class ExtractIdsMiddleware implements NestMiddleware, CanActivate {
         }
 
         req.ncSourceId = sort.source_id;
+        // A lookup field's sort has no view: check the lookup field's table.
+        tableIdToCheck = await resolveSortTableId(context, sort);
       } else if (syncId) {
         const syncSource = await SyncSource.get(context, syncId);
 
@@ -489,9 +496,20 @@ export class ExtractIdsMiddleware implements NestMiddleware, CanActivate {
         }
       }
 
-      // Routes carrying both :tableId and :viewId (nested v3) skip the viewId
-      // branch above; resolve the view so the view gates still apply.
-      if (!view && viewId) {
+      // The request's filter or sort is judged on its own view, whichever
+      // branch above ran: the internal API also takes a tableId or viewId, and
+      // those branches come first. A caller-chosen view must not stand in for
+      // it, or a personal view would pass the owner gate.
+      const childView = await resolveRequestChildView(context, {
+        filterId: filterId || filterParentId,
+        sortId,
+      });
+      if (childView !== undefined) {
+        req[VIEW_KEY] = undefined;
+        view = childView ?? undefined;
+      } else if (!view && viewId) {
+        // Routes carrying both :tableId and :viewId (nested v3) skip the viewId
+        // branch above; resolve the view so the view gates still apply.
         const viewFromId = await View.get(context, viewId);
         if (viewFromId) {
           view = viewFromId;
@@ -688,6 +706,9 @@ export class ExtractIdsMiddleware implements NestMiddleware, CanActivate {
 
       req.ncBaseId = view.base_id;
       req.ncSourceId = view.source_id;
+
+      // Extract table ID for permission check at the end
+      tableIdToCheck = view?.fk_model_id;
     } else if (params.publicDataUuid) {
       const view = await View.getByUUID(context, req.params.publicDataUuid);
 
@@ -828,8 +849,9 @@ export class ExtractIdsMiddleware implements NestMiddleware, CanActivate {
         NcError.genericNotFound('Filter', params.filterId);
       }
 
-      if (filter.fk_view_id) {
-        view = await View.get(context, filter.fk_view_id);
+      const filterViewId = await resolveFilterViewId(context, filter);
+      if (filterViewId) {
+        view = await View.get(context, filterViewId);
       }
 
       req.ncBaseId = filter.base_id;
@@ -844,8 +866,9 @@ export class ExtractIdsMiddleware implements NestMiddleware, CanActivate {
         NcError.genericNotFound('Filter', params.filterParentId);
       }
 
-      if (filter.fk_view_id) {
-        view = await View.get(context, filter.fk_view_id);
+      const filterViewId = await resolveFilterViewId(context, filter);
+      if (filterViewId) {
+        view = await View.get(context, filterViewId);
       }
 
       req.ncBaseId = filter.base_id;
@@ -888,10 +911,9 @@ export class ExtractIdsMiddleware implements NestMiddleware, CanActivate {
       req.ncBaseId = sort.base_id;
       req.ncSourceId = sort.source_id;
 
-      // Extract table ID for permission check at the end
-      if (view?.fk_model_id) {
-        tableIdToCheck = view.fk_model_id;
-      }
+      // Extract table ID for permission check at the end. A lookup field's
+      // sort has no view: check the lookup field's table.
+      tableIdToCheck = await resolveSortTableId(context, sort);
     } else if (params.syncId) {
       const syncSource = await SyncSource.get(context, req.params.syncId);
 
@@ -928,6 +950,9 @@ export class ExtractIdsMiddleware implements NestMiddleware, CanActivate {
 
       req.ncBaseId = model.base_id;
       req.ncSourceId = model.source_id;
+
+      // Extract table ID for permission check at the end
+      tableIdToCheck = model.id;
     } else if (
       [
         '/api/v2/meta/comments/count',
@@ -1072,32 +1097,27 @@ export class ExtractIdsMiddleware implements NestMiddleware, CanActivate {
       req.ncBaseId = base.id;
     }
 
-    // When viewId is present but wasn't the primary entity in the if-else
-    // chain (e.g., internal API with viewId/filterId/sortId/viewColumnId
-    // in query params), extract the view for personal-view permission checks.
-    if (!view && (params.viewId || req.query.viewId)) {
+    // The request's filter or sort is judged on its own view, whichever
+    // branch above ran: the internal API also takes a tableId or viewId, and
+    // those branches come first. A caller-chosen view must not stand in for
+    // it, or a personal view would pass the owner gate.
+    const childView = await resolveRequestChildView(context, {
+      filterId: params.filterId || params.filterParentId || req.query.filterId,
+      sortId: params.sortId || req.query.sortId,
+    });
+    if (childView !== undefined) {
+      req[VIEW_KEY] = undefined;
+      view = childView ?? undefined;
+    } else if (!view && (params.viewId || req.query.viewId)) {
+      // When viewId is present but wasn't the primary entity in the if-else
+      // chain (e.g., internal API with viewId/filterId/sortId/viewColumnId
+      // in query params), extract the view for personal-view permission checks.
       const viewFromId = await View.get(
         context,
         params.viewId || req.query.viewId,
       );
       if (viewFromId instanceof View) {
         view = viewFromId;
-      }
-    } else if (!view && req.query.filterId) {
-      const filter = await Filter.get(context, req.query.filterId);
-      if (filter?.fk_view_id) {
-        const viewFromFilter = await View.get(context, filter.fk_view_id);
-        if (viewFromFilter instanceof View) {
-          view = viewFromFilter;
-        }
-      }
-    } else if (!view && req.query.sortId) {
-      const sort = await Sort.get(context, req.query.sortId);
-      if (sort?.fk_view_id) {
-        const viewFromSort = await View.get(context, sort.fk_view_id);
-        if (viewFromSort instanceof View) {
-          view = viewFromSort;
-        }
       }
     }
 

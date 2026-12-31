@@ -1,4 +1,3 @@
-import { Modal } from 'ant-design-vue'
 import { getI18n } from '../plugins/a.i18n'
 
 // VueUse 10's usePermission never removes its PermissionStatus listeners, so create one clipboard for the app
@@ -6,6 +5,8 @@ const useSharedClipboard = createGlobalState(() => useClipboard())
 
 export const useCopy = (showDialogIfFailed = false) => {
   const { t } = getI18n().global
+
+  const { showInfoModal } = useNcConfirmModal()
 
   /** fallback for copy if clipboard api is not supported */
   const copyFallback = async (text: string, retryCount = 0): Promise<boolean> => {
@@ -36,11 +37,10 @@ export const useCopy = (showDialogIfFailed = false) => {
     } catch (e) {
       if (!showDialogIfFailed) throw new Error(t('msg.error.copyToClipboardError'))
 
-      Modal.info({
+      showInfoModal({
         title: 'Copy failed, please manually copy it from here',
         content: text,
-        class: 'nc-copy-failed-modal',
-        width: '550px',
+        contentClass: 'max-h-80 overflow-auto whitespace-pre select-text',
       })
       return false
     }

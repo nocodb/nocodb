@@ -34,7 +34,7 @@ onMounted(async () => {
     <div
       class="nc-content-max-w flex-1 max-h-[calc(100vh_-_100px)] overflow-y-auto nc-scrollbar-thin flex flex-col items-center gap-6 p-6"
     >
-      <div class="flex flex-col gap-6 w-150">
+      <div class="flex flex-col gap-6 w-150 max-w-full">
         <span class="font-bold text-xl" data-rec="true">
           {{ $t('general.general') }}
         </span>
@@ -46,20 +46,25 @@ onMounted(async () => {
               :alt="productName"
               class="h-12 w-12 rounded-lg object-contain"
             />
-            <img v-else src="~/assets/img/brand/nocodb-logo.svg" alt="NocoDB" class="h-12 w-12 rounded-lg" />
+            <template v-else>
+              <GeneralIcon icon="nocodb1" class="!h-12 !w-12 rounded-lg dark:!hidden" />
+              <GeneralIcon icon="nocodb1Dark" class="!h-12 !w-12 rounded-lg !hidden dark:!block" />
+            </template>
             <span class="text-nc-content-gray-emphasis text-2xl font-semibold">
               {{ instanceName }}
             </span>
           </div>
           <div class="flex border-1 rounded-lg border-nc-border-gray-medium">
-            <div v-if="isEeUI" class="w-1/4 px-4 border-r-1 py-3">
-              <div class="text-[40px] font-semibold">{{ isLoading ? '-' : stats.totalWorkspaces }}</div>
+            <div v-if="isEeUI" class="w-1/4 px-4 max-lg:px-3 border-r-1 py-3">
+              <div class="text-[40px] max-lg:text-2xl leading-10 font-semibold">
+                {{ isLoading ? '-' : stats.totalWorkspaces }}
+              </div>
               <div class="text-nc-content-gray-subtle2 mt-2">
                 {{ $t('labels.workspaces') }}
               </div>
             </div>
-            <div class="flex-1 px-4 border-r-1 py-3">
-              <div class="text-[40px] font-semibold">{{ isLoading ? '-' : stats.totalUsers }}</div>
+            <div class="flex-1 px-4 max-lg:px-3 border-r-1 py-3">
+              <div class="text-[40px] max-lg:text-2xl leading-10 font-semibold">{{ isLoading ? '-' : stats.totalUsers }}</div>
               <div class="text-nc-content-gray-subtle2 mt-2 flex items-center gap-1">
                 {{ $t('objects.users') }}
                 <NcTooltip :title="$t('msg.info.instanceTotalUsersExplainer')" class="flex items-center">
@@ -67,14 +72,14 @@ onMounted(async () => {
                 </NcTooltip>
               </div>
             </div>
-            <div class="flex-1 px-4 border-r-1 py-3">
-              <div class="text-[40px] font-semibold">{{ isLoading ? '-' : stats.totalBases }}</div>
+            <div class="flex-1 px-4 max-lg:px-3 border-r-1 py-3">
+              <div class="text-[40px] max-lg:text-2xl leading-10 font-semibold">{{ isLoading ? '-' : stats.totalBases }}</div>
               <div class="text-nc-content-gray-subtle2 mt-2">
                 {{ $t('objects.projects') }}
               </div>
             </div>
-            <div class="flex-1 px-4 py-3">
-              <div class="text-[40px] font-semibold">{{ isLoading ? '-' : stats.editorCount }}</div>
+            <div class="flex-1 px-4 max-lg:px-3 py-3">
+              <div class="text-[40px] max-lg:text-2xl leading-10 font-semibold">{{ isLoading ? '-' : stats.editorCount }}</div>
               <div class="text-nc-content-gray-subtle2 mt-2 flex items-center gap-1">
                 {{ $t('title.editors') }}
                 <NcTooltip :title="$t('msg.info.billableSeatExplainer')" class="flex items-center">

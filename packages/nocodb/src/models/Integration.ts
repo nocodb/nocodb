@@ -1,11 +1,10 @@
 import {
   type BoolType,
-  dataSourceClientOf,
+  dataSourceKnexConfigOf,
   integrationCategoryNeedDefault,
   IntegrationsType,
   type IntegrationType,
   isCombinedDataSourceIntegration,
-  knexConfigFromSqlAuthConfig,
   preserveSecretRefs,
   type SourceType,
 } from 'nocodb-sdk';
@@ -49,13 +48,8 @@ import {
   prepareForDb,
   stringifyMetaProp,
 } from '~/utils/modelUtils';
-import {
-  decryptPropIfRequired,
-  encryptPropIfRequired,
-  isCloud,
-  isEncryptionRequired,
-  partialExtract,
-} from '~/utils';
+import { isCloud, partialExtract } from '~/utils';
+import { CredentialCipher } from '~/utils/credentialCipher';
 import { PagedResponseImpl } from '~/helpers/PagedResponse';
 import { IntegrationStore, Source } from '~/models';
 import Integrations from '~/integrations';
@@ -69,7 +63,7 @@ export default class Integration implements IntegrationType {
   fk_workspace_id?: string;
   title?: string;
   type?: IntegrationsType;
-  sub_type?: IntegrationsType;
+  sub_type?: string;
   config?: string;
   order?: number;
   enabled?: BoolType;
@@ -477,16 +471,13 @@ export default class Integration implements IntegrationType {
 
   protected static encryptConfigIfRequired(obj: Record<string, unknown>) {
     assertSafeSchemaNames(obj.config);
-    obj.config = encryptPropIfRequired({ data: obj });
-    obj.is_encrypted = isEncryptionRequired();
+    const cipher = CredentialCipher.configured();
+    obj.config = cipher.encryptConfig(obj.config);
+    obj.is_encrypted = cipher.enabled;
   }
 
   public getConfig(): any {
-    const config = decryptPropIfRequired({
-      data: this,
-    });
-
-    return config;
+    return CredentialCipher.configured().decryptConfig(this.config);
   }
 
   public async getConnectionConfig(): Promise<any> {
@@ -506,8 +497,15 @@ export default class Integration implements IntegrationType {
    * data source connects with. Only a combined app connection differs.
    */
   public dataSourceConfigOf(config: any = this.getConfig()): any {
-    if (!isCombinedDataSourceIntegration(this)) return config;
-    return knexConfigFromSqlAuthConfig(dataSourceClientOf(this), config);
+    if (!isCombinedDataSourceIntegration(this)) {
+      // Only a Lakebase integration may supply the credential marker.
+      if (config && typeof config === 'object' && 'lakebase' in config) {
+        const { lakebase: _lakebase, ...rest } = config;
+        return rest;
+      }
+      return config;
+    }
+    return dataSourceKnexConfigOf(this.sub_type, config);
   }
 
   public wrapper: IntegrationWrapper;

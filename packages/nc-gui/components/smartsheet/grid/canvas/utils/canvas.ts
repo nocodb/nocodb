@@ -1,6 +1,5 @@
 import { LRUCache } from 'lru-cache'
 import JsBarcode from 'jsbarcode'
-import DOMPurify from 'isomorphic-dompurify'
 import type { ColumnType, UserType } from 'nocodb-sdk'
 import type { SpriteLoader } from '../loaders/SpriteLoader'
 import { type MarkdownLoader, markdownTextCache } from '../loaders/markdownLoader'
@@ -484,7 +483,7 @@ export const renderCellError = (
     y,
     text: 'ERR!',
     maxWidth: width - padding * 2,
-    fontFamily: '500 13px Inter',
+    fontFamily: '450 13px Inter',
     fillStyle: getColor(themeV4Colors.orange['700']),
     height,
   })
@@ -507,13 +506,13 @@ export const renderSingleLineText = (
     fillStyle,
     height,
     fontSize = 13,
-    fontFamily = '500 13px Inter',
+    fontFamily = '450 13px Inter',
     textAlign = 'left',
     verticalAlign = 'middle',
     render = true,
     underline,
     strikethrough,
-    py = 10,
+    py = 9.5,
     isTagLabel = false,
     noSearchMark = false,
   } = params
@@ -999,13 +998,13 @@ export function renderMultiLineText(
     height,
     fontSize = 13, // In grid by default we have 13px font size
     lineHeight = 16, // In grid by default we have 16px line height
-    fontFamily = '500 13px Inter',
+    fontFamily = '450 13px Inter',
     textAlign = 'left',
     verticalAlign = 'middle',
     render = true,
     underline,
     strikethrough,
-    py = 10,
+    py = 9.5,
     firstLineMaxWidth, // Allows different width for the first line
   } = params
 
@@ -1204,7 +1203,7 @@ export function renderBarcode(
       height: finalHeight,
     }
   } catch (error) {
-    ctx.font = `500 13px Inter`
+    ctx.font = `450 13px Inter`
     ctx.textBaseline = 'middle'
     ctx.textAlign = 'left'
     ctx.fillStyle = getColor(themeV4Colors.gray['600'])
@@ -1218,7 +1217,7 @@ export function renderBarcode(
       maxWidth: width - padding * 2 - 28,
       height,
       fontSize: 13,
-      fontFamily: '500 13px Inter',
+      fontFamily: '450 13px Inter',
       fillStyle: getColor(themeV4Colors.gray['600']),
       textAlign: 'left',
     })
@@ -1301,11 +1300,11 @@ export const renderMarkdown = (
     height,
     fontSize = 13, // In grid by default we have 13px font size
     lineHeight = 16, // In grid by default we have 16px line height
-    fontFamily = '500 13px Inter',
+    fontFamily = '450 13px Inter',
     textAlign = 'left',
     verticalAlign = 'middle',
     render = true,
-    py = 10,
+    py = 9.5,
     mousePosition = { x: 0, y: 0 },
     cellRenderStore,
     isTagLabel = false,
@@ -1456,7 +1455,7 @@ export const renderTagLabel = (
     tagRadius = 6,
     tagBgColor = getColor('#f4f4f0', themeV4Colors.base.white),
     tagSpacing = 4,
-    tagFontFamily = '500 13px Inter',
+    tagFontFamily = '450 13px Inter',
     tagBorderColor,
     tagBorderWidth,
     tagSegments,
@@ -1487,7 +1486,7 @@ export const renderTagLabel = (
       text,
       maxWidth,
       height: tagHeight - tagPaddingY * 2,
-      fontFamily: '500 13px Inter',
+      fontFamily: '450 13px Inter',
       fillStyle: textColor,
       isTagLabel: true,
       mousePosition,
@@ -1506,7 +1505,7 @@ export const renderTagLabel = (
       text,
       maxWidth,
       height: tagHeight - tagPaddingY * 2,
-      fontFamily: '500 13px Inter',
+      fontFamily: '450 13px Inter',
       fillStyle: textColor,
       isTagLabel: true,
       mousePosition,
@@ -1792,71 +1791,54 @@ export function renderFormulaURL(
 
   const urlRects: { x: number; y: number; width: number; height: number; url?: string }[] = []
 
-  const container = document.createElement('div')
-  // Defense in depth: even though the formula-URL HTML is now built with
-  // encoded labels upstream, sanitize before assigning to innerHTML so a
-  // detached-node <img onerror>/<svg onload> payload can never execute here.
-  container.innerHTML = DOMPurify.sanitize(htmlText)
-
   let currentLine = 0
   let currentX = x
   const currentY = y
-  function processNode(node: ChildNode, currentUrl?: string) {
-    if (node.nodeType === Node.TEXT_NODE) {
-      const text = node.textContent
-      if (!text) return
+  function processSegment(text: string, currentUrl?: string) {
+    // Use wrapTextToLines for better text wrapping
+    const availableWidth = maxWidth - (currentX - x)
 
-      // Use wrapTextToLines for better text wrapping
-      const availableWidth = maxWidth - (currentX - x)
+    // Calculate remaining lines
+    const remainingLines = maxLines - currentLine
 
-      // Calculate remaining lines
-      const remainingLines = maxLines - currentLine
+    // Determine first line max width based on current position
+    const firstLineMaxWidth = availableWidth
 
-      // Determine first line max width based on current position
-      const firstLineMaxWidth = availableWidth
+    // Get wrapped lines using the new function
+    const lines = wrapTextToLines(ctx, {
+      text,
+      maxWidth,
+      maxLines: remainingLines,
+      firstLineMaxWidth,
+    })
 
-      // Get wrapped lines using the new function
-      const lines = wrapTextToLines(ctx, {
-        text,
-        maxWidth,
-        maxLines: remainingLines,
-        firstLineMaxWidth,
-      })
+    // Render each line
+    for (let i = 0; i < lines.length; i++) {
+      const lineText = lines[i]
+      if (!lineText) continue
+      const isLastLine = currentLine + i === maxLines - 1
 
-      // Render each line
-      for (let i = 0; i < lines.length; i++) {
-        const lineText = lines[i]
-        if (!lineText) continue
-        const isLastLine = currentLine + i === maxLines - 1
+      // Handle the first line differently, as it might not start at the beginning of the row
+      if (i === 0) {
+        renderLine(lineText, currentUrl, isLastLine && i === lines.length - 1 && /\.\.\.\u200F?$/.test(lineText))
+        currentX += ctx.measureText(lineText).width
 
-        // Handle the first line differently, as it might not start at the beginning of the row
-        if (i === 0) {
-          renderLine(lineText, currentUrl, isLastLine && i === lines.length - 1 && /\.\.\.\u200F?$/.test(lineText))
-          currentX += ctx.measureText(lineText).width
-
-          // If we've reached the end of the line, move to the next
-          if (currentX >= x + maxWidth) {
-            currentX = x
-            currentLine++
-          }
-        } else {
-          // Subsequent lines always start at the beginning of the row
+        // If we've reached the end of the line, move to the next
+        if (currentX >= x + maxWidth) {
           currentX = x
           currentLine++
-
-          // Don't render if we've exceeded maxLines
-          if (currentLine >= maxLines) break
-
-          renderLine(lineText, currentUrl, isLastLine && i === lines.length - 1 && /\.\.\.\u200F?$/.test(lineText))
-          currentX += ctx.measureText(lineText).width
         }
+      } else {
+        // Subsequent lines always start at the beginning of the row
+        currentX = x
+        currentLine++
+
+        // Don't render if we've exceeded maxLines
+        if (currentLine >= maxLines) break
+
+        renderLine(lineText, currentUrl, isLastLine && i === lines.length - 1 && /\.\.\.\u200F?$/.test(lineText))
+        currentX += ctx.measureText(lineText).width
       }
-    } else if (node.nodeType === Node.ELEMENT_NODE && (node as Element).tagName === 'A') {
-      const anchor = node as HTMLAnchorElement
-      const url = anchor.href
-      node.childNodes.forEach((child) => processNode(child, url))
-    } else {
-      node.childNodes.forEach((child) => processNode(child, currentUrl))
     }
   }
 
@@ -1917,7 +1899,10 @@ export function renderFormulaURL(
     }
   }
 
-  container.childNodes.forEach((node) => processNode(node))
+  // Sanitising and parsing the HTML is slow; getFormulaTextSegments does it once per distinct value.
+  for (const segment of getFormulaTextSegments(htmlText)) {
+    if (segment.text) processSegment(segment.text, segment.url)
+  }
 
   return urlRects
 }

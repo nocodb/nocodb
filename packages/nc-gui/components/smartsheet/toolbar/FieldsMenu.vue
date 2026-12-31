@@ -3,7 +3,7 @@ import type { ColumnType, GalleryType, KanbanType, ListType, LookupType } from '
 import { UITypes, ViewTypes, isLinksOrLTAR, isSystemColumn } from 'nocodb-sdk'
 import Draggable from 'vuedraggable'
 
-import type { SelectProps } from 'ant-design-vue'
+import type { NcSelectOptionType } from '~/utils/selectOptions'
 
 const activeView = inject(ActiveViewInj, ref())
 
@@ -165,7 +165,7 @@ const onMove = async (_event: { moved: { newIndex: number; oldIndex: number } })
   }
 }
 
-const coverOptions = ref<SelectProps['options']>([])
+const coverOptions = ref<NcSelectOptionType[]>([])
 
 const updateCoverImage = async (val?: string | null) => {
   if (
@@ -345,6 +345,8 @@ const isDragging = ref<boolean>(false)
 
 const fieldsMenuSearchRef = ref<HTMLInputElement>()
 
+const addColumnDropdown = ref(false)
+
 watch(open, (value) => {
   if (!value) return
 
@@ -353,6 +355,9 @@ watch(open, (value) => {
   if (isMobileMode.value) return
 
   setTimeout(() => {
+    // Cmd+K "Add field" opens the new field form on top
+    if (addColumnDropdown.value) return
+
     fieldsMenuSearchRef.value?.focus()
   }, 100)
 })
@@ -426,7 +431,7 @@ watch(
   },
 )
 
-const prefixColumnOptions = ref<SelectProps['options']>([])
+const prefixColumnOptions = ref<NcSelectOptionType[]>([])
 
 const allowedPrefixTypes = new Set([
   UITypes.SingleSelect,
@@ -479,8 +484,6 @@ watch(
     immediate: true,
   },
 )
-
-const addColumnDropdown = ref(false)
 
 const openSubmenusCount = ref(0)
 const lookupDropdownsTickle = ref(0)
@@ -620,7 +623,7 @@ useFieldsMenuCommands({
               <component :is="iconMap.fields" v-else class="h-4 w-4" />
 
               <!-- Fields -->
-              <span v-if="!isMobileMode && !isToolbarIconMode" class="text-capitalize !text-small1 font-medium">
+              <span v-if="!isMobileMode && !isToolbarIconMode" class="!text-[13px] font-medium">
                 <template v-if="activeView?.type === ViewTypes.KANBAN || activeView?.type === ViewTypes.GALLERY">
                   {{ $t('title.editCards') }}
                 </template>
@@ -638,7 +641,7 @@ useFieldsMenuCommands({
     </template>
     <template #overlay>
       <div
-        class="w-full xs:(h-full flex flex-col) sm:w-[320px] rounded-lg nc-table-toolbar-menu"
+        class="w-full xs:h-full xs:flex xs:flex-col sm:w-[320px] rounded-lg nc-table-toolbar-menu"
         data-testid="nc-fields-menu"
         @click.stop
       >
@@ -651,12 +654,12 @@ useFieldsMenuCommands({
           </div>
 
           <div
-            class="flex-1 nc-dropdown-cover-image-wrapper flex items-stretch border-1 border-nc-border-gray-medium rounded-lg transition-all duration-0.3s max-w-[206px] mr-2"
+            class="flex-1 nc-dropdown-cover-image-wrapper flex items-stretch border-1 border-nc-border-gray-medium rounded-lg transition-all duration-300 max-w-[206px] mr-2"
             :class="{
               'nc-disabled': isFieldsMenuReadOnly,
             }"
           >
-            <a-select
+            <NcSelectBase
               v-model:value="coverImageColumnId"
               class="flex-1 max-w-[calc(100%_-_33px)]"
               dropdown-class-name="nc-dropdown-cover-image !rounded-lg"
@@ -666,10 +669,10 @@ useFieldsMenuCommands({
             >
               <template #suffixIcon><GeneralIcon class="text-nc-content-gray-subtle" icon="arrowDown" /></template>
 
-              <a-select-option v-for="option of coverOptions" :key="option.value" :value="option.value">
+              <NcSelectOption v-for="option of coverOptions" :key="option.value" :value="option.value">
                 <div class="w-full h-full flex gap-2 items-center justify-between max-w-[400px]">
                   <div
-                    class="flex-1 flex items-center gap-1"
+                    class="flex-1 flex items-center gap-2"
                     :class="{
                       'max-w-[calc(100%_-_20px)]': coverImageColumnId === option.value,
                       'max-w-full': coverImageColumnId !== option.value,
@@ -678,11 +681,9 @@ useFieldsMenuCommands({
                     <SmartsheetHeaderIcon
                       v-if="option.value && metaColumnById[option.value]"
                       :column="metaColumnById[option.value]"
-                      class="!w-3.5 !h-3.5 !ml-0"
-                      color="text-nc-content-gray-subtle"
                     />
 
-                    <NcTooltip class="flex-1 max-w-[calc(100%_-_20px)] truncate" show-on-truncate-only>
+                    <NcTooltip class="flex-1 truncate" show-on-truncate-only>
                       <template #title>
                         {{ option.label }}
                       </template>
@@ -696,8 +697,8 @@ useFieldsMenuCommands({
                     class="flex-none text-nc-content-brand w-4 h-4"
                   />
                 </div>
-              </a-select-option>
-            </a-select>
+              </NcSelectOption>
+            </NcSelectBase>
             <NcDropdown
               v-if="coverImageObjectFit"
               v-model:visible="coverImageObjectFitDropdown.isOpen"
@@ -705,7 +706,7 @@ useFieldsMenuCommands({
               placement="bottomRight"
             >
               <button
-                class="flex items-center px-2 border-l-1 border-nc-border-gray-medium disabled:(cursor-not-allowed opacity-80)"
+                class="flex items-center px-2 border-l-1 border-nc-border-gray-medium disabled:cursor-not-allowed disabled:opacity-80"
                 :disabled="isFieldsMenuReadOnly"
               >
                 <GeneralIcon
@@ -717,11 +718,11 @@ useFieldsMenuCommands({
                 />
               </button>
               <template #overlay>
-                <NcMenu class="nc-cover-image-object-fit-dropdown-menu min-w-[168px]">
+                <NcMenu variant="small" class="nc-cover-image-object-fit-dropdown-menu min-w-[168px]">
                   <NcMenuItem
                     v-for="option in coverImageObjectFitOptions"
                     :key="option.value"
-                    class="!children:w-full"
+                    class="*:!w-full"
                     @click.stop="coverImageObjectFit = option.value"
                   >
                     <span>
@@ -750,12 +751,12 @@ useFieldsMenuCommands({
           <div class="pl-2 flex text-sm select-none text-nc-content-gray-subtle2">{{ $t('labels.prefixField') }}</div>
 
           <div
-            class="flex-1 nc-dropdown-prefix-column-wrapper flex items-stretch border-1 border-nc-border-gray-medium rounded-lg transition-all duration-0.3s"
+            class="flex-1 nc-dropdown-prefix-column-wrapper flex items-stretch border-1 border-nc-border-gray-medium rounded-lg transition-all duration-300"
             :class="{
               'nc-disabled': isFieldsMenuReadOnly,
             }"
           >
-            <a-select
+            <NcSelectBase
               v-model:value="prefixColumnId"
               class="flex-1 w-full"
               dropdown-class-name="nc-dropdown-prefix-column !rounded-lg"
@@ -765,10 +766,10 @@ useFieldsMenuCommands({
             >
               <template #suffixIcon><GeneralIcon class="text-nc-content-gray-subtle" icon="arrowDown" /></template>
 
-              <a-select-option v-for="option of prefixColumnOptions" :key="option.value" :value="option.value">
+              <NcSelectOption v-for="option of prefixColumnOptions" :key="option.value" :value="option.value">
                 <div class="w-full flex gap-2 items-center justify-between max-w-[400px]">
                   <div
-                    class="flex-1 flex items-center gap-1"
+                    class="flex-1 flex items-center gap-2"
                     :class="{
                       'max-w-[calc(100%_-_20px)]': prefixColumnId === option.value,
                       'max-w-full': prefixColumnId !== option.value,
@@ -777,11 +778,9 @@ useFieldsMenuCommands({
                     <SmartsheetHeaderIcon
                       v-if="option.value && metaColumnById[option.value]"
                       :column="metaColumnById[option.value]"
-                      class="!w-3.5 !h-3.5 !ml-0"
-                      color="text-nc-content-gray-subtle"
                     />
 
-                    <NcTooltip class="flex-1 max-w-[calc(100%_-_20px)] truncate" show-on-truncate-only>
+                    <NcTooltip class="flex-1 truncate" show-on-truncate-only>
                       <template #title>
                         {{ option.label }}
                       </template>
@@ -795,8 +794,8 @@ useFieldsMenuCommands({
                     class="flex-none text-nc-content-brand w-4 h-4"
                   />
                 </div>
-              </a-select-option>
-            </a-select>
+              </NcSelectOption>
+            </NcSelectBase>
           </div>
         </div>
 
@@ -804,7 +803,7 @@ useFieldsMenuCommands({
           <SmartsheetToolbarListLevelSelector />
         </div>
         <div class="py-2" @click.stop>
-          <a-input
+          <NcInput
             ref="fieldsMenuSearchRef"
             v-model:value="filterQuery"
             :placeholder="$t('placeholder.searchFields')"
@@ -822,11 +821,11 @@ useFieldsMenuCommands({
                 />
               </div>
             </template>
-          </a-input>
+          </NcInput>
         </div>
 
         <div
-          class="flex flex-col nc-scrollbar-thin xs:flex-1 sm:(max-h-[315px] min-h-[240px]) p-2 overflow-y-auto border-t-1 border-nc-border-gray-medium"
+          class="flex flex-col nc-scrollbar-thin xs:flex-1 sm:max-h-[315px] sm:min-h-[240px] p-2 overflow-y-auto border-t-1 border-nc-border-gray-medium"
           style="scrollbar-gutter: stable !important"
         >
           <div class="nc-fields-list">
@@ -858,7 +857,7 @@ useFieldsMenuCommands({
                   v-if="localFilteredFieldList.includes(field)"
                   :key="field.id"
                   :data-testid="`nc-fields-menu-${field.title}`"
-                  class="nc-fields-menu-item pl-2 flex flex-row items-center rounded-md"
+                  class="nc-fields-menu-item min-h-8 mb-px pl-2 flex flex-row items-center rounded-md font-row"
                   :class="{
                     'hover:bg-nc-bg-gray-light': !isFieldsMenuReadOnly,
                   }"
@@ -867,7 +866,7 @@ useFieldsMenuCommands({
                   <component
                     :is="iconMap.drag"
                     v-if="!isMobileMode"
-                    class="!h-3.75 text-nc-content-gray-subtle2 mr-1"
+                    class="flex-none !h-3.5 !w-3.5 text-nc-content-gray-subtle2 mr-1"
                     :class="{
                       'cursor-not-allowed': isFieldsMenuReadOnly,
                       'cursor-move': !isFieldsMenuReadOnly,
@@ -895,7 +894,7 @@ useFieldsMenuCommands({
                           v-if="field.fk_column_id && metaColumnById[field.fk_column_id]"
                           :column="metaColumnById[field.fk_column_id]"
                           class="!w-3.5 !h-3.5"
-                          color="text-nc-content-gray-subtle2"
+                          color="text-nc-content-gray-muted"
                           @click.stop
                         />
 
@@ -1011,7 +1010,7 @@ useFieldsMenuCommands({
                           />
                         </NcTooltip>
 
-                        <span class="flex children:flex-none" @click.stop="conditionalToggleFieldVisibility(field)">
+                        <span class="flex *:flex-none" @click.stop="conditionalToggleFieldVisibility(field)">
                           <NcSwitch
                             :checked="field.show"
                             :disabled="field.isViewEssentialField || isFieldsMenuReadOnly || isLoadingShowAllColumns"
@@ -1036,20 +1035,20 @@ useFieldsMenuCommands({
           class="flex px-2 gap-1 py-2 border-t-1 justify-between border-nc-border-gray-medium"
         >
           <NcButton
-            class="nc-fields-show-system-fields !px-2 !font-normal"
+            class="nc-fields-show-system-fields !px-2"
             size="xs"
             type="text"
             :aria-pressed="showSystemField"
             @click="showSystemField = !showSystemField"
           >
-            <GeneralIcon :icon="showSystemField ? 'eyeSlash' : 'eye'" class="!w-4 !h-4 mr-2" />
+            <GeneralIcon :icon="showSystemField ? 'eyeSlash' : 'eye'" class="!w-4 !h-4 me-2" />
             <span> {{ $t('title.systemFields') }} </span>
           </NcButton>
           <NcDropdown
             v-if="isAddingColumnAllowed || !!addFieldReason"
             v-model:visible="addColumnDropdown"
             :trigger="addFieldReason ? [] : ['click']"
-            overlay-class-name="nc-dropdown-add-column !bg-transparent !border-none !shadow-none !rounded-2xl"
+            overlay-class-name="nc-dropdown-add-column !bg-transparent !border-none !shadow-none !rounded-xl"
             placement="right"
             :align="{
               offset: [9, -15],
@@ -1060,13 +1059,13 @@ useFieldsMenuCommands({
               <template #title>{{ addFieldReason ? $t(addFieldReason) : '' }}</template>
               <NcButton
                 text-color="primary"
-                class="nc-fields-add-new-field !font-normal !px-2"
+                class="nc-fields-add-new-field !px-2"
                 size="xs"
                 type="text"
                 :disabled="!!addFieldReason"
               >
                 <GeneralIcon icon="ncPlus" class="!w-4 !h-4 mr-1" />
-                <span>{{ $t('general.new') }} {{ $t('objects.field') }}</span>
+                <span>{{ $t('general.new') }} {{ toMidSentence($t('objects.field')) }}</span>
               </NcButton>
             </NcTooltip>
             <template #overlay>
@@ -1124,7 +1123,7 @@ useFieldsMenuCommands({
   @apply h-8;
 
   &:not(.nc-disabled):not(:focus-within) {
-    @apply shadow-default hover:shadow-hover;
+    @apply shadow-input hover:shadow-input-hover;
   }
   &:not(.nc-disabled):focus-within {
     @apply shadow-selected border-nc-border-brand;
@@ -1134,7 +1133,7 @@ useFieldsMenuCommands({
   @apply h-8;
 
   &:not(.nc-disabled):not(:focus-within) {
-    @apply shadow-default hover:shadow-hover;
+    @apply shadow-input hover:shadow-input-hover;
   }
   &:not(.nc-disabled):focus-within {
     @apply shadow-selected border-nc-border-brand;
@@ -1143,7 +1142,7 @@ useFieldsMenuCommands({
 
 :deep(.ant-input-affix-wrapper) {
   &:not(.ant-input-affix-wrapper-disabled):not(.ant-input-affix-wrapper-focused):not(:focus) {
-    @apply shadow-default hover:(shadow-hover border-nc-border-gray-medium);
+    @apply shadow-input hover:shadow-input-hover hover:border-nc-border-gray-medium;
   }
   &.ant-input-affix-wrapper-focused,
   &:focus {

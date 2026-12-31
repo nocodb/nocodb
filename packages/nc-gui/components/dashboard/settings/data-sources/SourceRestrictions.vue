@@ -11,14 +11,14 @@ const metaWrite = useVModel(props, 'allowMetaWrite', emits)
 </script>
 
 <template>
-  <a-form-item class="nc-source-restictions-card">
+  <NcFormItem class="nc-source-restictions-card">
     <div class="flex flex-col gap-1">
       <div class="flex items-center gap-3">
         <NcTooltip :disabled="!metaWrite" placement="topLeft" class="flex">
           <template #title>
             {{ $t('tooltip.dataWriteOptionDisabled') }}
           </template>
-          <a-switch v-model:checked="dataWrite" :disabled="metaWrite" data-testid="nc-allow-data-write" size="small"></a-switch>
+          <NcSwitch v-model:checked="dataWrite" :disabled="metaWrite" data-testid="nc-allow-data-write" size="small"></NcSwitch>
         </NcTooltip>
         <span class="cursor-pointer text-nc-content-gray" @click="!metaWrite ? (dataWrite = !dataWrite) : undefined">
           {{ $t('labels.allowDataWrite') }}
@@ -28,16 +28,16 @@ const metaWrite = useVModel(props, 'allowMetaWrite', emits)
         {{ $t('tooltip.allowDataWrite') }}
       </div>
     </div>
-  </a-form-item>
-  <a-form-item class="nc-source-restictions-card">
+  </NcFormItem>
+  <NcFormItem class="nc-source-restictions-card">
     <div class="flex flex-col gap-1">
       <div class="flex items-center gap-3">
-        <a-switch
+        <NcSwitch
           v-model:checked="metaWrite"
           data-testid="nc-allow-meta-write"
           class="nc-allow-meta-write"
           size="small"
-        ></a-switch>
+        ></NcSwitch>
 
         <span class="cursor-pointer text-nc-content-gray" @click="metaWrite = !metaWrite">
           {{ $t('labels.allowMetaWrite') }}
@@ -48,7 +48,7 @@ const metaWrite = useVModel(props, 'allowMetaWrite', emits)
         {{ $t('tooltip.allowMetaWrite') }}
       </div>
     </div>
-  </a-form-item>
+  </NcFormItem>
 </template>
 
 <style lang="scss" scoped>

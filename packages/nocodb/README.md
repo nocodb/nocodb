@@ -1,6 +1,6 @@
 <h1 align="center" style="border-bottom: none">
     <div>
-        <a href="https://www.nocodb.com">
+        <a href="https://www.nocodb.com/?utm_source=github&utm_medium=referral&utm_campaign=readme">
             <img src="/packages/nc-gui/assets/img/icons/512x512.png" width="80" />
             <br>
             NocoDB
@@ -21,12 +21,12 @@ NocoDB is the fastest and easiest way to build databases online.
 </div>
 
 <p align="center">
-    <a href="http://www.nocodb.com"><b>Website</b></a> •
+    <a href="http://www.nocodb.com/?utm_source=github&utm_medium=referral&utm_campaign=readme"><b>Website</b></a> •
     <a href="https://discord.gg/c7GEYrvFtT"><b>Discord</b></a> •
-    <a href="https://community.nocodb.com/"><b>Community</b></a> •
+    <a href="https://community.nocodb.com/?utm_source=github&utm_medium=referral&utm_campaign=readme"><b>Community</b></a> •
     <a href="https://twitter.com/nocodb"><b>Twitter</b></a> •
     <a href="https://www.reddit.com/r/NocoDB/"><b>Reddit</b></a> •
-    <a href="https://docs.nocodb.com/"><b>Documentation</b></a>
+    <a href="https://docs.nocodb.com/?utm_source=github&utm_medium=referral&utm_campaign=readme"><b>Documentation</b></a>
 </p>
 
 ![All Views](https://user-images.githubusercontent.com/35857179/194825053-3aa3373d-3e0f-4b42-b3f1-42928332054a.gif)
@@ -78,7 +78,6 @@ docker run -d --name nocodb-postgres \
 -v "$(pwd)"/nocodb:/usr/app/data/ \
 -p 8080:8080 \
 -e NC_DB="pg://host.docker.internal:5432?u=root&p=password&d=d1" \
--e NC_AUTH_JWT_SECRET="569a1821-0a93-45e8-87ab-eb857f20a010" \
 nocodb/nocodb:latest
 ```
 
@@ -199,7 +198,7 @@ Access Dashboard using: [http://localhost:8080/dashboard](http://localhost:8080/
 
 ### App Store for Workflow Automations
 
-We provide different integrations in three main categories. See <a href="https://docs.nocodb.com/setup-and-usages/account-settings#app-store" target="_blank">App Store</a> for details.
+We provide different integrations in three main categories. See <a href="https://docs.nocodb.com/setup-and-usages/account-settings?utm_source=github&utm_medium=referral&utm_campaign=readme#app-store" target="_blank">App Store</a> for details.
 
 - ⚡ &nbsp;Chat: Slack, Discord, Mattermost, and etc
 - ⚡ &nbsp;Email: AWS SES, SMTP, MailerSend, and etc
@@ -214,11 +213,11 @@ We provide the following ways to let users programmatically invoke actions. You 
 
 ### Sync Schema
 
-We allow you to sync schema changes if you have made changes outside NocoDB GUI. However, it has to be noted then you will have to bring your own schema migrations for moving from one environment to another. See <a href="https://docs.nocodb.com/data-sources/sync-with-data-source" target="_blank">Sync Schema</a> for details.
+We allow you to sync schema changes if you have made changes outside NocoDB GUI. However, it has to be noted then you will have to bring your own schema migrations for moving from one environment to another. See <a href="https://docs.nocodb.com/data-sources/sync-with-data-source?utm_source=github&utm_medium=referral&utm_campaign=readme" target="_blank">Sync Schema</a> for details.
 
 ### Audit
 
-We are keeping all the user operation logs in one place. See <a href="https://docs.nocodb.com/data-sources/actions-on-data-sources/#audit-logs" target="_blank">Audit</a> for details.
+We are keeping all the user operation logs in one place. See <a href="https://docs.nocodb.com/data-sources/actions-on-data-sources/?utm_source=github&utm_medium=referral&utm_campaign=readme#audit-logs" target="_blank">Audit</a> for details.
 
 # Production Setup
 
@@ -226,11 +225,11 @@ By default, SQLite is used for storing metadata. However, you can specify your d
 
 ## Environment variables
 
-Please refer to the [Environment variables](https://docs.nocodb.com/getting-started/self-hosted/environment-variables)
+Please refer to the [Environment variables](https://docs.nocodb.com/getting-started/self-hosted/environment-variables?utm_source=github&utm_medium=referral&utm_campaign=readme)
 
 # Development Setup
 
-Please refer to [Development Setup](https://docs.nocodb.com/engineering/development-setup)
+Please refer to [Development Setup](https://docs.nocodb.com/engineering/development-setup?utm_source=github&utm_medium=referral&utm_campaign=readme)
 
 # Contributing
 

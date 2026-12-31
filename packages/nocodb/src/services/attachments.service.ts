@@ -47,6 +47,7 @@ import {
   validateAndNormaliseLocalPath,
 } from '~/helpers/attachmentHelpers';
 import { supportsThumbnails } from '~/utils/attachmentUtils';
+import { attachmentUrlDeadline } from '~/utils/pluginUtils';
 import { NC_ATTACHMENT_FIELD_SIZE } from '~/constants';
 import { UseWorker } from '~/decorators/use-worker.decorator';
 import { abuseSignalsActive } from '~/helpers/abuseSignals';
@@ -307,6 +308,10 @@ export class AttachmentsService {
      * (axios `maxContentLength`). Pass `size`/`mimetype` on each url when known.
      */
     skipHead?: boolean;
+    /** At least this long for each download, in ms, for work in the background. */
+    timeout?: number;
+    /** Whose rules for private addresses apply. Default: the requesting user's. */
+    ssrfSource?: OperationSource;
   }) {
     // Validate scope if exist
     if (
@@ -320,7 +325,7 @@ export class AttachmentsService {
     // downloads (isPreviewAllowed). Keep the serve-time guards.
 
     const userId = param.req?.user?.id || 'anonymous';
-    const ssrfSource = attachmentUrlSource(param.req);
+    const ssrfSource = param.ssrfSource ?? attachmentUrlSource(param.req);
 
     param.path = param.scope
       ? `${hash(userId)}`
@@ -385,6 +390,7 @@ export class AttachmentsService {
                 response = await axios.head(url, {
                   maxRedirects: 5,
                   ...getFilteredAgents({ url, source: ssrfSource }),
+                  ...attachmentUrlDeadline({ probe: true }),
                 });
               } catch (e) {
                 // Pre-signed GET URLs answer HEAD with 403/405: the GET below
@@ -478,6 +484,7 @@ export class AttachmentsService {
                   fetchOptions: {
                     // The sharp requires image to be passed as buffer.);
                     buffer: mimeType.includes('image'),
+                    timeout: param.timeout,
                   },
                   source: ssrfSource,
                 },

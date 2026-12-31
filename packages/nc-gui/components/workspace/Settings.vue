@@ -116,11 +116,11 @@ watch(
           {{ $t('objects.workspace') }} {{ $t('general.appearance') }}
         </div>
         <div class="nc-settings-item-card flex flex-col w-full p-4 md:p-6">
-          <a-form ref="formValidator" layout="vertical" no-style :model="form" class="w-full" @finish="saveChanges">
+          <NcForm ref="formValidator" layout="vertical" no-style :model="form" class="w-full" @finish="saveChanges">
             <div class="flex-1">
               <div class="text-sm text-nc-content-gray-subtle2">{{ $t('general.name') }}</div>
-              <a-form-item name="title" :rules="formRules.title" class="!mt-2 !mb-0">
-                <a-input
+              <NcFormItem name="title" :rules="formRules.title" class="!mt-2 !mb-0">
+                <NcInput
                   v-model:value="form.title"
                   class="w-full !rounded-lg !px-4 h-10"
                   :placeholder="$t('labels.workspaceName')"
@@ -128,7 +128,7 @@ watch(
                   :disabled="!hasWorkspaceManagePermission"
                   data-testid="nc-workspace-settings-settings-rename-input"
                 />
-              </a-form-item>
+              </NcFormItem>
             </div>
             <div v-if="hasWorkspaceManagePermission" class="flex flex-row w-full justify-end mt-8 gap-4">
               <NcButton
@@ -152,7 +152,7 @@ watch(
                 {{ $t('general.save') }}
               </NcButton>
             </div>
-          </a-form>
+          </NcForm>
         </div>
       </div>
     </div>

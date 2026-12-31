@@ -6,7 +6,7 @@ export const PercentCellRenderer: CellRenderer = {
     ctx,
     { value, x, y, width, height, pv, column, padding, textColor = themeV4Colors.gray['600'], getColor, progressColorEnabled },
   ) => {
-    ctx.font = `${pv ? 600 : 500} 13px Inter`
+    ctx.font = `${pv ? 500 : 450} 13px Inter`
     ctx.textBaseline = 'middle'
     ctx.textAlign = 'left'
 
@@ -53,7 +53,7 @@ export const PercentCellRenderer: CellRenderer = {
           text: !ncIsNaN(value) ? formatPercentage(value, Math.min(meta.precision, 2)) : '',
           textAlign: 'left',
           maxWidth: Math.max(0, x + width - padding - labelX),
-          fontFamily: `${pv ? 600 : 500} 12px Inter`,
+          fontFamily: `${pv ? 500 : 450} 12px Inter`,
           fillStyle: pv ? getColor(themeV4Colors.brand['500']) : getColor(textColor),
           height,
         })
@@ -70,7 +70,7 @@ export const PercentCellRenderer: CellRenderer = {
         text: !ncIsNaN(value) ? formatPercentage(value, Math.min(meta.precision, 2)) : '',
         textAlign: 'right',
         maxWidth: width - padding * 2,
-        fontFamily: `${pv ? 600 : 500} 13px Inter`,
+        fontFamily: `${pv ? 500 : 450} 13px Inter`,
         fillStyle: pv ? getColor(themeV4Colors.brand['500']) : getColor(textColor),
         height,
         render: false,
@@ -94,7 +94,7 @@ export const PercentCellRenderer: CellRenderer = {
         text: !ncIsNaN(value) ? formatPercentage(value, Math.min(meta.precision, 2)) : '',
         textAlign: 'right',
         maxWidth: labelWidth,
-        fontFamily: `${pv ? 600 : 500} 12px Inter`,
+        fontFamily: `${pv ? 500 : 450} 12px Inter`,
         fillStyle: pv ? getColor(themeV4Colors.brand['500']) : getColor(textColor),
         height,
       })
@@ -109,7 +109,7 @@ export const PercentCellRenderer: CellRenderer = {
       text: value !== null && typeof value !== 'undefined' && value !== '' ? `${formatPercentage(value, meta.precision)}` : '',
       textAlign: 'right',
       maxWidth: width - padding * 2,
-      fontFamily: `${pv ? 600 : 500} 13px Inter`,
+      fontFamily: `${pv ? 500 : 450} 13px Inter`,
       fillStyle: pv ? getColor(themeV4Colors.brand['500']) : getColor(textColor),
       height,
     })

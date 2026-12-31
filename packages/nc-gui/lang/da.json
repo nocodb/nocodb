@@ -787,7 +787,8 @@
     "uploading": "Uploader",
     "countAll": "Tæl alle",
     "config": "Konfiguration",
-    "dismiss": "Afvis"
+    "dismiss": "Afvis",
+    "reconnect": "Opret forbindelse igen"
   },
   "objects": {
     "script": "Script",
@@ -1470,7 +1471,7 @@
     "quickImportNocoDB": "Importer fra NocoDB",
     "quickImportCSV": "Import CSV",
     "quickImportExcel": "Import Excel",
-    "quickImportJSON": "Import Json",
+    "quickImportJSON": "Import JSON",
     "comingSoon": "Kommer snart",
     "advancedSettings": "Avancerede indstillinger",
     "keyboardShortcut": "Tastaturgenveje",
@@ -2107,7 +2108,7 @@
     "editFieldDescription": "Rediger feltbeskrivelse",
     "convertToNewLink": "Opgradér felt",
     "urlFormula": "URL Formel",
-    "visibilityCondition": "Synlighed tilstand",
+    "visibilityCondition": "Vis kun, når betingelserne er opfyldt",
     "selectIcon": "ingen",
     "selectAWebhook": "--vælg en webhook--",
     "selectAScript": "-- vælg et script --",
@@ -2347,8 +2348,8 @@
     "defaultNumberPercent": "Standardnummer (%)",
     "dateFormat": "Datoformat",
     "timeFormat": "Tidsformat",
-    "singularLabel": "Ental etiket",
-    "pluralLabel": "Flertal etiket",
+    "singularLabel": "Etiket i ental",
+    "pluralLabel": "Etiket i flertal",
     "selectDateField": "Vælg et datofelt",
     "endDateField": "Slutdatofelt",
     "optional": "(Valgfrit)",
@@ -2508,7 +2509,7 @@
     "created": "Oprettet",
     "addOption": "Tilføj option",
     "colorCodeOptions": "Farvekode indstillinger",
-    "alphabetize": "Alphabetize",
+    "alphabetize": "Sortér fra A til Å",
     "interfaceColor": "Grænsefladefarve",
     "qrCodeValueTooLong": "For mange tegn til en QR-kode",
     "barcodeValueTooLong": "For mange tegn til en stregkode",
@@ -2610,9 +2611,9 @@
     "limitOptions": "Begræns muligheder",
     "limitOptionsSubtext": "Begræns de tilgængelige muligheder, der skal være synlige for brugerne",
     "clearSelection": "Ryd valg",
-    "displayAsProgress": "Vis som fremgang",
+    "displayAsProgress": "Vis som statuslinje",
     "relationType": "Relationstype",
-    "separator": "Tusindvis og decimalseparatorer",
+    "separator": "Adskillere",
     "separatorLocale": "Landestandard",
     "separatorNonePeriod": "Ingen og periode",
     "separatorNoneComma": "Ingen og komma",
@@ -2673,7 +2674,7 @@
     "enterJson": "Indtast JSON",
     "airtableBase": "Airtable-base",
     "useSameTimezoneForAllMembers": "Brug samme tidszone for alle medlemmer",
-    "displayTimezone": "Vis tidszone",
+    "displayTimezone": "Vis tidszonens forkortelse",
     "upgradePlan": "Opgrader plan",
     "contactSales": "Kontakt salg",
     "requestToContactSales": "Anmodning om at kontakte salg",
@@ -2791,7 +2792,7 @@
     "andCountMore": "og {count} mere",
     "addIntegration": "Tilføj integration",
     "advancedLink": "Avanceret link",
-    "allowAddingMultipleUsers": "Tillad at tilføje flere brugere",
+    "allowAddingMultipleUsers": "Tillad flere brugere",
     "addAiIntegration": "Tilføj AI-integration",
     "addValidation": "Tilføj validering",
     "allActivity": "Al aktivitet",
@@ -3008,7 +3009,10 @@
       "noChangesToField": "Ingen ændringer i {field}",
       "noRecentChangesToField": "Ingen nylige ændringer i {field}",
       "mayHaveOlderChanges": "Der kan være ældre. {link}",
-      "showingRecentChanges": "Viser kun nylige ændringer. {link}"
+      "showingRecentChanges": "Viser kun nylige ændringer. {link}",
+      "viaMcpClient": "via {client}",
+      "viaMcpClientSelfReported": "via MCP, klienten oplyser sig som {client}",
+      "viaMcp": "via MCP"
     },
     "appIsReady": "{app} er klar",
     "appBuilding": "Bygger…",
@@ -3017,7 +3021,6 @@
     "appBuildFailed": "Bygningen mislykkedes",
     "appOpening": "Åbner app…",
     "appNotPublishedYet": "Denne app er ikke tilgængelig endnu. Kig forbi igen, når den er udgivet.",
-    "appTheme": "Tema",
     "appAssistant": "Chat i appen",
     "appAssistantHint": "En AI-chat inde i din udgivne app, til dem der bruger den.",
     "appAssistantEnable": "Aktivér chat",
@@ -3044,7 +3047,6 @@
     "appCustomDomain": "Eget domæne",
     "appCustomDomainHint": "Kør denne app på et domæne, du selv ejer, fx app.example.com. Standardadressen bliver ved med at virke.",
     "appLiveAt": "Kører på",
-    "appliesInstantly": "Virker øjeblikkeligt",
     "appViewingAs": "Vises som",
     "appVersionsEmptyHint": "Udgiv denne app for at oprette dens første version.",
     "appVersionsHint": "Hver udgiven version af denne app. Gendan når som helst.",
@@ -3707,7 +3709,7 @@
     "interfacePrintPage": "Udskriv denne side",
     "linkValueDelimiter": "Skilletegn",
     "jumpToSelected": "Hop til det valgte",
-    "largeNumberAbbreviation": "Forkortelse af store tal",
+    "largeNumberAbbreviation": "Forkortelse",
     "licenseLoadFailed": "Vi kunne ikke indlæse denne licens. Kontroller din forbindelse, og prøv igen.",
     "inviteAs": "De deltager som",
     "invoiceUpdate": "Fakturaændring",
@@ -3838,7 +3840,7 @@
     "newInterface": "Ny Interface",
     "newPage": "Ny side",
     "nLevels": "{n} niveauer",
-    "nameYourInterface": "Giv din app et navn",
+    "nameYourInterface": "Giv din app et navn og et udseende",
     "nMore": "+{count} mere",
     "notifyMeOnlyForMentions": "Underret mig kun ved omtaler med {'@'}",
     "notifyMeAboutAllComments": "Underret mig om alle kommentarer",
@@ -3908,26 +3910,19 @@
     "onboarding": {
       "placeholder": "f.eks. Et CRM til at følge leads, handler og kontakter for mit bureau",
       "creating": "Opretter…",
-      "buildingTitle": "Bygger dit projekt…",
-      "readySubtitle": "Tabeller, visninger og en app, der virker.",
       "readyOpen": "Åbn dit projekt",
       "readyOpenApp": "Åbn din app",
       "buildFailed": "Kunne ikke bygge dit projekt færdigt.",
       "openBaseToChat": "Åbn dit projekt for at chatte videre",
       "placeholderWebsite": "f.eks. En landingsside til mit bageri med et menukort og en bestillingsformular",
-      "readySubtitleWebsite": "Sider, indhold og et site klar til deling.",
       "readyOpenWebsite": "Åbn dit website",
       "placeholderTable": "f.eks. Lagerbeholdning på tre lagre, med leverandører og genbestillingsniveauer",
-      "readySubtitleTable": "Tabeller, felter og visninger, klar til brug.",
       "readyOpenTable": "Åbn dine data",
       "placeholderForm": "f.eks. En tilmeldingsformular til min workshop: navn, e-mail, session, kostbehov",
-      "readySubtitleForm": "En formular klar til deling og en tabel til svarene.",
       "readyOpenForm": "Åbn din formular",
       "placeholderInterfaces": "f.eks. Et rekrutteringsforløb med et dashboard over ledige stillinger og en side pr. kandidat",
-      "readySubtitleInterfaces": "Tabeller, visninger og interfaces klar til brug.",
-      "readyOpenInterfaces": "Åbn dine interfaces",
+      "readyOpenInterfaces": "Åbn dit dashboard",
       "placeholderWorkflow": "f.eks. Når en handel har været stille i 14 dage, så puf til ejeren på Slack",
-      "readySubtitleWorkflow": "En kørende automatisering og de tabeller, den bygger på.",
       "readyOpenWorkflow": "Åbn dit workflow",
       "homeHeadline": "Hvad vil du",
       "homeHeadlineAccent": "bygge i dag?",
@@ -3945,8 +3940,7 @@
       "starterEvents": "Eventplanlægger",
       "starterEventsPrompt": "Byg en database til eventplanlægning med begivenheder, deltagere, lokationer og en kalendervisning.",
       "starterEventsDesc": "Begivenheder, deltagere og lokationer med en kalendervisning",
-      "readyTitle": "Din {name} er klar",
-      "skip": "Spring til dit projekt",
+      "readyTitle": "{name} er klar.",
       "subtitleWebsite": "Beskriv dit site, så bygger vi siderne og indholdet bag dem.",
       "subtitleTable": "Beskriv dine data, så opretter vi tabellerne, felterne og visningerne.",
       "subtitleForm": "Beskriv din formular, så bygger vi felterne og tabellen bag den.",
@@ -3984,28 +3978,13 @@
       "tabSoon": "Snart",
       "tabWebsite": "Website",
       "tabWorkflow": "Workflows",
-      "stepTemplate": "Start fra skabelonen {name}",
-      "stepTailor": "Tilpas det til din anmodning",
-      "stepSchema": "Design datamodellen",
-      "stepTables": "Opret tabeller",
-      "stepFields": "Tilføj felter",
-      "stepViews": "Opsæt visninger",
-      "stepInterfaces": "Udlæg grænseflader",
-      "stepApp": "Saml appen",
-      "countTables": "{count} tabel | {count} tabeller",
-      "countFields": "{count} felt | {count} felter",
-      "countViews": "{count} visning | {count} visninger",
       "groupBuildSuite": "Byggepakke",
       "groupAgents": "Agenter",
-      "stepRecords": "Tilføj eksempelposter",
       "countRecords": "{count} post | {count} poster",
       "titleAgent": "Hvad skal din agent gøre?",
       "subtitleAgent": "Beskriv opgaven, så opsætter vi agenten, dens triggere og de tabeller, den arbejder med.",
       "placeholderAgent": "f.eks. en agent, der kvalificerer indgående leads og booker første møder",
-      "readySubtitleAgent": "Dens instruktioner, adgange og startprompter er klar. Åbn den for at prøve den.",
       "readyOpenAgent": "Åbn din agent",
-      "stepAgent": "Opsæt agenten",
-      "stepPlanAgent": "Planlæg agenten",
       "starterAgentDigest": "Ugentligt aftaleresumé",
       "starterAgentDigestDesc": "Opsummerer ugen hver mandag",
       "starterAgentDigestPrompt": "Hver mandag skal du opsummere sidste uges nye aftaler og markere dem, der er gået i stå",
@@ -4065,7 +4044,7 @@
     "people": "Personer",
     "planAndUsage": "Abonnement og forbrug",
     "pickDateFormat": "Vælg et format. Eksemplet bruger dags dato",
-    "progressBarShape": "Formen på statuslinjen",
+    "progressBarShape": "Form",
     "progressShapeBar": "Bjælke",
     "progressShapeCircle": "Cirkel",
     "planChange": "Abonnementsskift",
@@ -4674,7 +4653,9 @@
         "cancelled": "Stoppet",
         "stoppedAppSuspended": "Stoppet — app suspenderet",
         "stoppedWorkspaceSuspended": "Stoppet — arbejdsområde suspenderet",
-        "skipped": "Sprunget over"
+        "skipped": "Sprunget over",
+        "notRun": "Ikke kørt",
+        "notRunRecords": "Ikke kørt ({count} poster)"
       },
       "reason": "Årsag",
       "stepResult": {
@@ -4736,7 +4717,24 @@
         "loopExit": "Når det er færdigt",
         "loopBodyHint": "Kører én gang for hvert element",
         "loopExitHint": "Kører én gang, efter at alle elementer er færdige",
-        "itemOf": "Element {current} af {total}"
+        "itemOf": "Element {current} af {total}",
+        "workflowCompleted": {
+          "completed": "Når {workflow} lykkes",
+          "error": "Når {workflow} mislykkes",
+          "cancelled": "Når {workflow} annulleres",
+          "several": "Når {workflow} slutter"
+        },
+        "replyWith": "Svar {status}",
+        "waitsForReply": "Venter op til {seconds} s på et svar",
+        "repeatTimes": "Gentag {count} gang | Gentag {count} gange",
+        "repeatFrom": "Gentag {source} gange",
+        "loopBodyCount": "Hver gang",
+        "loopBodyCountHint": "Køres én gang ved hver runde i løkken",
+        "loopExitCountHint": "Køres én gang, efter den sidste runde",
+        "routerBranches": "{n} gren | {n} grene",
+        "routerBranchWhen": "Køres, når {condition}, medmindre en tidligere gren allerede passede",
+        "routerBranchWhenConditions": "Køres, når dens betingelser er opfyldt, medmindre en tidligere gren allerede passede",
+        "routerOtherwiseWhen": "Køres, når ingen gren passer"
       },
       "stepStatus": {
         "testedSuccessfully": "Testet uden fejl",
@@ -4891,7 +4889,51 @@
         "noRating": "Ingen bedømmelse",
         "stars": "{count} stjerne | {count} stjerner"
       },
-      "respondNeedsWaitingWebhook": "Svarer kun, når udløseren er “Når kaldt af en anden arbejdsgang” eller “Når webhook modtages” med “Vent på svar” slået til."
+      "respondNeedsWaitingWebhook": "Svarer kun, når udløseren er “Når kaldt af en anden arbejdsgang” eller “Når webhook modtages” med “Vent på svar” slået til.",
+      "skipReason": {
+        "selfTriggered": "Udløst af arbejdsgangens egen ændring, så den kørte ikke igen.",
+        "chainDepthExceeded": "Kædegrænsen på {limit} er nået: arbejdsgange og agenter, der udløser hinanden, stopper efter {limit} trin."
+      },
+      "runByUser": "Kørt af {user}",
+      "workflowCompleted": {
+        "workflow": "Arbejdsgang",
+        "selectWorkflow": "Vælg en arbejdsgang",
+        "turnedOff": "Slået fra",
+        "whenItsRun": "Når den køres",
+        "succeeds": "Lykkes",
+        "fails": "Mislykkes",
+        "cancelled": "Annulleres",
+        "inputsHint": "Vælg værdier fra trinnene i {workflow} til brug i denne arbejdsgang. Trin inde i en løkke vises ikke: de har ét resultat pr. element.",
+        "noTestedSteps": "Test trinnene i {workflow} for at vælge deres værdier her.",
+        "inputPlaceholder": "Vælg en værdi fra den anden arbejdsgang",
+        "stepMissing": "{workflow} har ikke længere et trin med navnet ”{step}”, så dette input bliver tomt. Vælg værdien igen.",
+        "stepInLoop": "”{step}” kører inde i en løkke i {workflow} og har derfor ikke én enkelt værdi at sende videre. Vælg et trin uden for løkken.",
+        "issuesOnCard": "Et input læser et trin, der ikke findes",
+        "inLoopOnCard": "Et input læser et trin inde i en løkke",
+        "watchedMissing": "Arbejdsgangen, den holder øje med, findes ikke længere i denne base. Vælg en anden.",
+        "watchedMissingOnCard": "Arbejdsgangen, den holder øje med, er væk",
+        "duplicateName": "Et andet input har allerede dette navn",
+        "nameRequired": "Giv dette input et navn",
+        "publishInLoop": "Læser {steps}, som i denne version kører inde i en løkke, så det input bliver tomt.",
+        "publishTitle": "Andre arbejdsgange kører efter denne",
+        "publishNote": "Arbejdsgangen nedenfor starter, når denne slutter. Udgivelse ændrer, hvad den modtager. | Arbejdsgangene nedenfor starter, når denne slutter. Udgivelse ændrer, hvad de modtager.",
+        "publishBreaks": "Læser {steps}, som denne version ikke har, så det input bliver tomt."
+      },
+      "router": {
+        "branches": "Grene",
+        "firstMatchHint": "Grene kontrolleres oppefra og ned. Den første, hvis betingelser passer, køres.",
+        "untitledBranch": "Gren {n}",
+        "branchName": "Grennavn",
+        "branchActions": "Grenhandlinger",
+        "addBranch": "Tilføj gren",
+        "moveUp": "Flyt op",
+        "moveDown": "Flyt ned",
+        "deleteBranch": "Slet gren",
+        "deleteBranchTitle": "Slet {title}?",
+        "deleteBranchBody": "{n} trin i denne gren slettes også. | {n} trin i denne gren slettes også.",
+        "otherwise": "Ellers",
+        "otherwiseHint": "Køres, når ingen gren passer. Lad stå tomt for at stoppe der."
+      }
     },
     "xAxis": "X-akse",
     "yAxisLeft": "Y-akse (venstre)",
@@ -5210,6 +5252,10 @@
           "headline": "Hvad skal din næste agent kunne?",
           "subtitle": "Beskriv en ny agent, eller bed om at ændre en, du allerede har.",
           "placeholder": "f.eks. En supportagent, der slår en ordre op på dens nummer og forklarer dens status"
+        },
+        "apps": {
+          "headline": "Hvad vil du bygge?",
+          "subtitle": "Beskriv din app. NocoAI bygger den på dette projekts data."
         }
       },
       "addFile": "Tilføj en fil",
@@ -5243,7 +5289,33 @@
       "noChats": "Ingen chats endnu",
       "noChatsMatch": "Ingen chats matcher din søgning",
       "agentsPickToChat": "Vælg en agent til venstre for at chatte med den.",
-      "noWorkflowsOrScripts": "Ingen workflows eller scripts endnu."
+      "noWorkflowsOrScripts": "Ingen workflows eller scripts endnu.",
+      "appExamples": {
+        "portal": "En kundeportal, hvor hver kunde ser sine egne ordrer",
+        "dashboard": "Et salgsdashboard med denne måneds handler efter fase",
+        "intake": "En anmodningsformular med en tavle, hvor teamet sorterer det, der kommer ind",
+        "tracker": "En lageroversigt, der markerer varer, der er ved at slippe op",
+        "approvals": "Et godkendelsesforløb for udgifter med en gennemgang og en kommentar"
+      },
+      "appIdeasTitle": "Start fra en idé",
+      "appIdeas": {
+        "portal": {
+          "title": "Kundeportal",
+          "desc": "Kunder ser kun deres egne poster"
+        },
+        "dashboard": {
+          "title": "Salgsdashboard",
+          "desc": "Handler og nøgletal i ét overblik"
+        },
+        "intake": {
+          "title": "Anmodningstavle",
+          "desc": "Saml anmodninger og sortér dem"
+        },
+        "tracker": {
+          "title": "Lageroversigt",
+          "desc": "Lagerniveauer, lave varer markeret"
+        }
+      }
     },
     "showMoreConnections": "Vis {count} forbindelser mere",
     "chooseSignInProvider": "Vælg en udbyder for at fortsætte",
@@ -5452,7 +5524,8 @@
       "mobileHandoffUnverifiedReturn": "Enhver app på denne enhed kan registrere nocodb://-links. Godkend kun, hvis du selv startede dette login fra {product}-appen.",
       "continuingWithGoogle": "Fortsætter med Google…",
       "continuingWithApple": "Fortsætter med Apple…",
-      "useAnotherMethod": "Brug en anden metode"
+      "useAnotherMethod": "Brug en anden metode",
+      "signingOut": "Du bliver logget ud…"
     },
     "useAVault": "Brug en boks",
     "useAPlainValue": "Indtast værdien direkte",
@@ -5638,17 +5711,42 @@
       "unpublishedChanges": "Ikke-udgivne ændringer",
       "recordCount": "{count} post | {count} poster",
       "appName": "Appens navn",
-      "movedTitle": "Apps bor her nu",
-      "movedBody": "AI-apps og klassiske apps (tidligere Interfaces) har nu ét fælles sted. Dine eksisterende interfaces er flyttet med.",
-      "movedBodyClassicOnly": "Interfaces hedder nu klassiske apps og ligger under Apps. Dine eksisterende interfaces er flyttet med.",
-      "openApps": "Åbn Apps",
+      "movedTitle": "Grænseflader hedder nu Classic Apps",
+      "movedBody": "Dine eksisterende grænseflader er her, under Classic Apps. I Apps bygger NocoAI en app ud fra en prompt.",
+      "movedBodyClassicOnly": "Dine eksisterende grænseflader er her, under Classic Apps.",
+      "openApps": "Åbn Classic Apps",
       "wizardConnectSubtitle": "Vælg den tabel, denne app skal læse fra og skrive til.",
       "dismiss": "Afvis",
-      "viewAllApps": "Se {count} app | Se alle {count} apps",
       "noAppsYet": "Ingen apps endnu",
       "noAppsYetSubtitle": "Byg en app på et af dine projekter, som dit team, dine kunder eller partnere kan bruge.",
-      "noAppsShared": "Der er endnu ikke delt nogen apps med dig",
-      "noAppsSharedSubtitle": "Apps, du får adgang til, vises her."
+      "classicHomeEmptyTitle": "Byg din første klassiske app i {base}",
+      "classicHomeEmptySubtitle": "Lav dine eksisterende visninger om til en oversigt, en modtagelsesformular eller et dashboard, som dit team kan bruge.",
+      "classicHomeAiTitle": "Hvad har dit team brug for?",
+      "classicHomeAiSubtitle": "Beskriv en oversigt, en formular eller et dashboard. NocoAI sætter siderne op ud fra visningerne i {base}, og du kan redigere hver enkelt.",
+      "classicExamples": {
+        "deals": "Et dashboard over åbne handler efter fase, med en formular til at registrere nye",
+        "requests": "En anmodningsoversigt med en modtagelsesformular og en tavle efter status",
+        "expenses": "En side til at gennemgå og godkende udgifter én ad gangen",
+        "tasks": "Et overblik over ugens opgaver og hvem der står for hver af dem",
+        "hiring": "En ansøgningsformular til kandidater og en tabel med hver enkelts fase"
+      },
+      "classicHomeOrBuild": "Vil du hellere selv sætte det op?",
+      "layoutNoDateField": "{table} har intet datofelt at vælge, så posterne placeres efter, hvornår de blev oprettet. Tilføj et Dato-felt for at vælge start- og slutdato.",
+      "layoutNoDateFieldAtAll": "{table} har intet datofelt, så denne side kan ikke placere poster endnu. Tilføj et Dato-felt, og vælg det derefter på siden.",
+      "layoutNoStackField": "{table} har intet enkeltvalgsfelt at stable efter. Tilføj et for at gruppere poster i kolonner.",
+      "layoutNeedsTable": "Dette layout viser poster, og denne base har ingen tabeller endnu. Tilføj en tabel, eller vælg et layout, der ikke kræver data.",
+      "noTablesHint": "Denne base har ingen tabeller endnu. Layouts, der viser poster, kræver en, så tilføj først en tabel, eller fortsæt med et layout, der ikke kræver data.",
+      "previewByWeek": "{page} pr. uge",
+      "previewFileCount": "{count} fil | {count} filer",
+      "previewSample": "Første {count} post | Første {count} poster",
+      "classicHomeSampleApp": "Teamets anmodninger",
+      "sidebarStyle": "Sidepanelets stil",
+      "allIcons": "Alle ikoner",
+      "layoutSubtitle": "Vælg, hvordan den første side viser dine poster. Du kan tilføje flere sider senere.",
+      "nextStep": "Næste: {step}",
+      "noIconsMatch": "Ingen ikoner matcher “{query}”",
+      "pageConnectSubtitle": "Vælg den tabel, som denne side skal læse fra og skrive til.",
+      "pageLayoutSubtitle": "Vælg, hvordan denne side viser dine poster."
     },
     "createANewTeam": "Opret et nyt team",
     "factoryMachineBuildTime": "Builds tager et par minutter. Arbejd bare videre; sessioner bliver på den nuværende version, indtil den er klar.",
@@ -5941,8 +6039,6 @@
     "workflowChangeRunAs": "Skift kør som",
     "workflowServiceAccount": "Servicekonto",
     "wsEmpty": {
-      "title": "Start dit første projekt",
-      "subtitle": "Et projekt indeholder dine data og de apps, der er bygget på dem.",
       "sharedTitle": "Der er endnu ikke delt noget med dig",
       "sharedSubtitle": "Projekter og apps, du bliver inviteret til, vises her."
     },
@@ -7209,7 +7305,11 @@
       "localDev": "Lokal udvikling",
       "localDevHint": "Kør appen på din egen maskine mod dens data, handlinger og integrationer på NocoDB.",
       "createDevToken": "Opret udviklingstoken",
-      "devTokenHint": "Læg dette i filen .env.local i arkivet (den ignoreres af git), og kør derefter pnpm install og pnpm dev:nocodb. Claude Code og Cursor henter det samme token via .mcp.json, så din kodeagent kan bede NocoDB om handlinger, forbindelser og teams. Token vises kun én gang og udløber om 30 dage."
+      "devTokenHint": "Læg dette i filen .env.local i arkivet (den ignoreres af git), og kør derefter pnpm install og pnpm dev:nocodb. Claude Code og Cursor henter det samme token via .mcp.json, så din kodeagent kan bede NocoDB om handlinger, forbindelser og teams. Token vises kun én gang og udløber om 30 dage.",
+      "topbarSynced": "Synkroniseret med {repo}",
+      "topbarPending": "{repo} har commits, der venter på at blive anvendt",
+      "startConnect": "Forbind et GitHub-repo",
+      "startHint": "Foretrækker du din egen teksteditor?"
     },
     "richTextEditorMode": "Editortilstand",
     "saveMine": "Gem min",
@@ -7351,6 +7451,248 @@
       "noStartDate": "Ingen startdato",
       "noEndDate": "Ingen slutdato",
       "noDates": "Ingen datoer"
+    },
+    "fieldEditor": {
+      "saveField": "Gem felt",
+      "savingField": "Gemmer felt",
+      "emptyValuesAllowed": "Tomme værdier er tilladt",
+      "selectAField": "Vælg et felt",
+      "selectAFormat": "Vælg et format",
+      "locale": "Landestandard",
+      "currency": "Valuta",
+      "notifyWhenAdded": "Giv brugere besked, når de tilføjes",
+      "notifyWhenAddedHelper": "Sender e-mail til brugere med adgang til basen",
+      "plainTextHelper": "Tekst over flere linjer uden formatering",
+      "richTextHelper": "Fed, lister, links og overskrifter, gemt som Markdown",
+      "generateWithAi": "Generér med AI",
+      "aiNeedsPlainText": "Skift editoren til Almindelig tekst for at generere med AI",
+      "noIcon": "Intet ikon",
+      "buttonStyleSolid": "Massiv",
+      "buttonStyleLight": "Lys",
+      "buttonStyleText": "Tekst",
+      "rollupField": "Opsummeringsfelt",
+      "lookupField": "Opslagsfelt",
+      "filterRecords": "Filtrér poster",
+      "limitRecords": "Begræns poster",
+      "evaluateRecursivelyHelper": "Til selvrefererende har-mange-links",
+      "selectAFunction": "Vælg en funktion",
+      "manyToMany": "Mange til mange",
+      "oneToMany": "Én til mange",
+      "manyToOne": "Mange til én",
+      "oneToOne": "Én til én",
+      "hasMany": "Har mange",
+      "linkedTable": "Forbundet tabel",
+      "selectATable": "Vælg en tabel",
+      "selectAView": "Vælg en visning",
+      "limitChoicesToView": "Begræns valgene til én visning",
+      "limitChoicesByFilter": "Begræns valgene med et filter",
+      "fieldTypeLocked": "{type}-felter kan ikke skifte type, når de først er oprettet. Tilføj i stedet et nyt felt.",
+      "kanbanFieldTypeLocked": "Dette felt grupperer Kanban-visningen og kan ikke ændres her.",
+      "logicalOpSetOnSecondRule": "Angiv og/eller på den anden regel. Det gælder alle regler.",
+      "completeRuleFirst": "Afslut først den aktuelle regel.",
+      "linkSetupLocked": "Kan ikke ændres, når linket først er oprettet. Tilføj i stedet et nyt linkfelt.",
+      "updateField": "Opdater felt",
+      "updatingField": "Opdaterer felt",
+      "timeZone": "Tidszone",
+      "viewersLocalTime": "Hver seers lokale tid",
+      "smartTextHelper": "Blokeditor med billeder og tabeller, søgbar og filtrerbar",
+      "smartText": "Intelligent tekst",
+      "trackedFields": "Sporede felter",
+      "trackedFieldsHelper": "Lad stå tomt for at spore alle redigerbare felter",
+      "sortRecords": "Sortér poster",
+      "useDifferentDisplayField": "Brug et andet visningsfelt",
+      "urlFormula": "URL-formel",
+      "systemFieldTypeLocked": "Systemfelter kan ikke skifte type.",
+      "systemFieldLocked": "Systemfelter kan ikke ændres.",
+      "validEmailHelp": "En adresse som navn{'@'}eksempel.com: ét {'@'}, derefter et domæne med et punktum. Kontrolleres hver gang en værdi tilføjes eller redigeres; allerede gemte værdier kontrolleres ikke igen.",
+      "validUrlHelp": "En webadresse som example.com eller https://example.com. Links med http, https, ftp, file, tel og mailto accepteres. Kontrolleres hver gang en værdi tilføjes eller redigeres; allerede gemte værdier kontrolleres ikke igen.",
+      "validPhoneHelp": "Et mobilnummer fra et hvilket som helst land. Mellemrum, bindestreger, punktummer og parenteser ignoreres. Kontrolleres hver gang en værdi tilføjes eller redigeres; allerede gemte værdier kontrolleres ikke igen."
+    },
+    "appNoAiTitle": "Apps bygges med NocoAI",
+    "appNoAiBody": "NocoAI er ikke sat op her, så denne app kan ikke bygges endnu. Du kan stadig lave en klassisk app ud fra dine visninger.",
+    "appNoAiPlanBody": "NocoAI-chat er ikke med i din nuværende plan. Opgrader for at bygge denne app, eller lav en klassisk app ud fra dine visninger.",
+    "appNoAiClassic": "Byg en klassisk app",
+    "allAppSettings": "Alle appindstillinger",
+    "editAppUrl": "Rediger appens URL",
+    "buildStepsLookedAt": "Gennemgik {count} skærm på computer og telefon | Gennemgik {count} skærme på computer og telefon",
+    "appFirstLook": "Første indtryk fra byggerens egen kontrol. Live-forhåndsvisningen åbner, når bygningen er færdig.",
+    "appFirstBuildHint": "En første bygning tager typisk 10 til 15 minutter.",
+    "railClassicApps": "Klassiske apps",
+    "holidayDecorations": "Højtidspynt",
+    "hideHolidayDecorations": "Skjul højtidspynt",
+    "showHolidayDecorations": "Vis højtidspynt",
+    "firstRun": {
+      "start": "Så er vi i gang",
+      "askAi": "Hvilken AI arbejder du med?",
+      "noAi": "Ingen endnu",
+      "askRole": "Forstået. Hvilken slags arbejde laver du?",
+      "askRoleNoAi": "Intet problem. Hvilken slags arbejde laver du?",
+      "askGoal": "Hvad skal vi lave først?",
+      "listening": "Jeg lytter.",
+      "confirmGoal": "Skal jeg bygge det?",
+      "building": "Jeg er i gang.",
+      "goHome": "Gå til forsiden",
+      "copyFailed": "Det virkede ikke.",
+      "copyFailedHint": "Vi kunne ikke opsætte {name}. Prøv igen, eller start tomt og tilføj dine egne tabeller.",
+      "ready": "Dit projekt er klar.",
+      "speak": "Tal",
+      "build": "Byg mit projekt",
+      "orStartWith": "Eller start med en af disse",
+      "goalPlaceholder": "Sig det, eller skriv det her",
+      "goalPlaceholderNoMic": "Skriv det her",
+      "connect": "Forbind {name}",
+      "roles": {
+        "sales": "Salg",
+        "marketing": "Marketing",
+        "ops": "Drift",
+        "eng": "Udvikling",
+        "exec": "Ledelse",
+        "support": "Kundesupport",
+        "finance": "Økonomi",
+        "people": "Mennesker og HR",
+        "other": "Noget andet"
+      },
+      "starters": {
+        "crm": {
+          "name": "CRM",
+          "goal": "Følg hver aftale fra første opkald til underskrift"
+        },
+        "orders": {
+          "name": "Ordrer og fakturaer",
+          "goal": "Følg hver ordre indtil den er leveret og betalt"
+        },
+        "competitors": {
+          "name": "Konkurrentoverblik",
+          "goal": "Sammenlign konkurrenter på pris og funktioner"
+        },
+        "content": {
+          "name": "Indholdskalender",
+          "goal": "Planlæg hvad vi udgiver, hvor og hvornår"
+        },
+        "events": {
+          "name": "Arrangementsplan",
+          "goal": "Afvikl et arrangement til tiden og inden for budgettet"
+        },
+        "inventory": {
+          "name": "Lagerbeholdning",
+          "goal": "Se hvad der er på lager, og hvad der skal bestilles"
+        },
+        "assets": {
+          "name": "Aktivregister",
+          "goal": "Få overblik over hvem der har hvilket udstyr"
+        },
+        "bugs": {
+          "name": "Fejlsporing",
+          "goal": "Registrer fejl og se hvem der retter hvad"
+        },
+        "feedback": {
+          "name": "Kundefeedback",
+          "goal": "Indsaml feedback og se hvad der går igen"
+        },
+        "projects": {
+          "name": "Projektoversigt",
+          "goal": "Se hvert projekt, ejer og deadline"
+        },
+        "goals": {
+          "name": "Virksomhedens mål",
+          "goal": "Sæt mål og følg op på fremdriften hver uge"
+        },
+        "resources": {
+          "name": "Ressourceplan",
+          "goal": "Se hvem der er ledig, og hvem der er overbooket"
+        },
+        "expenses": {
+          "name": "Udgifter",
+          "goal": "Hold styr på hvad vi bruger, og hvem der har godkendt det"
+        },
+        "compliance": {
+          "goal": "Saml alle revisioner og deadlines ét sted"
+        },
+        "hiring": {
+          "name": "Rekruttering",
+          "goal": "Flyt kandidater fra ansøgning til ansættelse"
+        },
+        "newhires": {
+          "name": "Tjekliste til nye medarbejdere",
+          "goal": "Få nye medarbejdere godt i gang den første måned"
+        },
+        "directory": {
+          "name": "Medarbejderoversigt",
+          "goal": "Find alles team, rolle og kontaktoplysninger"
+        }
+      },
+      "cards": {
+        "month": "jan.",
+        "sales": {
+          "status": "Tilbud sendt",
+          "event": "Demo med Acme",
+          "metric": "Åbne aftaler",
+          "value": "$48,200"
+        },
+        "marketing": {
+          "record": "Forårslancering",
+          "status": "Til gennemsyn",
+          "event": "Nyhedsbrevet sendes",
+          "metric": "Nye tilmeldinger",
+          "value": "1,284",
+          "chart": "Kampagner"
+        },
+        "ops": {
+          "record": "Skrivebordslampe, sort",
+          "status": "Lav lagerbeholdning",
+          "event": "Leveringen ankommer",
+          "metric": "Enheder på lager",
+          "value": "3,410",
+          "chart": "Lager"
+        },
+        "eng": {
+          "record": "Login fejler i Safari",
+          "status": "I gang",
+          "event": "Version 2.4 udkommer",
+          "metric": "Åbne fejl",
+          "value": "17",
+          "chart": "Fejl"
+        },
+        "exec": {
+          "record": "Åbn kontoret i Berlin",
+          "status": "Følger planen",
+          "event": "Bestyrelsesmøde",
+          "metric": "Omsætning",
+          "value": "1,2 mio. $",
+          "chart": "Mål"
+        },
+        "support": {
+          "record": "Kan ikke nulstille adgangskode",
+          "status": "Venter på os",
+          "event": "Opkald med Priya",
+          "metric": "Åbne sager",
+          "value": "23",
+          "chart": "Sager"
+        },
+        "finance": {
+          "record": "Flyrejser til Lissabon",
+          "status": "Godkendt",
+          "event": "Lønkørsel",
+          "metric": "Brugt denne måned",
+          "value": "$9,640",
+          "chart": "Udgifter"
+        },
+        "people": {
+          "status": "Samtale",
+          "event": "Toms første dag",
+          "metric": "Ledige stillinger",
+          "value": "6",
+          "chart": "Rekruttering"
+        },
+        "other": {
+          "record": "Køkkenrenovering",
+          "status": "Følger planen",
+          "event": "Besøg på stedet",
+          "metric": "Resterende opgaver",
+          "value": "12",
+          "chart": "Projekter"
+        }
+      }
     }
   },
   "activity": {
@@ -7459,7 +7801,7 @@
       "projInfo": "Kopiér projektoplysninger"
     },
     "sort": "Sortere",
-    "addSort": "Tilføj sorteringsindstilling",
+    "addSort": "Tilføj sortering",
     "filter": "Filter",
     "filters": "Filtre",
     "addFilter": "Tilføj filter",
@@ -8235,9 +8577,56 @@
       "hideThinking": "Skjul tankegang",
       "approveAllTools": "Godkend Alle",
       "denyAllTools": "Afvis Alle",
-      "pendingApprovalCount": "{count} handling kræver godkendelse | {count} handlinger kræver godkendelse"
+      "pendingApprovalCount": "{count} handling kræver godkendelse | {count} handlinger kræver godkendelse",
+      "allowTool": "Tillad",
+      "approval": {
+        "approveAll": "Godkend alle {count}",
+        "goesLive": "Går live",
+        "agentLive": "Gælder for hver chat og hver kørsel fra nu af",
+        "agentNew": "Kører af sig selv, når den er oprettet",
+        "gone": "Slettet for altid. Den kan ikke gendannes fra papirkurven.",
+        "access": "Adgang",
+        "codingMode": "Arbejder på GitHub-repositorier på sin egen maskine og åbner pull requests",
+        "counts": {
+          "records": "post | poster",
+          "views": "visning | visninger",
+          "fields": "felt | felter",
+          "pages": "side | sider"
+        },
+        "accessKey": {
+          "write_records": "Ændre poster",
+          "documents": "Læse dokumenter",
+          "web": "Søge på nettet"
+        },
+        "delivery": {
+          "email": "Sender dig på e-mail det, den finder",
+          "slack": "Poster det, den finder, i Slack {channel}"
+        },
+        "action": {
+          "deleteTable": "Slet tabel",
+          "deleteField": "Slet felt",
+          "deleteView": "Slet visning",
+          "deleteRecords": "Slet post | Slet {count} poster",
+          "deleteDashboard": "Slet dashboard",
+          "deleteWidget": "Slet widget",
+          "deleteDocument": "Slet dokument",
+          "deleteInterface": "Slet grænseflade",
+          "deleteInterfacePage": "Slet side",
+          "publishWorkflow": "Udgiv",
+          "editAgent": "Anvend ændringer",
+          "buildAgent": "Opret agent"
+        },
+        "heading": {
+          "deleteField": "Slet felt",
+          "deleteDashboard": "Slet dashboard",
+          "deleteDocument": "Slet dokument",
+          "deleteInterface": "Slet grænseflade",
+          "deleteInterfacePage": "Slet grænsefladeside",
+          "buildAgent": "Opret {title}"
+        }
+      }
     },
-    "autoNumberFieldInfo": "Genererer automatisk et unikt stigende tal for hver post. Værdier er skrivebeskyttet og kan ikke redigeres.",
+    "autoNumberFieldInfo": "Nummererer nye poster i rækkefølge. Skrivebeskyttet.",
     "selectAttachmentFieldDescription": "Hvilket felt vil du uploade disse filer til?",
     "noMatchingComments": "Ingen kommentarer matcher de aktuelle filtre",
     "documentUpdated": "Dette dokument er blevet opdateret. Genindlæs for at se de seneste ændringer.",
@@ -8378,7 +8767,7 @@
     "noRecordsLinked": "Ingen poster forbundet",
     "noLinkedRecords": "Ingen linkede optegnelser",
     "recordsLinked": "poster forbundet",
-    "acceptOnlyValid": "Accepter kun gyldig {type}",
+    "acceptOnlyValid": "Kun gyldige {type}",
     "apiTokenCreate": "Opret personlige API-tokens til brug i automatisering eller eksterne apps.",
     "selectFieldToSort": "Vælg felt til sortering",
     "selectFieldToGroup": "Vælg felt for at gruppere",
@@ -8467,7 +8856,7 @@
       "convertLinkV1Description": "Dine data vil ikke blive påvirket. Feltet vil fortsat vise linkede elementer efter opgraderingen.",
       "convertLinkV2Warning": "Denne ændring kan ikke fortrydes. {learnMore}",
       "convertLinkV2Success": "Linkfeltet er opgraderet",
-      "upgradeLinkFieldAvailable": "En nyere version af dette link felt er tilgængelig.",
+      "upgradeLinkFieldAvailable": "Der findes en nyere version.",
       "noTemplates": "Ingen skabeloner endnu",
       "noTemplatesDesc": "Opret en skabelon for hurtigt at tilføje poster med fyldte værdier",
       "uploadingFiles": "Uploader {count} fil... | Uploader {count} filer...",
@@ -8780,10 +9169,9 @@
       "interfacePageNotShareableShort": "Kun tabel- og dashboardsider kan deles offentligt",
       "interfaceHeroTitle": "Visualisér dine data, og handl på dem",
       "interfaceHeroSubtitle": "Byg brugervenlige grænseflader, der gør selv komplekse arbejdsgange enkle. Til alle i dit team.",
-      "interfaceNameSubtitle": "Apps er lavet til at blive delt, så vælg et navn, dit team kan henvise til.",
+      "interfaceNameSubtitle": "Dit team ser dette i appens sidepanel og i delte links. Du kan ændre det senere.",
       "interfaceLayoutSubtitle": "Layouts er en nem måde at komme i gang på, fordi de guider dit design og dit workflow. De vælges én gang, i starten af dit workflow.",
       "interfaceConnectTableSubtitle": "Vælg den tabel, denne app skal læse fra og skrive til.",
-      "interfaceIdentityPreviewHint": "Opdateres live, mens du skriver og vælger",
       "interfaceConnectMoreTablesLater": "Du kan tilknytte flere tabeller til denne app senere.",
       "interfaceCreateDiscard": "Lukker du, kasseres den app, du var ved at sætte op.",
       "interfaceChangeSourceWarning": "Filtre, sorteringer, feltvalg og andre feltbundne indstillinger på denne side henviser til den aktuelle tabel og bliver ryddet.",
@@ -9755,7 +10143,18 @@
     "skillPreviewUnavailable": "Kunne ikke indlæse SKILL.md for denne færdighed.",
     "skillWebsiteInstallSoon": "Denne færdighed udgives på sit eget websted. Installation fra websteder kommer snart; færdigheder på GitHub kan installeres allerede i dag.",
     "invalidColumnSourceRemoved": "Et felt, som dette afhænger af, blev fjernet eller ændret. Rediger dette felt for at rette det, eller slet det.",
-    "workspaceSkillsEmpty": "Der er endnu ingen færdigheder installeret til dette arbejdsområde."
+    "workspaceSkillsEmpty": "Der er endnu ingen færdigheder installeret til dette arbejdsområde.",
+    "acceptOnlyValidEmail": "Kun gyldige e-mails",
+    "acceptOnlyValidURL": "Kun gyldige URL'er",
+    "acceptOnlyValidPhoneNumber": "Kun gyldige telefonnumre",
+    "agentFiles": {
+      "typeNotAllowed": "{names}: vedhæft PDF-, Word-, Excel-, CSV-, tekst- eller billedfiler.",
+      "tooLarge": "{names}: hver fil må fylde op til {size} MB.",
+      "tooMany": "En agent kan have op til {max} filer."
+    },
+    "appGithubInstallUnavailable": "{provider}-synkronisering er ikke sat op på denne server. Den kræver en {provider} App-installation, og ingen er konfigureret her.",
+    "agentCodeSubtitle": "Hvor denne agent arbejder, og hvordan den afleverer arbejdet tilbage til dig.",
+    "agentMachinesSubtitle": "Hver kørsel starter på en frisk kopi af en maskine, så kørsler aldrig kommer i vejen for hinanden. Nye kørsler bruger standardmaskinen."
   },
   "trash": {
     "restore": "Gendan",

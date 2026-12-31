@@ -18,7 +18,7 @@ const supportedDocs = computed(() => {
 
   if (activeIntegrationItem.value?.type === IntegrationsType.Database) {
     docs.push({
-      title: 'Add new Data source',
+      title: 'Add new data source',
       href: 'https://nocodb.com/docs/product-docs/data-sources/connect-to-data-source',
     })
   }

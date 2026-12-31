@@ -11,7 +11,7 @@ import {
   isVirtualCol,
 } from 'nocodb-sdk'
 import type { EventHook } from '@vueuse/core'
-import { isPeerChangeAffectingAggregates } from '~/utils/realtimeUtils'
+import { createPeerRefreshLimiter, isPeerChangeAffectingAggregates } from '~/utils/realtimeUtils'
 
 const [useProvideViewAggregate, useViewAggregate] = useInjectionState(
   (
@@ -261,11 +261,19 @@ const [useProvideViewAggregate, useViewAggregate] = useInjectionState(
     const hasFooterAggregations = () =>
       Object.values(gridViewCols.value).some((col) => col.aggregation && col.aggregation !== CommonAggregations.None)
 
-    // A peer's row events arrive in bursts; one footer reload covers them.
-    // A peer's row events arrive in bursts, and on every client at once: one reload per burst, spread per client.
-    const peerJitterMs = Math.random() * 1500
-    const reloadAggregateForPeers = useDebounceFn(() => loadViewAggregate(undefined, { silent: true }), 1000 + peerJitterMs, {
-      maxWait: 5000 + peerJitterMs,
+    // A peer's row events arrive in bursts, and on every client at once: one reload per burst, spread
+    // per client, rate limited like the grid's rows and held while the tab is hidden.
+    const documentVisibility = useDocumentVisibility()
+
+    const peerAggregate = createPeerRefreshLimiter(() => loadViewAggregate(undefined, { silent: true }), {
+      wait: 1000,
+      maxWait: 5000,
+      jitter: Math.random() * 1500,
+      isHidden: () => documentVisibility.value === 'hidden',
+    })
+
+    watch(documentVisibility, (visibility) => {
+      if (visibility === 'visible') peerAggregate.resume()
     })
 
     const peerChangeAffectsAggregates = (changedFields?: string[]) =>
@@ -286,13 +294,14 @@ const [useProvideViewAggregate, useViewAggregate] = useInjectionState(
       if (event !== SmartsheetStoreEvents.AGGREGATION_RELOAD) return
       if (!payload?.peer) return loadViewAggregate()
       if (payload.tableId === meta.value?.id && hasFooterAggregations() && peerChangeAffectsAggregates(payload.changedFields))
-        reloadAggregateForPeers()
+        peerAggregate.request()
     }
     $eventBus.smartsheetStoreEventBus.on(aggregationReloadListener)
 
     onBeforeUnmount(() => {
       reloadAggregate?.off(reloadAggregateListener)
       $eventBus.smartsheetStoreEventBus.off(aggregationReloadListener)
+      peerAggregate.cancel()
     })
 
     return {

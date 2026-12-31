@@ -48,6 +48,8 @@ const isSurveyForm = inject(IsSurveyFormInj, ref(false))
 
 const isExpandedForm = inject(IsExpandedFormOpenInj, ref(false))
 
+const { isRtl } = useRtl()
+
 const isDateInvalid = ref(false)
 
 const datePickerRef = ref<HTMLInputElement>()
@@ -115,6 +117,17 @@ const localState = computed({
 })
 
 const savingValue = ref()
+
+// Cleared from outside: the same value can be entered again
+watch(
+  () => modelValue,
+  (value) => {
+    if (value) return
+    savingValue.value = null
+    // Leaving the field would save it again
+    tempDate.value = undefined
+  },
+)
 
 function saveChanges(val?: dayjs.Dayjs) {
   if (!val) {
@@ -275,6 +288,12 @@ const clickHandler = () => {
   cellClickHandler()
 }
 
+/** Escape drops what was typed; blur and unmount would save it otherwise. */
+function cancelTyping(e: KeyboardEvent) {
+  ;(e.target as HTMLInputElement).value = localState.value?.format(dateFormat.value) ?? ''
+  tempDate.value = localState.value
+}
+
 const handleKeydown = (e: KeyboardEvent, _open?: boolean) => {
   if (e.key !== 'Enter' && e.key !== 'Tab') {
     e.stopPropagation()
@@ -303,6 +322,7 @@ const handleKeydown = (e: KeyboardEvent, _open?: boolean) => {
       }
       return
     case 'Escape':
+      cancelTyping(e)
       if (canvasSelectCell) {
         canvasSelectCell.trigger()
         return
@@ -404,6 +424,8 @@ onMounted(() => {
 <template>
   <NcDropdown
     :visible="isOpen"
+    :align="isExpandedForm ? { offset: [isRtl ? 4 : -4, 11] } : undefined"
+    :placement="isExpandedForm && isRtl ? 'bottomRight' : 'bottomLeft'"
     :auto-close="false"
     :trigger="['click']"
     class="nc-cell-field"
@@ -422,7 +444,7 @@ onMounted(() => {
         type="text"
         :value="localState?.format(dateFormat) ?? ''"
         :placeholder="placeholder"
-        class="nc-date-input border-none outline-none !text-current bg-transparent !focus:(border-none outline-none ring-transparent)"
+        class="nc-date-input border-none outline-none !text-current bg-transparent focus:!border-none focus:!outline-none focus:!ring-transparent"
         :readonly="readOnly || !!isMobileMode"
         @blur="onBlur"
         @focus="onFocus"
@@ -439,7 +461,7 @@ onMounted(() => {
       <GeneralIcon
         v-if="localState && !readOnly"
         icon="closeCircle"
-        class="nc-clear-date-icon nc-action-icon absolute right-0 top-[50%] transform -translate-y-1/2 invisible cursor-pointer"
+        class="nc-clear-date-icon nc-action-icon absolute right-0 rtl:right-auto rtl:left-0 top-[50%] transform -translate-y-1/2 invisible cursor-pointer"
         @click.stop="handleSelectDate()"
       />
     </div>

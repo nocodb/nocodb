@@ -415,6 +415,13 @@ watch(expandedFormDlg, () => {
   childrenListOffsetCount.value = 0
 })
 
+watch(
+  () => childrenListPagination.query,
+  () => {
+    if (scrollContainerRef.value) scrollContainerRef.value.scrollTop = 0
+  },
+)
+
 /*
    to render same number of skeleton as the number of cards
    displayed
@@ -651,7 +658,7 @@ const { handleSearchKeydown: handleKeyDown } = useLTARListKeyNav({
             @update-filter-value="childrenListPagination.query = $event"
             @click.stop
           />
-          <a-input
+          <NcInput
             v-else
             ref="filterQueryRef"
             v-model:value="childrenListPagination.query"
@@ -668,7 +675,7 @@ const { handleSearchKeydown: handleKeyDown } = useLTARListKeyNav({
             <template #prefix>
               <GeneralIcon icon="search" class="nc-search-icon mr-2 h-4 w-4 text-nc-content-gray-muted" />
             </template>
-          </a-input>
+          </NcInput>
         </div>
         <LazyVirtualCellComponentsHeader
           data-testid="nc-link-count-info"
@@ -687,12 +694,12 @@ const { handleSearchKeydown: handleKeyDown } = useLTARListKeyNav({
               class="flex flex-row gap-3 px-3 py-2 transition-all relative border-b-1 border-nc-border-gray-medium hover:bg-nc-bg-gray-extralight"
             >
               <div class="flex items-center">
-                <a-skeleton-image class="!h-11 !w-11 !rounded-md overflow-hidden children:(!h-full !w-full)" />
+                <NcSkeletonImage class="!h-11 !w-11 !rounded-md overflow-hidden *:!h-full *:!w-full" />
               </div>
               <div class="flex flex-col gap-2 flex-grow justify-center">
-                <a-skeleton-input active class="h-4 !w-48 !rounded-md overflow-hidden" size="small" />
+                <NcSkeletonInput active class="h-4 !w-48 !rounded-md overflow-hidden" size="small" />
                 <div class="flex flex-row gap-6 w-10/12">
-                  <a-skeleton-input
+                  <NcSkeletonInput
                     v-for="idx of [1, 2, 3]"
                     :key="idx"
                     active
@@ -778,10 +785,10 @@ const { handleSearchKeydown: handleKeyDown } = useLTARListKeyNav({
                 class="flex flex-row gap-3 px-3 py-2 transition-all relative border-b-1 border-nc-border-gray-medium"
               >
                 <div class="flex items-center">
-                  <a-skeleton-image class="!h-11 !w-11 !rounded-md overflow-hidden children:(!h-full !w-full)" />
+                  <NcSkeletonImage class="!h-11 !w-11 !rounded-md overflow-hidden *:!h-full *:!w-full" />
                 </div>
                 <div class="flex flex-col gap-2 flex-grow justify-center">
-                  <a-skeleton-input active class="h-4 !w-48 !rounded-md overflow-hidden" size="small" />
+                  <NcSkeletonInput active class="h-4 !w-48 !rounded-md overflow-hidden" size="small" />
                 </div>
               </div>
               <!-- Actual ListItem for loaded rows -->
@@ -858,7 +865,7 @@ const { handleSearchKeydown: handleKeyDown } = useLTARListKeyNav({
               <NcButton
                 v-e="['c:row-expand:open']"
                 size="small"
-                class="!hover:(bg-nc-bg-default text-nc-content-brand) !h-7 !text-small"
+                class="hover:!bg-nc-bg-default hover:!text-nc-content-brand !h-7 !text-small"
                 type="secondary"
                 data-testid="nc-child-list-button-new-record"
                 :disabled="!isAllowed"
@@ -879,13 +886,13 @@ const { handleSearchKeydown: handleKeyDown } = useLTARListKeyNav({
             "
             v-e="['c:links:link']"
             data-testid="nc-child-list-button-link-to"
-            class="!hover:(bg-nc-bg-default text-nc-content-brand) !h-7 !text-small"
+            class="hover:!bg-nc-bg-default hover:!text-nc-content-brand !h-7 !text-small"
             size="small"
             type="secondary"
             @click="emit('attachRecord')"
           >
             <div class="flex items-center gap-1">
-              <GeneralIcon icon="link2" class="!xs:hidden h-4 w-4" />
+              <GeneralIcon icon="link2" class="xs:!hidden h-4 w-4" />
               {{ isMobileMode ? $t('title.linkMore') : $t('title.linkMoreRecords') }}
             </div>
           </NcButton>
@@ -894,7 +901,7 @@ const { handleSearchKeydown: handleKeyDown } = useLTARListKeyNav({
             <NcButton
               v-e="['c:link:records:table:open']"
               data-testid="nc-child-list-button-view-in-table"
-              class="!hover:(bg-nc-bg-default text-nc-content-brand) !h-7 !w-7 !min-w-7"
+              class="hover:!bg-nc-bg-default hover:!text-nc-content-brand !h-7 !w-7 !min-w-7"
               size="small"
               type="secondary"
               icon-only
@@ -939,7 +946,7 @@ const { handleSearchKeydown: handleKeyDown } = useLTARListKeyNav({
         :blueprint-parent-table-id="isBlueprintMode ? meta?.id : undefined"
         :link-on-parent-save="isBlueprintMode"
         :breadcrumbs="isBlueprintMode ? [...parentBreadcrumbs, meta?.title || ''] : undefined"
-        :new-record-submit-btn-text="!isNewRecord ? undefined : isBlueprintMode ? 'Save Record' : 'Create & Link'"
+        :new-record-submit-btn-text="!isNewRecord ? undefined : isBlueprintMode ? 'Save record' : 'Create & link'"
         :new-record-header="
           isBlueprintMode
             ? `New ${relatedTableMeta?.title} Record`

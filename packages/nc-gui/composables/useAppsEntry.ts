@@ -11,8 +11,6 @@ export const useAppsEntry = createSharedComposable(() => {
     isAppBuilder: computed(() => false),
     areRolesLoaded: computed(() => false),
     hidesAppsSidebar: computed(() => false),
-    appsHomeRoute: (_baseId: string, _workspaceId?: string) => undefined,
-    openAppsHome: async (_params: { baseId: string; workspaceId?: string; replace?: boolean }) => {},
     launchApp: (_params: {
       baseId: string
       workspaceId?: string

@@ -135,7 +135,7 @@ onMounted(async () => {
 
 <template>
   <div v-if="isLoading" class="flex flex-row w-full justify-center items-center h-52">
-    <a-spin size="large" />
+    <GeneralLoader size="xlarge" />
   </div>
 
   <template v-else>
@@ -162,7 +162,7 @@ onMounted(async () => {
         </div>
       </div>
 
-      <a-form ref="formRef" v-bind="plugin?.formDetails.array ? {} : layout" :model="pluginFormData" class="mx-4 mt-3">
+      <NcForm ref="formRef" v-bind="plugin?.formDetails.array ? {} : layout" :model="pluginFormData">
         <!-- Form with multiple entry -->
         <div v-if="plugin.formDetails.array" class="flex flex-row justify-center">
           <table>
@@ -179,30 +179,30 @@ onMounted(async () => {
             <tbody>
               <tr v-for="(itemRow, itemIndex) in plugin.parsedInput" :key="itemIndex">
                 <td v-for="(columnData, columnIndex) in plugin.formDetails.items" :key="columnIndex" class="px-2">
-                  <a-form-item
-                    class="relative mb-3"
+                  <NcFormItem
+                    class="relative"
                     :name="[`${itemIndex}`, columnData.key]"
                     :rules="[{ required: columnData.required, message: `${columnData.label} is required` }]"
                   >
-                    <a-input-password
+                    <NcInputPassword
                       v-if="columnData.type === 'Password'"
                       v-model:value="itemRow[columnData.key]"
                       :placeholder="columnData.placeholder"
                     />
 
-                    <a-textarea
+                    <NcTextarea
                       v-else-if="columnData.type === 'LongText'"
                       v-model:value="itemRow[columnData.key]"
                       :placeholder="columnData.placeholder"
                     />
 
-                    <a-switch
+                    <NcSwitch
                       v-else-if="columnData.type === 'Checkbox'"
-                      v-model:value="itemRow[columnData.key]"
+                      v-model:checked="itemRow[columnData.key]"
                       :placeholder="columnData.placeholder"
                     />
 
-                    <a-input v-else v-model:value="itemRow[columnData.key]" :placeholder="columnData.placeholder" />
+                    <NcInput v-else v-model:value="itemRow[columnData.key]" :placeholder="columnData.placeholder" />
 
                     <div
                       v-if="itemIndex !== 0 && columnIndex === plugin.formDetails.items.length - 1"
@@ -214,7 +214,7 @@ onMounted(async () => {
                         @click="deleteFormRow(itemIndex)"
                       />
                     </div>
-                  </a-form-item>
+                  </NcFormItem>
                 </td>
               </tr>
             </tbody>
@@ -235,33 +235,33 @@ onMounted(async () => {
 
         <!-- Form with only one entry -->
         <template v-else>
-          <a-form-item
+          <NcFormItem
             v-for="(columnData, i) in plugin.formDetails.items"
             :key="i"
             :label="columnData.label"
             :name="columnData.key"
             :rules="[{ required: columnData.required, message: `${columnData.label} is required` }]"
           >
-            <a-input-password
+            <NcInputPassword
               v-if="columnData.type === 'Password'"
               v-model:value="pluginFormData[columnData.key]"
               :placeholder="columnData.placeholder"
             />
 
-            <a-textarea
+            <NcTextarea
               v-else-if="columnData.type === 'LongText'"
               v-model:value="pluginFormData[columnData.key]"
               :placeholder="columnData.placeholder"
             />
 
-            <a-switch
+            <NcSwitch
               v-else-if="columnData.type === 'Checkbox'"
               v-model:checked="pluginFormData[columnData.key]"
               :placeholder="columnData.placeholder"
             />
 
-            <a-input v-else v-model:value="pluginFormData[columnData.key]" :placeholder="columnData.placeholder" />
-          </a-form-item>
+            <NcInput v-else v-model:value="pluginFormData[columnData.key]" :placeholder="columnData.placeholder" />
+          </NcFormItem>
         </template>
 
         <div class="flex flex-row space-x-4 justify-center mt-4">
@@ -278,7 +278,7 @@ onMounted(async () => {
             {{ action.label }}
           </NcButton>
         </div>
-      </a-form>
+      </NcForm>
     </div>
   </template>
 </template>

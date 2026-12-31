@@ -33,7 +33,7 @@ watch(
 <template>
   <div class="flex flex-col h-full">
     <NcTabs v-model:active-key="activeTab" class="nc-data-permissions-tabs">
-      <a-tab-pane key="tables" class="!h-full">
+      <NcTabPane key="tables" class="!h-full">
         <template #tab>
           <div v-e="['c:settings:base:permissions:tables']" class="flex gap-2 items-center">
             <GeneralIcon icon="ncLock" class="h-4 w-4" />
@@ -53,9 +53,9 @@ watch(
           :base-id="baseId"
           :active="activeTab === 'tables'"
         />
-      </a-tab-pane>
+      </NcTabPane>
 
-      <a-tab-pane key="docs" class="!h-full">
+      <NcTabPane key="docs" class="!h-full">
         <template #tab>
           <div v-e="['c:settings:base:permissions:docs']" class="flex gap-2 items-center">
             <GeneralIcon icon="ncFileText" class="h-4 w-4" />
@@ -75,7 +75,7 @@ watch(
           :base-id="baseId"
           :active="activeTab === 'docs'"
         />
-      </a-tab-pane>
+      </NcTabPane>
     </NcTabs>
   </div>
 </template>
@@ -92,7 +92,7 @@ watch(
     @apply nc-shell-gutter-inset mb-3;
   }
 
-  // ant's content block does not stretch on its own; without this the panes
+  // The content block does not stretch on its own; without this the panes
   // have no definite height, so nothing inside them can cap or scroll.
   :deep(.ant-tabs-content-holder) {
     @apply flex-1 min-h-0 overflow-hidden;

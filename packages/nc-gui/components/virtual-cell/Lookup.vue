@@ -633,7 +633,7 @@ const attachmentUrl = computed(() => getPossibleAttachmentSrc(arrValue.value[0])
                 }"
               >
                 <div
-                  class="flex gap-1.5 w-full h-full"
+                  class="flex gap-1 w-full h-full"
                   :class="{
                     'flex-wrap': rowHeight !== 1 && !isAttachment(lookupColumn),
                     '!overflow-hidden nc-cell-lookup-scroll': rowHeight === 1 || isAttachment(lookupColumn),
@@ -647,8 +647,8 @@ const attachmentUrl = computed(() => getPossibleAttachmentSrc(arrValue.value[0])
                     :key="i"
                     class="flex-none"
                     :class="{
-                      'bg-nc-bg-default rounded-full': !isAttachment(lookupColumn),
-                      'border-nc-border-gray-medium rounded border-1 max-w-full': ![
+                      'bg-nc-bg-default rounded-md': !isAttachment(lookupColumn),
+                      'nc-lookup-chip px-[3px] border-nc-border-gray-medium border-1 max-w-full': ![
                         UITypes.Attachment,
                         UITypes.MultiSelect,
                         UITypes.SingleSelect,
@@ -687,10 +687,10 @@ const attachmentUrl = computed(() => getPossibleAttachmentSrc(arrValue.value[0])
                     />
                   </div>
                 </div>
-                <div v-if="showEditNonEditableFieldWarning" class="text-left text-wrap mt-2 text-[#e65100] text-xs">
+                <div v-if="showEditNonEditableFieldWarning" class="text-left text-wrap mt-2 text-nc-content-orange-dark text-xs">
                   {{ $t('msg.info.computedFieldEditWarning') }}
                 </div>
-                <div v-if="showClearNonEditableFieldWarning" class="text-left text-wrap mt-2 text-[#e65100] text-xs">
+                <div v-if="showClearNonEditableFieldWarning" class="text-left text-wrap mt-2 text-nc-content-orange-dark text-xs">
                   {{ $t('msg.info.computedFieldDeleteWarning') }}
                 </div>
               </div>
@@ -712,13 +712,16 @@ const attachmentUrl = computed(() => getPossibleAttachmentSrc(arrValue.value[0])
         tabindex="0"
         @keydown.esc="dropdownVisible = false"
       >
-        <a-input v-if="isSearchable" v-model:value="search" :placeholder="$t('general.search')" class="lookup-search-input">
+        <NcInput v-if="isSearchable" v-model:value="search" :placeholder="$t('general.search')" class="lookup-search-input">
           <template #prefix>
             <GeneralIcon icon="search" class="text-nc-content-gray-muted" />
           </template>
-        </a-input>
-        <div class="flex flex-wrap gap-2 items-start overflow-y-auto px-3 py-2" @click.capture="closeOnRecordChipClick">
-          <div v-if="search && !filteredArrValues.length" class="px-2 text-gray-500 flex flex-col items-center gap-6 text-center">
+        </NcInput>
+        <div class="flex flex-wrap gap-1 items-start overflow-y-auto px-3 py-2" @click.capture="closeOnRecordChipClick">
+          <div
+            v-if="search && !filteredArrValues.length"
+            class="px-2 text-nc-content-gray-muted flex flex-col items-center gap-6 text-center"
+          >
             <img
               src="~assets/img/placeholder/no-search-result-found.png"
               class="!w-[164px] flex-none"
@@ -773,8 +776,8 @@ const attachmentUrl = computed(() => getPossibleAttachmentSrc(arrValue.value[0])
                 :key="i"
                 class="flex-none"
                 :class="{
-                  'bg-nc-bg-default rounded-full': !isAttachment(lookupColumn),
-                  'border-nc-border-gray-medium rounded border-1 max-w-full': ![
+                  'bg-nc-bg-default rounded-md': !isAttachment(lookupColumn),
+                  'nc-lookup-chip px-[3px] border-nc-border-gray-medium border-1 max-w-full': ![
                     UITypes.Attachment,
                     UITypes.MultiSelect,
                     UITypes.SingleSelect,
@@ -833,6 +836,13 @@ const attachmentUrl = computed(() => getPossibleAttachmentSrc(arrValue.value[0])
     @apply bg-nc-bg-gray-medium;
   }
 }
+// Same text color as the chips the grid draws.
+.nc-lookup-chip,
+.nc-lookup-chip .nc-cell,
+.nc-lookup-chip .nc-cell-field {
+  @apply !text-nc-content-gray-subtle;
+}
+
 .nc-lookup-cell .nc-text-area-clamped-text {
   @apply !mr-1;
 }
@@ -848,7 +858,7 @@ const attachmentUrl = computed(() => getPossibleAttachmentSrc(arrValue.value[0])
   }
 
   .nc-cell-checkbox {
-    @apply children:pl-0;
+    @apply *:pl-0;
     & > div {
       @apply !h-auto;
     }
@@ -861,7 +871,7 @@ const attachmentUrl = computed(() => getPossibleAttachmentSrc(arrValue.value[0])
   }
 
   .nc-attachment-image {
-    @apply !hover:cursor-pointer;
+    @apply hover:!cursor-pointer;
   }
 }
 .lookup-dropdown {
@@ -872,7 +882,7 @@ const attachmentUrl = computed(() => getPossibleAttachmentSrc(arrValue.value[0])
     // order matters hence using vanilla css
     border: none;
     border-bottom: 1px solid;
-    @apply !shadow-none px-3 py-[6.5px] rounded-[14px_14px_0_0] !border-nc-border-gray-medium;
+    @apply !shadow-none !px-3 !py-[6.5px] !rounded-[14px_14px_0_0] !border-nc-border-gray-medium;
     input::placeholder {
       @apply !text-nc-content-gray-muted;
     }
@@ -886,7 +896,7 @@ const attachmentUrl = computed(() => getPossibleAttachmentSrc(arrValue.value[0])
       @apply !h-auto justify-start pr-6;
 
       .nc-attachment-image {
-        @apply !hover:cursor-pointer;
+        @apply hover:!cursor-pointer;
       }
     }
   }

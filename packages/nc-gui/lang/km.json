@@ -787,7 +787,8 @@
     "uploading": "កំពុងផ្ទុកឡើង",
     "countAll": "រាប់ទាំងអស់",
     "config": "ការកំណត់រចនាសម្ព័ន្ធ",
-    "dismiss": "បិទ"
+    "dismiss": "បិទ",
+    "reconnect": "ភ្ជាប់ឡើងវិញ"
   },
   "objects": {
     "script": "ស្គ្រីប",
@@ -1471,7 +1472,7 @@
     "quickImportNocoDB": "នាំចូលពី NocoDB",
     "quickImportCSV": "Import CSV",
     "quickImportExcel": "Import Excel",
-    "quickImportJSON": "Import Json",
+    "quickImportJSON": "Import JSON",
     "comingSoon": "កំពុងនឹងមកឆាប់ៗ",
     "advancedSettings": "ការកំណត់ ជំពូក",
     "keyboardShortcut": "ផ្លូវក្រោមក្តារចុច",
@@ -2108,7 +2109,7 @@
     "editFieldDescription": "កែសម្រួលសេចក្តីពិពណ៌នាវាល",
     "convertToNewLink": "Upgrade field",
     "urlFormula": "រូបមន្ត URL",
-    "visibilityCondition": "Visibility condition",
+    "visibilityCondition": "បង្ហាញតែពេលលក្ខខណ្ឌត្រូវគ្នា",
     "selectIcon": "គ្មាន",
     "selectAWebhook": "--ជ្រើសរើស webhook មួយ--",
     "selectAScript": "-- ជ្រើសរើសស្គ្រីប --",
@@ -2349,8 +2350,8 @@
     "defaultNumberPercent": "ចំនួនលំនាំដើម (%)",
     "dateFormat": "ទម្រង់កាលបរិច្ឆេទ",
     "timeFormat": "ទម្រង់ម៉ោង",
-    "singularLabel": "ស្លាកតែមួយ",
-    "pluralLabel": "ស្លាកច្រើន",
+    "singularLabel": "ស្លាកឯកវចនៈ",
+    "pluralLabel": "ស្លាកពហុវចនៈ",
     "selectDateField": "ជ្រើសវិសាលភាពកាលបរិច្ឆេទ",
     "endDateField": "វាលកាលបរិច្ឆេទបញ្ចប់",
     "optional": "(ជាជម្រើស)",
@@ -2499,7 +2500,7 @@
     "csv": "CSV",
     "csvFile": "ឯកសារ CSV",
     "json": "JSON",
-    "jsonCapitalized": "Json",
+    "jsonCapitalized": "JSON",
     "jsonFile": "ឯកសារ JSON",
     "excel": "Excel",
     "microsoftExcel": "Microsoft Excel",
@@ -2510,7 +2511,7 @@
     "created": "បានបង្កើតឡើង",
     "addOption": "បន្ថែមជម្រើស",
     "colorCodeOptions": "Color-code options",
-    "alphabetize": "Alphabetize",
+    "alphabetize": "តម្រៀបពី A ទៅ Z",
     "interfaceColor": "ពណ៌ផ្ទាំងប្រើប្រាស់",
     "qrCodeValueTooLong": "តួអក្សរច្រើនពេក សម្រាប់ កូដ QR",
     "barcodeValueTooLong": "តួអក្សរច្រើនពេកសម្រាប់បាកូដ",
@@ -2612,9 +2613,9 @@
     "limitOptions": "ដាក់ការរឹតត្បិត",
     "limitOptionsSubtext": "កំណត់គំលានជម្រើសដែលអាចមើលឃើញអោយអ្នកប្រើប្រាស់ដោយជ្រើសរើសជម្រើសដែលអាចប្រើបាន",
     "clearSelection": "សម្អាតការជ្រើសរើស",
-    "displayAsProgress": "បង្ហាញ​ជា​ការរីកចម្រើន",
+    "displayAsProgress": "បង្ហាញជារបារវឌ្ឍនភាព",
     "relationType": "ប្រភេទ​ទំនាក់ទំនង",
-    "separator": "Thousands and decimal separators",
+    "separator": "សញ្ញាបំបែក",
     "separatorLocale": "Locale",
     "separatorNonePeriod": "None and period",
     "separatorNoneComma": "None and comma",
@@ -2675,7 +2676,7 @@
     "enterJson": "បញ្ចូល JSON",
     "airtableBase": "Base Airtable",
     "useSameTimezoneForAllMembers": "ប្រើតំបន់ពេលវេលាដូចគ្នាសម្រាប់សមាជិកទាំងអស់",
-    "displayTimezone": "បង្ហាញតំបន់ពេល",
+    "displayTimezone": "បង្ហាញអក្សរកាត់នៃល្វែងម៉ោង",
     "upgradePlan": "អាប់ក្រេដផែនការ",
     "contactSales": "ទាក់ទងฝ่ายขาย",
     "requestToContactSales": "Request to Contact Sales",
@@ -2792,8 +2793,8 @@
     "allDay": "ពេញមួយថ្ងៃ",
     "andCountMore": "និង {count} ទៀត",
     "addIntegration": "បន្ថែមការភ្ជាប់",
-    "advancedLink": "តំណកម្រិតខ្ពស់",
-    "allowAddingMultipleUsers": "អនុញ្ញាតឱ្យបន្ថែមអ្នកប្រើច្រើននាក់",
+    "advancedLink": "តំណភ្ជាប់កម្រិតខ្ពស់",
+    "allowAddingMultipleUsers": "អនុញ្ញាតអ្នកប្រើច្រើននាក់",
     "addAiIntegration": "បន្ថែមការភ្ជាប់ AI",
     "addValidation": "បន្ថែមការផ្ទៀងផ្ទាត់",
     "allActivity": "សកម្មភាពទាំងអស់",
@@ -3010,7 +3011,9 @@
       "noChangesToField": "គ្មានការផ្លាស់ប្ដូរក្នុង {field} ទេ",
       "noRecentChangesToField": "គ្មានការផ្លាស់ប្ដូរថ្មីៗក្នុង {field} ទេ",
       "mayHaveOlderChanges": "អាចមានរបស់ចាស់ជាងនេះ។ {link}",
-      "showingRecentChanges": "បង្ហាញតែការផ្លាស់ប្ដូរថ្មីៗប៉ុណ្ណោះ។ {link}"
+      "showingRecentChanges": "បង្ហាញតែការផ្លាស់ប្ដូរថ្មីៗប៉ុណ្ណោះ។ {link}",
+      "viaMcpClient": "តាមរយៈ {client}",
+      "viaMcp": "តាមរយៈ MCP"
     },
     "appIsReady": "{app} រួចរាល់ហើយ",
     "appBuilding": "កំពុងស្ថាបនា…",
@@ -3019,7 +3022,6 @@
     "appBuildFailed": "ការស្ថាបនាបរាជ័យ",
     "appOpening": "កំពុងបើកកម្មវិធី…",
     "appNotPublishedYet": "កម្មវិធីនេះមិនទាន់អាចប្រើបានទេ។ សូមត្រឡប់មកវិញពេលវាត្រូវបានផ្សាយ។",
-    "appTheme": "រូបរាង",
     "appAssistant": "ការជជែកក្នុងកម្មវិធី",
     "appAssistantHint": "ការជជែកជាមួយ AI នៅក្នុងកម្មវិធីដែលអ្នកបានផ្សាយ សម្រាប់អ្នកដែលប្រើវា។",
     "appAssistantEnable": "បើកការជជែក",
@@ -3046,7 +3048,6 @@
     "appCustomDomain": "ដែនផ្ទាល់ខ្លួន",
     "appCustomDomainHint": "ផ្ដល់កម្មវិធីនេះនៅលើដែនដែលអ្នកជាម្ចាស់ ដូចជា app.example.com។ អាសយដ្ឋានលំនាំដើមនៅតែដំណើរការ។",
     "appLiveAt": "ដំណើរការនៅ",
-    "appliesInstantly": "ចូលជាធរមានភ្លាមៗ",
     "appViewingAs": "កំពុងមើលក្នុងនាម",
     "appVersionsEmptyHint": "ផ្សាយកម្មវិធីនេះ ដើម្បីបង្កើតកំណែដំបូងរបស់វា។",
     "appVersionsHint": "គ្រប់កំណែដែលបានផ្សាយនៃកម្មវិធីនេះ។ ស្ដារឡើងវិញពេលណាក៏បាន។",
@@ -3691,7 +3692,7 @@
     "interfacePrintPage": "បោះពុម្ពទំព័រនេះ",
     "linkValueDelimiter": "សញ្ញាបំបែក",
     "jumpToSelected": "លោតទៅអ្វីដែលបានជ្រើស",
-    "largeNumberAbbreviation": "អក្សរកាត់លេខធំ",
+    "largeNumberAbbreviation": "អក្សរកាត់",
     "licenseLoadFailed": "យើងមិនអាចផ្ទុកអាជ្ញាបណ្ណនេះបានទេ។ សូមពិនិត្យការតភ្ជាប់ ហើយព្យាយាមម្តងទៀត។",
     "inviteAs": "ពួកគេចូលរួមក្នុងតួនាទី",
     "invoiceUpdate": "ការផ្លាស់ប្តូរវិក្កយបត្រ",
@@ -3822,7 +3823,7 @@
     "newInterface": "ចំណុចប្រទាក់ថ្មី",
     "newPage": "ទំព័រថ្មី",
     "nLevels": "{n} កម្រិត",
-    "nameYourInterface": "ដាក់ឈ្មោះឲ្យកម្មវិធីរបស់អ្នក",
+    "nameYourInterface": "ផ្តល់ឈ្មោះ និងរូបរាងដល់កម្មវិធីរបស់អ្នក",
     "nMore": "+{count} ទៀត",
     "notifyMeOnlyForMentions": "ជូនដំណឹងខ្ញុំតែសម្រាប់ការលើកឡើង {'@'} ប៉ុណ្ណោះ",
     "notifyMeAboutAllComments": "ជូនដំណឹងខ្ញុំអំពីមតិយោបល់ទាំងអស់",
@@ -3892,26 +3893,19 @@
     "onboarding": {
       "placeholder": "ឧ. ប្រព័ន្ធ CRM សម្រាប់តាមដានអតិថិជនសក្ដានុពល កិច្ចព្រមព្រៀង និងទំនាក់ទំនងរបស់ភ្នាក់ងារខ្ញុំ",
       "creating": "កំពុងបង្កើត…",
-      "buildingTitle": "កំពុងបង្កើតគម្រោងរបស់អ្នក…",
-      "readySubtitle": "តារាង ទិដ្ឋភាព និងកម្មវិធីមួយដែលដំណើរការ។",
       "readyOpen": "បើកគម្រោងរបស់អ្នក",
       "readyOpenApp": "បើកកម្មវិធីរបស់អ្នក",
       "buildFailed": "មិនអាចបញ្ចប់ការបង្កើតគម្រោងរបស់អ្នកបានទេ។",
       "openBaseToChat": "បើកគម្រោងរបស់អ្នក ដើម្បីបន្តការជជែក",
       "placeholderWebsite": "ឧ. ទំព័រណែនាំសម្រាប់ហាងនំរបស់ខ្ញុំ ជាមួយម៉ឺនុយ និងទម្រង់បញ្ជាទិញ",
-      "readySubtitleWebsite": "ទំព័រ ខ្លឹមសារ និងគេហទំព័រមួយដែលរួចរាល់សម្រាប់ចែករំលែក។",
       "readyOpenWebsite": "បើកគេហទំព័ររបស់អ្នក",
       "placeholderTable": "ឧ. ស្តុកនៅឃ្លាំងបីកន្លែង ជាមួយអ្នកផ្គត់ផ្គង់ និងកម្រិតកម្ម៉ង់ឡើងវិញ",
-      "readySubtitleTable": "តារាង វាល និងទិដ្ឋភាព រួចរាល់សម្រាប់ប្រើ។",
       "readyOpenTable": "បើកទិន្នន័យរបស់អ្នក",
       "placeholderForm": "ឧ. ទម្រង់ចុះឈ្មោះសម្រាប់សិក្ខាសាលារបស់ខ្ញុំ៖ ឈ្មោះ អ៊ីមែល វគ្គ និងតម្រូវការអាហារ",
-      "readySubtitleForm": "ទម្រង់មួយដែលរួចរាល់សម្រាប់ចែករំលែក និងតារាងមួយសម្រាប់ចម្លើយ។",
       "readyOpenForm": "បើកទម្រង់របស់អ្នក",
       "placeholderInterfaces": "ឧ. ដំណើរការជ្រើសរើសបុគ្គលិក ជាមួយផ្ទាំងគ្រប់គ្រងមុខតំណែងទំនេរ និងទំព័រមួយសម្រាប់បេក្ខជនម្នាក់",
-      "readySubtitleInterfaces": "តារាង ទិដ្ឋភាព និងចំណុចប្រទាក់ រួចរាល់សម្រាប់ប្រើ។",
-      "readyOpenInterfaces": "បើកចំណុចប្រទាក់របស់អ្នក",
+      "readyOpenInterfaces": "បើកផ្ទាំងគ្រប់គ្រងរបស់អ្នក",
       "placeholderWorkflow": "ឧ. ពេលកិច្ចព្រមព្រៀងណាមួយស្ងាត់អស់ ១៤ ថ្ងៃ សូមរំលឹកអ្នកទទួលបន្ទុកនៅលើ Slack",
-      "readySubtitleWorkflow": "ស្វ័យប្រវត្តិកម្មមួយដែលកំពុងដំណើរការ និងតារាងដែលវាដំណើរការលើ។",
       "readyOpenWorkflow": "បើកលំហូរការងាររបស់អ្នក",
       "homeHeadline": "ថ្ងៃនេះអ្នកចង់",
       "homeHeadlineAccent": "ស្ថាបនាអ្វី?",
@@ -3929,8 +3923,7 @@
       "starterEvents": "អ្នករៀបចំព្រឹត្តិការណ៍",
       "starterEventsPrompt": "បង្កើតមូលដ្ឋានទិន្នន័យរៀបចំព្រឹត្តិការណ៍ ដែលមានព្រឹត្តិការណ៍ អ្នកចូលរួម ទីកន្លែង និងទិដ្ឋភាពប្រតិទិន។",
       "starterEventsDesc": "ព្រឹត្តិការណ៍ អ្នកចូលរួម និងទីកន្លែង ជាមួយទិដ្ឋភាពប្រតិទិន",
-      "readyTitle": "{name} របស់អ្នករួចរាល់ហើយ",
-      "skip": "ទៅកាន់គម្រោងរបស់អ្នកដោយផ្ទាល់",
+      "readyTitle": "{name} រួចរាល់ហើយ។",
       "subtitleWebsite": "ពិពណ៌នាគេហទំព័ររបស់អ្នក ហើយយើងនឹងបង្កើតទំព័រ និងខ្លឹមសារនៅពីក្រោយពួកវា។",
       "subtitleTable": "ពិពណ៌នាទិន្នន័យរបស់អ្នក ហើយយើងនឹងរៀបចំតារាង វាល និងទិដ្ឋភាព។",
       "subtitleForm": "ពិពណ៌នាបែបបទរបស់អ្នក ហើយយើងនឹងបង្កើតវាល និងតារាងនៅពីក្រោយវា។",
@@ -3969,28 +3962,13 @@
       "tabDatabase": "មូលដ្ឋានទិន្នន័យ",
       "tabWebsite": "គេហទំព័រ",
       "tabWorkflow": "លំហូរការងារ",
-      "stepTemplate": "ចាប់ផ្ដើមពីគំរូ {name}",
-      "stepTailor": "កែសម្រួលតាមសំណើរបស់អ្នក",
-      "stepSchema": "រចនាគំរូទិន្នន័យ",
-      "stepTables": "បង្កើតតារាង",
-      "stepFields": "បន្ថែមវាល",
-      "stepViews": "រៀបចំទិដ្ឋភាព",
-      "stepInterfaces": "រៀបចំប្លង់ចំណុចប្រទាក់",
-      "stepApp": "ផ្គុំកម្មវិធី",
-      "countTables": "តារាង {count} | តារាង {count}",
-      "countFields": "វាល {count} | វាល {count}",
-      "countViews": "ទិដ្ឋភាព {count} | ទិដ្ឋភាព {count}",
       "groupBuildSuite": "ឈុតបង្កើត",
       "groupAgents": "ភ្នាក់ងារ",
-      "stepRecords": "បន្ថែមកំណត់ត្រាគំរូ",
       "countRecords": "កំណត់ត្រា {count} | កំណត់ត្រា {count}",
       "titleAgent": "តើភ្នាក់ងាររបស់អ្នកគួរធ្វើអ្វី?",
       "subtitleAgent": "សូមពណ៌នាការងារ ហើយយើងនឹងរៀបចំភ្នាក់ងារ កត្តាកេះរបស់វា និងតារាងដែលវាធ្វើការជាមួយ។",
       "placeholderAgent": "ឧ. ភ្នាក់ងារដែលវាយតម្លៃអតិថិជនសក្ដានុពលចូល និងកំណត់ការប្រជុំលើកដំបូង",
-      "readySubtitleAgent": "ការណែនាំ សិទ្ធិចូលប្រើ និងប្រអប់បញ្ចូលដំបូងរបស់វាត្រូវបានរៀបចំរួចរាល់។ បើកវាដើម្បីសាកល្បង។",
       "readyOpenAgent": "បើកភ្នាក់ងាររបស់អ្នក",
-      "stepAgent": "រៀបចំភ្នាក់ងារ",
-      "stepPlanAgent": "រៀបចំផែនការភ្នាក់ងារ",
       "starterAgentDigest": "សេចក្ដីសង្ខេបកិច្ចព្រមព្រៀងប្រចាំសប្ដាហ៍",
       "starterAgentDigestDesc": "សង្ខេបសប្ដាហ៍រៀងរាល់ថ្ងៃច័ន្ទ",
       "starterAgentDigestPrompt": "រៀងរាល់ថ្ងៃច័ន្ទ សូមសង្ខេបកិច្ចព្រមព្រៀងថ្មីៗនៃសប្ដាហ៍មុន ហើយសម្គាល់អ្វីដែលលែងមានចលនា",
@@ -4050,7 +4028,7 @@
     "people": "មនុស្ស",
     "planAndUsage": "គម្រោង និងការប្រើប្រាស់",
     "pickDateFormat": "ជ្រើសរើសទម្រង់មួយ។ ឧទាហរណ៍ប្រើកាលបរិច្ឆេទថ្ងៃនេះ",
-    "progressBarShape": "រូបរាងរបារវឌ្ឍនភាព",
+    "progressBarShape": "រាង",
     "progressShapeBar": "របារ",
     "progressShapeCircle": "រង្វង់",
     "planChange": "ការប្ដូរគម្រោង",
@@ -4662,7 +4640,9 @@
         "cancelled": "បានឈប់",
         "stoppedAppSuspended": "បានឈប់ — កម្មវិធីត្រូវបានផ្អាក",
         "stoppedWorkspaceSuspended": "បានឈប់ — កន្លែងធ្វើការត្រូវបានផ្អាក",
-        "skipped": "បានរំលង"
+        "skipped": "បានរំលង",
+        "notRun": "មិនបានដំណើរការ",
+        "notRunRecords": "មិនបានដំណើរការ ({count} កំណត់ត្រា)"
       },
       "reason": "មូលហេតុ",
       "stepResult": {
@@ -4724,7 +4704,9 @@
         "loopExit": "ពេលបញ្ចប់",
         "loopBodyHint": "ដំណើរការម្ដងសម្រាប់ធាតុនីមួយៗ",
         "loopExitHint": "ដំណើរការម្ដង បន្ទាប់ពីធាតុទាំងអស់បញ្ចប់",
-        "itemOf": "ធាតុទី {current} ក្នុងចំណោម {total}"
+        "itemOf": "ធាតុទី {current} ក្នុងចំណោម {total}",
+        "replyWith": "ឆ្លើយតប {status}",
+        "loopBodyCount": "រាល់ពេល"
       },
       "stepStatus": {
         "testedSuccessfully": "បានសាកល្បងដោយជោគជ័យ",
@@ -4879,7 +4861,28 @@
         "noRating": "គ្មានការវាយតម្លៃ",
         "stars": "{count} ផ្កាយ | {count} ផ្កាយ"
       },
-      "respondNeedsWaitingWebhook": "ឆ្លើយតបតែនៅពេលទ្រីហ្គ័រជា “នៅពេលត្រូវបានហៅដោយ Workflow ផ្សេងទៀត” ឬ “នៅពេលទទួលបាន webhook” ដែលបើក “រង់ចាំការឆ្លើយតប”។"
+      "respondNeedsWaitingWebhook": "ឆ្លើយតបតែនៅពេលទ្រីហ្គ័រជា “នៅពេលត្រូវបានហៅដោយ Workflow ផ្សេងទៀត” ឬ “នៅពេលទទួលបាន webhook” ដែលបើក “រង់ចាំការឆ្លើយតប”។",
+      "runByUser": "ដំណើរការដោយ {user}",
+      "workflowCompleted": {
+        "workflow": "លំហូរការងារ",
+        "selectWorkflow": "ជ្រើសរើសលំហូរការងារ",
+        "turnedOff": "បានបិទ",
+        "succeeds": "ជោគជ័យ",
+        "fails": "បរាជ័យ",
+        "cancelled": "ត្រូវបានបោះបង់"
+      },
+      "router": {
+        "branches": "សាខា",
+        "untitledBranch": "សាខា {n}",
+        "branchName": "ឈ្មោះសាខា",
+        "branchActions": "សកម្មភាពសាខា",
+        "addBranch": "បន្ថែមសាខា",
+        "moveUp": "ផ្លាស់ទីឡើងលើ",
+        "moveDown": "ផ្លាស់ទីចុះក្រោម",
+        "deleteBranch": "លុបសាខា",
+        "deleteBranchTitle": "លុប {title}?",
+        "otherwise": "បើមិនដូច្នេះទេ"
+      }
     },
     "xAxis": "អ័ក្ស X",
     "yAxisLeft": "អ័ក្ស Y (ឆ្វេង)",
@@ -5205,6 +5208,9 @@
           "headline": "តើភ្នាក់ងារបន្ទាប់របស់អ្នកគួរធ្វើអ្វី?",
           "subtitle": "ពិពណ៌នាអំពីភ្នាក់ងារថ្មី ឬស្នើសុំកែប្រែភ្នាក់ងារដែលអ្នកមានស្រាប់។",
           "placeholder": "ឧ. ភ្នាក់ងារជំនួយដែលស្វែងរកការបញ្ជាទិញតាមលេខរបស់វា ហើយពន្យល់ពីស្ថានភាពរបស់វា"
+        },
+        "apps": {
+          "headline": "តើអ្នកចង់បង្កើតអ្វី?"
         }
       },
       "addFile": "បន្ថែមឯកសារ",
@@ -5238,7 +5244,23 @@
       "noChats": "មិនទាន់មានការជជែក",
       "noChatsMatch": "គ្មានការជជែកណាត្រូវនឹងការស្វែងរករបស់អ្នក",
       "agentsPickToChat": "ជ្រើសរើសភ្នាក់ងារនៅខាងឆ្វេង ដើម្បីជជែកជាមួយវា។",
-      "noWorkflowsOrScripts": "មិនទាន់មានលំហូរការងារ ឬស្គ្រីបនៅឡើយ។"
+      "noWorkflowsOrScripts": "មិនទាន់មានលំហូរការងារ ឬស្គ្រីបនៅឡើយ។",
+      "appIdeasTitle": "ចាប់ផ្តើមពីគំនិតមួយ",
+      "appIdeas": {
+        "portal": {
+          "title": "វិបផតថលអតិថិជន",
+          "desc": "អតិថិជនមើលឃើញតែកំណត់ត្រារបស់ខ្លួនប៉ុណ្ណោះ"
+        },
+        "dashboard": {
+          "title": "ផ្ទាំងគ្រប់គ្រងការលក់"
+        },
+        "intake": {
+          "title": "ក្តារសំណើ"
+        },
+        "tracker": {
+          "title": "កម្មវិធីតាមដានស្តុក"
+        }
+      }
     },
     "showMoreConnections": "បង្ហាញការតភ្ជាប់ {count} បន្ថែមទៀត",
     "chooseSignInProvider": "ជ្រើសរើសអ្នកផ្ដល់សេវាដើម្បីបន្ត",
@@ -5437,7 +5459,8 @@
       "mobileHandoffUnverifiedTitle": "តំណត្រឡប់នេះមិនបានផ្ទៀងផ្ទាត់ទេ",
       "continuingWithGoogle": "កំពុងបន្តជាមួយ Google…",
       "continuingWithApple": "កំពុងបន្តជាមួយ Apple…",
-      "useAnotherMethod": "ប្រើវិធីផ្សេង"
+      "useAnotherMethod": "ប្រើវិធីផ្សេង",
+      "signingOut": "កំពុងចាកចេញ…"
     },
     "useAVault": "ប្រើឃ្លាំងសុវត្ថិភាព",
     "useAPlainValue": "បញ្ចូលតម្លៃដោយផ្ទាល់",
@@ -5624,17 +5647,25 @@
       "unpublishedChanges": "ការផ្លាស់ប្ដូរមិនទាន់ផ្សាយ",
       "recordCount": "{count} កំណត់ត្រា | {count} កំណត់ត្រា",
       "appName": "ឈ្មោះកម្មវិធី",
-      "movedTitle": "កម្មវិធីស្ថិតនៅទីនេះហើយ",
+      "movedTitle": "ចំណុចប្រទាក់ឥឡូវនេះគឺ Classic Apps",
       "movedBody": "កម្មវិធី AI និងកម្មវិធីបែបបុរាណ (ពីមុន Interfaces) ឥឡូវនេះនៅកន្លែងតែមួយ។ ចំណុចប្រទាក់ដែលអ្នកមានស្រាប់ក៏បានផ្លាស់ទីមកជាមួយដែរ។",
       "movedBodyClassicOnly": "Interfaces ឥឡូវនេះជាកម្មវិធីបែបបុរាណ ហើយស្ថិតនៅក្រោម Apps។ ចំណុចប្រទាក់ដែលអ្នកមានស្រាប់ក៏បានផ្លាស់ទីមកជាមួយដែរ។",
-      "openApps": "បើក Apps",
+      "openApps": "បើក Classic Apps",
       "wizardConnectSubtitle": "ជ្រើសតារាងដែលកម្មវិធីនេះនឹងអាន និងសរសេរ។",
       "dismiss": "មិនអើពើ",
-      "viewAllApps": "មើលកម្មវិធីទាំង {count} | មើលកម្មវិធីទាំង {count}",
       "noAppsYet": "មិនទាន់មានកម្មវិធីទេ",
       "noAppsYetSubtitle": "បង្កើតកម្មវិធីនៅលើគម្រោងណាមួយរបស់អ្នក សម្រាប់ក្រុម អតិថិជន ឬដៃគូរបស់អ្នកប្រើ។",
-      "noAppsShared": "មិនទាន់មានកម្មវិធីណាត្រូវបានចែករំលែកជាមួយអ្នកទេ",
-      "noAppsSharedSubtitle": "កម្មវិធីដែលអ្នកទទួលបានសិទ្ធិចូលនឹងបង្ហាញនៅទីនេះ។"
+      "classicHomeAiTitle": "តើក្រុមរបស់អ្នកត្រូវការអ្វី?",
+      "classicHomeOrBuild": "តើអ្នកចង់រៀបចំវាដោយខ្លួនឯងទេ?",
+      "previewByWeek": "{page} តាមសប្តាហ៍",
+      "previewFileCount": "{count} ឯកសារ | {count} ឯកសារ",
+      "previewSample": "កំណត់ត្រា {count} ដំបូង | កំណត់ត្រា {count} ដំបូង",
+      "classicHomeSampleApp": "សំណើរបស់ក្រុម",
+      "sidebarStyle": "រចនាប័ទ្មរបារចំហៀង",
+      "allIcons": "រូបតំណាងទាំងអស់",
+      "nextStep": "បន្ទាប់៖ {step}",
+      "noIconsMatch": "គ្មានរូបតំណាងណាដែលត្រូវនឹង “{query}” ទេ",
+      "pageConnectSubtitle": "ជ្រើសរើសតារាងដែលទំព័រនេះនឹងអាន និងសរសេរ។"
     },
     "createANewTeam": "បង្កើតក្រុមថ្មី",
     "factoryMachineApt": "ប្រព័ន្ធ (apt)",
@@ -5932,8 +5963,6 @@
     "workflowChangeRunAs": "ប្ដូរដំណើរការជា",
     "workflowServiceAccount": "គណនីសេវាកម្ម",
     "wsEmpty": {
-      "title": "ចាប់ផ្តើមគម្រោងដំបូងរបស់អ្នក",
-      "subtitle": "គម្រោងមួយផ្ទុកទិន្នន័យរបស់អ្នក និងកម្មវិធីដែលបង្កើតលើវា។",
       "sharedTitle": "មិនទាន់មានអ្វីត្រូវបានចែករំលែកជាមួយអ្នកនៅឡើយទេ",
       "sharedSubtitle": "គម្រោង និងកម្មវិធីដែលអ្នកត្រូវបានអញ្ជើញនឹងបង្ហាញនៅទីនេះ។"
     },
@@ -7171,7 +7200,10 @@
       "fileRenamed": "បានប្ដូរឈ្មោះ",
       "localDev": "ការអភិវឌ្ឍន៍ក្នុងម៉ាស៊ីន",
       "localDevHint": "ដំណើរការកម្មវិធីនៅលើម៉ាស៊ីនរបស់អ្នក ជាមួយទិន្នន័យ សកម្មភាព និងការភ្ជាប់របស់វានៅលើ NocoDB។",
-      "createDevToken": "បង្កើត token អភិវឌ្ឍន៍"
+      "createDevToken": "បង្កើត token អភិវឌ្ឍន៍",
+      "topbarSynced": "បានធ្វើសមកាលកម្មជាមួយ {repo}",
+      "startConnect": "ភ្ជាប់ឃ្លាំងកូដ GitHub",
+      "startHint": "តើអ្នកចូលចិត្តកម្មវិធីកែសម្រួលផ្ទាល់ខ្លួនទេ?"
     },
     "richTextEditorMode": "របៀបកម្មវិធីកែសម្រួល",
     "saveMine": "រក្សាទុករបស់ខ្ញុំ",
@@ -7314,6 +7346,228 @@
       "noStartDate": "គ្មានកាលបរិច្ឆេទចាប់ផ្ដើម",
       "noEndDate": "គ្មានកាលបរិច្ឆេទបញ្ចប់",
       "noDates": "គ្មានកាលបរិច្ឆេទ"
+    },
+    "fieldEditor": {
+      "saveField": "រក្សាទុកវាល",
+      "savingField": "កំពុងរក្សាទុកវាល",
+      "emptyValuesAllowed": "អនុញ្ញាតតម្លៃទទេ",
+      "selectAField": "ជ្រើសរើសវាលមួយ",
+      "selectAFormat": "ជ្រើសរើសទម្រង់មួយ",
+      "locale": "ការកំណត់តំបន់",
+      "currency": "រូបិយប័ណ្ណ",
+      "notifyWhenAdded": "ជូនដំណឹងដល់អ្នកប្រើនៅពេលបន្ថែម",
+      "editor": "កម្មវិធីកែសម្រួល",
+      "plainTextHelper": "អត្ថបទច្រើនបន្ទាត់ដោយគ្មានទម្រង់",
+      "richTextHelper": "ដិត បញ្ជី តំណ និងចំណងជើង រក្សាទុកជា Markdown",
+      "generateWithAi": "បង្កើតដោយ AI",
+      "noIcon": "គ្មានរូបតំណាង",
+      "buttonStyleLight": "ភ្លឺ",
+      "buttonStyleText": "អត្ថបទ",
+      "lookupField": "វាលស្វែងរក",
+      "filterRecords": "ត្រងកំណត់ត្រា",
+      "limitRecords": "កំណត់ចំនួនកំណត់ត្រា",
+      "selectAFunction": "ជ្រើសរើសអនុគមន៍មួយ",
+      "manyToMany": "ច្រើនទៅច្រើន",
+      "oneToMany": "មួយទៅច្រើន",
+      "manyToOne": "ច្រើនទៅមួយ",
+      "oneToOne": "មួយទៅមួយ",
+      "hasMany": "មានច្រើន",
+      "linkedTable": "តារាងដែលបានភ្ជាប់",
+      "selectATable": "ជ្រើសរើសតារាងមួយ",
+      "selectAView": "ជ្រើសរើសទិដ្ឋភាពមួយ",
+      "limitChoicesToView": "កំណត់ជម្រើសទៅទិដ្ឋភាពតែមួយ",
+      "limitChoicesByFilter": "កំណត់ជម្រើសដោយតម្រង",
+      "completeRuleFirst": "សូមបញ្ចប់ច្បាប់បច្ចុប្បន្នជាមុនសិន។",
+      "updateField": "ធ្វើបច្ចុប្បន្នភាពវាល",
+      "updatingField": "កំពុងធ្វើបច្ចុប្បន្នភាពវាល",
+      "timeZone": "តំបន់ពេលវេលា",
+      "smartText": "អត្ថបទឆ្លាតវៃ",
+      "sortRecords": "តម្រៀបកំណត់ត្រា",
+      "urlFormula": "រូបមន្ត URL"
+    },
+    "appNoAiTitle": "កម្មវិធីត្រូវបានបង្កើតដោយ NocoAI",
+    "appNoAiClassic": "បង្កើតកម្មវិធីបែបបុរាណ",
+    "allAppSettings": "ការកំណត់កម្មវិធីទាំងអស់",
+    "editAppUrl": "កែ URL របស់កម្មវិធី",
+    "appFirstBuildHint": "ការបង្កើតលើកដំបូងជាធម្មតាចំណាយពេល ១០ ទៅ ១៥ នាទី។",
+    "railClassicApps": "កម្មវិធីបុរាណ",
+    "holidayDecorations": "ការតុបតែងបុណ្យ",
+    "hideHolidayDecorations": "លាក់ការតុបតែងបុណ្យ",
+    "showHolidayDecorations": "បង្ហាញការតុបតែងបុណ្យ",
+    "firstRun": {
+      "start": "ចាប់ផ្ដើម",
+      "askAi": "តើអ្នកប្រើ AI មួយណា?",
+      "noAi": "មិនទាន់មាន",
+      "askRole": "យល់ហើយ។ តើអ្នកធ្វើការងារប្រភេទណា?",
+      "askRoleNoAi": "គ្មានបញ្ហាទេ។ តើអ្នកធ្វើការងារប្រភេទណា?",
+      "askGoal": "តើយើងគួរធ្វើអ្វីមុនគេ?",
+      "listening": "ខ្ញុំកំពុងស្ដាប់។",
+      "confirmGoal": "តើឱ្យខ្ញុំបង្កើតវាទេ?",
+      "building": "កំពុងធ្វើ។",
+      "goHome": "ទៅទំព័រដើម",
+      "copyFailed": "វាមិនបានដំណើរការទេ។",
+      "copyFailedHint": "យើងមិនអាចដំឡើង {name} បានទេ។ សូមព្យាយាមម្ដងទៀត ឬចាប់ផ្ដើមទទេ រួចបន្ថែមតារាងផ្ទាល់ខ្លួនរបស់អ្នក។",
+      "ready": "គម្រោងរបស់អ្នករួចរាល់ហើយ។",
+      "speak": "និយាយ",
+      "build": "បង្កើតគម្រោងរបស់ខ្ញុំ",
+      "orStartWith": "ឬចាប់ផ្ដើមជាមួយមួយក្នុងចំណោមនេះ",
+      "goalPlaceholder": "និយាយវា ឬវាយបញ្ចូលនៅទីនេះ",
+      "goalPlaceholderNoMic": "វាយបញ្ចូលនៅទីនេះ",
+      "connect": "ភ្ជាប់ {name}",
+      "roles": {
+        "sales": "លក់",
+        "marketing": "ទីផ្សារ",
+        "ops": "ប្រតិបត្តិការ",
+        "eng": "វិស្វកម្ម",
+        "exec": "ភាពជាអ្នកដឹកនាំ",
+        "support": "ជំនួយអតិថិជន",
+        "finance": "ហិរញ្ញវត្ថុ",
+        "people": "បុគ្គលិក និង HR",
+        "other": "អ្វីផ្សេងទៀត"
+      },
+      "starters": {
+        "crm": {
+          "name": "CRM",
+          "goal": "តាមដានរាល់កិច្ចព្រមព្រៀងពីការហៅដំបូងរហូតដល់ចុះហត្ថលេខា"
+        },
+        "orders": {
+          "name": "ការបញ្ជាទិញ និងវិក្កយបត្រ",
+          "goal": "តាមដានរាល់ការបញ្ជាទិញរហូតដល់ដឹកជញ្ជូន និងបង់ប្រាក់"
+        },
+        "competitors": {
+          "name": "កម្មវិធីតាមដានដៃគូប្រកួតប្រជែង",
+          "goal": "ប្រៀបធៀបដៃគូប្រកួតប្រជែងតាមតម្លៃ និងមុខងារ"
+        },
+        "content": {
+          "name": "ប្រតិទិនមាតិកា",
+          "goal": "រៀបចំផែនការថាយើងបោះពុម្ពផ្សាយអ្វី នៅឯណា និងពេលណា"
+        },
+        "events": {
+          "name": "ផែនការព្រឹត្តិការណ៍",
+          "goal": "រៀបចំព្រឹត្តិការណ៍ឱ្យទាន់ពេល និងក្នុងថវិកា"
+        },
+        "inventory": {
+          "name": "ស្តុក",
+          "goal": "ដឹងថាអ្វីមានក្នុងស្តុក និងអ្វីត្រូវបញ្ជាទិញឡើងវិញ"
+        },
+        "assets": {
+          "name": "បញ្ជីទ្រព្យសម្បត្តិ",
+          "goal": "ដឹងថានរណាមានឧបករណ៍អ្វី"
+        },
+        "bugs": {
+          "name": "កម្មវិធីតាមដានកំហុស",
+          "goal": "កត់ត្រាកំហុស និងមើលថានរណាកំពុងជួសជុលអ្វី"
+        },
+        "feedback": {
+          "name": "មតិយោបល់អតិថិជន",
+          "goal": "ប្រមូលមតិយោបល់ និងមើលថាអ្វីកើតឡើងញឹកញាប់បំផុត"
+        },
+        "projects": {
+          "name": "កម្មវិធីតាមដានគម្រោង",
+          "goal": "មើលរាល់គម្រោង ម្ចាស់ និងកាលបរិច្ឆេទកំណត់"
+        },
+        "goals": {
+          "name": "គោលដៅក្រុមហ៊ុន",
+          "goal": "កំណត់គោលដៅ និងពិនិត្យវឌ្ឍនភាពរៀងរាល់សប្ដាហ៍"
+        },
+        "resources": {
+          "name": "ផែនការធនធាន",
+          "goal": "មើលថានរណាទំនេរ និងនរណាមានការងារច្រើនពេក"
+        },
+        "expenses": {
+          "name": "ចំណាយ",
+          "goal": "តាមដានថាយើងចំណាយអ្វី និងនរណាបានអនុម័ត"
+        },
+        "compliance": {
+          "name": "ការអនុលោមភាព",
+          "goal": "រក្សាសវនកម្ម និងកាលបរិច្ឆេទកំណត់ទាំងអស់នៅកន្លែងតែមួយ"
+        },
+        "hiring": {
+          "name": "ការជ្រើសរើសបុគ្គលិក",
+          "goal": "នាំបេក្ខជនពីការដាក់ពាក្យរហូតដល់ការជួល"
+        },
+        "newhires": {
+          "name": "បញ្ជីត្រួតពិនិត្យបុគ្គលិកថ្មី",
+          "goal": "ជួយបុគ្គលិកថ្មីឱ្យសម្របខ្លួនក្នុងខែដំបូង"
+        },
+        "directory": {
+          "name": "បញ្ជីបុគ្គលិក",
+          "goal": "ស្វែងរកក្រុម តួនាទី និងព័ត៌មានទំនាក់ទំនងរបស់នរណាម្នាក់"
+        }
+      },
+      "cards": {
+        "month": "មករា",
+        "sales": {
+          "status": "បានផ្ញើសំណើ",
+          "event": "បង្ហាញសាកល្បងជាមួយ Acme",
+          "metric": "កិច្ចព្រមព្រៀងដែលនៅបើក",
+          "value": "$48,200",
+          "chart": "បំពង់លក់"
+        },
+        "marketing": {
+          "record": "ការចេញផ្សាយរដូវផ្ការីក",
+          "status": "កំពុងពិនិត្យ",
+          "event": "ផ្ញើព្រឹត្តិបត្រ",
+          "metric": "ការចុះឈ្មោះថ្មី",
+          "value": "1,284",
+          "chart": "យុទ្ធនាការ"
+        },
+        "ops": {
+          "record": "ចង្កៀងតុ ពណ៌ខ្មៅ",
+          "status": "ស្តុកតិច",
+          "event": "ការដឹកជញ្ជូនមកដល់",
+          "metric": "ចំនួនក្នុងស្តុក",
+          "value": "3,410",
+          "chart": "ស្តុក"
+        },
+        "eng": {
+          "record": "ការចូលបរាជ័យនៅលើ Safari",
+          "status": "កំពុងដំណើរការ",
+          "event": "ចេញជំនាន់ 2.4",
+          "metric": "កំហុសដែលនៅបើក",
+          "value": "17",
+          "chart": "កំហុស"
+        },
+        "exec": {
+          "record": "បើកការិយាល័យនៅប៊ែរឡាំង",
+          "status": "តាមផែនការ",
+          "event": "កិច្ចប្រជុំក្រុមប្រឹក្សាភិបាល",
+          "metric": "ចំណូល",
+          "value": "1.2 លានដុល្លារ",
+          "chart": "គោលដៅ"
+        },
+        "support": {
+          "record": "មិនអាចកំណត់ពាក្យសម្ងាត់ឡើងវិញ",
+          "status": "រង់ចាំយើង",
+          "event": "ហៅទូរស័ព្ទជាមួយ Priya",
+          "metric": "សំបុត្រដែលនៅបើក",
+          "value": "23",
+          "chart": "សំបុត្រ"
+        },
+        "finance": {
+          "record": "ជើងហោះហើរទៅលីសបោន",
+          "status": "បានអនុម័ត",
+          "event": "បើកប្រាក់ខែ",
+          "metric": "ចំណាយក្នុងខែនេះ",
+          "value": "$9,640",
+          "chart": "ចំណាយ"
+        },
+        "people": {
+          "status": "សម្ភាសន៍",
+          "event": "ថ្ងៃដំបូងរបស់ Tom",
+          "metric": "មុខតំណែងទំនេរ",
+          "value": "6",
+          "chart": "ការជ្រើសរើសបុគ្គលិក"
+        },
+        "other": {
+          "record": "ការជួសជុលផ្ទះបាយ",
+          "status": "តាមផែនការ",
+          "event": "ការចុះពិនិត្យទីតាំង",
+          "metric": "កិច្ចការនៅសល់",
+          "value": "12",
+          "chart": "គម្រោង"
+        }
+      }
     }
   },
   "activity": {
@@ -7422,7 +7676,7 @@
       "projInfo": "ចម្លងព័ត៌មានគម្រោង"
     },
     "sort": "តម្រៀប",
-    "addSort": "បន្ថែមជម្រើសតម្រៀប",
+    "addSort": "បន្ថែមការតម្រៀប",
     "filter": "តម្រង",
     "filters": "Filters",
     "addFilter": "បន្ថែមតម្រង",
@@ -8199,9 +8453,44 @@
       "hideThinking": "Hide thinking",
       "approveAllTools": "Approve All",
       "denyAllTools": "Deny All",
-      "pendingApprovalCount": "{count} action requires approval | {count} actions require approval"
+      "pendingApprovalCount": "{count} action requires approval | {count} actions require approval",
+      "allowTool": "អនុញ្ញាត",
+      "approval": {
+        "approveAll": "អនុម័តទាំងអស់ {count}",
+        "goesLive": "ចាប់ផ្ដើមដំណើរការ",
+        "access": "ការចូលប្រើ",
+        "counts": {
+          "records": "កំណត់ត្រា | កំណត់ត្រា",
+          "views": "ទិដ្ឋភាព | ទិដ្ឋភាព",
+          "fields": "វាល | វាល",
+          "pages": "ទំព័រ | ទំព័រ"
+        },
+        "accessKey": {
+          "write_records": "ផ្លាស់ប្ដូរកំណត់ត្រា",
+          "documents": "អានឯកសារ",
+          "web": "ស្វែងរកលើអ៊ីនធឺណិត"
+        },
+        "action": {
+          "deleteTable": "លុបតារាង",
+          "deleteField": "លុបវាល",
+          "deleteView": "លុបទិដ្ឋភាព",
+          "deleteRecords": "លុបកំណត់ត្រា | លុបកំណត់ត្រា {count}",
+          "deleteDashboard": "លុបផ្ទាំងគ្រប់គ្រង",
+          "deleteDocument": "លុបឯកសារ",
+          "deleteInterfacePage": "លុបទំព័រ",
+          "publishWorkflow": "បោះផ្សាយ",
+          "editAgent": "អនុវត្តការផ្លាស់ប្ដូរ",
+          "buildAgent": "បង្កើតភ្នាក់ងារ"
+        },
+        "heading": {
+          "deleteField": "លុបវាល",
+          "deleteDashboard": "លុបផ្ទាំងគ្រប់គ្រង",
+          "deleteDocument": "លុបឯកសារ",
+          "buildAgent": "បង្កើត {title}"
+        }
+      }
     },
-    "autoNumberFieldInfo": "Automatically generates a unique incremented number for each record. Values are read-only and cannot be edited.",
+    "autoNumberFieldInfo": "ដាក់លេខកំណត់ត្រាថ្មីតាមលំដាប់។ អានតែប៉ុណ្ណោះ។",
     "selectAttachmentFieldDescription": "Which field would you like to upload these files to?",
     "noMatchingComments": "No comments match the current filters",
     "documentUpdated": "This document has been updated. Reload to see the latest changes.",
@@ -8342,7 +8631,7 @@
     "noRecordsLinked": "គ្មានកំណត់ត្រាត្រូវបានភ្ជាប់",
     "noLinkedRecords": "គ្មានកំណត់ត្រាត្រូវបានតភ្ជាប់",
     "recordsLinked": "កំណត់ត្រាត្រូវបានភ្ជាប់",
-    "acceptOnlyValid": "ទទួលយកគ្រាន់តែ {type} ជន្មានផ្លូវល្អ",
+    "acceptOnlyValid": "តែ {type} ដែលត្រឹមត្រូវប៉ុណ្ណោះ",
     "apiTokenCreate": "បង្កើត token API ផ្ទាល់ខ្លួនដើម្បីប្រើក្នុងការរើសអូសឬកម្មវិធីខាងក្រៅ។",
     "selectFieldToSort": "ជ្រើសវាលដើម្បីតម្រៀប",
     "selectFieldToGroup": "ជ្រើសវាលដើម្បីក្រុម",
@@ -8431,7 +8720,7 @@
       "convertLinkV1Description": "Your data will not be affected. The field will continue to display linked records after the upgrade.",
       "convertLinkV2Warning": "This change cannot be undone. {learnMore}",
       "convertLinkV2Success": "Link field upgraded successfully",
-      "upgradeLinkFieldAvailable": "A newer version of this link field is available.",
+      "upgradeLinkFieldAvailable": "មានកំណែថ្មីជាងនេះ។",
       "noTemplates": "No templates yet",
       "noTemplatesDesc": "Create a template to quickly add records with pre-filled values",
       "uploadingFiles": "Uploading {count} file... | Uploading {count} files...",
@@ -8747,7 +9036,6 @@
       "interfaceNameSubtitle": "កម្មវិធីត្រូវបានបង្កើតឡើងដើម្បីចែករំលែក ដូច្នេះសូមជ្រើសឈ្មោះដែលក្រុមរបស់អ្នកអាចយោងបាន។",
       "interfaceLayoutSubtitle": "ប្លង់គឺជាវិធីងាយស្រួលដើម្បីចាប់ផ្តើម ព្រោះវាណែនាំការរចនា និងលំហូរការងាររបស់អ្នក។ វាត្រូវបានជ្រើសរើសតែម្តង នៅដើមលំហូរការងារ។",
       "interfaceConnectTableSubtitle": "ជ្រើសរើសតារាងដែលកម្មវិធីនេះនឹងអាន និងសរសេរចូល។",
-      "interfaceIdentityPreviewHint": "ធ្វើបច្ចុប្បន្នភាពផ្ទាល់ខណៈពេលអ្នកវាយបញ្ចូល និងជ្រើសរើស",
       "interfaceConnectMoreTablesLater": "អ្នកអាចភ្ជាប់តារាងបន្ថែមទៅកម្មវិធីនេះនៅពេលក្រោយ។",
       "interfaceCreateDiscard": "ការបិទនឹងលុបចោលកម្មវិធីដែលអ្នកកំពុងរៀបចំ។",
       "interfaceChangeSourceWarning": "តម្រង ការតម្រៀប ការជ្រើសរើសវាល និងការកំណត់ផ្សេងទៀតដែលភ្ជាប់នឹងវាលនៅលើទំព័រនេះ សំដៅលើតារាងបច្ចុប្បន្ន ហើយនឹងត្រូវបានលុបចេញ។",
@@ -9717,7 +10005,10 @@
     "skillPreviewUnavailable": "មិនអាចផ្ទុក SKILL.md នៃជំនាញនេះបានទេ។",
     "skillWebsiteInstallSoon": "ជំនាញនេះត្រូវបានផ្សព្វផ្សាយនៅលើគេហទំព័រផ្ទាល់ខ្លួនរបស់វា។ ការដំឡើងពីគេហទំព័រនឹងមានក្នុងពេលឆាប់ៗនេះ។ ជំនាញនៅលើ GitHub អាចដំឡើងបានថ្ងៃនេះ។",
     "invalidColumnSourceRemoved": "វាលមួយដែលវាលនេះពឹងផ្អែកលើ ត្រូវបានលុប ឬផ្លាស់ប្ដូរ។ សូមកែសម្រួលវាលនេះដើម្បីជួសជុល ឬលុបវាចោល។",
-    "workspaceSkillsEmpty": "មិនទាន់មានជំនាញណាមួយត្រូវបានដំឡើងសម្រាប់កន្លែងធ្វើការនេះទេ។"
+    "workspaceSkillsEmpty": "មិនទាន់មានជំនាញណាមួយត្រូវបានដំឡើងសម្រាប់កន្លែងធ្វើការនេះទេ។",
+    "acceptOnlyValidEmail": "តែអ៊ីមែលត្រឹមត្រូវប៉ុណ្ណោះ",
+    "acceptOnlyValidURL": "តែ URL ត្រឹមត្រូវប៉ុណ្ណោះ",
+    "acceptOnlyValidPhoneNumber": "តែលេខទូរសព្ទត្រឹមត្រូវប៉ុណ្ណោះ"
   },
   "trash": {
     "restore": "Restore",

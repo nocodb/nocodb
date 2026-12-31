@@ -330,7 +330,7 @@ const triggerAction = async () => {
         recordId: rowId as string,
         displayValue: displayValue.value,
         scriptId: script?.id as string,
-        scriptName: script?.title || 'Untitled Script',
+        scriptName: script?.title || 'Untitled script',
         buttonFieldName: column.value.title || 'Button',
         ...(isInterfaceUi.value ? { surface: 'interface' as const } : {}),
       })

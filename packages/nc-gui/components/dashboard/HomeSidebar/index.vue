@@ -161,7 +161,12 @@ function onNavClick(item: NavItem) {
         <GeneralHolidayMascot size="small" />
 
         <!-- Notification bell -->
-        <NcDropdown v-model:visible="isNotificationOpen" :trigger="['click']" placement="topRight" overlay-class-name="!min-w-80">
+        <NcDropdown
+          v-model:visible="isNotificationOpen"
+          :trigger="['click']"
+          placement="topRight"
+          :overlay-class-name="isMobileMode ? '!border-0 !rounded-none' : '!min-w-80'"
+        >
           <NcTooltip placement="top" :arrow="false" :disabled="isNotificationOpen">
             <template #title>{{ $t('general.notification') }}</template>
             <NcButton
@@ -201,7 +206,7 @@ function onNavClick(item: NavItem) {
 }
 
 .nc-ws-section-header {
-  @apply pl-5 pr-2 pt-1.5 pb-1.5 font-semibold text-nc-content-gray-muted uppercase;
+  @apply ps-5 pe-2 pt-1.5 pb-1.5 font-semibold text-nc-content-gray-muted uppercase;
   font-size: 11px;
   letter-spacing: 0.05em;
 }

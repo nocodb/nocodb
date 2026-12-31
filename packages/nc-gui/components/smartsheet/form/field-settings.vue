@@ -32,7 +32,7 @@ const updateSelectFieldLayout = (value: boolean) => {
             {{ $t('general.required') }} {{ $t('objects.field').toLowerCase() }}
           </div>
 
-          <a-switch
+          <NcSwitch
             v-model:checked="activeField.required"
             v-e="['a:form-view:field:mark-required']"
             size="small"
@@ -62,11 +62,11 @@ const updateSelectFieldLayout = (value: boolean) => {
             </div>
           </div>
 
-          <a-switch
+          <NcSwitch
             v-model:checked="activeField.meta.isLimitOption"
             v-e="['a:form-view:field:limit-options']"
             size="small"
-            class="flex-none nc-form-switch-focus"
+            class="flex-none mt-0.5 nc-form-switch-focus"
             @change="updateColMeta(activeField)"
           />
         </div>
@@ -89,14 +89,14 @@ const updateSelectFieldLayout = (value: boolean) => {
         <div>
           <div class="text-nc-content-gray font-medium">{{ $t('labels.optionsLayout') }}</div>
 
-          <a-radio-group
+          <NcRadioGroup
             :value="!!activeField.meta.isList"
             class="nc-form-field-layout !mt-3 max-w-[calc(100%_-_40px)]"
             @update:value="updateSelectFieldLayout"
           >
-            <a-radio :value="false">{{ $t('general.dropdown') }}</a-radio>
-            <a-radio :value="true">{{ $t('general.list') }}</a-radio>
-          </a-radio-group>
+            <NcRadio :value="false">{{ $t('general.dropdown') }}</NcRadio>
+            <NcRadio :value="true">{{ $t('general.list') }}</NcRadio>
+          </NcRadioGroup>
         </div>
       </div>
     </div>

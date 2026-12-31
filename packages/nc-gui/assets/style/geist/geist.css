@@ -1,0 +1,8 @@
+/* Not in fonts-new.css: hosted builds load that one from the CDN's own copy. */
+@font-face {
+  font-family: 'Geist';
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+  src: url('./Geist-Variable.woff2') format('woff2');
+}

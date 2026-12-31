@@ -7,7 +7,7 @@ import {
   MetaTable,
   RootScopes,
 } from '~/utils/globals';
-import { encryptPropIfRequired } from '~/utils';
+import { CredentialCipher } from '~/utils/credentialCipher';
 import { encryptReflectionPassword } from '~/helpers/dataReflectionHelpers';
 
 const logger = new Logger('initDataSourceEncryption');
@@ -54,10 +54,9 @@ export default async function initDataSourceEncryption(_ncMeta = Noco.ncMeta) {
         source.base_id,
         MetaTable.SOURCES,
         {
-          config: encryptPropIfRequired({
-            data: source,
-            secret,
-          }),
+          config: CredentialCipher.configured(secret).encryptConfig(
+            source.config,
+          ),
           is_encrypted: true,
         },
         source.id,
@@ -95,10 +94,9 @@ export default async function initDataSourceEncryption(_ncMeta = Noco.ncMeta) {
         RootScopes.WORKSPACE,
         MetaTable.INTEGRATIONS,
         {
-          config: encryptPropIfRequired({
-            data: integration,
-            secret,
-          }),
+          config: CredentialCipher.configured(secret).encryptConfig(
+            integration.config,
+          ),
           is_encrypted: true,
         },
         integration.id,
@@ -186,7 +184,9 @@ async function encryptVaultConfigs(ncMeta: typeof Noco.ncMeta, secret: string) {
         RootScopes.ROOT,
         MetaTable.VAULTS,
         {
-          config: encryptPropIfRequired({ data: vault, secret }),
+          config: CredentialCipher.configured(secret).encryptConfig(
+            vault.config,
+          ),
           is_encrypted: true,
         },
         vault.id,
@@ -227,11 +227,9 @@ async function encryptSyncSourceDetails(
         syncSource.base_id,
         MetaTable.SYNC_SOURCE,
         {
-          details: encryptPropIfRequired({
-            data: syncSource,
-            prop: 'details',
-            secret,
-          }),
+          details: CredentialCipher.configured(secret).encryptConfig(
+            syncSource.details,
+          ),
         },
         syncSource.id,
       );

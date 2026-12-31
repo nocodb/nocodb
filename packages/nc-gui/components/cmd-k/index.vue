@@ -956,7 +956,7 @@ defineExpose({
             <GeneralIcon
               v-if="activeContext.context.prefix"
               icon="ncChevronRight"
-              class="h-3 w-3 text-nc-content-gray-muted flex-none"
+              class="rtl:rotate-180 h-3 w-3 text-nc-content-gray-muted flex-none"
             />
             <NcTooltip show-on-truncate-only class="truncate max-w-64" :tooltip-style="{ zIndex: 1100 }">
               <template #title>{{ activeContext.context.label }}</template>
@@ -964,7 +964,7 @@ defineExpose({
             </NcTooltip>
             <NcTooltip :title="$t('labels.commandPalette.removeContext')" :tooltip-style="{ zIndex: 1100 }">
               <div
-                class="flex items-center justify-center h-4 w-4 rounded cursor-pointer text-nc-content-gray-muted hover:(bg-nc-bg-gray-medium text-nc-content-gray)"
+                class="flex items-center justify-center h-4 w-4 rounded cursor-pointer text-nc-content-gray-muted hover:bg-nc-bg-gray-medium hover:text-nc-content-gray"
                 @click="dismissContext()"
               >
                 <GeneralIcon icon="ncX" class="h-3 w-3" />
@@ -973,7 +973,7 @@ defineExpose({
           </div>
         </Transition>
         <template v-for="crumb of breadcrumbs" :key="crumb.id">
-          <GeneralIcon icon="ncChevronRight" class="h-3.5 w-3.5 text-nc-content-gray-muted flex-none" />
+          <GeneralIcon icon="ncChevronRight" class="rtl:rotate-180 h-3.5 w-3.5 text-nc-content-gray-muted flex-none" />
           <span class="text-bodySm text-nc-content-gray-subtle truncate">{{
             (crumb.pageTitle ?? crumb.title).replace(/…$/, '')
           }}</span>

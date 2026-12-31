@@ -229,7 +229,7 @@ const clickInviteMore = () => {
     "
   >
     <template #header>
-      <div class="flex flex-row text-2xl font-bold items-center gap-x-2">
+      <div class="text-subHeading2 flex flex-row items-center gap-x-2 text-nc-content-gray-emphasis">
         {{ hasOrgRoles ? $t('activity.inviteToOrg') : $t('activity.inviteUser') }}
       </div>
     </template>
@@ -273,7 +273,7 @@ const clickInviteMore = () => {
         </template>
 
         <template v-else>
-          <div class="flex flex-col gap-6 md:(flex-row gap-3 justify-between) w-full">
+          <div class="flex flex-col gap-6 md:flex-row md:gap-3 md:justify-between w-full">
             <div
               ref="divRef"
               :class="{
@@ -293,7 +293,7 @@ const clickInviteMore = () => {
                 {{ email }}
                 <component
                   :is="iconMap.close"
-                  class="ml-0.5 hover:(cursor-pointer text-nc-content-gray-subtle) mt-0.5 w-4 h-4 text-nc-content-gray-subtle2"
+                  class="ml-0.5 hover:cursor-pointer hover:text-nc-content-gray-subtle mt-0.5 w-4 h-4 text-nc-content-gray-subtle2"
                   @click="removeEmail(index)"
                 />
               </span>
@@ -311,10 +311,9 @@ const clickInviteMore = () => {
               />
             </div>
 
-            <div class="flex items-center justify-between gap-4">
+            <div v-if="hasOrgRoles" class="flex items-center justify-between gap-4">
               <div class="flex items-center">
                 <RolesSelectorV2
-                  v-if="hasOrgRoles"
                   :on-role-change="onRoleChange"
                   :role="inviteData.role"
                   :roles="allowedRoles"
@@ -331,10 +330,10 @@ const clickInviteMore = () => {
 
     <div v-if="!hasInviteResults" class="flex mt-8 justify-end">
       <div class="flex gap-2">
-        <NcButton type="secondary" @click="emit('closed')">
+        <NcButton size="small" type="secondary" @click="emit('closed')">
           {{ $t('labels.cancel') }}
         </NcButton>
-        <NcButton :disabled="isInviteDisabled || isLoading" :loading="isLoading" size="medium" type="primary" @click="saveUser">
+        <NcButton :disabled="isInviteDisabled || isLoading" :loading="isLoading" size="small" type="primary" @click="saveUser">
           {{ $t('activity.invite') }}
         </NcButton>
       </div>

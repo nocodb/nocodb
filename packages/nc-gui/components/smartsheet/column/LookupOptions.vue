@@ -461,14 +461,14 @@ const handleScrollIntoView = () => {
 <template>
   <div v-if="refTables.length" class="w-full">
     <NcTabs v-model:active-key="activeTabKey" class="nc-lookup-options-tabs">
-      <a-tab-pane key="configuration">
+      <NcTabPane key="configuration">
         <template #tab>
           <div class="tab" data-testid="nc-lookup-tab-configuration">{{ $t('general.general') }}</div>
         </template>
         <div class="w-full flex flex-col gap-4 pt-4">
           <div class="grid grid-cols-2 gap-3">
-            <a-form-item :label="$t('labels.linkField')" v-bind="validateInfos.fk_relation_column_id">
-              <a-select
+            <NcFormItem :label="$t('labels.linkField')" v-bind="validateInfos.fk_relation_column_id">
+              <NcSelectBase
                 v-model:value="vModel.fk_relation_column_id"
                 :placeholder="$t('labels.fieldEditor.selectAField')"
                 :dropdown-match-select-width="false"
@@ -478,10 +478,10 @@ const handleScrollIntoView = () => {
                 <template #suffixIcon>
                   <GeneralIcon icon="arrowDown" class="text-nc-content-gray-subtle" />
                 </template>
-                <a-select-option v-for="(table, i) of refTables" :key="i" :value="table.col.fk_column_id">
+                <NcSelectOption v-for="(table, i) of refTables" :key="i" :value="table.col.fk_column_id">
                   <div class="flex gap-2 w-full justify-between truncate items-center">
                     <div class="nc-relation-title flex-none max-w-[75%] min-w-0 flex items-center gap-2">
-                      <SmartsheetHeaderIcon :column="table.column" class="!mx-0" color="text-nc-content-gray-subtle2" />
+                      <SmartsheetHeaderIcon :column="table.column" />
 
                       <NcTooltip class="truncate min-w-0" show-on-truncate-only>
                         <template #title>{{ table.column.title }}</template>
@@ -489,7 +489,7 @@ const handleScrollIntoView = () => {
                       </NcTooltip>
                     </div>
                     <div class="min-w-0 inline-flex items-center gap-2">
-                      <div class="text-[0.65rem] leading-4 flex-1 truncate text-nc-content-gray-subtle2 nc-relation-details">
+                      <div class="text-[11px] leading-4 flex-1 truncate text-nc-content-gray-subtle2 nc-relation-details">
                         <NcTooltip class="truncate" show-on-truncate-only>
                           <template #title>{{ table.title || table.table_name }}</template>
                           {{ table.title || table.table_name }}
@@ -503,31 +503,31 @@ const handleScrollIntoView = () => {
                       />
                     </div>
                   </div>
-                </a-select-option>
-              </a-select>
-            </a-form-item>
+                </NcSelectOption>
+              </NcSelectBase>
+            </NcFormItem>
 
-            <a-form-item
+            <NcFormItem
               :label="$t('labels.fieldEditor.lookupField')"
               v-bind="vModel.fk_relation_column_id ? validateInfos.fk_lookup_column_id : undefined"
             >
-              <a-select
+              <NcSelectBase
                 v-model:value="vModel.fk_lookup_column_id"
                 name="fk_lookup_column_id"
                 :placeholder="$t('labels.fieldEditor.selectAField')"
                 :disabled="!vModel.fk_relation_column_id"
                 show-search
                 :filter-option="antSelectFilterOption"
-                dropdown-class-name="nc-dropdown-relation-column !rounded-md nc-field-editor-menu"
+                dropdown-class-name="nc-dropdown-relation-column nc-field-editor-menu"
                 @change="onDataTypeChange"
               >
                 <template #suffixIcon>
                   <GeneralIcon icon="arrowDown" class="text-nc-content-gray-subtle" />
                 </template>
-                <a-select-option v-for="column of columns" :key="column.title" :value="column.id">
+                <NcSelectOption v-for="column of columns" :key="column.title" :value="column.id">
                   <div class="w-full flex gap-2 truncate items-center justify-between">
                     <div class="inline-flex items-center gap-2 flex-1 truncate">
-                      <SmartsheetHeaderIcon :column="column" class="!mx-0" />
+                      <SmartsheetHeaderIcon :column="column" />
 
                       <div class="truncate flex-1">{{ column.title }}</div>
                     </div>
@@ -539,9 +539,9 @@ const handleScrollIntoView = () => {
                       class="text-nc-content-brand w-4 h-4"
                     />
                   </div>
-                </a-select-option>
-              </a-select>
-            </a-form-item>
+                </NcSelectOption>
+              </NcSelectBase>
+            </NcFormItem>
           </div>
 
           <!-- Optional settings appear once a link field is picked -->
@@ -567,7 +567,7 @@ const handleScrollIntoView = () => {
                     "
                   >
                     {{ $t('labels.fieldEditor.filterRecords') }}
-                    <LazyPaymentUpgradeBadge
+                    <PaymentUpgradeBadge
                       v-if="!limitRecToCond"
                       :feature="PlanFeatureTypes.FEATURE_LOOKUP_LIMIT_RECORDS_BY_FILTER"
                       :content="
@@ -620,7 +620,7 @@ const handleScrollIntoView = () => {
                       "
                     >
                       {{ $t('labels.fieldEditor.limitRecords') }}
-                      <LazyPaymentUpgradeBadge
+                      <PaymentUpgradeBadge
                         v-if="!lookupLimitEnabled"
                         :feature="PlanFeatureTypes.FEATURE_LOOKUP_SORT_LIMIT"
                         :content="
@@ -634,15 +634,19 @@ const handleScrollIntoView = () => {
                       <span>{{ $t('labels.fieldEditor.showThe') }}</span>
                       <NcSelect
                         v-model:value="lookupLimitType"
-                        class="!w-24 nc-lookup-limit-type"
+                        class="!w-24 nc-lookup-limit-type nc-select-shadow"
                         data-testid="nc-lookup-limit-type"
                         dropdown-class-name="nc-dropdown-lookup-limit-type nc-field-editor-menu"
                       >
-                        <a-select-option value="first">{{ $t('general.first').toLowerCase() }}</a-select-option>
-                        <a-select-option value="last">{{ $t('general.last').toLowerCase() }}</a-select-option>
+                        <NcSelectOption value="first">{{ $t('general.first').toLowerCase() }}</NcSelectOption>
+                        <NcSelectOption value="last">{{ $t('general.last').toLowerCase() }}</NcSelectOption>
                       </NcSelect>
                       <div data-testid="nc-lookup-limit-value">
-                        <a-input-number v-model:value="lookupLimitValue" :min="1" class="!w-16 nc-lookup-limit-value" />
+                        <NcInputNumber
+                          v-model:value="lookupLimitValue"
+                          :min="1"
+                          class="!w-16 nc-lookup-limit-value nc-input-shadow"
+                        />
                       </div>
                     </div>
 
@@ -660,7 +664,7 @@ const handleScrollIntoView = () => {
                       "
                     >
                       {{ $t('labels.fieldEditor.sortRecords') }}
-                      <LazyPaymentUpgradeBadge
+                      <PaymentUpgradeBadge
                         v-if="!isSortEnabled"
                         :feature="PlanFeatureTypes.FEATURE_LOOKUP_SORT_LIMIT"
                         :content="
@@ -679,15 +683,15 @@ const handleScrollIntoView = () => {
             </template>
           </div>
         </div>
-      </a-tab-pane>
+      </NcTabPane>
 
-      <a-tab-pane key="formatting" :disabled="!vModel.fk_lookup_column_id">
+      <NcTabPane key="formatting" :disabled="!vModel.fk_lookup_column_id">
         <template #tab>
           <div class="tab" data-testid="nc-lookup-tab-formatting">{{ $t('labels.formatting') }}</div>
         </template>
         <div class="w-full flex flex-col gap-4 pt-4">
           <template v-if="isFormattable">
-            <a-form-item class="!mb-0" :label="$t('general.format')">
+            <NcFormItem class="!mb-0" :label="$t('general.format')">
               <NcSelect
                 v-model:value="vModel.meta.display_type"
                 v-e="['c:lookup:format-type:select']"
@@ -697,10 +701,10 @@ const handleScrollIntoView = () => {
                 data-testid="nc-lookup-format-type"
                 dropdown-class-name="nc-field-editor-menu"
               >
-                <a-select-option v-for="option in displayTypeOptions" :key="option.value" :value="option.value">
+                <NcSelectOption v-for="option in displayTypeOptions" :key="option.value" :value="option.value">
                   <div class="flex w-full items-center gap-2 justify-between">
                     <div class="w-full flex items-center gap-2">
-                      <component :is="option.icon" class="nc-field-icon w-4 h-4" color="text-nc-content-gray-subtle2" />
+                      <component :is="option.icon" class="nc-field-icon" />
                       {{ option.label }}
                     </div>
                     <component
@@ -710,9 +714,9 @@ const handleScrollIntoView = () => {
                       class="text-nc-content-brand w-4 h-4"
                     />
                   </div>
-                </a-select-option>
+                </NcSelectOption>
               </NcSelect>
-            </a-form-item>
+            </NcFormItem>
 
             <SmartsheetColumnCurrencyOptions
               v-if="vModel.meta.display_type === UITypes.Currency"
@@ -744,11 +748,11 @@ const handleScrollIntoView = () => {
             {{ $t('msg.info.lookupResultTypeNotFormattable') }}
           </div>
         </div>
-      </a-tab-pane>
+      </NcTabPane>
     </NcTabs>
   </div>
   <div v-else>
-    <a-alert type="warning" show-icon>
+    <NcInlineAlert type="warning" show-icon>
       <template #icon><GeneralIcon icon="alertTriangle" class="h-6 w-6" width="24" height="24" /></template>
       <template #message> {{ $t('objects.ncMessage.warning') }} </template>
       <template #description>
@@ -758,7 +762,7 @@ const handleScrollIntoView = () => {
           })
         }}
       </template>
-    </a-alert>
+    </NcInlineAlert>
   </div>
 </template>
 

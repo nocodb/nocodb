@@ -69,7 +69,7 @@ const heading = computed(() => {
   if (screen.value === 'links') return t('activity.inviteLinks')
   if (screen.value === 'edit') return t(editLinkIsNew.value ? 'activity.newInviteLink' : 'activity.editInviteLink')
 
-  if (props.type === 'organization') return 'Invite Members to Workspaces'
+  if (props.type === 'organization') return 'Invite members to workspaces'
 
   if (props.type === 'base') return props.isTeam ? t('activity.addTeamsToBase') : t('activity.addMember')
 
@@ -124,12 +124,11 @@ watch(dialogShow, (open) => {
     :header="$t('activity.createTable')"
     :show-separator="false"
     size="medium"
-    :mask-style="{ backgroundColor: 'rgba(0, 0, 0, 0.7)' }"
     class="nc-invite-dlg"
     @keydown.esc="dialogShow = false"
   >
     <template #header>
-      <div class="flex flex-row text-xl font-semibold items-center gap-x-2">
+      <div class="text-subHeading2 flex flex-row items-center gap-x-2 text-nc-content-gray-emphasis">
         <NcButton v-if="screen !== 'main'" type="text" size="xsmall" class="!px-0 !w-7" @click="goMain">
           <GeneralIcon icon="ncArrowLeft" class="w-4 h-4" />
         </NcButton>

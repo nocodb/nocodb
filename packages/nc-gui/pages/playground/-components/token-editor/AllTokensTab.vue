@@ -79,14 +79,14 @@ onMounted(() => {
       Every CSS variable on <code>:root</code> and <code>[theme='dark']</code>. Use the other tabs first — this is for the odd one
       out.
     </div>
-    <a-input v-model:value="search" placeholder="Search --nc-bg-brand…" allow-clear class="nc-input-sm">
+    <NcInput v-model:value="search" placeholder="Search --nc-bg-brand…" allow-clear class="nc-input-sm">
       <template #prefix>
         <GeneralIcon icon="ncSearch" class="w-3.5 h-3.5 text-nc-content-gray-muted" />
       </template>
-    </a-input>
+    </NcInput>
     <div class="flex items-center gap-2">
       <NcSelect v-model:value="group" class="flex-1 min-w-0" show-search>
-        <a-select-option v-for="g in groups" :key="g" :value="g">{{ g === 'all' ? 'All groups' : g }}</a-select-option>
+        <NcSelectOption v-for="g in groups" :key="g" :value="g">{{ g === 'all' ? 'All groups' : g }}</NcSelectOption>
       </NcSelect>
       <NcSwitch v-model:checked="showOnlyChanged" size="small">
         <span class="text-captionSm">Changed</span>

@@ -85,7 +85,7 @@ const newWrapClassName = computed(() => {
 </script>
 
 <template>
-  <a-modal
+  <NcDialog
     v-model:visible="visible"
     :class="{ active: visible }"
     :width="width"
@@ -101,7 +101,7 @@ const newWrapClassName = computed(() => {
     <div :class="`nc-modal h-[${height}] max-h-[${height}]`">
       <slot />
     </div>
-  </a-modal>
+  </NcDialog>
 </template>
 
 <style lang="scss">

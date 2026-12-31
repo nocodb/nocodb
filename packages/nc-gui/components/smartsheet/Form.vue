@@ -23,8 +23,8 @@ import {
   isLinksOrLTAR,
   isVirtualCol,
 } from 'nocodb-sdk'
-import type { ValidateInfo } from 'ant-design-vue/es/form/useForm'
 import { estimateRowHeightPx } from './form/formRowEstimate'
+import type { ValidateInfo } from '~/composables/useForm'
 import type { ImageCropperConfig } from '#imports'
 
 provide(IsFormInj, ref(true))
@@ -43,7 +43,7 @@ const hiddenBubbleMenuOptions = [
   RichTextBubbleMenuOptions.table,
 ]
 
-const enum NcForm {
+const enum FormTextField {
   heading = 'nc-form-heading',
   subheading = 'nc-form-sub-heading',
 }
@@ -1278,10 +1278,10 @@ watch(
     // Conditional field visibility recomputes once (debounced) per value change.
     checkFieldVisibilityDebounced()
 
-    // Validation is handled sectionally by ant-design-vue's built-in model
+    // Validation is handled sectionally by the form's own model
     // watcher (debounced via the useForm `debounce` option) — it diffs the model
     // and validates only the changed field. We intentionally don't validate the
-    // whole form here: that was redundant with ant's auto-validation and
+    // whole form here: that was redundant with the form's auto-validation and
     // re-rendered every touched field's error state on each keystroke, forcing a
     // full-form reflow. Submit still runs an explicit awaited validate().
   },
@@ -1474,7 +1474,7 @@ useFormCommands({
           />
 
           <div
-            class="transition-all duration-300 ease-in relative my-6 bg-nc-bg-default rounded-3xl border-1 border-nc-border-gray-medium px-4 py-8 lg:p-12 md:(p-8)"
+            class="transition-all duration-300 ease-in relative my-6 bg-nc-bg-default rounded-3xl border-1 border-nc-border-gray-medium px-4 py-8 lg:p-12 md:p-8"
           >
             <div v-if="formViewData" class="items-center justify-center text-left mt-2">
               <div>
@@ -1495,7 +1495,7 @@ useFormCommands({
 
               <div class="flex justify-center">
                 <div class="w-full">
-                  <a-alert class="nc-form-success-msg !my-4 !py-4 text-left !rounded-lg" type="success" outlined>
+                  <NcInlineAlert class="nc-form-success-msg !my-4 !py-4 text-left !rounded-lg" type="success">
                     <template #message>
                       <CellRichText
                         v-if="templatedMessage"
@@ -1507,7 +1507,7 @@ useFormCommands({
                       />
                       <span v-else> {{ $t('msg.successfullySubmittedFormData') }} </span>
                     </template>
-                  </a-alert>
+                  </NcInlineAlert>
 
                   <div class="mt-16 w-full flex justify-between items-center gap-3">
                     <div v-if="formViewData.show_blank_form" class="text-nc-content-gray-disabled">
@@ -1564,7 +1564,7 @@ useFormCommands({
                   leave-from-class="opacity-0"
                   leave-to-class="opacity-0"
                 >
-                  <div v-show="!isSidebarVisible" class="absolute top-4 right-4 rtl:(left-4 right-auto) z-499">
+                  <div v-show="!isSidebarVisible" class="absolute top-4 right-4 rtl:left-4 rtl:right-auto z-499">
                     <NcTooltip placement="topRight" class="nc-sidebar-toggle-btn">
                       <template #title> {{ $t('activity.toggleSidebar') }}</template>
                       <NcButton
@@ -1646,7 +1646,7 @@ useFormCommands({
                           </PaymentUpgradeBadgeProvider>
                         </NcTooltip>
                         <NcTooltip v-if="isEeUI && formViewData.banner_image_url" :disabled="isLocked">
-                          <template #title> {{ $t('general.delete') }} {{ $t('general.banner') }} </template>
+                          <template #title> {{ $t('general.delete') }} {{ toMidSentence($t('general.banner')) }} </template>
                           <NcButton
                             type="secondary"
                             size="small"
@@ -1700,23 +1700,23 @@ useFormCommands({
                       </NcButton>
                     </template>
                   </NcAlert>
-                  <a-card
-                    class="!py-8 !lg:py-12 !border-nc-border-gray-medium !rounded-3xl !mt-6 !max-w-[max(33%,688px)] !mx-auto"
+                  <NcCard
+                    class="!py-8 lg:!py-12 !border-nc-border-gray-medium !rounded-3xl !mt-6 !max-w-[max(33%,688px)] !mx-auto"
                     :body-style="{
                       margin: '0 auto',
                       padding: '0px !important',
                     }"
                   >
-                    <a-form :model="formState" class="nc-form" no-style>
+                    <NcForm :model="formState" class="nc-form" no-style>
                       <!-- form header -->
                       <div class="flex flex-col px-4 lg:px-6">
                         <!-- Form logo  -->
                         <div class="mb-4">
                           <div
-                            class="nc-form-logo-wrapper mx-6 group relative h-56px overflow-hidden inline-flex items-center"
+                            class="nc-form-logo-wrapper mx-6 group relative h-[56px] overflow-hidden inline-flex items-center"
                             :class="
                               formViewData.logo_url
-                                ? 'max-w-189px hover:(w-full bg-nc-bg-gray-light rounded-xl) '
+                                ? 'max-w-[189px] hover:w-full hover:bg-nc-bg-gray-light hover:rounded-xl '
                                 : 'bg-nc-bg-gray-light  rounded-xl'
                             "
                             style="transition: all 0.3s ease-in"
@@ -1773,7 +1773,7 @@ useFormCommands({
                                 </PaymentUpgradeBadgeProvider>
                               </NcTooltip>
                               <NcTooltip v-if="isEeUI && formViewData.logo_url" :disabled="isLocked">
-                                <template #title> {{ $t('general.delete') }} {{ $t('general.logo') }} </template>
+                                <template #title> {{ $t('general.delete') }} {{ toMidSentence($t('general.logo')) }} </template>
                                 <NcButton
                                   type="secondary"
                                   size="small"
@@ -1810,30 +1810,30 @@ useFormCommands({
                               'mb-4 py-0 lg:py-0': !isEditable,
                             },
                             {
-                              'hover:bg-nc-bg-gray-extralight': activeRow !== NcForm.heading && isEditable,
+                              'hover:bg-nc-bg-gray-extralight': activeRow !== FormTextField.heading && isEditable,
                             },
                             {
-                              'bg-nc-bg-gray-extralight': activeRow === NcForm.heading && isEditable,
+                              'bg-nc-bg-gray-extralight': activeRow === FormTextField.heading && isEditable,
                             },
                             {
-                              '!hover:bg-nc-bg-default !ring-0 !cursor-auto': isLocked,
+                              'hover:!bg-nc-bg-default !ring-0 !cursor-auto': isLocked,
                             },
                           ]"
-                          @click.stop="onFormItemClick({ id: NcForm.heading })"
+                          @click.stop="onFormItemClick({ id: FormTextField.heading })"
                         >
-                          <a-form-item v-if="isEditable" class="!my-0">
+                          <NcFormItem v-if="isEditable" class="!my-0">
                             <NcAutoSizeTextarea
                               v-model:model-value="formViewData.heading"
                               class="nc-form-focus-element !p-0 !m-0 w-full !font-bold !text-2xl !bg-transparent !text-nc-content-gray-emphasis"
                               :placeholder="$t('title.formTitle')"
                               :bordered="false"
-                              :data-testid="NcForm.heading"
-                              :data-title="NcForm.heading"
+                              :data-testid="FormTextField.heading"
+                              :data-title="FormTextField.heading"
                               @input="updateView"
-                              @focus="activeRow = NcForm.heading"
+                              @focus="activeRow = FormTextField.heading"
                               @blur="activeRow = ''"
                             />
-                          </a-form-item>
+                          </NcFormItem>
 
                           <div v-else class="font-bold text-2xl text-nc-content-gray-emphasis">
                             {{ formViewData.heading }}
@@ -1852,16 +1852,16 @@ useFormCommands({
                               'mb-4 py-0 lg:py-0': !isEditable,
                             },
                             {
-                              'hover:bg-nc-bg-gray-extralight': activeRow !== NcForm.subheading && isEditable,
+                              'hover:bg-nc-bg-gray-extralight': activeRow !== FormTextField.subheading && isEditable,
                             },
                             {
-                              'bg-nc-bg-gray-extralight': activeRow === NcForm.subheading && isEditable,
+                              'bg-nc-bg-gray-extralight': activeRow === FormTextField.subheading && isEditable,
                             },
                             {
-                              '!hover:bg-nc-bg-default !ring-0 !cursor-auto': isLocked,
+                              'hover:!bg-nc-bg-default !ring-0 !cursor-auto': isLocked,
                             },
                           ]"
-                          @click.stop="onFormItemClick({ id: NcForm.subheading })"
+                          @click.stop="onFormItemClick({ id: FormTextField.subheading })"
                         >
                           <LazyCellRichText
                             v-if="isEditable && !isLocked"
@@ -1869,12 +1869,12 @@ useFormCommands({
                             :placeholder="$t('msg.info.formDesc')"
                             class="nc-form-description nc-form-focus-element font-medium text-base !text-nc-content-gray-muted -ml-1"
                             is-form-field
-                            :autofocus="activeRow === NcForm.subheading"
-                            :data-testid="NcForm.subheading"
-                            :data-title="NcForm.subheading"
+                            :autofocus="activeRow === FormTextField.subheading"
+                            :data-testid="FormTextField.subheading"
+                            :data-title="FormTextField.subheading"
                             hide-mention
                             @update:value="updateView"
-                            @focus="activeRow = NcForm.subheading"
+                            @focus="activeRow = FormTextField.subheading"
                             @blur="activeRow = ''"
                           />
                           <LazyCellRichText
@@ -2020,7 +2020,7 @@ useFormCommands({
                                 'border-transparent my-0': !isEditable,
                               },
                               {
-                                'nc-form-field-drag-handler border-transparent hover:(bg-nc-bg-gray-extralight) cursor-pointer':
+                                'nc-form-field-drag-handler border-transparent hover:bg-nc-bg-gray-extralight cursor-pointer':
                                   activeRow !== element.id && isEditable,
                               },
 
@@ -2028,7 +2028,7 @@ useFormCommands({
                                 'border-nc-border-brand': activeRow === element.id,
                               },
                               {
-                                '!hover:bg-nc-bg-default !ring-0 !cursor-auto': isLocked,
+                                'hover:!bg-nc-bg-default !ring-0 !cursor-auto': isLocked,
                               },
                             ]"
                             :data-title="element.title"
@@ -2048,7 +2048,7 @@ useFormCommands({
                                   />
                                 </NcButton>
                               </div>
-                              <div class="absolute right-1 top-1">
+                              <div class="absolute right-1 rtl:right-auto rtl:left-1 top-1">
                                 <NcTooltip
                                   :title="
                                     isRequired(element, element.required)
@@ -2061,7 +2061,7 @@ useFormCommands({
                                     size="xsmall"
                                     class="nc-form-field-hide !bg-transparent !h-6 !w-6"
                                     :class="{
-                                      '!text-nc-content-gray-muted !hover:text-nc-content-brand': !isRequired(
+                                      '!text-nc-content-gray-muted hover:!text-nc-content-brand': !isRequired(
                                         element,
                                         element.required,
                                       ),
@@ -2135,7 +2135,7 @@ useFormCommands({
                         </template>
                       </Draggable>
 
-                      <div class="flex justify-between items-center mt-6 !px-8 !lg:px-12">
+                      <div class="flex justify-between items-center mt-6 !px-8 lg:!px-12">
                         <div></div>
 
                         <NcButton
@@ -2155,16 +2155,16 @@ useFormCommands({
                           }}
                         </NcButton>
                       </div>
-                    </a-form>
+                    </NcForm>
 
                     <div v-if="!parseProp(formViewData?.meta).hide_branding" class="px-8 lg:px-12">
-                      <a-divider class="!my-8" />
+                      <NcDivider class="!my-8" />
                       <!-- NocoDB Branding  -->
                       <div class="inline-block">
                         <GeneralFormBranding @click.stop />
                       </div>
                     </div>
-                  </a-card>
+                  </NcCard>
                 </div>
               </div>
             </template>
@@ -2206,15 +2206,16 @@ useFormCommands({
                     </NcTooltip>
 
                     <div class="flex items-center space-x-2">
-                      <a-dropdown
+                      <NcDropdown
                         v-model:visible="dropdownStates.showEditColumn"
+                        bare
                         :trigger="['click']"
-                        overlay-class-name="nc-dropdown-form-edit-column rounded-2xl"
+                        overlay-class-name="nc-dropdown-form-edit-column rounded-xl"
                         :disabled="!isUIAllowed('fieldEdit') || isLocked"
                         @visible-change="onVisibilityChange('showEditColumn')"
                       >
                         <NcButton type="secondary" size="small" class="nc-form-add-field" data-testid="nc-form-add-field">
-                          {{ $t('general.edit') }} {{ $t('objects.field') }}
+                          {{ $t('general.edit') }} {{ toMidSentence($t('objects.field')) }}
                         </NcButton>
                         <template #overlay>
                           <div class="nc-edit-or-add-provider-wrapper">
@@ -2229,7 +2230,7 @@ useFormCommands({
                             />
                           </div>
                         </template>
-                      </a-dropdown>
+                      </NcDropdown>
                       <SmartsheetFormFieldMenu
                         v-model:is-open="dropdownStates.showColumnMenu"
                         :column="activeColumn"
@@ -2269,7 +2270,7 @@ useFormCommands({
                       :model-value="activeFieldLabel"
                       :rows="1"
                       :hide-scrollbar="false"
-                      class="form-meta-input nc-form-input-label !max-h-7.5rem nc-scrollbar-thin hover:(border-nc-brand-400)"
+                      class="form-meta-input nc-form-input-label !max-h-[7.5rem] nc-scrollbar-thin hover:border-nc-brand-400"
                       data-testid="nc-form-input-label"
                       :placeholder="$t('msg.info.formInput')"
                       @focus="onFocusActiveFieldLabel"
@@ -2306,19 +2307,20 @@ useFormCommands({
                 <!-- Form Settings -->
                 <template v-else>
                   <Splitpanes v-if="formViewData" horizontal class="nc-form-settings w-full nc-form-right-splitpane">
-                    <Pane min-size="30" size="50" class="nc-form-right-splitpane-item p-4 flex flex-col space-y-4 !min-h-200px">
+                    <Pane min-size="30" size="50" class="nc-form-right-splitpane-item p-4 flex flex-col space-y-4 !min-h-[200px]">
                       <div class="flex flex-wrap justify-between items-center gap-2">
                         <div class="text-sm font-bold text-nc-content-gray">
                           {{ $t('objects.viewType.form') }} {{ $t('objects.fields') }}
                         </div>
 
                         <div class="flex items-center gap-2">
-                          <a-dropdown
+                          <NcDropdown
                             v-if="isUIAllowed('fieldAdd')"
                             v-model:visible="dropdownStates.showAddColumn"
+                            bare
                             :trigger="['click']"
                             :disabled="isLocked"
-                            overlay-class-name="nc-dropdown-form-add-column rounded-2xl"
+                            overlay-class-name="nc-dropdown-form-add-column rounded-xl"
                             @visible-change="onVisibilityChange('showAddColumn')"
                           >
                             <NcButton type="secondary" size="small" class="nc-form-add-field" data-testid="nc-form-add-field">
@@ -2340,7 +2342,7 @@ useFormCommands({
                                 />
                               </div>
                             </template>
-                          </a-dropdown>
+                          </NcDropdown>
                           <NcTooltip placement="topRight" class="nc-sidebar-toggle-btn">
                             <template #title> {{ $t('activity.toggleSidebar') }}</template>
                             <NcButton
@@ -2359,12 +2361,12 @@ useFormCommands({
                       </div>
 
                       <form autocomplete="off">
-                        <a-input
+                        <NcInput
                           key="nc-form-field-search-input"
                           v-model:value="searchQuery"
                           type="text"
                           autocomplete="off"
-                          class="!h-9 !px-3 !py-1 !rounded-lg"
+                          class="!h-8 !px-3 !py-1 !rounded-lg"
                           :placeholder="`${$t('placeholder.searchFields')}...`"
                           name="nc-form-field-search-input"
                           data-testid="nc-form-field-search-input"
@@ -2384,7 +2386,7 @@ useFormCommands({
                               @click="searchQuery = ''"
                             />
                           </template>
-                        </a-input>
+                        </NcInput>
                       </form>
 
                       <div
@@ -2414,7 +2416,7 @@ useFormCommands({
                                   placement="right"
                                   @change="handleAddOrRemoveAllColumns"
                                 >
-                                  <div class="font-base my-1.5 select-none">{{ $t('activity.selectAllFields') }}</div>
+                                  <div class="font-normal my-1.5 select-none">{{ $t('activity.selectAllFields') }}</div>
                                 </NcSwitch>
                               </div>
                             </div>
@@ -2495,7 +2497,7 @@ useFormCommands({
                                 <span class="flex items-center gap-3">
                                   {{ isWhiteLabelled ? $t('labels.hideBranding') : $t('labels.hideNocodbBranding') }}
 
-                                  <LazyPaymentUpgradeBadge
+                                  <PaymentUpgradeBadge
                                     v-if="showEEFeatures"
                                     :feature="PlanFeatureTypes.FEATURE_HIDE_BRANDING"
                                     :content="
@@ -2506,7 +2508,7 @@ useFormCommands({
                                   />
                                 </span>
 
-                                <a-switch
+                                <NcSwitch
                                   v-if="showEEFeatures"
                                   v-e="[`a:form-view:hide-branding`]"
                                   :checked="parseProp(formViewData.meta)?.hide_branding"
@@ -2528,15 +2530,15 @@ useFormCommands({
                                       {{ $t('msg.info.thisFeatureIsOnlyAvailableInEnterpriseEdition') }}
                                     </div>
                                   </template>
-                                  <a-switch :checked="false" size="small" :disabled="true" />
+                                  <NcSwitch :checked="false" size="small" :disabled="true" />
                                 </NcTooltip>
                               </div>
                             </template>
                           </PaymentUpgradeBadgeProvider>
                           <div class="flex items-center justify-between gap-3">
                             <!-- Hide Banner -->
-                            <span>{{ $t('general.hide') }} {{ $t('general.banner') }}</span>
-                            <a-switch
+                            <span>{{ $t('general.hide') }} {{ toMidSentence($t('general.banner')) }}</span>
+                            <NcSwitch
                               v-e="[`a:form-view:hide-banner`]"
                               :checked="parseProp(formViewData.meta)?.hide_banner"
                               size="small"
@@ -2558,7 +2560,7 @@ useFormCommands({
                                 <div class="flex items-center justify-between gap-3">
                                   <span class="flex items-center gap-3">
                                     {{ $t('activity.customizeSubmitButton') }}
-                                    <LazyPaymentUpgradeBadge
+                                    <PaymentUpgradeBadge
                                       v-if="showEEFeatures"
                                       :feature="PlanFeatureTypes.FEATURE_FORM_CUSTOM_SUBMIT_LABEL"
                                       :content="
@@ -2568,7 +2570,7 @@ useFormCommands({
                                       "
                                     />
                                   </span>
-                                  <a-switch
+                                  <NcSwitch
                                     v-if="showEEFeatures"
                                     v-e="[`a:form-view:custom-submit-label`]"
                                     :checked="parseProp(formViewData.meta)?.custom_submit_enabled"
@@ -2593,7 +2595,7 @@ useFormCommands({
                                         {{ $t('msg.info.thisFeatureIsOnlyAvailableInEnterpriseEdition') }}
                                       </div>
                                     </template>
-                                    <a-switch :checked="false" size="small" :disabled="true" />
+                                    <NcSwitch :checked="false" size="small" :disabled="true" />
                                   </NcTooltip>
                                 </div>
 
@@ -2601,7 +2603,7 @@ useFormCommands({
                                   v-if="isEeUI && parseProp(formViewData.meta)?.custom_submit_enabled"
                                   class="flex flex-col gap-2"
                                 >
-                                  <a-input
+                                  <NcInput
                                     :value="parseProp(formViewData.meta)?.submit_button_label || $t('general.submit')"
                                     class="!h-8 !px-3 !py-1 !rounded-lg"
                                     :placeholder="$t('general.submit')"
@@ -2655,7 +2657,7 @@ useFormCommands({
                                   <span class="flex items-center gap-3">
                                     {{ $t('labels.redirectToUrl') }}
 
-                                    <LazyPaymentUpgradeBadge
+                                    <PaymentUpgradeBadge
                                       v-if="!isOpenRedirectUrl && !appInfo.isOnPrem"
                                       :feature="PlanFeatureTypes.FEATURE_FORM_URL_REDIRECTION"
                                       :content="
@@ -2665,7 +2667,7 @@ useFormCommands({
                                       "
                                     />
                                   </span>
-                                  <a-switch
+                                  <NcSwitch
                                     v-if="isEeUI"
                                     v-e="[`a:form-view:redirect-url`]"
                                     :checked="isOpenRedirectUrl"
@@ -2689,29 +2691,29 @@ useFormCommands({
                                         {{ $t('msg.info.thisFeatureIsOnlyAvailableInEnterpriseEdition') }}
                                       </div>
                                     </template>
-                                    <a-switch :checked="false" size="small" :disabled="true" />
+                                    <NcSwitch :checked="false" size="small" :disabled="true" />
                                   </NcTooltip>
                                 </div>
                               </template>
                             </PaymentUpgradeBadgeProvider>
                             <div v-if="isOpenRedirectUrl" class="flex flex-col gap-2 max-w-[calc(100%_-_40px)]">
-                              <a-form-item class="!my-0" v-bind="redirectLinkValidation">
-                                <a-input
+                              <NcFormItem class="!my-0" v-bind="redirectLinkValidation">
+                                <NcInput
                                   v-model:value="formViewData.redirect_url"
                                   type="text"
                                   class="!h-8 !px-3 !py-1 !rounded-lg"
                                   :placeholder="$t('placeholder.pasteRedirectUrlHere')"
                                   data-testid="nc-form-redirect-url-input"
                                   @input="handleUpdateRedirectUrl"
-                                ></a-input>
-                              </a-form-item>
+                                ></NcInput>
+                              </NcFormItem>
                               <div class="text-small leading-[18px] text-nc-content-gray-disabled pl-3">
                                 {{ $t('msg.info.useRecordIdInRedirectUrl') }}
                                 <a
                                   href="https://nocodb.com/docs/product-docs/views/view-types/form#redirect-url"
                                   target="_blank"
                                   rel="noopener noreferrer"
-                                  class="!no-underline !hover:underline"
+                                  class="!no-underline hover:!underline"
                                 >
                                   {{ $t('msg.learnMore') }}
                                 </a>
@@ -2722,7 +2724,7 @@ useFormCommands({
                             <div class="flex items-center justify-between gap-3">
                               <!-- Show "Submit Another Form" button -->
                               <span>{{ $t('msg.info.submitAnotherForm') }}</span>
-                              <a-switch
+                              <NcSwitch
                                 v-model:checked="formViewData.submit_another_form"
                                 v-e="[`a:form-view:submit-another-form`]"
                                 size="small"
@@ -2736,7 +2738,7 @@ useFormCommands({
                             <div class="flex items-center justify-between gap-3">
                               <!-- Show a blank form after 5 seconds -->
                               <span>{{ $t('msg.info.showBlankForm') }}</span>
-                              <a-switch
+                              <NcSwitch
                                 v-model:checked="formViewData.show_blank_form"
                                 v-e="[`a:form-view:show-blank-form`]"
                                 size="small"
@@ -2758,7 +2760,7 @@ useFormCommands({
                                   <GeneralIcon icon="info" class="text-nc-content-gray-disabled ml-1" />
                                 </NcTooltip>
                               </div>
-                              <a-switch
+                              <NcSwitch
                                 v-model:checked="formViewData.save_draft_to_browser"
                                 v-e="[`a:form-view:save-draft-to-browser`]"
                                 size="small"
@@ -2801,7 +2803,7 @@ useFormCommands({
                             </div>
                             <div class="flex items-center gap-2 h-6">
                               <PaymentUpgradeBadge :feature="PlanFeatureTypes.FEATURE_FORM_REQUIRE_SIGNIN" />
-                              <a-switch
+                              <NcSwitch
                                 v-e="[`a:form-view:require-signin`]"
                                 :checked="!!parseProp(formViewData.meta)?.require_signin"
                                 size="small"
@@ -2842,7 +2844,7 @@ useFormCommands({
                               <PaymentUpgradeBadge :feature="PlanFeatureTypes.FEATURE_FORM_REQUIRE_SIGNIN" />
                               <NcTooltip placement="topRight" :disabled="!!parseProp(formViewData.meta)?.require_signin">
                                 <template #title>{{ $t('msg.info.sendResponseCopyNeedsSignin') }}</template>
-                                <a-switch
+                                <NcSwitch
                                   v-e="['c:form-view:response-copy:toggle']"
                                   :checked="
                                     !!parseProp(formViewData.meta)?.require_signin &&
@@ -2882,7 +2884,7 @@ useFormCommands({
                               <GeneralIcon icon="info" class="text-nc-content-gray-disabled ml-1" />
                             </NcTooltip>
                           </div>
-                          <a-form-item class="!my-0">
+                          <NcFormItem class="!my-0">
                             <LazyCellRichText
                               v-if="!isLocked && isEditable"
                               v-model:value="formViewData.success_msg"
@@ -2899,7 +2901,7 @@ useFormCommands({
                               is-form-field
                               read-only
                               data-testid="nc-form-after-submit-msg"
-                          /></a-form-item>
+                          /></NcFormItem>
                         </div>
                       </div>
                     </Pane>
@@ -2941,7 +2943,7 @@ useFormCommands({
 }
 
 .nc-form-input-label {
-  @apply !px-4 !py-2 font-semibold text-nc-content-gray !rounded-lg !text-sm;
+  @apply !px-4 !py-2 !font-semibold !text-nc-content-gray !rounded-lg !text-sm;
 }
 
 // Field description help text — also styled in the extracted FieldBody/GridField
@@ -2957,10 +2959,10 @@ useFormCommands({
   }
 }
 :deep(.nc-form-right-splitpane .splitpanes__splitter) {
-  @apply !border-t-1 !border-nc-border-gray-medium relative w-auto;
+  @apply !border-t-1 !border-nc-border-gray-medium !relative !w-auto;
 
   &::before {
-    @apply content-[':::'] block h-4 leading-12px px-2 font-bold text-nc-content-gray border-1 border-nc-border-gray-medium rounded bg-nc-bg-default absolute -top-2.5 z-49 !left-[calc(50%_-_16px)] !w-auto;
+    @apply content-[':::'] block h-4 leading-[12px] px-2 font-bold text-nc-content-gray border-1 border-nc-border-gray-medium rounded bg-nc-bg-default absolute -top-2.5 z-49 !left-[calc(50%_-_16px)] !w-auto;
   }
 
   &:hover::before {
@@ -3007,7 +3009,7 @@ useFormCommands({
   .nc-textarea-rich-editor {
     @apply pl-3 pr-4 !rounded-lg !text-sm border-1 border-nc-border-gray-medium focus-within:border-nc-border-brand;
 
-    &:hover {
+    &:hover:not(:focus-within) {
       @apply border-nc-brand-400;
     }
     &:focus-within {
@@ -3028,7 +3030,7 @@ useFormCommands({
 .nc-form-after-submit-msg {
   .editable {
     .nc-textarea-rich-editor {
-      &:hover {
+      &:hover:not(:focus-within) {
         @apply border-nc-brand-400;
       }
     }

@@ -46,7 +46,7 @@ const html = computed(() => (props.summary.text ? NcMarkdownParser.parse(props.s
     <div
       v-if="html"
       v-dompurify-html="html"
-      class="nc-comment-thread-summary-body nc-rich-text-content mt-1 !text-small !leading-18px text-nc-content-gray"
+      class="nc-comment-thread-summary-body nc-rich-text-content mt-1 !text-small !leading-[18px] text-nc-content-gray"
     ></div>
   </div>
 </template>

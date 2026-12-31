@@ -480,12 +480,12 @@ onUnmounted(() => {
 
             <span
               :tabindex="0"
-              class="font-semibold text-nc-content-brand focus:(!outline-none) focus-visible:(outline-none)"
+              class="font-semibold text-nc-content-brand focus:!outline-none focus-visible:outline-none"
               @keydown.enter="openAttachmentModal"
             >
               {{ $t('labels.browseFiles') }}
             </span>
-            {{ $t('general.or') }}
+            {{ $t('general.or').toLowerCase() }}
             <span class="font-semibold"> {{ $t('labels.dragFilesHere') }} </span>
 
             {{ $t('labels.toUpload') }}
@@ -525,9 +525,9 @@ onUnmounted(() => {
           <div
             class="flex flex-row items-center py-2.25 px-2.5 bg-nc-bg-gray-extralight rounded-lg text-nc-content-gray-subtle mb-4"
           >
-            <GeneralIcon icon="file" class="nc-view-icon"></GeneralIcon>
+            <GeneralIcon icon="file" class="flex-none nc-view-icon"></GeneralIcon>
             <div
-              class="capitalize text-ellipsis overflow-hidden select-none w-full pl-1.75"
+              class="text-ellipsis overflow-hidden select-none w-full pl-1.75"
               :style="{ wordBreak: 'keep-all', whiteSpace: 'nowrap', display: 'inline' }"
             >
               {{ filetoDelete.title }}
@@ -546,7 +546,7 @@ onUnmounted(() => {
         inline
         :target="currentCellRef"
         data-rec="true"
-        class="nc-attachment-cell-dropzone text-white text-lg bg-gray-600/75 flex text-sm items-center justify-center gap-2"
+        class="nc-attachment-cell-dropzone text-white text-lg bg-gray-600/75 flex items-center justify-center gap-2"
       >
         {{ $t('labels.dropHere') }}
       </general-overlay>
@@ -554,7 +554,7 @@ onUnmounted(() => {
 
     <div
       v-if="!isReadonly && active && !visibleItems.length"
-      :class="{ 'sm:(mx-auto px-4) xs:(w-full min-w-8)': !visibleItems.length }"
+      :class="{ 'sm:mx-auto sm:px-4 xs:w-full xs:min-w-8': !visibleItems.length }"
       class="group cursor-pointer flex nc-upload-btn gap-1 items-center rounded border-none"
       tabindex="0"
       @keydown.enter="keydownEnter"
@@ -590,7 +590,7 @@ onUnmounted(() => {
         :class="{
           'justify-center': !isGallery && !isKanban,
         }"
-        class="nc-attachment-wrapper flex cursor-pointer w-full items-center flex-wrap gap-2 mt-0 items-start overflow-y-auto nc-scrollbar-thin"
+        class="nc-attachment-wrapper flex cursor-pointer w-full items-center flex-wrap gap-2 mt-0 overflow-y-auto nc-scrollbar-thin"
         :style="{
           height: `max(${
             !rowHeight || rowHeight === 1 ? Number(rowHeightInPx['1']) - 1 : rowHeightInPx[`${rowHeight}`] - 17
@@ -630,7 +630,7 @@ onUnmounted(() => {
 
       <NcTooltip
         placement="bottom"
-        class="nc-action-icon !absolute hidden right-0 nc-text-area-expand-btn !group-hover:block z-3"
+        class="nc-action-icon !absolute hidden right-0 nc-text-area-expand-btn group-hover:!block z-3"
         :class="{
           'top-0': isGrid && !(!rowHeight || rowHeight === 1),
           'top-1': !isGrid,
@@ -652,7 +652,7 @@ onUnmounted(() => {
           <component
             :is="iconMap.maximize"
             v-else
-            class="transform group-hover:(!text-nc-content-gray) text-nc-content-gray-subtle w-3 h-3"
+            class="transform group-hover:!text-nc-content-gray text-nc-content-gray-subtle w-3 h-3"
           />
         </NcButton>
       </NcTooltip>
@@ -660,7 +660,7 @@ onUnmounted(() => {
       <NcTooltip
         v-if="isEditAllowed"
         placement="bottom"
-        class="nc-action-icon !absolute hidden left-0 nc-text-area-expand-btn !group-hover:block z-3"
+        class="nc-action-icon !absolute hidden left-0 nc-text-area-expand-btn group-hover:!block z-3"
         :class="{
           'top-0': isGrid && !(!rowHeight || rowHeight === 1),
           'top-1': !isGrid,
@@ -675,7 +675,7 @@ onUnmounted(() => {
           class="!p-0 !w-5 !h-5 !min-w-[fit-content] add-files"
           @click.stop="openAttachmentModal"
         >
-          <GeneralIcon icon="ncPaperclip" class="w-3 group-hover:(!text-nc-content-gray) text-nc-content-gray-subtle" />
+          <GeneralIcon icon="ncPaperclip" class="w-3 group-hover:!text-nc-content-gray text-nc-content-gray-subtle" />
         </NcButton>
       </NcTooltip>
     </template>
@@ -688,7 +688,7 @@ onUnmounted(() => {
 <style lang="scss">
 .nc-data-cell {
   &:has(.form-attachment-cell.nc-has-attachments) {
-    @apply !border-none pt-1 -mt-1 -ml-1;
+    @apply !border-none !pt-1 !-mt-1 !-ml-1;
     box-shadow: none !important;
 
     &:focus-within:not(.nc-readonly-div-data-cell):not(.nc-system-field) {
@@ -711,7 +711,7 @@ onUnmounted(() => {
 .nc-cell {
   .nc-attachment-cell {
     .nc-attachment {
-      @apply min-h-5.5 !ring-1 !ring-nc-border-gray-dark !rounded;
+      @apply !min-h-5.5 !ring-1 !ring-nc-border-gray-dark !rounded;
     }
 
     .ghost,

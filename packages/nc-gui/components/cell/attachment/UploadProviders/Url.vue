@@ -95,7 +95,7 @@ watch(url, () => {
         {{ $t('labels.addFilesFromUrl') }}
       </h1>
       <div class="flex bg-nc-bg-default gap-2">
-        <a-input
+        <NcInput
           ref="inputRef"
           v-model:value="url"
           type="url"
@@ -168,6 +168,6 @@ watch(url, () => {
   @apply px-4 rounded-lg py-2 w-full border-1 focus:border-nc-border-brand border-nc-border-gray-medium !ring-0;
 }
 a {
-  @apply !text-nc-content-gray-subtle !no-underline !hover:underline;
+  @apply !text-nc-content-gray-subtle !no-underline hover:!underline;
 }
 </style>

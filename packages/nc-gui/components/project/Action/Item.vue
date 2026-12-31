@@ -36,14 +36,14 @@ const displaySubtext = computed(() => (isCompact ? props.compactSubtext ?? props
     }"
   >
     <div class="icon-wrapper">
-      <a-skeleton-avatar v-if="isLoading" active shape="square" class="!h-full !w-full !children:(rounded-md w-8 h-8)" />
+      <NcSkeletonAvatar v-if="isLoading" active shape="square" class="!h-full !w-full *:!rounded-md *:!w-8 *:!h-8" />
       <slot v-else name="icon">
         <GeneralIcon v-if="icon" :icon="icon" />
       </slot>
     </div>
     <div class="nc-action-item-text">
       <div class="label">
-        <a-skeleton v-if="isLoading" active :title="false" :paragraph="{ rows: 1 }" />
+        <NcSkeleton v-if="isLoading" active :title="false" :paragraph="{ rows: 1 }" />
 
         <slot v-else name="label">
           <NcTooltip :title="displayLabel" show-on-truncate-only class="min-w-0 truncate">
@@ -52,7 +52,7 @@ const displaySubtext = computed(() => (isCompact ? props.compactSubtext ?? props
         </slot>
       </div>
       <div v-if="$slots.subtext || displaySubtext || isLoading" class="subtext">
-        <a-skeleton v-if="isLoading" active title :paragraph="false" />
+        <NcSkeleton v-if="isLoading" active title :paragraph="false" />
         <slot v-else name="subtext">{{ displaySubtext }}</slot>
       </div>
     </div>
@@ -182,6 +182,12 @@ const displaySubtext = computed(() => (isCompact ? props.compactSubtext ?? props
 
   :deep(svg > rect:first-child) {
     fill: transparent;
+  }
+
+  // Near-black marks can't be seen on a dark chip
+  .dark & :deep(path[fill='#1B1817']),
+  .dark & :deep(path[fill='#03363D']) {
+    fill: var(--nc-content-gray);
   }
 }
 

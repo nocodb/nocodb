@@ -121,7 +121,7 @@ export class CalendarDatasService {
       await Base.get(context, view.base_id),
     );
 
-    if (!(await View.verifyPassword(view, password))) {
+    if (!(await View.verifySharePassword(view, password))) {
       return NcError.get(context).invalidSharedViewPassword();
     }
 
@@ -167,7 +167,7 @@ export class CalendarDatasService {
       await Base.get(context, view.base_id),
     );
 
-    if (!(await View.verifyPassword(view, password))) {
+    if (!(await View.verifySharePassword(view, password))) {
       return NcError.get(context).invalidSharedViewPassword();
     }
 

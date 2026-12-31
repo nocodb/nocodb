@@ -243,6 +243,8 @@ export class HooksService {
     },
     option?: {
       isTableDuplicate?: boolean;
+      // A copy, but of a hook this instance never checked.
+      isFromElsewhere?: boolean;
     },
   ) {
     if (context.schema_locked) {
@@ -273,12 +275,20 @@ export class HooksService {
       { baseId: hookModel?.base_id, insideTable: hookModel?.table_name },
     );
 
-    if (!option?.isTableDuplicate) {
-      validatePayload('swagger.json#/components/schemas/HookReq', param.hook);
+    const isTrustedCopy = option?.isTableDuplicate && !option.isFromElsewhere;
+    if (!isTrustedCopy) {
+      const { operation } = param.hook as { operation?: unknown };
+      validatePayload('swagger.json#/components/schemas/HookReq', {
+        ...param.hook,
+        // v1 and v2 webhooks store a single one.
+        ...(option?.isFromElsewhere && typeof operation === 'string'
+          ? { operation: [operation.replace(/^bulk/, '').toLowerCase()] }
+          : {}),
+      });
     }
     this.validateCommentEvent(context, param.hook);
     await this.validateHookPayload(context, param.hook.notification, {
-      skipTargetCheck: !!option?.isTableDuplicate || isReplay(),
+      skipTargetCheck: isTrustedCopy || isReplay(),
       tableId: param.tableId,
       userId: param.req?.user?.id,
     });

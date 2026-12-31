@@ -330,6 +330,9 @@ const footerRowDomRef = ref<HTMLElement>()
 
 const isMounted = ref(false)
 
+// The saved filters replace the list when they arrive, so a row added before that would be lost.
+let initialLoad: Promise<void> | undefined
+
 // Hidden until the starting condition exists, so the add buttons don't flash alone and then jump
 const isSeedingFilter = ref(props.addFilterWhenEmpty && !initialModelValue?.some((f) => (f as Filter).status !== 'delete'))
 
@@ -693,6 +696,8 @@ const scrollDownIfNeeded = async () => {
  *   (e.g. AI-generated filters, copy-paste filters).
  */
 const addFilter = async (filter?: Partial<FilterType>, isCopyFilter = false) => {
+  if (initialLoad) await initialLoad.catch(() => {})
+
   const draft = levelId.value && !nested.value ? { ...(filter ?? {}), fk_level_id: levelId.value } : filter
   // `_addFilter` (useViewFilters) takes the draft as its single argument. Passing a
   // leading `false` here made the draft the (ignored) 2nd arg, so the multi-level
@@ -715,6 +720,8 @@ const addFilter = async (filter?: Partial<FilterType>, isCopyFilter = false) => 
 }
 
 const addFilterGroup = async (filter?: Partial<FilterType>) => {
+  if (initialLoad) await initialLoad.catch(() => {})
+
   const draft = levelId.value && !nested.value ? { ...(filter ?? {}), fk_level_id: levelId.value } : filter
   await _addFilterGroup(draft)
 
@@ -801,24 +808,21 @@ watch(
 onMounted(async () => {
   eventBus?.on?.(eventBusHandler)
 
+  if (!props.queryFilter && !props.isTempFilters && !initialModelValue?.length) {
+    initialLoad = loadFilters({
+      hookId: hookId?.value,
+      rlsPolicyId: rlsPolicyId?.value,
+      isWebhook: webHook.value,
+      isWidget: widget.value,
+      widgetId: widgetId.value,
+      linkColId: unref(linkColId),
+      isLink: link.value,
+      isButton: isButton.value,
+    })
+  }
+
   try {
-    await Promise.all([
-      (async () => {
-        if (!props.queryFilter && !props.isTempFilters && !initialModelValue?.length)
-          await loadFilters({
-            hookId: hookId?.value,
-            rlsPolicyId: rlsPolicyId?.value,
-            isWebhook: webHook.value,
-            isWidget: widget.value,
-            widgetId: widgetId.value,
-            linkColId: unref(linkColId),
-            isLink: link.value,
-            isButton: isButton.value,
-          })
-      })(),
-      loadBtLookupTypes(),
-      loadRootLinkTargets(),
-    ])
+    await Promise.all([initialLoad, loadBtLookupTypes(), loadRootLinkTargets()])
   } catch (e) {
     // Don't leave the panel hidden when loading fails
     isSeedingFilter.value = false
@@ -1383,8 +1387,8 @@ defineExpose({
       'w-full': isMobileMode || flush,
       'min-w-122 py-2 pl-4': !nested && !widget && !isMobileMode && !flush,
       'py-2 pl-4': !nested && !widget && isMobileMode && !flush,
-      'xs:(h-full max-h-full flex flex-col) max-h-[max(80vh,500px)]': !nested && !link,
-      'xs:(max-h-full) max-h-[max(50vh,400px)]': !nested && link,
+      'xs:h-full xs:max-h-full xs:flex xs:flex-col max-h-[max(80vh,500px)]': !nested && !link,
+      'xs:max-h-full max-h-[max(50vh,400px)]': !nested && link,
       '!min-w-127.5': isForm && !webHook && !isMobileMode,
       '!min-w-full !w-full !pl-0': !nested && (webHook || widget),
       'min-w-full': nested,
@@ -1405,7 +1409,7 @@ defineExpose({
         </NcButton>
 
         <template #overlay>
-          <NcMenu>
+          <NcMenu variant="small">
             <template v-if="!isEeUI && !isPublic">
               <template v-if="filtersCount < getPlanLimit(PlanLimitTypes.LIMIT_FILTER_PER_VIEW)">
                 <NcMenuItem data-testid="add-filter-menu" @click.stop="addFilter">
@@ -1467,9 +1471,9 @@ defineExpose({
       handle=".nc-column-filter-drag-handler"
       class="flex flex-col gap-y-1.5 nc-filter-grid min-w-full w-min"
       :class="{
-        'nc-scrollbar-thin nc-filter-top-wrapper pr-4 mt-1 mb-2 py-1': !nested,
-        'xs:(max-h-full) max-h-420px': !nested && !link,
-        'xs:(max-h-full) max-h-320px': !nested && link,
+        'nc-scrollbar-thin nc-filter-top-wrapper pr-4 mt-1 py-1': !nested,
+        'xs:max-h-full max-h-[420px]': !nested && !link,
+        'xs:max-h-full max-h-[320px]': !nested && link,
         '!pr-0': (webHook || widget) && !nested,
       }"
       :move="onMoveCallback"
@@ -1553,7 +1557,7 @@ defineExpose({
                         @click.stop
                         @change="onLogicalOpUpdate(filter, getFilterIndex(filter))"
                       >
-                        <a-select-option v-for="op in logicalOps" :key="op.value" :value="op.value">
+                        <NcSelectOption v-for="op in logicalOps" :key="op.value" :value="op.value">
                           <div class="flex items-center w-full justify-between w-full gap-2">
                             <div class="truncate flex-1 capitalize">{{ op.text }}</div>
                             <component
@@ -1563,7 +1567,7 @@ defineExpose({
                               class="text-primary w-4 h-4"
                             />
                           </div>
-                        </a-select-option>
+                        </NcSelectOption>
                       </NcSelect>
                     </div>
                   </template>
@@ -1583,7 +1587,7 @@ defineExpose({
                         type="text"
                         size="small"
                         :disabled="isLockedView"
-                        class="nc-filter-item-remove-btn cursor-pointer"
+                        class="nc-row-action nc-filter-item-remove-btn cursor-pointer"
                         @click.stop="deleteFilter(filter, getFilterIndex(filter))"
                       >
                         <GeneralIcon icon="deleteListItem" />
@@ -1594,7 +1598,7 @@ defineExpose({
                         type="text"
                         size="small"
                         :disabled="disableAddNewFilter || isLockedView"
-                        class="nc-filter-item-copy-btn"
+                        class="nc-row-action nc-filter-item-copy-btn"
                         @click.stop="copyFilter(filter, true)"
                       >
                         <GeneralIcon icon="copy" />
@@ -1604,11 +1608,11 @@ defineExpose({
                         v-e="['c:filter:reorder', { link: !!link, webHook: !!webHook }]"
                         type="text"
                         size="small"
-                        class="nc-filter-item-reorder-btn nc-column-filter-drag-handler self-center"
+                        class="nc-row-action nc-filter-item-reorder-btn nc-column-filter-drag-handler self-center"
                         :shadow="false"
                         :disabled="visibleFilters.length === 1"
                       >
-                        <GeneralIcon icon="drag" class="flex-none h-4 w-4" />
+                        <GeneralIcon icon="drag" />
                       </NcButton>
                     </template>
                   </template>
@@ -1617,13 +1621,13 @@ defineExpose({
             </div>
           </template>
 
-          <div v-else class="flex xs:(items-start) items-center gap-2 w-full">
+          <div v-else class="flex xs:items-start items-center gap-2 w-full">
             <NcCheckbox
               v-if="appInfo.ee && showEnableCheckbox"
               :checked="filter.enabled !== false"
               size="default"
               :disabled="isLockedView || readOnly"
-              class="nc-filter-enabled-checkbox xs:(flex min-h-8)"
+              class="nc-filter-enabled-checkbox xs:flex xs:min-h-8"
               @change="onToggleFilterChange(filter, getFilterIndex(filter))"
             />
             <div
@@ -1644,7 +1648,7 @@ defineExpose({
               >
                 <div
                   v-if="!visibleFilters.indexOf(filter) && !(hideSoleWhere && visibleFilters.length === 1)"
-                  class="xs:col-span-3 flex items-center sm:(!min-w-18 !max-w-18) pl-3 nc-filter-where-label"
+                  class="xs:col-span-3 flex items-center sm:!min-w-18 sm:!max-w-18 ps-3 nc-filter-where-label"
                 >
                   {{ $t('labels.where') }}
                 </div>
@@ -1654,7 +1658,7 @@ defineExpose({
                   v-model:value="filter.logical_op"
                   v-e="['c:filter:logical-op:select', { link: !!link, webHook: !!webHook }]"
                   :dropdown-match-select-width="false"
-                  class="xs:(col-span-3 !max-w-none !min-w-0) h-full !max-w-18 !min-w-18 capitalize"
+                  class="xs:col-span-3 xs:!max-w-none xs:!min-w-0 h-full !max-w-18 !min-w-18 capitalize"
                   hide-details
                   :disabled="
                     filter.readOnly ||
@@ -1670,7 +1674,7 @@ defineExpose({
                   @change="onLogicalOpUpdate(filter, getFilterIndex(filter))"
                   @click.stop
                 >
-                  <a-select-option v-for="op of logicalOps" :key="op.value" :value="op.value">
+                  <NcSelectOption v-for="op of logicalOps" :key="op.value" :value="op.value">
                     <div class="flex items-center w-full justify-between w-full gap-2">
                       <div class="truncate flex-1 capitalize">{{ op.text }}</div>
                       <component
@@ -1680,12 +1684,12 @@ defineExpose({
                         class="text-primary w-4 h-4"
                       />
                     </div>
-                  </a-select-option>
+                  </NcSelectOption>
                 </NcSelect>
 
                 <NcTooltip
                   v-if="isFormFieldInaccessible(filter)"
-                  class="xs:col-span-9 flex-1 flex items-center gap-2 px-2 !text-nc-content-red-medium cursor-pointer"
+                  class="xs:col-span-9 flex-1 flex items-center gap-2 px-2 whitespace-nowrap !text-nc-content-red-medium cursor-pointer"
                   :disabled="!filter.fk_column_id || !visibilityError[filter.fk_column_id]"
                 >
                   <template #title> {{ visibilityError[filter.fk_column_id!] ?? '' }}</template>
@@ -1709,9 +1713,9 @@ defineExpose({
                   :key="`${i}_6`"
                   v-model="filter.fk_column_id"
                   :class="{
-                    'xs:(!max-w-none) !max-w-32': !webHook,
+                    'xs:!max-w-none !max-w-32': !webHook,
                   }"
-                  class="xs:(col-span-5 min-w-0) nc-filter-field-select min-w-32 max-h-8"
+                  class="xs:col-span-5 xs:min-w-0 nc-filter-field-select min-w-32 max-h-8"
                   :columns="fieldsToFilter"
                   :disable-smartsheet="!!widget || !!workflow || !!rlsPolicyId"
                   :disabled="filter.readOnly || isLockedView || readOnly"
@@ -1726,11 +1730,11 @@ defineExpose({
                   v-model:value="filter.comparison_op"
                   v-e="['c:filter:comparison-op:select', { link: !!link, webHook: !!webHook }]"
                   :dropdown-match-select-width="false"
-                  class="xs:(col-span-4 !min-w-0) caption nc-filter-operation-select max-h-8"
+                  class="xs:col-span-4 xs:!min-w-0 caption nc-filter-operation-select max-h-8"
                   :placeholder="$t('labels.operation')"
                   :class="{
-                    '!max-w-26.75': !webHook,
-                    '!min-w-26.75': !hideSoleWhere,
+                    '!max-w-34': !webHook,
+                    '!min-w-34': !hideSoleWhere,
                     '!min-w-20': hideSoleWhere,
                   }"
                   density="compact"
@@ -1745,7 +1749,7 @@ defineExpose({
                     v-for="compOp of comparisonOpList(types[filter.fk_column_id], getColumn(filter)?.meta?.date_format)"
                     :key="compOp.value"
                   >
-                    <a-select-option
+                    <NcSelectOption
                       v-if="isComparisonOpAllowed(filter, compOp) && !isOpHiddenForDateDisplayLink(filter, compOp.value)"
                       :value="compOp.value"
                       :label="getFilterOpLabel(compOp.i18nKey, compOp.text)"
@@ -1771,7 +1775,7 @@ defineExpose({
                           class="text-primary w-4 h-4"
                         />
                       </div>
-                    </a-select-option>
+                    </NcSelectOption>
                   </template>
                 </NcSelect>
               </NcWrap>
@@ -1783,7 +1787,7 @@ defineExpose({
                     !isFilterFieldOrphaned(filter) &&
                     ['blank', 'notblank'].includes(filter.comparison_op)
                   "
-                  class="xs:col-span-3 sm:(flex flex-grow)"
+                  class="xs:col-span-3 sm:flex sm:flex-grow"
                 ></div>
 
                 <NcSelect
@@ -1793,7 +1797,7 @@ defineExpose({
                   v-model:value="filter.comparison_sub_op"
                   v-e="['c:filter:sub-comparison-op:select', { link: !!link, webHook: !!webHook }]"
                   :dropdown-match-select-width="false"
-                  class="xs:(col-span-3 !min-w-0) caption nc-filter-sub_operation-select !min-w-28"
+                  class="xs:col-span-3 xs:!min-w-0 caption nc-filter-sub_operation-select !min-w-28"
                   :class="{
                     'flex-grow w-full': !showFilterInput(filter),
                     'max-w-28': showFilterInput(filter) && !webHook,
@@ -1810,7 +1814,7 @@ defineExpose({
                     v-for="compSubOp of comparisonSubOpList(filter.comparison_op, getColumn(filter)?.meta?.date_format)"
                     :key="compSubOp.value"
                   >
-                    <a-select-option v-if="isComparisonSubOpAllowed(filter, compSubOp)" :value="compSubOp.value">
+                    <NcSelectOption v-if="isComparisonSubOpAllowed(filter, compSubOp)" :value="compSubOp.value">
                       <div class="flex items-center w-full justify-between w-full gap-2 max-w-40">
                         <NcTooltip show-on-truncate-only class="truncate flex-1">
                           <template #title>{{ getFilterOpLabel(compSubOp.i18nKey, compSubOp.text) }}</template>
@@ -1823,20 +1827,20 @@ defineExpose({
                           class="text-primary w-4 h-4"
                         />
                       </div>
-                    </a-select-option>
+                    </NcSelectOption>
                   </template>
                 </NcSelect>
                 <div
                   v-if="!isFilterFieldOrphaned(filter)"
                   class="flex items-center flex-grow min-w-0 empty:!hidden"
                   :class="{
-                    'xs:(col-span-6)':
+                    'xs:col-span-6':
                       isTimezoneAbbreviationAvailable(filter, getColumn(filter)) &&
                       (['blank', 'notblank'].includes(filter.comparison_op) || isDateType(types[filter.fk_column_id])),
-                    'xs:(col-span-9)':
+                    'xs:col-span-9':
                       !isTimezoneAbbreviationAvailable(filter, getColumn(filter)) &&
                       (['blank', 'notblank'].includes(filter.comparison_op) || isDateType(types[filter.fk_column_id])),
-                    'xs:(col-span-full)':
+                    'xs:col-span-full':
                       !isTimezoneAbbreviationAvailable(filter, getColumn(filter)) &&
                       !(['blank', 'notblank'].includes(filter.comparison_op) || isDateType(types[filter.fk_column_id])),
                   }"
@@ -1862,7 +1866,7 @@ defineExpose({
                   </template>
 
                   <template v-else>
-                    <a-checkbox
+                    <NcCheckbox
                       v-if="filter.field && types[filter.field] === 'boolean'"
                       v-model:checked="filter.value"
                       dense
@@ -1889,10 +1893,11 @@ defineExpose({
                   <template v-if="(workflow || dynamicValue) && showDynamicCondition && hasDynamicValueOptions(filter)">
                     <NcDropdown
                       class="nc-settings-dropdown h-full flex items-center min-w-0 rounded-lg"
+                      overlay-class-name="nc-dropdown-no-surface"
                       :trigger="['click']"
                       placement="left"
                     >
-                      <NcButton type="text" size="small">
+                      <NcButton class="nc-row-action" type="text" size="small">
                         <GeneralIcon icon="settings" />
                       </NcButton>
 
@@ -1947,11 +1952,12 @@ defineExpose({
                   <template v-if="link && showDynamicCondition">
                     <NcDropdown
                       class="nc-settings-dropdown h-full flex items-center min-w-0 rounded-lg"
+                      overlay-class-name="nc-dropdown-no-surface"
                       :trigger="['click']"
                       placement="bottom"
                       :disabled="isLockedView"
                     >
-                      <NcButton type="text" size="small">
+                      <NcButton class="nc-row-action" type="text" size="small">
                         <GeneralIcon icon="settings" />
                       </NcButton>
 
@@ -1983,7 +1989,7 @@ defineExpose({
                               <template #title>{{ linkDynamicHint(filter) }}</template>
                               <div
                                 v-e="['c:filter:dynamic-filter']"
-                                class="px-4 py-3 flex flex-col select-none gap-y-2 cursor-pointer rounded-md hover:bg-nc-bg-gray-light text-nc-content-gray-subtle2 nc-new-record-with-form group"
+                                class="px-4 py-3 flex flex-col select-none gap-y-2 rounded-md hover:bg-nc-bg-gray-light text-nc-content-gray-subtle2 nc-new-record-with-form group"
                                 :class="
                                   isDynamicFilterAllowed(filter) && showFilterInput(filter)
                                     ? 'cursor-pointer'
@@ -2016,7 +2022,7 @@ defineExpose({
                   v-if="!isFormFieldInaccessible(filter)"
                   :column="getColumn(filter) && { ...getColumn(filter), uidt: types[filter.fk_column_id] }"
                   :filter="filter"
-                  class="xs:(rounded-r-lg col-span-3)"
+                  class="xs:rounded-r-lg xs:col-span-3"
                 />
               </NcWrap>
 
@@ -2027,7 +2033,7 @@ defineExpose({
                   type="text"
                   size="small"
                   :disabled="isLockedView"
-                  class="nc-filter-item-remove-btn self-center"
+                  class="nc-row-action nc-filter-item-remove-btn self-center"
                   @click.stop="deleteFilter(filter, getFilterIndex(filter))"
                 >
                   <GeneralIcon icon="deleteListItem" />
@@ -2038,7 +2044,7 @@ defineExpose({
                   type="text"
                   size="small"
                   :disabled="disableAddNewFilter || isLockedView"
-                  class="nc-filter-item-copy-btn self-center"
+                  class="nc-row-action nc-filter-item-copy-btn self-center"
                   @click.stop="copyFilter(filter)"
                 >
                   <GeneralIcon icon="copy" />
@@ -2064,7 +2070,7 @@ defineExpose({
                     type="text"
                     size="small"
                     :disabled="!canPinFilter(filter) || isLockedView"
-                    class="nc-filter-item-pin-btn self-center"
+                    class="nc-row-action nc-filter-item-pin-btn self-center"
                     @click.stop="
                       blockPinnedFilter
                         ? showUpgradeToUsePinnedFilter({ triggerSource: 'toolbar-pinned-filter' })
@@ -2073,14 +2079,7 @@ defineExpose({
                   >
                     <GeneralIcon
                       :icon="parseProp(filter.meta)?.pinned ? 'ncPinOff' : 'ncPin'"
-                      class="h-3.5 w-3.5"
-                      :class="
-                        (!canPinFilter(filter) && !parseProp(filter.meta)?.pinned) || isLockedView
-                          ? 'text-nc-content-gray-muted'
-                          : parseProp(filter.meta)?.pinned
-                          ? 'text-primary'
-                          : 'text-nc-content-gray-subtle2'
-                      "
+                      :class="{ 'text-primary': parseProp(filter.meta)?.pinned && !isLockedView }"
                     />
                   </NcButton>
                 </NcTooltip>
@@ -2090,11 +2089,11 @@ defineExpose({
                   v-e="['c:filter:reorder', { link: !!link, webHook: !!webHook }]"
                   type="text"
                   size="small"
-                  class="nc-filter-item-reorder-btn nc-column-filter-drag-handler self-center"
+                  class="nc-row-action nc-filter-item-reorder-btn nc-column-filter-drag-handler self-center"
                   :shadow="false"
                   :disabled="visibleFilters.length === 1"
                 >
-                  <GeneralIcon icon="drag" class="flex-none h-4 w-4" />
+                  <GeneralIcon icon="drag" />
                 </NcButton>
               </template>
             </div>
@@ -2121,11 +2120,12 @@ defineExpose({
         <template v-if="appInfo.ee && !isPublic">
           <div
             v-if="!readOnly && filtersCount < getPlanLimit(PlanLimitTypes.LIMIT_FILTER_PER_VIEW) && !hiddenAddNewFilter"
-            class="flex gap-2 xs:(justify-between items-start) flex-1 min-w-0"
+            class="flex gap-2 xs:justify-between xs:items-start flex-1 min-w-0"
             :class="{
               'mt-1 mb-2': filters.length && !flush,
               'mt-1': filters.length && flush,
-              'pr-4': !flush,
+              'pr-4': !flush && (nested || actionBtnType !== 'text'),
+              '-ml-2 pr-2': !flush && !nested && actionBtnType === 'text',
             }"
           >
             <NcWrap :wrap="!!isMobileMode" class="flex flex-col items-start gap-y-2">
@@ -2162,7 +2162,7 @@ defineExpose({
               </NcButton>
             </NcWrap>
 
-            <LazyGeneralCopyFromAnotherViewActionBtn
+            <GeneralCopyFromAnotherViewActionBtn
               v-if="activeView && isViewFilter"
               :view="activeView"
               :default-options="[ViewSettingOverrideOptions.FILTER_CONDITION]"
@@ -2174,10 +2174,11 @@ defineExpose({
         <template v-else-if="!readOnly && !hiddenAddNewFilter">
           <div
             ref="addFiltersRowDomRef"
-            class="flex gap-2 xs:(flex-col items-start)"
+            class="flex gap-2 xs:flex-col xs:items-start"
             :class="{
               'mt-1 mb-2': filters.length && !flush,
               'mt-1': filters.length && flush,
+              '-ml-2': !flush && !nested && actionBtnType === 'text',
             }"
           >
             <NcButton
@@ -2222,10 +2223,7 @@ defineExpose({
     <div
       v-if="showEmptyPlaceholder && (!visibleFilters || !visibleFilters.length)"
       class="flex flex-row text-nc-content-gray-disabled mt-2"
-      :class="{
-        'ml-1': nested,
-        'ml-0.5': !nested,
-      }"
+      :class="{ 'mb-1.5': !nested && !webHook && !widget && !flush && !isLockedView }"
     >
       {{ isForm && !webHook ? $t('title.noConditionsAdded') : $t('title.noFiltersAdded') }}
     </div>
@@ -2256,11 +2254,19 @@ defineExpose({
 }
 
 :deep(.ant-select-item-option) {
-  @apply "!min-w-full";
+  @apply !min-w-full;
 }
 
 :deep(.ant-select-selector) {
   @apply !min-h-8;
+}
+
+// One weight with the value box beside them, here and in the field editor
+.nc-filter-grid,
+.nc-filter-logical-op {
+  :deep(.ant-select-selection-item) {
+    font-weight: 400;
+  }
 }
 
 .nc-disabled-logical-op :deep(.ant-select-arrow) {
@@ -2268,7 +2274,11 @@ defineExpose({
 }
 
 .nc-filter-wrapper {
-  @apply bg-nc-bg-default !rounded-lg border-1px border-nc-border-gray-medium;
+  @apply bg-nc-bg-default !rounded-lg border-[1px] border-nc-border-gray-medium;
+
+  &:has(:is(input, textarea):focus, .ant-select-focused) {
+    @apply border-nc-border-brand;
+  }
 
   & > *,
   .nc-filter-value-select {
@@ -2298,7 +2308,7 @@ defineExpose({
   }
 
   & > :last-child {
-    @apply relative sm:(after:(content-[''] absolute h-full w-1px bg-[var(--nc-bg-gray-medium)] -left-1px top-0));
+    @apply relative sm:after:content-[''] sm:after:absolute sm:after:h-full sm:after:w-[1px] sm:after:bg-[var(--nc-bg-gray-medium)] sm:after:-left-[1px] sm:after:top-0;
   }
 
   :deep(::placeholder) {
@@ -2337,7 +2347,7 @@ defineExpose({
 .nc-filter-logical-op-level-3,
 .nc-filter-logical-op-level-5 {
   :deep(.nc-select.ant-select .ant-select-selector) {
-    @apply border-[#d9d9d9];
+    @apply border-nc-border-gray-medium;
   }
 }
 
@@ -2363,6 +2373,11 @@ defineExpose({
   .ant-select:not(.ant-select-disabled) {
     @apply text-nc-content-gray-subtle2;
   }
+}
+
+// one left edge for every kind of value input
+.nc-filter-input-wrapper {
+  @apply !px-1;
 }
 
 .nc-filter-input-wrapper :deep(input) {

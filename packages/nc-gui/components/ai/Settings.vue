@@ -105,7 +105,7 @@ onMounted(async () => {
           <a
             target="_blank"
             rel="noopener noreferrer"
-            class="!no-underline !hover:(underline text-nc-content-purple-dark) text-nc-content-purple-dark"
+            class="!no-underline hover:!underline hover:!text-nc-content-purple-dark text-nc-content-purple-dark"
             >{{ $t('title.docs') }}</a
           >
         </div>
@@ -118,10 +118,10 @@ onMounted(async () => {
                 <template #title>
                   <span>{{ $t('tooltip.aiIntegrationForOperation') }}</span>
                 </template>
-                <GeneralIcon icon="info" class="text-sm text-nc-content-gray-muted" />
+                <GeneralIcon icon="info" class="text-[14px] text-nc-content-gray-muted" />
               </NcTooltip>
             </div>
-            <a-form-item class="flex-1 !my-0 min-w-0">
+            <NcFormItem class="flex-1 !my-0 min-w-0">
               <NcSelect
                 v-model:value="vFkIntegrationId"
                 class="w-full nc-select-shadow nc-ai-input"
@@ -129,9 +129,9 @@ onMounted(async () => {
                 :placeholder="$t('placeholder.aiSelectIntegration')"
                 @change="onIntegrationChange"
               >
-                <a-select-option v-for="integration in aiIntegrations" :key="integration.id" :value="integration.id">
+                <NcSelectOption v-for="integration in aiIntegrations" :key="integration.id" :value="integration.id">
                   <div class="w-full flex gap-2 items-center">
-                    <GeneralIntegrationIcon v-if="integration?.sub_type" :type="integration.sub_type" />
+                    <GeneralIntegrationIcon v-if="integration?.sub_type" :type="integration.sub_type" size="sx" />
                     <NcTooltip class="flex-1 truncate" show-on-truncate-only>
                       <template #title>
                         {{ integration.title }}
@@ -145,9 +145,9 @@ onMounted(async () => {
                       class="text-nc-content-purple-medium w-4 h-4"
                     />
                   </div>
-                </a-select-option>
+                </NcSelectOption>
               </NcSelect>
-            </a-form-item>
+            </NcFormItem>
           </div>
           <!-- Model Select -->
           <div v-if="isGlobalIntegration" class="flex items-center gap-2">
@@ -163,11 +163,11 @@ onMounted(async () => {
                 <template #title>
                   <span>{{ $t('tooltip.aiModelForOperation') }}</span>
                 </template>
-                <GeneralIcon icon="info" class="text-sm text-nc-content-gray-muted" />
+                <GeneralIcon icon="info" class="text-[14px] text-nc-content-gray-muted" />
               </NcTooltip>
             </div>
 
-            <a-form-item class="flex-1 !my-0 min-w-0">
+            <NcFormItem class="flex-1 !my-0 min-w-0">
               <NcSelect
                 v-model:value="vModel"
                 class="w-full nc-select-shadow nc-ai-input"
@@ -176,7 +176,7 @@ onMounted(async () => {
                 :disabled="!vFkIntegrationId || availableModels.length === 0"
                 :loading="isLoadingAvailableModels"
               >
-                <a-select-option v-for="md in availableModels" :key="md.label" :value="md.value">
+                <NcSelectOption v-for="md in availableModels" :key="md.label" :value="md.value">
                   <div class="w-full flex gap-2 items-center">
                     <NcTooltip class="flex-1 truncate" show-on-truncate-only>
                       <template #title>
@@ -191,9 +191,9 @@ onMounted(async () => {
                       class="text-nc-content-purple-medium w-4 h-4"
                     />
                   </div>
-                </a-select-option>
+                </NcSelectOption>
               </NcSelect>
-            </a-form-item>
+            </NcFormItem>
           </div>
           <!-- Randomness 
           <div class="flex items-center gap-2">
@@ -203,14 +203,14 @@ onMounted(async () => {
                 <template #title>
                   <span>Randomness of the response</span>
                 </template>
-                <GeneralIcon icon="info" class="text-sm text-nc-content-gray-muted" />
+                <GeneralIcon icon="info" class="text-[14px] text-nc-content-gray-muted" />
               </NcTooltip>
             </div>
             <div class="flex-1">
-              <NcSelect v-model:value="vModel.randomness" class="w-full" size="middle" :disabled="!vModel.fk_integration_id">
-                <a-select-option value="high">High</a-select-option>
-                <a-select-option value="medium">Medium</a-select-option>
-                <a-select-option value="low">Low (Default)</a-select-option>
+              <NcSelect v-model:value="vModel.randomness" class="w-full nc-select-shadow" size="middle" :disabled="!vModel.fk_integration_id">
+                <NcSelectOption value="high">High</NcSelectOption>
+                <NcSelectOption value="medium">Medium</NcSelectOption>
+                <NcSelectOption value="low">Low (Default)</NcSelectOption>
               </NcSelect>
             </div>
           </div>

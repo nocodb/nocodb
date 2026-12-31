@@ -1,0 +1,30 @@
+{
+  // Standalone on purpose: nc-gui builds this folder in installs that skip nc-ui's own packages.
+  "compilerOptions": {
+    "noEmit": true,
+    "target": "ESNext",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "moduleDetection": "force",
+    "resolveJsonModule": true,
+    "allowImportingTsExtensions": true,
+    "verbatimModuleSyntax": true,
+    "esModuleInterop": true,
+    "useDefineForClassFields": true,
+    "forceConsistentCasingInFileNames": true,
+    "libReplacement": false,
+    "skipLibCheck": true,
+    "jsx": "preserve",
+    "jsxImportSource": "vue",
+    "strict": true,
+    "noImplicitThis": true,
+    "types": ["vite/client", "node", "@vitest/browser-playwright"],
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noFallthroughCasesInSwitch": true,
+    "noUncheckedIndexedAccess": true,
+    "paths": { "@ui/*": ["./src/*"], "@docs/*": ["./docs/*"] }
+  },
+  "include": ["src/**/*.ts", "src/**/*.vue", "docs/**/*.ts", "docs/**/*.vue", "*.config.ts"]
+}

@@ -1,3 +1,5 @@
+import type { ProjectRoles } from '~/lib/enums';
+
 export enum PlanLimitTypes {
   LIMIT_FREE_WORKSPACE = 'limit_free_workspace',
   // Per user, Cloud Free workspaces only: active memberships, and workspaces
@@ -57,6 +59,8 @@ export enum PlanLimitTypes {
   LIMIT_CREDITS = 'limit_credits',
   LIMIT_CREDITS_PER_SEAT = 'limit_credits_per_seat',
   LIMIT_ENVIRONMENTS_PER_BASE = 'limit_environments_per_base',
+  // Custom MCP servers (a URL a person adds) each member can use in the workspace.
+  LIMIT_CUSTOM_CONNECTOR = 'limit_custom_connector',
 }
 
 export enum PlanFeatureTypes {
@@ -225,12 +229,17 @@ export enum PlanFeatureTypes {
   FEATURE_SKILLS_GOVERNANCE = 'feature_skills_governance',
   /** Org-scope skills, org policy over every workspace, inventory and load reporting. */
   FEATURE_SKILLS_ORG = 'feature_skills_org',
+  /** Adding workspace and org connectors and setting a connector policy. */
+  FEATURE_CONNECTORS_GOVERNANCE = 'feature_connectors_governance',
 
   /** Shared form views can require the submitter to sign in. */
   FEATURE_FORM_REQUIRE_SIGNIN = 'feature_form_require_signin',
 
   /** Search across every field of a table, and across a workspace's records in ⌘K. */
   FEATURE_GLOBAL_SEARCH = 'feature_global_search',
+
+  /** Importing a Notion workspace into a new base. */
+  FEATURE_NOTION_IMPORT = 'feature_notion_import',
 }
 
 export enum PlanAddonTypes {
@@ -610,6 +619,7 @@ export const PlanLimitUpgradeMessages: Record<PlanLimitTypes, string> = {
     'to keep document revision history for longer.',
   [PlanLimitTypes.LIMIT_TRASH_RETENTION]: 'for extended trash retention.',
   [PlanLimitTypes.LIMIT_AI_INTEGRATIONS]: 'to add more AI integrations.',
+  [PlanLimitTypes.LIMIT_CUSTOM_CONNECTOR]: 'to use more custom connectors.',
   [PlanLimitTypes.LIMIT_CREDITS]: 'to get more credits.',
   [PlanLimitTypes.LIMIT_CREDITS_PER_SEAT]: 'to get more credits per seat.',
   [PlanLimitTypes.LIMIT_ENVIRONMENTS_PER_BASE]:
@@ -805,12 +815,15 @@ export const PlanFeatureUpgradeMessages: Record<PlanFeatureTypes, string> = {
     'to control which skills your workspace can install.',
   [PlanFeatureTypes.FEATURE_SKILLS_ORG]:
     'to manage skills across every workspace in your organization.',
+  [PlanFeatureTypes.FEATURE_CONNECTORS_GOVERNANCE]:
+    'to add connectors for everyone and choose which ones your workspace allows.',
   [PlanFeatureTypes.FEATURE_ENTERPRISE_VAULTS]:
     'to keep integration credentials in your own secrets manager.',
   [PlanFeatureTypes.FEATURE_COMPUTE_LITE]:
     'to run sandboxes on your own servers with nc-compute-lite.',
   [PlanFeatureTypes.FEATURE_GLOBAL_SEARCH]:
     'to search all fields in tables of any size, and records across a base.',
+  [PlanFeatureTypes.FEATURE_NOTION_IMPORT]: 'to import from Notion.',
 };
 
 // Add-on-only features — no plan tier grants these, so "upgrade your plan"
@@ -887,6 +900,19 @@ export interface WorkspaceUserAppRef {
     title: string;
     via_team?: { id: string; title: string };
   }[];
+}
+
+/**
+ * A member's roles below the workspace, summed up for the members list. Only the
+ * roles that take a seat count when there are any, projects before interfaces.
+ */
+export interface WorkspaceUserAccessType {
+  /** The lowest of the counted roles. */
+  role: ProjectRoles;
+  /** Some of the counted roles are higher than `role`. */
+  mixed: boolean;
+  scope: 'project' | 'interface';
+  count: number;
 }
 
 // Last, so CJS builds define the enums above before licenseTelemetry (which imports them) runs.

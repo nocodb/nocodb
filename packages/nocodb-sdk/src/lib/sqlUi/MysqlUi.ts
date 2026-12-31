@@ -1633,9 +1633,12 @@ export class MysqlUi implements SqlUi {
       // get new column length based on scale and old length
       // get whichever is the highest, old column length,
       // default column length or default + precision - default if precision > default
+      const askedDtxp = numberize(newColumn.dtxp) ?? 0;
       const newDtxp = Math.max(
         defaultDtxp,
         lastDtxp,
+        // Above 65 it is left over from another type.
+        askedDtxp <= 65 ? askedDtxp : 0,
         defaultDtxp + Math.max(newDtxs - defaultDtxs, 0)
       );
       newColumn.dtxp = newDtxp;

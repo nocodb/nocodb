@@ -52,11 +52,11 @@ const onDelete = async () => {
     <template #entity-preview>
       <div
         v-if="workspace"
-        class="flex flex-row items-center py-2.25 px-2.75 bg-nc-bg-gray-extralight rounded-lg text-nc-content-gray-subtle"
+        class="flex flex-row items-center py-2.25 px-2.5 bg-nc-bg-gray-extralight rounded-lg text-nc-content-gray-subtle"
       >
-        <GeneralIcon icon="workspace" />
+        <GeneralIcon class="flex-none" icon="workspace" />
         <div
-          class="capitalize text-ellipsis overflow-hidden select-none w-full pl-2.25"
+          class="text-ellipsis overflow-hidden select-none w-full pl-1.75"
           :style="{ wordBreak: 'keep-all', whiteSpace: 'nowrap', display: 'inline' }"
         >
           {{ workspace.title }}

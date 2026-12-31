@@ -71,7 +71,7 @@ const close = () => {
 </script>
 
 <template>
-  <a-drawer
+  <NcDrawerBase
     v-model:visible="isThemeConfigOpen"
     :placement="isRtl ? 'left' : 'right'"
     :width="isMobileMode ? 'min(95vw, 458px)' : 'min(32vw, 458px)'"
@@ -171,7 +171,7 @@ const close = () => {
         </div>
       </div>
     </div>
-  </a-drawer>
+  </NcDrawerBase>
 </template>
 
 <style lang="scss">

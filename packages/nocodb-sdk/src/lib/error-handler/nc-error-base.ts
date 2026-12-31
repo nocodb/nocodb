@@ -329,6 +329,38 @@ export class NcErrorBase {
     });
   }
 
+  /** A workspace or org MCP connector. */
+  mcpConnectorNotFound(id: string, args?: NcErrorArgs): never {
+    throw this.errorCodex.generateError(
+      NcErrorType.ERR_MCP_CONNECTOR_NOT_FOUND,
+      { params: id, ...args },
+    );
+  }
+
+  /** A person's own MCP connection; anyone else's reads as missing. */
+  mcpConnectionNotFound(id: string, args?: NcErrorArgs): never {
+    throw this.errorCodex.generateError(
+      NcErrorType.ERR_MCP_CONNECTION_NOT_FOUND,
+      { params: id, ...args },
+    );
+  }
+
+  /** A model-facing connector tool name that none of the person's connections offers. */
+  mcpToolNotFound(name: string, args?: NcErrorArgs): never {
+    throw this.errorCodex.generateError(NcErrorType.ERR_MCP_TOOL_NOT_FOUND, {
+      params: name,
+      ...args,
+    });
+  }
+
+  /** An action the integration's provider does not offer. */
+  integrationActionNotFound(name: string, args?: NcErrorArgs): never {
+    throw this.errorCodex.generateError(
+      NcErrorType.ERR_INTEGRATION_ACTION_NOT_FOUND,
+      { params: name, ...args },
+    );
+  }
+
   /** A malformed `owner/repo` or `owner/repo/skillName`. */
   skillSourceInvalid(ref: string, args?: NcErrorArgs): never {
     throw this.errorCodex.generateError(NcErrorType.ERR_SKILL_SOURCE_INVALID, {
@@ -1413,6 +1445,99 @@ export class NcErrorBase {
         params: count.toString(),
         ...args,
       }
+    );
+  }
+
+  workflowChangeInvalid(
+    message: string,
+    details: Record<string, unknown>,
+    args?: NcErrorArgs
+  ): never {
+    throw this.errorCodex.generateError(
+      NcErrorType.ERR_WORKFLOW_CHANGE_INVALID,
+      { params: message, details, ...args }
+    );
+  }
+
+  workflowRevisionConflict(
+    currentRevision: number,
+    details: Record<string, unknown>,
+    args?: NcErrorArgs
+  ): never {
+    throw this.errorCodex.generateError(
+      NcErrorType.ERR_WORKFLOW_REVISION_CONFLICT,
+      { params: String(currentRevision), details, ...args }
+    );
+  }
+
+  workflowNotReady(
+    message: string,
+    details?: Record<string, unknown>,
+    args?: NcErrorArgs
+  ): never {
+    throw this.errorCodex.generateError(NcErrorType.ERR_WORKFLOW_NOT_READY, {
+      params: message,
+      details,
+      ...args,
+    });
+  }
+
+  workflowNotPublished(message: string, args?: NcErrorArgs): never {
+    throw this.errorCodex.generateError(
+      NcErrorType.ERR_WORKFLOW_NOT_PUBLISHED,
+      { params: message, ...args }
+    );
+  }
+
+  /** The workflow is turned off, so it can't run (409). */
+  workflowDisabled(message: string, args?: NcErrorArgs): never {
+    throw this.errorCodex.generateError(NcErrorType.ERR_WORKFLOW_DISABLED, {
+      params: message,
+      ...args,
+    });
+  }
+
+  workflowManualRunNotAllowed(message: string, args?: NcErrorArgs): never {
+    throw this.errorCodex.generateError(
+      NcErrorType.ERR_WORKFLOW_MANUAL_RUN_NOT_ALLOWED,
+      { params: message, ...args }
+    );
+  }
+
+  /** The run isn't in a state the action applies to (409). */
+  workflowExecutionState(message: string, args?: NcErrorArgs): never {
+    throw this.errorCodex.generateError(
+      NcErrorType.ERR_WORKFLOW_EXECUTION_STATE,
+      { params: message, ...args }
+    );
+  }
+
+  workflowNodeTypeNotFound(type: string, args?: NcErrorArgs): never {
+    throw this.errorCodex.generateError(
+      NcErrorType.ERR_WORKFLOW_NODE_TYPE_NOT_FOUND,
+      { params: type, ...args }
+    );
+  }
+
+  workflowStepNotReady(
+    message: string,
+    details?: Record<string, unknown>,
+    args?: NcErrorArgs
+  ): never {
+    throw this.errorCodex.generateError(
+      NcErrorType.ERR_WORKFLOW_STEP_NOT_READY,
+      { params: message, details, ...args }
+    );
+  }
+
+  workflowActivationFailed(
+    message: string,
+    details: Record<string, unknown>,
+    args?: NcErrorArgs
+  ): never {
+    throw this.errorCodex.generateError(
+      NcErrorType.ERR_WORKFLOW_ACTIVATION_FAILED,
+      { params: message, details, ...args }
     );
   }
 

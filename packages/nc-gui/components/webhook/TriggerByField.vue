@@ -77,7 +77,7 @@ const removeColumnId = (colId: string) => {
                 <template #title>
                   {{ option?.title }}
                 </template>
-                <div class="flex-1 font-550 leading-5 text-small">
+                <div class="flex-1 font-medium leading-5 text-small">
                   {{ option?.title }}
                 </div>
               </NcTooltip>
@@ -98,7 +98,7 @@ const removeColumnId = (colId: string) => {
       >
         <SmartsheetHeaderIcon :column="col" />
 
-        <div class="text-[13px] font-default leading-4.5">
+        <div class="text-[13px] font-normal leading-4.5">
           {{ col.title }}
         </div>
 
@@ -128,11 +128,6 @@ const removeColumnId = (colId: string) => {
     .nc-icon {
       @apply mx-0;
     }
-  }
-}
-.nc-dropdown {
-  [prefixcls='ant-dropdown-menu'] {
-    @apply !pt-1;
   }
 }
 </style>

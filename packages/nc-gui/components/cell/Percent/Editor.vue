@@ -98,6 +98,9 @@ const onBlur = () => {
     editEnabled.value = false
     cellFocused.value = false
     localEditEnabled.value = false
+  } else if (isForm.value) {
+    // Shows the % again
+    cellFocused.value = false
   }
 }
 

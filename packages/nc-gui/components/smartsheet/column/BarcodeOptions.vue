@@ -63,13 +63,13 @@ const showBarcodeValueColumnInfoIcon = computed(() => !columnsAllowedAsBarcodeVa
 
 <template>
   <div class="grid grid-cols-2 gap-3">
-    <a-form-item
+    <NcFormItem
       class="nc-barcode-value-column-select"
       :label="`${$t('placeholder.value')} ${t('objects.field').toLowerCase()}`"
       v-bind="validateInfos.fk_barcode_value_column_id"
     >
       <div class="flex flex-row items-center">
-        <a-select
+        <NcSelectBase
           v-model:value="vModel.fk_barcode_value_column_id"
           class="flex-1 min-w-0"
           dropdown-class-name="nc-field-editor-menu"
@@ -79,10 +79,10 @@ const showBarcodeValueColumnInfoIcon = computed(() => !columnsAllowedAsBarcodeVa
         >
           <template #suffixIcon> <GeneralIcon icon="arrowDown" class="text-nc-content-gray-subtle" /> </template>
 
-          <a-select-option v-for="(option, index) of columnsAllowedAsBarcodeValue" :key="index" :value="option.id">
+          <NcSelectOption v-for="(option, index) of columnsAllowedAsBarcodeValue" :key="index" :value="option.id">
             <div class="w-full flex gap-2 truncate items-center justify-between" :data-testid="`nc-barcode-${option.title}`">
               <div class="inline-flex items-center gap-2 flex-1 truncate">
-                <SmartsheetHeaderIcon :column="option" class="!mx-0" color="text-nc-content-gray-subtle2" />
+                <SmartsheetHeaderIcon :column="option" />
 
                 <div class="truncate flex-1">{{ option.title }}</div>
               </div>
@@ -94,30 +94,41 @@ const showBarcodeValueColumnInfoIcon = computed(() => !columnsAllowedAsBarcodeVa
                 class="text-nc-content-brand w-4 h-4"
               />
             </div>
-          </a-select-option>
-        </a-select>
+          </NcSelectOption>
+        </NcSelectBase>
         <div v-if="showBarcodeValueColumnInfoIcon" class="pl-2">
-          <a-tooltip placement="bottom">
+          <NcTooltip placement="bottom">
             <template #title>
               <span>
                 {{ $t('msg.validColumnsForBarCode') }}
               </span>
             </template>
             <component :is="iconMap.info" class="cursor-pointer" />
-          </a-tooltip>
+          </NcTooltip>
         </div>
       </div>
-    </a-form-item>
-    <a-form-item class="nc-barcode-format-select" :label="$t('general.format')" v-bind="validateInfos.barcode_format">
-      <a-select
+    </NcFormItem>
+    <NcFormItem class="nc-barcode-format-select" :label="$t('general.format')" v-bind="validateInfos.barcode_format">
+      <NcSelectBase
         v-model:value="vModel.meta.barcodeFormat"
         dropdown-class-name="nc-field-editor-menu"
-        :options="supportedBarcodeFormats"
         :placeholder="$t('labels.fieldEditor.selectAFormat')"
         @click.stop
       >
-        <template #suffixIcon> <GeneralIcon icon="arrowDown" class="text-nc-content-gray-subtle" /> </template
-      ></a-select>
-    </a-form-item>
+        <template #suffixIcon> <GeneralIcon icon="arrowDown" class="text-nc-content-gray-subtle" /> </template>
+
+        <NcSelectOption v-for="format of supportedBarcodeFormats" :key="format.value" :value="format.value">
+          <div class="w-full flex gap-2 items-center">
+            <span class="flex-1 truncate">{{ format.label }}</span>
+            <component
+              :is="iconMap.check"
+              v-if="vModel.meta.barcodeFormat === format.value"
+              id="nc-selected-item-icon"
+              class="flex-none text-nc-content-brand w-4 h-4"
+            />
+          </div>
+        </NcSelectOption>
+      </NcSelectBase>
+    </NcFormItem>
   </div>
 </template>

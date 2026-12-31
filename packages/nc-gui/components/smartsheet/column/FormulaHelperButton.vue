@@ -20,6 +20,6 @@ withDefaults(defineProps<Props>(), {
     <template #loadingIcon>
       <GeneralLoader class="!text-nc-content-purple-medium" size="regular" />
     </template>
-    <span class="text-[13px] font-semibold">{{ isError ? $t('labels.fixFormula') : $t('labels.formulaHelper') }}</span>
+    <span>{{ isError ? $t('labels.fixFormula') : $t('labels.formulaHelper') }}</span>
   </NcButton>
 </template>

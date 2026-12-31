@@ -272,7 +272,7 @@ onBeforeUnmount(() => clearTimeout(copiedTimer))
 .nc-hub-domain-chip {
   @apply inline-block px-1.5 py-0.5 rounded-md align-middle;
   font-family: 'DM Mono', monospace;
-  font-size: 0.8125rem;
+  font-size: 13px;
   background: var(--nc-bg-gray-light);
   color: var(--nc-content-gray-subtle);
 }

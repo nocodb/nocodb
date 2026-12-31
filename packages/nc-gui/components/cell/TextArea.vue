@@ -786,13 +786,13 @@ useResizeObserver(inputWrapperRef, () => {
           v-model="vModel"
           :aria-label="cellAriaLabel"
           :rows="isForm ? 5 : 4"
-          class="nc-inline-textarea h-full w-full !outline-none nc-scrollbar-thin"
+          class="nc-inline-textarea align-top h-full w-full !outline-none nc-scrollbar-thin"
           :class="{
             'p-2': editEnabled || isUnderFormula,
             'py-1 h-full': isForm,
             'px-2': isExpandedFormOpen,
             'border-none': !(props.isAi && isExpandedFormOpen),
-            'nc-inline-textarea-ai border-1 border-nc-border-gray-medium rounded-lg !focus:(shadow-selected-ai border-nc-border-purple ring-0) transition-shadow duration-300':
+            'nc-inline-textarea-ai border-1 border-nc-border-gray-medium rounded-lg focus:!shadow-selected-ai focus:!border-nc-border-purple focus:!ring-0 transition-shadow duration-300':
               props.isAi && isExpandedFormOpen,
             'bg-transparent': isUnderFormula,
           }"
@@ -828,7 +828,7 @@ useResizeObserver(inputWrapperRef, () => {
             </div>
           </div>
 
-          <div v-if="!isEditColumn" class="flex items-center gap-2 px-3 pt-0.5 pb-[3.5px] !text-small leading-[18px]">
+          <div v-if="!isEditColumn" class="flex items-center gap-2 px-3 pt-0.5 pb-[3.5px] !text-small">
             <NcTooltip v-if="isAiEdited" class="text-nc-content-green-dark flex-1 truncate" show-on-truncate-only>
               <template #title> {{ $t('labels.editedByYou') }} </template>
               {{ $t('labels.editedByYou') }}
@@ -924,7 +924,7 @@ useResizeObserver(inputWrapperRef, () => {
             <template #icon>
               <GeneralIcon
                 icon="refresh"
-                class="transform group-hover:(!text-nc-content-gray) text-nc-content-inverted-secondary w-3 h-3"
+                class="transform group-hover:!text-nc-content-gray text-nc-content-inverted-secondary w-3 h-3"
                 :class="{ 'animate-infinite animate-spin': isAiGenerating }"
               />
             </template>
@@ -940,13 +940,13 @@ useResizeObserver(inputWrapperRef, () => {
           >
             <component
               :is="iconMap.maximize"
-              class="transform group-hover:(!text-nc-content-gray) text-nc-content-inverted-secondary w-3 h-3"
+              class="transform group-hover:!text-nc-content-gray text-nc-content-inverted-secondary w-3 h-3"
             />
           </NcButton>
         </NcTooltip>
       </div>
     </div>
-    <a-modal
+    <NcDialog
       v-if="isVisible"
       v-model:visible="isVisible"
       :closable="false"
@@ -969,7 +969,7 @@ useResizeObserver(inputWrapperRef, () => {
       >
         <div
           v-if="column"
-          class="flex flex-row gap-x-1 items-center font-medium pl-3 pb-2.5 pt-3 border-b-1 border-nc-border-gray-light overflow-hidden"
+          class="flex flex-row gap-x-1 items-center font-medium pl-3 pb-2.5 pt-3 min-h-[45px] border-b-1 border-nc-border-gray-light overflow-hidden"
           :class="{
             'select-none': isDragging,
             'cursor-move': !isEditColumn,
@@ -1013,7 +1013,9 @@ useResizeObserver(inputWrapperRef, () => {
                       : extractUserDisplayNameOrEmail(idUserMap[props.aiMeta?.lastModifiedBy])
                   }}
                 </span>
-                <span v-else class="text-nc-content-purple-dark truncate">{{ $t('labels.generatedByAi') }}</span>
+                <span v-else class="text-nc-content-purple-dark dark:text-nc-content-purple-medium truncate">{{
+                  $t('labels.generatedByAi')
+                }}</span>
               </template>
             </div>
             <div class="flex-1"></div>
@@ -1072,14 +1074,14 @@ useResizeObserver(inputWrapperRef, () => {
           </div>
         </div>
         <div v-if="!isRichMode" class="p-3 pb-0 h-full">
-          <a-textarea
+          <NcTextarea
             ref="inputRef"
             v-model:value="vModel"
             :aria-label="cellAriaLabel"
             class="nc-text-area-expanded !py-1 !px-3 !text-nc-content-gray-extreme !transition-none !cursor-text !min-h-[210px] !rounded-lg disabled:!bg-nc-bg-gray-extralight nc-longtext-scrollbar"
             :class="{
-              '!focus:border-nc-border-brand': !props.isAi,
-              '!hover:border-nc-border-purple !focus:border-nc-border-purple': props.isAi,
+              'focus:!border-nc-border-brand': !props.isAi,
+              'hover:!border-nc-border-purple focus:!border-nc-border-purple': props.isAi,
             }"
             :placeholder="$t('activity.enterText')"
             :style="{
@@ -1107,7 +1109,7 @@ useResizeObserver(inputWrapperRef, () => {
           @close="handleClose"
         />
       </div>
-    </a-modal>
+    </NcDialog>
 
     <CellSmartTextModal
       v-if="isEeUI && isSmartMode && (isExpandedFormOpen || isSmartDefaultValue)"
@@ -1184,7 +1186,7 @@ textarea:focus {
 
 .nc-data-cell {
   &:has(.nc-cell-longtext-ai .nc-expanded-form-open) {
-    @apply !border-none -mx-1 -my-1;
+    @apply !border-none !-mx-1 !-my-1;
     box-shadow: none !important;
 
     &:focus-within:not(.nc-readonly-div-data-cell):not(.nc-system-field) {

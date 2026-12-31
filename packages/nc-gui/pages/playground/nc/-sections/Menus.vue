@@ -34,23 +34,23 @@ function act(action: string) {
               <NcDivider />
               <NcMenuItemLabel>{{ $t('general.edit') }}</NcMenuItemLabel>
               <NcMenuItem @click="act('rename')">
-                <GeneralIcon icon="ncEdit" class="opacity-80" />
+                <GeneralIcon icon="ncEdit" />
                 {{ $t('labels.renameView') }}
               </NcMenuItem>
               <NcMenuItemChangeIcon @change-icon="act('change icon')" />
               <NcMenuItem @click="act('duplicate')">
-                <GeneralIcon icon="duplicate" class="opacity-80" />
+                <GeneralIcon icon="duplicate" />
                 {{ $t('labels.duplicateView') }}
                 <GeneralShortcutLabel :keys="['Meta', 'D']" class="ml-auto" />
               </NcMenuItem>
               <NcMenuItem disabled>
-                <GeneralIcon icon="ncLock" class="opacity-80" />
+                <GeneralIcon icon="ncLock" />
                 Lock view (no permission)
               </NcMenuItem>
               <NcDivider />
               <NcSubMenu variant="small">
                 <template #title>
-                  <GeneralIcon icon="ncDownload" class="opacity-80" />
+                  <GeneralIcon icon="ncDownload" />
                   {{ $t('general.download') }}
                 </template>
                 <NcMenuItem @click="act('csv')">CSV</NcMenuItem>
@@ -58,7 +58,7 @@ function act(action: string) {
               </NcSubMenu>
               <NcSubMenu variant="small">
                 <template #title>
-                  <GeneralIcon icon="ncUpload" class="opacity-80" />
+                  <GeneralIcon icon="ncUpload" />
                   {{ $t('general.upload') }}
                 </template>
                 <NcMenuItemLabel>Upload data</NcMenuItemLabel>
@@ -67,7 +67,7 @@ function act(action: string) {
               </NcSubMenu>
               <NcDivider />
               <NcMenuItem theme="ai" @click="act('ai')">
-                <GeneralIcon icon="ncAutoAwesome" class="opacity-80" />
+                <GeneralIcon icon="ncAutoAwesome" />
                 {{ $t('labels.generateWithAi') }}
               </NcMenuItem>
               <NcMenuItem danger @click="act('delete')">
@@ -82,12 +82,8 @@ function act(action: string) {
           <NcButton size="small" type="secondary">Hover trigger</NcButton>
           <template #overlay>
             <NcMenu variant="small">
-              <NcMenuItem @click="act('share')"
-                ><GeneralIcon icon="ncShare" class="opacity-80" /> {{ $t('general.share') }}</NcMenuItem
-              >
-              <NcMenuItem @click="act('star')"
-                ><GeneralIcon icon="ncStar" class="opacity-80" /> {{ $t('labels.addToFavourites') }}</NcMenuItem
-              >
+              <NcMenuItem @click="act('share')"><GeneralIcon icon="ncShare" /> {{ $t('general.share') }}</NcMenuItem>
+              <NcMenuItem @click="act('star')"><GeneralIcon icon="ncStar" /> {{ $t('labels.addToFavourites') }}</NcMenuItem>
             </NcMenu>
           </template>
         </NcDropdown>
@@ -116,14 +112,9 @@ function act(action: string) {
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
         <div v-for="variant in VARIANTS" :key="variant" class="flex flex-col gap-1.5">
           <div class="text-captionXs text-nc-content-gray-muted font-mono">{{ variant }}</div>
-          <!-- outside NcDropdown a-menu renders .ant-menu-*, but the variant styles target .ant-dropdown-menu-* -->
-          <NcMenu
-            :variant="variant"
-            prefix-cls="ant-dropdown-menu"
-            class="rounded-lg border-1 border-nc-border-gray-medium shadow-lg bg-nc-bg-default"
-          >
-            <NcMenuItem><GeneralIcon icon="ncEdit" class="opacity-80" /> {{ $t('general.rename') }}</NcMenuItem>
-            <NcMenuItem><GeneralIcon icon="ncCopy" class="opacity-80" /> {{ $t('activity.copyLink') }}</NcMenuItem>
+          <NcMenu :variant="variant" class="rounded-lg border-1 border-nc-border-gray-medium shadow-lg bg-nc-bg-default">
+            <NcMenuItem><GeneralIcon icon="ncEdit" /> {{ $t('general.rename') }}</NcMenuItem>
+            <NcMenuItem><GeneralIcon icon="ncCopy" /> {{ $t('activity.copyLink') }}</NcMenuItem>
             <NcDivider />
             <NcMenuItem danger><GeneralIcon icon="ncTrash" /> {{ $t('general.delete') }}</NcMenuItem>
           </NcMenu>

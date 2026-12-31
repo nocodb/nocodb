@@ -60,7 +60,7 @@ const modelValue = defineModel<string>()
   </NcTooltip>
 </template>
 
-<style scoped>
+<style lang="scss" scoped>
 .tab {
   @apply flex flex-row items-center h-6 justify-center px-2 py-1 rounded-md gap-x-2 text-nc-content-gray-subtle2 hover:text-nc-content-gray-extreme cursor-pointer transition-all duration-300 select-none;
 }

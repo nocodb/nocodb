@@ -45,7 +45,8 @@ export function useFormulaChips({
 
   let attachedEditor: MonacoEditor.IStandaloneCodeEditor | undefined
 
-  function resolveChips(text: string, cursorOffset?: number): FormulaChip[] {
+  // `cursor` is the caret, or a selection's moving end
+  function resolveChips(text: string, cursor?: { offset: number; isCaret: boolean }): FormulaChip[] {
     const result: FormulaChip[] = []
     for (const chain of findFormulaReferenceChains(text)) {
       let table: TableType | undefined = meta.value
@@ -55,22 +56,25 @@ export function useFormulaChips({
         if (!table) break
 
         const column = table.columns?.find((c) => c.title === segment.title)
+        const isEditing = !!cursor && cursor.offset > segment.start && cursor.offset < segment.end
+        // a reference being typed stays text: as a chip its braces are hidden, so the caret
+        // would look like it is outside the chip while still inside the auto-closed `}`.
+        // A selection ending inside a chip is snapped to its edge instead, so the chip stays.
+        const isTyping = isEditing && !!cursor?.isCaret
         if (!column) {
-          // a reference being typed is not an error yet
-          const isEditing = cursorOffset !== undefined && cursorOffset > segment.start && cursorOffset < segment.end
           if (!isEditing) result.push({ ...segment, hue: 'red' })
           break
         }
 
         if (isLinksOrLTAR(column) && column.colOptions) {
           const colOptions = column.colOptions as LinkToAnotherRecordType
-          result.push({ ...segment, column, hue: 'blue' })
+          if (!isTyping) result.push({ ...segment, column, hue: 'blue' })
 
           const baseId = colOptions.fk_related_base_id || column.base_id || meta.value?.base_id
           table = getMetaByKey(baseId, colOptions.fk_related_model_id)
           if (!table && baseId && colOptions.fk_related_model_id) loadMeta(baseId, colOptions.fk_related_model_id)
         } else {
-          result.push({ ...segment, column, hue: 'blue' })
+          if (!isTyping) result.push({ ...segment, column, hue: 'blue' })
           table = undefined
         }
       }
@@ -189,9 +193,9 @@ export function useFormulaChips({
     const model = editor?.getModel()
     if (!editor || !model) return
 
-    const position = editor.getPosition()
-    const cursorOffset = position ? model.getOffsetAt(position) : undefined
-    chips.value = resolveChips(model.getValue(), cursorOffset)
+    const selection = editor.getSelection()
+    const cursor = selection ? { offset: model.getOffsetAt(selection.getPosition()), isCaret: selection.isEmpty() } : undefined
+    chips.value = resolveChips(model.getValue(), cursor)
     paint()
   }
 
@@ -201,6 +205,13 @@ export function useFormulaChips({
       (chip) =>
         chip.column && (includeEdges ? offset >= chip.start && offset <= chip.end : offset > chip.start && offset < chip.end),
     )
+  }
+
+  /** Where a click at an offset leaves the caret: a chip's nearer edge, else the offset itself */
+  function clickOffset(offset: number) {
+    const chip = chipAround(offset)
+    if (!chip) return offset
+    return offset - chip.start <= chip.end - offset ? chip.start : chip.end
   }
 
   function attach(editor: MonacoEditor.IStandaloneCodeEditor) {
@@ -240,7 +251,8 @@ export function useFormulaChips({
       const chip =
         e.reason === monacoEditor.CursorChangeReason.Explicit && editor.getSelection()?.isEmpty() ? chipAround(offset) : undefined
       if (chip) {
-        const target = previousOffset <= chip.start ? chip.end : chip.start
+        // a click goes to the nearer edge; an arrow key carries on past the chip
+        const target = e.source === 'mouse' ? clickOffset(offset) : previousOffset <= chip.start ? chip.end : chip.start
         previousOffset = target
         editor.setPosition(model.getPositionAt(target))
         return
@@ -274,5 +286,5 @@ export function useFormulaChips({
     refresh()
   }
 
-  return { chips, attach, refresh, chipAround }
+  return { chips, attach, refresh, chipAround, clickOffset }
 }

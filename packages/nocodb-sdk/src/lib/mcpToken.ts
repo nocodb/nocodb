@@ -58,6 +58,7 @@ export interface McpTokenStoredPermissions {
 export const MCP_OPT_IN_TOOLS = [
   'deleteBase',
   'executeWorkflow',
+  'runWorkflowDraftSteps',
   'testHook',
   'retryExecution',
   'resumeExecution',

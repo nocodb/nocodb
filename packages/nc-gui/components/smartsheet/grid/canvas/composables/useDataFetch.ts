@@ -90,7 +90,8 @@ export function useDataFetch({
       states[chunkId + 1] = 'loading'
     }
     try {
-      const newItems = await loadData({ offset, limit }, undefined, [])
+      const requestedAt = Date.now()
+      const newItems = await loadData({ offset, limit, excludeCount: 'true' }, undefined, [])
       // Another view's load owns the current marks: leave them alone.
       if (isStale?.()) return
       if (beforeCount && (chunkStates.value !== states || isSuperseded?.())) {
@@ -101,7 +102,12 @@ export function useDataFetch({
         }
         return
       }
-      const removed = upsertCachedRows(cachedRows.value, newItems, (row) => extractPkFromRow(row, tableColumns.value))
+      const removed = upsertCachedRows(
+        cachedRows.value,
+        newItems,
+        (row) => extractPkFromRow(row, tableColumns.value),
+        requestedAt,
+      )
       chunkStates.value[chunkId] = 'loaded'
       if (isInitialLoad) {
         chunkStates.value[chunkId + 1] = 'loaded'
@@ -132,8 +138,14 @@ export function useDataFetch({
 
     group.forEach((chunkId) => (chunkStates.value[chunkId] = 'loading'))
     try {
-      const newItems = await loadData({ offset, limit }, undefined, [])
-      const removed = upsertCachedRows(cachedRows.value, newItems, (row) => extractPkFromRow(row, tableColumns.value))
+      const requestedAt = Date.now()
+      const newItems = await loadData({ offset, limit, excludeCount: 'true' }, undefined, [])
+      const removed = upsertCachedRows(
+        cachedRows.value,
+        newItems,
+        (row) => extractPkFromRow(row, tableColumns.value),
+        requestedAt,
+      )
       group.forEach((chunkId) => (chunkStates.value[chunkId] = 'loaded'))
       invalidateChunksAt(chunkStates.value, removed, CHUNK_SIZE, group)
     } catch (error) {

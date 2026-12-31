@@ -355,15 +355,18 @@ const [useProvideCommentThreadList, useCommentThreadList] = useInjectionState((o
     return repliers.slice(-3)
   }
 
-  function canSummarize(thread: CommentThread) {
-    return (
+  /** The caller can run AI over these comments: thread summaries and Ask AI. */
+  const canUseCommentAi = computed(
+    () =>
       isCommentExtrasEnabled.value &&
       isAiFeaturesEnabled.value &&
       aiIntegrationAvailable.value &&
       getFeature(PlanFeatureTypes.FEATURE_AI) &&
-      isUIAllowed('dataEdit') &&
-      thread.replies.length >= SUMMARIZE_FROM_REPLIES
-    )
+      isUIAllowed('dataEdit'),
+  )
+
+  function canSummarize(thread: CommentThread) {
+    return canUseCommentAi.value && thread.replies.length >= SUMMARIZE_FROM_REPLIES
   }
 
   function queryInList(selector: string) {
@@ -641,6 +644,7 @@ const [useProvideCommentThreadList, useCommentThreadList] = useInjectionState((o
     unreadReplyCount,
     threadRepliers,
     canSummarize,
+    canUseCommentAi,
     scrollToComment,
     revealComment,
     handleResetHoverEffect,

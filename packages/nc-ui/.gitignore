@@ -1,0 +1,6 @@
+node_modules
+dist
+*.local
+.vitest-attachments
+__screenshots__
+.tmp

@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { onMounted } from '@vue/runtime-core'
-import type { RuleObject } from 'ant-design-vue/es/form'
 import type { ColumnType, FormulaType, LinkToAnotherRecordType, ParsedFormulaNode, TableType, UnifiedMetaType } from 'nocodb-sdk'
 import {
   ColumnHelper,
@@ -23,6 +22,7 @@ import {
   rollupAllFunctions,
   validateFormulaAndExtractTreeWithType,
 } from 'nocodb-sdk'
+import type { RuleObject } from '~/utils/formRules'
 
 const props = defineProps<{
   value: any
@@ -604,14 +604,14 @@ const handleScrollIntoView = () => {
 <template>
   <div v-if="refTables.length" class="w-full">
     <NcTabs v-model:active-key="activeTabKey" class="nc-rollup-options-tabs">
-      <a-tab-pane key="configuration">
+      <NcTabPane key="configuration">
         <template #tab>
           <div class="tab" data-testid="nc-rollup-tab-configuration">{{ $t('general.general') }}</div>
         </template>
         <div class="w-full flex flex-col gap-4 pt-4">
           <div class="grid grid-cols-2 gap-3">
-            <a-form-item :label="$t('labels.linkField')" v-bind="validateInfos.fk_relation_column_id">
-              <a-select
+            <NcFormItem :label="$t('labels.linkField')" v-bind="validateInfos.fk_relation_column_id">
+              <NcSelectBase
                 v-model:value="vModel.fk_relation_column_id"
                 :placeholder="$t('labels.fieldEditor.selectAField')"
                 :dropdown-match-select-width="false"
@@ -621,10 +621,10 @@ const handleScrollIntoView = () => {
                 <template #suffixIcon>
                   <GeneralIcon icon="arrowDown" class="text-nc-content-gray-subtle" />
                 </template>
-                <a-select-option v-for="(table, i) of refTables" :key="i" :value="table.col.fk_column_id">
+                <NcSelectOption v-for="(table, i) of refTables" :key="i" :value="table.col.fk_column_id">
                   <div class="flex gap-2 w-full justify-between truncate items-center">
                     <div class="nc-relation-title flex-none max-w-[75%] min-w-0 flex items-center gap-2">
-                      <SmartsheetHeaderIcon :column="table.column" class="!mx-0" color="text-nc-content-gray-subtle2" />
+                      <SmartsheetHeaderIcon :column="table.column" />
 
                       <NcTooltip class="truncate min-w-0" show-on-truncate-only>
                         <template #title>{{ table.column.title }}</template>
@@ -632,7 +632,7 @@ const handleScrollIntoView = () => {
                       </NcTooltip>
                     </div>
                     <div class="min-w-0 inline-flex items-center gap-2">
-                      <div class="text-[0.65rem] leading-4 flex-1 truncate text-nc-content-gray-subtle2 nc-relation-details">
+                      <div class="text-[11px] leading-4 flex-1 truncate text-nc-content-gray-subtle2 nc-relation-details">
                         <NcTooltip class="truncate" show-on-truncate-only>
                           <template #title>{{ table.title || table.table_name }}</template>
                           {{ table.title || table.table_name }}
@@ -647,31 +647,31 @@ const handleScrollIntoView = () => {
                       />
                     </div>
                   </div>
-                </a-select-option>
-              </a-select>
-            </a-form-item>
+                </NcSelectOption>
+              </NcSelectBase>
+            </NcFormItem>
 
-            <a-form-item
+            <NcFormItem
               :label="$t('labels.fieldEditor.rollupField')"
               v-bind="vModel.fk_relation_column_id ? validateInfos.fk_rollup_column_id : undefined"
             >
-              <a-select
+              <NcSelectBase
                 v-model:value="vModel.fk_rollup_column_id"
                 name="fk_rollup_column_id"
                 :placeholder="$t('labels.fieldEditor.selectAField')"
                 :disabled="!vModel.fk_relation_column_id"
                 show-search
                 :filter-option="antSelectFilterOption"
-                dropdown-class-name="nc-dropdown-relation-column !rounded-xl nc-field-editor-menu"
+                dropdown-class-name="nc-dropdown-relation-column nc-field-editor-menu"
                 @change="onDataTypeChange"
               >
                 <template #suffixIcon>
                   <GeneralIcon icon="arrowDown" class="text-nc-content-gray-subtle" />
                 </template>
-                <a-select-option v-for="column of filteredColumns" :key="column.title" :value="column.id">
+                <NcSelectOption v-for="column of filteredColumns" :key="column.title" :value="column.id">
                   <div class="w-full flex gap-2 truncate items-center justify-between">
                     <div class="flex items-center gap-2 flex-1 truncate">
-                      <SmartsheetHeaderIcon :column="column" class="!mx-0" color="text-nc-content-gray-subtle2" />
+                      <SmartsheetHeaderIcon :column="column" />
 
                       <div class="truncate flex-1">{{ column.title }}</div>
                     </div>
@@ -682,16 +682,16 @@ const handleScrollIntoView = () => {
                       class="text-nc-content-brand w-4 h-4"
                     />
                   </div>
-                </a-select-option>
-              </a-select>
-            </a-form-item>
+                </NcSelectOption>
+              </NcSelectBase>
+            </NcFormItem>
           </div>
 
-          <a-form-item
+          <NcFormItem
             :label="$t('labels.aggregateFunction')"
             v-bind="vModel.fk_relation_column_id ? validateInfos.rollup_function : undefined"
           >
-            <a-select
+            <NcSelectBase
               v-model:value="vModel.rollup_function"
               :disabled="!vModel.fk_relation_column_id"
               :placeholder="$t('labels.fieldEditor.selectAFunction')"
@@ -701,7 +701,7 @@ const handleScrollIntoView = () => {
               <template #suffixIcon>
                 <GeneralIcon icon="arrowDown" class="text-nc-content-gray-subtle" />
               </template>
-              <a-select-option v-for="(func, index) of aggFunctionsList" :key="index" :value="func.value">
+              <NcSelectOption v-for="(func, index) of aggFunctionsList" :key="index" :value="func.value">
                 <div class="w-full flex gap-2 justify-between items-center">
                   {{ func.text }}
                   <component
@@ -711,9 +711,9 @@ const handleScrollIntoView = () => {
                     class="text-nc-content-brand w-4 h-4"
                   />
                 </div>
-              </a-select-option>
-            </a-select>
-          </a-form-item>
+              </NcSelectOption>
+            </NcSelectBase>
+          </NcFormItem>
           <div v-if="isFormulaMode && rollupTargetColumn" class="nc-rollup-formula-editor">
             <SmartsheetColumnFormulaInputHelper
               :key="rollupTargetColumn.id"
@@ -742,7 +742,7 @@ const handleScrollIntoView = () => {
             "
                 >
                   {{ $t('labels.fieldEditor.filterRecords') }}
-                  <LazyPaymentUpgradeBadge
+                  <PaymentUpgradeBadge
                     v-if="!limitRecToCond"
                     :feature="PlanFeatureTypes.FEATURE_ROLLUP_LIMIT_RECORDS_BY_FILTER"
                     :content="
@@ -778,15 +778,15 @@ const handleScrollIntoView = () => {
             </div>
           </div>
         </div>
-      </a-tab-pane>
+      </NcTabPane>
 
-      <a-tab-pane key="formatting" :disabled="!hasFormattingOptions">
+      <NcTabPane key="formatting" :disabled="!hasFormattingOptions">
         <template #tab>
           <div class="tab" data-testid="nc-rollup-tab-formatting">{{ $t('labels.formatting') }}</div>
         </template>
         <div class="w-full flex flex-col gap-4 pt-4">
           <template v-if="isFormulaMode && rollupFormulaFormats.length">
-            <a-form-item :label="$t('general.format')">
+            <NcFormItem :label="$t('general.format')">
               <NcSelect
                 v-model:value="vModel.meta.display_type"
                 class="w-full nc-select-shadow"
@@ -796,10 +796,10 @@ const handleScrollIntoView = () => {
                 dropdown-class-name="nc-field-editor-menu"
                 @change="onDisplayTypePick"
               >
-                <a-select-option v-for="option in rollupFormulaFormats" :key="option.value" :value="option.value">
+                <NcSelectOption v-for="option in rollupFormulaFormats" :key="option.value" :value="option.value">
                   <div class="flex w-full items-center gap-2 justify-between">
                     <div class="w-full">
-                      <component :is="option.icon" class="nc-field-icon w-4 h-4" color="text-nc-content-gray-subtle2" />
+                      <component :is="option.icon" class="nc-field-icon" />
                       {{ option.label }}
                     </div>
                     <component
@@ -809,9 +809,9 @@ const handleScrollIntoView = () => {
                       class="text-nc-content-brand w-4 h-4"
                     />
                   </div>
-                </a-select-option>
+                </NcSelectOption>
               </NcSelect>
-            </a-form-item>
+            </NcFormItem>
             <SmartsheetColumnCurrencyOptions
               v-if="vModel.meta.display_type === UITypes.Currency"
               :value="vModel.meta.display_column_meta"
@@ -845,8 +845,8 @@ const handleScrollIntoView = () => {
               :value="vModel.meta.display_column_meta"
             />
           </template>
-          <a-form-item v-if="enableFormattingOptions" :label="$t('placeholder.precision')">
-            <a-select
+          <NcFormItem v-if="enableFormattingOptions" :label="$t('placeholder.precision')">
+            <NcSelectBase
               v-model:value="vModel.meta.precision"
               dropdown-class-name="nc-dropdown-rollup-precision-format nc-field-editor-menu"
               @change="onPrecisionChange"
@@ -854,7 +854,7 @@ const handleScrollIntoView = () => {
               <template #suffixIcon>
                 <GeneralIcon icon="arrowDown" class="text-nc-content-gray-subtle" />
               </template>
-              <a-select-option v-for="(format, i) of precisionFormats" :key="i" :value="format">
+              <NcSelectOption v-for="(format, i) of precisionFormats" :key="i" :value="format">
                 <div class="flex gap-2 w-full justify-between items-center">
                   {{ (precisionFormatsDisplay as any)[format] }}
                   <component
@@ -864,20 +864,20 @@ const handleScrollIntoView = () => {
                     class="text-nc-content-brand w-4 h-4"
                   />
                 </div>
-              </a-select-option>
-            </a-select>
-          </a-form-item>
+              </NcSelectOption>
+            </NcSelectBase>
+          </NcFormItem>
           <SmartsheetColumnSeparatorSelect
             v-if="enableFormattingOptions"
             v-model:value="vModel.meta.separator"
             dropdown-class-name="nc-dropdown-rollup-separator-format"
           />
         </div>
-      </a-tab-pane>
+      </NcTabPane>
     </NcTabs>
   </div>
   <div v-else>
-    <a-alert type="warning" show-icon>
+    <NcInlineAlert type="warning" show-icon>
       <template #icon><GeneralIcon icon="alertTriangle" class="h-6 w-6" width="24" height="24" /></template>
       <template #message> {{ $t('objects.ncMessage.warning') }} </template>
       <template #description>
@@ -887,7 +887,7 @@ const handleScrollIntoView = () => {
           })
         }}
       </template>
-    </a-alert>
+    </NcInlineAlert>
   </div>
 </template>
 

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { validatePassword } from 'nocodb-sdk'
-import type { RuleObject } from 'ant-design-vue/es/form'
+import type { RuleObject } from '~/utils/formRules'
 
 definePageMeta({
   requiresAuth: false,
@@ -186,15 +186,15 @@ onMounted(async () => {
         <span class="flex-1 h-px bg-nc-border-gray-medium" />
       </div>
 
-      <a-form v-if="!appInfo.disableEmailAuth" ref="formValidator" :model="form" layout="vertical" no-style @finish="signUp">
-        <a-form-item name="email" :rules="formRules.email">
+      <NcForm v-if="!appInfo.disableEmailAuth" ref="formValidator" :model="form" layout="vertical" no-style @finish="signUp">
+        <NcFormItem name="email" :rules="formRules.email">
           <template #label>
             <span class="flex items-center gap-2">
               {{ $t('labels.auth.email') }}
               <AuthLastUsedBadge method="email" />
             </span>
           </template>
-          <a-input
+          <NcInput
             v-model:value="form.email"
             type="email"
             autocomplete="email"
@@ -202,21 +202,21 @@ onMounted(async () => {
             :placeholder="$t('labels.auth.emailPlaceholder')"
             @focus="resetError"
           />
-        </a-form-item>
+        </NcFormItem>
 
-        <a-form-item :label="$t('labels.auth.password')" name="password" :rules="formRules.password">
-          <a-input-password
+        <NcFormItem :label="$t('labels.auth.password')" name="password" :rules="formRules.password">
+          <NcInputPassword
             v-model:value="form.password"
             autocomplete="new-password"
             data-testid="nc-form-signup__password"
             :placeholder="$t('labels.auth.passwordPlaceholder')"
             @focus="resetError"
           />
-        </a-form-item>
+        </NcFormItem>
 
         <!-- a label so clicking the text toggles the switch too -->
-        <label class="w-fit flex items-center gap-2 cursor-pointer">
-          <a-switch v-model:checked="subscribe" size="small" />
+        <label class="w-fit flex items-center gap-2 mb-4 cursor-pointer">
+          <NcSwitch v-model:checked="subscribe" size="small" />
           <span class="text-bodySm text-nc-content-gray-subtle">{{ $t('msg.subscribeToOurWeeklyNewsletter') }}</span>
         </label>
 
@@ -229,7 +229,7 @@ onMounted(async () => {
         >
           {{ $t('labels.auth.signUp') }}
         </AuthSubmitButton>
-      </a-form>
+      </NcForm>
 
       <div class="mt-4 text-center lg:text-left text-bodySm text-nc-content-gray-muted">
         {{ $t('msg.bySigningUp') }}

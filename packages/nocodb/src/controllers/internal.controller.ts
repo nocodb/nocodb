@@ -351,8 +351,17 @@ export class InternalController {
     const body = req.body ?? {};
     const ids: Record<string, unknown> = {};
     for (const [bodyKey, key] of Object.entries(keys)) {
+      const id = body[bodyKey];
+      if (id === undefined || id === null) continue;
+      if (typeof id !== 'string') {
+        // the AI preview sends its unsaved field as an object
+        if (bodyKey === 'column' && !Array.isArray(id)) continue;
+        NcError.get(req.context).invalidRequestBody(
+          `'${bodyKey}' must be a single id`,
+        );
+      }
       // Two body keys may share a resolver key; both must be checked.
-      ids[key] = [ids[key], body[bodyKey]].flat().filter((id) => id != null);
+      ids[key] = [ids[key] ?? [], id].flat();
     }
 
     req.context.ncTableId = await resolveRequestTable(

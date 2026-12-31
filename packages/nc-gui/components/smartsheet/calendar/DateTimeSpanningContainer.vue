@@ -12,6 +12,8 @@ const container = ref<null | HTMLElement>(null)
 
 const { width: containerWidth } = useElementSize(container)
 
+const { inlineOffset } = useCalendarInlineOffset()
+
 const meta = inject(MetaInj, ref())
 
 const { isUIAllowed } = useRoles()
@@ -169,7 +171,7 @@ const calendarData = computed(() => {
 
     const style: Partial<CSSStyleDeclaration> = {
       top: `${row * 28 + row * 8 + 8}px`,
-      left: `${startDayIndex * perDayWidth}px`,
+      insetInlineStart: `${startDayIndex * perDayWidth}px`,
       width: `${spanDays * perDayWidth}px`,
     }
 
@@ -209,12 +211,13 @@ const isExpanded = ref(false)
 // This method is used to calculate the new start and end date of a record when dragging and dropping
 const calculateNewRow = (event: MouseEvent, updateSideBarData?: boolean) => {
   if (!container.value || !dragRecord.value) return { updatedProperty: [], newRow: null }
-  const { width, left } = container.value.getBoundingClientRect()
+  const rect = container.value.getBoundingClientRect()
+  const { width } = rect
 
   // Calculate the percentage of the width based on the mouse position
   // This is used to calculate the day index
 
-  const relativeX = event.clientX - left
+  const relativeX = inlineOffset(event.clientX, rect)
 
   // TODO: @DarkPhoenix2704 handle offset
   // if (dragOffset.value.x) {
@@ -289,10 +292,11 @@ const useDebouncedRowUpdate = useDebounceFn((row: Row, updateProperty: string[],
 const onResize = (event: MouseEvent) => {
   if (!canEditCalendarData.value || !container.value || !resizeRecord.value) return
 
-  const { width, left } = container.value.getBoundingClientRect()
+  const rect = container.value.getBoundingClientRect()
+  const { width } = rect
 
   // Calculate the percentage of the width based on the mouse position
-  const percentX = (event.clientX - left - window.scrollX) / width
+  const percentX = inlineOffset(event.clientX, rect) / width
 
   const fromCol = resizeRecord.value.rowMeta.range?.fk_from_col
   const toCol = resizeRecord.value.rowMeta.range?.fk_to_col
@@ -491,7 +495,7 @@ defineExpose({
         'p-2': activeCalendarView === 'day',
         'py-2 pr-1': activeCalendarView === 'week',
       }"
-      class="text-xs top-0 text-right z-50 !sticky h-full left-0 text-nc-content-gray"
+      class="text-xs top-0 text-right z-50 !sticky h-full start-0 text-nc-content-gray"
     >
       {{ $t('labels.allDay') }}
 
@@ -511,12 +515,12 @@ defineExpose({
         'min-h-32 max-h-32 ': isExpanded,
         'h-20': !isExpanded,
       }"
-      class="relative border-l-1 transition-all overflow-y-scroll z-30"
+      class="relative border-s-1 transition-all overflow-y-scroll z-30"
     >
       <div class="pointer-events-none h-full inset-y-0 relative">
         <div
           v-if="maxVisibleDays === 7"
-          class="absolute !right-0 h-full bg-nc-bg-gray-light inset-y-0"
+          class="absolute !end-0 h-full bg-nc-bg-gray-light inset-y-0"
           :style="{
             width: `${(containerWidth / 7) * 2}px`,
           }"

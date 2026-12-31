@@ -66,7 +66,7 @@ const textareaValue = computed({
       v-model:model-value="textareaValue"
       :hide-scrollbar="false"
       :bordered="false"
-      class="!px-2 !py-1 !min-h-7 !max-h-7.5rem resize-none nc-scrollbar-thin"
+      class="!px-2 !py-1 !min-h-7 !max-h-[7.5rem] resize-none nc-scrollbar-thin"
       :aria-label="cellAriaLabel"
       style="color: inherit"
       @keydown.enter.prevent

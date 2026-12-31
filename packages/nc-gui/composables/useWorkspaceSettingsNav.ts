@@ -99,8 +99,8 @@ export function useWorkspaceSettingsNav() {
             slug: 'skills',
             icon: 'ncScript',
             testId: 'ws-skills',
-            title: t('labels.aiSkills'),
-            keywords: 'ai skill prompt assistant',
+            title: t('labels.aiSkillsAndConnectors'),
+            keywords: 'ai skill prompt assistant connector mcp server integration policy',
           },
           canSeeGeneral.value && {
             slug: 'danger-zone',
@@ -124,6 +124,9 @@ export function useWorkspaceSettingsNav() {
       if (wsTabAccess.value[slug]) tabs.add(slug)
     }
 
+    // Connectors share the skills page; old links to `connectors` still open it.
+    if (tabs.has('skills')) tabs.add('connectors')
+
     return tabs
   })
 
@@ -135,7 +138,11 @@ export function useWorkspaceSettingsNav() {
       description: t('labels.wsNav.desc.general'),
     },
     'skills': {
-      title: t('labels.aiSkills'),
+      title: t('labels.aiSkillsAndConnectors'),
+      description: t('labels.wsNav.desc.skills'),
+    },
+    'connectors': {
+      title: t('labels.aiSkillsAndConnectors'),
       description: t('labels.wsNav.desc.skills'),
     },
     'security': {

@@ -688,26 +688,17 @@ export class BaseUsersService {
       ncMeta,
     );
 
-    if (oldBaseUser) {
-      await BaseUser.updateRoles(
-        context,
-        param.baseId,
-        param.userId,
-        param.baseUser.roles,
-        ncMeta,
-      );
-    } else {
-      await BaseUser.insert(
-        context,
-        {
-          base_id: param.baseId,
-          fk_user_id: param.userId,
-          roles: param.baseUser.roles,
-          invited_by: param.req?.user?.id,
-        },
-        ncMeta,
-      );
-    }
+    // A member with only an inherited role has no row yet.
+    await BaseUser.upsertRoles(
+      context,
+      {
+        base_id: param.baseId,
+        fk_user_id: param.userId,
+        roles: param.baseUser.roles,
+        invited_by: param.req?.user?.id,
+      },
+      ncMeta,
+    );
 
     const postCommit = async () => {
       await this.mailService.sendMail(
@@ -1203,12 +1194,11 @@ export class BaseUsersService {
       context.socket_id,
     );
 
-    // Their open sockets keep rooms from the old access until re-resolved.
-    if (action !== 'base_user_add') {
-      NocoSocket.resubscribeUsers(context, [userId]).catch((e) =>
-        this.logger.error(e?.message, e?.stack),
-      );
-    }
+    // Their open sockets keep rooms from the old access until re-resolved. An
+    // add can lower it too: the base row overrides an inherited role.
+    NocoSocket.resubscribeUsers(context, [userId]).catch((e) =>
+      this.logger.error(e?.message, e?.stack),
+    );
 
     const role = row.roles ?? WorkspaceRolesToProjectRoles[row.workspace_roles];
     // An add carries the base itself, which a no-access invitee may not see.

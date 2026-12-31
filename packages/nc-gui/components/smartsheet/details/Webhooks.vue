@@ -1,6 +1,5 @@
 <script lang="ts" setup>
 import { type HookType, PlanLimitTypes } from 'nocodb-sdk'
-import { LoadingOutlined } from '@ant-design/icons-vue'
 import dayjs from 'dayjs'
 
 // When rendered inside a modal (from the view 3-dot menu) we fill the modal body
@@ -32,13 +31,6 @@ const { updateStatLimit, showWebhookPlanLimitExceededModal } = useEeConfig()
 const isWebhookModalOpen = ref(false)
 
 const modalDeleteButtonRef = ref(null)
-
-const indicator = h(LoadingOutlined, {
-  style: {
-    fontSize: '2.5rem',
-  },
-  spin: true,
-})
 
 const deleteHookId = ref('')
 
@@ -353,7 +345,7 @@ const getHookTypeText = (hook: HookType) => {
             <NcButton
               type="link"
               size="xsmall"
-              class="!hover:underline !font-bold"
+              class="hover:!underline !font-bold"
               target="_blank"
               href="https://nocodb.com/docs/product-docs/automation/webhook/webhook-v2-vs-v3#upgrade-to-webhook-v3"
             >
@@ -364,7 +356,7 @@ const getHookTypeText = (hook: HookType) => {
 
         <div class="w-full mb-4 flex justify-between gap-3" :class="{ 'mt-6': !inShell || hasV2Webhooks }">
           <div class="flex-1 flex gap-2">
-            <a-input
+            <NcInput
               v-model:value="webHookSearch"
               class="w-full nc-input-sm nc-input-border-on-value !max-w-84"
               size="small"
@@ -372,16 +364,18 @@ const getHookTypeText = (hook: HookType) => {
               allow-clear
             >
               <template #prefix>
-                <GeneralIcon icon="search" class="mr-2 h-4 w-4 text-nc-content-inverted-secondary-disabled" />
+                <GeneralIcon icon="search" class="mr-2 h-4 w-4 text-nc-content-gray-muted" />
               </template>
-            </a-input>
+            </NcInput>
             <NcButton
               v-if="!inShell"
               class="px-2"
               type="text"
               size="small"
               @click="
-                navigateTo('https://nocodb.com/docs/product-docs/automation/webhook', { open: navigateToBlankTargetOpenOption })
+                navigateTo(selfHostedLink('https://nocodb.com/docs/product-docs/automation/webhook', 'help', 'in_app'), {
+                  open: navigateToBlankTargetOpenOption,
+                })
               "
             >
               <div class="flex items-center gap-2">
@@ -397,7 +391,7 @@ const getHookTypeText = (hook: HookType) => {
             v-e="['c:actions:webhook']"
             type="secondary"
             size="small"
-            class="!text-nc-content-brand !hover:text-nc-content-brand-disabled"
+            class="!text-nc-content-brand hover:!text-nc-content-brand-disabled"
             data-testid="nc-new-webhook"
             @click="createWebhook"
           >
@@ -538,20 +532,17 @@ const getHookTypeText = (hook: HookType) => {
           <template #entity-preview>
             <div
               v-if="toBeDeleteHook"
-              class="flex flex-row items-center py-2 px-3 bg-nc-bg-gray-extralight rounded-lg text-nc-content-gray-subtle mb-4"
+              class="flex flex-row items-center py-2.25 px-2.5 bg-nc-bg-gray-extralight rounded-lg text-nc-content-gray-subtle mb-4"
             >
-              <component :is="iconMap.hook" class="text-nc-content-gray-subtle2" />
+              <component :is="iconMap.hook" class="flex-none w-4 h-4 text-nc-content-gray-subtle" />
               <div
-                class="capitalize text-ellipsis overflow-hidden select-none w-full pl-2.5"
+                class="text-ellipsis overflow-hidden select-none w-full pl-1.75"
                 :style="{ wordBreak: 'keep-all', whiteSpace: 'nowrap', display: 'inline' }"
               >
                 {{ toBeDeleteHook.title }}
               </div>
             </div>
-            <span
-              v-if="toBeDeleteHook?.event === 'manual'"
-              class="text-small leading-[18px] mb-2 text-nc-content-inverted-secondary-disabled"
-            >
+            <span v-if="toBeDeleteHook?.event === 'manual'" class="text-small leading-[18px] mb-2 text-nc-content-gray-muted">
               {{ $t('msg.warning.webhookDelete') }}
             </span>
           </template>
@@ -578,7 +569,7 @@ const getHookTypeText = (hook: HookType) => {
         class="h-full w-full flex flex-col justify-center items-center"
         :style="inModal ? undefined : 'height: calc(100vh - (var(--topbar-height) * 2))'"
       >
-        <a-spin size="large" :indicator="indicator" />
+        <GeneralLoader size="xlarge" />
       </div>
     </div>
   </div>
@@ -586,7 +577,7 @@ const getHookTypeText = (hook: HookType) => {
 
 <style lang="scss" scoped>
 :deep(.ant-input::placeholder) {
-  @apply text-nc-content-inverted-secondary-disabled;
+  @apply text-nc-content-gray-muted;
 }
 .btn-goto-docs:hover {
   background: var(--nc-bg-coloured-orange-dark, #fee6d6) !important;

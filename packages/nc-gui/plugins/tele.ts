@@ -11,7 +11,8 @@ export default defineNuxtPlugin(async (nuxtApp) => {
 
     const socketTele = new SocketTele()
 
-    if (nuxtApp.$state.signedIn.value) {
+    // NC_DISABLE_REALTIME: the server has no socket to send telemetry over.
+    if (nuxtApp.$state.signedIn.value && isRealtimeEnabled(appInfo.value)) {
       await socketTele.init(nuxtApp.$state.token.value, appInfo.value.ncSiteUrl)
     }
 
@@ -62,7 +63,8 @@ export default defineNuxtPlugin(async (nuxtApp) => {
 
     watch((nuxtApp.$state as ReturnType<typeof useGlobal>).token, (newToken, oldToken) => {
       try {
-        if (newToken && newToken !== oldToken) socketTele.init(newToken, appInfo.value.ncSiteUrl)
+        if (newToken && newToken !== oldToken && isRealtimeEnabled(appInfo.value))
+          socketTele.init(newToken, appInfo.value.ncSiteUrl)
         else if (!newToken) socketTele.disconnect()
       } catch (e) {
         console.error(e)

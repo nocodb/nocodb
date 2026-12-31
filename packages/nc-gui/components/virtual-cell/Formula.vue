@@ -173,10 +173,13 @@ watch(
 
       <LazyCellClampedText v-else :value="result" :lines="rowHeight" :preserve-line-breaks="keepLineBreaks" />
 
-      <div v-if="!isUnderLookup && showEditNonEditableFieldWarning" class="text-left text-wrap mt-2 text-[#e65100] text-xs">
+      <div
+        v-if="!isUnderLookup && showEditNonEditableFieldWarning"
+        class="text-left text-wrap mt-2 text-nc-content-orange-dark text-xs"
+      >
         {{ $t('msg.info.computedFieldEditWarning') }}
       </div>
-      <div v-if="showClearNonEditableFieldWarning" class="text-left text-wrap mt-2 text-[#e65100] text-xs">
+      <div v-if="showClearNonEditableFieldWarning" class="text-left text-wrap mt-2 text-nc-content-orange-dark text-xs">
         {{ $t('msg.info.computedFieldDeleteWarning') }}
       </div>
 
@@ -194,7 +197,7 @@ watch(
         >
           <component
             :is="iconMap.maximize"
-            class="transform group-hover:(!text-nc-content-gray) text-nc-content-gray-subtle w-3 h-3"
+            class="transform group-hover:!text-nc-content-gray text-nc-content-gray-subtle w-3 h-3"
           />
         </NcButton>
       </NcTooltip>

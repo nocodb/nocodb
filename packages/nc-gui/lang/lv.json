@@ -787,7 +787,8 @@
     "uploading": "Notiek augšupielāde",
     "countAll": "Saskaitīt visu",
     "config": "Konfigurācija",
-    "dismiss": "Aizvērt"
+    "dismiss": "Aizvērt",
+    "reconnect": "Atkārtoti savienot"
   },
   "objects": {
     "script": "Skripts",
@@ -1470,7 +1471,7 @@
     "quickImportNocoDB": "Importēt no NocoDB",
     "quickImportCSV": "Import CSV",
     "quickImportExcel": "Import Excel",
-    "quickImportJSON": "Import Json",
+    "quickImportJSON": "Import JSON",
     "comingSoon": "Drīzumā",
     "advancedSettings": "Izvērstie iestatījumi",
     "keyboardShortcut": "Tastatūras saīsnes",
@@ -2107,7 +2108,7 @@
     "editFieldDescription": "Rediģēt lauka aprakstu",
     "convertToNewLink": "Upgrade field",
     "urlFormula": "URL formula",
-    "visibilityCondition": "Visibility condition",
+    "visibilityCondition": "Rādīt tikai tad, kad nosacījumi ir izpildīti",
     "selectIcon": "nav",
     "selectAWebhook": "--izvēlieties webhook--",
     "selectAScript": "-- izvēlieties skriptu --",
@@ -2348,8 +2349,8 @@
     "defaultNumberPercent": "Noklusējuma skaits (%)",
     "dateFormat": "Datuma formāts",
     "timeFormat": "Laika formāts",
-    "singularLabel": "Vienīgā etiķete",
-    "pluralLabel": "Daudzskaitļa etiķete",
+    "singularLabel": "Vienskaitļa apzīmējums",
+    "pluralLabel": "Daudzskaitļa apzīmējums",
     "selectDateField": "Izvēlieties datuma lauku",
     "endDateField": "Beigu datuma lauks",
     "optional": "(Neobligāts)",
@@ -2509,7 +2510,7 @@
     "created": "Izveidots",
     "addOption": "Pievienot iespēju",
     "colorCodeOptions": "Color-code options",
-    "alphabetize": "Alphabetize",
+    "alphabetize": "Kārtot no A līdz Z",
     "interfaceColor": "Interfeisa krāsa",
     "qrCodeValueTooLong": "Pārāk daudz rakstzīmju QR kodam",
     "barcodeValueTooLong": "Pārāk daudz zīmju svītrkodam",
@@ -2611,9 +2612,9 @@
     "limitOptions": "Limitēšanas opcijas",
     "limitOptionsSubtext": "Lietotājiem redzamo opciju ierobežošana, izvēloties pieejamās opcijas",
     "clearSelection": "Notīrīt izvēli",
-    "displayAsProgress": "Parādīt kā progresu",
+    "displayAsProgress": "Rādīt kā progresa joslu",
     "relationType": "Attiecību tips",
-    "separator": "Thousands and decimal separators",
+    "separator": "Atdalītāji",
     "separatorLocale": "Locale",
     "separatorNonePeriod": "None and period",
     "separatorNoneComma": "None and comma",
@@ -2674,7 +2675,7 @@
     "enterJson": "Ievadiet JSON",
     "airtableBase": "Airtable bāze",
     "useSameTimezoneForAllMembers": "Lietot vienu laika joslu visiem dalībniekiem",
-    "displayTimezone": "Laika joslas rādīšana",
+    "displayTimezone": "Rādīt laika joslas saīsinājumu",
     "upgradePlan": "Jaunināt plānu",
     "contactSales": "Sazināties ar pārdošanas komandu",
     "requestToContactSales": "Request to Contact Sales",
@@ -2791,8 +2792,8 @@
     "allDay": "Visu dienu",
     "andCountMore": "un vēl {count}",
     "addIntegration": "Pievienot integrāciju",
-    "advancedLink": "Paplašināta saite",
-    "allowAddingMultipleUsers": "Atļaut pievienot vairākus lietotājus",
+    "advancedLink": "Papildu saite",
+    "allowAddingMultipleUsers": "Atļaut vairākus lietotājus",
     "addAiIntegration": "Pievienot MI integrāciju",
     "addValidation": "Pievienot validāciju",
     "allActivity": "Visa aktivitāte",
@@ -3009,7 +3010,10 @@
       "noChangesToField": "Nav izmaiņu laukā {field}",
       "noRecentChangesToField": "Nav nesenu izmaiņu laukā {field}",
       "mayHaveOlderChanges": "Var būt vēl vecākas. {link}",
-      "showingRecentChanges": "Tiek rādītas tikai nesenās izmaiņas. {link}"
+      "showingRecentChanges": "Tiek rādītas tikai nesenās izmaiņas. {link}",
+      "viaMcpClient": "izmantojot {client}",
+      "viaMcpClientSelfReported": "izmantojot MCP; klients norāda sevi kā {client}",
+      "viaMcp": "izmantojot MCP"
     },
     "appIsReady": "{app} ir gatava",
     "appBuilding": "Notiek būvēšana…",
@@ -3018,7 +3022,6 @@
     "appBuildFailed": "Būvēšana neizdevās",
     "appOpening": "Notiek lietotnes atvēršana…",
     "appNotPublishedYet": "Šī lietotne vēl nav pieejama. Atgriezieties, kad tā būs publicēta.",
-    "appTheme": "Motīvs",
     "appAssistant": "Tērzēšana lietotnē",
     "appAssistantHint": "MI tērzēšana jūsu publicētās lietotnes iekšienē — tiem, kas to lieto.",
     "appAssistantEnable": "Iespējot tērzēšanu",
@@ -3045,7 +3048,6 @@
     "appCustomDomain": "Savs domēns",
     "appCustomDomainHint": "Nodrošiniet šo lietotni savā domēnā, piemēram, app.example.com. Noklusējuma adrese turpina darboties.",
     "appLiveAt": "Pieejama adresē",
-    "appliesInstantly": "Iedarbojas uzreiz",
     "appViewingAs": "Skatās kā",
     "appVersionsEmptyHint": "Publicējiet šo lietotni, lai izveidotu tās pirmo versiju.",
     "appVersionsHint": "Katra šīs lietotnes publicētā versija. Atjaunojiet jebkurā brīdī.",
@@ -3709,7 +3711,7 @@
     "interfacePrintPage": "Drukāt šo lapu",
     "linkValueDelimiter": "Atdalītājs",
     "jumpToSelected": "Pāriet uz atlasīto",
-    "largeNumberAbbreviation": "Lielu skaitļu saīsinājums",
+    "largeNumberAbbreviation": "Saīsinājums",
     "licenseLoadFailed": "Neizdevās ielādēt šo licenci. Pārbaudiet savienojumu un mēģiniet vēlreiz.",
     "inviteAs": "Viņi pievienojas kā",
     "invoiceUpdate": "Rēķina izmaiņas",
@@ -3840,7 +3842,7 @@
     "newInterface": "Jauns Interface",
     "newPage": "Jauna lapa",
     "nLevels": "{n} līmeņi",
-    "nameYourInterface": "Nosauciet savu lietotni",
+    "nameYourInterface": "Piešķiriet savai lietotnei nosaukumu un izskatu",
     "nMore": "+{count} vairāk",
     "notifyMeOnlyForMentions": "Paziņot man tikai par pieminējumiem ar {'@'}",
     "notifyMeAboutAllComments": "Paziņot man par visiem komentāriem",
@@ -3910,26 +3912,19 @@
     "onboarding": {
       "placeholder": "piem. CRM, kurā sekot manas aģentūras potenciālajiem klientiem, darījumiem un kontaktiem",
       "creating": "Izveidojam…",
-      "buildingTitle": "Tiek veidots jūsu projekts…",
-      "readySubtitle": "Tabulas, skati un strādājoša lietotne.",
       "readyOpen": "Atvērt savu projektu",
       "readyOpenApp": "Atver savu lietotni",
       "buildFailed": "Neizdevās pabeigt jūsu projekta izveidi.",
       "openBaseToChat": "Atveriet savu projektu, lai turpinātu sarunu",
       "placeholderWebsite": "piem. Sākumlapa manai maizes ceptuvei ar ēdienkarti un pasūtījuma veidlapu",
-      "readySubtitleWebsite": "Lapas, saturs un vietne, gatava kopīgošanai.",
       "readyOpenWebsite": "Atver savu vietni",
       "placeholderTable": "piem. Krājumi trīs noliktavās, ar piegādātājiem un papildināšanas līmeņiem",
-      "readySubtitleTable": "Tabulas, lauki un skati, gatavi lietošanai.",
       "readyOpenTable": "Atver savus datus",
       "placeholderForm": "piem. Pieteikuma veidlapa manai darbnīcai: vārds, e-pasts, sesija, ēdināšanas vajadzības",
-      "readySubtitleForm": "Veidlapa, ko var kopīgot, un tabula atbildēm.",
       "readyOpenForm": "Atver savu veidlapu",
       "placeholderInterfaces": "piem. Personāla atlases process ar vakanču paneli un atsevišķu lapu katram kandidātam",
-      "readySubtitleInterfaces": "Tabulas, skati un saskarnes, gatavas lietošanai.",
-      "readyOpenInterfaces": "Atver savas saskarnes",
+      "readyOpenInterfaces": "Atvērt informācijas paneli",
       "placeholderWorkflow": "piem. Kad darījums 14 dienas nekustas, atgādini atbildīgajam Slack sarakstē",
-      "readySubtitleWorkflow": "Aktīva automatizācija un tabulas, uz kurām tā darbojas.",
       "readyOpenWorkflow": "Atver savu darbplūsmu",
       "homeHeadline": "Ko tu vēlies",
       "homeHeadlineAccent": "izveidot šodien?",
@@ -3947,8 +3942,7 @@
       "starterEvents": "Notikumu plānotājs",
       "starterEventsPrompt": "Izveido notikumu plānošanas datubāzi ar notikumiem, dalībniekiem, vietām un kalendāra skatījumu.",
       "starterEventsDesc": "Notikumi, dalībnieki un vietas ar kalendāra skatījumu",
-      "readyTitle": "{name} ir gatavs",
-      "skip": "Pāriet tieši uz savu projektu",
+      "readyTitle": "{name} ir gatavs.",
       "subtitleWebsite": "Apraksti savu vietni, un mēs izveidosim lapas un saturu, kas ir to pamatā.",
       "subtitleTable": "Apraksti savus datus, un mēs izveidosim tabulas, laukus un skatījumus.",
       "subtitleForm": "Apraksti savu veidlapu, un mēs izveidosim laukus un tabulu, kas ir tās pamatā.",
@@ -3987,28 +3981,13 @@
       "tabDatabase": "Datubāze",
       "tabWebsite": "Tīmekļa vietne",
       "tabWorkflow": "Darba plūsmas",
-      "stepTemplate": "Sākt no veidnes {name}",
-      "stepTailor": "Pielāgot to jūsu pieprasījumam",
-      "stepSchema": "Izveidot datu modeli",
-      "stepTables": "Izveidot tabulas",
-      "stepFields": "Pievienot laukus",
-      "stepViews": "Iestatīt skatus",
-      "stepInterfaces": "Izkārtot saskarnes",
-      "stepApp": "Salikt lietotni",
-      "countTables": "{count} tabula | {count} tabulas",
-      "countFields": "{count} lauks | {count} lauki",
-      "countViews": "{count} skats | {count} skati",
       "groupBuildSuite": "Veidošanas komplekts",
       "groupAgents": "Aģenti",
-      "stepRecords": "Pievienot paraugierakstus",
       "countRecords": "{count} ieraksts | {count} ieraksti",
       "titleAgent": "Kas jūsu aģentam būtu jādara?",
       "subtitleAgent": "Aprakstiet uzdevumu, un mēs iestatīsim aģentu, tā aktivizētājus un tabulas, ar kurām tas strādā.",
       "placeholderAgent": "piem., aģents, kas kvalificē ienākošos potenciālos klientus un plāno pirmās tikšanās",
-      "readySubtitleAgent": "Tā norādījumi, piekļuves un sākuma uzvednes ir sagatavotas. Atveriet to, lai izmēģinātu.",
       "readyOpenAgent": "Atveriet savu aģentu",
-      "stepAgent": "Iestatīt aģentu",
-      "stepPlanAgent": "Plānot aģentu",
       "starterAgentDigest": "Iknedēļas darījumu kopsavilkums",
       "starterAgentDigestDesc": "Katru pirmdienu apkopo nedēļu",
       "starterAgentDigestPrompt": "Katru pirmdienu apkopo pagājušās nedēļas jaunos darījumus un atzīmē tos, par kuriem iestājies klusums",
@@ -4068,7 +4047,7 @@
     "people": "Cilvēki",
     "planAndUsage": "Plāns un lietojums",
     "pickDateFormat": "Izvēlieties formātu. Piemērā izmantots šodienas datums",
-    "progressBarShape": "Progresa joslas forma",
+    "progressBarShape": "Forma",
     "progressShapeBar": "Josla",
     "progressShapeCircle": "Aplis",
     "planChange": "Plāna maiņa",
@@ -4681,7 +4660,9 @@
         "cancelled": "Apturēts",
         "stoppedAppSuspended": "Apturēts — lietotne apturēta",
         "stoppedWorkspaceSuspended": "Apturēts — darbtelpa apturēta",
-        "skipped": "Izlaists"
+        "skipped": "Izlaists",
+        "notRun": "Nav izpildīts",
+        "notRunRecords": "Nav izpildīts ({count} ieraksti)"
       },
       "reason": "Iemesls",
       "stepResult": {
@@ -4743,7 +4724,24 @@
         "loopExit": "Kad pabeigts",
         "loopBodyHint": "Izpildās vienreiz katram vienumam",
         "loopExitHint": "Izpildās vienreiz, pēc tam kad visi vienumi ir pabeigti",
-        "itemOf": "Vienums {current} no {total}"
+        "itemOf": "Vienums {current} no {total}",
+        "workflowCompleted": {
+          "completed": "Kad {workflow} izdodas",
+          "error": "Kad {workflow} neizdodas",
+          "cancelled": "Kad {workflow} tiek atcelta",
+          "several": "Kad {workflow} beidzas"
+        },
+        "replyWith": "Atbildēt {status}",
+        "waitsForReply": "Gaida atbildi līdz {seconds} s",
+        "repeatTimes": "Atkārtot {count} reizi | Atkārtot {count} reizes",
+        "repeatFrom": "Atkārtot {source} reizes",
+        "loopBodyCount": "Katru reizi",
+        "loopBodyCountHint": "Izpildās vienu reizi katrā cikla apgriezienā",
+        "loopExitCountHint": "Izpildās vienu reizi, pēc pēdējā apgrieziena",
+        "routerBranches": "{n} zars | {n} zari",
+        "routerBranchWhen": "Izpildās, kad {condition}, ja vien nav sakritis kāds agrāks zars",
+        "routerBranchWhenConditions": "Izpildās, kad tā nosacījumi ir izpildīti, ja vien nav sakritis kāds agrāks zars",
+        "routerOtherwiseWhen": "Izpildās, kad neviens zars nesakrīt"
       },
       "stepStatus": {
         "testedSuccessfully": "Veiksmīgi pārbaudīts",
@@ -4898,7 +4896,51 @@
         "noRating": "Nav vērtējuma",
         "stars": "{count} zvaigzne | {count} zvaigznes"
       },
-      "respondNeedsWaitingWebhook": "Atbild tikai tad, ja izraisītājs ir „Kad izsauc cits workflow” vai „Kad saņemts webhook” ar ieslēgtu „Gaidīt atbildi”."
+      "respondNeedsWaitingWebhook": "Atbild tikai tad, ja izraisītājs ir „Kad izsauc cits workflow” vai „Kad saņemts webhook” ar ieslēgtu „Gaidīt atbildi”.",
+      "skipReason": {
+        "selfTriggered": "Palaida pašas šīs darbplūsmas izmaiņas, tāpēc tā netika izpildīta atkārtoti.",
+        "chainDepthExceeded": "Sasniegts ķēdes ierobežojums {limit}: darbplūsmas un aģenti, kas palaiž cits citu, apstājas pēc {limit} soļiem."
+      },
+      "runByUser": "Palaida {user}",
+      "workflowCompleted": {
+        "workflow": "Darbplūsma",
+        "selectWorkflow": "Atlasiet darbplūsmu",
+        "turnedOff": "Izslēgts",
+        "whenItsRun": "Kad tā tiek izpildīta",
+        "succeeds": "Izdodas",
+        "fails": "Neizdodas",
+        "cancelled": "Tiek atcelta",
+        "inputsHint": "Izvēlieties vērtības no {workflow} soļiem, ko izmantot šajā darbplūsmā. Soļi cikla iekšienē nav uzskaitīti: tiem ir rezultāts katram elementam.",
+        "noTestedSteps": "Pārbaudiet {workflow} soļus, lai šeit izvēlētos to vērtības.",
+        "inputPlaceholder": "Atlasiet vērtību no otras darbplūsmas",
+        "stepMissing": "Darbplūsmā {workflow} vairs nav soļa ar nosaukumu “{step}”, tāpēc šī ievade būs tukša. Izvēlieties vērtību vēlreiz.",
+        "stepInLoop": "“{step}” darbojas cikla iekšienē darbplūsmā {workflow}, tāpēc tam nav vienas vērtības, ko nodot. Izvēlieties soli ārpus cikla.",
+        "issuesOnCard": "Ievade nolasa soli, kura nav",
+        "inLoopOnCard": "Ievade nolasa soli cikla iekšienē",
+        "watchedMissing": "Darbplūsmas, ko tā uzrauga, šajā bāzē vairs nav. Izvēlieties citu.",
+        "watchedMissingOnCard": "Darbplūsma, ko tā uzrauga, ir pazudusi",
+        "duplicateName": "Citai ievadei jau ir šis nosaukums",
+        "nameRequired": "Piešķiriet šai ievadei nosaukumu",
+        "publishInLoop": "Nolasa {steps}, kas šajā versijā darbojas cikla iekšienē, tāpēc šī ievade būs tukša.",
+        "publishTitle": "Citas darbplūsmas izpildās pēc šīs",
+        "publishNote": "Tālāk redzamā darbplūsma sākas, kad šī beidzas. Publicēšana maina to, ko tā saņem. | Tālāk redzamās darbplūsmas sākas, kad šī beidzas. Publicēšana maina to, ko tās saņem.",
+        "publishBreaks": "Nolasa {steps}, kura šajā versijā nav, tāpēc šī ievade būs tukša."
+      },
+      "router": {
+        "branches": "Zari",
+        "firstMatchHint": "Zari tiek pārbaudīti no augšas uz leju. Tiek izpildīts pirmais, kura nosacījumi sakrīt.",
+        "untitledBranch": "Zars {n}",
+        "branchName": "Zara nosaukums",
+        "branchActions": "Zara darbības",
+        "addBranch": "Pievienot zaru",
+        "moveUp": "Pārvietot augšup",
+        "moveDown": "Pārvietot lejup",
+        "deleteBranch": "Dzēst zaru",
+        "deleteBranchTitle": "Dzēst {title}?",
+        "deleteBranchBody": "Arī {n} solis šajā zarā tiek dzēsts. | Arī {n} soļi šajā zarā tiek dzēsti.",
+        "otherwise": "Pretējā gadījumā",
+        "otherwiseHint": "Izpildās, kad neviens zars nesakrīt. Atstājiet tukšu, lai apstātos tur."
+      }
     },
     "xAxis": "X ass",
     "yAxisLeft": "Y ass (pa kreisi)",
@@ -5224,6 +5266,10 @@
           "headline": "Kas jūsu nākamajam aģentam būtu jādara?",
           "subtitle": "Aprakstiet jaunu aģentu vai lūdziet mainīt kādu esošo.",
           "placeholder": "piem. Atbalsta aģents, kas atrod pasūtījumu pēc tā numura un paskaidro tā statusu"
+        },
+        "apps": {
+          "headline": "Ko vēlaties izveidot?",
+          "subtitle": "Aprakstiet savu lietotni. NocoAI to izveido uz šī projekta datiem."
         }
       },
       "addFile": "Pievienot failu",
@@ -5257,7 +5303,33 @@
       "noChats": "Vēl nav sarunu",
       "noChatsMatch": "Neviena saruna neatbilst jūsu meklējumam",
       "agentsPickToChat": "Izvēlieties aģentu kreisajā pusē, lai ar to tērzētu.",
-      "noWorkflowsOrScripts": "Vēl nav darbplūsmu vai skriptu."
+      "noWorkflowsOrScripts": "Vēl nav darbplūsmu vai skriptu.",
+      "appExamples": {
+        "portal": "Klientu portāls, kurā katrs klients redz savus pasūtījumus",
+        "dashboard": "Pārdošanas panelis ar šī mēneša darījumiem pa posmiem",
+        "intake": "Pieprasījuma veidlapa ar tāfeli, kurā komanda šķiro ienākošo",
+        "tracker": "Krājumu uzskaite, kas iezīmē preces, kuru atlicis maz",
+        "approvals": "Izdevumu apstiprināšanas plūsma ar pārskatītāju un komentāru"
+      },
+      "appIdeasTitle": "Sāciet ar ideju",
+      "appIdeas": {
+        "portal": {
+          "title": "Klientu portāls",
+          "desc": "Klienti redz tikai savus ierakstus"
+        },
+        "dashboard": {
+          "title": "Pārdošanas panelis",
+          "desc": "Darījumi un galvenie skaitļi vienuviet"
+        },
+        "intake": {
+          "title": "Pieprasījumu tāfele",
+          "desc": "Vāciet pieprasījumus un šķirojiet tos"
+        },
+        "tracker": {
+          "title": "Krājumu uzskaite",
+          "desc": "Krājumu līmeņi, mazie atlikumi iezīmēti"
+        }
+      }
     },
     "showMoreConnections": "Rādīt vēl {count} savienojumus",
     "chooseSignInProvider": "Izvēlieties pakalpojumu sniedzēju, lai turpinātu",
@@ -5467,7 +5539,8 @@
       "mobileHandoffUnverifiedReturn": "Jebkura lietotne šajā ierīcē var reģistrēt nocodb:// saites. Apstipriniet tikai tad, ja šo pieteikšanos sākāt pats lietotnē {product}.",
       "continuingWithGoogle": "Turpinām ar Google…",
       "continuingWithApple": "Turpinām ar Apple…",
-      "useAnotherMethod": "Izmantot citu veidu"
+      "useAnotherMethod": "Izmantot citu veidu",
+      "signingOut": "Notiek izrakstīšanās…"
     },
     "useAVault": "Izmantot seifu",
     "useAPlainValue": "Ievadīt vērtību tieši",
@@ -5655,17 +5728,42 @@
       "unpublishedChanges": "Nepublicētas izmaiņas",
       "recordCount": "{count} ieraksts | {count} ieraksti",
       "appName": "Lietotnes nosaukums",
-      "movedTitle": "Lietotnes tagad ir šeit",
-      "movedBody": "MI lietotnes un klasiskās lietotnes (agrāk Interfaces) tagad ir vienuviet. Jūsu esošās saskarnes pārcēlās līdzi.",
-      "movedBodyClassicOnly": "Interfaces tagad ir klasiskās lietotnes un atrodas sadaļā Apps. Jūsu esošās saskarnes pārcēlās līdzi.",
-      "openApps": "Atvērt Apps",
+      "movedTitle": "Saskarnes tagad ir Classic Apps",
+      "movedBody": "Jūsu esošās saskarnes atrodas šeit, sadaļā Classic Apps. Sadaļā Apps NocoAI izveido lietotni no uzvednes.",
+      "movedBodyClassicOnly": "Jūsu esošās saskarnes atrodas šeit, sadaļā Classic Apps.",
+      "openApps": "Atvērt Classic Apps",
       "wizardConnectSubtitle": "Izvēlieties tabulu, no kuras šī lietotne lasīs un kurā rakstīs.",
       "dismiss": "Noraidīt",
-      "viewAllApps": "Skatīt {count} lietotni | Skatīt visas {count} lietotnes",
       "noAppsYet": "Vēl nav lietotņu",
       "noAppsYetSubtitle": "Izveidojiet lietotni kādā no saviem projektiem savai komandai, klientiem vai partneriem.",
-      "noAppsShared": "Ar jums vēl nav kopīgota neviena lietotne",
-      "noAppsSharedSubtitle": "Lietotnes, kurām saņemat piekļuvi, parādās šeit."
+      "classicHomeEmptyTitle": "Izveidojiet savu pirmo klasisko lietotni bāzē {base}",
+      "classicHomeEmptySubtitle": "Pārvērtiet savus esošos skatus par uzskaiti, pieņemšanas veidlapu vai paneli, ko jūsu komanda var lietot.",
+      "classicHomeAiTitle": "Kas nepieciešams jūsu komandai?",
+      "classicHomeAiSubtitle": "Aprakstiet uzskaiti, veidlapu vai paneli. NocoAI izkārto lapas no {base} skatiem, un katru no tām varat rediģēt.",
+      "classicExamples": {
+        "deals": "Atvērto darījumu panelis pa posmiem ar veidlapu jaunu darījumu pierakstīšanai",
+        "requests": "Pieprasījumu uzskaite ar pieņemšanas veidlapu un tāfeli pēc statusa",
+        "expenses": "Lapa izdevumu izskatīšanai un apstiprināšanai pa vienam",
+        "tasks": "Pārskats par šīs nedēļas uzdevumiem un to, kurš par katru atbild",
+        "hiring": "Pieteikuma veidlapa kandidātiem un tabula ar katra posmu"
+      },
+      "classicHomeOrBuild": "Vai labāk iestatīsiet to pats?",
+      "layoutNoDateField": "Tabulā {table} nav datuma lauka, ko izvēlēties, tāpēc ieraksti tiek izkārtoti pēc izveides laika. Pievienojiet datuma lauku, lai izvēlētos sākuma un beigu datumu.",
+      "layoutNoDateFieldAtAll": "Tabulā {table} nav datuma lauka, tāpēc šī lapa vēl nevar izkārtot ierakstus. Pievienojiet datuma lauku un pēc tam izvēlieties to lapā.",
+      "layoutNoStackField": "Tabulā {table} nav viena atlases lauka, pēc kura kārtot kaudzēs. Pievienojiet to, lai sagrupētu ierakstus kolonnās.",
+      "layoutNeedsTable": "Šis izkārtojums rāda ierakstus, bet šajā bāzē vēl nav tabulu. Pievienojiet tabulu vai izvēlieties izkārtojumu, kuram dati nav vajadzīgi.",
+      "noTablesHint": "Šajā bāzē vēl nav tabulu. Izkārtojumiem, kas rāda ierakstus, tā ir vajadzīga, tāpēc vispirms pievienojiet tabulu vai turpiniet ar izkārtojumu, kuram dati nav vajadzīgi.",
+      "previewByWeek": "{page} pa nedēļām",
+      "previewFileCount": "{count} fails | {count} faili",
+      "previewSample": "Pirmais {count} ieraksts | Pirmie {count} ieraksti",
+      "classicHomeSampleApp": "Komandas pieprasījumi",
+      "sidebarStyle": "Sānjoslas stils",
+      "allIcons": "Visas ikonas",
+      "layoutSubtitle": "Izvēlieties, kā pirmā lapa rāda jūsu ierakstus. Vēlāk varat pievienot vairāk lapu.",
+      "nextStep": "Tālāk: {step}",
+      "noIconsMatch": "Nevienai ikonai nav atbilsmes vaicājumam “{query}”",
+      "pageConnectSubtitle": "Izvēlieties tabulu, no kuras šī lapa lasīs un kurā rakstīs.",
+      "pageLayoutSubtitle": "Izvēlieties, kā šī lapa rāda jūsu ierakstus."
     },
     "createANewTeam": "Izveidot jaunu komandu",
     "factoryMachineApt": "Sistēma (apt)",
@@ -5964,8 +6062,6 @@
     "workflowChangeRunAs": "Mainīt palaist kā",
     "workflowServiceAccount": "Pakalpojuma konts",
     "wsEmpty": {
-      "title": "Sāciet savu pirmo projektu",
-      "subtitle": "Projekts satur jūsu datus un uz tiem veidotās lietotnes.",
       "sharedTitle": "Ar jums vēl nekas nav kopīgots",
       "sharedSubtitle": "Projekti un lietotnes, uz kurām jūs uzaicina, parādās šeit."
     },
@@ -7239,7 +7335,11 @@
       "localDev": "Lokālā izstrāde",
       "localDevHint": "Palaidiet lietotni savā datorā, izmantojot tās datus, darbības un integrācijas vietnē NocoDB.",
       "createDevToken": "Izveidot izstrādes pilnvaru",
-      "devTokenHint": "Ievietojiet to repozitorija failā .env.local (git to ignorē), pēc tam palaidiet pnpm install un pnpm dev:nocodb. Claude Code un Cursor nolasa to pašu pilnvaru no .mcp.json, tāpēc jūsu koda aģents var pieprasīt no NocoDB darbības, savienojumus un komandas. Pilnvara tiek parādīta tikai vienu reizi un beidzas pēc 30 dienām."
+      "devTokenHint": "Ievietojiet to repozitorija failā .env.local (git to ignorē), pēc tam palaidiet pnpm install un pnpm dev:nocodb. Claude Code un Cursor nolasa to pašu pilnvaru no .mcp.json, tāpēc jūsu koda aģents var pieprasīt no NocoDB darbības, savienojumus un komandas. Pilnvara tiek parādīta tikai vienu reizi un beidzas pēc 30 dienām.",
+      "topbarSynced": "Sinhronizēts ar {repo}",
+      "topbarPending": "{repo} ir komiti, kas gaida piemērošanu",
+      "startConnect": "Savienot GitHub repozitoriju",
+      "startHint": "Vai dodat priekšroku savam redaktoram?"
     },
     "richTextEditorMode": "Redaktora režīms",
     "saveMine": "Saglabāt manu",
@@ -7381,6 +7481,250 @@
       "noStartDate": "Nav sākuma datuma",
       "noEndDate": "Nav beigu datuma",
       "noDates": "Nav datumu"
+    },
+    "fieldEditor": {
+      "saveField": "Saglabāt lauku",
+      "savingField": "Notiek lauka saglabāšana",
+      "emptyValuesAllowed": "Tukšas vērtības ir atļautas",
+      "selectAField": "Izvēlieties lauku",
+      "selectAFormat": "Izvēlieties formātu",
+      "locale": "Reģionālie iestatījumi",
+      "currency": "Valūta",
+      "notifyWhenAdded": "Paziņot lietotājiem, kad tie pievienoti",
+      "notifyWhenAddedHelper": "Nosūta e-pastu lietotājiem, kuriem ir piekļuve bāzei",
+      "editor": "Redaktors",
+      "plainTextHelper": "Vairāku rindu teksts bez formatējuma",
+      "richTextHelper": "Treknraksts, saraksti, saites un virsraksti, saglabāts kā Markdown",
+      "generateWithAi": "Ģenerēt ar MI",
+      "aiNeedsPlainText": "Pārslēdziet redaktoru uz vienkāršu tekstu, lai ģenerētu ar MI",
+      "noIcon": "Bez ikonas",
+      "buttonStyleSolid": "Viendabīgs",
+      "buttonStyleLight": "Gaišs",
+      "buttonStyleText": "Teksts",
+      "rollupField": "Apkopojuma lauks",
+      "lookupField": "Uzmeklēšanas lauks",
+      "filterRecords": "Filtrēt ierakstus",
+      "limitRecords": "Ierobežot ierakstus",
+      "evaluateRecursivelyHelper": "Pašatsauces “ir daudz” saitēm",
+      "selectAFunction": "Izvēlieties funkciju",
+      "manyToMany": "Daudzi daudziem",
+      "oneToMany": "Viens daudziem",
+      "manyToOne": "Daudzi vienam",
+      "oneToOne": "Viens vienam",
+      "hasMany": "Ir daudz",
+      "linkedTable": "Saistītā tabula",
+      "selectATable": "Izvēlieties tabulu",
+      "selectAView": "Izvēlieties skatu",
+      "limitChoicesToView": "Ierobežot izvēles līdz vienam skatam",
+      "limitChoicesByFilter": "Ierobežot izvēles ar filtru",
+      "fieldTypeLocked": "{type} lauki pēc izveides nevar mainīt veidu. Tā vietā pievienojiet jaunu lauku.",
+      "kanbanFieldTypeLocked": "Šis lauks grupē Kanban skatu, un šeit to nevar mainīt.",
+      "logicalOpSetOnSecondRule": "Iestatiet “un/vai” otrajā noteikumā. Tas attiecas uz visiem noteikumiem.",
+      "completeRuleFirst": "Vispirms pabeidziet pašreizējo noteikumu.",
+      "linkSetupLocked": "Pēc saites izveides to vairs nevar mainīt. Tā vietā pievienojiet jaunu saites lauku.",
+      "updateField": "Atjaunināt lauku",
+      "updatingField": "Notiek lauka atjaunināšana",
+      "timeZone": "Laika josla",
+      "viewersLocalTime": "Katra skatītāja vietējais laiks",
+      "smartTextHelper": "Bloku redaktors ar attēliem un tabulām, ar meklēšanu un filtrēšanu",
+      "smartText": "Gudrs teksts",
+      "trackedFields": "Izsekotie lauki",
+      "trackedFieldsHelper": "Atstājiet tukšu, lai izsekotu katru rediģējamo lauku",
+      "sortRecords": "Kārtot ierakstus",
+      "useDifferentDisplayField": "Izmantot citu attēlojuma lauku",
+      "systemFieldTypeLocked": "Sistēmas laukiem nevar mainīt tipu.",
+      "systemFieldLocked": "Sistēmas laukus nevar mainīt.",
+      "validEmailHelp": "Adrese, piemēram, vards{'@'}piemers.com: viena {'@'}, pēc tam domēns ar punktu. Tiek pārbaudīta ikreiz, kad vērtība tiek pievienota vai rediģēta; jau saglabātās vērtības netiek pārbaudītas atkārtoti.",
+      "validUrlHelp": "Tīmekļa adrese, piemēram, example.com vai https://example.com. Tiek pieņemtas http, https, ftp, file, tel un mailto saites. Tiek pārbaudīta ikreiz, kad vērtība tiek pievienota vai rediģēta; jau saglabātās vērtības netiek pārbaudītas atkārtoti.",
+      "validPhoneHelp": "Mobilā tālruņa numurs no jebkuras valsts. Atstarpes, domuzīmes, punkti un iekavas tiek ignorēti. Tiek pārbaudīts ikreiz, kad vērtība tiek pievienota vai rediģēta; jau saglabātās vērtības netiek pārbaudītas atkārtoti."
+    },
+    "appNoAiTitle": "Lietotnes tiek veidotas ar NocoAI",
+    "appNoAiBody": "NocoAI šeit nav iestatīts, tāpēc šo lietotni vēl nevar izveidot. Tomēr no saviem skatiem varat izveidot klasisku lietotni.",
+    "appNoAiPlanBody": "NocoAI tērzēšana nav iekļauta jūsu pašreizējā plānā. Jauniniet plānu, lai izveidotu šo lietotni, vai izveidojiet klasisku lietotni no saviem skatiem.",
+    "appNoAiClassic": "Izveidot klasisku lietotni",
+    "allAppSettings": "Visi lietotnes iestatījumi",
+    "editAppUrl": "Rediģēt lietotnes URL",
+    "buildStepsLookedAt": "Apskatīts {count} ekrāns datorā un tālrunī | Apskatīti {count} ekrāni datorā un tālrunī",
+    "appFirstLook": "Pirmais skats no paša veidotāja pārbaudes. Tiešais priekšskatījums atveras, kad būvēšana pabeigta.",
+    "appFirstBuildHint": "Pirmā būvēšana parasti aizņem 10 līdz 15 minūtes.",
+    "railClassicApps": "Klasiskās lietotnes",
+    "holidayDecorations": "Svētku rotājumi",
+    "hideHolidayDecorations": "Slēpt svētku rotājumus",
+    "showHolidayDecorations": "Rādīt svētku rotājumus",
+    "firstRun": {
+      "start": "Sākam",
+      "askAi": "Ar kādu AI tu strādā?",
+      "noAi": "Vēl neviena",
+      "askRole": "Sapratu. Kāda veida darbu tu dari?",
+      "askRoleNoAi": "Nekādu problēmu. Kāda veida darbu tu dari?",
+      "askGoal": "Ko darām vispirms?",
+      "listening": "Es klausos.",
+      "confirmGoal": "Vai man to izveidot?",
+      "building": "Jau daru.",
+      "goHome": "Doties uz sākumu",
+      "copyFailed": "Tas neizdevās.",
+      "copyFailedHint": "Neizdevās iestatīt {name}. Mēģini vēlreiz vai sāc ar tukšu projektu un pievieno savas tabulas.",
+      "ready": "Tavs projekts ir gatavs.",
+      "speak": "Runāt",
+      "build": "Izveidot manu projektu",
+      "orStartWith": "Vai sāc ar kādu no šiem",
+      "goalPlaceholder": "Pasaki to vai ieraksti šeit",
+      "goalPlaceholderNoMic": "Ieraksti šeit",
+      "connect": "Savienot {name}",
+      "roles": {
+        "sales": "Pārdošana",
+        "marketing": "Mārketings",
+        "ops": "Darbība",
+        "eng": "Izstrāde",
+        "exec": "Vadība",
+        "support": "Klientu atbalsts",
+        "finance": "Finanses",
+        "people": "Cilvēki un HR",
+        "other": "Kaut kas cits"
+      },
+      "starters": {
+        "crm": {
+          "name": "CRM",
+          "goal": "Sekot katram darījumam no pirmā zvana līdz parakstam"
+        },
+        "orders": {
+          "name": "Pasūtījumi un rēķini",
+          "goal": "Sekot katram pasūtījumam līdz piegādei un apmaksai"
+        },
+        "competitors": {
+          "name": "Konkurentu uzraudzība",
+          "goal": "Salīdzināt konkurentus pēc cenas un funkcijām"
+        },
+        "content": {
+          "name": "Satura kalendārs",
+          "goal": "Plānot, ko publicējam, kur un kad"
+        },
+        "events": {
+          "name": "Pasākuma plāns",
+          "goal": "Noorganizēt pasākumu laikā un budžeta ietvaros"
+        },
+        "inventory": {
+          "name": "Noliktava",
+          "goal": "Zināt, kas ir noliktavā un kas jāpasūta"
+        },
+        "assets": {
+          "name": "Aktīvu reģistrs",
+          "goal": "Zināt, kuram ir kāds aprīkojums"
+        },
+        "bugs": {
+          "name": "Kļūdu izsekošana",
+          "goal": "Reģistrēt kļūdas un redzēt, kurš ko labo"
+        },
+        "feedback": {
+          "name": "Klientu atsauksmes",
+          "goal": "Vākt atsauksmes un pamanīt, kas atkārtojas visbiežāk"
+        },
+        "projects": {
+          "name": "Projektu izsekošana",
+          "goal": "Redzēt katru projektu, atbildīgo un termiņu"
+        },
+        "goals": {
+          "name": "Uzņēmuma mērķi",
+          "goal": "Izvirzīt mērķus un ik nedēļu pārbaudīt progresu"
+        },
+        "resources": {
+          "name": "Resursu plāns",
+          "goal": "Redzēt, kurš ir brīvs un kurš pārslogots"
+        },
+        "expenses": {
+          "name": "Izdevumi",
+          "goal": "Sekot, cik tērējam un kurš to apstiprināja"
+        },
+        "compliance": {
+          "name": "Atbilstība",
+          "goal": "Turēt visus auditus un termiņus vienuviet"
+        },
+        "hiring": {
+          "name": "Personāla atlase",
+          "goal": "Virzīt kandidātus no pieteikuma līdz darbā pieņemšanai"
+        },
+        "newhires": {
+          "name": "Jaunā darbinieka kontrolsaraksts",
+          "goal": "Palīdzēt jaunajiem darbiniekiem iejusties pirmajā mēnesī"
+        },
+        "directory": {
+          "name": "Darbinieku saraksts",
+          "goal": "Atrast jebkura komandu, lomu un kontaktinformāciju"
+        }
+      },
+      "cards": {
+        "month": "janv.",
+        "sales": {
+          "status": "Piedāvājums nosūtīts",
+          "event": "Demo ar Acme",
+          "metric": "Atvērtie darījumi",
+          "value": "$48,200",
+          "chart": "Pārdošanas piltuve"
+        },
+        "marketing": {
+          "record": "Pavasara starts",
+          "status": "Pārskatīšanā",
+          "event": "Tiek sūtīts jaunumu biļetens",
+          "metric": "Jauni pieteikumi",
+          "value": "1,284",
+          "chart": "Kampaņas"
+        },
+        "ops": {
+          "record": "Galda lampa, melna",
+          "status": "Zemi krājumi",
+          "event": "Pienāk piegāde",
+          "metric": "Vienības noliktavā",
+          "value": "3,410",
+          "chart": "Krājumi"
+        },
+        "eng": {
+          "record": "Pieteikšanās neizdodas pārlūkā Safari",
+          "status": "Procesā",
+          "event": "Iznāk versija 2.4",
+          "metric": "Atvērtās kļūdas",
+          "value": "17",
+          "chart": "Kļūdas"
+        },
+        "exec": {
+          "record": "Atvērt biroju Berlīnē",
+          "status": "Pēc plāna",
+          "event": "Valdes sēde",
+          "metric": "Ieņēmumi",
+          "value": "1,2 milj. $",
+          "chart": "Mērķi"
+        },
+        "support": {
+          "record": "Neizdodas atiestatīt paroli",
+          "status": "Gaida mūs",
+          "event": "Saruna ar Priju",
+          "metric": "Atvērtie pieprasījumi",
+          "value": "23",
+          "chart": "Pieprasījumi"
+        },
+        "finance": {
+          "record": "Lidojumi uz Lisabonu",
+          "status": "Apstiprināts",
+          "event": "Algu aprēķins",
+          "metric": "Iztērēts šomēnes",
+          "value": "$9,640",
+          "chart": "Izdevumi"
+        },
+        "people": {
+          "status": "Intervija",
+          "event": "Toma pirmā diena",
+          "metric": "Atvērtās vakances",
+          "value": "6",
+          "chart": "Personāla atlase"
+        },
+        "other": {
+          "record": "Virtuves remonts",
+          "status": "Pēc plāna",
+          "event": "Apmeklējums objektā",
+          "metric": "Atlikušie uzdevumi",
+          "value": "12",
+          "chart": "Projekti"
+        }
+      }
     }
   },
   "activity": {
@@ -7489,7 +7833,7 @@
       "projInfo": "Kopēt projekta informāciju"
     },
     "sort": "Kārtot",
-    "addSort": "Pievienot kārtošanas iespēju",
+    "addSort": "Pievienot kārtošanu",
     "filter": "Filtrēt",
     "filters": "Filters",
     "addFilter": "Pievienot filtru",
@@ -8266,9 +8610,57 @@
       "hideThinking": "Hide thinking",
       "approveAllTools": "Approve All",
       "denyAllTools": "Deny All",
-      "pendingApprovalCount": "{count} action requires approval | {count} actions require approval"
+      "pendingApprovalCount": "{count} action requires approval | {count} actions require approval",
+      "allowTool": "Atļaut",
+      "approval": {
+        "approveAll": "Apstiprināt visus {count}",
+        "goesLive": "Stājas spēkā",
+        "agentLive": "Turpmāk attiecas uz katru tērzēšanu un katru izpildi",
+        "agentNew": "Pēc izveides darbojas pats",
+        "gone": "Dzēsts neatgriezeniski. To nevar atjaunot no miskastes.",
+        "access": "Piekļuve",
+        "codingMode": "Strādā ar GitHub repozitorijiem savā mašīnā un atver pull request pieprasījumus",
+        "counts": {
+          "records": "ieraksts | ieraksti",
+          "views": "skatījums | skatījumi",
+          "fields": "lauks | lauki",
+          "widgets": "logrīks | logrīki",
+          "pages": "lapa | lapas"
+        },
+        "accessKey": {
+          "write_records": "Mainīt ierakstus",
+          "documents": "Lasīt dokumentus",
+          "web": "Meklēt tīmeklī"
+        },
+        "delivery": {
+          "email": "Nosūta jums pa e-pastu to, ko atrod",
+          "slack": "Publicē Slack {channel} to, ko atrod"
+        },
+        "action": {
+          "deleteTable": "Dzēst tabulu",
+          "deleteField": "Dzēst lauku",
+          "deleteView": "Dzēst skatījumu",
+          "deleteRecords": "Dzēst ierakstu | Dzēst {count} ierakstus",
+          "deleteDashboard": "Dzēst informācijas paneli",
+          "deleteWidget": "Dzēst logrīku",
+          "deleteDocument": "Dzēst dokumentu",
+          "deleteInterface": "Dzēst saskarni",
+          "deleteInterfacePage": "Dzēst lapu",
+          "publishWorkflow": "Publicēt",
+          "editAgent": "Lietot izmaiņas",
+          "buildAgent": "Izveidot aģentu"
+        },
+        "heading": {
+          "deleteField": "Dzēst lauku",
+          "deleteDashboard": "Dzēst informācijas paneli",
+          "deleteDocument": "Dzēst dokumentu",
+          "deleteInterface": "Dzēst saskarni",
+          "deleteInterfacePage": "Dzēst saskarnes lapu",
+          "buildAgent": "Izveidot {title}"
+        }
+      }
     },
-    "autoNumberFieldInfo": "Automatically generates a unique incremented number for each record. Values are read-only and cannot be edited.",
+    "autoNumberFieldInfo": "Numurē jaunos ierakstus pēc kārtas. Tikai lasāms.",
     "selectAttachmentFieldDescription": "Which field would you like to upload these files to?",
     "noMatchingComments": "No comments match the current filters",
     "documentUpdated": "This document has been updated. Reload to see the latest changes.",
@@ -8409,7 +8801,7 @@
     "noRecordsLinked": "Nav saistītu ierakstu",
     "noLinkedRecords": "Nav saistītu ierakstu",
     "recordsLinked": "saistītie ieraksti",
-    "acceptOnlyValid": "Pieņemt tikai derīgu {type}",
+    "acceptOnlyValid": "Tikai derīgi {type}",
     "apiTokenCreate": "Izveidojiet personīgos API žetonus, lai izmantotu automatizācijā vai ārējās lietotnēs.",
     "selectFieldToSort": "Izvēlēties lauku kārtošanai",
     "selectFieldToGroup": "Atlasīt lauku grupai",
@@ -8498,7 +8890,7 @@
       "convertLinkV1Description": "Your data will not be affected. The field will continue to display linked records after the upgrade.",
       "convertLinkV2Warning": "This change cannot be undone. {learnMore}",
       "convertLinkV2Success": "Link field upgraded successfully",
-      "upgradeLinkFieldAvailable": "A newer version of this link field is available.",
+      "upgradeLinkFieldAvailable": "Ir pieejama jaunāka versija.",
       "noTemplates": "No templates yet",
       "noTemplatesDesc": "Create a template to quickly add records with pre-filled values",
       "uploadingFiles": "Uploading {count} file... | Uploading {count} files...",
@@ -8811,10 +9203,9 @@
       "interfacePageNotShareableShort": "Publiski var kopīgot tikai tabulu un informācijas paneļu lapas",
       "interfaceHeroTitle": "Vizualizējiet savus datus un rīkojieties uz to pamata",
       "interfaceHeroSubtitle": "Veidojiet viegli lietojamas saskarnes, kas vienkāršo pat sarežģītas darbplūsmas. Visiem jūsu komandā.",
-      "interfaceNameSubtitle": "Lietotnes ir paredzētas kopīgošanai, tāpēc izvēlieties nosaukumu, uz kuru jūsu komanda var atsaukties.",
+      "interfaceNameSubtitle": "Jūsu komanda to redz lietotnes sānjoslā un koplietotajās saitēs. Vēlāk to var mainīt.",
       "interfaceLayoutSubtitle": "Izkārtojumi ir vienkāršs veids, kā sākt, jo tie virza jūsu dizainu un darbplūsmu. Tos izvēlas vienreiz, darbplūsmas sākumā.",
       "interfaceConnectTableSubtitle": "Izvēlieties tabulu, no kuras šī lietotne lasīs un kurā rakstīs.",
-      "interfaceIdentityPreviewHint": "Tiek atjaunināts reāllaikā, kamēr rakstāt un izvēlaties",
       "interfaceConnectMoreTablesLater": "Vēlāk šai lietotnei varēsiet pievienot vairāk tabulu.",
       "interfaceCreateDiscard": "Aizverot tiks atmesta lietotne, kuru veidojāt.",
       "interfaceChangeSourceWarning": "Filtri, kārtojumi, lauku atlases un citi ar laukiem saistītie iestatījumi šajā lapā atsaucas uz pašreizējo tabulu, un tie tiks notīrīti.",
@@ -9786,7 +10177,18 @@
     "skillPreviewUnavailable": "Neizdevās ielādēt šīs prasmes failu SKILL.md.",
     "skillWebsiteInstallSoon": "Šī prasme tiek publicēta savā tīmekļa vietnē. Instalēšana no tīmekļa vietnēm būs pieejama drīzumā; prasmes vietnē GitHub var instalēt jau šodien.",
     "invalidColumnSourceRemoved": "Lauks, no kura šis ir atkarīgs, tika noņemts vai mainīts. Rediģējiet šo lauku, lai to labotu, vai dzēsiet to.",
-    "workspaceSkillsEmpty": "Šai darbtelpai vēl nav instalēta neviena prasme."
+    "workspaceSkillsEmpty": "Šai darbtelpai vēl nav instalēta neviena prasme.",
+    "acceptOnlyValidEmail": "Tikai derīgas e-pasta adreses",
+    "acceptOnlyValidURL": "Tikai derīgi URL",
+    "acceptOnlyValidPhoneNumber": "Tikai derīgi tālruņa numuri",
+    "agentFiles": {
+      "typeNotAllowed": "{names}: pievienojiet PDF, Word, Excel, CSV, teksta vai attēlu failus.",
+      "tooLarge": "{names}: katrs fails var būt līdz {size} MB.",
+      "tooMany": "Aģentam var būt līdz {max} failiem."
+    },
+    "appGithubInstallUnavailable": "{provider} sinhronizācija šajā serverī nav iestatīta. Tai nepieciešama {provider} App instalācija, un šeit neviena nav konfigurēta.",
+    "agentCodeSubtitle": "Kur šis aģents strādā un kā tas nodod darbu atpakaļ jums.",
+    "agentMachinesSubtitle": "Katra izpilde sākas uz svaigas mašīnas kopijas, tāpēc izpildes nekad netraucē cita citai. Jaunas izpildes izmanto noklusējuma mašīnu."
   },
   "trash": {
     "restore": "Restore",

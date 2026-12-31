@@ -46,7 +46,12 @@ export const renderIcon = (column: ColumnType, relationColumn?: ColumnType) => {
         case RelationTypes.BELONGS_TO:
           return { icon: iconMap.cellLookup, color: 'text-blue-500', hex: '#36BFFF' }
         case RelationTypes.ONE_TO_ONE:
-          return { icon: iconMap.cellLookup, color: 'text-purple-500', hex: '#7D26CD' }
+          return {
+            icon: iconMap.cellLookup,
+            color: 'text-purple-500 dark:text-nc-content-purple-medium',
+            hex: '#7D26CD',
+            darkHex: 'var(--nc-content-purple-medium)',
+          }
       }
       return { icon: iconMap.cellLookup }
     case UITypes.Rollup:
@@ -58,7 +63,12 @@ export const renderIcon = (column: ColumnType, relationColumn?: ColumnType) => {
         case RelationTypes.BELONGS_TO:
           return { icon: iconMap.cellRollup, color: 'text-blue-500', hex: '#36BFFF' }
         case RelationTypes.ONE_TO_ONE:
-          return { icon: iconMap.cellRollup, color: 'text-purple-500', hex: '#7D26CD' }
+          return {
+            icon: iconMap.cellRollup,
+            color: 'text-purple-500 dark:text-nc-content-purple-medium',
+            hex: '#7D26CD',
+            darkHex: 'var(--nc-content-purple-medium)',
+          }
       }
       return { icon: iconMap.cellRollup }
     case UITypes.Count:
@@ -114,7 +124,7 @@ export default defineComponent({
 
       const { icon: Icon, color } = renderIcon(column.value, relationColumn)
 
-      return h(Icon, { class: `${color || defaultColor.value || 'text-inherit'} mx-1 flex-none nc-virtual-cell-icon` })
+      return h(Icon, { class: `${color || defaultColor.value || ''} mx-1 flex-none nc-virtual-cell-icon` })
     }
   },
 })

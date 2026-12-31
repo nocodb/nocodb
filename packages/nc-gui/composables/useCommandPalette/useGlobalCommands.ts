@@ -428,7 +428,7 @@ export function useGlobalCommands(edition?: (ctx: CmdGlobalCommandsContext) => C
     // The account sidebar's other pages, with its gates (pages/account/index.vue, EE overlay).
     commands.push({
       id: 'account:mcp',
-      title: t('title.mcpServer'),
+      title: t('labels.baseNav.nocodbMcp'),
       section: sections.value.settings,
       icon: { type: 'icon', name: 'mcp' },
       keywords: ['account', 'model context protocol', 'ai'],
@@ -487,7 +487,11 @@ export function useGlobalCommands(edition?: (ctx: CmdGlobalCommandsContext) => C
       section: sections.value.help,
       icon: { type: 'icon', name: 'file' },
       keywords: ['help', 'guide', 'manual'],
-      run: () => navigateTo('https://nocodb.com/docs/product-docs', { external: true, open: navigateToBlankTargetOpenOption }),
+      run: () =>
+        navigateTo(selfHostedLink('https://nocodb.com/docs/product-docs', 'help', 'command_palette'), {
+          external: true,
+          open: navigateToBlankTargetOpenOption,
+        }),
     },
     {
       id: 'help:apis',
@@ -500,7 +504,11 @@ export function useGlobalCommands(edition?: (ctx: CmdGlobalCommandsContext) => C
         API_REFERENCE_LINKS.map((link) => ({
           id: `help:apis:${link.id}`,
           title: t(link.titleKey),
-          run: () => navigateTo(link.url, { external: true, open: navigateToBlankTargetOpenOption }),
+          run: () =>
+            navigateTo(selfHostedLink(link.url, 'help', 'command_palette'), {
+              external: true,
+              open: navigateToBlankTargetOpenOption,
+            }),
         })),
     },
     ...(ee.helpCommands ?? none).value,
@@ -512,7 +520,11 @@ export function useGlobalCommands(edition?: (ctx: CmdGlobalCommandsContext) => C
             section: sections.value.help,
             icon: { type: 'icon', name: 'ncList' },
             keywords: ['whats new', 'release notes', 'updates'],
-            run: () => navigateTo('https://nocodb.com/changelog', { external: true, open: navigateToBlankTargetOpenOption }),
+            run: () =>
+              navigateTo(selfHostedLink('https://nocodb.com/changelog', 'help', 'command_palette'), {
+                external: true,
+                open: navigateToBlankTargetOpenOption,
+              }),
           } satisfies CmdCommand,
         ]
       : []),

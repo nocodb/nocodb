@@ -20,6 +20,11 @@ const { loadCollaborators } = workspaceStore
 
 const { activeWorkspace } = storeToRefs(workspaceStore)
 
+const router = useRouter()
+
+// EE only: CE has no workspace name. Written only while this page's route is current.
+useEntityTabTitle(() => isEeUI && router.currentRoute.value.name === route.name && activeWorkspace.value?.title)
+
 const { blockTeamsManagement } = useEeConfig()
 
 const { wsTabAccess } = useWorkspaceTabVisibility(activeWorkspace)

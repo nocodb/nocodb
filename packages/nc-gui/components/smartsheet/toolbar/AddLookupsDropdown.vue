@@ -150,7 +150,7 @@ watch([relatedModel, searchField], async () => {
   }
 })
 
-const refSearchField = useTemplateRef<HTMLInputElement>('refSearchField')
+const refSearchField = useTemplateRef<{ focus: () => void }>('refSearchField')
 const isInSearchMode = ref(false)
 
 function switchToSearchMode() {
@@ -188,25 +188,20 @@ watch(isOpened, async (val) => {
           <div class="h-[44px] relative">
             <transition name="slide-out" :duration="{ enter: 500, leave: 0 }">
               <template v-if="isInSearchMode">
-                <a-input
+                <NcPopupSearch
                   ref="refSearchField"
                   v-model:value="searchField"
-                  :bordered="false"
-                  class="w-full !shadow-none !py-3 a-input-without-effect absolute !bg-transparent"
+                  class="absolute inset-0 !py-0 !mb-0 !border-b-0"
                   :placeholder="$t('placeholder.searchFieldToAddAsLookup')"
-                >
-                  <template #prefix>
-                    <GeneralIcon icon="search" class="w-3.5 text-nc-content-gray-muted h-3.5 mr-1 ml-1" />
-                  </template>
-                </a-input>
+                />
               </template>
               <template v-else>
                 <div
                   class="flex justify-between items-center pl-4 pr-3 py-1.5 absolute w-full overflow-auto"
                   style="scrollbar-gutter: stable"
                 >
-                  <div class="font-weight-600">
-                    {{ $t('general.add') }} {{ $t('datatype.Lookup') }} {{ $t('objects.fields') }}
+                  <div class="font-medium">
+                    {{ $t('general.add') }} {{ $t('datatype.Lookup') }} {{ toMidSentence($t('objects.fields')) }}
                   </div>
                   <NcButton type="text" size="small" @click="switchToSearchMode()">
                     <GeneralIcon icon="search" class="w-4 h-4" />
@@ -220,7 +215,7 @@ watch(isOpened, async (val) => {
               <div
                 :key="field.id"
                 :data-testid="`nc-lookup-add-menu-${field.title}`"
-                class="px-1 py-0.75 mx-1 flex flex-row items-center rounded-md hover:bg-nc-bg-gray-light"
+                class="px-1 min-h-8 mb-px mx-1 flex flex-row items-center rounded-md font-row hover:bg-nc-bg-gray-light"
                 @click.stop="selectedFields[field.id] = !selectedFields[field.id]"
               >
                 <div class="flex flex-row items-center w-full cursor-pointer truncate ml-1 py-[2px] pr-2">
@@ -266,12 +261,6 @@ watch(isOpened, async (val) => {
 </template>
 
 <style scoped lang="scss">
-.a-input-without-effect {
-  border: none !important;
-}
-:deep(.a-input-without-effect .ant-input) {
-  font-size: 0.8rem !important;
-}
 .slide-out-enter-active,
 .slide-out-leave-active {
   transition: all 0.25s ease-out;

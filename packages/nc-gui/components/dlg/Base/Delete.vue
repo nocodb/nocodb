@@ -56,7 +56,7 @@ const onDelete = async () => {
     <template #entity-preview>
       <div
         v-if="base"
-        class="flex flex-row items-center py-2 px-2.25 bg-nc-bg-gray-extralight rounded-lg text-nc-content-gray-subtle"
+        class="flex flex-row items-center py-2.25 px-2.5 bg-nc-bg-gray-extralight rounded-lg text-nc-content-gray-subtle"
       >
         <GeneralProjectIcon
           :color="parseProp(base.meta).iconColor"
@@ -66,10 +66,10 @@ const onDelete = async () => {
             managed_app_master: base.managed_app_master,
             managed_app_id: base.managed_app_id,
           }"
-          class="nc-view-icon w-6 h-6 mx-1"
+          class="flex-none nc-view-icon w-5 h-5 -m-0.5"
         />
         <div
-          class="capitalize text-ellipsis overflow-hidden select-none w-full pl-1.75"
+          class="text-ellipsis overflow-hidden select-none w-full pl-1.75"
           :style="{ wordBreak: 'keep-all', whiteSpace: 'nowrap', display: 'inline' }"
         >
           {{ base.title }}

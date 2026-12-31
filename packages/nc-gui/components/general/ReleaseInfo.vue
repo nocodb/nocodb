@@ -40,10 +40,10 @@ onMounted(async () => await fetchReleaseInfo())
 
 <template>
   <div v-if="releaseAlert && !appInfo.ee" class="flex items-center">
-    <a-dropdown :trigger="['click']" placement="bottom" overlay-class-name="nc-dropdown-upgrade-menu">
+    <NcDropdown bare :trigger="['click']" placement="bottom" overlay-class-name="nc-dropdown-upgrade-menu">
       <NcButton class="!bg-primary !border-none !mr-3" size="small">
         <div class="flex gap-1 items-center text-white">
-          <span class="text-sm font-weight-medium">{{ $t('activity.upgrade.available') }}</span>
+          <span class="text-sm font-medium">{{ $t('activity.upgrade.available') }}</span>
           <mdi-menu-down />
         </div>
       </NcButton>
@@ -67,7 +67,7 @@ onMounted(async () => await fetchReleaseInfo())
             no-prefetch
             rel="noopener"
             class="!text-primary !no-underline"
-            to="https://nocodb.com/docs/self-hosting/maintenance/upgrading"
+            :to="selfHostedLink('https://nocodb.com/docs/self-hosting/maintenance/upgrading', 'upgrade', 'release_menu')"
             target="_blank"
           >
             <div class="nc-menu-item">
@@ -77,7 +77,7 @@ onMounted(async () => await fetchReleaseInfo())
             </div>
           </nuxt-link>
 
-          <a-divider class="!m-0" />
+          <NcDivider class="!m-0" />
 
           <div class="nc-menu-item" @click="releaseAlert = false">
             <mdi-close />
@@ -86,6 +86,6 @@ onMounted(async () => await fetchReleaseInfo())
           </div>
         </div>
       </template>
-    </a-dropdown>
+    </NcDropdown>
   </div>
 </template>

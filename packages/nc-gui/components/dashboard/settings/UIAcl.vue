@@ -153,19 +153,19 @@ const columns = [
         <span> {{ $t('msg.info.controlViewVisibility') }} </span>
       </NcTooltip>
       <div class="flex flex-row items-center w-full mb-4 gap-2 justify-between">
-        <a-input
+        <NcInput
           v-model:value="searchInput"
           :placeholder="$t('placeholder.searchModels')"
           allow-clear
-          class="nc-acl-search nc-input-border-on-value !w-[400px] nc-input-sm"
+          class="nc-acl-search nc-input-border-on-value flex-1 !min-w-60 !max-w-90 nc-input-sm"
         >
           <template #prefix>
-            <component :is="iconMap.search" class="text-nc-content-gray-subtle2" />
+            <component :is="iconMap.search" class="mr-2 h-4 w-4 text-nc-content-gray-muted" />
           </template>
-        </a-input>
+        </NcInput>
         <div class="flex items-center gap-2.5">
-          <NcButton type="text" size="small" class="self-start !rounded-md nc-acl-reload" @click="loadTableList">
-            <div class="flex items-center gap-2 text-nc-content-gray-subtle2 font-light">
+          <NcButton type="text" size="small" class="self-start nc-acl-reload" @click="loadTableList">
+            <div class="flex items-center gap-2 text-nc-content-gray-subtle2 font-normal">
               <component :is="iconMap.reload" :class="{ 'animate-infinite animate-spin !text-success': isLoading }" />
               {{ $t('general.reload') }}
             </div>
@@ -229,7 +229,7 @@ const columns = [
                 <GeneralTableIcon
                   v-if="record?.meta?.icon"
                   :meta="{ meta: record.meta, type: 'view' }"
-                  class="text-nc-content-gray-muted !text-sm children:(!w-5 !h-5)"
+                  class="text-nc-content-gray-muted !text-[13px] *:!w-5 *:!h-5"
                 />
                 <GeneralViewIcon v-else :meta="record" class="text-nc-content-gray-muted"></GeneralViewIcon>
               </div>
@@ -255,7 +255,7 @@ const columns = [
 
                 <NcCheckbox
                   :checked="!record.disabled[column.name]"
-                  :class="`nc-acl-${record.title}-${column.name}-chkbox !ml-0.25`"
+                  :class="`nc-acl-${toSafeClassName(record.title)}-${column.name}-chkbox !ml-0.25`"
                   @change="onRoleCheck(record, column.name as Role)"
                 />
               </NcTooltip>

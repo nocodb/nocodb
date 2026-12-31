@@ -64,7 +64,7 @@ useProvideSmartsheetRowStore(row)
   <div
     class="nc-list-item-wrapper hover:bg-nc-bg-gray-extralight group px-[1px] border-y-1 border-nc-border-gray-medium border-t-transparent"
   >
-    <a-card
+    <NcCard
       tabindex="0"
       class="nc-list-item !outline-none transition-all relative group-hover:!bg-nc-bg-gray-extralight cursor-pointer !border-transparent"
       :body-style="{ padding: '6px 10px !important', borderRadius: 0 }"
@@ -73,7 +73,7 @@ useProvideSmartsheetRowStore(row)
       <div class="flex items-center gap-3">
         <template v-if="attachmentField">
           <div v-if="isMounted && attachments && attachments.length">
-            <a-carousel autoplay class="!w-11 !h-11 !max-h-11 !max-w-11">
+            <NcSlideshow autoplay class="!w-11 !h-11 !max-h-11 !max-w-11">
               <template #customPaging> </template>
               <template v-for="(attachmentObj, index) in attachments">
                 <LazyCellAttachmentPreviewImage
@@ -83,7 +83,7 @@ useProvideSmartsheetRowStore(row)
                   :srcs="getPossibleAttachmentSrc(attachmentObj, 'tiny')"
                 />
               </template>
-            </a-carousel>
+            </NcSlideshow>
           </div>
           <div
             v-else
@@ -100,21 +100,21 @@ useProvideSmartsheetRowStore(row)
             class="font-semibold text-nc-content-brand nc-display-value leading-[20px]"
           />
 
-          <div v-if="fieldsToDisplay.length > 0" class="flex ml-[-0.25rem] sm:flex-row xs:(flex-col mt-2) gap-4 min-h-5">
-            <div v-for="field in fieldsToDisplay" :key="field.id" class="sm:(w-1/3 max-w-1/3 overflow-hidden)">
+          <div v-if="fieldsToDisplay.length > 0" class="flex ml-[-0.25rem] sm:flex-row xs:flex-col xs:mt-2 gap-4 min-h-5">
+            <div v-for="field in fieldsToDisplay" :key="field.id" class="sm:w-1/3 sm:max-w-1/3 sm:overflow-hidden">
               <div v-if="!isRowEmpty(row, field)" class="flex flex-col gap-[-1]">
                 <NcTooltip class="z-10 flex" placement="bottomLeft" :arrow-point-at-center="false">
                   <template #title>
                     <LazySmartsheetHeaderVirtualCell
                       v-if="isVirtualCol(field)"
-                      class="text-gray-100 !text-sm nc-picker-record-cell-tooltip"
+                      class="!text-sm nc-picker-record-cell-tooltip"
                       :column="field"
                       :hide-menu="true"
                       hide-icon-tooltip
                     />
                     <LazySmartsheetHeaderCell
                       v-else
-                      class="text-gray-100 !text-sm nc-picker-record-cell-tooltip"
+                      class="!text-sm nc-picker-record-cell-tooltip"
                       :column="field"
                       :hide-menu="true"
                       hide-icon-tooltip
@@ -142,7 +142,7 @@ useProvideSmartsheetRowStore(row)
           </div>
         </div>
       </div>
-    </a-card>
+    </NcCard>
   </div>
 </template>
 
@@ -154,24 +154,24 @@ useProvideSmartsheetRowStore(row)
 .nc-picker-record-cell {
   :deep(.nc-cell),
   :deep(.nc-virtual-cell) {
-    @apply !text-small !text-nc-content-gray-subtle2 ml-1;
+    @apply !text-small !text-nc-content-gray-subtle2 !ml-1;
 
     .nc-cell-field,
     .nc-cell-field-link,
     input,
     textarea {
-      @apply !text-small !p-0 m-0;
+      @apply !text-small !p-0 !m-0;
     }
 
     &:not(.nc-display-value-cell) {
       @apply text-nc-content-gray-subtle2;
-      font-weight: 500;
+      font-weight: 400;
 
       .nc-cell-field,
       input,
       textarea {
         @apply text-nc-content-gray-subtle2;
-        font-weight: 500;
+        font-weight: 400;
       }
     }
 
@@ -200,27 +200,27 @@ useProvideSmartsheetRowStore(row)
 
     .ant-picker-input {
       @apply text-small leading-4;
-      font-weight: 500;
+      font-weight: 400;
 
       input {
         @apply text-small leading-4;
-        font-weight: 500;
+        font-weight: 400;
       }
     }
 
     .ant-select:not(.ant-select-customize-input) {
       .ant-select-selector {
-        @apply !border-none flex-nowrap pr-4.5;
+        @apply !border-none !flex-nowrap !pe-4.5;
       }
       .ant-select-arrow,
       .ant-select-clear {
-        @apply right-[3px];
+        @apply end-[3px];
       }
     }
   }
 }
 .nc-picker-record-cell-tooltip {
-  @apply !bg-transparent !hover:bg-transparent;
+  @apply !bg-transparent hover:!bg-transparent;
 
   :deep(.nc-cell-icon) {
     @apply !ml-0;
@@ -235,7 +235,8 @@ useProvideSmartsheetRowStore(row)
 </style>
 
 <style lang="scss">
-.nc-list-item {
+// Only the record cards, not every NcList row
+:where(.nc-list-item-wrapper) .nc-list-item {
   @apply border-1 border-transparent rounded-md;
 
   &:focus-visible,
@@ -258,7 +259,7 @@ useProvideSmartsheetRowStore(row)
       .nc-textarea-rich-editor {
         @apply !overflow-hidden;
         .ProseMirror {
-          @apply !overflow-hidden line-clamp-1 h-[18px] pt-0.4;
+          @apply !overflow-hidden line-clamp-1 h-[18px] pt-[1.6px];
         }
       }
     }

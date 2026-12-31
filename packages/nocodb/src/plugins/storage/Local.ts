@@ -2,6 +2,7 @@ import fs from 'fs';
 import path from 'path';
 import { promisify } from 'util';
 import { Readable } from 'stream';
+import { pipeline } from 'stream/promises';
 import mkdirp from 'mkdirp';
 import { globStream } from 'glob';
 import { Logger } from '@nestjs/common';
@@ -36,7 +37,7 @@ export default class Local implements IStorageAdapterV2 {
     key: string,
     url: string,
     {
-      fetchOptions: { buffer } = { buffer: false },
+      fetchOptions: { buffer, timeout } = { buffer: false },
       source,
     }: FileCreateByUrlOptions = {},
   ): Promise<any> {
@@ -46,6 +47,7 @@ export default class Local implements IStorageAdapterV2 {
       {
         buffer,
         source,
+        timeout,
         headers: {
           accept:
             'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.9',
@@ -74,6 +76,7 @@ export default class Local implements IStorageAdapterV2 {
             };
           }
         } catch (err) {
+          await fs.promises.rm(destPath, { force: true }).catch(() => {});
           NcError._.storageFileCreateError(
             `Failed to create file from URL: ${err.message}`,
           );
@@ -91,15 +94,7 @@ export default class Local implements IStorageAdapterV2 {
     try {
       await mkdirp(path.dirname(destPath));
 
-      await new Promise<void>((resolve, reject) => {
-        const writableStream = fs.createWriteStream(destPath);
-
-        writableStream.on('finish', () => resolve());
-        writableStream.on('error', reject);
-
-        stream.on('error', reject);
-        stream.pipe(writableStream);
-      });
+      await pipeline(stream, fs.createWriteStream(destPath));
 
       // destPath is already resolved; don't re-key it through fileRead
       await fs.promises.access(destPath, fs.constants.R_OK);

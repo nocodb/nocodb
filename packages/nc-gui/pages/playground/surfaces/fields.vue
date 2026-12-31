@@ -194,7 +194,7 @@ function reset(key: string, note?: string) {
         <PgDemo label="New field" :hint="savedNote.add" stage="canvas">
           <template #actions>
             <NcSelect v-model:value="addType" size="small" class="w-48" show-search>
-              <a-select-option v-for="t in addTypes" :key="t" :value="t">{{ t }}</a-select-option>
+              <NcSelectOption v-for="t in addTypes" :key="t" :value="t">{{ t }}</NcSelectOption>
             </NcSelect>
           </template>
           <PopupStage :height="560">
@@ -221,9 +221,9 @@ function reset(key: string, note?: string) {
         <PgDemo label="Column menu" stage="canvas">
           <template #actions>
             <NcSelect v-model:value="menuColumnId" size="small" class="w-48" @change="onMenuColumnChange">
-              <a-select-option v-for="c in meta.columns?.filter((c) => !c.system)" :key="c.id" :value="c.id">
+              <NcSelectOption v-for="c in meta.columns?.filter((c) => !c.system)" :key="c.id" :value="c.id">
                 {{ c.title }}
-              </a-select-option>
+              </NcSelectOption>
             </NcSelect>
             <NcButton size="xxsmall" type="text" class="!px-2" @click="columnMenuStage?.open()">
               <span class="text-captionXs">Reopen</span>
@@ -232,7 +232,8 @@ function reset(key: string, note?: string) {
           <PopupStage ref="columnMenuStage" open-selector=".nc-pg-column-menu-trigger" :height="620">
             <div v-if="columnOf(meta, menuColumnId)" class="flex items-start gap-4">
               <div class="w-[300px] flex-none">
-                <a-dropdown
+                <NcDropdown
+                  bare
                   v-model:visible="isColumnMenuOpen"
                   :trigger="['click']"
                   placement="bottomLeft"
@@ -254,7 +255,7 @@ function reset(key: string, note?: string) {
                       @add-column="onMenuAddColumn"
                     />
                   </template>
-                </a-dropdown>
+                </NcDropdown>
               </div>
               <div v-if="editingFromMenu || insertPosition" class="w-[440px]">
                 <SmartsheetColumnEditOrAddProvider

@@ -9,6 +9,8 @@ interface Props {
 }
 
 const props = defineProps<Props>()
+
+usePrintPageClass('nc-printing-record')
 </script>
 
 <template>
@@ -42,12 +44,12 @@ const props = defineProps<Props>()
 
 @media print {
   // This stylesheet stays loaded after unmount, so only hide the app while the print view is mounted.
-  body:has(> .nc-expanded-form-print) > *:not(.nc-expanded-form-print) {
+  body.nc-printing-record > *:not(.nc-expanded-form-print) {
     display: none !important;
   }
 
-  html:has(> body > .nc-expanded-form-print),
-  body:has(> .nc-expanded-form-print) {
+  html.nc-printing-record,
+  body.nc-printing-record {
     height: auto !important;
     overflow: visible !important;
     // The app theme (e.g. dark) sets the page background, which would print behind the dark text.
@@ -65,7 +67,7 @@ const props = defineProps<Props>()
 
     .nc-expanded-form-print-title {
       font-size: 20px;
-      font-weight: 700;
+      font-weight: 600;
       overflow-wrap: anywhere;
     }
 
@@ -95,7 +97,7 @@ const props = defineProps<Props>()
       th {
         width: 30%;
         color: #4a5268;
-        font-weight: 600;
+        font-weight: 500;
       }
 
       // Long text prints in full, keeping its line breaks.

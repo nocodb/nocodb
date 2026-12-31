@@ -1,4 +1,5 @@
-import NcModalConfirm, { type NcConfirmModalProps } from '../components/nc/ModalConfirm.vue'
+import NcModalConfirm from 'nc-ui/ModalConfirm.vue'
+import type { NcConfirmModalProps } from 'nc-ui/types'
 
 export type NcShowConfirmModalProps = Pick<
   NcConfirmModalProps,
@@ -23,7 +24,6 @@ export type NcShowConfirmModalProps = Pick<
   /** Called once when the modal is dismissed without OK (Cancel, Esc, mask click). */
   cancelCallback?: () => void
   initialSlots?: MaybeRef<Record<string, () => VNode[]>>
-  showOkLoading?: boolean
 }
 
 const useNcConfirmModal = () => {
@@ -58,7 +58,7 @@ const useNcConfirmModal = () => {
     content,
     contentClass = '',
     okText,
-    okClass = '!px-4',
+    okClass = '',
     cancelText,
     showIcon = true,
     maskClosable = true,
@@ -69,7 +69,6 @@ const useNcConfirmModal = () => {
     okCallback = () => Promise.resolve(),
     cancelCallback,
     initialSlots = {},
-    showOkLoading,
   }: NcShowConfirmModalProps) => {
     key = key || getModalKey()
 
@@ -107,22 +106,22 @@ const useNcConfirmModal = () => {
         'cancelText': cancelText,
         'onCancel': dismiss,
         'onOk': async () => {
+          if (okProps.value.loading) return
+
           settled = true
-          if (showOkLoading) {
-            okProps.value.loading = true
+          okProps.value.loading = true
 
+          try {
             await okCallback()
-
+          } finally {
             okProps.value.loading = false
-          } else {
-            await okCallback()
           }
 
           closeDialog()
         },
         'okClass': okClass,
         'okProps': okProps,
-        'update:visible': dismiss,
+        'onUpdate:visible': dismiss,
         'showIcon': showIcon,
         'maskClosable': maskClosable,
         'keyboard': keyboard,

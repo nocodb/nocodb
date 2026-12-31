@@ -267,7 +267,10 @@ const editor = useEditor({
     // would save a blank cell over real text. A refused session never converges,
     // so it falls through to the normal save instead of waiting forever.
     if (collab && !collabRefused.value) return
-    vModel.value = editor.storage.markdown.getMarkdown()
+    // Loading content also lands here
+    if (props.readOnly) return
+    const markdown = editor.storage.markdown.getMarkdown()
+    if (markdown !== vModel.value) vModel.value = markdown
   },
   editable: !props.readOnly,
   autofocus: props.autofocus,
@@ -759,11 +762,18 @@ onClickOutside(editorDom, (e) => {
           </NcButton>
         </div>
       </div>
+      <!-- The bar above is hidden on phones, so the dialog needs its own close button there -->
+      <div v-if="fullMode" class="hidden xs:flex items-center absolute top-0 right-1 h-11">
+        <NcButton type="text" size="small" :aria-label="$t('general.close')" @click="emits('close')">
+          <GeneralIcon icon="close" />
+        </NcButton>
+      </div>
       <CellRichTextSelectedBubbleMenuPopup
         v-if="editor && !isFormField && !isForm"
         :editor="editor"
         :hide-mention="hideMention"
         hide-on-select-all-sortcut
+        :keep-in-editor="fullMode"
       />
 
       <template v-if="shouldShowLinkOption">
@@ -866,7 +876,7 @@ onClickOutside(editorDom, (e) => {
     top: -1.4em;
     border-radius: 3px 3px 3px 0;
     font-size: 12px;
-    font-weight: 600;
+    font-weight: 500;
     line-height: normal;
     padding: 0.1rem 0.3rem;
     user-select: none;
@@ -886,7 +896,7 @@ onClickOutside(editorDom, (e) => {
 
 .nc-rich-text-embed {
   .ProseMirror {
-    @apply !border-transparent max-h-full;
+    @apply !border-transparent !max-h-full;
   }
   &:not(.nc-form-rich-text-field):not(.nc-rich-text-grid) {
     .ProseMirror {
@@ -939,7 +949,7 @@ onClickOutside(editorDom, (e) => {
 .nc-rich-text-full {
   @apply px-3;
   .ProseMirror {
-    @apply !p-2 h-[min(797px,100dvh_-_170px)] w-[min(1256px,100vw_-_124px)];
+    @apply !p-2 !h-[min(797px,100dvh_-_170px)] !w-[min(1256px,100vw_-_124px)];
     overflow-y: auto;
     overflow-x: hidden;
     scrollbar-width: thin !important;
@@ -1028,7 +1038,7 @@ onClickOutside(editorDom, (e) => {
   .tiptap p.is-editor-empty:first-child::before {
     color: #9aa2af;
     content: attr(data-placeholder);
-    float: left;
+    float: inline-start;
     height: 0;
     pointer-events: none;
   }
@@ -1048,6 +1058,6 @@ onClickOutside(editorDom, (e) => {
 .nc-form-field-bubble-menu-wrapper {
   @apply absolute -bottom-9 left-1/2 z-50 rounded-lg;
   transform: translateX(-50%);
-  box-shadow: 0px 8px 8px -4px rgba(0, 0, 0, 0.04), 0px 20px 24px -4px rgba(0, 0, 0, 0.1);
+  box-shadow: var(--nc-shadow-overlay);
 }
 </style>

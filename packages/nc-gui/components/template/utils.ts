@@ -14,7 +14,7 @@ export const tableColumns: NcTableColumnProps[] = [
     get title() {
       return getI18n().global.t('labels.syncSchemaColName')
     },
-    name: 'Column Name',
+    name: 'Column name',
     dataIndex: 'column_name',
     key: 'column_name',
     minWidth: 200,
@@ -33,7 +33,7 @@ export const srcDestMappingColumns: NcTableColumnProps[] = [
     padding: '0px 0px 0px 12px',
   },
   {
-    title: 'NocoDB Field',
+    title: 'NocoDB field',
     dataIndex: 'destination_column',
     key: 'destination_column',
     minWidth: 200,

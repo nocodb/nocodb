@@ -1,4 +1,4 @@
-import type { RuleObject } from 'ant-design-vue/es/form'
+import type { RuleObject } from '~/utils/formRules'
 import { StringValidationType, UITypes, isValidPhoneNumber } from 'nocodb-sdk'
 import type { ColumnType, Validation } from 'nocodb-sdk'
 import { getI18n } from '../plugins/a.i18n'

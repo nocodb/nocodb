@@ -62,7 +62,7 @@ const { isAgentsOffered } = storeToRefs(useAgentStore())
 
 const { isAppsEnabled } = storeToRefs(useAppStore())
 
-const { enterAiApp, baseAiApp } = useAppsEntry()
+const { enterAiApp } = useAppsEntry()
 
 const {
   blockAiChat,
@@ -192,10 +192,8 @@ const onTabNewTabClick = (tabKey: 'workflows' | 'apps' | 'interfaces') => {
     return openInNewTab(`${basePath}/interfaces`)
   }
 
-  // `/apps` resolves to the base's AI app; a base without one opens Classic Apps instead.
-  const baseId = (route.value.params.baseId as string) || resolvedProject.value?.id
-
-  return openInNewTab(baseAiApp(baseId) ? `${basePath}/apps` : `${basePath}/interfaces`)
+  // `/apps` resolves the base's AI app, and handles a base without one.
+  return openInNewTab(`${basePath}/apps`)
 }
 
 const onRailItemClick = (item: NavItem, e: MouseEvent) => {
@@ -524,7 +522,7 @@ useSidebarCommands({
           />
           <GeneralNocodbLogo v-else class="!h-7 !w-7 nc-logo-icon" />
           <div class="nc-back-icon">
-            <GeneralIcon icon="ncArrowLeft" class="!h-4.5 !w-4.5 text-nc-content-gray" />
+            <GeneralIcon icon="ncArrowLeft" class="rtl:rotate-180 !h-4.5 !w-4.5 text-nc-content-gray" />
           </div>
         </div>
       </NcTooltip>
@@ -594,9 +592,17 @@ useSidebarCommands({
 
       <DashboardRoadmapRailItem />
 
+      <DashboardSidebarChatSupport />
+
       <!-- Help -->
-      <DashboardMiniSidebarHelp>
-        <DashboardMiniSidebarV2RailItem icon="ncHelp" :tooltip="$t('general.help')" panel-key="help" is-dropdown />
+      <DashboardMiniSidebarHelp v-slot="{ isOpen }">
+        <DashboardMiniSidebarV2RailItem
+          icon="ncHelp"
+          :tooltip="$t('general.help')"
+          :disable-tooltip="isOpen"
+          panel-key="help"
+          is-dropdown
+        />
       </DashboardMiniSidebarHelp>
     </div>
 
@@ -608,6 +614,7 @@ useSidebarCommands({
         icon="ncBookmark"
         :tooltip="$t('tooltip.bookmarks')"
         :active="isBookmarksFlyoutOpen"
+        :disable-tooltip="isBookmarksFlyoutOpen"
         is-dropdown
         data-testid="nc-rail-bookmarks"
         @click="handleOpenBookmarkPanel"
@@ -620,8 +627,8 @@ useSidebarCommands({
     <NcDropdown
       v-model:visible="isNotificationOpen"
       :placement="isRtl ? 'left' : 'right'"
-      overlay-class-name="!shadow-none"
-      :overlay-style="isRtl ? { marginRight: '8px' } : { marginLeft: '8px' }"
+      :overlay-class-name="isMobileMode ? '!shadow-none !border-0 !rounded-none' : ''"
+      :align="isMobileMode ? undefined : { offset: [0, 0] }"
       :trigger="['click']"
     >
       <DashboardMiniSidebarV2RailItem
@@ -698,7 +705,7 @@ useSidebarCommands({
   }
 }
 
-:global(.rtl) .nc-rail-pill {
+.rtl .nc-rail-pill {
   border-radius: 3px 0 0 3px;
 }
 

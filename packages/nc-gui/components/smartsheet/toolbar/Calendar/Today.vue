@@ -39,8 +39,8 @@ const goToToday = () => {
 </script>
 
 <template>
-  <NcButton class="today-btn !h-7" data-testid="nc-calendar-today-btn" size="small" type="secondary" @click="goToToday">
-    <span class="text-nc-content-gray-subtle font-bold !text-[13px]">
+  <NcButton class="today-btn !h-7 flex-none" data-testid="nc-calendar-today-btn" size="small" type="secondary" @click="goToToday">
+    <span class="text-nc-content-gray-subtle font-medium !text-[13px]">
       {{ $t('labels.today') }}
     </span>
   </NcButton>

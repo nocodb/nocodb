@@ -150,13 +150,13 @@ watch(
 </script>
 
 <template>
-  <a-modal
+  <NcDialog
     v-model:visible="vModel"
     :class="{ active: vModel }"
     :footer="null"
     width="max(90vw, 600px)"
     :closable="false"
-    class="!top-50px !bottom-50px"
+    class="!top-[50px] !bottom-[50px]"
     wrap-class-name="nc-modal-settings"
     @cancel="emits('update:modelValue', false)"
   >
@@ -170,15 +170,15 @@ watch(
         </NcButton>
       </div>
 
-      <a-layout class="overflow-y-auto flex !h-[calc(100%_-_66px)]">
+      <section class="ant-layout ant-layout-has-sider overflow-y-auto flex !h-[calc(100%_-_66px)]">
         <!-- Side tabs -->
-        <a-layout-sider class="!bg-nc-bg-default">
-          <a-menu v-model:selected-keys="selectedTabKeys" class="tabs-menu h-full" :open-keys="[]">
+        <aside class="ant-layout-sider !bg-nc-bg-default border-r-1 border-nc-border-gray-medium">
+          <NcMenu selectable v-model:selected-keys="selectedTabKeys" class="tabs-menu h-full">
             <template v-for="(tab, key) of tabsInfo" :key="key">
-              <a-menu-item
+              <NcMenuItem
                 v-if="key !== 'dataSources' || isUIAllowed('sourceCreate')"
-                :key="key"
-                class="active:(!ring-0) hover:(!bg-[#F0F3FF])"
+                :m-key="key"
+                class="active:!ring-0 hover:!bg-nc-bg-brand"
               >
                 <div class="flex items-center space-x-3 min-h-10" @click="tab.onClick">
                   <component :is="tab.icon" class="flex-none" />
@@ -187,29 +187,24 @@ watch(
                     {{ tab.title }}
                   </div>
                 </div>
-              </a-menu-item>
+              </NcMenuItem>
             </template>
-          </a-menu>
-        </a-layout-sider>
+          </NcMenu>
+        </aside>
 
         <!-- Sub Tabs -->
-        <a-layout-content class="h-full scrollbar-thumb-gray-500">
-          <a-menu
-            v-if="selectedTabKeys[0] !== 'dataSources'"
-            v-model:selected-keys="selectedSubTabKeys"
-            :open-keys="[]"
-            mode="horizontal"
-            class="px-4"
-          >
-            <a-menu-item
+        <main class="ant-layout-content h-full">
+          <NcMenu selectable v-if="selectedTabKeys[0] !== 'dataSources'" v-model:selected-keys="selectedSubTabKeys">
+            <NcMenuItem
               v-for="(tab, key) of selectedTab.subTabs"
               :key="key"
-              class="active:(!ring-0) select-none"
+              :m-key="key"
+              class="active:!ring-0 select-none"
               @click="tab.onClick"
             >
               {{ tab.title }}
-            </a-menu-item>
-          </a-menu>
+            </NcMenuItem>
+          </NcMenu>
 
           <div
             class="overflow-auto"
@@ -235,10 +230,10 @@ watch(
               :data-testid="`nc-settings-subtab-${selectedSubTab.key}`"
             />
           </div>
-        </a-layout-content>
-      </a-layout>
+        </main>
+      </section>
     </div>
-  </a-modal>
+  </NcDialog>
 </template>
 
 <style lang="scss" scoped>
@@ -246,10 +241,10 @@ watch(
   @apply !p-3;
 
   :deep(.ant-menu-item) {
-    @apply rounded-lg first:!mt-0 !mb-1 font-weight-500;
+    @apply rounded-lg first:!mt-0 !mb-1 font-normal;
 
     &.ant-menu-item-selected {
-      @apply bg-[#F0F3FF] font-weight-600;
+      @apply bg-nc-bg-brand font-medium;
     }
   }
 }

@@ -361,10 +361,7 @@ watch(
             <div class="flex items-center gap-2">
               <component :is="iconMap.filter" class="h-4 w-4" />
               <!-- Filter -->
-              <span
-                v-if="(!isMobileMode || props.keepLabelOnMobile) && !isToolbarIconMode"
-                class="text-capitalize !text-[13px] font-medium"
-              >
+              <span v-if="(!isMobileMode || props.keepLabelOnMobile) && !isToolbarIconMode" class="!text-[13px] font-medium">
                 {{ $t('activity.filter') }}
               </span>
             </div>
@@ -381,7 +378,7 @@ watch(
                 }"
               >
                 {{ combinedFilterLength }}
-                <span v-if="isCurrentUserFilterPresent" class="ml-1 pb-0.6">{{ '@' }}</span>
+                <span v-if="isCurrentUserFilterPresent" class="ml-1 pb-[2.4px]">{{ '@' }}</span>
               </span>
             </NcTooltip>
 
@@ -407,7 +404,7 @@ watch(
     </template>
 
     <template #overlay>
-      <div :key="filterKey" class="xs:(h-full)">
+      <div :key="filterKey" class="xs:h-full">
         <!-- Desktop: Tab bar (inline, when multiple tabs) -->
         <div v-if="!isMobileMode && showFilterTabs" ref="desktopTabsRef" class="flex-none">
           <SmartsheetToolbarColumnFilterTabs v-model:active-key="activeFilterTab" :tabs="filterTabs" />
@@ -417,7 +414,7 @@ watch(
         <div
           v-if="!isRestrictedEditor"
           v-show="!showFilterTabs || activeFilterTab === 'filters'"
-          class="xs:(overflow-y-auto nc-scrollbar-thin)"
+          class="xs:overflow-y-auto xs:nc-scrollbar-thin"
           :style="{ height: sectionHeight }"
         >
           <SmartsheetToolbarColumnFilter
@@ -437,7 +434,7 @@ watch(
         <div
           v-if="isRestrictedEditor"
           v-show="!showFilterTabs || activeFilterTab === 'viewFilters'"
-          class="xs:(overflow-y-auto nc-scrollbar-thin)"
+          class="xs:overflow-y-auto xs:nc-scrollbar-thin"
           :style="{ height: sectionHeight }"
         >
           <SmartsheetToolbarColumnFilter
@@ -461,7 +458,7 @@ watch(
         <div
           v-if="filtersFromUrlParams"
           v-show="!showFilterTabs || activeFilterTab === 'urlFilters'"
-          class="xs:(overflow-y-auto nc-scrollbar-thin)"
+          class="xs:overflow-y-auto xs:nc-scrollbar-thin"
           :style="{ height: sectionHeight }"
         >
           <SmartsheetToolbarColumnFilter

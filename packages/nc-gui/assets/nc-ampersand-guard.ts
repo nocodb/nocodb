@@ -1,11 +1,7 @@
 import { readFileSync } from 'node:fs'
-import type { SourceCodeTransformer } from 'unocss'
+import type { Plugin } from 'vite'
 
-// Sass parses the argument of these as a selector list, so a nested `&` inside them resolves.
-// Every other functional pseudo — `:deep()`, `:slotted()`, `:global()` — keeps its argument as
-// opaque text, so the `&` reaches the browser verbatim in a selector that can never match.
-// WindiCSS flattened SFC nesting before sass ran and substituted `&` textually, which is why the
-// two call sites this caught rendered correctly until the UnoCSS migration removed that pass.
+// Sass resolves `&` only inside these. In `:deep()`, `:slotted()` and `:global()` it reaches the browser as is.
 const SASS_SELECTOR_PSEUDOS = new Set([
   'not',
   'is',
@@ -100,12 +96,13 @@ function findUnresolvedAmpersands(code: string) {
   return hits
 }
 
-export const ncAmpersandGuard = (): SourceCodeTransformer => ({
+export const ncAmpersandGuard = (): Plugin => ({
   name: 'nc-ampersand-guard',
   enforce: 'pre',
-  idFilter: (id) => /\.(scss|sass)($|\?)/.test(id),
   transform(code, id) {
-    const hits = findUnresolvedAmpersands(code.original)
+    if (!/\.(scss|sass)($|\?)/.test(id)) return
+
+    const hits = findUnresolvedAmpersands(code)
     if (!hits.length) return
 
     // Lines come out relative to the block, so an SFC needs its `<style>` offset added back.
@@ -113,7 +110,7 @@ export const ncAmpersandGuard = (): SourceCodeTransformer => ({
     let blockOffset = 0
     try {
       const source = readFileSync(file, 'utf8')
-      const at = source.indexOf(code.original)
+      const at = source.indexOf(code)
       if (at > 0) blockOffset = source.slice(0, at).split('\n').length - 1
     } catch {
       // a virtual module, or the block was rewritten upstream — block-relative lines still help

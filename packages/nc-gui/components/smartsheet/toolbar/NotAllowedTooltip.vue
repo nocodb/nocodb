@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { TooltipPlacement } from 'ant-design-vue/es/tooltip'
+import type { PopupPlacement } from '~/utils/popupPosition'
 import type { CSSProperties } from '@vue/runtime-dom'
 
 withDefaults(
@@ -7,7 +7,7 @@ withDefaults(
     tooltipStyle?: CSSProperties
     overlayInnerStyle?: CSSProperties
     mouseLeaveDelay?: number
-    placement?: TooltipPlacement
+    placement?: PopupPlacement
     trigger?: 'hover' | 'click'
     message?: string
     enabled?: boolean

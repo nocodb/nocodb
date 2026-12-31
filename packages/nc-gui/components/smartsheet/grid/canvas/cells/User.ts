@@ -132,7 +132,7 @@ export const UserFieldCellRenderer: CellRenderer = {
             maxWidth: ellipsisWidth,
             textAlign: 'right',
             verticalAlign: 'middle',
-            fontFamily: '500 13px Inter',
+            fontFamily: '450 13px Inter',
             fillStyle: isDeleted ? getColor('var(--nc-content-gray-subtle2)') : getColor('var(--nc-content-gray-subtle)'),
             height,
           })
@@ -215,7 +215,7 @@ export const UserFieldCellRenderer: CellRenderer = {
           x: x + circleRadius,
           y,
           text: initials.toLocaleUpperCase(),
-          fontFamily: '600 10px Inter',
+          fontFamily: '500 10px Inter',
           textAlign: 'center',
           verticalAlign: 'middle',
           fillStyle: textColor,
@@ -241,7 +241,7 @@ export const UserFieldCellRenderer: CellRenderer = {
         maxWidth: width - tagPadding * 2,
         textAlign: 'left',
         verticalAlign: 'middle',
-        fontFamily: '500 13px Inter',
+        fontFamily: '450 13px Inter',
         fillStyle: isDeleted
           ? getColor('var(--nc-content-gray-muted)')
           : getColor('var(--nc-content-gray)', 'var(--nc-content-gray-subtle2)'),

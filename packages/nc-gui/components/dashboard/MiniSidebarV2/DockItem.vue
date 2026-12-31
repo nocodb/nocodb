@@ -79,7 +79,7 @@ const itemStyle = computed(() => ({
     background: rgba(0, 0, 0, 0.88);
     color: #fff;
     font-size: 12px;
-    font-weight: 500;
+    font-weight: 400;
     padding: 4px 10px;
     border-radius: 6px;
     white-space: nowrap;

@@ -42,13 +42,13 @@ hooks.hook('page:finish', () => {
 </script>
 
 <template>
-  <a-layout id="nc-app" class="nc-app" has-sider>
+  <section id="nc-app" class="ant-layout ant-layout-has-sider nc-app">
     <Transition name="slide">
       <div v-show="hasSider" id="nc-sidebar-left" ref="sidebar" />
     </Transition>
 
-    <a-layout class="!flex-col nc-h-screen">
-      <a-layout-header v-if="!route.meta.public && signedIn && !route.meta.hideHeader" class="nc-navbar">
+    <section class="ant-layout !flex-col nc-h-screen">
+      <header v-if="!route.meta.public && signedIn && !route.meta.hideHeader" class="ant-layout-header nc-navbar">
         <div
           v-if="!route.params.baseType"
           v-e="['c:navbar:home']"
@@ -56,7 +56,7 @@ hooks.hook('page:finish', () => {
           class="transition-all duration-200 p-2 cursor-pointer transform hover:scale-105 nc-noco-brand-icon"
           @click="navigateTo('/')"
         >
-          <a-tooltip placement="bottom">
+          <NcTooltip placement="bottom">
             <template #title>
               {{ currentVersion }}
             </template>
@@ -77,7 +77,7 @@ hooks.hook('page:finish', () => {
                 <img v-else width="25" alt="NocoDB" src="~/assets/img/icons/256x256.png" />
               </template>
             </div>
-          </a-tooltip>
+          </NcTooltip>
         </div>
 
         <div class="!text-nc-content-inverted-primary flex justify-center">
@@ -94,16 +94,16 @@ hooks.hook('page:finish', () => {
 
         <GeneralReleaseInfo />
 
-        <a-tooltip placement="bottom" :mouse-enter-delay="1" class="mr-4">
+        <NcTooltip placement="bottom" :mouse-enter-delay="1" class="mr-4">
           <template #title>{{ $t('labels.community.communityTranslated') }}</template>
 
           <div class="flex items-center">
             <GeneralLanguage class="cursor-pointer text-2xl text-nc-content-gray hover:text-accent" />
           </div>
-        </a-tooltip>
+        </NcTooltip>
 
         <template v-if="signedIn">
-          <a-dropdown :trigger="['click']" overlay-class-name="nc-dropdown-user-accounts-menu">
+          <NcDropdown :trigger="['click']" overlay-class-name="nc-dropdown-user-accounts-menu">
             <component
               :is="iconMap.threeDotVertical"
               data-testid="nc-menu-accounts"
@@ -112,49 +112,32 @@ hooks.hook('page:finish', () => {
             />
 
             <template #overlay>
-              <a-menu class="!py-0 leading-8 !rounded">
-                <a-menu-item key="0" data-testid="nc-menu-accounts__user-settings" class="!rounded-t">
-                  <nuxt-link
-                    v-e="['c:navbar:user:email']"
-                    class="nc-base-menu-item group !no-underline"
-                    :to="appInfo.isCloud ? '/account/users' : '/admin?tab=users-list'"
-                  >
-                    <component :is="iconMap.accountCircle" class="mt-1 group-hover:text-accent" />&nbsp;
-                    <div class="prose dark:prose-invert group-hover:text-primary">
+              <NcMenu variant="small">
+                <nuxt-link
+                  v-e="['c:navbar:user:email']"
+                  class="!no-underline"
+                  :to="appInfo.isCloud ? '/account/users' : '/admin?tab=users-list'"
+                >
+                  <NcMenuItem m-key="0" data-testid="nc-menu-accounts__user-settings">
+                    <GeneralIcon icon="ncSettings" class="menu-icon" />
+                    <div class="flex-1 flex flex-col">
                       <div>{{ $t('labels.account') }}</div>
-                      <div class="text-xs text-gray-500">{{ email }}</div>
+                      <div class="text-bodySm text-nc-content-gray-muted">{{ email }}</div>
                     </div>
-                  </nuxt-link>
-                </a-menu-item>
+                  </NcMenuItem>
+                </nuxt-link>
 
-                <!-- <a-menu-divider class="!m-0" />
-                <a-menu-item v-if="isUIAllowed('superAdminAppStore')" key="0" class="!rounded-t">
-                  <nuxt-link
-                    v-e="['c:settings:appstore', { page: true }]"
-                    class="nc-base-menu-item group !no-underline"
-                    to="/admin/users"
-                  >
-                    <MdiShieldAccountOutline class="mt-1 group-hover:text-accent" />&nbsp;
-                    <span class="prose dark:prose-invert group-hover:text-primary">{{ $t('title.accountManagement') }}</span>
-                  </nuxt-link>
-                </a-menu-item>
+                <NcDivider />
 
-                <a-menu-divider class="!m-0" /> -->
-
-                <a-menu-item key="1" class="!rounded-b group" data-testid="nc-menu-accounts__sign-out">
-                  <div v-e="['a:navbar:user:sign-out']" class="nc-base-menu-item group" @click="logout">
-                    <component :is="iconMap.signout" class="group-hover:text-accent" />&nbsp;
-
-                    <span class="prose dark:prose-invert group-hover:text-primary">
-                      {{ $t('general.signOut') }}
-                    </span>
-                  </div>
-                </a-menu-item>
-              </a-menu>
+                <NcMenuItem v-e="['a:navbar:user:sign-out']" m-key="1" data-testid="nc-menu-accounts__sign-out" @click="logout">
+                  <GeneralIcon icon="ncLogOut" class="menu-icon" />
+                  {{ $t('general.signOut') }}
+                </NcMenuItem>
+              </NcMenu>
             </template>
-          </a-dropdown>
+          </NcDropdown>
         </template>
-      </a-layout-header>
+      </header>
 
       <div
         v-if="!signedIn && !route.params.baseId && !route.params.erdUuid && !ncIsIframe()"
@@ -174,8 +157,8 @@ hooks.hook('page:finish', () => {
       <div class="w-full h-full overflow-hidden nc-layout-base-inner">
         <slot />
       </div>
-    </a-layout>
-  </a-layout>
+    </section>
+  </section>
 </template>
 
 <style lang="scss">
@@ -184,7 +167,7 @@ hooks.hook('page:finish', () => {
 }
 
 .nc-lang-btn {
-  @apply color-transition flex items-center justify-center w-full h-full rounded-full shadow-md shadow-nc-content-gray-muted p-2 !bg-primary text-white ring-opacity-100 active:(ring ring-accent) hover:(ring ring-accent);
+  @apply color-transition flex items-center justify-center w-full h-full rounded-full shadow-md shadow-nc-content-gray-muted p-2 !bg-primary text-white active:ring active:ring-accent hover:ring hover:ring-accent;
 
   &::after {
     @apply rounded-full absolute top-0 left-0 right-0 bottom-0 transition-all duration-150 ease-in-out bg-primary;
@@ -193,16 +176,16 @@ hooks.hook('page:finish', () => {
   }
 
   &:hover::after {
-    @apply transform scale-110 ring ring-accent ring-opacity-100;
+    @apply transform scale-110 ring ring-accent;
   }
 
   &:active::after {
-    @apply ring ring-accent ring-opacity-100;
+    @apply ring ring-accent;
   }
 }
 
 .nc-navbar {
-  @apply flex !bg-nc-bg-default items-center !pl-2 !pr-5;
+  @apply !flex !bg-nc-bg-default !items-center !pl-2 !pr-5;
 }
 
 .nc-layout-base-inner > div {

@@ -338,14 +338,14 @@ watch(isPreviewEnabled, handleDisableSubmitBtn, {
       </div>
     </div>
     <template v-if="isPromptEnabled && (!isEdit ? aiIntegrationAvailable && isEnabledGenerateText : isEnabledGenerateText)">
-      <a-form-item class="flex">
+      <NcFormItem class="flex">
         <div class="nc-prompt-input-wrapper bg-nc-bg-gray-light rounded-lg w-full">
           <AiPromptWithFields
             v-model="vModel.prompt_raw"
             :options="availableFields"
             :read-only="!aiIntegrationAvailable"
             :placeholder="$t('placeholder.writeCustomAiPrompt')"
-            prompt-field-tag-class-name="!text-nc-content-purple-dark font-weight-500"
+            prompt-field-tag-class-name="!text-nc-content-purple-dark font-normal"
             suggestion-icon-class-name="!text-nc-content-purple-medium"
           />
           <div class="rounded-b-lg flex items-center gap-1.5 p-1">
@@ -357,7 +357,7 @@ watch(isPreviewEnabled, handleDisableSubmitBtn, {
             </i18n-t>
           </div>
         </div>
-      </a-form-item>
+      </NcFormItem>
       <div v-if="aiIntegrationAvailable && isEnabledGenerateText" class="nc-ai-options-preview overflow-hidden">
         <div>
           <div
@@ -458,12 +458,12 @@ watch(isPreviewEnabled, handleDisableSubmitBtn, {
 
 .nc-prompt-input-wrapper {
   @apply border-1 border-nc-border-gray-medium;
-  box-shadow: 0px 0px 4px 0px rgba(var(--rgb-base), 0.08);
+  box-shadow: var(--nc-shadow-input);
 }
 
 .nc-ai-options-preview {
   @apply rounded-lg border-1 border-nc-border-gray-medium;
-  box-shadow: 0px 0px 4px 0px rgba(var(--rgb-base), 0.08);
+  box-shadow: var(--nc-shadow-input);
 
   :deep(.nc-text-area-expand-btn) {
     @apply right-1;

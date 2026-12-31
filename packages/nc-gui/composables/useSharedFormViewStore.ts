@@ -25,13 +25,11 @@ import {
 } from 'nocodb-sdk'
 import { isString } from '@vue/shared'
 import { useTitle } from '@vueuse/core'
-import type { RuleObject } from 'ant-design-vue/es/form'
 import { useSharedFormDraft } from './useSharedFormDraft'
+import type { RuleObject } from '~/utils/formRules'
 import { filterNullOrUndefinedObjectProperties } from '~/helpers/parsers/parserHelpers'
 
 dayjs.extend(utc)
-
-const useForm = Form.useForm
 
 const [useProvideSharedFormStore, useSharedFormStore] = useInjectionState((sharedViewId: string) => {
   const progress = ref(false)
@@ -409,6 +407,8 @@ const [useProvideSharedFormStore, useSharedFormStore] = useInjectionState((share
         if (password.value && password.value !== '') {
           passwordError.value = error.message
         }
+      } else if (error.error === NcErrorType.ERR_TOO_MANY_REQUESTS) {
+        message.error(error.message)
       } else if (error.error === NcErrorType.ERR_UNKNOWN) {
         console.error('Error occurred while loading shared form view', e)
         message.error('Error occurred while loading shared form view')
@@ -660,7 +660,7 @@ const [useProvideSharedFormStore, useSharedFormStore] = useInjectionState((share
         return
       }
 
-      await message.error(await extractSdkResponseErrorMsg(e))
+      message.error(await extractSdkResponseErrorMsg(e))
     }
     progress.value = false
   }

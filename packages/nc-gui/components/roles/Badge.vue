@@ -124,11 +124,5 @@ const plainClass = computed(() => {
         <GeneralIcon v-if="clickableRef" icon="arrowDown" class="flex-none" />
       </div>
     </NcBadge>
-
-    <!--
-    <a-tooltip v-if="inheritRef" placement="bottom">
-      <div class="text-gray-400 text-xs p-1 rounded-md">Workspace Role</div>
-    </a-tooltip>
-    -->
   </NcTooltip>
 </template>

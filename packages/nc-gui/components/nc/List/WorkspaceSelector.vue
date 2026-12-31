@@ -104,7 +104,7 @@ defineExpose({
 </script>
 
 <template>
-  <a-form-item
+  <NcFormItem
     name="workspaceId"
     class="!mb-0 nc-workspace-selector"
     :class="`nc-force-layout-${forceLayout}`"
@@ -146,8 +146,8 @@ defineExpose({
         </NcTooltip>
 
         <GeneralIcon
-          icon="ncChevronDown"
-          class="flex-none h-4 w-4 transition-transform opacity-70"
+          icon="arrowDown"
+          class="nc-select-arrow transition-transform"
           :class="{ 'transform rotate-180': isOpenWorkspaceSelectDropdown }"
         />
       </div>
@@ -170,5 +170,5 @@ defineExpose({
         </NcList>
       </template>
     </NcListDropdown>
-  </a-form-item>
+  </NcFormItem>
 </template>

@@ -138,7 +138,7 @@ const clients = [
 
 <template>
   <NcTabs v-model:active-key="activeTab" class="nc-mcp-setup-tabs">
-    <a-tab-pane v-for="client in clients" :key="client.key" class="!h-full">
+    <NcTabPane v-for="client in clients" :key="client.key" class="!h-full">
       <template #tab>
         <div class="flex items-center gap-2">
           <GeneralIcon :icon="client.icon" class="h-4 w-4 flex-none" />
@@ -239,7 +239,7 @@ const clients = [
 
         <DashboardSettingsBaseMCPCode :key="snippet.code" :code="snippet.code" :lang="snippet.lang" />
       </div>
-    </a-tab-pane>
+    </NcTabPane>
   </NcTabs>
 </template>
 

@@ -8,6 +8,7 @@ const socialIcons = [
     name: '@nocodb',
     icon: iconMap.iconTwitter,
     link: 'https://twitter.com/nocodb',
+    isBlack: true,
     e: 'c:nocodb:twitter-open',
   },
   {
@@ -49,7 +50,7 @@ const openUrl = (url: string, e: string) => {
     <div class="text-nc-content-gray font-semibold leading-6 border-b-1 border-nc-border-gray-medium px-4 py-3">
       {{ $t('labels.stayTuned') }}
     </div>
-    <div class="flex flex-col p-1">
+    <div class="flex flex-col gap-px p-1">
       <div
         v-for="social in socialIcons"
         :key="social.name"
@@ -60,6 +61,7 @@ const openUrl = (url: string, e: string) => {
           :is="social.icon"
           :class="{
             'dark-mode': isDark,
+            'is-black': social.isBlack,
           }"
           class="w-5 h-5 stroke-transparent social-icon"
         />
@@ -80,9 +82,14 @@ const openUrl = (url: string, e: string) => {
   }
 }
 
+// A black logo is invisible on the dark card
+.social-icon.is-black.dark-mode {
+  filter: invert(100%) !important;
+}
+
 .social-icon-wrapper {
   .nc-icon {
-    @apply mr-0.15;
+    @apply mr-[0.6px];
   }
 
   &:hover {

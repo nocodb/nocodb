@@ -100,7 +100,7 @@ const pageSizeDropdownVisibleChange = (value: boolean) => {
     </div>
 
     <div v-if="showSizeChanger && !isMobileMode" class="text-nc-content-gray-muted">
-      <a-select
+      <NcSelectBase
         ref="pageSizeRef"
         v-model:value="pageSize"
         class="!min-w-[110px]"
@@ -112,14 +112,19 @@ const pageSizeDropdownVisibleChange = (value: boolean) => {
         <template #suffixIcon>
           <GeneralIcon icon="arrowDown" class="text-nc-content-gray-muted nc-select-page-size-expand-btn" />
         </template>
-      </a-select>
+      </NcSelectBase>
     </div>
   </div>
 </template>
 
 <style lang="scss" scoped>
+// As tall as its button, so the row centres them with the selects
+.nc-pagination-stripe > div:has(> .nc-button) {
+  @apply flex;
+}
+
 :deep(.ant-select-selector) {
-  @apply !border-nc-border-gray-medium !rounded-lg !h-[25px];
+  @apply !rounded-lg !h-6;
 }
 
 .nc-pagination-icon {

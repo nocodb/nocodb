@@ -103,7 +103,7 @@ loadSettings()
     <div
       class="nc-content-max-w flex-1 max-h-[calc(100vh_-_100px)] overflow-y-auto nc-scrollbar-thin flex flex-col items-center p-6"
     >
-      <div class="flex flex-col gap-6 w-150">
+      <div class="flex flex-col gap-6 w-150 max-w-full">
         <span class="font-bold text-xl" data-rec="true">{{ $t('general.general') }}</span>
         <div class="flex flex-col border-1 rounded-2xl border-nc-border-gray-medium p-6 gap-y-4">
           <label class="flex items-center gap-3 cursor-pointer">
@@ -147,7 +147,7 @@ loadSettings()
               <span class="text-sm font-semibold text-nc-content-gray" data-rec="true">
                 {{ $t('labels.abuseContactEmail') }}
               </span>
-              <a-input
+              <NcInput
                 v-model:value="settings.abuse_contact_email"
                 class="nc-input-sm nc-input-shadow !max-w-100"
                 type="email"

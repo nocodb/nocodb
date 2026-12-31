@@ -40,9 +40,9 @@ const baseOptions = computed(() => {
     :placeholder="$t('placeholder.formBuilderSelectProject')"
     :dropdown-match-select-width="dropdownMatchSelectWidth"
   >
-    <a-select-option v-for="option of baseOptions" :key="option.value" :value="option.value" :data-label="option.label">
+    <NcSelectOption v-for="option of baseOptions" :key="option.value" :value="option.value" :data-label="option.label">
       <div class="w-full flex gap-2 items-center" :data-testid="option.value">
-        <div class="min-w-5 flex items-center justify-center">
+        <div class="min-w-3.5 flex items-center justify-center">
           <GeneralProjectIcon
             :color="parseProp(option.meta).iconColor"
             :icon="parseProp(option.meta).icon"
@@ -66,6 +66,6 @@ const baseOptions = computed(() => {
           class="text-nc-content-brand w-4 h-4"
         />
       </div>
-    </a-select-option>
+    </NcSelectOption>
   </NcSelect>
 </template>

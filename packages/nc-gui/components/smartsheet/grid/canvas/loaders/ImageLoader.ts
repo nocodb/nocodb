@@ -334,7 +334,7 @@ export class ImageWindowLoader {
     height: number,
     padding = 10,
   ): void {
-    ctx.font = '500 13px Inter'
+    ctx.font = '400 13px Inter'
     ctx.textBaseline = 'middle'
     ctx.textAlign = 'left'
     ctx.fillStyle = '#e65100'

@@ -183,10 +183,10 @@ provide(
     <CellInteger v-if="isNumericResult && isIntegerResult" :model-value="value" />
     <CellDecimal v-else-if="isNumericResult" :model-value="value" />
     <LazySmartsheetCell v-else :model-value="displayValue" :column="childColumn" :edit-enabled="false" :read-only="true" />
-    <div v-if="showEditNonEditableFieldWarning" class="text-left text-wrap mt-2 text-[#e65100] text-xs">
+    <div v-if="showEditNonEditableFieldWarning" class="text-left text-wrap mt-2 text-nc-content-orange-dark text-xs">
       {{ $t('msg.info.computedFieldEditWarning') }}
     </div>
-    <div v-if="showClearNonEditableFieldWarning" class="text-left text-wrap mt-2 text-[#e65100] text-xs">
+    <div v-if="showClearNonEditableFieldWarning" class="text-left text-wrap mt-2 text-nc-content-orange-dark text-xs">
       {{ $t('msg.info.computedFieldDeleteWarning') }}
     </div>
   </div>

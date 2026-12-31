@@ -832,10 +832,10 @@ onBeforeUnmount(() => {
       </span>
     </div>
 
-    <NcModal v-if="!isWrapped" v-model:visible="isExpandOpen" size="medium" height="auto">
+    <NcModal v-if="!isWrapped" v-model:visible="isExpandOpen" size="medium" height="auto" above-dropdowns>
       <div class="flex flex-col gap-4">
         <div class="flex items-center justify-between gap-2">
-          <div class="text-base font-bold text-nc-content-gray-emphasis truncate">{{ label || $t('general.value') }}</div>
+          <div class="text-subHeading2 text-nc-content-gray-emphasis truncate">{{ label || $t('general.value') }}</div>
           <NcButton size="small" type="text" @click="isExpandOpen = false">
             <GeneralIcon icon="ncX" class="w-4 h-4" />
           </NcButton>
@@ -925,10 +925,22 @@ onBeforeUnmount(() => {
 
 <style scoped lang="scss">
 .nc-workflow-code-input-field {
-  @apply flex items-center gap-0.5 w-full min-h-[38px] pl-3 pr-1.5 py-1 rounded-lg border-1 border-nc-border-gray-medium bg-nc-bg-default transition-colors;
+  @apply flex items-center gap-0.5 w-full min-h-8 pl-[11px] pr-1.5 py-[3px] rounded-lg border-1 border-nc-border-gray-medium bg-nc-bg-default shadow-input transition-[border-color,box-shadow];
+
+  &:hover:not(.is-focused) {
+    @apply border-nc-border-gray-dark shadow-input-hover;
+  }
 
   &.is-focused {
     @apply border-nc-border-brand shadow-selected;
+  }
+
+  .ant-form-item-has-error & {
+    border-color: var(--nc-border-coloured-red) !important;
+
+    &.is-focused {
+      @apply !shadow-error;
+    }
   }
 }
 
@@ -989,6 +1001,10 @@ onBeforeUnmount(() => {
 
 .is-readonly .nc-workflow-code-input-field {
   @apply bg-nc-bg-gray-extralight;
+
+  &:hover {
+    @apply border-nc-border-gray-medium shadow-input;
+  }
 }
 
 :deep(.cm-editor) {
@@ -1063,7 +1079,7 @@ onBeforeUnmount(() => {
     max-width: 420px;
 
     > li {
-      @apply flex items-center gap-3 h-8 px-2 rounded-md text-caption text-nc-content-gray;
+      @apply flex items-center gap-3 h-8 mb-px px-2 rounded-md text-caption text-nc-content-gray;
 
       &[aria-selected] {
         @apply bg-nc-bg-gray-light text-nc-content-gray-emphasis;

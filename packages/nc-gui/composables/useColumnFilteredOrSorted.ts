@@ -70,12 +70,12 @@ export function useColumnFilteredOrSorted() {
     'cellBorderColor.hovered': themeV3Colors.gray['200'],
     'cellBorderColor.selected': themeV3Colors.gray['200'],
     'cellBgClass': '!bg-nc-green-50 column-filtered',
-    'toolbarBgClass': '!bg-nc-bg-green-light !hover:bg-nc-bg-green-dark',
+    'toolbarBgClass': '!bg-nc-bg-green-light hover:!bg-nc-bg-green-dark',
     'toolbarChipBgClass': 'bg-nc-bg-green-dark group-hover:bg-nc-green-200',
     'toolbarTextClass': 'text-nc-green-700',
     'headerBgColor': '#27D66510',
     'headerBgClass':
-      "relative !bg-[var(--color-base-white)] after:(content-[''] absolute block inset-0 !bg-[#27D66510] pointer-events-none)",
+      "relative !bg-[var(--color-base-white)] after:content-[''] after:absolute after:block after:inset-0 after:!bg-[#27D66510] after:pointer-events-none",
     'canvas': {
       'cellBgColor': themeV4Colors.green['50'],
       'cellBgColor.hovered': themeV4Colors.green['100'],
@@ -96,12 +96,12 @@ export function useColumnFilteredOrSorted() {
     'cellBorderColor.hovered': themeV3Colors.gray['200'],
     'cellBorderColor.selected': themeV3Colors.gray['200'],
     'cellBgClass': '!bg-nc-purple-50 column-filtered',
-    'toolbarBgClass': '!bg-nc-bg-purple-light !hover:bg-nc-bg-purple-dark',
+    'toolbarBgClass': '!bg-nc-bg-purple-light hover:!bg-nc-bg-purple-dark',
     'toolbarChipBgClass': 'bg-nc-bg-purple-dark group-hover:bg-nc-purple-200',
     'toolbarTextClass': 'text-nc-purple-700',
     'headerBgColor': '#7D26CD10',
     'headerBgClass':
-      "relative !bg-[var(--color-base-white)] after:(content-[''] absolute block inset-0 !bg-[#7D26CD10] pointer-events-none)",
+      "relative !bg-[var(--color-base-white)] after:content-[''] after:absolute after:block after:inset-0 after:!bg-[#7D26CD10] after:pointer-events-none",
     'canvas': {
       'cellBgColor': themeV4Colors.purple['50'],
       'cellBgColor.hovered': themeV4Colors.purple['100'],
@@ -125,12 +125,12 @@ export function useColumnFilteredOrSorted() {
       'cellBorderColor.hovered': themeV3Colors.gray['200'],
       'cellBorderColor.selected': themeV3Colors.gray['200'],
       'cellBgClass': '!bg-nc-orange-50 column-sorted !border-b-nc-gray-200',
-      'toolbarBgClass': '!bg-nc-bg-orange-light !hover:bg-nc-bg-orange-dark',
+      'toolbarBgClass': '!bg-nc-bg-orange-light hover:!bg-nc-bg-orange-dark',
       'toolbarChipBgClass': 'bg-nc-bg-orange-dark group-hover:bg-nc-orange-200',
       'toolbarTextClass': 'text-nc-orange-700',
       'headerBgColor': '#FA823110',
       'headerBgClass':
-        "relative !bg-[var(--color-base-white)] after:(content-[''] absolute block inset-0 !bg-[#FA823110] pointer-events-none)",
+        "relative !bg-[var(--color-base-white)] after:content-[''] after:absolute after:block after:inset-0 after:!bg-[#FA823110] after:pointer-events-none",
       'canvas': {
         'cellBgColor': themeV4Colors.orange['50'],
         'cellBgColor.hovered': themeV4Colors.orange['100'],

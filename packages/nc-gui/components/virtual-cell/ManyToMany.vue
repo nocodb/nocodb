@@ -266,13 +266,13 @@ onUnmounted(() => {
           :aria-label="$t('activity.linkRecord')"
           @click.stop="openListDlg"
         >
-          <GeneralIcon icon="plus" class="text-sm nc-plus h-3 w-3" />
+          <GeneralIcon icon="plus" class="text-[14px] nc-plus h-3 w-3" />
         </NcButton>
         <!-- Simple picker context: plain select-style chevron, no button chrome -->
         <GeneralIcon
           v-if="isSimpleLinkRecordList"
           icon="chevronDown"
-          class="nc-action-icon nc-many-to-many-maximize-icon select-none !text-md text-nc-content-gray-muted cursor-pointer"
+          class="nc-action-icon nc-many-to-many-maximize-icon select-none text-nc-content-gray-muted cursor-pointer"
           @click.stop="openChildList"
         />
         <NcTooltip v-else :title="$t('tooltip.expandShiftSpace')" :disabled="isExpandedForm" class="flex">
@@ -321,7 +321,7 @@ onUnmounted(() => {
   </component>
 </template>
 
-<style scoped>
+<style lang="scss" scoped>
 .many-to-many-actions {
   @apply hidden;
 }

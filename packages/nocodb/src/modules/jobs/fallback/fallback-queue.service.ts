@@ -2,11 +2,18 @@ import { forwardRef, Inject, Injectable } from '@nestjs/common';
 import PQueue from 'p-queue';
 import Emittery from 'emittery';
 import { CronExpressionParser } from 'cron-parser';
+import type { JobRequeueListener } from '~/interface/Jobs';
 import { JobsEventService } from '~/modules/jobs/jobs-event.service';
-import { JobStatus } from '~/interface/Jobs';
+import {
+  JobStatus,
+  LONG_WAITING_JOBS,
+  parseWorkerConcurrency,
+} from '~/interface/Jobs';
 import { JobsMap } from '~/modules/jobs/jobs-map.service';
 import { ncTrace } from '~/helpers/ncTrace';
 import Noco from '~/Noco';
+
+const TELL_WAITING_EVERY_MS = 60_000;
 
 export interface Job {
   id: string;
@@ -29,6 +36,9 @@ export interface Job {
 @Injectable()
 export class QueueService {
   static queue = new PQueue({ concurrency: 2 });
+  /** Apart from the rest, so that they do not hold up webhooks and the like. */
+  static longWaitingQueue = new PQueue({ concurrency: 2 });
+  private static waitingTimer?: ReturnType<typeof setInterval>;
   static queueIdCounter = 1;
   static processed = 0;
   static queueMemory: Job[] = [];
@@ -50,6 +60,10 @@ export class QueueService {
     if (Number.isFinite(concurrencyOverride) && concurrencyOverride > 0) {
       QueueService.queue.concurrency = concurrencyOverride;
     }
+    QueueService.longWaitingQueue.concurrency = parseWorkerConcurrency(
+      process.env.NC_NOTION_IMPORT_CONCURRENCY,
+      2,
+    );
 
     this.emitter.on(JobStatus.ACTIVE, (data: { job: Job }) => {
       const job = this.queueMemory.find((j) => j.id === data.job.id);
@@ -123,6 +137,41 @@ export class QueueService {
 
   get queue() {
     return QueueService.queue;
+  }
+
+  private queueOf(job: Job) {
+    if (!LONG_WAITING_JOBS.includes(job.name)) return QueueService.queue;
+    this.keepWaitingAlive();
+    return QueueService.longWaitingQueue;
+  }
+
+  /** Tells the processors of waiting jobs that those are not lost. */
+  private keepWaitingAlive() {
+    if (QueueService.waitingTimer) return;
+    QueueService.waitingTimer = setInterval(async () => {
+      if (!QueueService.longWaitingQueue.size) {
+        clearInterval(QueueService.waitingTimer);
+        QueueService.waitingTimer = undefined;
+        return;
+      }
+      for (const { name, status, data } of [...this.queueMemory]) {
+        if (status !== JobStatus.WAITING) continue;
+        if (!LONG_WAITING_JOBS.includes(name)) continue;
+        const processor: JobRequeueListener = this.jobsMap.jobs[name]?.this;
+        // The next round tries again.
+        await processor?.onJobRequeued?.(data).catch(() => {});
+      }
+    }, TELL_WAITING_EVERY_MS).unref();
+  }
+
+  pause() {
+    QueueService.queue.pause();
+    QueueService.longWaitingQueue.pause();
+  }
+
+  resume() {
+    QueueService.queue.start();
+    QueueService.longWaitingQueue.start();
   }
 
   get queueMemory() {
@@ -255,7 +304,7 @@ export class QueueService {
       }
       const jobTimeout = setTimeout(() => {
         job.timeoutRef = undefined;
-        this.queue.add(() => this.jobWrapper(job));
+        this.queueOf(job).add(() => this.jobWrapper(job));
       }, opts.delay).unref();
 
       job.timeoutRef = jobTimeout;
@@ -264,7 +313,7 @@ export class QueueService {
       if (!existingJob) {
         this.queueMemory.push(job);
       }
-      this.queue.add(() => this.jobWrapper(job));
+      this.queueOf(job).add(() => this.jobWrapper(job));
     }
 
     return job;
@@ -298,6 +347,7 @@ export class QueueService {
   // constructor and must survive across test runs.
   static reset() {
     QueueService.queue.clear();
+    QueueService.longWaitingQueue.clear();
     // Cancel pending delayed-job timers before dropping the memory refs —
     // otherwise their setTimeout fires after cleanup, executing a stale job
     // (e.g. a debounced table-sync resync) against a torn-down base.

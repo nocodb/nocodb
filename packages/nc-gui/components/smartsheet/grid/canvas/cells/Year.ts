@@ -1,5 +1,6 @@
 import dayjs from 'dayjs'
 import { defaultOffscreen2DContext, isBoxHovered, renderSingleLineText, renderTagLabel, truncateText } from '../utils/canvas'
+import { cachedDateText } from '~/utils/dateTextCache'
 
 export const YearCellRenderer: CellRenderer = {
   render: (ctx, props) => {
@@ -8,15 +9,15 @@ export const YearCellRenderer: CellRenderer = {
     let text = ''
 
     if (value) {
-      const year = dayjs(value.toString(), 'YYYY')
-      if (year.isValid()) {
-        text = year.format('YYYY')
-      }
+      text = cachedDateText(`y|${value}`, () => {
+        const year = dayjs(value.toString(), 'YYYY')
+        return year.isValid() ? year.format('YYYY') : ''
+      })
     }
 
     if (!value && selected && !readonly) {
       ctx.fillStyle = getColor(themeV4Colors.gray['400'])
-      ctx.font = '400 13px Inter'
+      ctx.font = '450 13px Inter'
       ctx.textBaseline = 'middle'
       const placeholderY = Math.max(y, 36)
       const truncatedFormat = truncateText(ctx, 'YYYY', width - padding * 2, true)
@@ -39,7 +40,7 @@ export const YearCellRenderer: CellRenderer = {
         y,
         text,
         maxWidth: width - padding * 2,
-        fontFamily: `${pv ? 600 : 500} 13px Inter`,
+        fontFamily: `${pv ? 500 : 450} 13px Inter`,
         fillStyle: pv ? getColor(themeV4Colors.brand['500']) : getColor(textColor),
         height,
       })
@@ -63,11 +64,11 @@ export const YearCellRenderer: CellRenderer = {
       const year = dayjs(value.toString(), 'YYYY')
       if (year.isValid()) {
         const text = year.format('YYYY')
-        canvasContext.font = '500 13px Inter'
+        canvasContext.font = '450 13px Inter'
         textWidth = canvasContext.measureText(text).width
       }
     } else {
-      canvasContext.font = '400 13px Inter'
+      canvasContext.font = '450 13px Inter'
       textWidth = canvasContext.measureText('YYYY').width
     }
 

@@ -46,7 +46,18 @@ export const NC_MAX_TEXT_LENGTH = +process.env['NC_MAX_TEXT_LENGTH'] || 100000;
 export const NC_EXTERNAL_QUERY_MAX_RESPONSE_SIZE =
   +process.env['NC_EXTERNAL_QUERY_MAX_RESPONSE_SIZE'] || 64 * 1024 * 1024; // 64 MB
 
-export const NC_EMAIL_ASSETS_BASE_URL = 'https://cdn.nocodb.com/emails/v2';
+// The mail preview scripts point this at packages/nc-mail-assets. Anything but
+// an absolute http(s) URL falls back to the CDN: inboxes can't load other paths.
+const NC_EMAIL_ASSETS_BASE_URL_ENV = (
+  process.env['NC_EMAIL_ASSETS_BASE_URL'] || ''
+)
+  .trim()
+  .replace(/\/+$/, '');
+export const NC_EMAIL_ASSETS_BASE_URL = /^https?:\/\/[^/\s]+/i.test(
+  NC_EMAIL_ASSETS_BASE_URL_ENV,
+)
+  ? NC_EMAIL_ASSETS_BASE_URL_ENV
+  : 'https://cdn.nocodb.com/emails/v2';
 
 export const NC_RECURSIVE_MAX_DEPTH = 7;
 

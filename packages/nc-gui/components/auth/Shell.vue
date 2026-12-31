@@ -37,7 +37,7 @@ const isDesktop = useMediaQuery('(min-width: 1024px)')
 
       <div v-else class="px-12 flex items-center gap-3">
         <div
-          class="w-10 h-10 rounded-[10px] flex items-center justify-center shadow-sm"
+          class="w-10 h-10 rounded-lg flex items-center justify-center shadow-sm"
           :class="isDark ? 'bg-[#16161a] ring-1 ring-white/15' : 'bg-white'"
         >
           <GeneralNocoIcon inline :size="26" :animate="loading" @dblclick="emits('logoDblclick')" />
@@ -274,7 +274,7 @@ const isDesktop = useMediaQuery('(min-width: 1024px)')
 
   // primary action: brand blue in both themes, so it's the one thing on the form that stands out
   :deep(.nc-auth-primary.ant-btn) {
-    @apply h-11 rounded-lg text-[15px];
+    @apply h-11 rounded-lg text-[14px];
     border: none !important;
     background: var(--auth-cta) !important;
     color: var(--auth-on-cta) !important;

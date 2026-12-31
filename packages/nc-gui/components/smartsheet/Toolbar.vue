@@ -64,7 +64,8 @@ const hasPinnedFilters = computed(() => {
 })
 
 const isToolbarIconMode = computed(() => {
-  if (width.value < 768) {
+  // The calendar toolbar has more buttons, so its labels need more room.
+  if (width.value < (isCalendar.value ? 1040 : 768)) {
     return true
   }
   if (hasPinnedFilters.value) {
@@ -74,6 +75,9 @@ const isToolbarIconMode = computed(() => {
 })
 
 provide(IsToolbarIconMode, isToolbarIconMode)
+
+// Even icons don't fit next to the calendar's date controls
+const isCalendarCompact = computed(() => width.value > 0 && width.value < 740)
 
 const isSearchExpanded = ref(false)
 
@@ -99,11 +103,12 @@ function triggerToolbarControl(selector: string) {
     ref="containerRef"
     :class="{
       'px-4': isMobileMode,
+      '!gap-1': isCalendar && isToolbarIconMode && !isMobileMode,
     }"
-    class="nc-table-toolbar bg-nc-bg-default relative px-3 flex gap-2 items-center border-b border-nc-border-gray-medium overflow-hidden min-h-[var(--toolbar-height)] max-h-[var(--toolbar-height)] z-7"
+    class="nc-table-toolbar bg-nc-bg-default relative px-3 flex gap-2 items-center border-b border-nc-border-gray-medium overflow-x-auto overflow-y-hidden scrollbar-none min-h-[var(--toolbar-height)] max-h-[var(--toolbar-height)] z-7"
   >
     <template v-if="isViewsLoading">
-      <a-skeleton-input :active="true" class="!w-44 !h-4 ml-2 !rounded overflow-hidden" />
+      <NcSkeletonInput :active="true" class="!w-44 !h-4 ml-2 !rounded overflow-hidden" />
     </template>
     <template v-else>
       <div
@@ -114,7 +119,7 @@ function triggerToolbarControl(selector: string) {
           '!gap-1': isCalendar && isViewOperationsAllowed,
           '!gap-2': isCalendar && !isViewOperationsAllowed,
         }"
-        class="flex items-center gap-3 empty:hidden"
+        class="flex flex-none items-center gap-3 empty:hidden"
       >
         <template v-if="isCalendar">
           <LazySmartsheetToolbarCalendarHeader />
@@ -186,7 +191,7 @@ function triggerToolbarControl(selector: string) {
 
       <div v-if="!isMobileSearchActive" class="flex-1" />
 
-      <SmartsheetToolbarCalendarActiveView v-if="isCalendar" />
+      <SmartsheetToolbarCalendarActiveView v-if="isCalendar && (isMobileMode || !isCalendarCompact)" />
 
       <SmartsheetToolbarSearchData
         v-if="(isGrid || isGallery || isKanban || isList) && !isSearchInTopbar"
@@ -197,14 +202,6 @@ function triggerToolbarControl(selector: string) {
       <div v-if="isCalendar && isMobileMode" class="flex-1 pointer-events-none" />
 
       <SmartsheetToolbarCalendarMode v-if="isCalendar" :tab="false" />
-
-      <SmartsheetToolbarCalendarRecordHeight v-if="isCalendar && !isMobileMode" />
-
-      <SmartsheetToolbarCalendarEventTheme
-        v-if="isCalendar && !isMobileMode && !isPublic && !isSharedBase && isViewOperationsAllowed && showEEFeatures"
-      />
-
-      <SmartsheetToolbarCalendarRange v-if="isCalendar && isViewOperationsAllowed && !isMobileMode" />
 
       <!-- Mobile: the calendar config controls stay mounted but visually hidden; the "more" menu
            opens each one by triggering its (drawer) button. Row color is intentionally left off. -->
@@ -234,7 +231,7 @@ function triggerToolbarControl(selector: string) {
               @click="triggerToolbarControl('.nc-filter-menu-btn')"
             >
               <div class="flex items-center gap-2 w-full">
-                <GeneralIcon icon="filter" class="!h-4 !w-4 text-nc-content-gray-subtle" />
+                <GeneralIcon icon="filter" />
                 {{ $t('activity.filter') }}
                 <span v-if="calendarFilterCount" class="ml-auto nc-toolbar-btn-chip bg-nc-bg-brand text-nc-content-brand">
                   {{ calendarFilterCount }}
@@ -247,7 +244,7 @@ function triggerToolbarControl(selector: string) {
               @click="triggerToolbarControl('.nc-fields-menu-btn')"
             >
               <div class="flex items-center gap-2 w-full">
-                <GeneralIcon icon="fields" class="!h-4 !w-4 text-nc-content-gray-subtle" />
+                <GeneralIcon icon="fields" />
                 {{ $t('objects.fields') }}
                 <span v-if="numberOfHiddenFields" class="ml-auto nc-toolbar-btn-chip bg-nc-bg-brand text-nc-content-brand">
                   {{ numberOfHiddenFields }}
@@ -259,7 +256,7 @@ function triggerToolbarControl(selector: string) {
               @click="triggerToolbarControl('[data-testid=nc-calendar-record-height]')"
             >
               <div class="flex items-center gap-2">
-                <GeneralIcon icon="rowHeight" class="!h-4 !w-4 text-nc-content-gray-subtle" />
+                <GeneralIcon icon="rowHeight" />
                 {{ $t('objects.rowHeight') }}
               </div>
             </NcMenuItem>
@@ -270,7 +267,7 @@ function triggerToolbarControl(selector: string) {
               @click="triggerToolbarControl('[data-testid=nc-calendar-event-theme]')"
             >
               <div class="flex items-center gap-2 w-full">
-                <GeneralIcon icon="palette" class="!h-4 !w-4 text-nc-content-gray-subtle" />
+                <GeneralIcon icon="palette" />
                 {{ $t('activity.eventTheme') }}
               </div>
             </NcMenuItem>
@@ -280,7 +277,7 @@ function triggerToolbarControl(selector: string) {
               @click="triggerToolbarControl('[data-testid=nc-calendar-range-btn]')"
             >
               <div class="flex items-center gap-2">
-                <GeneralIcon icon="settings" class="!h-4 !w-4 text-nc-content-gray-subtle" />
+                <GeneralIcon icon="settings" />
                 {{ $t('activity.settings') }}
               </div>
             </NcMenuItem>
@@ -291,11 +288,18 @@ function triggerToolbarControl(selector: string) {
       <SmartsheetToolbarCalendarToggleSideBar v-if="isCalendar && isMobileMode" />
 
       <template v-if="isCalendar && !isMobileMode">
-        <SmartsheetToolbarRowColorFilterDropdown v-if="!isPublic && !isSharedBase && isViewOperationsAllowed && showEEFeatures" />
-        <SmartsheetToolbarFieldsMenu :show-system-fields="false" />
-        <SmartsheetToolbarColumnFilterMenu v-if="isViewOperationsAllowed" />
-
-        <SmartsheetToolbarCalendarToggleSideBar />
+        <SmartsheetToolbarMoreMenu :compact="isCalendarCompact">
+          <SmartsheetToolbarCalendarRecordHeight />
+          <SmartsheetToolbarCalendarEventTheme v-if="!isPublic && !isSharedBase && isViewOperationsAllowed && showEEFeatures" />
+          <SmartsheetToolbarCalendarRange v-if="isViewOperationsAllowed" />
+          <SmartsheetToolbarRowColorFilterDropdown
+            v-if="!isPublic && !isSharedBase && isViewOperationsAllowed && showEEFeatures"
+          />
+          <SmartsheetToolbarFieldsMenu :show-system-fields="false" />
+          <SmartsheetToolbarColumnFilterMenu v-if="isViewOperationsAllowed" />
+          <SmartsheetToolbarCalendarToggleSideBar />
+          <SmartsheetToolbarTableTools />
+        </SmartsheetToolbarMoreMenu>
       </template>
 
       <!-- Kept mounted but visually hidden — the component registers record template
@@ -307,14 +311,14 @@ function triggerToolbarControl(selector: string) {
       />
 
       <!-- Table-scoped Tools menu sits with the right-side utilities, after search. -->
-      <SmartsheetToolbarTableTools />
+      <SmartsheetToolbarTableTools v-if="!isCalendar || isMobileMode" />
 
       <NcFullScreenToggleButton v-if="showFullScreenToggle && !isMobileMode" />
     </template>
   </div>
 </template>
 
-<style scoped>
+<style lang="scss" scoped>
 .nc-table-toolbar-mobile {
   @apply flex-wrap h-auto py-2;
 }

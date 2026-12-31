@@ -7,6 +7,7 @@ import {
   handleTZ,
   isFormulaNonFiniteValue,
 } from 'nocodb-sdk'
+import { toRaw } from 'vue'
 import {
   defaultOffscreen2DContext,
   isBoxHovered,
@@ -73,6 +74,25 @@ function getDisplayValueCellRenderer(column: ColumnType) {
 
 // Select options map per display options object, so it is built once rather than per cell
 const displaySelectExtraCache = new WeakMap<object, ReturnType<typeof getSingleMultiselectColOptions>>()
+
+interface FormulaDisplay {
+  displayColumn: ColumnType
+  renderer: CellRenderer
+}
+
+const formulaDisplayCache = new WeakMap<object, FormulaDisplay>()
+
+// The display column and renderer of a formatted formula. Building them copies the whole column on
+// every draw, so they are kept per `column.extra`, which is rebuilt whenever the columns are.
+function getFormulaDisplay(column: ColumnType): FormulaDisplay {
+  const extra = toRaw(column.extra)
+  let display = formulaDisplayCache.get(extra)
+  if (!display) {
+    display = { displayColumn: getEffectiveDisplayColumn(extra, column), renderer: getDisplayValueCellRenderer(column) }
+    formulaDisplayCache.set(extra, display)
+  }
+  return display
+}
 
 function getDisplaySelectColumn(displayColumn: ColumnType): ColumnType {
   // A formula referencing a select field already carries that field's extra
@@ -176,7 +196,7 @@ function renderFormulaList(
       maxWidth: listEllipsisWidth,
       textAlign: 'right',
       verticalAlign: 'middle',
-      fontFamily: '500 13px Inter',
+      fontFamily: '450 13px Inter',
       fillStyle: '#666',
       height,
     })
@@ -217,7 +237,7 @@ export const FormulaCellRenderer: CellRenderer = {
         x: x + padding,
         y,
         maxWidth: width - padding * 2,
-        fontFamily: `${pv ? 600 : 500} 13px Inter`,
+        fontFamily: `${pv ? 500 : 450} 13px Inter`,
         fillStyle: getColor(themeV4Colors.orange['700']),
         height,
       })
@@ -235,7 +255,7 @@ export const FormulaCellRenderer: CellRenderer = {
         x: x + padding,
         y,
         maxWidth: width - padding * 2,
-        fontFamily: `${pv ? 600 : 500} 13px Inter`,
+        fontFamily: `${pv ? 500 : 450} 13px Inter`,
         fillStyle: getColor(themeV4Colors.orange['700']),
         height,
       })
@@ -244,7 +264,8 @@ export const FormulaCellRenderer: CellRenderer = {
 
     // If Custom Formatting is applied to the column, render the cell using the display type cell renderer
     if (colExtra?.display_type) {
-      let displayColumn = getEffectiveDisplayColumn(colExtra, column)
+      const display = getFormulaDisplay(column)
+      let displayColumn = display.displayColumn
       let displayValue = value
 
       // `{Tasks}.{Amount}` lists one value per linked record, joined by the server
@@ -258,7 +279,7 @@ export const FormulaCellRenderer: CellRenderer = {
         if (colExtra.display_type === UITypes.SingleSelect) displayValue = getFormulaSelectDisplayValue(value, displayColumn)
       }
 
-      getDisplayValueCellRenderer(column).render(ctx, {
+      display.renderer.render(ctx, {
         ...props,
         value: displayValue,
         column: displayColumn,
@@ -287,7 +308,7 @@ export const FormulaCellRenderer: CellRenderer = {
       const maxWidth = width - padding * 2
       // If the field uses URL formula render it as a clickable link
       if (typeof urls === 'string') {
-        ctx.font = `${pv ? 600 : 500} 13px Inter`
+        ctx.font = `${pv ? 500 : 450} 13px Inter`
         ctx.fillStyle = pv ? getColor(themeV4Colors.brand['500']) : getColor(textColor)
         const boxes = renderFormulaURL(ctx, {
           htmlText: urls,
@@ -386,7 +407,7 @@ export const FormulaCellRenderer: CellRenderer = {
 
       if (typeof urls === 'string') {
         const ctx = defaultOffscreen2DContext
-        ctx.font = `${pv ? 600 : 500} 13px Inter`
+        ctx.font = `${pv ? 500 : 450} 13px Inter`
         const boxes = renderFormulaURL(ctx, {
           htmlText: urls,
           height,

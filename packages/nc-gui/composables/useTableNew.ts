@@ -18,6 +18,8 @@ export function useTableNew(param: {
 
   const { t } = useI18n()
 
+  const { showWarningModal } = useNcConfirmModal()
+
   const { $e, $api } = useNuxtApp()
 
   const { getMeta, removeMeta } = useMetas()
@@ -220,14 +222,13 @@ export function useTableNew(param: {
   const deleteTable = (table: TableType) => {
     $e('c:table:delete')
     // 'Click Submit to Delete The table'
-    Modal.confirm({
+    showWarningModal({
       title: `${t('msg.info.deleteTableConfirmation')} : ${table.title}?`,
-      wrapClassName: 'nc-modal-table-delete',
-      okText: t('general.yes'),
-      okType: 'danger',
-      cancelText: t('general.no'),
-      width: 450,
-      async onOk() {
+      okText: t('general.delete'),
+      okProps: { type: 'danger' },
+      showCancelBtn: true,
+      maskClosable: false,
+      async okCallback() {
         try {
           const meta = (await getMeta({
             baseId: table.base_id as string,

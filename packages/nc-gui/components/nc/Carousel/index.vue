@@ -18,7 +18,7 @@ defineExpose(carouselArgs)
     :class="{
       [props.class]: props.class,
     }"
-    class="relative embla !focus-visible:outline-none"
+    class="relative embla focus-visible:!outline-none"
     role="region"
     aria-roledescription="carousel"
     tabindex="0"

@@ -38,7 +38,7 @@ const emits = defineEmits<Emits>()
 const vModel = useVModel(rest, 'modelValue', emits)
 
 onKeyDown('Escape', () => {
-  if (!closeOnEscape) return
+  if (!closeOnEscape || !vModel.value) return
   vModel.value = false
 })
 

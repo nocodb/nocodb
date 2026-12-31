@@ -187,7 +187,7 @@ const urls = replaceUrlsWithLink(result)
 </script>
 
 <template>
-  <a-modal
+  <NcDialog
     v-if="isVisible"
     v-model:visible="isVisible"
     :closable="false"
@@ -236,7 +236,7 @@ const urls = replaceUrlsWithLink(result)
           @click="handleDompurifyLinkClick"
         ></div>
 
-        <a-textarea
+        <NcTextarea
           v-else
           ref="inputRef"
           disabled
@@ -253,7 +253,7 @@ const urls = replaceUrlsWithLink(result)
         />
       </div>
     </div>
-  </a-modal>
+  </NcDialog>
 </template>
 
 <style lang="scss">
@@ -271,7 +271,7 @@ const urls = replaceUrlsWithLink(result)
       max-height: min(864px, 100vh - 100px);
 
       .nc-longtext-scrollbar {
-        @apply scrollbar-thin scrollbar-thumb-gray-200 hover:scrollbar-thumb-gray-300 scrollbar-track-transparent;
+        @apply nc-scrollbar-thin;
       }
     }
   }

@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://www.nocodb.com">
+  <a href="https://www.nocodb.com/?utm_source=github&utm_medium=referral&utm_campaign=readme">
     <img src="../assets/banner.png" alt="NocoDB: створюйте софт, на якому працює ваш бізнес. Бази даних, внутрішні застосунки, автоматизації та ШІ-агенти.">
   </a>
 </p>
@@ -12,12 +12,12 @@ No-code-платформа для баз даних, внутрішніх зас
 </p>
 
 <p align="center">
-    <a href="https://www.nocodb.com"><b>Сайт</b></a> •
+    <a href="https://www.nocodb.com/?utm_source=github&utm_medium=referral&utm_campaign=readme"><b>Сайт</b></a> •
     <a href="https://discord.gg/c7GEYrvFtT"><b>Discord</b></a> •
-    <a href="https://community.nocodb.com/"><b>Спільнота</b></a> •
+    <a href="https://community.nocodb.com/?utm_source=github&utm_medium=referral&utm_campaign=readme"><b>Спільнота</b></a> •
     <a href="https://twitter.com/nocodb"><b>Twitter</b></a> •
     <a href="https://www.reddit.com/r/NocoDB/"><b>Reddit</b></a> •
-    <a href="https://nocodb.com/docs"><b>Документація</b></a>
+    <a href="https://nocodb.com/docs/product?utm_source=github&utm_medium=referral&utm_campaign=readme"><b>Документація</b></a>
 </p>
 
 <p align="center"><a href="../../../README.md"><b>English</b></a> • <a href="README.md"><b>Інші мови »</b></a></p>
@@ -48,7 +48,7 @@ No-code-платформа для баз даних, внутрішніх зас
 
 # Встановлення
 
-Щоб спробувати NocoDB, нічого не встановлюючи, [почніть безплатно в NocoDB Cloud](https://www.nocodb.com).
+Щоб спробувати NocoDB, нічого не встановлюючи, [почніть безплатно в NocoDB Cloud](https://www.nocodb.com/?utm_source=github&utm_medium=referral&utm_campaign=readme).
 
 ## Одна команда, ваші сервери
 
@@ -85,13 +85,12 @@ docker run -d \
   -v "$(pwd)"/nocodb:/usr/app/data/ \
   -p 8080:8080 \
   -e NC_DB="pg://host.docker.internal:5432?u=root&p=password&d=d1" \
-  -e NC_AUTH_JWT_SECRET="569a1821-0a93-45e8-87ab-eb857f20a010" \
   nocodb/nocodb:latest
 ```
 
 ## Інші способи
 
-Інші способи встановлення описано в [нашій документації](https://nocodb.com/docs/self-hosting)
+Інші способи встановлення описано в [нашій документації](https://nocodb.com/docs/self-hosting?utm_source=github&utm_medium=referral&utm_campaign=readme)
 
 > Під час локального запуску NocoDB доступний за адресою: [http://localhost:8080/dashboard](http://localhost:8080/dashboard)
 

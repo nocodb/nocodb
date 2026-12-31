@@ -65,7 +65,7 @@ const showLabels = computed(() => visibleFields.value.length > 1)
   .nc-record-tooltip-label {
     font-size: 11px;
     line-height: 14px;
-    font-weight: 500;
+    font-weight: 400;
     opacity: 0.6;
   }
 }

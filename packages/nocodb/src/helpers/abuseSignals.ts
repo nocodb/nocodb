@@ -12,7 +12,8 @@ export type AbuseSignalKind =
   | 'authz.cross_tenant'
   | 'auth.token_enum'
   | 'signup.rejected'
-  | 'invite.sent';
+  | 'invite.sent'
+  | 'voice.session';
 
 export interface AbuseSignal {
   kind: AbuseSignalKind;

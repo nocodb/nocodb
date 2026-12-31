@@ -184,10 +184,9 @@ const onTabPress = (e: KeyboardEvent) => {
     />
     <span v-else-if="vModel === null && showNull" class="nc-cell-field nc-null uppercase">{{ $t('general.null') }}</span>
     <div v-else-if="percentMeta.is_progress === true && vModel !== null && vModel !== undefined && !isWorkflow" class="px-2">
-      <a-progress
+      <NcProgress
         :percent="Number(parseFloat(vModel.toString()).toFixed(2))"
         size="small"
-        status="normal"
         :stroke-color="progressColor ?? 'var(--nc-content-brand)'"
         trail-color="var(--nc-bg-brand-inverted)"
         :show-info="false"

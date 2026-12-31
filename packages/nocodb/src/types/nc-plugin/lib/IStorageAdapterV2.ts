@@ -17,6 +17,8 @@ import type IStorageAdapter from './IStorageAdapter';
 export interface FileCreateByUrlOptions {
   fetchOptions?: {
     buffer?: boolean;
+    // At least this long for the whole download, in ms.
+    timeout?: number;
   };
   // SSRF source for the download; defaults to PLUGINS.
   source?: OperationSource;

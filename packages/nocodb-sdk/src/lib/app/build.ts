@@ -54,6 +54,8 @@ export interface AppBuildState {
     messageId: string;
     parts: ChatContentBlock[];
     lastSeq: number;
+    /** The agent has finished writing (AGENT_DONE journaled); commit and build still run. */
+    agentDone?: boolean;
   };
 }
 

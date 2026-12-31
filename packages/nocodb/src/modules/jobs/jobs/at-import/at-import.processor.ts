@@ -2354,8 +2354,8 @@ export class AtImportProcessor {
 
                 // Queue each attachment download individually to process one URL at a time
                 for (const attachment of value || []) {
-                  const uploadedAttachment = await this.attachmentQueue.add(
-                    async () => {
+                  const uploadedAttachment = await this.attachmentQueue
+                    .add(async () => {
                       const result = await this.attachmentsService.uploadViaURL(
                         {
                           path,
@@ -2371,8 +2371,11 @@ export class AtImportProcessor {
                         },
                       );
                       return result[0]; // uploadViaURL returns an array, we want the first item
-                    },
-                  );
+                    })
+                    // One failed file must not drop the rest of the cell.
+                    .catch((e) => {
+                      logger.log(e);
+                    });
 
                   if (uploadedAttachment) {
                     tempArr.push(uploadedAttachment);

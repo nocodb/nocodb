@@ -116,12 +116,12 @@ const isDismissable = computed(() => state.value !== 'in_progress')
     <div class="flex flex-col gap-4">
       <div class="flex items-center gap-2">
         <GeneralIcon icon="nocodb1" class="w-5 h-5" />
-        <div class="text-lg font-bold self-center">{{ $t('title.upgradingWorkspace') }}</div>
+        <div class="text-subHeading2 self-center text-nc-content-gray-emphasis">{{ $t('title.upgradingWorkspace') }}</div>
       </div>
 
       <div class="flex items-center gap-2">
         <GeneralLoader v-if="showSpinner" />
-        <div class="text-sm text-gray-500">
+        <div class="text-sm text-nc-content-gray-muted">
           {{ bodyMessage }}
         </div>
       </div>

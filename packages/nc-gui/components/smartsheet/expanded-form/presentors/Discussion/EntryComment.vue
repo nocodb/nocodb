@@ -162,7 +162,7 @@ async function copyComment(comment: CommentType) {
 
 <template>
   <div class="relative my-4 nc-audit-comment-block">
-    <div class="absolute left-0 rtl:(left-auto right-0)">
+    <div class="absolute left-0 rtl:left-auto rtl:right-0">
       <GeneralUserIcon
         :user="{
           email: props.comment.user,
@@ -176,7 +176,7 @@ async function copyComment(comment: CommentType) {
       />
     </div>
     <div
-      class="flex-1 bg-nc-bg-elevated rounded-lg border-1 group ml-11.5 rtl:(mr-11.5 ml-0)"
+      class="flex-1 bg-nc-bg-elevated rounded-lg border-1 group ml-11.5 rtl:mr-11.5 rtl:ml-0"
       :class="{
         'nc-own-comment border-nc-brand-200/70': isCreatedByYou,
         'border-nc-border-gray-medium': !isCreatedByYou,
@@ -207,7 +207,7 @@ async function copyComment(comment: CommentType) {
             class="opacity-0 transition !duration-150 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto"
           >
             <NcButton
-              class="!w-6 !h-6 !bg-transparent !hover:bg-nc-bg-gray-medium"
+              class="!w-6 !h-6 !bg-transparent hover:!bg-nc-bg-gray-medium"
               size="xsmall"
               type="text"
               @click="editComment(props.comment)"
@@ -223,7 +223,7 @@ async function copyComment(comment: CommentType) {
             overlay-class-name="!min-w-[160px]"
             placement="bottomRight"
           >
-            <NcButton class="!w-6 !h-6 !bg-transparent !hover:bg-nc-bg-gray-medium" size="xsmall" type="text">
+            <NcButton class="!w-6 !h-6 !bg-transparent hover:!bg-nc-bg-gray-medium" size="xsmall" type="text">
               <GeneralIcon class="!w-3.5 !h-3.5" icon="threeDotVertical" />
             </NcButton>
             <template #overlay>
@@ -252,7 +252,7 @@ async function copyComment(comment: CommentType) {
             class="opacity-0 transition !duration-150 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto"
           >
             <NcButton
-              class="!w-6 !h-6 !bg-transparent !hover:bg-nc-bg-gray-medium"
+              class="!w-6 !h-6 !bg-transparent hover:!bg-nc-bg-gray-medium"
               size="xsmall"
               type="text"
               @click="resolveComment(props.comment.id)"
@@ -264,7 +264,7 @@ async function copyComment(comment: CommentType) {
           <NcTooltip v-else-if="props.comment.resolved_by">
             <template #title>{{ $t('tooltip.resolvedBy', { name: props.comment.resolved_display_name_short }) }}</template>
             <NcButton
-              class="!h-6 !w-6 !bg-transparent !hover:bg-nc-bg-gray-medium text-semibold"
+              class="!h-6 !w-6 !bg-transparent hover:!bg-nc-bg-gray-medium"
               size="xsmall"
               type="text"
               @click="resolveComment(props.comment.id!)"
@@ -286,7 +286,7 @@ async function copyComment(comment: CommentType) {
           autofocus-to-end
           :hide-options="false"
           :extra-save-enabled="editAttachments.length > 0"
-          class="cursor-text expanded-form-comment-input !py-3 !px-4 !pr-3 !m-0 w-full !border-1 !border-nc-border-gray-medium !rounded-lg !bg-nc-bg-elevated !text-nc-content-gray !text-small !leading-18px !max-h-[240px]"
+          class="cursor-text expanded-form-comment-input !py-3 !px-4 !pr-3 !m-0 w-full !border-1 !border-nc-border-gray-medium !rounded-lg !bg-nc-bg-elevated !text-nc-content-gray !text-small !leading-[18px] !max-h-[240px]"
           data-testid="expanded-form-comment-input"
           sync-value-change
           @save="onEditComment"
@@ -314,7 +314,7 @@ async function copyComment(comment: CommentType) {
               data-testid="nc-comment-attach-btn"
               @click="openEditFilePicker"
             >
-              <GeneralIcon v-if="!isEditAttachmentUploading" icon="ncPaperclip" class="text-md" />
+              <GeneralIcon v-if="!isEditAttachmentUploading" icon="ncPaperclip" />
             </NcButton>
           </template>
         </SmartsheetExpandedFormRichComment>
@@ -323,7 +323,7 @@ async function copyComment(comment: CommentType) {
         <SmartsheetExpandedFormRichComment
           :key="`${props.comment.id}-${props.comment.comment}`"
           :value="`${props.comment.comment}  ${editedAt(props.comment)}`"
-          class="!text-small !leading-18px !text-nc-content-gray px-4 py-3"
+          class="!text-small !leading-[18px] !text-nc-content-gray px-4 py-3"
           read-only
           sync-value-change
         />
@@ -342,13 +342,13 @@ async function copyComment(comment: CommentType) {
 .nc-audit-comment-block {
   &::before {
     content: '';
-    @apply absolute -top-4 left-15.8 h-4 border-l-1 border-nc-border-gray-dark;
+    @apply absolute -top-4 left-[63.2px] h-4 border-l-1 border-nc-border-gray-dark;
   }
 }
 .nc-audit-comment-block {
   &::after {
     content: '';
-    @apply absolute -bottom-4 left-15.8 h-4 border-l-1 border-nc-border-gray-dark;
+    @apply absolute -bottom-4 left-[63.2px] h-4 border-l-1 border-nc-border-gray-dark;
   }
 }
 </style>

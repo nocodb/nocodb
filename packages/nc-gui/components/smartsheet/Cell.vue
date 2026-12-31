@@ -174,10 +174,13 @@ const vModel = computed({
 
       emit('update:modelValue', val)
 
-      // For Date/DateTime cells, directly update the row data so it's in sync
+      // For date, time and year cells, directly update the row data so it's in sync
       // even if the parent can't process the emit (e.g. during canvas unmount when editEnabled is null)
       if (
-        (isDate(column.value, abstractType.value) || isDateTime(column.value, abstractType.value)) &&
+        (isDate(column.value, abstractType.value) ||
+          isDateTime(column.value, abstractType.value) ||
+          isTime(column.value, abstractType.value) ||
+          isYear(column.value, abstractType.value)) &&
         currentRow.value.row &&
         column.value.title
       ) {
@@ -199,7 +202,7 @@ const vModel = computed({
 })
 
 const navigate = (dir: NavigateDir, e: KeyboardEvent) => {
-  if (e.isComposing) return
+  if (e.isComposing || e.keyCode === 229) return
 
   if (isJSON(column.value)) return
 

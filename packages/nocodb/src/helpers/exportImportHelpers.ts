@@ -1,4 +1,5 @@
 import mime from 'mime/lite';
+import { Logger } from '@nestjs/common';
 import { isSmartText, parseProp, UITypes } from 'nocodb-sdk';
 import type { Model } from '~/models';
 import type { NcContext } from '~/interface/config';
@@ -336,6 +337,11 @@ export async function dropUnheldAttachments(
 
 // Long enough for a large template's files to download before the links expire.
 const TRANSFER_URL_EXPIRY_SECONDS = 4 * 60 * 60;
+const MIGRATION_URL_EXPIRY_SECONDS = 24 * 60 * 60;
+
+// Marks a signed URL as one that stops working, so a copy that fails is dropped
+// instead of kept as a link. A fragment is never sent to the server.
+export const TEMPORARY_URL_MARK = '#nc-temporary';
 
 export interface TransferAttachment {
   url: string;
@@ -344,36 +350,100 @@ export interface TransferAttachment {
   size?: number;
 }
 
+/** How a file this base holds reaches another instance; null leaves it out. */
+export interface FileTransfer {
+  prepare(attachment: any): Promise<TransferAttachment | null>;
+  /** Notes for the import log, read once everything was sent. */
+  warnings?(): string[];
+}
+
+const logger = new Logger('ExportImportHelpers');
+
+const MAX_NAMED_FILES = 10;
+
+/** Files that could not be copied: counted, and the first few named. */
+export class FailedFiles {
+  private readonly names: string[] = [];
+  private count = 0;
+
+  add(name?: unknown, place?: string) {
+    this.count++;
+    if (this.names.length >= MAX_NAMED_FILES) return;
+    const label = typeof name === 'string' && name ? name : 'a file';
+    this.names.push(place ? `${label} in ${place}` : label);
+  }
+
+  warnings(): string[] {
+    if (!this.count) return [];
+    const more = this.count - this.names.length;
+    return [
+      `${this.count} file(s) could not be copied: ${this.names.join(', ')}${
+        more > 0 ? ` and ${more} more` : ''
+      }`,
+    ];
+  }
+}
+
+/** Files travel as signed URLs the destination downloads. */
+export function signedUrlTransfer(
+  ncSiteUrl: string,
+  { migration = false } = {},
+): FileTransfer {
+  const failed = new FailedFiles();
+  const transfer: FileTransfer = {
+    async prepare(attachment) {
+      const copy = { ...attachment };
+      await PresignedUrl.signAttachment({
+        attachment: copy,
+        expireSeconds: migration
+          ? MIGRATION_URL_EXPIRY_SECONDS
+          : TRANSFER_URL_EXPIRY_SECONDS,
+      });
+      const signed =
+        copy.signedUrl ??
+        (copy.signedPath ? `${ncSiteUrl}/${copy.signedPath}` : null);
+      return {
+        url: signed
+          ? `${signed}${migration ? TEMPORARY_URL_MARK : ''}`
+          : copy.url,
+        title: copy.title,
+        mimetype: copy.mimetype,
+        size: copy.size,
+      };
+    },
+  };
+  if (!migration) return transfer;
+  return {
+    async prepare(attachment) {
+      try {
+        return await transfer.prepare(attachment);
+      } catch (e) {
+        logger.error(e?.message, e?.stack);
+        failed.add(attachment?.title);
+        return null;
+      }
+    },
+    warnings: () => failed.warnings(),
+  };
+}
+
 /**
- * For a copy to another instance: each attachment as an absolute, signed URL
- * the destination can download. Only files this base holds are signed — the
- * same rule reads apply — so a cell naming someone else's file can't hand it
+ * For a copy to another instance: each attachment as an absolute URL
+ * the destination can store from: signed for a download, or already uploaded
+ * there. Only files this base holds are sent — the same rule reads apply — so a cell naming someone else's file can't hand it
  * out; external links pass through as they are.
  */
 export async function signAttachmentsForTransfer(
   context: NcContext,
   attachments: any[],
-  ncSiteUrl: string,
+  target: string | FileTransfer,
 ): Promise<TransferAttachment[]> {
   const held = await filterHeldAttachments(context, { attachments });
+  const transfer =
+    typeof target === 'string' ? signedUrlTransfer(target) : target;
 
-  return Promise.all(
-    held.map(async (attachment) => {
-      const copy = { ...attachment };
-      await PresignedUrl.signAttachment({
-        attachment: copy,
-        expireSeconds: TRANSFER_URL_EXPIRY_SECONDS,
-      });
-      return {
-        url:
-          copy.signedUrl ??
-          (copy.signedPath ? `${ncSiteUrl}/${copy.signedPath}` : copy.url),
-        title: copy.title,
-        mimetype: copy.mimetype,
-        size: copy.size,
-      };
-    }),
-  );
+  const prepared = await Promise.all(held.map((a) => transfer.prepare(a)));
+  return prepared.filter(Boolean);
 }
 
 // `![alt](destination)` — SmartText stores images as markdown.
@@ -387,7 +457,7 @@ const MARKDOWN_IMAGE_RE = /!\[([^\]]*)\]\(([^)\s]+)\)/g;
 export async function signSmartTextImagesForTransfer(
   context: NcContext,
   markdown: string,
-  ncSiteUrl: string,
+  target: string | FileTransfer,
 ): Promise<string> {
   if (typeof markdown !== 'string' || !markdown.includes('![')) return markdown;
 
@@ -407,7 +477,7 @@ export async function signSmartTextImagesForTransfer(
     const [attachment] = await signAttachmentsForTransfer(
       context,
       [{ path, mimetype: mime.getType(path) ?? 'application/octet-stream' }],
-      ncSiteUrl,
+      target,
     );
     if (attachment?.url) signed.set(path, attachment.url);
   }
@@ -442,15 +512,21 @@ export async function rehostSmartTextImages(
   if (!urls.length) return { markdown, paths: [] };
 
   const rehosted = new Map<string, string>();
+  const gone = new Set<string>();
   for (const url of urls) {
     const [attachment] = await rehost([{ url }]);
+    if (!attachment) gone.add(url);
     const ref = attachment?.path ?? attachment?.url;
     if (ref && ref !== url) rehosted.set(url, ref);
   }
 
   return {
     markdown: markdown.replace(MARKDOWN_IMAGE_RE, (match, alt, url) =>
-      rehosted.has(url) ? `![${alt}](${rehosted.get(url)})` : match,
+      rehosted.has(url)
+        ? `![${alt}](${rehosted.get(url)})`
+        : gone.has(url)
+        ? alt
+        : match,
     ),
     paths: [...rehosted.values()].filter((ref) =>
       attachmentRefResolvesToStorage(ref),

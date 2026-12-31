@@ -4,11 +4,15 @@ import type { NotificationType } from 'nocodb-sdk'
 
 const props = defineProps<{
   item: NotificationType
+  /** Shows a button that opens the notification, as a click on the row does. */
+  actionLabel?: string
 }>()
 
 const emits = defineEmits(['close'])
 
 const item = toRef(props, 'item')
+
+provide(NotificationActionLabelInj, toRef(props, 'actionLabel'))
 
 const notificationStore = useNotification()
 
@@ -37,6 +41,9 @@ function onItemClick() {
     <NotificationItemProjectTeamInvite v-else-if="item.type === AppEvents.PROJECT_TEAM_INVITE" :item="item" />
     <NotificationItemTeamMemberInvite v-else-if="item.type === AppEvents.TEAM_MEMBER_ADD" :item="item" />
     <NotificationItemRoadmapEvent v-else-if="item.type === ROADMAP_NOTIFICATION_TYPE" :item="item" />
+    <NotificationItemAppBuild v-else-if="item.type === AppEvents.APP_BUILD_FIRST_TURN" :item="item" />
+    <NotificationItemTableSyncPassword v-else-if="item.type === AppEvents.TABLE_SYNC_SOURCE_PASSWORD_CHANGED" :item="item" />
+    <NotificationItemNotionImport v-else-if="item.type === AppEvents.NOTION_IMPORT_END" :item="item" />
     <span v-else />
   </div>
 </template>

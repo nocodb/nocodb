@@ -1,4 +1,3 @@
-@import 'ant-design-vue/dist/antd.variable.min.css';
 @import '@vue-flow/core/dist/style.css';
 @import '@vue-flow/core/dist/theme-default.css';
 
@@ -49,15 +48,8 @@ body {
   --footer-height: 2.125rem;
   --sidebar-bottom-height: 8.5rem;
   --new-header-height: 3.5rem;
-  --un-text-opacity: 1;
-  --un-bg-opacity: 1;
   --navbar-bg: #fafafa;
   --navbar-border: #e0e0e0;
-
-  --ant-primary-color: #3366ff !important;
-  --ant-primary-color-hover: #5c85ff !important;
-  --ant-primary-color-active: #3366ff !important;
-  --ant-primary-color-outline: rgba(51, 102, 255, 0.24) !important;
 }
 
 ::-moz-selection {
@@ -69,6 +61,76 @@ body {
 ::selection {
   color: inherit;
   background-color: rgba(var(--nc-brand-accent-rgb), 0.125);
+}
+
+/* Toasts, drawn by lib/messageHost.ts */
+@layer nc-components {
+  :where(.ant-message) {
+    position: fixed;
+    top: 8px;
+    left: 0;
+    width: 100%;
+    font-size: 13px;
+    line-height: 1.54;
+    pointer-events: none;
+  }
+
+  :where(.ant-message-notice) {
+    padding: 8px;
+    text-align: center;
+  }
+
+  :where(.ant-message-notice-content) {
+    display: inline-block;
+    padding: 10px 16px;
+    background: var(--nc-bg-default);
+    box-shadow: 0 3px 6px -4px rgba(0, 0, 0, 0.12), 0 6px 16px 0 rgba(0, 0, 0, 0.08), 0 9px 28px 8px rgba(0, 0, 0, 0.05);
+    pointer-events: all;
+  }
+}
+
+/* Page frames */
+@layer nc-components {
+  :where(.ant-layout) {
+    display: flex;
+    flex: auto;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  :where(.ant-layout-header, .ant-layout-footer) {
+    flex: 0 0 auto;
+  }
+
+  :where(.ant-layout-header) {
+    padding: 0 50px;
+    line-height: 64px;
+  }
+
+  :where(.ant-layout-footer) {
+    padding: 24px 50px;
+  }
+
+  :where(.ant-layout-content) {
+    flex: auto;
+    min-height: 0;
+  }
+
+  :where(.ant-layout-sider) {
+    position: relative;
+    flex: 0 0 200px;
+    width: 200px;
+    min-width: 0;
+  }
+}
+
+.ant-layout.ant-layout-has-sider {
+  flex-direction: row;
+
+  > .ant-layout,
+  > .ant-layout-content {
+    width: 0;
+  }
 }
 
 .ant-layout-content {
@@ -92,56 +154,126 @@ main {
 }
 
 .nc-input-md {
-  @apply !rounded-lg !py-2 !px-3 mb-1;
+  @apply !rounded-lg !py-2 !px-3 !mb-1;
 }
 
 .nc-input-sm {
-  @apply !rounded-lg !py-1 !px-3;
+  @apply !rounded-lg !py-1 !px-[11px];
 }
 
-.nc-input-shadow {
+// Boxes with an error or disabled have no shadow
+.ant-form-item-has-error,
+.nc-has-error,
+[class*='-status-error'],
+.ant-input[disabled],
+.ant-input-disabled,
+.ant-input-affix-wrapper-disabled,
+.ant-input-number-disabled,
+.ant-picker-disabled,
+.ant-select-disabled {
+  --nc-shadow-input: 0 0 0 transparent;
+  --nc-shadow-input-hover: 0 0 0 transparent;
+}
+
+// A box with an error keeps the component's own red border and ring
+.nc-input-shadow:where(:not(.ant-form-item-has-error *, [class*='status-error'])) {
   &.ant-input {
     &:not(:hover):not(:focus):not(:disabled) {
-      @apply shadow-default border-nc-border-gray-medium;
+      @apply shadow-input border-nc-border-gray-medium;
     }
     &:hover:not(:focus):not(:disabled) {
-      @apply border-nc-border-gray-medium shadow-hover;
+      @apply border-nc-border-gray-dark shadow-input-hover;
     }
     &:not(.nc-ai-input):focus {
       @apply shadow-selected ring-0;
     }
     &.nc-ai-input:focus {
-      @apply shadow-selected-ai ring-0 !border-nc-border-purple;
+      @apply !shadow-selected-ai !ring-0 !border-nc-border-purple;
     }
   }
 
   &.ant-input-affix-wrapper {
     &:not(:hover):not(.ant-input-affix-wrapper-focused):not(.ant-input-affix-wrapper-disabled) {
-      @apply shadow-default border-nc-border-gray-medium;
+      @apply shadow-input border-nc-border-gray-medium;
     }
 
     &:hover:not(.ant-input-affix-wrapper-focused):not(.ant-input-affix-wrapper-disabled) {
-      @apply border-nc-border-gray-medium shadow-hover;
+      @apply border-nc-border-gray-dark shadow-input-hover;
     }
-    &:not(.nc-ai-input):focus {
+    &:not(.nc-ai-input).ant-input-affix-wrapper-focused {
       @apply shadow-selected ring-0;
     }
-    &.nc-ai-input:focus {
-      @apply shadow-selected-ai ring-0 !border-nc-border-purple;
+    &.nc-ai-input.ant-input-affix-wrapper-focused {
+      @apply !shadow-selected-ai !ring-0 !border-nc-border-purple;
     }
   }
 }
 
-.ant-form-item-has-error .nc-input-shadow.ant-input {
-  &.nc-ai-input:focus {
-    @apply !shadow-error;
+.nc-input-shadow.ant-input-number:not(.ant-input-number-focused):not(.ant-input-number-disabled):where(
+    :not(.ant-form-item-has-error *, [class*='status-error'])
+  ) {
+  @apply shadow-input;
+
+  &:hover {
+    @apply border-nc-border-gray-dark shadow-input-hover;
+  }
+}
+
+// Boxes in a long settings form: same corners, shadow, hover and focus as every other input.
+.nc-form-boxes {
+  .ant-input-password input {
+    @apply !border-none !my-0;
+  }
+
+  .ant-form-item,
+  .nc-form-extra-connectin-parameters {
+    .ant-input:not(.ant-input-affix-wrapper .ant-input),
+    .ant-input-affix-wrapper,
+    .ant-input-number {
+      @apply !appearance-none !border-solid !rounded-lg;
+
+      &:not(:hover):not(:focus-within):not(:disabled) {
+        @apply shadow-input;
+      }
+      &:hover:not(:focus-within):not(:disabled) {
+        @apply shadow-input-hover;
+      }
+      &:focus-within:where(:not(.ant-form-item-has-error *, [class*='status-error'])) {
+        @apply shadow-selected ring-0;
+      }
+    }
+  }
+}
+
+// The focused border always wins over a resting or hover border set on the same control.
+// Cell editors draw no box of their own; purple AI inputs and errors keep their color.
+.ant-input.ant-input:focus,
+.ant-input-affix-wrapper.ant-input-affix-wrapper-focused,
+.ant-input-number.ant-input-number-focused,
+.ant-picker.ant-picker-focused,
+.ant-select.ant-select-focused .ant-select-selector {
+  &:where(
+      :not(
+          .nc-cell *,
+          .nc-ai-input,
+          .nc-ai-input *,
+          .ant-form-item-has-error *,
+          [class*='status-error'],
+          [class*='focus:border-transparent']
+        )
+    ) {
+    @apply border-nc-border-brand;
   }
 }
 
 // add border on input if it has value and it is not focused
 .ant-input-affix-wrapper.nc-input-border-on-value {
+  &:not(:hover):not(.ant-input-affix-wrapper-focused):where(:not([class*='border-none'], [class*='border-0'])) {
+    @apply shadow-input;
+  }
+
   &:not(:has(.ant-input-clear-icon-hidden)):has(.ant-input-clear-icon) {
-    @apply !border-[var(--ant-primary-5)];
+    @apply !border-[var(--color-brand-400)];
   }
 
   .ant-input::placeholder {
@@ -170,7 +302,7 @@ main {
   :not(.ant-input-number-affix-wrapper-disabled):not(
     .ant-input-number-affix-wrapper-borderless
   ).ant-input-number-affix-wrapper:hover {
-  border-color: var(--ant-error-color) !important;
+  border-color: var(--color-red-500) !important;
 }
 
 ant-form-item-explain-error {
@@ -183,8 +315,6 @@ ant-form-item-explain-error {
   .nc-scrollbar-md,
   .nc-scrollbar-lg,
   .nc-scrollbar-x-md,
-  .nc-scrollbar-dark-md,
-  .nc-scrollbar-x-md-dark,
   .nc-scrollbar-x-lg {
     &::-webkit-scrollbar {
       width: 0px;
@@ -266,64 +396,6 @@ ant-form-item-explain-error {
   }
   &::-webkit-scrollbar-thumb:hover {
     @apply bg-gray-300 dark:bg-gray-600;
-  }
-}
-
-.nc-scrollbar-dark-md {
-  overflow-y: auto !important;
-  overflow-x: hidden;
-  scrollbar-width: thin !important;
-
-  &::-webkit-scrollbar {
-    width: 4px;
-    height: 4px;
-  }
-
-  &::-webkit-scrollbar-track {
-    -webkit-border-radius: 10px;
-    border-radius: 10px;
-  }
-  &::-webkit-scrollbar-track-piece {
-    width: 0px;
-  }
-  &::-webkit-scrollbar {
-    @apply bg-transparent;
-  }
-  &::-webkit-scrollbar-thumb {
-    -webkit-border-radius: 10px;
-    border-radius: 10px;
-
-    width: 4px;
-    @apply bg-gray-300 dark:bg-gray-500;
-  }
-  &::-webkit-scrollbar-thumb:hover {
-    @apply bg-gray-400 dark:bg-gray-600;
-  }
-}
-
-.nc-scrollbar-x-md-dark {
-  overflow-x: auto !important;
-  scrollbar-width: thin !important;
-
-  &::-webkit-scrollbar {
-    width: 4px;
-    height: 4px;
-  }
-  &::-webkit-scrollbar-track-piece {
-    width: 0px;
-  }
-  &::-webkit-scrollbar {
-    @apply bg-transparent;
-  }
-  &::-webkit-scrollbar-thumb {
-    -webkit-border-radius: 10px;
-    border-radius: 10px;
-
-    width: 4px;
-    background-color: rgba(var(--rgb-base), 0.3);
-  }
-  &::-webkit-scrollbar-thumb:hover {
-    background-color: rgba(var(--rgb-base), 0.4);
   }
 }
 
@@ -461,12 +533,12 @@ ant-form-item-explain-error {
 }
 
 main {
-  @apply flex-0 w-full relative scrollbar-thin-dull;
+  @apply w-full relative scrollbar-thin-dull;
   overflow-x: hidden;
 }
 
 a {
-  @apply text-nc-content-brand !underline hover:text-accent;
+  @apply text-nc-content-brand !underline hover:text-nc-brand-600;
 }
 
 .nc-icon {
@@ -474,20 +546,20 @@ a {
 }
 
 .ant-select {
-  @apply !rounded-md;
+  @apply !rounded-lg;
   .ant-select-selector {
-    @apply !rounded-md;
+    @apply !rounded-lg;
   }
 }
 .nc-select-shadow {
   &.ant-select {
     &:not(.ant-select-disabled):not(:hover):not(.ant-select-focused) .ant-select-selector,
     &:not(.ant-select-disabled):hover.ant-select-disabled .ant-select-selector {
-      @apply shadow-default;
+      @apply shadow-input;
     }
 
     &:hover:not(.ant-select-focused):not(.ant-select-disabled) .ant-select-selector {
-      @apply border-nc-border-gray-dark shadow-hover;
+      @apply border-nc-border-gray-dark shadow-input-hover;
     }
     &.ant-select-disabled .ant-select-selector {
       box-shadow: none;
@@ -518,12 +590,9 @@ a {
   @apply !shadow-error;
 }
 
-.ant-select:not(.ant-select-customize-input) .ant-select-selector {
-  @apply bg-nc-bg-default text-nc-content-gray;
-}
-
 .ant-form-item-has-error .ant-select:not(.ant-select-disabled):not(.ant-select-customize-input) .ant-select-selector {
   @apply bg-nc-bg-default text-nc-content-gray;
+  border-color: var(--nc-border-coloured-red) !important;
 }
 
 // select dropdown border style
@@ -549,10 +618,10 @@ a {
 
 // menu item styling
 .nc-menu-item {
-  @apply cursor-pointer text-sm flex items-center gap-2 px-4 py-3 relative after:(content-[''] absolute top-0 left-0 bottom-0 w-full h-full right-0 bg-current opacity-0 transition transition-opactity duration-100 pointer-events-none) hover:(after:(opacity-5));
+  @apply cursor-pointer text-sm flex items-center gap-2 px-4 py-3 relative after:content-[''] after:absolute after:top-0 after:left-0 after:bottom-0 after:w-full after:h-full after:right-0 after:bg-current after:opacity-0 after:transition after:transition-opacity after:duration-100 after:pointer-events-none hover:after:opacity-5;
 
   &.disabled {
-    @apply text-black text-opacity-25 bg-[#f5f5f5] cursor-not-allowed text-shadow-none box-shadow-none border-[#d9d9d9];
+    @apply text-nc-content-gray-disabled bg-nc-bg-gray-light cursor-not-allowed border-nc-border-gray-medium;
   }
 }
 
@@ -570,7 +639,7 @@ a {
 }
 
 .nc-workspace-menu-item {
-  @apply cursor-pointer flex items-center gap-2 py-2 hover:text-primary after:(content-[''] absolute top-0 left-0 bottom-0 right-0 w-full h-full bg-current opacity-0 transition transition-opactity duration-100) hover:(after:(opacity-5));
+  @apply cursor-pointer flex items-center gap-2 py-2 hover:text-primary after:content-[''] after:absolute after:top-0 after:left-0 after:bottom-0 after:right-0 after:w-full after:h-full after:bg-current after:opacity-0 after:transition after:transition-opacity after:duration-100 hover:after:opacity-5;
 
   &:hover {
     .nc-icon {
@@ -579,44 +648,15 @@ a {
   }
 }
 
-.nc-sidebar-right-item {
-  @apply relative flex items-center;
-
-  &::after {
-    @apply rounded-md absolute top-0 left-0 right-0 bottom-0 transition-all duration-150 ease-in-out;
-    content: '';
-  }
-
-  &:hover::after {
-    @apply ring shadow-2xl transform scale-110;
-  }
-
-  &.disabled-ring:hover::after {
-    @apply ring-0;
-  }
-
-  svg {
-    @apply z-1 text-xl p-1 text-gray-500;
-  }
-
-  .disabled {
-    @apply cursor-not-allowed border-none;
-  }
-}
-
 // show  a dot badge if some change present
 .nc-badge {
-  @apply relative after:(absolute top-[-2px] right-[-2px] w-[8px] h-[8px] rounded-full bg-primary content-[''] !z-20);
+  @apply relative after:absolute after:top-[-2px] after:right-[-2px] after:w-[8px] after:h-[8px] after:rounded-full after:bg-primary after:content-[''] after:!z-20;
 }
 
 // badge with count
-.nc-count-badge {
-  @apply absolute flex items-center top-[-6px] right-[-6px] px-1 min-w-[14px] h-[14px] rounded-full bg-gray-500 !text-[9px] text-white !z-21;
-}
-
 // for highlighting toolbar menu item
 .nc-active-btn > .ant-btn {
-  @apply bg-gray-200 bg-opacity-20;
+  @apply bg-gray-200/20;
 }
 
 // for highlighing toolbar kanban menu item
@@ -678,7 +718,7 @@ a {
 .page-leave-active,
 .layout-enter-active,
 .layout-leave-active {
-  @apply transition-all duration-200 ease;
+  @apply transition-all duration-200 ease-in-out;
 }
 
 .page-enter-from,
@@ -720,34 +760,6 @@ a {
   opacity: 0;
 }
 
-.glow-enter-active,
-.glow-leave-active {
-  @apply transition-all duration-300 ease-in-out;
-}
-
-.glow-enter-active {
-  @apply ring ring-xl;
-}
-
-.glow-enter-from,
-.glow-leave-to {
-  @apply opacity-0;
-}
-
-.scaling-btn {
-  @apply z-1 relative color-transition rounded-md px-4 py-2 text-white;
-
-  &::after {
-    @apply rounded absolute top-0 left-0 right-0 bottom-0 transition-all duration-150 ease-in-out bg-primary bg-opacity-100;
-    content: '';
-    z-index: -1;
-  }
-
-  &:hover::after {
-    @apply transform scale-110;
-  }
-}
-
 .ant-dropdown-menu-submenu {
   @apply !py-0;
 
@@ -766,7 +778,7 @@ a {
 }
 
 .ant-dropdown-menu {
-  @apply !p-0 !rounded;
+  @apply !p-0 !rounded-lg;
 }
 
 .ant-tabs-dropdown-menu-title-content {
@@ -805,15 +817,15 @@ a {
 }
 
 .nc-toolbar-btn {
-  @apply !shadow-none rounded hover:(bg-nc-bg-gray-extralight !text-nc-content-gray) focus:(!text-nc-content-gray bg-nc-bg-gray-extralight) text-nc-content-gray-subtle2 text-xs font-medium px-2 border-0;
+  @apply !shadow-none rounded hover:bg-nc-bg-gray-extralight hover:!text-nc-content-gray focus:!text-nc-content-gray focus:bg-nc-bg-gray-extralight text-nc-content-gray-subtle2 text-xs font-medium px-2 border-0;
 }
 
 .nc-toolbar-btn[disabled] {
-  @apply !text-gray-400 !cursor-not-allowed !hover:ring-0;
+  @apply !text-nc-content-gray-disabled !cursor-not-allowed hover:!ring-0;
 }
 
 .nc-toolbar-btn.nc-show-as-disabled {
-  @apply !text-gray-400 !hover:ring-0;
+  @apply !text-nc-content-gray-disabled hover:!ring-0;
 }
 
 .nc-warning-info {
@@ -821,20 +833,11 @@ a {
 }
 
 .ant-modal-content {
-  @apply !p-6;
-  border-radius: 1rem;
+  @apply !p-6 rounded-xl;
 }
 .ant-modal-body {
   @apply !p-0;
 }
-.ant-modal-confirm-body-wrapper {
-  @apply p-4;
-}
-
-.ant-select-item-option:hover {
-  @apply !bg-nc-bg-gray-light;
-}
-
 .ant-select-item-option-active {
   @apply !bg-nc-bg-gray-light;
 }
@@ -862,9 +865,9 @@ a {
 }
 
 .nc-null {
-  @apply text-gray-300 italic;
+  @apply text-nc-content-gray-disabled italic;
   input::placeholder {
-    @apply text-gray-300 italic;
+    @apply text-nc-content-gray-muted italic;
   }
 }
 
@@ -874,22 +877,8 @@ a {
   }
 }
 
-.nc-copy-failed-modal .ant-modal-confirm-content {
-  @apply pt-4 overflow-auto;
-  white-space: pre;
-  user-select: auto;
-}
-
 .nc-drawer-expanded-form .ant-drawer-content-wrapper {
   transition: width 0.3s !important;
-}
-
-.nc-icon-transition {
-  @apply transform transition-transform !hover:(scale-115 text-shadow-sm) !active:(scale-100);
-}
-
-.nc-animation-pulse {
-  animation: pulse 2s linear infinite;
 }
 
 @keyframes pulse {
@@ -904,18 +893,6 @@ a {
   }
 }
 
-.nc-menu-item-wrapper {
-  @apply flex flex-row items-center py-3 gap-2;
-}
-
-.nc-click-transition {
-  @apply transform transition-transform transition-colors !text-gray-400 !hover:(scale-130 !text-gray-500) !active:(scale-100 !text-gray-500);
-}
-
-.nc-click-transition-1 {
-  @apply transform transition-transform !hover:(scale-120) !active:(scale-100);
-}
-
 @keyframes pop-in {
   from {
     opacity: 0;
@@ -924,28 +901,18 @@ a {
     opacity: 1;
   }
 }
-.pop-in-animation {
-  -webkit-animation: pop-in 0.075s cubic-bezier(0, 0, 0.6, -0.13);
-  animation: pop-in 0.075s cubic-bezier(0, 0, 0.6, -0.13);
-}
-.pop-in-animation-med-delay {
-  -webkit-animation: pop-in 0.15s cubic-bezier(0, 0, 0.6, -0.13);
-  animation: pop-in 0.15s cubic-bezier(0, 0, 0.6, -0.13);
-}
-
 // button
 .nc-btn {
-  @apply rounded py-2 px-4 border-gray-200 h-auto;
+  @apply rounded-lg py-2 px-4 border-nc-border-gray-medium h-auto;
 }
 
 .ant-popover-inner {
   padding: 0 !important;
 }
 .ant-popover-inner-content {
-  @apply !px-1.5 !py-1 text-xs text-white bg-black;
+  @apply !px-2 !py-1 text-xs;
 }
 .ant-tooltip-inner {
-  @apply !px-1.5 !py-1 text-xs text-white bg-black;
   min-height: 0 !important;
 }
 
@@ -958,11 +925,32 @@ a {
 }
 
 .ant-message {
-  @apply !bottom-12 !md:bottom-4 !top-auto px-2 md:px-4;
+  @apply !bottom-12 md:!bottom-4 !top-auto px-2 md:px-4;
 }
 
 .ant-message-notice {
   @apply !text-right;
+}
+
+.nc-message-enter-active,
+.nc-message-leave-active {
+  transition: opacity 0.14s ease-out;
+}
+
+.nc-message-enter-from,
+.nc-message-leave-to {
+  opacity: 0;
+}
+
+.nc-message-leave-active .ant-message-notice-content {
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nc-message-enter-active,
+  .nc-message-leave-active {
+    transition: none;
+  }
 }
 
 .ant-message-notice.nc-update-notification-center {
@@ -971,44 +959,50 @@ a {
 
 // The update card draws its own surface; the ant notice would clip its corner close button.
 .ant-message .ant-message-notice.nc-update-notification-center .ant-message-notice-content {
-  @apply !p-0 !bg-transparent !shadow-none !border-0 overflow-visible;
+  @apply !p-0 !bg-transparent !shadow-none !border-0 !overflow-visible;
 }
 
 .ant-pagination {
   @apply !flex !flex-row !gap-1;
-}
 
-.ant-pagination .ant-pagination-prev {
-  @apply !border-1 !rounded-md !border-gray-200 transform scale-95;
-}
+  .ant-pagination-prev,
+  .ant-pagination-next,
+  .ant-pagination-item {
+    @apply !flex !items-center !justify-center !m-0 !h-7 !min-w-7 !rounded-md !border-1 !border-nc-border-gray-medium !bg-nc-bg-default !leading-none;
 
-.ant-pagination .ant-pagination-item {
-  @apply !bg-white !rounded-md !border-1 !scale-110 !border-gray-200 !flex !items-center !justify-center;
-}
+    &:hover:not(.ant-pagination-disabled):not(.ant-pagination-item-active) {
+      @apply !bg-nc-bg-gray-light;
+    }
+  }
 
-.ant-pagination .ant-pagination-item a {
-  @apply !no-underline !text-gray-700;
-}
-.ant-pagination .ant-pagination-item-active a {
-  @apply !text-brand-500;
-}
+  .ant-pagination-item a {
+    @apply !no-underline !text-nc-content-gray-subtle;
+  }
 
-.ant-pagination .ant-pagination-next {
-  @apply !border-1  !rounded-md !border-gray-200 scale-95;
-}
+  .ant-pagination-item-active {
+    @apply !bg-nc-bg-brand !border-transparent;
 
-.ant-pagination .ant-pagination-item-active {
-  @apply !bg-brand-50 !text-brand-500 !border-0 !scale-110;
-}
-.ant-pagination .ant-pagination-item-link {
-  @apply !flex !items-center !justify-center;
-}
+    a {
+      @apply !text-nc-content-brand;
+    }
+  }
 
-.ant-pagination .ant-pagination-jump-next-custom-icon .ant-pagination-item-link {
-  @apply !block;
-}
-.ant-pagination .ant-pagination-jump-prev-custom-icon .ant-pagination-item-link {
-  @apply !block;
+  .ant-pagination-item-link {
+    @apply !flex !items-center !justify-center !border-0 !bg-transparent !text-nc-content-gray-subtle;
+  }
+
+  .ant-pagination-item-ellipsis {
+    @apply !text-nc-content-gray-muted;
+  }
+
+  .ant-pagination-disabled .ant-pagination-item-link {
+    @apply !text-nc-content-gray-disabled;
+  }
+
+  .ant-pagination-jump-next-custom-icon .ant-pagination-item-link,
+  .ant-pagination-jump-prev-custom-icon .ant-pagination-item-link {
+    @apply !block;
+  }
 }
 
 .ant-card-body {
@@ -1016,53 +1010,90 @@ a {
 }
 
 .ant-pagination .ant-pagination-item-link-icon {
-  @apply !block !py-1.5;
+  @apply !block;
 }
 
 .nc-sidebar-node {
-  @apply !xs:(min-h-10 max-h-10 hover:bg-nc-bg-gray-extralight ml-1.5 w-[calc(100%-8px)]);
+  @apply xs:!min-h-10 xs:!max-h-10 xs:hover:!bg-nc-bg-gray-extralight xs:!ml-1.5 xs:!w-[calc(100%-8px)];
 
   .nc-emoji {
-    @apply xs:(text-lg);
+    @apply xs:text-lg;
   }
   .material-symbols,
   .nc-icon {
-    @apply !xs:(text-xl -mt-0.25);
+    @apply xs:!text-xl xs:!-mt-0.25;
   }
 
   .nc-sidebar-node-title {
-    @apply xs:(text-base);
+    @apply xs:text-base;
   }
 
   .nc-sidebar-node-btn:not(.nc-sidebar-expand) {
-    @apply !xs:(hidden);
+    @apply xs:!hidden;
   }
 
   .nc-sidebar-node-btn.nc-sidebar-expand {
-    @apply !xs:(flex-none border-1 border-nc-border-gray-medium w-6.5 h-6.5 mr-1);
+    @apply xs:!flex-none xs:!border-1 xs:!border-nc-border-gray-medium xs:!w-6.5 xs:!h-6.5 xs:!mr-1;
   }
 }
 
+// Same text size as the tables and views below them on phones
+.nc-button.ant-btn.nc-home-overview-btn,
+.nc-button.ant-btn.nc-home-create-new-btn {
+  @apply xs:text-base;
+}
+
 .nc-button.ant-btn.nc-sidebar-node-btn {
-  @apply opacity-0 group-hover:(opacity-100) text-nc-content-gray-muted hover:(bg-nc-bg-gray-medium text-nc-content-gray-emphasis) duration-100;
+  @apply opacity-0 group-hover:opacity-100 text-nc-content-gray-muted hover:bg-nc-bg-gray-medium hover:text-nc-content-gray-emphasis duration-100;
 }
 
 .nc-button.ant-btn.nc-sidebar-node-btn:not(.nc-sidebar-expand):not(.nc-sidebar-view-node-context-btn):not(
     .nc-sidebar-script-node-context-btn
   ):not(.nc-sidebar-section-node-context-btn) {
-  @apply hidden group-hover:(inline-block);
+  @apply hidden group-hover:inline-block;
+}
+
+// A button that only shows on hover stays visible while its menu is open, and its list row stays grey
+.nc-button.ant-dropdown-open {
+  &.opacity-0,
+  &.\!opacity-0 {
+    opacity: 1 !important;
+  }
+
+  &.invisible {
+    visibility: visible !important;
+  }
+
+  &.\!hidden {
+    display: block !important;
+  }
+}
+
+.hover\:bg-nc-bg-gray-light:has(> .nc-button.ant-dropdown-open.opacity-0) {
+  @apply bg-nc-bg-gray-light;
+}
+
+// While a row's menu is open the row looks hovered, so its button and the menu stay in place
+@media (min-width: 481px) {
+  .nc-sidebar-node:has(.ant-dropdown-open) {
+    @apply bg-nc-bg-gray-medium;
+
+    .nc-button.ant-btn.nc-sidebar-node-btn:not(.nc-sidebar-expand) {
+      @apply !inline-block !visible !opacity-100;
+    }
+  }
 }
 
 .nc-button.ant-btn.nc-sidebar-node-btn.nc-sidebar-expand {
-  @apply xs:(opacity-100 hover:bg-nc-bg-gray-extralight);
+  @apply xs:opacity-100 xs:hover:bg-nc-bg-gray-extralight;
 
   .nc-icon {
-    @apply xs:(visible opacity-100 !text-nc-content-gray-muted);
+    @apply xs:visible xs:opacity-100 xs:!text-nc-content-gray-muted;
   }
 }
 
 .ant-message-notice-content {
-  @apply !rounded-md;
+  @apply !rounded-lg;
 
   .ant-message-custom-content {
     @apply flex items-center;
@@ -1071,13 +1102,13 @@ a {
 
 svg.nc-cell-icon,
 svg.nc-virtual-cell-icon {
-  @apply w-1em h-1em flex-none;
+  @apply w-[1em] h-[1em] flex-none;
   font-size: 1rem;
 }
 
 // For select type field list layout
 .nc-field-layout-list {
-  @apply !flex !flex-col !items-start w-full !space-y-0.5 !max-w-full;
+  @apply !flex !flex-col !items-start !w-full !space-y-0.5 !max-w-full;
 
   &.nc-user-select-list {
     .ant-checkbox-wrapper,
@@ -1109,7 +1140,7 @@ svg.nc-virtual-cell-icon {
       @apply !top-0;
 
       & + span {
-        @apply !flex !pl-4 max-w-[calc(100%_-_16px)];
+        @apply !flex !pl-4 !max-w-[calc(100%_-_16px)];
       }
       .ant-checkbox-checked:after,
       .ant-checkbox-inner {
@@ -1128,23 +1159,11 @@ svg.nc-virtual-cell-icon {
       @apply !top-0;
     }
     .ant-radio + span {
-      @apply !flex !pl-4 max-w-[calc(100%_-_16px)];
+      @apply !flex !pl-4 !max-w-[calc(100%_-_16px)];
     }
   }
 }
 
-.nc-dropdown-search-unified-input {
-  @apply !rounded-lg;
-
-  .nc-search-icon {
-    @apply text-nc-content-gray-disabled;
-  }
-
-  &:hover .nc-search-icon,
-  &.ant-input-affix-wrapper-focused .nc-search-icon {
-    @apply text-nc-content-gray;
-  }
-}
 .nc-toolbar-dropdown-search-field-input,
 .nc-general-search-field-input {
   .nc-search-icon {
@@ -1168,7 +1187,6 @@ svg.nc-virtual-cell-icon {
   .ant-input-prefix > svg,
   .ant-input-prefix > span {
     margin-right: 0 !important;
-    margin-left: 4px;
   }
 }
 
@@ -1199,21 +1217,21 @@ svg.nc-virtual-cell-icon {
 }
 
 .nc-edit-or-add-provider-wrapper {
-  @apply overflow-auto max-h-[max(80vh,500px)] min-w-[384px] rounded-2xl shadow-lg shadow-gray-300 dark:shadow-black/40;
+  @apply overflow-auto max-h-[max(80vh,500px)] min-w-[384px] rounded-xl shadow-overlay;
 }
 
 .nc-breadcrumb {
-  @apply text-sm text-nc-content-gray-subtle font-weight-500 flex items-center;
+  @apply text-sm text-nc-content-gray-subtle font-normal flex items-center;
 
   &:not(.nc-no-negative-margin) {
     @apply -ml-1;
   }
 
   .nc-breadcrumb-item {
-    @apply inline-block h-8 px-2 flex items-center gap-2 my-0;
+    @apply h-8 px-2 flex items-center gap-2 my-0;
 
     &.nc-clickable {
-      @apply cursor-pointer select-none rounded-lg hover:(bg-nc-bg-gray-extralight text-nc-content-gray-emphasis);
+      @apply cursor-pointer select-none rounded-lg hover:bg-nc-bg-gray-extralight hover:text-nc-content-gray-emphasis;
     }
 
     &.active {
@@ -1253,7 +1271,7 @@ svg.nc-virtual-cell-icon {
 }
 
 .nc-ai-selected-tag {
-  @apply cursor-pointer !rounded-md !bg-nc-bg-brand hover:!bg-brand-100 !text-nc-content-brand !border-none font-semibold !mx-0;
+  @apply !cursor-pointer !rounded-md !bg-nc-bg-brand hover:!bg-brand-100 !text-nc-content-brand !border-none !font-semibold !mx-0;
 
   &.nc-selected {
     @apply !bg-brand-100;
@@ -1287,10 +1305,10 @@ svg.nc-virtual-cell-icon {
       .nc-unified-search-list-wrapper {
         @apply cursor-not-allowed;
         & > div {
-          @apply !pointer-events-none select-none !bg-white;
+          @apply !pointer-events-none !select-none !bg-nc-bg-default;
 
           &.nc-unified-list-option-active {
-            @apply bg-white;
+            @apply bg-nc-bg-default;
           }
         }
       }
@@ -1404,7 +1422,7 @@ svg.nc-virtual-cell-icon {
       }
 
       input {
-        @apply mt-1 flex rounded-sm !h-3.4 !w-3.5;
+        @apply mt-1 flex rounded-sm !h-[13.6px] !w-3.5;
         z-index: -10;
       }
       // Unchecked
@@ -1440,19 +1458,19 @@ svg.nc-virtual-cell-icon {
   code {
     @apply rounded-md px-2 py-1 bg-nc-bg-gray-light;
     color: inherit;
-    font-size: 0.8rem;
+    font-size: 12px;
   }
 
   h1 {
-    font-weight: 700;
+    font-weight: 600;
   }
 
   h2 {
-    font-weight: 600;
+    font-weight: 500;
   }
 
   h3 {
-    font-weight: 600;
+    font-weight: 500;
   }
 
   &:not(.nc-rich-text-content-grid) {
@@ -1463,13 +1481,13 @@ svg.nc-virtual-cell-icon {
     }
 
     h2 {
-      font-size: 1.55rem;
+      font-size: 24px;
       margin-bottom: 0.1em;
       line-height: 30px;
     }
 
     h3 {
-      font-size: 1.15rem;
+      font-size: 16px;
       margin-bottom: 0.1em;
       line-height: 24px;
     }
@@ -1512,7 +1530,7 @@ svg.nc-virtual-cell-icon {
   }
 
   th {
-    font-weight: 600;
+    font-weight: 500;
     background-color: var(--nc-bg-gray-light);
   }
 
@@ -1526,10 +1544,10 @@ svg.nc-virtual-cell-icon {
   }
 
   .mention {
-    @apply font-semibold rounded-md px-1 inline-block my-2px;
+    @apply font-semibold rounded-md px-1 inline-block my-[2px];
 
     &.nc-current-user {
-      @apply bg-[#D4F7E0] text-[#17803D] dark:(bg-nc-bg-gray-medium text-green-500);
+      @apply bg-[#D4F7E0] text-[#17803D] dark:bg-nc-bg-gray-medium dark:text-green-500;
     }
 
     &:not(.nc-current-user) {
@@ -1562,7 +1580,7 @@ svg.nc-virtual-cell-icon {
 
 .nc-custom-daner-btn {
   &:not([disabled]) {
-    @apply !text-nc-content-red-medium !hover:(bg-nc-fill-red-medium border-nc-fill-red-medium text-white);
+    @apply !text-nc-content-red-medium hover:!bg-nc-fill-red-medium hover:!border-nc-fill-red-medium hover:!text-white;
   }
 }
 .nc-truncate {
@@ -1576,7 +1594,7 @@ svg.nc-virtual-cell-icon {
 }
 
 .nc-toolbar-btn-chip {
-  @apply px-1.5 text-small !leading-5 rounded font-700 min-w-5.5;
+  @apply px-1.5 text-small !leading-5 rounded font-bold min-w-5.5;
 
   transition: all 0.3s cubic-bezier(0.645, 0.045, 0.355, 1);
 }
@@ -1587,10 +1605,10 @@ svg.nc-virtual-cell-icon {
 }
 
 .nc-settings-item-card-wrapper {
-  @apply max-w-[600px] md:(min-w-100) w-full flex flex-col gap-4;
+  @apply max-w-[600px] md:min-w-100 w-full flex flex-col gap-4;
 
   .nc-settings-item-heading {
-    @apply text-bodyLgBold font-700;
+    @apply text-bodyLgBold font-bold;
   }
 
   .nc-settings-item-card {
@@ -1598,7 +1616,7 @@ svg.nc-virtual-cell-icon {
   }
 
   .nc-settings-item {
-    @apply p-4 md:p-6 flex flex-col md:(flex-row items-start) gap-4 border-b border-b-nc-border-gray-medium;
+    @apply p-4 md:p-6 flex flex-col md:flex-row md:items-start gap-4 border-b border-b-nc-border-gray-medium;
 
     &:last-of-type {
       @apply border-b-0;
@@ -1614,11 +1632,11 @@ svg.nc-virtual-cell-icon {
   }
 
   .nc-settings-item-title {
-    @apply text-bodyBold font-700;
+    @apply text-bodyBold font-bold;
   }
 
   .nc-settings-item-subtitle {
-    @apply text-body font-500 text-nc-content-gray-subtle;
+    @apply text-body font-normal text-nc-content-gray-subtle;
   }
 }
 
@@ -1639,7 +1657,7 @@ svg.nc-virtual-cell-icon {
 }
 
 .nc-form-section-input-label {
-  @apply text-caption text-nc-content-gray pb-2;
+  @apply text-caption text-nc-content-gray-subtle pb-2;
 }
 
 .nc-form-section-body {
@@ -1649,4 +1667,17 @@ svg.nc-virtual-cell-icon {
 .nc-form-section-body-grid {
   @apply grid gap-3;
   grid-template-columns: repeat(24, minmax(0, 1fr));
+}
+
+// Dark logos can't be seen on dark surfaces
+[theme='dark'] .nc-icon-one-to-one path {
+  stroke: var(--nc-content-purple-medium);
+}
+
+[theme='dark'] .nc-logo-black {
+  filter: invert(1);
+}
+
+[theme='dark'] .nc-logo-mysql {
+  filter: brightness(2.4);
 }

@@ -197,8 +197,10 @@ export function stringAllMatches(
 }
 
 export function generateRandomUuid() {
-  if (crypto?.randomUUID && typeof crypto.randomUUID === 'function') {
-    return crypto.randomUUID();
+  // globalThis: a bare `crypto` throws where it isn't defined (e.g. a vm sandbox).
+  const webCrypto = globalThis.crypto;
+  if (typeof webCrypto?.randomUUID === 'function') {
+    return webCrypto.randomUUID();
   }
 
   return uuidv4();

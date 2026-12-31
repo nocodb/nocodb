@@ -71,13 +71,13 @@ export function measureAutoFitCell(
   value: unknown,
   fitContext: AutoFitContext,
 ): number {
-  const textWidth = (text: string, font = `${column.pv ? 600 : 500} 13px Inter`) => {
+  const textWidth = (text: string, font = `${column.pv ? 500 : 450} 13px Inter`) => {
     ctx.font = font
     return ctx.measureText(text).width
   }
 
   const chipsWidth = (texts: string[], extra = 0) =>
-    texts.reduce((sum, text) => sum + textWidth(text, '500 13px Inter') + CHIP_PADDING + extra, 0) +
+    texts.reduce((sum, text) => sum + textWidth(text, '450 13px Inter') + CHIP_PADDING + extra, 0) +
     Math.max(texts.length - 1, 0) * CHIP_GAP +
     CELL_PADDING
 
@@ -108,7 +108,7 @@ export function measureAutoFitCell(
         : count === 1
         ? `1 ${linksMeta?.singular || fitContext.t('general.link')}`
         : `${count} ${linksMeta?.plural || fitContext.t('general.links')}`
-      return textWidth(text, '500 13px Inter') + LINKS_ICON + CELL_PADDING
+      return textWidth(text, '450 13px Inter') + LINKS_ICON + CELL_PADDING
     }
 
     case UITypes.DateTime:

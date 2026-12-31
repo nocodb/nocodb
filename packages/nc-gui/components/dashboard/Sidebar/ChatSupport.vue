@@ -1,33 +1,22 @@
 <script setup lang="ts">
-const { t } = useI18n()
+const { $e } = useNuxtApp()
 
-const { isModalVisible } = useChatWoot()
+const { isSupportChatAvailable, isSupportChatOpen, toggleSupportChat } = useSupportChat()
 
-const toggleVisibility = () => {
-  // if chatwoot is not initialized, show a message
-  if (!isModalVisible.value && !ncIsFunction(window.$chatwoot?.toggle)) {
-    message.info({
-      title: t('msg.info.supportChatUnavailable'),
-      content: t('msg.info.supportChatUnavailableSubtitle'),
-    })
-    return
-  }
-
-  const toggleText = (isModalVisible.value ? 'hide' : 'show') as any
-  window.$chatwoot.toggle(toggleText)
+function onClick() {
+  $e('c:nocodb:chat-support', { trigger: 'mini-sidebar' })
+  toggleSupportChat()
 }
 </script>
 
 <template>
-  <div v-e="['c:nocodb:chat-support']" class="nc-mini-sidebar-btn-full-width" data-testid="nc-sidebar-chat-support">
-    <div
-      class="nc-mini-sidebar-btn relative"
-      :class="{
-        active: isModalVisible,
-      }"
-      @click="toggleVisibility"
-    >
-      <GeneralIcon icon="ncSupportAgent" class="h-4.5 w-4.5" />
-    </div>
-  </div>
+  <DashboardMiniSidebarV2RailItem
+    v-if="isSupportChatAvailable"
+    icon="ncSupportAgent"
+    :tooltip="$t('labels.chatWithNocoDBSupport')"
+    panel-key="chat-support"
+    :active="isSupportChatOpen"
+    is-dropdown
+    @click="onClick"
+  />
 </template>

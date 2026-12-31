@@ -44,7 +44,7 @@ function onSuccess(invitedEmails: string[]) {
     @keydown.esc="visible = false"
   >
     <template #header>
-      <div class="text-xl font-semibold text-nc-content-gray">
+      <div class="text-subHeading2 text-nc-content-gray-emphasis">
         {{ addToRecord ? $t('activity.inviteNewUser') : $t('activity.inviteToBase') }}
       </div>
     </template>

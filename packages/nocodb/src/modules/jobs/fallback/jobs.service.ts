@@ -168,10 +168,10 @@ export class JobsService implements OnModuleInit {
   }
 
   async resumeQueue() {
-    await this.fallbackQueueService.queue.start();
+    await this.fallbackQueueService.resume();
   }
 
   async pauseQueue() {
-    await this.fallbackQueueService.queue.pause();
+    await this.fallbackQueueService.pause();
   }
 }

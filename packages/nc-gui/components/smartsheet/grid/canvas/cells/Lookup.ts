@@ -11,7 +11,8 @@ import {
   resolveLookupDisplay,
   resolveLookupLinkTarget,
 } from 'nocodb-sdk'
-import type { ColumnType, FormulaType, LinkToAnotherRecordType, LookupType, TableType } from 'nocodb-sdk'
+import type { ColumnType, FormulaType, LinkToAnotherRecordType, LookupType, SelectOptionsType, TableType } from 'nocodb-sdk'
+import { toRaw } from 'vue'
 import { getRelatedBaseId, getSingleMultiselectColOptions, getUserColOptions, renderAsCellLookupOrLtarValue } from '../utils/cell'
 import { isBoxHovered, renderCellError, renderSingleLineText } from '../utils/canvas'
 import { PlainCellRenderer } from './Plain'
@@ -19,6 +20,42 @@ import { PlainCellRenderer } from './Plain'
 const renderOnly1Row = [UITypes.QrCode, UITypes.Barcode, UITypes.Attachment, UITypes.LinkToAnotherRecord, UITypes.Links]
 
 const ellipsisWidth = 15
+
+// The option maps a looked-up select or user field renders with. Building them walks every option
+// or base user, so they are reused across cells and frames. Options and users can also be edited
+// in place, which the identity checks miss, so an entry is rebuilt after a second at the latest.
+const LOOKUP_EXTRA_TTL = 1000
+
+const lookupSelectExtraCache = new WeakMap<
+  object,
+  { options: unknown; meta: unknown; at: number; extra: ReturnType<typeof getSingleMultiselectColOptions> }
+>()
+const lookupUserExtraCache = new WeakMap<object, { at: number; extra: ReturnType<typeof getUserColOptions> }>()
+
+function getLookupSelectExtra(column: ColumnType) {
+  const colOptions = toRaw(column.colOptions) as SelectOptionsType | undefined
+  if (!colOptions) return getSingleMultiselectColOptions(column)
+
+  const options = toRaw(colOptions.options)
+  const now = performance.now()
+  const hit = lookupSelectExtraCache.get(colOptions)
+  if (hit && hit.options === options && hit.meta === column.meta && now - hit.at < LOOKUP_EXTRA_TTL) return hit.extra
+
+  const extra = getSingleMultiselectColOptions(column)
+  lookupSelectExtraCache.set(colOptions, { options, meta: column.meta, at: now, extra })
+  return extra
+}
+
+function getLookupUserExtra(column: ColumnType, baseUsers: NonNullable<CellRendererOptions['baseUsers']>) {
+  const users = toRaw(baseUsers)
+  const now = performance.now()
+  const hit = lookupUserExtraCache.get(users)
+  if (hit && now - hit.at < LOOKUP_EXTRA_TTL) return hit.extra
+
+  const extra = getUserColOptions(column, baseUsers)
+  lookupUserExtraCache.set(users, { at: now, extra })
+  return extra
+}
 
 export const LookupCellRenderer: CellRenderer = {
   render: (ctx, props) => {
@@ -106,9 +143,9 @@ export const LookupCellRenderer: CellRenderer = {
         : 0)
 
     if ([UITypes.SingleSelect, UITypes.MultiSelect].includes(lookupColumn.uidt)) {
-      lookupColumn.extra = getSingleMultiselectColOptions(lookupColumn)
+      lookupColumn.extra = getLookupSelectExtra(lookupColumn)
     } else if ([UITypes.User, UITypes.CreatedBy, UITypes.LastModifiedBy].includes(lookupColumn.uidt)) {
-      lookupColumn.extra = getUserColOptions(lookupColumn, props.baseUsers || [])
+      lookupColumn.extra = getLookupUserExtra(lookupColumn, props.baseUsers || [])
     }
 
     // Resolve the leaf of a nested lookup chain (Lookup -> Lookup -> ... -> X).
@@ -402,7 +439,7 @@ export const LookupCellRenderer: CellRenderer = {
         maxWidth: ellipsisWidth,
         textAlign: 'right',
         verticalAlign: 'middle',
-        fontFamily: '500 13px Inter',
+        fontFamily: '450 13px Inter',
         fillStyle: '#666',
         height,
       })

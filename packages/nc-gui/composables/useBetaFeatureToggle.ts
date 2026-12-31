@@ -15,7 +15,7 @@ const FEATURES = [
   {
     id: 'bases_v3',
     title: 'Projects V3',
-    description: 'Experience the next generation of NocoDB with Projects V3 with and enhanced performance and optimizations.',
+    description: 'Experience the next generation of NocoDB with projects V3 with and enhanced performance and optimizations.',
     enabled: false,
     version: 1,
   },
@@ -82,7 +82,7 @@ const FEATURES = [
   },
   {
     id: 'sync_beta_feature',
-    title: 'Advanced Sync Features',
+    title: 'Advanced sync features',
     description: 'Enable sync beta features like multi source sync, etc.',
     enabled: false,
     version: 1,
@@ -106,7 +106,7 @@ const FEATURES = [
   // },
   {
     id: 'cross_base_link',
-    title: 'Cross Project Link',
+    title: 'Cross project link',
     description: 'Enables link creation between tables in different projects.',
     enabled: false,
     version: 1,
@@ -117,7 +117,7 @@ const FEATURES = [
   },
   {
     id: 'custom_link',
-    title: 'Custom Link',
+    title: 'Custom link',
     description: 'Allows user to create custom links using existing fields.',
     enabled: false,
     version: 1,
@@ -207,7 +207,7 @@ const FEATURES = [
   },
   {
     id: 'presence_visibility_toggle',
-    title: 'Presence Visibility Toggle',
+    title: 'Presence visibility toggle',
     description: 'Allow users to hide their own presence from other collaborators.',
     enabled: false,
     version: 1,
@@ -216,7 +216,7 @@ const FEATURES = [
   },
   {
     id: 'presence_follow',
-    title: 'Follow Collaborator',
+    title: 'Follow collaborator',
     description: 'Follow a collaborator: track them across views and keep their cursor scrolled into view in the grid.',
     enabled: false,
     version: 1,

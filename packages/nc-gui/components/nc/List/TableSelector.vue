@@ -124,7 +124,7 @@ defineExpose({
 </script>
 
 <template>
-  <a-form-item
+  <NcFormItem
     name="tableId"
     class="!mb-0 nc-table-selector"
     :class="`nc-force-layout-${forceLayout}`"
@@ -147,8 +147,8 @@ defineExpose({
       :default-slot-wrapper-class="defaultSlotWrapperClass"
     >
       <div class="flex-1 flex items-center gap-2 min-w-0">
-        <div v-if="selectedTable" class="min-w-5 flex items-center justify-center">
-          <NcIconTable :table="selectedTable || { title: '', table_name: '' }" class="text-nc-content-muted" />
+        <div v-if="selectedTable" class="min-w-3.5 flex items-center justify-center">
+          <NcIconTable :table="selectedTable || { title: '', table_name: '' }" class="text-nc-content-gray-muted" />
         </div>
         <NcTooltip hide-on-click class="flex-1 truncate" show-on-truncate-only>
           <span
@@ -174,8 +174,8 @@ defineExpose({
         </NcTooltip>
 
         <GeneralIcon
-          icon="ncChevronDown"
-          class="flex-none h-4 w-4 transition-transform opacity-70"
+          icon="arrowDown"
+          class="nc-select-arrow transition-transform"
           :class="{ 'transform rotate-180': isOpenTableSelectDropdown }"
         />
       </div>
@@ -191,8 +191,8 @@ defineExpose({
           @escape="onEsc"
         >
           <template #listItemExtraLeft="{ option }">
-            <div class="min-w-5 flex items-center justify-center">
-              <NcIconTable :table="option as TableType" class="text-nc-content-muted" />
+            <div class="min-w-3.5 flex items-center justify-center">
+              <NcIconTable :table="option as TableType" class="text-nc-content-gray-muted" />
             </div>
           </template>
           <template v-if="$slots.listHeader" #listHeader>
@@ -204,5 +204,5 @@ defineExpose({
         </NcList>
       </template>
     </NcListDropdown>
-  </a-form-item>
+  </NcFormItem>
 </template>

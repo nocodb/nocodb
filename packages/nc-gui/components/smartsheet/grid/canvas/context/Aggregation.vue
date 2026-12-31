@@ -16,7 +16,7 @@ const { meta } = useSmartsheetStoreOrThrow()
 const isLocked = inject(IsLockedInj, ref(false))
 
 // Interface pages use the airy default-variant menu chrome (same as the
-// record context menu); the data tab keeps the dense small variant.
+// record context menu); the data tab matches the select lists.
 const interfacePageDataApi = inject(InterfacePageDataInj, undefined)
 
 const isMmTable = computed(() => !!meta.value?.mm)
@@ -35,8 +35,8 @@ const onClick = (agg) => {
     v-if="column?.uidt"
     :disabled="isLocked"
     class="overflow-auto"
-    :class="interfacePageDataApi ? '!rounded-lg !max-h-80 nc-interface-aggregation-menu' : '!max-h-55'"
-    :variant="interfacePageDataApi ? 'default' : 'small'"
+    :class="interfacePageDataApi ? '!rounded-lg !max-h-80 nc-interface-aggregation-menu' : '!max-h-80'"
+    :options="!interfacePageDataApi"
   >
     <NcMenuItem v-for="(agg, index) in aggregations" :key="index" @click="onClick(agg)">
       <div class="flex !w-full text-[13px] text-nc-content-gray items-center justify-between gap-3">

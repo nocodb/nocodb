@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { RuleObject } from 'ant-design-vue/es/form'
+import type { RuleObject } from '~/utils/formRules'
 import { dropStaleMobileHandoff, mobileHandoffReturn } from '~/lib/mobileHandoff'
 
 definePageMeta({
@@ -193,15 +193,15 @@ useEventListener(window, 'pageshow', (e: PageTransitionEvent) => {
         <span class="flex-1 h-px bg-nc-border-gray-medium" />
       </div>
 
-      <a-form v-if="!appInfo.disableEmailAuth" ref="formValidator" :model="form" layout="vertical" no-style @finish="signIn">
-        <a-form-item name="email" :rules="formRules.email">
+      <NcForm v-if="!appInfo.disableEmailAuth" ref="formValidator" :model="form" layout="vertical" no-style @finish="signIn">
+        <NcFormItem name="email" :rules="formRules.email">
           <template #label>
             <span class="flex items-center gap-2">
               {{ $t('labels.auth.email') }}
               <AuthLastUsedBadge method="email" />
             </span>
           </template>
-          <a-input
+          <NcInput
             v-model:value="form.email"
             type="email"
             autocomplete="email"
@@ -209,25 +209,27 @@ useEventListener(window, 'pageshow', (e: PageTransitionEvent) => {
             :placeholder="$t('labels.auth.emailPlaceholder')"
             @focus="resetError"
           />
-        </a-form-item>
+        </NcFormItem>
 
-        <a-form-item name="password" :rules="formRules.password">
-          <template #label>
-            <div class="w-full flex items-center justify-between">
-              {{ $t('labels.auth.password') }}
-              <NuxtLink class="nc-auth-link !text-caption" :to="{ path: '/forgot-password', query: route.query }">
-                {{ $t('labels.auth.forgotPassword') }}
-              </NuxtLink>
-            </div>
-          </template>
-          <a-input-password
-            v-model:value="form.password"
-            autocomplete="current-password"
-            data-testid="nc-form-signin__password"
-            :placeholder="$t('labels.auth.passwordPlaceholder')"
-            @focus="resetError"
-          />
-        </a-form-item>
+        <NcFormItem name="password" :rules="formRules.password">
+          <template #label>{{ $t('labels.auth.password') }}</template>
+          <!-- The link sits in the label row but comes after the input, so Tab reaches the input first -->
+          <div class="relative">
+            <NcInputPassword
+              v-model:value="form.password"
+              autocomplete="current-password"
+              data-testid="nc-form-signin__password"
+              :placeholder="$t('labels.auth.passwordPlaceholder')"
+              @focus="resetError"
+            />
+            <NuxtLink
+              class="nc-auth-link !text-caption absolute bottom-full end-0 mb-1.5"
+              :to="{ path: '/forgot-password', query: route.query }"
+            >
+              {{ $t('labels.auth.forgotPassword') }}
+            </NuxtLink>
+          </div>
+        </NcFormItem>
 
         <AuthSubmitButton
           data-testid="nc-form-signin__submit"
@@ -238,7 +240,7 @@ useEventListener(window, 'pageshow', (e: PageTransitionEvent) => {
         >
           {{ $t('labels.auth.signIn') }}
         </AuthSubmitButton>
-      </a-form>
+      </NcForm>
 
       <template v-if="!appInfo.inviteOnlySignup" #footer>
         {{ $t('labels.auth.noAccount') }}

@@ -52,7 +52,10 @@ export class PublicDataExportController {
     );
 
     if (
-      !(await View.verifyPassword(view, req.headers?.['xc-password'] as string))
+      !(await View.verifySharePassword(
+        view,
+        req.headers?.['xc-password'] as string,
+      ))
     ) {
       NcError.invalidSharedViewPassword();
     }

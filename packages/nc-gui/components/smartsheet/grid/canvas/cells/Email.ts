@@ -35,7 +35,7 @@ export const EmailCellRenderer: CellRenderer = {
         y,
         text,
         maxWidth: width - padding * 2,
-        fontFamily: `${pv ? 600 : 500} 13px Inter`,
+        fontFamily: `${pv ? 500 : 450} 13px Inter`,
         fillStyle: (isValidEmail && selected) || pv ? getColor(themeV4Colors.brand['500']) : getColor(textColor),
         underline: isValidEmail,
         height,
@@ -88,7 +88,7 @@ export const EmailCellRenderer: CellRenderer = {
       y: y + padding,
       text,
       maxWidth: width - padding * 2,
-      fontFamily: `${pv ? 600 : 500} 13px Inter`,
+      fontFamily: `${pv ? 500 : 450} 13px Inter`,
       height,
       render: false,
     })

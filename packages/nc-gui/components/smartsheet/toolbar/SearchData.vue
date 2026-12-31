@@ -676,7 +676,8 @@ useSearchCommands({
       <div
         class="overflow-hidden"
         :class="{
-          'border-1 rounded-lg border-nc-border-gray-medium focus-within:(border-primary shadow-selected)': isInlineBox,
+          'border-1 rounded-lg border-nc-border-gray-medium focus-within:border-primary focus-within:shadow-selected':
+            isInlineBox,
         }"
       >
         <div class="flex flex-row relative" :class="props.inline && !isMobileMode ? 'h-6' : 'h-8'">
@@ -794,7 +795,7 @@ useSearchCommands({
           </div>
 
           <form class="p-0 flex-1 flex" @submit.prevent>
-            <a-input
+            <NcInput
               v-if="search.query || showSearchBox || props.topbar"
               ref="globalSearchRef"
               v-model:value="search.query"
@@ -812,9 +813,13 @@ useSearchCommands({
               @focus="isSearchInputFocused = true"
               @blur="isSearchInputFocused = false"
             >
-            </a-input>
+            </NcInput>
           </form>
-          <div v-if="isShortcutHintVisible" class="flex-none flex items-center pr-2" data-testid="nc-search-shortcut-hint">
+          <div
+            v-if="isShortcutHintVisible"
+            class="nc-search-shortcut-hint flex-none flex items-center pr-2"
+            data-testid="nc-search-shortcut-hint"
+          >
             <span class="nc-search-shortcut-chip">{{ searchShortcutLabel }}</span>
           </div>
           <div
@@ -961,11 +966,18 @@ useSearchCommands({
   </div>
 </template>
 
-<style scoped>
+<style lang="scss" scoped>
 :deep(input::placeholder) {
-  @apply !text-gray-400;
+  @apply !text-nc-content-gray-muted;
   line-height: 0.8rem !important;
-  font-size: 0.8rem !important;
+  font-size: 12px !important;
+}
+
+/* a narrow top bar box has no room for both the placeholder and the shortcut */
+@container (max-width: 150px) {
+  .nc-search-shortcut-hint {
+    display: none;
+  }
 }
 
 .nc-search-shortcut-chip {

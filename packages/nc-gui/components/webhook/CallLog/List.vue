@@ -30,7 +30,7 @@ const emit = defineEmits<Emit>()
         }"
         @click="emit('update:activeItem', log)"
       >
-        <div class="icon-wrapper flex children:flex-none">
+        <div class="icon-wrapper flex *:flex-none">
           <GeneralIcon v-if="log.error" icon="alertTriangleSolid" class="h-5 w-5 text-red-700"></GeneralIcon>
           <GeneralIcon v-else icon="checkFill" class="text-white h-5 w-5"></GeneralIcon>
         </div>
@@ -44,7 +44,7 @@ const emit = defineEmits<Emit>()
           </span>
         </div>
       </div>
-      <a-divider
+      <NcDivider
         class="!my-0"
         :class="{
           invisible: activeItem === log || (i < hookLogs.length - 1 && hookLogs[i + 1] === activeItem),
@@ -76,7 +76,7 @@ const emit = defineEmits<Emit>()
 
       h4 {
         @apply text-nc-content-brand-disabled;
-        font-weight: bold;
+        font-weight: 600;
       }
     }
   }

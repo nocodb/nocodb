@@ -50,7 +50,9 @@ watch(
   () => {
     if (activeTable.value?.title) return
 
-    useTitle(`${currentBase.value?.title ?? activeWorkspace.value?.title ?? productName.value ?? 'NocoDB'}`)
+    useTitle(`${currentBase.value?.title ?? activeWorkspace.value?.title ?? productName.value ?? 'NocoDB'}`, {
+      restoreOnUnmount: false,
+    })
   },
   {
     immediate: true,
@@ -93,7 +95,7 @@ onMounted(() => {
               managed_app_master: currentBase?.managed_app_master,
               managed_app_id: currentBase?.managed_app_id,
             }"
-            class="h-6 w-6 md:(h-4 w-4) flex-none"
+            class="h-6 w-6 md:h-4 md:w-4 flex-none"
           />
           <NcTooltip
             class="flex font-bold text-base md:text-sm capitalize truncate max-w-150 text-nc-content-gray"

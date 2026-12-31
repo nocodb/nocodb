@@ -40,7 +40,7 @@ const watchVideo = () => {
       <div class="font-bold leading-9 text-2xl">
         {{ Title }}
       </div>
-      <div class="text-md leading-5">
+      <div class="leading-5">
         {{ Description.length > 200 ? `${Description.slice(0, 280)}...` : Description }}
       </div>
     </div>

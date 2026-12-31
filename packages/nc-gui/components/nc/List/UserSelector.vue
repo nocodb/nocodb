@@ -53,8 +53,8 @@ function filterOption(input: string, option: NcListItemType) {
         </span>
       </div>
       <GeneralIcon
-        icon="chevronDown"
-        class="flex-none h-4 w-4 text-nc-content-gray-muted transition-transform"
+        icon="arrowDown"
+        class="nc-select-arrow transition-transform"
         :class="{ 'transform rotate-180': isDropdownOpen }"
       />
 

@@ -1,10 +1,9 @@
-import type { Input as AntInput } from 'ant-design-vue'
 import { formulas } from 'nocodb-sdk'
 
 const formulaList = Object.keys(formulas)
 
 // ref : https://stackoverflow.com/a/11077016
-function insertAtCursor(myField: typeof AntInput, myValue: string, len = 0, b = 0) {
+function insertAtCursor(myField: any, myValue: string, len = 0, b = 0) {
   // MOZILLA and others
   if (myField.selectionStart || myField.selectionStart === 0) {
     const startPos = myField.selectionStart
@@ -38,13 +37,13 @@ function ReturnWord(text: string, caretPos: number) {
   }
 }
 
-function getWordUntilCaret(ctrl: typeof AntInput) {
+function getWordUntilCaret(ctrl: any) {
   const caretPos = GetCaretPosition(ctrl)
   const word = ReturnWord(ctrl.value, caretPos)
   return word || ''
 }
 
-function GetCaretPosition(ctrl: typeof AntInput) {
+function GetCaretPosition(ctrl: any) {
   let CaretPos = 0
   if (ctrl.selectionStart || ctrl.selectionStart === 0) {
     CaretPos = ctrl.selectionStart

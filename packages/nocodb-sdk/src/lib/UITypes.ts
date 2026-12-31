@@ -110,10 +110,10 @@ export const UITypesName = {
   [UITypes.CreatedBy]: 'Created by',
   [UITypes.LastModifiedBy]: 'Last modified by',
   [UITypes.Deleted]: 'Deleted',
-  [UITypes.Meta]: 'Row Meta',
+  [UITypes.Meta]: 'Row meta',
   [UITypes.UUID]: 'UUID',
-  AIButton: 'AI Button',
-  AIPrompt: 'AI Text',
+  AIButton: 'AI button',
+  AIPrompt: 'AI text',
 };
 
 export const UITypesSearchTerms = {

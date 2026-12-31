@@ -67,8 +67,8 @@ export function mcpWidestPermissions(scopes: ApiTokenScopeEntry[]): ApiTokenPerm
 
 /** Setup docs offered next to a connection's client config. */
 export const MCP_SUPPORT_DOCS: SupportedDocsType[] = [
-  { title: 'Getting Started with MCP Server', href: 'https://nocodb.com/docs/product-docs/mcp' },
-  { title: 'Claude Setup', href: 'https://nocodb.com/docs/product-docs/mcp#claude' },
-  { title: 'Cursor Setup', href: 'https://nocodb.com/docs/product-docs/mcp#cursor' },
-  { title: 'Devin Setup', href: 'https://nocodb.com/docs/product-docs/mcp#windsurf' },
+  { title: 'Getting started with MCP server', href: 'https://nocodb.com/docs/product-docs/mcp' },
+  { title: 'Claude setup', href: 'https://nocodb.com/docs/product-docs/mcp#claude' },
+  { title: 'Cursor setup', href: 'https://nocodb.com/docs/product-docs/mcp#cursor' },
+  { title: 'Devin setup', href: 'https://nocodb.com/docs/product-docs/mcp#windsurf' },
 ]

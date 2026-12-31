@@ -78,9 +78,9 @@ function openSeatDetail(user: UserType) {
   isSeatDetailModalOpen.value = true
 }
 
-const pageSizeOptions = ['10', '25', '50', '100']
+const pageSizeOptions = [10, 25, 50, 100]
 
-const minPageSize = Number(pageSizeOptions[0])
+const minPageSize = pageSizeOptions[0]!
 
 const pagination = reactive({
   total: 0,
@@ -192,7 +192,7 @@ const copyPasswordResetUrl = async (user: UserType) => {
     await copy(reset_password_url!)
 
     // Invite URL copied to clipboard
-    message.success(t('msg.success.passwordResetURLCopied'))
+    message.toast(t('msg.success.passwordResetURLCopied'))
     $e('c:user:copy-url')
   } catch (e: any) {
     message.error(await extractSdkResponseErrorMsg(e))
@@ -301,17 +301,17 @@ const columns = computed(() => {
       <div class="h-full">
         <div class="h-full">
           <div class="flex gap-4 items-center justify-between">
-            <a-input
+            <NcInput
               v-model:value="searchText"
-              class="!max-w-90 !rounded-md nc-account-user-search"
+              class="!max-w-90 nc-account-user-search"
               data-testid="nc-account-user-search"
               :placeholder="$t('title.searchMembers')"
               @change="loadUsers(1)"
             >
               <template #prefix>
-                <PhMagnifyingGlassBold class="!h-3.5 text-nc-content-gray-muted" />
+                <GeneralIcon icon="search" class="mr-2 h-4 w-4 text-nc-content-gray-muted" />
               </template>
-            </a-input>
+            </NcInput>
             <div class="flex gap-3 items-center justify-center">
               <template v-if="hasBillableData">
                 <NcTooltip
@@ -320,7 +320,7 @@ const columns = computed(() => {
                   :overlay-inner-style="{ width: '230px' }"
                 >
                   <div
-                    class="flex items-center text-nc-content-gray-default text-sm whitespace-nowrap"
+                    class="flex items-center text-nc-content-gray text-sm whitespace-nowrap"
                     data-testid="nc-super-user-seat-count"
                   >
                     <GeneralIcon icon="ncCrown" class="flex-none h-4 w-4 mr-1" />
@@ -371,7 +371,7 @@ const columns = computed(() => {
                       v-if="el.roles?.includes('super')"
                       :border="false"
                       color="purple"
-                      class="text-[10px] leading-[14px] !h-[18px] font-semibold flex-none"
+                      class="text-[11px] leading-[14px] !h-[18px] font-semibold flex-none"
                     >
                       {{ $t('objects.roleType.superAdmin') }}
                     </NcBadge>
@@ -379,7 +379,7 @@ const columns = computed(() => {
                       v-if="el.blocked"
                       :border="false"
                       color="red"
-                      class="text-nc-content-red-dark text-[10px] leading-[14px] !h-[18px] font-semibold flex-none"
+                      class="text-nc-content-red-dark text-[11px] leading-[14px] !h-[18px] font-semibold flex-none"
                       data-testid="nc-user-blocked-badge"
                     >
                       {{ $t('labels.blocked') }}
@@ -388,7 +388,7 @@ const columns = computed(() => {
                       <NcBadge
                         :border="false"
                         color="blue"
-                        class="text-nc-content-blue-dark text-[10px] leading-[14px] !h-[18px] font-semibold flex-none"
+                        class="text-nc-content-blue-dark text-[11px] leading-[14px] !h-[18px] font-semibold flex-none"
                       >
                         {{ $t('labels.scimManaged') }}
                       </NcBadge>
@@ -433,7 +433,7 @@ const columns = computed(() => {
                     <NcBadge
                       :border="false"
                       color="green"
-                      class="text-nc-content-green-dark dark:!bg-nc-bg-green-light text-[10px] leading-[14px] !h-[18px] font-semibold flex-none"
+                      class="text-nc-content-green-dark dark:!bg-nc-bg-green-light text-[11px] leading-[14px] !h-[18px] font-semibold flex-none"
                     >
                       <GeneralIcon icon="ncCrown" class="flex-none mb-0.5" />
                     </NcBadge>
@@ -454,7 +454,7 @@ const columns = computed(() => {
                 <NcDropdown :trigger="['click']" placement="bottomRight">
                   <NcButton size="xsmall" type="ghost">
                     <MdiDotsVertical
-                      class="text-nc-content-gray-subtle2 h-5.5 w-5.5 rounded outline-0 p-0.5 nc-workspace-menu transform transition-transform !text-gray-400 cursor-pointer hover:(!text-nc-content-inverted-secondary-disabled bg-nc-bg-gray-light)"
+                      class="text-nc-content-gray-subtle2 h-5.5 w-5.5 rounded outline-0 p-0.5 nc-workspace-menu transform transition-transform !text-nc-content-gray-disabled cursor-pointer hover:!text-nc-content-inverted-secondary-disabled hover:bg-nc-bg-gray-light"
                     />
                   </NcButton>
 
@@ -474,17 +474,17 @@ const columns = computed(() => {
                         <NcDivider />
 
                         <NcMenuItem v-if="el.blocked && !appInfo.isCloud" data-testid="nc-user-unblock" @click="unblockUser(el)">
-                          <GeneralIcon icon="ncUnlock" class="flex text-nc-content-gray-subtle2" />
+                          <GeneralIcon icon="ncUnlock" class="flex" />
                           <div>{{ $t('activity.unblockUser') }}</div>
                         </NcMenuItem>
 
                         <!-- Resend invite Email -->
                         <NcMenuItem @click="resendInvite(el)">
-                          <component :is="iconMap.email" class="flex text-nc-content-gray-subtle2" />
+                          <component :is="iconMap.email" class="flex" />
                           <div data-rec="true">{{ $t('activity.resendInvite') }}</div>
                         </NcMenuItem>
                         <NcMenuItem @click="copyPasswordResetUrl(el)">
-                          <component :is="iconMap.copy" class="flex text-nc-content-gray-subtle2" />
+                          <component :is="iconMap.copy" class="flex" />
                           <div>{{ $t('activity.copyPasswordResetURL') }}</div>
                         </NcMenuItem>
                         <template v-if="el.id !== loggedInUser?.id">
@@ -496,7 +496,7 @@ const columns = computed(() => {
                           >
                             <NcMenuItem :disabled="el.scim_managed" data-rec="true" danger @click="openDeleteModal(el)">
                               <MaterialSymbolsDeleteOutlineRounded />
-                              {{ $t('general.remove') }} {{ $t('objects.user') }}
+                              {{ $t('general.remove') }} {{ toMidSentence($t('objects.user')) }}
                             </NcMenuItem>
                           </NcTooltip>
                         </template>
@@ -526,18 +526,20 @@ const columns = computed(() => {
                 <span class="text-nc-content-gray-subtle2 text-small flex-none" data-testid="nc-super-user-range">
                   {{ $t('labels.showingRangeOfTotal', { from: shownRange.from, to: shownRange.to, total: pagination.total }) }}
                 </span>
-                <!-- Gate on the smallest option, not currentLimit: a-pagination hosts
+                <!-- Gate on the smallest option, not currentLimit: NcPagination hosts
                      the size changer, so hiding it at total <= currentLimit would strand
                      the user on a large page size with no way back. -->
-                <a-pagination
+                <NcPagination
                   v-if="pagination.total > minPageSize"
                   v-model:current="currentPage"
-                  :total="pagination.total"
                   :page-size="currentLimit"
+                  :total="pagination.total"
                   :page-size-options="pageSizeOptions"
                   show-size-changer
-                  show-less-items
-                  @change="(page, size) => loadUsers(page, size)"
+                  :use-stored-page-size="false"
+                  entity-name="user"
+                  @update:current="(page: number) => loadUsers(page, currentLimit)"
+                  @update:page-size="(size: number) => loadUsers(1, size)"
                 />
               </div>
             </template>
@@ -549,7 +551,7 @@ const columns = computed(() => {
                 <div
                   class="flex flex-row items-center py-2.25 px-2.5 bg-nc-bg-gray-extralight rounded-lg text-nc-content-gray-subtle mb-4"
                 >
-                  <GeneralIcon icon="account" class="nc-view-icon"></GeneralIcon>
+                  <GeneralIcon icon="account" class="flex-none nc-view-icon"></GeneralIcon>
                   <div
                     class="text-ellipsis overflow-hidden select-none w-full pl-1.75"
                     :style="{ wordBreak: 'keep-all', whiteSpace: 'nowrap', display: 'inline' }"
@@ -575,7 +577,7 @@ const columns = computed(() => {
   </div>
 </template>
 
-<style scoped>
+<style lang="scss" scoped>
 .user:last-child {
   @apply rounded-b-md;
 }

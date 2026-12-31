@@ -243,7 +243,7 @@ async function runRewrite(mode: DocAiImproveMode) {
   }
 
   .nc-email-ai-item {
-    @apply flex items-center h-7.5 px-2 rounded-md cursor-pointer text-left bg-transparent border-0 text-nc-content-gray;
+    @apply flex items-center h-8 mb-px px-2 rounded-md cursor-pointer text-left bg-transparent border-0 text-nc-content-gray;
     font-size: 13px;
 
     &:hover {

@@ -146,12 +146,11 @@ const copyCustomUrl = async (custUrl = '') => {
     <div class="flex flex-col w-full p-3 border-1 border-nc-border-gray-light rounded-md">
       <div class="flex flex-row w-full justify-between">
         <div class="text-nc-content-gray-emphasis font-medium">{{ $t('activity.enablePublicAccess') }}</div>
-        <a-switch
+        <NcSwitch
           v-if="!isPrivateBase"
           v-e="['c:share:base:enable:toggle']"
           :checked="isSharedBaseEnabled"
           :loading="isToggleBaseLoading"
-          class="ml-2"
           @click="toggleSharedBase"
         />
         <div v-else class="text-nc-content-gray-muted">{{ $t('labels.sharingRestricted') }}</div>
@@ -171,11 +170,10 @@ const copyCustomUrl = async (custUrl = '') => {
           class="flex flex-row justify-between bg-nc-bg-gray-extralight px-3 py-2 rounded-md"
         >
           <div class="text-nc-content-gray-extreme">{{ $t('activity.editingAccess') }}</div>
-          <a-switch
+          <NcSwitch
             v-e="['c:share:base:role:toggle']"
             :loading="isRoleToggleLoading"
             :checked="sharedBase?.role === ShareBaseRole.Editor"
-            class="ml-2"
             @click="onRoleToggle"
           />
         </div>

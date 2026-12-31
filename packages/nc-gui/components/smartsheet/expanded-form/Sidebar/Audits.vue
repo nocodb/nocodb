@@ -158,11 +158,6 @@ function isV0Audit(audit: AuditType) {
   return false
 }
 
-// MySQL/SQLite meta stores `YYYY-MM-DD HH:mm:ss` without a zone; it is UTC, as in `timeAgo`.
-function auditTime(value?: string) {
-  return dayjs(value && /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(value) ? `${value}+00:00` : value)
-}
-
 function dayLabel(at: dayjs.Dayjs) {
   const today = dayjs()
   if (at.isSame(today, 'day')) return t('labels.today')
@@ -180,7 +175,7 @@ const timeline = computed(() => {
   let group: Extract<TimelineItem, { type: 'group' }> | undefined
 
   for (const audit of filteredAudits.value) {
-    const at = auditTime(audit.created_at)
+    const at = parseStoredTime(audit.created_at)
     const day = at.format('YYYY-MM-DD')
     if (day !== lastDay) {
       items.push({ type: 'day', key: `day-${day}`, label: dayLabel(at) })
@@ -203,7 +198,7 @@ const timeline = computed(() => {
       first.user === audit.user &&
       // The header names the agent or automation too, so their edits group apart from direct ones.
       auditOriginKey(first) === auditOriginKey(audit) &&
-      at.diff(auditTime(first.created_at), 'minute') <= GROUP_GAP_MINUTES
+      at.diff(parseStoredTime(first.created_at), 'minute') <= GROUP_GAP_MINUTES
     ) {
       group.audits.push(audit)
     } else {
@@ -365,29 +360,33 @@ function linkChanges(audit: AuditType) {
             <!-- Day separator -->
             <div
               v-if="item.type === 'day'"
-              class="nc-audit-day flex items-center gap-2.5 text-xs font-weight-600 text-nc-content-gray-subtle"
+              class="nc-audit-day flex items-center gap-2.5 text-xs font-medium text-nc-content-gray-subtle"
             >
               {{ item.label }}
             </div>
 
             <!-- Created / trashed / restored -->
             <div v-else-if="item.type === 'event'" :class="`${item.audit.id}`" class="nc-audit-item nc-audit-event">
-              <div class="flex items-center gap-2 min-h-6 text-small1 text-nc-content-gray-subtle">
+              <div class="flex items-start gap-2 min-h-6 text-small1 text-nc-content-gray-subtle">
                 <span
                   class="flex-none w-6 h-6 rounded-full border-1 border-nc-border-gray-medium bg-nc-bg-gray-light flex items-center justify-center"
                 >
                   <GeneralIcon :icon="EVENT_ICONS[item.kind]" class="w-3 h-3 text-nc-content-gray-subtle" />
                 </span>
-                <span class="min-w-0">
-                  <span class="font-weight-600 text-nc-content-gray">{{ createdByAudit(item.audit) }}</span>
-                  <span v-if="auditAgent(item.audit, agents)" class="font-weight-500 text-nc-content-gray-muted">
-                    {{
-                      auditAgent(item.audit, agents)?.title
-                        ? $t('labels.agentPersonal.viaAgent', { agent: auditAgent(item.audit, agents)?.title })
-                        : $t('labels.agentPersonal.viaAnAgent')
-                    }}
-                  </span>
-                  <GeneralAuditWorkflowVia :audit="item.audit" class="font-weight-500 text-nc-content-gray-muted" />
+                <span class="min-w-0 break-words leading-6">
+                  <span class="font-medium text-nc-content-gray">{{ createdByAudit(item.audit) }}</span>
+                  {{ ' ' }}
+                  <template v-if="auditAgent(item.audit, agents)">
+                    <span class="font-normal text-nc-content-gray-muted">
+                      {{
+                        auditAgent(item.audit, agents)?.title
+                          ? $t('labels.agentPersonal.viaAgent', { agent: auditAgent(item.audit, agents)?.title })
+                          : $t('labels.agentPersonal.viaAnAgent')
+                      }}
+                    </span>
+                    {{ ' ' }}
+                  </template>
+                  <GeneralAuditWorkflowVia :audit="item.audit" class="font-normal text-nc-content-gray-muted" />
                   {{ eventText(item.kind, item.audit) }}
                   <span class="text-nc-content-gray-muted" aria-hidden="true">·</span>
                   <NcTooltip class="inline text-xs text-nc-content-gray-muted">
@@ -400,7 +399,7 @@ function linkChanges(audit: AuditType) {
                 <button
                   v-e="['c:audit:initial-values:toggle']"
                   type="button"
-                  class="nc-audit-link-btn ml-8 mt-1 text-xs font-weight-600 text-nc-content-brand hover:text-nc-content-brand-disabled"
+                  class="nc-audit-link-btn ml-8 mt-1 text-xs font-medium text-nc-content-brand hover:text-nc-content-brand-disabled"
                   @click="expandedInserts[item.key] = !isInsertExpanded(item.key)"
                 >
                   {{
@@ -421,7 +420,7 @@ function linkChanges(audit: AuditType) {
 
             <!-- One person's run of edits -->
             <div v-else class="nc-audit-item flex flex-col gap-1.5">
-              <div class="flex items-center gap-2 h-6 min-w-0">
+              <div class="flex items-start gap-2 min-h-6 min-w-0">
                 <GeneralUserIcon
                   :user="{
                     email: item.audits[0]?.created_by_email || item.audits[0]?.user,
@@ -430,18 +429,21 @@ function linkChanges(audit: AuditType) {
                   }"
                   size="medium"
                 />
-                <div class="truncate text-nc-content-gray font-weight-600 text-small1">
+                <div class="min-w-0 break-words leading-6 text-nc-content-gray font-medium text-small1">
                   {{ createdByAudit(item.audits[0]!) }}
-                  <span v-if="auditAgent(item.audits[0]!, agents)" class="font-weight-500 text-nc-content-gray-muted">
-                    {{
-                      auditAgent(item.audits[0]!, agents)?.title
-                        ? $t('labels.agentPersonal.viaAgent', { agent: auditAgent(item.audits[0]!, agents)?.title })
-                        : $t('labels.agentPersonal.viaAnAgent')
-                    }}
-                  </span>
-                  <GeneralAuditWorkflowVia :audit="item.audits[0]!" class="font-weight-500 text-nc-content-gray-muted" />
+                  <template v-if="auditAgent(item.audits[0]!, agents)">
+                    <span class="font-normal text-nc-content-gray-muted">
+                      {{
+                        auditAgent(item.audits[0]!, agents)?.title
+                          ? $t('labels.agentPersonal.viaAgent', { agent: auditAgent(item.audits[0]!, agents)?.title })
+                          : $t('labels.agentPersonal.viaAnAgent')
+                      }}
+                    </span>
+                    {{ ' ' }}
+                  </template>
+                  <GeneralAuditWorkflowVia :audit="item.audits[0]!" class="font-normal text-nc-content-gray-muted" />
                 </div>
-                <NcTooltip class="flex-none text-xs text-nc-content-gray-muted">
+                <NcTooltip class="flex-none leading-6 text-xs text-nc-content-gray-muted">
                   <template #title>{{ parseStringDateTime(item.audits[0]!.created_at) }}</template>
                   {{ timeLabel(item.audits[0]!) }}
                 </NcTooltip>
@@ -460,7 +462,7 @@ function linkChanges(audit: AuditType) {
                     class="nc-audit-change"
                   >
                     <div
-                      class="!text-nc-content-gray-subtle2 uppercase !text-[10px] tracking-wide font-weight-500 nc-audit-mini-item-header truncate"
+                      class="!text-nc-content-gray-subtle2 uppercase !text-[11px] tracking-wide font-normal nc-audit-mini-item-header truncate"
                     >
                       {{ linkChanges(audit).title }}
                     </div>

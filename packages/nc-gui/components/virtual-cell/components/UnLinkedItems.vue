@@ -278,6 +278,13 @@ watch(expandedFormDlg, () => {
   childrenListOffsetCount.value = 0
 })
 
+watch(
+  () => childrenExcludedListPagination.query,
+  () => {
+    if (scrollContainerRef.value) scrollContainerRef.value.scrollTop = 0
+  },
+)
+
 watch(filterQueryRef, () => {
   // Don't focus input on open dropdown in mobile mode
   if (isMobileMode.value) return
@@ -562,7 +569,7 @@ const { handleSearchKeydown: handleKeyDown } = useLTARListKeyNav({
               @update-filter-value="childrenExcludedListPagination.query = $event"
               @click.stop
             />
-            <a-input
+            <NcInput
               v-else
               ref="filterQueryRef"
               v-model:value="childrenExcludedListPagination.query"
@@ -579,7 +586,7 @@ const { handleSearchKeydown: handleKeyDown } = useLTARListKeyNav({
               <template #prefix>
                 <GeneralIcon icon="search" class="nc-search-icon mr-2 h-4 w-4 text-nc-content-gray-muted" />
               </template>
-            </a-input>
+            </NcInput>
           </div>
         </div>
         <LazyVirtualCellComponentsHeader
@@ -619,12 +626,12 @@ const { handleSearchKeydown: handleKeyDown } = useLTARListKeyNav({
               class="flex flex-row gap-3 px-3 py-2 transition-all relative border-b-1 border-nc-border-gray-medium hover:c"
             >
               <div class="flex items-center">
-                <a-skeleton-image class="!h-11 !w-11 !rounded-md overflow-hidden children:(!h-full !w-full)" />
+                <NcSkeletonImage class="!h-11 !w-11 !rounded-md overflow-hidden *:!h-full *:!w-full" />
               </div>
               <div class="flex flex-col gap-2 flex-grow justify-center">
-                <a-skeleton-input active class="h-4 !w-48 !rounded-md overflow-hidden" size="small" />
+                <NcSkeletonInput active class="h-4 !w-48 !rounded-md overflow-hidden" size="small" />
                 <div class="flex flex-row gap-6 w-10/12">
-                  <a-skeleton-input
+                  <NcSkeletonInput
                     v-for="idx of [1, 2, 3]"
                     :key="idx"
                     active
@@ -647,10 +654,10 @@ const { handleSearchKeydown: handleKeyDown } = useLTARListKeyNav({
                 class="flex flex-row gap-3 px-3 py-2 transition-all relative border-b-1 border-nc-border-gray-medium"
               >
                 <div class="flex items-center">
-                  <a-skeleton-image class="!h-11 !w-11 !rounded-md overflow-hidden children:(!h-full !w-full)" />
+                  <NcSkeletonImage class="!h-11 !w-11 !rounded-md overflow-hidden *:!h-full *:!w-full" />
                 </div>
                 <div class="flex flex-col gap-2 flex-grow justify-center">
-                  <a-skeleton-input active class="h-4 !w-48 !rounded-md overflow-hidden" size="small" />
+                  <NcSkeletonInput active class="h-4 !w-48 !rounded-md overflow-hidden" size="small" />
                 </div>
               </div>
               <!-- Actual ListItem for loaded rows -->
@@ -708,7 +715,7 @@ const { handleSearchKeydown: handleKeyDown } = useLTARListKeyNav({
                 <NcButton
                   v-e="['c:row-expand:open']"
                   size="small"
-                  class="!hover:(bg-nc-bg-default text-nc-content-brand) !h-7 !text-small"
+                  class="hover:!bg-nc-bg-default hover:!text-nc-content-brand !h-7 !text-small"
                   type="secondary"
                   :disabled="!isAllowed"
                   @click="addNewRecord"
@@ -742,7 +749,7 @@ const { handleSearchKeydown: handleKeyDown } = useLTARListKeyNav({
               <NcButton
                 v-e="['c:row-expand:open']"
                 size="small"
-                class="!hover:(bg-nc-bg-default text-nc-content-brand) !h-7 !text-small"
+                class="hover:!bg-nc-bg-default hover:!text-nc-content-brand !h-7 !text-small"
                 type="secondary"
                 data-testid="nc-link-record-button-new-record"
                 :disabled="!isAllowed"
@@ -792,7 +799,7 @@ const { handleSearchKeydown: handleKeyDown } = useLTARListKeyNav({
         :view-columns="targetViewColumns"
         maintain-default-view-order
         skip-reload
-        :new-record-submit-btn-text="!isNewRecord ? undefined : isBlueprintMode ? 'Save Record' : 'Create & Link'"
+        :new-record-submit-btn-text="!isNewRecord ? undefined : isBlueprintMode ? 'Save record' : 'Create & link'"
         @deleted-record="onDeletedRecord"
         @created-record="onCreatedRecord"
       />

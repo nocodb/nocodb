@@ -8,6 +8,7 @@ export function useSortable(
   items: MaybeRef<any[]>,
   updateModelValue: (data: string | Record<string, any>[]) => void,
   isReadonly: MaybeRef<boolean> = false,
+  onMove?: (from: number, to: number) => void,
 ) {
   const dragging = ref(false)
 
@@ -31,6 +32,8 @@ export function useSortable(
     if (newIndex === oldIndex) return
 
     _items.splice(newIndex, 0, ..._items.splice(oldIndex, 1))
+
+    onMove?.(oldIndex, newIndex)
 
     updateModelValue(_items)
   }

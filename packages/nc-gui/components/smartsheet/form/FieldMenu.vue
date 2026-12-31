@@ -183,7 +183,7 @@ const isDuplicateAllowed = computed(() => {
     v-model:visible="isOpen"
     :trigger="['click']"
     placement="bottomLeft"
-    overlay-class-name="nc-dropdown-form-column-operations !border-1 rounded-lg !shadow-xl"
+    overlay-class-name="nc-dropdown-form-column-operations !border-1 rounded-lg !shadow-overlay"
     @click.stop="isOpen = !isOpen"
   >
     <NcButton
@@ -209,7 +209,7 @@ const isDuplicateAllowed = computed(() => {
 
         <NcMenuItem :disabled="isRequired" @click="hideField">
           <div class="nc-column-hide-or-show nc-form-header-menu-item">
-            <component :is="iconMap.eyeSlash" class="!w-3.75 !h-3.75" />
+            <component :is="iconMap.eyeSlash" />
             <!-- Hide Field -->
             {{ $t('general.hideField') }}
           </div>
@@ -243,7 +243,7 @@ const isDuplicateAllowed = computed(() => {
   />
 </template>
 
-<style scoped>
+<style lang="scss" scoped>
 .nc-form-header-menu-item {
   @apply flex items-center gap-2;
 }

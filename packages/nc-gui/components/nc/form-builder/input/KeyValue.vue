@@ -144,7 +144,7 @@ watch(
           :placeholder="element.keyLabel || 'Key'"
           :disabled="disabled"
         >
-          <a-select-option
+          <NcSelectOption
             v-for="option in keySelectOptions(row)"
             :key="option.value"
             :value="option.value"
@@ -154,9 +154,9 @@ watch(
               <template #title>{{ option.label }}</template>
               {{ option.label }}
             </NcTooltip>
-          </a-select-option>
+          </NcSelectOption>
         </NcSelect>
-        <a-input
+        <NcInput
           v-else
           v-model:value="row.key"
           class="nc-key-value-key flex-1 w-full min-w-0"
@@ -173,8 +173,8 @@ watch(
           :read-only="disabled"
         />
 
-        <NcButton type="text" size="small" :disabled="disabled" @click="removeRow(index)">
-          <GeneralIcon icon="delete" class="text-nc-content-gray-muted" />
+        <NcButton class="nc-row-action" type="text" size="small" :disabled="disabled" @click="removeRow(index)">
+          <GeneralIcon icon="delete" />
         </NcButton>
       </div>
     </div>
@@ -195,20 +195,6 @@ watch(
 
     .nc-key-value-content {
       @apply flex items-start gap-2 flex-1 min-w-0;
-
-      // Same height and corners as the value field beside it.
-      > .ant-input {
-        @apply !h-[38px] !rounded-lg;
-      }
-
-      > .nc-key-value-key :deep(.ant-select-selector) {
-        @apply !h-[38px] !rounded-lg items-center;
-
-        // Typed search text sits where the chosen key was.
-        .ant-select-selection-search-input {
-          @apply !h-full;
-        }
-      }
     }
   }
 }

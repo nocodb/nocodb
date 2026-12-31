@@ -211,12 +211,13 @@ defineExpose({ sorts, addSort })
 <style scoped lang="scss">
 :deep(.nc-sort-field-select) {
   @apply !w-44;
-  .ant-select-selector {
-    @apply !rounded-none !rounded-l-lg !border-r-0 !border-nc-border-gray-medium !shadow-none !w-44;
 
-    &.ant-select-focused:not(.ant-select-disabled) {
-      @apply !border-r-transparent;
-    }
+  &.ant-select-focused .ant-select-selector {
+    border-right-width: 1px !important;
+  }
+
+  .ant-select-selector {
+    @apply !rounded-none !rounded-l-lg !border-r-0 !shadow-none !w-44;
 
     .field-selection-tooltip-wrapper {
       @apply !max-w-30;
@@ -233,7 +234,7 @@ defineExpose({ sorts, addSort })
 
 :deep(.nc-sort-dir-select) {
   .ant-select-selector {
-    @apply !rounded-none !border-nc-border-gray-medium !shadow-none;
+    @apply !rounded-none !shadow-none;
   }
 }
 

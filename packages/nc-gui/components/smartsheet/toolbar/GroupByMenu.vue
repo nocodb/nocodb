@@ -491,10 +491,7 @@ useGroupByCommands({
             <component :is="iconMap.group" class="h-4 w-4" />
 
             <!-- Group By -->
-            <span
-              v-if="(!isMobileMode || props.keepLabelOnMobile) && !isToolbarIconMode"
-              class="text-capitalize !text-[13px] font-medium"
-            >
+            <span v-if="(!isMobileMode || props.keepLabelOnMobile) && !isToolbarIconMode" class="!text-[13px] font-medium">
               {{ $t('activity.group') }}
             </span>
           </div>
@@ -522,7 +519,7 @@ useGroupByCommands({
         <!-- Group-by list -->
         <div
           v-else-if="_groupBy.length || syncedGroupByEntries.length"
-          class="flex flex-col bg-nc-bg-default overflow-auto nc-group-by-list menu-filter-dropdown xs:nc-w-screen-95 sm:w-100 p-4"
+          class="flex flex-col bg-nc-bg-default overflow-auto nc-group-by-list menu-filter-dropdown xs:w-[95svw] sm:w-100 p-4"
           data-testid="nc-group-by-menu"
         >
           <div class="max-h-100" @click.stop>
@@ -536,7 +533,7 @@ useGroupByCommands({
               <template #item="{ element: group }">
                 <div
                   :key="group.fk_column_id"
-                  class="flex first:mb-0 !mb-1.5 !last:mb-0 items-center gap-2"
+                  class="flex first:mb-0 !mb-1.5 last:!mb-0 items-center gap-2"
                   :class="{
                     'nc-group-by-disabled-row': appInfo.ee && supportsGroupByEnabledToggle && group.enabled === false,
                   }"
@@ -571,7 +568,7 @@ useGroupByCommands({
                       @change="saveGroupBy"
                       @click.stop
                     >
-                      <a-select-option
+                      <NcSelectOption
                         v-for="(option, j) of getSortDirectionOptions(getColumnUidtByID(group.fk_column_id), true)"
                         :key="j"
                         :value="option.value"
@@ -585,7 +582,7 @@ useGroupByCommands({
                             class="text-primary w-4 h-4"
                           />
                         </div>
-                      </a-select-option>
+                      </NcSelectOption>
                     </NcSelect>
 
                     <!--                <NcDropdown :disabled="!isColumnSupportsGroupBySettings(columnByID[group.fk_column_id])" :trigger="['click']">
@@ -599,7 +596,7 @@ useGroupByCommands({
                   </NcButton>
 
                   <template #overlay>
-                    <NcMenu>
+                    <NcMenu variant="small">
                       <NcMenuItem> Hide groups with no records </NcMenuItem>
                       <NcMenuItem> Show groups with no records </NcMenuItem>
                     </NcMenu>
@@ -610,7 +607,7 @@ useGroupByCommands({
                       v-if="appInfo.ee && !hideReorder && !isMobileMode"
                       type="secondary"
                       size="small"
-                      class="nc-group-by-item-reorder-btn !border-l-transparent !rounded-none"
+                      class="nc-row-action nc-group-by-item-reorder-btn !border-l-transparent !rounded-none"
                       :shadow="false"
                       :disabled="isLocked"
                     >
@@ -619,7 +616,7 @@ useGroupByCommands({
                     <NcTooltip placement="top" :title="$t('general.remove')" class="flex-none">
                       <NcButton
                         v-e="['c:group-by:remove']"
-                        class="nc-group-by-item-remove-btn !border-l-transparent !rounded-l-none"
+                        class="nc-row-action nc-group-by-item-remove-btn !border-l-transparent !rounded-l-none"
                         size="small"
                         type="secondary"
                         :shadow="false"
@@ -645,7 +642,7 @@ useGroupByCommands({
           </div>
 
           <!-- Add Sub Group button -->
-          <div v-if="!isPersonalViewNonOwner" class="flex items-center justify-between mt-2 empty:hidden">
+          <div v-if="!isPersonalViewNonOwner" class="flex items-center justify-between -mx-2 mt-2 empty:hidden">
             <NcDropdown
               v-if="
                 availableColumns.length &&
@@ -684,7 +681,7 @@ useGroupByCommands({
               </template>
             </NcDropdown>
 
-            <LazyGeneralCopyFromAnotherViewActionBtn
+            <GeneralCopyFromAnotherViewActionBtn
               v-if="view && !isPublic && !isSharedBase"
               :view="view"
               :default-options="[ViewSettingOverrideOptions.GROUP]"
@@ -729,7 +726,7 @@ useGroupByCommands({
           v-else-if="view && !_groupBy.length && !syncedGroupByEntries.length"
           class="flex items-center justify-end empty:hidden pl-3 pr-2 py-1.5 border-t-1 border-nc-border-gray-medium"
         >
-          <LazyGeneralCopyFromAnotherViewActionBtn
+          <GeneralCopyFromAnotherViewActionBtn
             :view="view"
             :default-options="[ViewSettingOverrideOptions.GROUP]"
             @open="open = false"
@@ -743,13 +740,14 @@ useGroupByCommands({
 <style scoped lang="scss">
 :deep(.nc-group-field-select) {
   @apply !w-36;
+
+  &.ant-select-focused .ant-select-selector {
+    border-right-width: 1px !important;
+  }
+
   // field is the leftmost control of the joined pill — round its left, square its right (joins sort)
   .ant-select-selector {
-    @apply !rounded-l-lg !rounded-r-none !border-r-0 !border-nc-border-gray-medium !shadow-none !w-36;
-
-    &.ant-select-focused:not(.ant-select-disabled) {
-      @apply !border-r-transparent;
-    }
+    @apply !rounded-l-lg !rounded-r-none !border-r-0 !shadow-none !w-36;
 
     .field-selection-tooltip-wrapper {
       @apply !max-w-21;
@@ -766,7 +764,7 @@ useGroupByCommands({
 
 :deep(.nc-group-sort-dir-select) {
   .ant-select-selector {
-    @apply !rounded-none !border-nc-border-gray-medium !shadow-none;
+    @apply !rounded-none !shadow-none;
   }
 }
 

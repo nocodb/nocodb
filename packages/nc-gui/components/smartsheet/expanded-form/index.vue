@@ -2,8 +2,8 @@
 import type { ColumnType, TableType, ViewType } from 'nocodb-sdk'
 import { ExpandedFormMode, PermissionEntity, PermissionKey, ViewTypes } from 'nocodb-sdk'
 import type { Ref } from 'vue'
-import { Drawer } from 'ant-design-vue'
-import NcModal from '../../nc/Modal.vue'
+import NcModal from 'nc-ui/Modal.vue'
+import NcDrawerBase from 'nc-ui/DrawerBase.vue'
 interface Props {
   modelValue?: boolean
   state?: Record<string, any> | null
@@ -60,6 +60,8 @@ const wrapper = ref()
 const { appInfo, isMobileMode, user } = useGlobal()
 
 const { t } = useI18n()
+
+const { showWarningModal } = useNcConfirmModal()
 
 const { rowId, row, state, meta, lastRow: isLastRow, firstRow: isFirstRow, maintainDefaultViewOrder } = toRefs(props)
 
@@ -719,27 +721,31 @@ useActiveKeydownListener(
 
       // Held linked records that failed to create count as unsaved changes too
       if (changedColumns.value.size > 0 || (!isNew.value && hasLtarChanges.value)) {
-        Modal.confirm({
+        showWarningModal({
+          showCancelBtn: true,
+          maskClosable: false,
           title: t('msg.saveChanges'),
           okText: t('general.save'),
           cancelText: t('labels.discard'),
-          onOk: async () => {
+          okCallback: async () => {
             if ((await save()) === false) return
             reloadHook?.trigger(null)
             // Some are still held: stay on this record
             if (hasLtarChanges.value) return
             addNewRow()
           },
-          onCancel: () => {
+          cancelCallback: () => {
             addNewRow()
           },
         })
       } else if (isNew.value) {
-        Modal.confirm({
+        showWarningModal({
+          showCancelBtn: true,
+          maskClosable: false,
           title: t('msg.doYouWantToSaveTheRecord'),
           okText: t('general.save'),
           cancelText: t('labels.discard'),
-          onOk: async () => {
+          okCallback: async () => {
             try {
               await _save(rowState.value)
               reloadHook?.trigger(null)
@@ -750,7 +756,7 @@ useActiveKeydownListener(
               message.error(`${t('msg.error.rowUpdateFailed')}: ${await extractSdkResponseErrorMsg(e)}`)
             }
           },
-          onCancel: () => {
+          cancelCallback: () => {
             addNewRow()
           },
         })
@@ -919,7 +925,7 @@ function onTouchMove(e: TouchEvent) {
 const resetDrawerTransform = () => {
   const drawerContentEl = wrapper.value?.closest('.ant-drawer-content-wrapper')
   if (drawerContentEl) {
-    drawerContentEl.style.transform = 'none'
+    drawerContentEl.style.transform = ''
   }
 }
 
@@ -953,7 +959,7 @@ export default {
 
 <template>
   <component
-    :is="isMobileMode ? Drawer : NcModal"
+    :is="isMobileMode ? NcDrawerBase : NcModal"
     :body-style="{ padding: 0 }"
     :class="{ active: isExpanded }"
     :closable="false"
@@ -971,7 +977,7 @@ export default {
     v-bind="modalProps"
     @update:visible="onIsExpandedUpdate"
   >
-    <div class="h-[85vh] xs:(max-h-full h-full) max-h-215 flex flex-col" data-testid="nc-expanded-form-modal">
+    <div class="h-[85vh] xs:max-h-full xs:h-full max-h-215 flex flex-col" data-testid="nc-expanded-form-modal">
       <div v-if="isMobileMode" class="flex-none h-4 flex items-center justify-center">
         <div
           class="flex-none h-full flex items-center justify-center cursor-pointer"
@@ -984,7 +990,7 @@ export default {
         </div>
       </div>
       <div
-        class="flex gap-2 min-h-7 flex-shrink-0 w-full items-center nc-expanded-form-header p-4 xs:(px-2 py-0 min-h-[48px] flex-wrap) border-b-1 border-nc-border-gray-medium"
+        class="flex gap-2 min-h-7 flex-shrink-0 w-full items-center nc-expanded-form-header p-4 xs:px-2 xs:py-0 xs:min-h-[48px] xs:flex-wrap border-b-1 border-nc-border-gray-medium"
       >
         <!-- Phones: the title drops to its own full-width line below the arrows and actions -->
         <div class="flex gap-2 min-w-0 min-h-8 xs:contents">
@@ -993,7 +999,7 @@ export default {
               <template #title> {{ $t('labels.prevRow') }} {{ renderAltOrOptlKey() }} + ←</template>
               <NcButton
                 :disabled="isFirstRow || isLoading"
-                class="nc-prev-arrow !w-7 !h-7 !text-nc-content-gray-muted !disabled:text-nc-content-brand-hover"
+                class="nc-prev-arrow !w-7 !h-7 !text-nc-content-gray-muted disabled:!text-nc-content-brand-hover"
                 data-testid="nc-expanded-form-prev"
                 :aria-label="$t('labels.prevRow')"
                 type="text"
@@ -1007,7 +1013,7 @@ export default {
               <template #title> {{ $t('labels.nextRow') }} {{ renderAltOrOptlKey() }} + →</template>
               <NcButton
                 :disabled="isLastRow || isLoading"
-                class="nc-next-arrow !w-7 !h-7 !text-nc-content-gray-muted !disabled:text-nc-content-brand-hover"
+                class="nc-next-arrow !w-7 !h-7 !text-nc-content-gray-muted disabled:!text-nc-content-brand-hover"
                 data-testid="nc-expanded-form-next"
                 :aria-label="$t('labels.nextRow')"
                 type="text"
@@ -1018,10 +1024,13 @@ export default {
               </NcButton>
             </NcTooltip>
           </div>
-          <div v-if="isLoading" class="flex items-center xs:(order-last basis-full pb-2)">
-            <a-skeleton-input active class="!h-6 !sm:mr-14 !w-52 !rounded-md !overflow-hidden" size="small" />
+          <div v-if="isLoading" class="flex items-center xs:order-last xs:basis-full xs:pb-2">
+            <NcSkeletonInput active class="!h-6 sm:!mr-14 !w-52 !rounded-md !overflow-hidden" size="small" />
           </div>
-          <div v-else class="flex-1 flex items-center gap-2 xs:(flex-row-reverse justify-end order-last basis-full pb-2) min-w-0">
+          <div
+            v-else
+            class="flex-1 flex items-center gap-2 xs:flex-row-reverse xs:justify-end xs:order-last xs:basis-full xs:pb-2 min-w-0"
+          >
             <!-- Table selector dropdown (template mode) -->
             <NcListTableSelector
               v-if="templateMode && !props.showNextPrevIcons && activeMeta?.base_id"
@@ -1104,7 +1113,7 @@ export default {
           >
             <GeneralIcon
               :icon="mobileDiscussionMode ? 'menu' : 'ncMessageSquare1Outline'"
-              class="text-md text-nc-content-inverted-secondary"
+              class="text-nc-content-inverted-secondary"
             />
           </NcButton>
           <NcTooltip v-if="conflictingColumns.length" placement="bottom">
@@ -1167,7 +1176,7 @@ export default {
             size="xsmall"
             @click="onClose()"
           >
-            <GeneralIcon class="text-md text-nc-content-inverted-secondary h-4 w-4" icon="close" />
+            <GeneralIcon class="text-nc-content-inverted-secondary h-4 w-4" icon="close" />
           </NcButton>
         </div>
       </div>
@@ -1262,7 +1271,7 @@ export default {
 }
 
 .nc-expanded-cell-header {
-  @apply w-full text-nc-content-gray-muted !font-weight-500 xs:(text-nc-content-gray-subtle2 mb-2 !text-small) pr-3;
+  @apply !w-full !text-nc-content-gray-muted !font-normal xs:text-nc-content-gray-subtle2 xs:mb-2 xs:!text-small !pr-3;
   font-size: 13px !important;
 
   svg.nc-cell-icon,
@@ -1283,7 +1292,7 @@ export default {
 
 .nc-expanded-cell-header > :first-child {
   font-size: 13px !important;
-  @apply pl-2 xs:(pl-0 -ml-0.5);
+  @apply pl-2 xs:pl-0 xs:-ml-0.5;
 }
 
 .nc-expanded-cell-header:not(.nc-cell-expanded-form-header) > :first-child {

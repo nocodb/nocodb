@@ -199,7 +199,7 @@ const teamInitials = computed(() => {
       v-else-if="teamInitials"
       class="font-semibold"
       :class="{
-        '!text-md': size === 'base',
+        '!text-xs': size === 'base',
         '!text-3xl': size === 'large',
         '!text-4xl': size === 'xlarge',
         'text-white': isColorDark(getColor(backgroundColor)),

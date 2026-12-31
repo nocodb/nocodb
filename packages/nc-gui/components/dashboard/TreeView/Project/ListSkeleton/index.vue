@@ -3,13 +3,13 @@
     <div class="w-full">
       <DashboardSidebarHeaderWrapper>
         <div class="flex-1 flex">
-          <a-skeleton-input active class="flex-1 children:rounded-md h-7" />
+          <NcSkeletonInput active class="flex-1 *:rounded-md h-7" />
         </div>
       </DashboardSidebarHeaderWrapper>
 
       <div class="nc-project-home-section !px-2">
         <div class="h-11 flex items-center">
-          <a-skeleton-input active size="small" class="flex-1 children:rounded-md h-7" />
+          <NcSkeletonInput active size="small" class="flex-1 *:rounded-md h-7" />
         </div>
       </div>
 

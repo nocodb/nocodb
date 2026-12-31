@@ -314,14 +314,14 @@ watch(
             {{ base.title }}
           </NcTooltip>
           <!-- Names what this modal is, after the base it belongs to. -->
-          <span class="flex-none text-body text-nc-content-gray-muted">: {{ $t('labels.settings') }}</span>
+          <span class="flex-none xs:hidden text-body text-nc-content-gray-muted">/ {{ $t('labels.settings') }}</span>
         </div>
 
         <!-- Centred on the band, not between its neighbours: the base's name is as
              long as it is, and the tabs should not drift with it. -->
         <div
           v-if="concerns.length > 1"
-          class="nc-base-settings-concerns absolute left-1/2 -translate-x-1/2 flex items-center gap-0.5 p-1 rounded-lg bg-nc-bg-gray-medium dark:ring-1 dark:ring-white/8"
+          class="nc-base-settings-concerns absolute left-1/2 -translate-x-1/2 xs:static xs:translate-x-0 flex items-center gap-0.5 p-1 rounded-lg bg-nc-bg-gray-medium dark:ring-1 dark:ring-white/8"
           role="tablist"
           :aria-label="$t('labels.baseNav.concernTabs')"
         >
@@ -335,21 +335,21 @@ watch(
             class="flex items-center gap-1.5 h-8 px-3 rounded-md text-bodyDefaultSm whitespace-nowrap transition-colors outline-none cursor-pointer focus-visible:shadow-focus"
             :class="
               activeConcern === concern.key
-                ? 'bg-nc-bg-default dark:bg-white/12 text-nc-content-brand font-semibold shadow-sm dark:shadow-none dark:ring-1 dark:ring-white/10'
+                ? 'bg-nc-bg-default text-nc-content-brand font-semibold shadow-sm dark:shadow-none dark:ring-1 dark:ring-white/10'
                 : 'text-nc-content-gray-subtle hover:text-nc-content-gray-emphasis hover:bg-nc-bg-default/60 dark:hover:bg-white/6'
             "
             :data-testid="`nc-base-settings-concern-${concern.key}`"
             @mousedown.prevent
             @click="goToConcern(concern.key)"
           >
-            <GeneralIcon :icon="concern.icon" class="w-4 h-4 flex-none" aria-hidden="true" />
+            <GeneralIcon :icon="concern.icon" class="w-4 h-4 flex-none xs:!hidden" aria-hidden="true" />
             {{ concern.label }}
-            <span v-if="concern.count" class="text-nc-content-gray-muted font-weight-400">({{ concern.count }})</span>
+            <span v-if="concern.count" class="text-nc-content-gray-muted font-normal">({{ concern.count }})</span>
           </button>
         </div>
 
         <!-- Keeps the title in the left half, clear of the centred tabs; without tabs the title takes the row. -->
-        <div v-if="!base || concerns.length > 1" class="flex-1" />
+        <div v-if="!base || concerns.length > 1" class="flex-1 xs:hidden" />
 
         <NcButton
           type="text"
@@ -388,7 +388,7 @@ watch(
             :title="meta.title"
             :description="meta?.description"
             :docs-href="meta?.docsHref"
-            :no-close-inset="isMobileMode"
+            no-close-inset
           />
 
           <div v-if="!isPaneAllowed" class="flex-1 min-h-0 flex items-center justify-center">

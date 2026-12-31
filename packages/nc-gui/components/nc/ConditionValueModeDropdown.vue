@@ -55,12 +55,12 @@ function selectMode(value: 'static' | 'dynamic', modeDisabled: boolean) {
     placement="bottomRight"
     overlay-class-name="nc-dropdown-condition-value-mode"
   >
-    <NcButton type="text" size="small" data-testid="nc-condition-value-mode-btn">
-      <GeneralIcon icon="settings" class="w-4 h-4" />
+    <NcButton class="nc-row-action" type="text" size="small" data-testid="nc-condition-value-mode-btn">
+      <GeneralIcon icon="settings" />
     </NcButton>
 
     <template #overlay>
-      <div class="flex flex-col gap-0.5 p-1.5 w-70">
+      <div class="flex flex-col p-1.5 w-70">
         <div
           v-for="mode in modes"
           :key="mode.value"
@@ -69,11 +69,11 @@ function selectMode(value: 'static' | 'dynamic', modeDisabled: boolean) {
           :data-testid="`nc-condition-value-mode-${mode.value}`"
           @click="selectMode(mode.value, mode.disabled)"
         >
-          <div class="flex items-center justify-between gap-2 w-full text-nc-content-gray">
+          <div class="flex items-center justify-between gap-2 w-full text-small leading-5 font-row text-nc-content-gray">
             <span class="truncate">{{ mode.title }}</span>
             <GeneralIcon v-if="modelValue === mode.value" icon="check" class="flex-none w-4 h-4 text-primary" />
           </div>
-          <div class="text-xs text-nc-content-gray-disabled">{{ mode.description }}</div>
+          <div class="text-xs text-nc-content-gray-muted">{{ mode.description }}</div>
         </div>
       </div>
     </template>

@@ -152,7 +152,7 @@ watch(vVisible, (visible) => {
       data-testid="nc-report-abuse-modal"
     >
       <div class="flex items-center justify-between gap-2">
-        <div class="text-base font-bold text-nc-content-gray-emphasis">{{ $t('labels.reportAbuse') }}</div>
+        <div class="text-subHeading2 text-nc-content-gray-emphasis">{{ $t('labels.reportAbuse') }}</div>
         <NcButton v-if="!inline" type="text" size="small" @click="vVisible = false">
           <GeneralIcon icon="close" />
         </NcButton>
@@ -177,9 +177,9 @@ watch(vVisible, (visible) => {
           {{ $t(`msg.info.abuseReport.${isEmail ? 'emailDescription' : 'description'}`, { productName }) }}
         </div>
 
-        <a-form ref="formRef" :model="form" :rules="rules" layout="vertical" class="nc-report-abuse-form" no-style>
-          <a-form-item :label="$t('labels.abuseReport.yourName')" name="name">
-            <a-input
+        <NcForm ref="formRef" :model="form" :rules="rules" layout="vertical" class="nc-report-abuse-form" no-style>
+          <NcFormItem :label="$t('labels.abuseReport.yourName')" name="name">
+            <NcInput
               ref="nameInputRef"
               v-model:value="form.name"
               class="nc-input-sm nc-input-shadow"
@@ -187,10 +187,10 @@ watch(vVisible, (visible) => {
               autocomplete="name"
               data-testid="nc-report-abuse-name"
             />
-          </a-form-item>
+          </NcFormItem>
 
-          <a-form-item :label="$t('labels.abuseReport.yourEmail')" name="email">
-            <a-input
+          <NcFormItem :label="$t('labels.abuseReport.yourEmail')" name="email">
+            <NcInput
               v-model:value="form.email"
               class="nc-input-sm nc-input-shadow"
               type="email"
@@ -198,9 +198,9 @@ watch(vVisible, (visible) => {
               autocomplete="email"
               data-testid="nc-report-abuse-email"
             />
-          </a-form-item>
+          </NcFormItem>
 
-          <a-form-item :label="$t('labels.abuseReport.reason')" name="reason">
+          <NcFormItem :label="$t('labels.abuseReport.reason')" name="reason">
             <NcSelect
               v-model:value="form.reason"
               :placeholder="$t('labels.abuseReport.reasonPlaceholder')"
@@ -208,10 +208,10 @@ watch(vVisible, (visible) => {
               class="nc-select-shadow"
               data-testid="nc-report-abuse-reason"
             />
-          </a-form-item>
+          </NcFormItem>
 
-          <a-form-item :label="$t(`labels.abuseReport.${isEmail ? 'emailDetails' : 'details'}`)" name="description">
-            <a-textarea
+          <NcFormItem :label="$t(`labels.abuseReport.${isEmail ? 'emailDetails' : 'details'}`)" name="description">
+            <NcTextarea
               v-model:value="form.description"
               class="!rounded-lg !text-sm nc-input-shadow nc-scrollbar-thin"
               :auto-size="{ minRows: 5, maxRows: 10 }"
@@ -220,7 +220,7 @@ watch(vVisible, (visible) => {
               show-count
               data-testid="nc-report-abuse-details"
             />
-          </a-form-item>
+          </NcFormItem>
 
           <input
             v-model="form.website"
@@ -231,7 +231,7 @@ watch(vVisible, (visible) => {
             autocomplete="off"
             aria-hidden="true"
           />
-        </a-form>
+        </NcForm>
 
         <NcAlert v-if="submitError" type="error" :description="submitError" data-testid="nc-report-abuse-error" />
 
@@ -255,7 +255,7 @@ watch(vVisible, (visible) => {
   }
 
   :deep(.ant-form-item-label > label) {
-    @apply text-sm text-nc-content-gray;
+    @apply text-sm text-nc-content-gray-subtle;
   }
 }
 

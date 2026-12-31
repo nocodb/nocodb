@@ -118,13 +118,12 @@ const handleDuplicateExtension = async (id: string, open = false) => {
         'mr-1': !isFullscreen,
       }"
     >
-      <a-input
+      <NcInput
         ref="titleInput"
         v-model:value="tempTitle"
         type="text"
         class="!h-8 !px-1 !py-1 !-ml-1 !rounded-lg extension-title"
         :class="{
-          'w-4/5': !isFullscreen,
           '!text-lg !font-semibold max-w-[420px]': isFullscreen,
         }"
         @click.stop
@@ -132,7 +131,7 @@ const handleDuplicateExtension = async (id: string, open = false) => {
         @keyup.esc="updateExtensionTitle"
         @blur="updateExtensionTitle"
       >
-      </a-input>
+      </NcInput>
     </div>
 
     <template v-else>
@@ -211,7 +210,7 @@ const handleDuplicateExtension = async (id: string, open = false) => {
   }
 
   .extension-title {
-    @apply font-weight-600;
+    @apply font-medium;
   }
 }
 </style>

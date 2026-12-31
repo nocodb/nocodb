@@ -1,5 +1,8 @@
+import { Logger } from '@nestjs/common';
 import twilio from 'twilio';
 import type { IWebhookNotificationAdapter } from '~/types/nc-plugin';
+
+const logger = new Logger('Twilio');
 
 export default class Twilio implements IWebhookNotificationAdapter {
   private input: any;
@@ -22,7 +25,10 @@ export default class Twilio implements IWebhookNotificationAdapter {
           to: num,
         });
       } catch (e) {
-        console.log(e);
+        // the error object carries the request config, secrets included
+        logger.warn(
+          `Twilio notification failed: ${e?.message} ${e?.code ?? ''}`,
+        );
         throw e;
       }
     }

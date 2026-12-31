@@ -247,6 +247,16 @@ export class PublicDatasController {
 
     if (!view) NcError.viewNotFound(sharedViewUuid);
 
+    // Before the column check, so a caller without the password learns nothing.
+    if (
+      !(await View.verifySharePassword(
+        view,
+        req.headers?.['xc-password'] as string,
+      ))
+    ) {
+      NcError.invalidSharedViewPassword();
+    }
+
     await view.getColumns();
 
     const isColumnVisible = view.columns.some(

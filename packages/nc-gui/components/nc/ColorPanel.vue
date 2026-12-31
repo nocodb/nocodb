@@ -256,7 +256,7 @@ watch(() => props.modelValue, syncFromValue, { immediate: true })
   padding: 0 12px;
   border-radius: 13px;
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .nc-color-panel-hex-field {
@@ -276,7 +276,7 @@ watch(() => props.modelValue, syncFromValue, { immediate: true })
 
 .nc-color-panel-label {
   font-size: 11px;
-  font-weight: 600;
+  font-weight: 500;
   color: var(--nc-content-gray-muted);
 }
 

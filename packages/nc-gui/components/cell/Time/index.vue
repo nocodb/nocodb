@@ -90,6 +90,14 @@ const localState = computed({
 
 const savingValue = ref()
 
+// Cleared from outside: the same value can be entered again
+watch(
+  () => modelValue,
+  (value) => {
+    if (!value) savingValue.value = null
+  },
+)
+
 function saveChanges(val?: dayjs.Dayjs) {
   if (!val) {
     if (savingValue.value === val && !ncIsUndefined(val)) {
@@ -123,7 +131,7 @@ watchEffect(() => {
   }
 })
 
-const handleUpdateValue = (e: Event, save = false) => {
+const handleUpdateValue = (e: Pick<Event, 'target'>, save = false) => {
   let targetValue = (e.target as HTMLInputElement).value
 
   isTypedInvalid.value = false
@@ -159,12 +167,16 @@ const randomClass = `picker_${Math.floor(Math.random() * 99999)}`
 
 onClickOutside(datePickerRef, (e) => {
   if ((e.target as HTMLElement)?.closest(`.${randomClass}, .nc-${randomClass}`)) return
+  saveTyped()
   datePickerRef.value?.blur?.()
   open.value = false
 })
 
+const cellValue = computed(() => localState.value?.format(parseProp(column.value.meta).is12hrFormat ? 'hh:mm A' : 'HH:mm') ?? '')
+
 const onBlur = (e) => {
-  handleUpdateValue(e, true)
+  // The text has no seconds, so saving it unchanged would drop them
+  if ((e.target as HTMLInputElement).value !== cellValue.value) handleUpdateValue(e, true)
 
   if (
     (e?.relatedTarget as HTMLElement)?.closest(`.${randomClass}, .nc-${randomClass}`) ||
@@ -191,6 +203,7 @@ watch(
         if ((e?.target as HTMLElement)?.closest(`.nc-${randomClass}`)) {
           return
         }
+        saveTyped()
         open.value = false
       })
     } else {
@@ -233,6 +246,21 @@ const clickHandler = () => {
   open.value = active.value || editable.value
 }
 
+/** Closing redraws the input with the stored value, so typed text is saved before that. */
+function saveTyped() {
+  const input = datePickerRef.value
+  if (!input?.value || input.value === cellValue.value) return
+  handleUpdateValue({ target: input }, true)
+}
+
+onBeforeUnmount(saveTyped)
+
+/** Escape drops what was typed; blur and unmount would save it otherwise. */
+function cancelTyping(e: KeyboardEvent) {
+  ;(e.target as HTMLInputElement).value = cellValue.value
+  tempDate.value = localState.value
+}
+
 const handleKeydown = (e: KeyboardEvent, _open?: boolean) => {
   if (e.key !== 'Enter') {
     e.stopPropagation()
@@ -263,6 +291,10 @@ const handleKeydown = (e: KeyboardEvent, _open?: boolean) => {
       return
 
     case 'Tab':
+      // Closing re-renders the input with the stored value before blur runs, so commit typed text here
+      if ((e.target as HTMLInputElement).value !== cellValue.value) {
+        handleUpdateValue(e, true)
+      }
       open.value = false
       if (isGrid.value && !isExpandedForm.value && !isEditColumn.value) {
         editable.value = false
@@ -271,6 +303,7 @@ const handleKeydown = (e: KeyboardEvent, _open?: boolean) => {
 
       return
     case 'Escape':
+      cancelTyping(e)
       if (_open) {
         open.value = false
 
@@ -341,8 +374,6 @@ function handleSelectTime(value?: dayjs.Dayjs) {
 
   open.value = false
 }
-
-const cellValue = computed(() => localState.value?.format(parseProp(column.value.meta).is12hrFormat ? 'hh:mm A' : 'HH:mm') ?? '')
 </script>
 
 <template>
@@ -366,7 +397,7 @@ const cellValue = computed(() => localState.value?.format(parseProp(column.value
         type="text"
         :value="cellValue"
         :placeholder="placeholder"
-        class="nc-time-input border-none outline-none !text-current bg-transparent !focus:(border-none outline-none ring-transparent)"
+        class="nc-time-input border-none outline-none !text-current bg-transparent focus:!border-none focus:!outline-none focus:!ring-transparent"
         :readonly="readOnly"
         @blur="onBlur"
         @focus="onFocus"
@@ -383,7 +414,7 @@ const cellValue = computed(() => localState.value?.format(parseProp(column.value
       <GeneralIcon
         v-if="localState && !readOnly"
         icon="closeCircle"
-        class="nc-clear-time-icon nc-action-icon absolute right-0 top-[50%] transform -translate-y-1/2 invisible cursor-pointer"
+        class="nc-clear-time-icon nc-action-icon absolute right-0 rtl:right-auto rtl:left-0 top-[50%] transform -translate-y-1/2 invisible cursor-pointer"
         @click.stop="handleSelectTime()"
       />
     </div>

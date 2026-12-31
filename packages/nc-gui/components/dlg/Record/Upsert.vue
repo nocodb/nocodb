@@ -65,7 +65,7 @@ const close = () => {
     size="small"
     @keydown.esc="dialogShow = false"
   >
-    <div class="flex justify-between w-full text-base font-semibold mb-2 text-nc-content-gray-emphasis items-center">
+    <div class="text-subHeading2 flex justify-between w-full mb-2 text-nc-content-gray-emphasis items-center">
       {{ 'Do you want to expand this table ?' }}
     </div>
     <div data-testid="nc-expand-upsert-modal" class="flex flex-col">
@@ -85,25 +85,25 @@ const close = () => {
         </template>
       </div>
 
-      <a-radio-group v-if="(newRows ?? 0) > 0" v-model:value="expand">
+      <NcRadioGroup v-if="(newRows ?? 0) > 0" v-model:value="expand">
         <PermissionsTooltip :entity="PermissionEntity.TABLE" :entity-id="meta?.id" :permission="PermissionKey.TABLE_RECORD_ADD">
-          <a-radio
+          <NcRadio
             data-testid="nc-table-expand-yes"
             :style="{
               display: 'flex',
-              height: '30px',
+              minHeight: '30px',
               lineHeight: '30px',
             }"
             :value="true"
             :disabled="!isAddingEmptyRowPermitted"
           >
-            <div class="nc-content-gray">
+            <div class="nc-content-gray leading-5">
               <span class="font-semibold"> {{ $t('title.expand') }} </span>
               table to accommodate all pasted cells
             </div>
-          </a-radio>
+          </NcRadio>
         </PermissionsTooltip>
-        <a-radio
+        <NcRadio
           data-testid="nc-table-expand-no"
           :style="{
             display: 'flex',
@@ -115,8 +115,8 @@ const close = () => {
             <span class="font-semibold"> {{ $t('labels.dontExpand') }} </span>
             the table. Values beyond the table's current size will be skipped.
           </div>
-        </a-radio>
-      </a-radio-group>
+        </NcRadio>
+      </NcRadioGroup>
     </div>
     <div class="flex flex-row mt-5 justify-end gap-x-2">
       <div class="flex gap-2 items-center">

@@ -329,8 +329,8 @@ onMounted(() => {
         {{ conditions.length > 0 ? `${conditions.length} condition${conditions.length !== 1 ? 's' : ''}` : 'No conditions' }}
       </div>
       <GeneralIcon
-        icon="ncChevronDown"
-        class="flex-none w-4 h-4"
+        icon="arrowDown"
+        class="flex-none w-3.5 h-3.5"
         :class="{
           'text-nc-content-brand': conditions.length > 0,
           'text-nc-content-gray-muted': conditions.length === 0,
@@ -369,7 +369,7 @@ onMounted(() => {
                     dropdown-class-name="nc-dropdown-filter-logical-op"
                     @update:value="combinator = $event"
                   >
-                    <a-select-option value="and">
+                    <NcSelectOption value="and">
                       <div class="flex items-center justify-between gap-2">
                         <span class="capitalize">{{ $t('general.and') }}</span>
                         <GeneralIcon
@@ -379,8 +379,8 @@ onMounted(() => {
                           class="text-primary w-4 h-4"
                         />
                       </div>
-                    </a-select-option>
-                    <a-select-option value="or">
+                    </NcSelectOption>
+                    <NcSelectOption value="or">
                       <div class="flex items-center justify-between gap-2">
                         <span class="capitalize">{{ $t('general.or') }}</span>
                         <GeneralIcon
@@ -390,7 +390,7 @@ onMounted(() => {
                           class="text-primary w-4 h-4"
                         />
                       </div>
-                    </a-select-option>
+                    </NcSelectOption>
                   </NcSelect>
 
                   <!-- Field Input -->
@@ -417,7 +417,7 @@ onMounted(() => {
                         :filter-option="(input: string, option: any) => option.label?.toLowerCase()?.includes(input.toLowerCase())"
                         @update:value="updateCondition(index, 'leftValue', $event || '')"
                       >
-                        <a-select-option v-for="opt in propertyOptions" :key="opt.value" :value="opt.value">
+                        <NcSelectOption v-for="opt in propertyOptions" :key="opt.value" :value="opt.value">
                           <div class="flex items-center justify-between gap-2">
                             <span class="truncate">{{ opt.label }}</span>
                             <GeneralIcon
@@ -427,7 +427,7 @@ onMounted(() => {
                               class="text-primary w-4 h-4 flex-shrink-0"
                             />
                           </div>
-                        </a-select-option>
+                        </NcSelectOption>
                       </NcSelect>
                     </template>
 
@@ -462,7 +462,7 @@ onMounted(() => {
                     :value="`${condition.operator.type}:${condition.operator.operation}`"
                     :options="operatorOptions"
                     :disabled="disabled"
-                    class="nc-filter-comparison-op !min-w-26.75"
+                    class="nc-filter-comparison-op !min-w-34"
                     dropdown-class-name="nc-dropdown-filter-comp-op"
                     @update:value="updateCondition(index, 'operator', $event)"
                   />
@@ -489,7 +489,7 @@ onMounted(() => {
                     v-if="!disabled"
                     type="text"
                     size="small"
-                    class="nc-filter-item-remove-btn self-center"
+                    class="nc-row-action nc-filter-item-remove-btn self-center"
                     @click="removeCondition(index)"
                   >
                     <GeneralIcon icon="deleteListItem" />
@@ -542,7 +542,7 @@ onMounted(() => {
 }
 
 .nc-filter-wrapper {
-  @apply bg-nc-bg-default !rounded-lg border-1px border-nc-border-gray-medium w-full items-center;
+  @apply bg-nc-bg-default !rounded-lg border-[1px] border-nc-border-gray-medium w-full items-center;
 
   & > *,
   .nc-filter-field-input {
@@ -564,7 +564,7 @@ onMounted(() => {
     @apply relative;
     &::after {
       content: '';
-      @apply absolute h-full w-1px bg-nc-border-gray-medium -left-1px top-0;
+      @apply absolute h-full w-[1px] bg-nc-border-gray-medium -left-[1px] top-0;
     }
   }
 
@@ -628,7 +628,7 @@ onMounted(() => {
 
 .nc-filter-field-input {
   .nc-property-mode-toggle {
-    @apply flex-shrink-0 !border-r-1;
+    @apply !flex-shrink-0 !border-r-1;
   }
 
   :deep(.nc-select),

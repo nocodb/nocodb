@@ -1,11 +1,3 @@
-@use './ant-design-components/ant-radio.scss' as *;
-@use './ant-design-components/ant-alert.scss' as *;
-@use './ant-design-components/ant-input-number.scss' as *;
-@use './ant-design-components/ant-input-text.scss' as *;
-@use './ant-design-components/ant-select.scss' as *;
-@use './ant-design-components/ant-date-picker.scss' as *;
-// @use './ant-design-components/ant-form.scss' as *;
-
 /* Disable ALL transitions & animations while theme switching */
 html.theme-transition-off *,
 html.theme-transition-off *::before,
@@ -22,20 +14,14 @@ body {
   @apply !bg-nc-bg-default;
 }
 
-/* dark: a 10%-black shadow (utility `shadow-lg`) is invisible on a dark surface — overlays
-   need a much heavier one to read as lifted. Light mode keeps the utility's shadow. */
-[theme='dark'] {
-  .ant-dropdown,
-  .ant-popover-inner,
-  .ant-select-dropdown,
-  .ant-picker-dropdown {
-    box-shadow: 0 10px 28px -6px rgba(0, 0, 0, 0.7), 0 4px 10px -4px rgba(0, 0, 0, 0.5) !important;
-  }
-}
-
 // Dropdown — overlays sit on the elevated surface (lighter than content in dark)
 .ant-dropdown {
-  @apply !bg-nc-bg-elevated text-nc-content-gray;
+  @apply !bg-nc-bg-elevated !text-nc-content-gray;
+}
+
+// The overlay content draws its own box
+.ant-dropdown.nc-dropdown-no-surface {
+  @apply !border-0 !shadow-none !bg-transparent;
 }
 
 .ant-tabs-dropdown-menu {
@@ -67,7 +53,7 @@ body {
 
   .ant-dropdown-menu-item {
     &:not(.ant-dropdown-menu-item-disabled) {
-      @apply hover:text-nc-content-gray-extreme text-nc-content-gray-subtle;
+      @apply hover:text-nc-content-gray-extreme text-nc-content-gray;
     }
   }
 }
@@ -92,7 +78,7 @@ body {
 .ant-dropdown-menu-item,
 .ant-dropdown-menu-submenu-title {
   &:not(.ant-dropdown-menu-item-disabled):not(.dropdown-menu-submenu-title-disabled) {
-    color: rgba(var(--rgb-base), 0.85);
+    color: var(--nc-content-gray);
 
     &:hover {
       @apply bg-nc-bg-gray-light;
@@ -106,7 +92,7 @@ body {
 }
 
 .ant-select-clear {
-  @apply rounded-full flex children:flex-none;
+  @apply rounded-full flex *:flex-none;
   color: rgba(var(--rgb-base), 0.25);
   background: var(--nc-bg-default);
 }
@@ -115,19 +101,14 @@ body {
   color: rgba(var(--rgb-base), 0.45);
 }
 
-.ant-select:not(.ant-select-customize-input) .ant-select-selector {
-  @apply border-nc-border-gray-medium;
-}
-
 .ant-form,
 .ant-form-item,
 .ant-radio-wrapper,
 .ant-radio-group,
 .ant-list-item {
-  color: rgba(var(--rgb-base), 0.85);
+  color: var(--nc-content-gray);
 }
 
-.ant-list-empty-text,
 .ant-radio-disabled + span {
   @apply text-nc-content-gray-muted;
 }
@@ -138,8 +119,7 @@ body {
 .ant-tabs-tab-remove:active,
 .ant-tabs-tab-remove:focus,
 .ant-tabs-tab.ant-tabs-tab-active .ant-tabs-tab-btn {
-  --un-bg-opacity: 1;
-  color: rgba(var(--rgb-color-brand-500), var(--un-bg-opacity));
+  color: rgb(var(--rgb-color-brand-500));
 }
 
 .ant-tabs-ink-bar {
@@ -147,15 +127,19 @@ body {
 }
 
 .ant-progress-text {
-  color: rgba(var(--rgb-base), 0.85);
+  color: var(--nc-content-gray);
 }
 
 .ant-form-item {
   &.nc-force-layout-vertical {
     @apply !flex-col;
 
+    & > .ant-form-item-control {
+      flex: auto;
+    }
+
     & > .ant-form-item-label {
-      @apply pb-2 text-left;
+      @apply pb-2 text-start;
 
       &::after {
         @apply hidden;
@@ -177,26 +161,14 @@ body {
       @apply pb-0 items-center;
 
       &::after {
-        @apply content-[':'] !mr-2 !ml-0.5 relative top-[0.5px];
+        @apply !content-[':'] !mr-2 !ml-0.5 !relative !top-[0.5px];
       }
     }
   }
 }
 
-// Fix: Ant Design overrides vertical form layout at max-width 575px with flex-wrap: wrap,
-// flex: 0 0 100%, and label padding — which breaks flex-direction: column.
-// Re-enforce vertical layout on small screens.
-@media (max-width: 575px) {
-  .ant-form-vertical .ant-form-item {
-    flex-direction: column;
-    flex-wrap: nowrap;
-  }
-
-  .ant-form-vertical.ant-form .ant-form-item .ant-form-item-label,
-  .ant-form-vertical.ant-form .ant-form-item .ant-form-item-control {
-    flex: unset;
-    max-width: unset;
-  }
+.ant-modal .ant-form-item-label > label {
+  @apply text-nc-content-gray-subtle;
 }
 
 // Dark theme specific style
@@ -228,14 +200,19 @@ body {
     &:not(.ant-select-selection-search-input) {
       @apply placeholder-nc-content-gray-disabled;
 
-      &:not(:disabled):not(:-webkit-autofill) {
-        @apply !bg-transparent text-nc-content-gray;
+      &:not(:disabled):not(:-webkit-autofill):where(:not(.ant-input-affix-wrapper-disabled, .ant-input-number-disabled)) {
+        @apply !bg-transparent;
+
+        /* The record name stays blue while it is edited */
+        &:not(:where(.nc-display-value-cell *)) {
+          @apply !text-nc-content-gray;
+        }
       }
     }
   }
 
   .ant-input-affix-wrapper {
-    &:not(:focus):not(:active):not(.ant-input-affix-wrapper-focused) {
+    &:not(:focus):not(:active):not(.ant-input-affix-wrapper-focused):where(:not([class*='status-error'])) {
       @apply border-nc-border-gray-medium;
     }
 
@@ -249,56 +226,6 @@ body {
     @apply border-nc-border-gray-light;
   }
 
-  .ant-empty-normal {
-    @apply text-nc-content-inverted-secondary;
-  }
-
-  .ant-empty {
-    .ant-empty-img-simple {
-      /* Ellipse shadow */
-      .ant-empty-img-simple-ellipse {
-        fill: #262626 !important;
-      }
-
-      /* Outline stroke */
-      .ant-empty-img-simple-g {
-        stroke: #4d4d4d !important;
-      }
-
-      /* Inner shape fill */
-      .ant-empty-img-simple-path {
-        fill: #1f1f1f !important;
-      }
-    }
-
-    .ant-empty-img-default {
-      .ant-empty-img-default-ellipse {
-        fill: #fff;
-        fill-opacity: 0.08;
-      }
-
-      .ant-empty-img-default-path-1 {
-        fill: #262626;
-      }
-
-      .ant-empty-img-default-path-3 {
-        fill: #595959;
-      }
-
-      .ant-empty-img-default-path-4 {
-        fill: #434343;
-      }
-
-      .ant-empty-img-default-path-5 {
-        fill: #595959;
-      }
-
-      .ant-empty-img-default-g {
-        fill: #434343;
-      }
-    }
-  }
-
   // Dropdown Menu
   .ant-dropdown-menu.ant-dropdown-menu-root,
   .ant-dropdown-menu.ant-dropdown-menu-sub {
@@ -308,7 +235,7 @@ body {
       }
 
       &:not(.ant-dropdown-menu-item-disabled) {
-        @apply hover:(bg-nc-bg-gray-light text-nc-content-gray-extreme) text-nc-content-gray;
+        @apply hover:bg-nc-bg-gray-light hover:text-nc-content-gray-extreme text-nc-content-gray;
 
         .ant-dropdown-menu-submenu-title {
           @apply hover:bg-nc-bg-gray-light;
@@ -323,7 +250,7 @@ body {
       }
 
       &:not(.ant-tabs-dropdown-menu-item-disabled) {
-        @apply hover:(bg-nc-bg-gray-light text-nc-content-gray-extreme) text-nc-content-gray;
+        @apply hover:bg-nc-bg-gray-light hover:text-nc-content-gray-extreme text-nc-content-gray;
 
         .ant-dropdown-menu-submenu-title {
           @apply hover:bg-nc-bg-gray-light;
@@ -336,7 +263,7 @@ body {
     @apply bg-nc-bg-default text-nc-content-gray;
 
     &:not(.ant-menu-item-disabled) {
-      @apply hover:(text-nc-content-gray-extreme);
+      @apply hover:text-nc-content-gray-extreme;
     }
   }
 
@@ -353,7 +280,7 @@ body {
   }
 
   // Form item label
-  .ant-form-item-label > label {
+  :where(.ant-form-item-label) > label {
     @apply text-nc-content-gray;
   }
 
@@ -362,31 +289,13 @@ body {
     @apply border-1 border-solid border-nc-border-gray-medium;
   }
 
-  // Ant design Breadcrumb
-  .ant-breadcrumb {
-    color: rgba(var(--rgb-base), 0.85);
-
-    a {
-      color: rgba(var(--rgb-base), 0.45);
-    }
-
-    .ant-breadcrumb-separator {
-      color: rgba(var(--rgb-base), 0.45);
-    }
-
-    & > span:last-child,
-    & > span:last-child a {
-      color: rgba(var(--rgb-base), 0.85);
-    }
-  }
-
   // Sidebar
   .nc-home-create-new-btn,
   .nc-sidebar-item-dark {
-    @apply !hover:bg-nc-bg-gray-medium;
+    @apply hover:!bg-nc-bg-gray-medium;
 
     &.active {
-      @apply !bg-nc-bg-gray-medium !hover:bg-nc-bg-gray-medium;
+      @apply !bg-nc-bg-gray-medium hover:!bg-nc-bg-gray-medium;
     }
   }
 
@@ -402,19 +311,5 @@ body {
 
   .zendesk-icon-path {
     fill: #4fd1c5;
-  }
-}
-
-/* Menus and selects open and close instantly — ant's 0.2s slide costs ~200ms each way.
-   Clearing `transitionName` instead sends ant down its `css: false` branch. */
-.ant-dropdown,
-.ant-select-dropdown {
-  &.ant-slide-up-enter,
-  &.ant-slide-up-appear,
-  &.ant-slide-up-leave,
-  &.ant-slide-down-enter,
-  &.ant-slide-down-appear,
-  &.ant-slide-down-leave {
-    animation-duration: 0s !important;
   }
 }

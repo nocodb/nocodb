@@ -9,9 +9,7 @@ const props = withDefaults(
 
 const stageRef = ref<HTMLElement>()
 
-function getPopupContainer() {
-  return stageRef.value ?? document.body
-}
+provide(PopupContainerInj, stageRef)
 
 function isPopupOpen() {
   const popups = stageRef.value?.querySelectorAll<HTMLElement>('.ant-dropdown, .ant-popover') ?? []
@@ -33,7 +31,7 @@ async function open() {
   stageRef.value?.querySelector<HTMLElement>(props.openSelector)?.click()
 }
 
-// ant flips popups that overflow the viewport, so wait for the stage to reach the upper half
+// Popups flip when they overflow the viewport, so wait for the stage to reach the upper half
 useIntersectionObserver(
   stageRef,
   ([entry], observer) => {
@@ -48,9 +46,7 @@ defineExpose({ open })
 </script>
 
 <template>
-  <a-config-provider :get-popup-container="getPopupContainer">
-    <div ref="stageRef" class="pg-popup-stage relative" :style="{ minHeight: `${height}px` }">
-      <slot />
-    </div>
-  </a-config-provider>
+  <div ref="stageRef" class="pg-popup-stage relative" :style="{ minHeight: `${height}px` }">
+    <slot />
+  </div>
 </template>

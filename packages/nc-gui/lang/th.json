@@ -788,7 +788,8 @@
     "uploading": "กำลังอัปโหลด",
     "countAll": "นับทั้งหมด",
     "config": "การกำหนดค่า",
-    "dismiss": "ปิด"
+    "dismiss": "ปิด",
+    "reconnect": "เชื่อมต่อใหม่"
   },
   "objects": {
     "script": "สคริปต์",
@@ -1472,7 +1473,7 @@
     "quickImportNocoDB": "นำเข้าจาก NocoDB",
     "quickImportCSV": "Import CSV",
     "quickImportExcel": "Import Excel",
-    "quickImportJSON": "Import Json",
+    "quickImportJSON": "Import JSON",
     "comingSoon": "เร็ว ๆ นี้!",
     "advancedSettings": "การตั้งค่าขั้นสูง",
     "keyboardShortcut": "คีย์ลัดแป้นพิมพ์",
@@ -2109,7 +2110,7 @@
     "editFieldDescription": "แก้ไขคำอธิบายฟิลด์",
     "convertToNewLink": "Upgrade field",
     "urlFormula": "สูตร URL",
-    "visibilityCondition": "Visibility condition",
+    "visibilityCondition": "แสดงเฉพาะเมื่อตรงตามเงื่อนไข",
     "selectIcon": "ไม่มี",
     "selectAWebhook": "--เลือก webhook--",
     "selectAScript": "-- เลือกสคริปต์ --",
@@ -2511,7 +2512,7 @@
     "created": "สร้าง",
     "addOption": "เพิ่มตัวเลือก",
     "colorCodeOptions": "Color-code options",
-    "alphabetize": "Alphabetize",
+    "alphabetize": "จัดเรียงจาก A ถึง Z",
     "interfaceColor": "สีส่วนติดต่อผู้ใช้",
     "qrCodeValueTooLong": "จำนวนอักขระมากเกินไปสำหรับรหัส QR",
     "barcodeValueTooLong": "จำนวนอักขระมากเกินไปสำหรับบาร์โค้ด",
@@ -2613,9 +2614,9 @@
     "limitOptions": "จำกัดตัวเลือก",
     "limitOptionsSubtext": "จำกัดตัวเลือกที่มองเห็นได้ให้กับผู้ใช้โดยเลือกตัวเลือกที่มี",
     "clearSelection": "ล้างการเลือก",
-    "displayAsProgress": "แสดงเป็นความก้าวหน้า",
+    "displayAsProgress": "แสดงเป็นแถบความคืบหน้า",
     "relationType": "ประเภทความสัมพันธ์",
-    "separator": "Thousands and decimal separators",
+    "separator": "ตัวคั่น",
     "separatorLocale": "Locale",
     "separatorNonePeriod": "None and period",
     "separatorNoneComma": "None and comma",
@@ -2676,7 +2677,7 @@
     "enterJson": "ป้อน JSON",
     "airtableBase": "ฐาน Airtable",
     "useSameTimezoneForAllMembers": "ใช้เขตเวลาเดียวกันสำหรับสมาชิกทุกคน",
-    "displayTimezone": "แสดงเขตเวลา",
+    "displayTimezone": "แสดงตัวย่อของเขตเวลา",
     "upgradePlan": "อัปเกรดแผน",
     "contactSales": "ติดต่อฝ่ายขาย",
     "requestToContactSales": "Request to Contact Sales",
@@ -2794,7 +2795,7 @@
     "andCountMore": "และอีก {count} รายการ",
     "addIntegration": "เพิ่มการเชื่อมต่อ",
     "advancedLink": "ลิงก์ขั้นสูง",
-    "allowAddingMultipleUsers": "อนุญาตให้เพิ่มผู้ใช้ได้หลายคน",
+    "allowAddingMultipleUsers": "อนุญาตผู้ใช้หลายคน",
     "addAiIntegration": "เพิ่มการเชื่อมต่อ AI",
     "addValidation": "เพิ่มการตรวจสอบ",
     "allActivity": "กิจกรรมทั้งหมด",
@@ -3011,7 +3012,10 @@
       "noChangesToField": "ไม่มีการเปลี่ยนแปลงใน {field}",
       "noRecentChangesToField": "ไม่มีการเปลี่ยนแปลงล่าสุดใน {field}",
       "mayHaveOlderChanges": "อาจมีรายการที่เก่ากว่านี้ {link}",
-      "showingRecentChanges": "แสดงเฉพาะการเปลี่ยนแปลงล่าสุด {link}"
+      "showingRecentChanges": "แสดงเฉพาะการเปลี่ยนแปลงล่าสุด {link}",
+      "viaMcpClient": "ผ่าน {client}",
+      "viaMcpClientSelfReported": "ผ่าน MCP โดยไคลเอ็นต์แจ้งว่าเป็น {client}",
+      "viaMcp": "ผ่าน MCP"
     },
     "appIsReady": "{app} พร้อมแล้ว",
     "appBuilding": "กำลังสร้าง…",
@@ -3020,7 +3024,6 @@
     "appBuildFailed": "สร้างไม่สำเร็จ",
     "appOpening": "กำลังเปิดแอป…",
     "appNotPublishedYet": "แอปนี้ยังไม่พร้อมใช้งาน กลับมาดูอีกครั้งเมื่อเผยแพร่แล้ว",
-    "appTheme": "ธีม",
     "appAssistant": "แชทในแอป",
     "appAssistantHint": "แชต AI ภายในแอปที่คุณเผยแพร่ สำหรับผู้ที่ใช้งานแอป",
     "appAssistantEnable": "เปิดใช้งานแชท",
@@ -3047,7 +3050,6 @@
     "appCustomDomain": "โดเมนของคุณเอง",
     "appCustomDomainHint": "ให้บริการแอปนี้บนโดเมนที่คุณเป็นเจ้าของ เช่น app.example.com ที่อยู่เริ่มต้นยังใช้งานได้",
     "appLiveAt": "ใช้งานอยู่ที่",
-    "appliesInstantly": "มีผลในทันที",
     "appViewingAs": "กำลังดูในฐานะ",
     "appVersionsEmptyHint": "เผยแพร่แอปนี้เพื่อสร้างเวอร์ชันแรก",
     "appVersionsHint": "ทุกเวอร์ชันที่เผยแพร่ของแอปนี้ คืนค่าได้ทุกเมื่อ",
@@ -3713,7 +3715,7 @@
     "interfacePrintPage": "พิมพ์หน้านี้",
     "linkValueDelimiter": "ตัวคั่น",
     "jumpToSelected": "ข้ามไปยังรายการที่เลือก",
-    "largeNumberAbbreviation": "การย่อตัวเลขจำนวนมาก",
+    "largeNumberAbbreviation": "ตัวย่อ",
     "licenseLoadFailed": "เราโหลดไลเซนส์นี้ไม่ได้ โปรดตรวจสอบการเชื่อมต่อแล้วลองใหม่",
     "inviteAs": "พวกเขาเข้าร่วมในฐานะ",
     "invoiceUpdate": "การเปลี่ยนแปลงใบแจ้งหนี้",
@@ -3844,7 +3846,7 @@
     "newInterface": "Interface ใหม่",
     "newPage": "หน้าใหม่",
     "nLevels": "{n} ระดับ",
-    "nameYourInterface": "ตั้งชื่อแอปของคุณ",
+    "nameYourInterface": "ตั้งชื่อและกำหนดรูปลักษณ์ให้แอปของคุณ",
     "nMore": "+{count} รายการ",
     "notifyMeOnlyForMentions": "แจ้งเตือนฉันเฉพาะการกล่าวถึงด้วย {'@'}",
     "notifyMeAboutAllComments": "แจ้งเตือนฉันทุกความคิดเห็น",
@@ -3914,26 +3916,19 @@
     "onboarding": {
       "placeholder": "เช่น CRM สำหรับติดตามผู้มุ่งหวัง ดีล และผู้ติดต่อของเอเจนซีของฉัน",
       "creating": "กำลังสร้าง…",
-      "buildingTitle": "กำลังสร้างโปรเจกต์ของคุณ…",
-      "readySubtitle": "ตาราง มุมมอง และ app ที่ใช้งานได้จริง",
       "readyOpen": "เปิดโปรเจกต์ของคุณ",
       "readyOpenApp": "เปิด app ของคุณ",
       "buildFailed": "ไม่สามารถสร้างโปรเจกต์ของคุณให้เสร็จได้",
       "openBaseToChat": "เปิดโปรเจกต์ของคุณเพื่อสนทนาต่อ",
       "placeholderWebsite": "เช่น หน้าแนะนำร้านเบเกอรี่ของฉัน พร้อมเมนูและแบบฟอร์มสั่งซื้อ",
-      "readySubtitleWebsite": "หน้าเว็บ เนื้อหา และเว็บไซต์ที่พร้อมแชร์",
       "readyOpenWebsite": "เปิดเว็บไซต์ของคุณ",
       "placeholderTable": "เช่น สินค้าคงคลังในคลังสามแห่ง พร้อมซัพพลายเออร์และระดับการสั่งซื้อซ้ำ",
-      "readySubtitleTable": "ตาราง ฟิลด์ และมุมมอง พร้อมใช้งาน",
       "readyOpenTable": "เปิดข้อมูลของคุณ",
       "placeholderForm": "เช่น แบบฟอร์มลงทะเบียนเวิร์กช็อปของฉัน: ชื่อ อีเมล รอบที่เลือก ความต้องการด้านอาหาร",
-      "readySubtitleForm": "แบบฟอร์มที่พร้อมแชร์ และตารางสำหรับเก็บคำตอบ",
       "readyOpenForm": "เปิดแบบฟอร์มของคุณ",
       "placeholderInterfaces": "เช่น กระบวนการรับสมัครงานพร้อม dashboard ตำแหน่งที่เปิดรับ และหนึ่งหน้าต่อผู้สมัครหนึ่งคน",
-      "readySubtitleInterfaces": "ตาราง มุมมอง และ interface ที่พร้อมใช้งาน",
-      "readyOpenInterfaces": "เปิด interface ของคุณ",
+      "readyOpenInterfaces": "เปิดแดชบอร์ดของคุณ",
       "placeholderWorkflow": "เช่น เมื่อดีลเงียบไป 14 วัน ให้เตือนผู้รับผิดชอบใน Slack",
-      "readySubtitleWorkflow": "ระบบอัตโนมัติที่ทำงานอยู่ และตารางที่ระบบนั้นใช้งาน",
       "readyOpenWorkflow": "เปิดเวิร์กโฟลว์ของคุณ",
       "homeHeadline": "วันนี้คุณอยากจะ",
       "homeHeadlineAccent": "สร้างอะไรดี?",
@@ -3951,8 +3946,7 @@
       "starterEvents": "ตัววางแผนงานอีเวนต์",
       "starterEventsPrompt": "สร้างฐานข้อมูลวางแผนอีเวนต์ที่มีอีเวนต์ ผู้เข้าร่วม สถานที่ และมุมมองปฏิทิน",
       "starterEventsDesc": "อีเวนต์ ผู้เข้าร่วม และสถานที่ พร้อมมุมมองปฏิทิน",
-      "readyTitle": "{name} ของคุณพร้อมแล้ว",
-      "skip": "ข้ามไปที่โปรเจกต์ของคุณ",
+      "readyTitle": "{name} พร้อมแล้ว",
       "subtitleWebsite": "อธิบายเว็บไซต์ของคุณ แล้วเราจะสร้างหน้าต่าง ๆ และเนื้อหาที่อยู่เบื้องหลัง",
       "subtitleTable": "อธิบายข้อมูลของคุณ แล้วเราจะตั้งค่าตาราง ฟิลด์ และมุมมองให้",
       "subtitleForm": "อธิบายฟอร์มของคุณ แล้วเราจะสร้างฟิลด์และตารางที่อยู่เบื้องหลัง",
@@ -3991,28 +3985,13 @@
       "tabDatabase": "ฐานข้อมูล",
       "tabWebsite": "เว็บไซต์",
       "tabWorkflow": "เวิร์กโฟลว์",
-      "stepTemplate": "เริ่มจากเทมเพลต {name}",
-      "stepTailor": "ปรับให้ตรงกับคำขอของคุณ",
-      "stepSchema": "ออกแบบโมเดลข้อมูล",
-      "stepTables": "สร้างตาราง",
-      "stepFields": "เพิ่มฟิลด์",
-      "stepViews": "ตั้งค่ามุมมอง",
-      "stepInterfaces": "จัดวางอินเทอร์เฟซ",
-      "stepApp": "ประกอบแอป",
-      "countTables": "{count} ตาราง | {count} ตาราง",
-      "countFields": "{count} ฟิลด์ | {count} ฟิลด์",
-      "countViews": "{count} มุมมอง | {count} มุมมอง",
       "groupBuildSuite": "ชุดเครื่องมือสร้าง",
       "groupAgents": "เอเจนต์",
-      "stepRecords": "เพิ่มเรกคอร์ดตัวอย่าง",
       "countRecords": "{count} เรกคอร์ด | {count} เรกคอร์ด",
       "titleAgent": "เอเจนต์ของคุณควรทำอะไร",
       "subtitleAgent": "อธิบายงาน แล้วเราจะตั้งค่าเอเจนต์ ทริกเกอร์ และตารางที่เอเจนต์ทำงานด้วยให้",
       "placeholderAgent": "เช่น เอเจนต์ที่คัดกรองลูกค้าเป้าหมายขาเข้าและนัดประชุมครั้งแรก",
-      "readySubtitleAgent": "คำสั่ง สิทธิ์การเข้าถึง และพรอมป์ตั้งต้นพร้อมแล้ว เปิดเพื่อทดลองใช้",
       "readyOpenAgent": "เปิดเอเจนต์ของคุณ",
-      "stepAgent": "ตั้งค่าเอเจนต์",
-      "stepPlanAgent": "วางแผนเอเจนต์",
       "starterAgentDigest": "สรุปดีลรายสัปดาห์",
       "starterAgentDigestDesc": "สรุปสัปดาห์ทุกวันจันทร์",
       "starterAgentDigestPrompt": "ทุกวันจันทร์ ให้สรุปดีลใหม่ของสัปดาห์ที่แล้วและทำเครื่องหมายดีลที่เงียบหายไป",
@@ -4072,7 +4051,7 @@
     "people": "ผู้คน",
     "planAndUsage": "แผนและการใช้งาน",
     "pickDateFormat": "เลือกรูปแบบ ตัวอย่างใช้วันที่ของวันนี้",
-    "progressBarShape": "รูปทรงของแถบความคืบหน้า",
+    "progressBarShape": "รูปทรง",
     "progressShapeBar": "แถบ",
     "progressShapeCircle": "วงกลม",
     "planChange": "การเปลี่ยนแผน",
@@ -4685,7 +4664,9 @@
         "cancelled": "หยุดแล้ว",
         "stoppedAppSuspended": "หยุดแล้ว — แอปถูกระงับ",
         "stoppedWorkspaceSuspended": "หยุดแล้ว — พื้นที่ทำงานถูกระงับ",
-        "skipped": "ข้ามแล้ว"
+        "skipped": "ข้ามแล้ว",
+        "notRun": "ไม่ได้ทำงาน",
+        "notRunRecords": "ไม่ได้ทำงาน ({count} ระเบียน)"
       },
       "reason": "เหตุผล",
       "stepResult": {
@@ -4747,7 +4728,24 @@
         "loopExit": "เมื่อเสร็จสิ้น",
         "loopBodyHint": "ทำงานหนึ่งครั้งต่อทุกรายการ",
         "loopExitHint": "ทำงานหนึ่งครั้ง หลังจากทุกรายการเสร็จสิ้น",
-        "itemOf": "รายการที่ {current} จาก {total}"
+        "itemOf": "รายการที่ {current} จาก {total}",
+        "workflowCompleted": {
+          "completed": "เมื่อ {workflow} สำเร็จ",
+          "error": "เมื่อ {workflow} ล้มเหลว",
+          "cancelled": "เมื่อ {workflow} ถูกยกเลิก",
+          "several": "เมื่อ {workflow} สิ้นสุด"
+        },
+        "replyWith": "ตอบ {status}",
+        "waitsForReply": "รอการตอบกลับนานสุด {seconds} วินาที",
+        "repeatTimes": "ทำซ้ำ {count} ครั้ง | ทำซ้ำ {count} ครั้ง",
+        "repeatFrom": "ทำซ้ำ {source} ครั้ง",
+        "loopBodyCount": "ทุกครั้ง",
+        "loopBodyCountHint": "ทำงานหนึ่งครั้งในทุกรอบของลูป",
+        "loopExitCountHint": "ทำงานหนึ่งครั้ง หลังจากรอบสุดท้าย",
+        "routerBranches": "{n} สาขา | {n} สาขา",
+        "routerBranchWhen": "ทำงานเมื่อ {condition} เว้นแต่สาขาก่อนหน้าจะตรงกันแล้ว",
+        "routerBranchWhenConditions": "ทำงานเมื่อเงื่อนไขเป็นจริง เว้นแต่สาขาก่อนหน้าจะตรงกันแล้ว",
+        "routerOtherwiseWhen": "ทำงานเมื่อไม่มีสาขาใดตรงกัน"
       },
       "stepStatus": {
         "testedSuccessfully": "ทดสอบสำเร็จ",
@@ -4902,7 +4900,51 @@
         "noRating": "ไม่มีการจัดอันดับ",
         "stars": "{count} ดาว | {count} ดาว"
       },
-      "respondNeedsWaitingWebhook": "จะตอบกลับเฉพาะเมื่อทริกเกอร์คือ “เมื่อถูกเรียกโดย Workflow อื่น” หรือ “เมื่อได้รับ Webhook” ที่เปิด “รอการตอบกลับ” ไว้"
+      "respondNeedsWaitingWebhook": "จะตอบกลับเฉพาะเมื่อทริกเกอร์คือ “เมื่อถูกเรียกโดย Workflow อื่น” หรือ “เมื่อได้รับ Webhook” ที่เปิด “รอการตอบกลับ” ไว้",
+      "skipReason": {
+        "selfTriggered": "ถูกเรียกใช้จากการเปลี่ยนแปลงของเวิร์กโฟลว์นี้เอง จึงไม่ได้ทำงานซ้ำ",
+        "chainDepthExceeded": "ถึงขีดจำกัดลูกโซ่ {limit} แล้ว เวิร์กโฟลว์และเอเจนต์ที่เรียกกันเองจะหยุดหลังจาก {limit} ขั้นตอน"
+      },
+      "runByUser": "เรียกใช้โดย {user}",
+      "workflowCompleted": {
+        "workflow": "เวิร์กโฟลว์",
+        "selectWorkflow": "เลือกเวิร์กโฟลว์",
+        "turnedOff": "ปิดอยู่",
+        "whenItsRun": "เมื่อมันทำงาน",
+        "succeeds": "สำเร็จ",
+        "fails": "ล้มเหลว",
+        "cancelled": "ถูกยกเลิก",
+        "inputsHint": "เลือกค่าจากขั้นตอนของ {workflow} เพื่อใช้ในเวิร์กโฟลว์นี้ ขั้นตอนที่อยู่ในลูปจะไม่ถูกแสดง เพราะแต่ละรายการมีผลลัพธ์ของตัวเอง",
+        "noTestedSteps": "ทดสอบขั้นตอนของ {workflow} เพื่อเลือกค่าของขั้นตอนเหล่านั้นที่นี่",
+        "inputPlaceholder": "เลือกค่าจากเวิร์กโฟลว์อีกอัน",
+        "stepMissing": "{workflow} ไม่มีขั้นตอนชื่อ “{step}” อีกแล้ว อินพุตนี้จึงจะว่างเปล่า เลือกค่าใหม่อีกครั้ง",
+        "stepInLoop": "“{step}” ทำงานอยู่ในลูปใน {workflow} จึงไม่มีค่าเดียวที่จะส่งต่อได้ เลือกขั้นตอนที่อยู่นอกลูป",
+        "issuesOnCard": "อินพุตหนึ่งอ่านขั้นตอนที่ไม่มีอยู่",
+        "inLoopOnCard": "อินพุตหนึ่งอ่านขั้นตอนที่อยู่ในลูป",
+        "watchedMissing": "เวิร์กโฟลว์ที่มันเฝ้าดูไม่อยู่ในฐานนี้แล้ว เลือกอันอื่น",
+        "watchedMissingOnCard": "เวิร์กโฟลว์ที่มันเฝ้าดูหายไปแล้ว",
+        "duplicateName": "อินพุตอื่นใช้ชื่อนี้ไปแล้ว",
+        "nameRequired": "ตั้งชื่อให้อินพุตนี้",
+        "publishInLoop": "อ่าน {steps} ซึ่งในเวอร์ชันนี้ทำงานอยู่ในลูป อินพุตนั้นจึงจะว่างเปล่า",
+        "publishTitle": "มีเวิร์กโฟลว์อื่นทำงานหลังจากเวิร์กโฟลว์นี้",
+        "publishNote": "เวิร์กโฟลว์ด้านล่างจะเริ่มเมื่อเวิร์กโฟลว์นี้สิ้นสุด การเผยแพร่จะเปลี่ยนสิ่งที่มันได้รับ | เวิร์กโฟลว์ด้านล่างจะเริ่มเมื่อเวิร์กโฟลว์นี้สิ้นสุด การเผยแพร่จะเปลี่ยนสิ่งที่พวกมันได้รับ",
+        "publishBreaks": "อ่าน {steps} ซึ่งเวอร์ชันนี้ไม่มี อินพุตนั้นจึงจะว่างเปล่า"
+      },
+      "router": {
+        "branches": "สาขา",
+        "firstMatchHint": "ระบบจะตรวจสอบสาขาจากบนลงล่าง สาขาแรกที่เงื่อนไขตรงกันจะทำงาน",
+        "untitledBranch": "สาขา {n}",
+        "branchName": "ชื่อสาขา",
+        "branchActions": "การดำเนินการกับสาขา",
+        "addBranch": "เพิ่มสาขา",
+        "moveUp": "ย้ายขึ้น",
+        "moveDown": "ย้ายลง",
+        "deleteBranch": "ลบสาขา",
+        "deleteBranchTitle": "ลบ {title} ไหม",
+        "deleteBranchBody": "{n} ขั้นตอนในสาขานี้จะถูกลบด้วย | {n} ขั้นตอนในสาขานี้จะถูกลบด้วย",
+        "otherwise": "มิฉะนั้น",
+        "otherwiseHint": "ทำงานเมื่อไม่มีสาขาใดตรงกัน เว้นว่างไว้เพื่อให้หยุดตรงนั้น"
+      }
     },
     "xAxis": "แกน X",
     "yAxisLeft": "แกน Y (ซ้าย)",
@@ -5232,6 +5274,10 @@
           "headline": "คุณอยากให้เอเจนต์ตัวถัดไปทำอะไร",
           "subtitle": "อธิบายเอเจนต์ใหม่ หรือขอให้แก้ไขเอเจนต์ที่มีอยู่แล้ว",
           "placeholder": "เช่น เอเจนต์ฝ่ายสนับสนุนที่ค้นหาคำสั่งซื้อจากหมายเลขและอธิบายสถานะของคำสั่งซื้อนั้น"
+        },
+        "apps": {
+          "headline": "คุณอยากสร้างอะไร?",
+          "subtitle": "อธิบายแอปของคุณ NocoAI จะสร้างแอปบนข้อมูลของโปรเจกต์นี้"
         }
       },
       "addFile": "เพิ่มไฟล์",
@@ -5265,7 +5311,33 @@
       "noChats": "ยังไม่มีแชท",
       "noChatsMatch": "ไม่มีแชทที่ตรงกับการค้นหาของคุณ",
       "agentsPickToChat": "เลือกเอเจนต์ทางด้านซ้ายเพื่อเริ่มแชท",
-      "noWorkflowsOrScripts": "ยังไม่มีเวิร์กโฟลว์หรือสคริปต์"
+      "noWorkflowsOrScripts": "ยังไม่มีเวิร์กโฟลว์หรือสคริปต์",
+      "appExamples": {
+        "portal": "พอร์ทัลลูกค้าที่ลูกค้าแต่ละรายเห็นเฉพาะคำสั่งซื้อของตนเอง",
+        "dashboard": "แดชบอร์ดการขายพร้อมดีลของเดือนนี้แยกตามขั้น",
+        "intake": "ฟอร์มคำขอ พร้อมบอร์ดให้ทีมคัดแยกสิ่งที่เข้ามา",
+        "tracker": "ตัวติดตามสินค้าคงคลังที่ทำเครื่องหมายรายการที่ใกล้หมด",
+        "approvals": "ขั้นตอนอนุมัติค่าใช้จ่ายที่มีผู้ตรวจสอบและความคิดเห็น"
+      },
+      "appIdeasTitle": "เริ่มจากไอเดีย",
+      "appIdeas": {
+        "portal": {
+          "title": "พอร์ทัลลูกค้า",
+          "desc": "ลูกค้าเห็นเฉพาะเรกคอร์ดของตนเอง"
+        },
+        "dashboard": {
+          "title": "แดชบอร์ดการขาย",
+          "desc": "ดีลและตัวเลขสำคัญในมุมมองเดียว"
+        },
+        "intake": {
+          "title": "บอร์ดคำขอ",
+          "desc": "รวบรวมคำขอและคัดแยก"
+        },
+        "tracker": {
+          "title": "ตัวติดตามสินค้าคงคลัง",
+          "desc": "ระดับสต็อก พร้อมทำเครื่องหมายรายการที่เหลือน้อย"
+        }
+      }
     },
     "showMoreConnections": "แสดงการเชื่อมต่ออีก {count} รายการ",
     "chooseSignInProvider": "เลือกผู้ให้บริการเพื่อดำเนินการต่อ",
@@ -5474,7 +5546,8 @@
       "mobileHandoffUnverifiedReturn": "แอปใดก็ได้บนอุปกรณ์นี้สามารถลงทะเบียนลิงก์ nocodb:// ได้ อนุมัติเฉพาะเมื่อคุณเริ่มการลงชื่อเข้าใช้นี้จากแอป {product} ด้วยตัวเองเท่านั้น",
       "continuingWithGoogle": "กำลังดำเนินการต่อด้วย Google…",
       "continuingWithApple": "กำลังดำเนินการต่อด้วย Apple…",
-      "useAnotherMethod": "ใช้วิธีอื่น"
+      "useAnotherMethod": "ใช้วิธีอื่น",
+      "signingOut": "กำลังออกจากระบบ…"
     },
     "useAVault": "ใช้ห้องนิรภัย",
     "useAPlainValue": "กรอกค่าโดยตรง",
@@ -5662,17 +5735,42 @@
       "unpublishedChanges": "การเปลี่ยนแปลงที่ยังไม่เผยแพร่",
       "recordCount": "{count} ระเบียน | {count} ระเบียน",
       "appName": "ชื่อแอป",
-      "movedTitle": "แอปย้ายมาอยู่ที่นี่แล้ว",
-      "movedBody": "แอป AI และแอปแบบคลาสสิก (เดิมคือ Interfaces) อยู่ที่เดียวกันแล้ว อินเทอร์เฟซเดิมของคุณย้ายมาด้วย",
-      "movedBodyClassicOnly": "Interfaces กลายเป็นแอปแบบคลาสสิกและอยู่ใต้ Apps อินเทอร์เฟซเดิมของคุณย้ายมาด้วย",
-      "openApps": "เปิด Apps",
+      "movedTitle": "อินเทอร์เฟซกลายเป็น Classic Apps แล้ว",
+      "movedBody": "อินเทอร์เฟซเดิมของคุณอยู่ที่นี่ ภายใต้ Classic Apps ส่วน Apps คือที่ที่ NocoAI สร้างแอปจากพรอมต์",
+      "movedBodyClassicOnly": "อินเทอร์เฟซเดิมของคุณอยู่ที่นี่ ภายใต้ Classic Apps",
+      "openApps": "เปิด Classic Apps",
       "wizardConnectSubtitle": "เลือกตารางที่แอปนี้จะอ่านและเขียน",
       "dismiss": "ปิด",
-      "viewAllApps": "ดูแอปทั้งหมด {count} รายการ | ดูแอปทั้งหมด {count} รายการ",
       "noAppsYet": "ยังไม่มีแอป",
       "noAppsYetSubtitle": "สร้างแอปบนโปรเจกต์ใดโปรเจกต์หนึ่งของคุณให้ทีม ลูกค้า หรือพาร์ทเนอร์ใช้งาน",
-      "noAppsShared": "ยังไม่มีใครแชร์แอปกับคุณ",
-      "noAppsSharedSubtitle": "แอปที่คุณได้รับสิทธิ์จะปรากฏที่นี่"
+      "classicHomeEmptyTitle": "สร้างแอปแบบคลาสสิกแรกของคุณใน {base}",
+      "classicHomeEmptySubtitle": "เปลี่ยนมุมมองที่มีอยู่ให้เป็นตัวติดตาม ฟอร์มรับเรื่อง หรือแดชบอร์ดที่ทีมของคุณใช้งานได้",
+      "classicHomeAiTitle": "ทีมของคุณต้องการอะไร?",
+      "classicHomeAiSubtitle": "อธิบายตัวติดตาม ฟอร์ม หรือแดชบอร์ด NocoAI จะจัดหน้าจากมุมมองของ {base} และคุณแก้ไขได้ทุกหน้า",
+      "classicExamples": {
+        "deals": "แดชบอร์ดดีลที่เปิดอยู่แยกตามขั้น พร้อมฟอร์มสำหรับบันทึกดีลใหม่",
+        "requests": "ตัวติดตามคำขอพร้อมฟอร์มรับเรื่องและบอร์ดแยกตามสถานะ",
+        "expenses": "หน้าสำหรับตรวจสอบและอนุมัติค่าใช้จ่ายทีละรายการ",
+        "tasks": "ภาพรวมงานของสัปดาห์นี้และผู้รับผิดชอบแต่ละงาน",
+        "hiring": "ฟอร์มใบสมัครสำหรับผู้สมัคร และตารางแสดงขั้นของแต่ละคน"
+      },
+      "classicHomeOrBuild": "อยากตั้งค่าเองมากกว่า?",
+      "layoutNoDateField": "{table} ไม่มีฟิลด์วันที่ให้เลือก เรกคอร์ดจึงถูกจัดวางตามเวลาที่สร้าง เพิ่มฟิลด์วันที่เพื่อเลือกวันเริ่มต้นและวันสิ้นสุด",
+      "layoutNoDateFieldAtAll": "{table} ไม่มีฟิลด์วันที่ หน้านี้จึงยังจัดวางเรกคอร์ดไม่ได้ เพิ่มฟิลด์วันที่ แล้วเลือกฟิลด์นั้นในหน้านี้",
+      "layoutNoStackField": "{table} ไม่มีฟิลด์แบบเลือกรายการเดียวสำหรับจัดกอง เพิ่มฟิลด์ดังกล่าวเพื่อจัดกลุ่มเรกคอร์ดเป็นคอลัมน์",
+      "layoutNeedsTable": "เลย์เอาต์นี้แสดงเรกคอร์ด แต่ฐานนี้ยังไม่มีตาราง เพิ่มตาราง หรือเลือกเลย์เอาต์ที่ไม่ต้องใช้ข้อมูล",
+      "noTablesHint": "ฐานนี้ยังไม่มีตาราง เลย์เอาต์ที่แสดงเรกคอร์ดต้องใช้ตาราง ดังนั้นเพิ่มตารางก่อน หรือใช้เลย์เอาต์ที่ไม่ต้องใช้ข้อมูลต่อไป",
+      "previewByWeek": "{page} แยกตามสัปดาห์",
+      "previewFileCount": "{count} ไฟล์ | {count} ไฟล์",
+      "previewSample": "{count} เรกคอร์ดแรก | {count} เรกคอร์ดแรก",
+      "classicHomeSampleApp": "คำขอของทีม",
+      "sidebarStyle": "สไตล์แถบด้านข้าง",
+      "allIcons": "ไอคอนทั้งหมด",
+      "layoutSubtitle": "เลือกว่าหน้าแรกจะแสดงเรกคอร์ดของคุณอย่างไร คุณเพิ่มหน้าได้ภายหลัง",
+      "nextStep": "ถัดไป: {step}",
+      "noIconsMatch": "ไม่มีไอคอนที่ตรงกับ “{query}”",
+      "pageConnectSubtitle": "เลือกตารางที่หน้านี้จะอ่านและเขียน",
+      "pageLayoutSubtitle": "เลือกว่าหน้านี้จะแสดงเรกคอร์ดของคุณอย่างไร"
     },
     "createANewTeam": "สร้างทีมใหม่",
     "factoryMachineApt": "ระบบ (apt)",
@@ -5970,8 +6068,6 @@
     "workflowChangeRunAs": "เปลี่ยนการเรียกใช้ในฐานะ",
     "workflowServiceAccount": "บัญชีบริการ",
     "wsEmpty": {
-      "title": "เริ่มโปรเจกต์แรกของคุณ",
-      "subtitle": "โปรเจกต์เก็บข้อมูลของคุณและแอปที่สร้างบนข้อมูลนั้น",
       "sharedTitle": "ยังไม่มีใครแชร์อะไรกับคุณ",
       "sharedSubtitle": "โปรเจกต์และแอปที่คุณได้รับเชิญจะแสดงที่นี่"
     },
@@ -7247,7 +7343,11 @@
       "localDev": "การพัฒนาในเครื่อง",
       "localDevHint": "รันแอปบนเครื่องของคุณ โดยใช้ข้อมูล การดำเนินการ และการเชื่อมต่อของแอปบน NocoDB",
       "createDevToken": "สร้างโทเคนสำหรับการพัฒนา",
-      "devTokenHint": "วางสิ่งนี้ไว้ในไฟล์ .env.local ในที่เก็บข้อมูล (git จะไม่สนใจไฟล์นี้) จากนั้นรัน pnpm install และ pnpm dev:nocodb ทั้ง Claude Code และ Cursor จะอ่านโทเคนเดียวกันผ่าน .mcp.json ดังนั้นเอเจนต์เขียนโค้ดของคุณจึงขอการดำเนินการ การเชื่อมต่อ และทีมจาก NocoDB ได้ โทเคนจะแสดงเพียงครั้งเดียวและหมดอายุใน 30 วัน"
+      "devTokenHint": "วางสิ่งนี้ไว้ในไฟล์ .env.local ในที่เก็บข้อมูล (git จะไม่สนใจไฟล์นี้) จากนั้นรัน pnpm install และ pnpm dev:nocodb ทั้ง Claude Code และ Cursor จะอ่านโทเคนเดียวกันผ่าน .mcp.json ดังนั้นเอเจนต์เขียนโค้ดของคุณจึงขอการดำเนินการ การเชื่อมต่อ และทีมจาก NocoDB ได้ โทเคนจะแสดงเพียงครั้งเดียวและหมดอายุใน 30 วัน",
+      "topbarSynced": "ซิงค์กับ {repo} แล้ว",
+      "topbarPending": "{repo} มีคอมมิตที่รอการนำไปใช้",
+      "startConnect": "เชื่อมต่อที่เก็บโค้ด GitHub",
+      "startHint": "ชอบใช้โปรแกรมแก้ไขของคุณเองมากกว่า?"
     },
     "richTextEditorMode": "โหมดตัวแก้ไข",
     "saveMine": "บันทึกของฉัน",
@@ -7390,6 +7490,251 @@
       "noStartDate": "ไม่มีวันเริ่ม",
       "noEndDate": "ไม่มีวันสิ้นสุด",
       "noDates": "ไม่มีวันที่"
+    },
+    "fieldEditor": {
+      "saveField": "บันทึกฟิลด์",
+      "savingField": "กำลังบันทึกฟิลด์",
+      "emptyValuesAllowed": "อนุญาตให้ค่าว่างได้",
+      "selectAField": "เลือกฟิลด์",
+      "selectAFormat": "เลือกรูปแบบ",
+      "locale": "การตั้งค่าภูมิภาค",
+      "currency": "สกุลเงิน",
+      "notifyWhenAdded": "แจ้งผู้ใช้เมื่อถูกเพิ่ม",
+      "notifyWhenAddedHelper": "ส่งอีเมลถึงผู้ใช้ที่มีสิทธิ์เข้าถึงฐาน",
+      "editor": "โปรแกรมแก้ไข",
+      "plainTextHelper": "ข้อความหลายบรรทัดแบบไม่มีการจัดรูปแบบ",
+      "richTextHelper": "ตัวหนา รายการ ลิงก์ และหัวเรื่อง จัดเก็บเป็น Markdown",
+      "generateWithAi": "สร้างด้วย AI",
+      "aiNeedsPlainText": "สลับโปรแกรมแก้ไขเป็นข้อความธรรมดาเพื่อสร้างด้วย AI",
+      "noIcon": "ไม่มีไอคอน",
+      "buttonStyleSolid": "ทึบ",
+      "buttonStyleLight": "อ่อน",
+      "buttonStyleText": "ข้อความ",
+      "rollupField": "ฟิลด์สรุปรวม",
+      "lookupField": "ฟิลด์การค้นหา",
+      "filterRecords": "กรองเรกคอร์ด",
+      "limitRecords": "จำกัดเรกคอร์ด",
+      "evaluateRecursivelyHelper": "สำหรับลิงก์ “มีหลายรายการ” ที่อ้างถึงตัวเอง",
+      "selectAFunction": "เลือกฟังก์ชัน",
+      "manyToMany": "หลายต่อหลาย",
+      "oneToMany": "หนึ่งต่อหลาย",
+      "manyToOne": "หลายต่อหนึ่ง",
+      "oneToOne": "หนึ่งต่อหนึ่ง",
+      "hasMany": "มีหลายรายการ",
+      "linkedTable": "ตารางที่เชื่อมโยง",
+      "selectATable": "เลือกตาราง",
+      "selectAView": "เลือกมุมมอง",
+      "limitChoicesToView": "จำกัดตัวเลือกไว้ที่มุมมองเดียว",
+      "limitChoicesByFilter": "จำกัดตัวเลือกด้วยตัวกรอง",
+      "fieldTypeLocked": "ฟิลด์ {type} เปลี่ยนชนิดไม่ได้หลังจากสร้างแล้ว ให้เพิ่มฟิลด์ใหม่แทน",
+      "kanbanFieldTypeLocked": "ฟิลด์นี้ใช้จัดกลุ่มมุมมองคัมบัง จึงเปลี่ยนที่นี่ไม่ได้",
+      "logicalOpSetOnSecondRule": "ตั้งค่า และ/หรือ ที่กฎข้อที่สอง ซึ่งจะมีผลกับทุกกฎ",
+      "completeRuleFirst": "ทำกฎปัจจุบันให้เสร็จก่อน",
+      "linkSetupLocked": "เปลี่ยนไม่ได้เมื่อสร้างลิงก์แล้ว ให้เพิ่มฟิลด์ลิงก์ใหม่แทน",
+      "updateField": "อัปเดตฟิลด์",
+      "updatingField": "กำลังอัปเดตฟิลด์",
+      "timeZone": "เขตเวลา",
+      "viewersLocalTime": "เวลาท้องถิ่นของผู้ชมแต่ละคน",
+      "smartTextHelper": "ตัวแก้ไขแบบบล็อกที่มีรูปภาพและตาราง ค้นหาและกรองได้",
+      "smartText": "ข้อความอัจฉริยะ",
+      "trackedFields": "ฟิลด์ที่ติดตาม",
+      "trackedFieldsHelper": "เว้นว่างไว้เพื่อติดตามทุกฟิลด์ที่แก้ไขได้",
+      "sortRecords": "เรียงลำดับระเบียน",
+      "useDifferentDisplayField": "ใช้ฟิลด์แสดงผลอื่น",
+      "urlFormula": "สูตร URL",
+      "systemFieldTypeLocked": "ไม่สามารถเปลี่ยนชนิดของฟิลด์ระบบได้",
+      "systemFieldLocked": "ไม่สามารถเปลี่ยนฟิลด์ระบบได้",
+      "validEmailHelp": "ที่อยู่อย่างเช่น name{'@'}example.com: มี {'@'} เพียงตัวเดียว แล้วตามด้วยโดเมนที่มีจุด ระบบจะตรวจสอบทุกครั้งที่เพิ่มหรือแก้ไขค่า ค่าที่บันทึกไว้แล้วจะไม่ถูกตรวจสอบซ้ำ",
+      "validUrlHelp": "ที่อยู่เว็บอย่างเช่น example.com หรือ https://example.com รองรับลิงก์ http, https, ftp, file, tel และ mailto ระบบจะตรวจสอบทุกครั้งที่เพิ่มหรือแก้ไขค่า ค่าที่บันทึกไว้แล้วจะไม่ถูกตรวจสอบซ้ำ",
+      "validPhoneHelp": "หมายเลขโทรศัพท์มือถือจากประเทศใดก็ได้ ระบบจะไม่สนใจช่องว่าง ขีดกลาง จุด และวงเล็บ ระบบจะตรวจสอบทุกครั้งที่เพิ่มหรือแก้ไขค่า ค่าที่บันทึกไว้แล้วจะไม่ถูกตรวจสอบซ้ำ"
+    },
+    "appNoAiTitle": "แอปสร้างขึ้นด้วย NocoAI",
+    "appNoAiBody": "ที่นี่ยังไม่ได้ตั้งค่า NocoAI จึงยังสร้างแอปนี้ไม่ได้ คุณยังสร้างแอปแบบคลาสสิกจากมุมมองของคุณได้",
+    "appNoAiPlanBody": "แชต NocoAI ไม่รวมอยู่ในแผนปัจจุบันของคุณ อัปเกรดเพื่อสร้างแอปนี้ หรือสร้างแอปแบบคลาสสิกจากมุมมองของคุณ",
+    "appNoAiClassic": "สร้างแอปแบบคลาสสิก",
+    "allAppSettings": "การตั้งค่าแอปทั้งหมด",
+    "editAppUrl": "แก้ไข URL ของแอป",
+    "buildStepsLookedAt": "ตรวจดู {count} หน้าจอบนเดสก์ท็อปและโทรศัพท์แล้ว | ตรวจดู {count} หน้าจอบนเดสก์ท็อปและโทรศัพท์แล้ว",
+    "appFirstLook": "ภาพแรกจากการตรวจสอบของตัวสร้างเอง ตัวอย่างแบบสดจะเปิดขึ้นเมื่อสร้างเสร็จ",
+    "appFirstBuildHint": "การสร้างครั้งแรกมักใช้เวลา 10 ถึง 15 นาที",
+    "railClassicApps": "แอปคลาสสิก",
+    "holidayDecorations": "ของตกแต่งเทศกาล",
+    "hideHolidayDecorations": "ซ่อนของตกแต่งเทศกาล",
+    "showHolidayDecorations": "แสดงของตกแต่งเทศกาล",
+    "firstRun": {
+      "start": "ไปกันเลย",
+      "askAi": "คุณใช้ AI ตัวไหน",
+      "noAi": "ยังไม่มี",
+      "askRole": "เข้าใจแล้ว คุณทำงานด้านไหน",
+      "askRoleNoAi": "ไม่มีปัญหา คุณทำงานด้านไหน",
+      "askGoal": "เราจะเริ่มจากอะไรดี",
+      "listening": "ฉันกำลังฟังอยู่",
+      "confirmGoal": "ให้ฉันสร้างเลยไหม",
+      "building": "จัดการให้เลย",
+      "goHome": "ไปที่หน้าแรก",
+      "copyFailed": "ไม่สำเร็จ",
+      "copyFailedHint": "เราตั้งค่า {name} ไม่สำเร็จ ลองอีกครั้ง หรือเริ่มจากว่างเปล่าแล้วเพิ่มตารางของคุณเอง",
+      "ready": "โปรเจกต์ของคุณพร้อมแล้ว",
+      "speak": "พูด",
+      "build": "สร้างโปรเจกต์ของฉัน",
+      "orStartWith": "หรือเริ่มจากหนึ่งในนี้",
+      "goalPlaceholder": "พูดออกมา หรือพิมพ์ที่นี่",
+      "goalPlaceholderNoMic": "พิมพ์ที่นี่",
+      "connect": "เชื่อมต่อ {name}",
+      "roles": {
+        "sales": "ฝ่ายขาย",
+        "marketing": "การตลาด",
+        "ops": "ปฏิบัติการ",
+        "eng": "วิศวกรรม",
+        "exec": "ผู้บริหาร",
+        "support": "ฝ่ายสนับสนุนลูกค้า",
+        "finance": "การเงิน",
+        "people": "บุคคลและ HR",
+        "other": "อย่างอื่น"
+      },
+      "starters": {
+        "crm": {
+          "name": "CRM",
+          "goal": "ติดตามทุกดีลตั้งแต่สายแรกจนเซ็นสัญญา"
+        },
+        "orders": {
+          "name": "คำสั่งซื้อและใบแจ้งหนี้",
+          "goal": "ติดตามทุกคำสั่งซื้อจนส่งมอบและชำระเงิน"
+        },
+        "competitors": {
+          "name": "ตัวติดตามคู่แข่ง",
+          "goal": "เปรียบเทียบคู่แข่งด้านราคาและฟีเจอร์"
+        },
+        "content": {
+          "name": "ปฏิทินคอนเทนต์",
+          "goal": "วางแผนว่าจะเผยแพร่อะไร ที่ไหน และเมื่อไร"
+        },
+        "events": {
+          "name": "แผนงานอีเวนต์",
+          "goal": "จัดงานให้ตรงเวลาและอยู่ในงบ"
+        },
+        "inventory": {
+          "name": "คลังสินค้า",
+          "goal": "รู้ว่ามีอะไรในสต็อกและต้องสั่งซื้อเพิ่มอะไร"
+        },
+        "assets": {
+          "name": "ทะเบียนทรัพย์สิน",
+          "goal": "รู้ว่าใครถืออุปกรณ์ชิ้นไหน"
+        },
+        "bugs": {
+          "name": "ตัวติดตามข้อบกพร่อง",
+          "goal": "บันทึกข้อบกพร่องและดูว่าใครแก้อะไร"
+        },
+        "feedback": {
+          "name": "ความคิดเห็นของลูกค้า",
+          "goal": "รวบรวมความคิดเห็นและดูว่าอะไรถูกพูดถึงบ่อยที่สุด"
+        },
+        "projects": {
+          "name": "ตัวติดตามโปรเจกต์",
+          "goal": "ดูทุกโปรเจกต์ ผู้รับผิดชอบ และกำหนดส่ง"
+        },
+        "goals": {
+          "name": "เป้าหมายของบริษัท",
+          "goal": "ตั้งเป้าหมายและตรวจความคืบหน้าทุกสัปดาห์"
+        },
+        "resources": {
+          "name": "แผนทรัพยากร",
+          "goal": "ดูว่าใครว่างและใครงานล้น"
+        },
+        "expenses": {
+          "name": "ค่าใช้จ่าย",
+          "goal": "ติดตามว่าเราใช้จ่ายอะไรและใครอนุมัติ"
+        },
+        "compliance": {
+          "name": "การกำกับดูแล",
+          "goal": "เก็บการตรวจสอบและกำหนดส่งทั้งหมดไว้ที่เดียว"
+        },
+        "hiring": {
+          "name": "การจ้างงาน",
+          "goal": "พาผู้สมัครจากการสมัครไปจนได้งาน"
+        },
+        "newhires": {
+          "name": "เช็กลิสต์พนักงานใหม่",
+          "goal": "ช่วยให้คนใหม่ปรับตัวได้ในเดือนแรก"
+        },
+        "directory": {
+          "name": "ทำเนียบพนักงาน",
+          "goal": "ค้นหาทีม ตำแหน่ง และข้อมูลติดต่อของทุกคน"
+        }
+      },
+      "cards": {
+        "month": "ม.ค.",
+        "sales": {
+          "status": "ส่งข้อเสนอแล้ว",
+          "event": "เดโมกับ Acme",
+          "metric": "ดีลที่เปิดอยู่",
+          "value": "$48,200",
+          "chart": "ไปป์ไลน์การขาย"
+        },
+        "marketing": {
+          "record": "เปิดตัวฤดูใบไม้ผลิ",
+          "status": "อยู่ระหว่างตรวจทาน",
+          "event": "ส่งจดหมายข่าว",
+          "metric": "สมัครใหม่",
+          "value": "1,284",
+          "chart": "แคมเปญ"
+        },
+        "ops": {
+          "record": "โคมไฟตั้งโต๊ะ สีดำ",
+          "status": "สต็อกเหลือน้อย",
+          "event": "สินค้าเข้า",
+          "metric": "จำนวนคงเหลือ",
+          "value": "3,410",
+          "chart": "สต็อก"
+        },
+        "eng": {
+          "record": "เข้าสู่ระบบไม่ได้บน Safari",
+          "status": "อยู่ระหว่างดำเนินการ",
+          "event": "ปล่อยเวอร์ชัน 2.4",
+          "metric": "ข้อบกพร่องที่เปิดอยู่",
+          "value": "17",
+          "chart": "ข้อบกพร่อง"
+        },
+        "exec": {
+          "record": "เปิดสำนักงานที่เบอร์ลิน",
+          "status": "เป็นไปตามแผน",
+          "event": "ประชุมคณะกรรมการ",
+          "metric": "รายได้",
+          "value": "1.2 ล้านดอลลาร์",
+          "chart": "เป้าหมาย"
+        },
+        "support": {
+          "record": "รีเซ็ตรหัสผ่านไม่ได้",
+          "status": "รอเราดำเนินการ",
+          "event": "โทรคุยกับ Priya",
+          "metric": "ทิกเก็ตที่เปิดอยู่",
+          "value": "23",
+          "chart": "ทิกเก็ต"
+        },
+        "finance": {
+          "record": "ตั๋วเครื่องบินไปลิสบอน",
+          "status": "อนุมัติแล้ว",
+          "event": "จ่ายเงินเดือน",
+          "metric": "ใช้จ่ายเดือนนี้",
+          "value": "$9,640",
+          "chart": "ค่าใช้จ่าย"
+        },
+        "people": {
+          "status": "สัมภาษณ์",
+          "event": "วันแรกของ Tom",
+          "metric": "ตำแหน่งที่เปิดรับ",
+          "value": "6",
+          "chart": "การจ้างงาน"
+        },
+        "other": {
+          "record": "ปรับปรุงห้องครัว",
+          "status": "เป็นไปตามแผน",
+          "event": "เยี่ยมชมหน้างาน",
+          "metric": "งานที่เหลือ",
+          "value": "12",
+          "chart": "โปรเจกต์"
+        }
+      }
     }
   },
   "activity": {
@@ -7498,7 +7843,7 @@
       "projInfo": "คัดลอกข้อมูลโปรเจกต์"
     },
     "sort": "เรียงลำดับ",
-    "addSort": "เพิ่มตัวเลือกการเรียงลำดับ",
+    "addSort": "เพิ่มการจัดเรียง",
     "filter": "กรอง",
     "filters": "Filters",
     "addFilter": "เพิ่มตัวกรอง",
@@ -8275,9 +8620,57 @@
       "hideThinking": "Hide thinking",
       "approveAllTools": "Approve All",
       "denyAllTools": "Deny All",
-      "pendingApprovalCount": "{count} action requires approval | {count} actions require approval"
+      "pendingApprovalCount": "{count} action requires approval | {count} actions require approval",
+      "allowTool": "อนุญาต",
+      "approval": {
+        "approveAll": "อนุมัติทั้งหมด {count} รายการ",
+        "goesLive": "เริ่มใช้งานจริง",
+        "agentLive": "มีผลกับทุกแชทและทุกการทำงานนับจากนี้",
+        "agentNew": "ทำงานเองหลังจากถูกสร้าง",
+        "gone": "ลบถาวรแล้ว ไม่สามารถกู้คืนจากถังขยะได้",
+        "access": "การเข้าถึง",
+        "codingMode": "ทำงานกับที่เก็บ GitHub บนเครื่องของตัวเองและเปิด pull request",
+        "counts": {
+          "records": "ระเบียน | ระเบียน",
+          "views": "มุมมอง | มุมมอง",
+          "fields": "ฟิลด์ | ฟิลด์",
+          "widgets": "วิดเจ็ต | วิดเจ็ต",
+          "pages": "หน้า | หน้า"
+        },
+        "accessKey": {
+          "write_records": "เปลี่ยนระเบียน",
+          "documents": "อ่านเอกสาร",
+          "web": "ค้นหาบนเว็บ"
+        },
+        "delivery": {
+          "email": "ส่งสิ่งที่พบให้คุณทางอีเมล",
+          "slack": "โพสต์สิ่งที่พบไปที่ Slack {channel}"
+        },
+        "action": {
+          "deleteTable": "ลบตาราง",
+          "deleteField": "ลบฟิลด์",
+          "deleteView": "ลบมุมมอง",
+          "deleteRecords": "ลบระเบียน | ลบ {count} ระเบียน",
+          "deleteDashboard": "ลบแดชบอร์ด",
+          "deleteWidget": "ลบวิดเจ็ต",
+          "deleteDocument": "ลบเอกสาร",
+          "deleteInterface": "ลบอินเทอร์เฟซ",
+          "deleteInterfacePage": "ลบหน้า",
+          "publishWorkflow": "เผยแพร่",
+          "editAgent": "ใช้การเปลี่ยนแปลง",
+          "buildAgent": "สร้างเอเจนต์"
+        },
+        "heading": {
+          "deleteField": "ลบฟิลด์",
+          "deleteDashboard": "ลบแดชบอร์ด",
+          "deleteDocument": "ลบเอกสาร",
+          "deleteInterface": "ลบอินเทอร์เฟซ",
+          "deleteInterfacePage": "ลบหน้าอินเทอร์เฟซ",
+          "buildAgent": "สร้าง {title}"
+        }
+      }
     },
-    "autoNumberFieldInfo": "Automatically generates a unique incremented number for each record. Values are read-only and cannot be edited.",
+    "autoNumberFieldInfo": "ใส่หมายเลขให้เรกคอร์ดใหม่ตามลำดับ อ่านอย่างเดียว",
     "selectAttachmentFieldDescription": "Which field would you like to upload these files to?",
     "noMatchingComments": "No comments match the current filters",
     "documentUpdated": "This document has been updated. Reload to see the latest changes.",
@@ -8418,7 +8811,7 @@
     "noRecordsLinked": "ไม่มีเรคคอร์ดที่เชื่อมต่อ",
     "noLinkedRecords": "ไม่มีบันทึกที่เชื่อมโยง",
     "recordsLinked": "เรคคอร์ดที่เชื่อมโยง",
-    "acceptOnlyValid": "ยอมรับเฉพาะ {type} ที่ถูกต้อง",
+    "acceptOnlyValid": "เฉพาะ {type} ที่ถูกต้องเท่านั้น",
     "apiTokenCreate": "สร้างโทเค็น API ส่วนตัวเพื่อใช้ในระบบอัตโนมัติหรือแอปภายนอก",
     "selectFieldToSort": "เลือกฟิลด์เพื่อเรียงลำดับ",
     "selectFieldToGroup": "เลือกฟิลด์เพื่อกลุ่ม",
@@ -8507,7 +8900,7 @@
       "convertLinkV1Description": "Your data will not be affected. The field will continue to display linked records after the upgrade.",
       "convertLinkV2Warning": "This change cannot be undone. {learnMore}",
       "convertLinkV2Success": "Link field upgraded successfully",
-      "upgradeLinkFieldAvailable": "A newer version of this link field is available.",
+      "upgradeLinkFieldAvailable": "มีเวอร์ชันใหม่กว่าให้ใช้งาน",
       "noTemplates": "No templates yet",
       "noTemplatesDesc": "Create a template to quickly add records with pre-filled values",
       "uploadingFiles": "Uploading {count} file... | Uploading {count} files...",
@@ -8820,10 +9213,9 @@
       "interfacePageNotShareableShort": "เฉพาะหน้าตารางและแดชบอร์ดเท่านั้นที่แชร์แบบสาธารณะได้",
       "interfaceHeroTitle": "แสดงข้อมูลของคุณเป็นภาพและลงมือทำ",
       "interfaceHeroSubtitle": "สร้างอินเทอร์เฟซที่ใช้งานง่าย ซึ่งทำให้แม้แต่เวิร์กโฟลว์ที่ซับซ้อนก็กลายเป็นเรื่องง่าย สำหรับทุกคนในทีมของคุณ",
-      "interfaceNameSubtitle": "แอปมีไว้เพื่อแชร์ ดังนั้นเลือกชื่อที่ทีมของคุณอ้างถึงได้ง่าย",
+      "interfaceNameSubtitle": "ทีมของคุณจะเห็นสิ่งนี้ในแถบด้านข้างของแอปและในลิงก์ที่แชร์ คุณเปลี่ยนได้ภายหลัง",
       "interfaceLayoutSubtitle": "เลย์เอาต์เป็นวิธีง่าย ๆ ในการเริ่มต้น เพราะช่วยกำหนดทิศทางการออกแบบและเวิร์กโฟลว์ของคุณ โดยจะเลือกเพียงครั้งเดียวตอนเริ่มต้นเวิร์กโฟลว์",
       "interfaceConnectTableSubtitle": "เลือกตารางที่แอปนี้จะอ่านและเขียนข้อมูล",
-      "interfaceIdentityPreviewHint": "อัปเดตแบบสดขณะที่คุณพิมพ์และเลือก",
       "interfaceConnectMoreTablesLater": "คุณเชื่อมต่อตารางเพิ่มเข้ากับแอปนี้ได้ในภายหลัง",
       "interfaceCreateDiscard": "การปิดจะยกเลิกแอปที่คุณกำลังตั้งค่าอยู่",
       "interfaceChangeSourceWarning": "ตัวกรอง การจัดเรียง การเลือกฟิลด์ และการตั้งค่าอื่นที่ผูกกับฟิลด์ในหน้านี้อ้างอิงถึงตารางปัจจุบันและจะถูกล้าง",
@@ -9795,7 +10187,18 @@
     "skillPreviewUnavailable": "ไม่สามารถโหลดไฟล์ SKILL.md ของทักษะนี้ได้",
     "skillWebsiteInstallSoon": "ทักษะนี้เผยแพร่อยู่บนเว็บไซต์ของตัวเอง การติดตั้งจากเว็บไซต์กำลังจะมาเร็ว ๆ นี้ ส่วนทักษะที่อยู่บน GitHub ติดตั้งได้แล้ววันนี้",
     "invalidColumnSourceRemoved": "ฟิลด์ที่ฟิลด์นี้อ้างอิงอยู่ถูกลบหรือเปลี่ยนแปลงไป โปรดแก้ไขฟิลด์นี้เพื่อซ่อมแซม หรือลบทิ้ง",
-    "workspaceSkillsEmpty": "ยังไม่มีทักษะที่ติดตั้งสำหรับพื้นที่ทำงานนี้"
+    "workspaceSkillsEmpty": "ยังไม่มีทักษะที่ติดตั้งสำหรับพื้นที่ทำงานนี้",
+    "acceptOnlyValidEmail": "เฉพาะอีเมลที่ถูกต้อง",
+    "acceptOnlyValidURL": "เฉพาะ URL ที่ถูกต้อง",
+    "acceptOnlyValidPhoneNumber": "เฉพาะหมายเลขโทรศัพท์ที่ถูกต้อง",
+    "agentFiles": {
+      "typeNotAllowed": "{names}: แนบไฟล์ PDF, Word, Excel, CSV, ข้อความ หรือรูปภาพ",
+      "tooLarge": "{names}: แต่ละไฟล์มีขนาดได้ถึง {size} MB",
+      "tooMany": "เอเจนต์หนึ่งมีไฟล์ได้สูงสุด {max} ไฟล์"
+    },
+    "appGithubInstallUnavailable": "ยังไม่ได้ตั้งค่าการซิงก์ {provider} บนเซิร์ฟเวอร์นี้ ต้องมีการติดตั้ง {provider} App และที่นี่ยังไม่ได้กำหนดค่าไว้",
+    "agentCodeSubtitle": "เอเจนต์นี้ทำงานที่ไหน และส่งงานกลับมาให้คุณอย่างไร",
+    "agentMachinesSubtitle": "ทุกการทำงานจะเริ่มบนสำเนาใหม่ของเครื่อง การทำงานแต่ละครั้งจึงไม่รบกวนกัน การทำงานใหม่จะใช้เครื่องเริ่มต้น"
   },
   "trash": {
     "restore": "Restore",

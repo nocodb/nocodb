@@ -14,6 +14,23 @@ describe('fill-handler.utils', () => {
       });
       expect(result).toEqual(['33', '33']);
     });
+    it('copies the same number typed as text', () => {
+      for (const value of ['9876543203', '007', '2.50']) {
+        const result = populateFillHandleStringNumber({
+          highlightedData: [value],
+          column: {} as any,
+          numberOfRows: 4,
+        });
+        expect(result).toEqual([value, value, value]);
+
+        const fromTwo = populateFillHandleStringNumber({
+          highlightedData: [value, value],
+          column: {} as any,
+          numberOfRows: 4,
+        });
+        expect(fromTwo).toEqual([value, value]);
+      }
+    });
     it('will populate number value', () => {
       const data = ['2', '4', '6', 8];
       const result = populateFillHandleStringNumber({

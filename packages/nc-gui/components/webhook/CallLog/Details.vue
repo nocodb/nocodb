@@ -25,20 +25,20 @@ const parsedRespondePayload = computed(() => {
 
 const hookType = (item: HookLogType) => {
   if (item.operation === 'update') {
-    return 'On Record Update'
+    return 'On record update'
   } else if (item.operation === 'insert') {
-    return 'On Record Insert'
+    return 'On record insert'
   } else if (item.operation === 'delete') {
-    return 'On Record Delete'
+    return 'On record delete'
   } else if (item.operation === 'bulkDelete' || item.operation === 'bulkDeleteAll') {
-    return 'On Bulk Record Delete'
+    return 'On bulk record delete'
   } else if (item.operation === 'bulkInsert') {
-    return 'On Bulk Record Insert'
+    return 'On bulk record insert'
   } else if (item.operation === 'bulkUpdate' || item.operation === 'bulkUpdateAll') {
-    return 'On Bulk Record Update'
+    return 'On bulk record update'
   }
 
-  return 'On Record Insert'
+  return 'On record insert'
 }
 </script>
 
@@ -121,7 +121,7 @@ const hookType = (item: HookLogType) => {
       }
 
       .value {
-        @apply text-nc-content-gray-subtle2 font-500 text-small1;
+        @apply text-nc-content-gray-subtle2 font-normal text-small1;
       }
     }
   }
@@ -130,18 +130,18 @@ const hookType = (item: HookLogType) => {
     @apply flex-1 flex flex-row gap-3.5 w-full items-stretch;
     .request-wrapper,
     .response-wrapper {
-      @apply flex flex-col flex-1 gap-2 min-w-10 flex-1 min-w-10;
+      @apply flex flex-col flex-1 gap-2 min-w-10;
     }
   }
 
   .log-url-wrapper {
-    @apply flex flex-row gap-2 items-center h-20px;
+    @apply flex flex-row gap-2 items-center h-[20px];
     .log-method {
-      @apply bg-nc-bg-gray-medium rounded-md leading-20px px-1 text-nc-content-gray-subtle2;
+      @apply bg-nc-bg-gray-medium rounded-md leading-[20px] px-1 text-nc-content-gray-subtle2;
     }
 
     .log-url {
-      @apply text-small1 text-primary font-weight-default;
+      @apply text-small1 text-primary font-normal;
     }
   }
 }

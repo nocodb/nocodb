@@ -30,6 +30,8 @@ export enum ChatEventAction {
   TURN_PROGRESS = 'turn-progress',
   STATUS = 'status',
   PREVIEW_READY = 'preview-ready',
+  /** App Builder: the agent has finished writing; the server still commits and builds before MESSAGE_DONE. */
+  AGENT_DONE = 'agent-done',
 }
 
 /** `ChatMessageType.agent` value for messages produced by the App Builder (sandbox build turns). */
@@ -82,7 +84,26 @@ export enum ChatSessionStatus {
 /** `trigger_type` of a session a person started, as opposed to a trigger node. */
 export const CHAT_TRIGGER_TYPE = 'chat';
 
+/** One chat's own connector choices, on top of the person's connection settings. */
+export interface ChatSessionConnectors {
+  /** Connection ids switched off for this chat. */
+  off?: string[];
+  /** Model-facing connector tool names that run without asking in this chat. */
+  allowed_tools?: string[];
+  /** Connection ids picked over their connector's default account for this chat. */
+  accounts?: string[];
+}
+
+/** One app's build continuity within a conversation (`ChatSessionMetaType.appBuilds`). */
+export interface AppBuildPointers {
+  claudeSessionId?: string;
+  lastSeenSha?: string;
+  /** The builder message of the last turn the resumed session holds. */
+  lastMessageId?: string;
+}
+
 export interface ChatSessionMetaType {
+  connectors?: ChatSessionConnectors;
   trigger?: {
     payload?: Record<string, any>;
     depth?: number;
@@ -129,12 +150,10 @@ export interface ChatSessionMetaType {
   /**
    * Per-app build continuity for this conversation. One conversation can
    * build/edit any number of apps; each entry tracks the sandbox Claude
-   * session to `--resume` and the last draft sha this conversation saw.
+   * session to `--resume` and the last draft sha that stored session saw (all
+   * move together, only once a turn's transcript is saved).
    */
-  appBuilds?: Record<
-    string,
-    { claudeSessionId?: string; lastSeenSha?: string }
-  >;
+  appBuilds?: Record<string, AppBuildPointers>;
   /**
    * Follow-up prompts generated at turn end, persisted so reopening the
    * session serves them from storage instead of re-generating (a model call).
@@ -657,6 +676,17 @@ export interface ChatToolMetadata {
   }>;
   /** What the approval card shows about a call waiting on it, read when it paused. */
   approval?: ChatApprovalPreview;
+  /** A connector tool's definition when its call paused; the approval runs only that version. */
+  connector?: {
+    tool: string;
+    fingerprint: string;
+    /** Sent with the card: the chatter may not own the connection (an agent's shared account). */
+    title?: string;
+    tool_title?: string;
+    destructive?: boolean;
+    /** On an agent's shared account a tool that may destroy asks every call: no "Allow for this chat". */
+    always_asks?: boolean;
+  };
 }
 
 /** An agent's switches beyond reading tables, as `edit_agent`/`build_agent` take them. */
@@ -686,6 +716,8 @@ export interface ChatApprovalPreview {
   tableId?: string;
   /** Days it stays in the base's Trash. -1: no limit. 0: deleted for good. Absent: not a delete. */
   trashDays?: number;
+  /** What the call changes, one plain sentence each ("Rename 'A' → 'B'"). */
+  changes?: string[];
   /** A live agent as it is now, for the settings the call changes. */
   agent?: {
     instructions?: string;
@@ -722,6 +754,8 @@ export type ChatContentBlock =
       metadata?: ChatToolMetadata;
       /** Set when the person answers a paused call; the reply that follows continues this message. */
       decision?: 'approved' | 'denied';
+      /** How far an approval reached: absent is this call only. */
+      decision_scope?: ChatApprovalScope;
     }
   /** A durable turn failure (e.g. an app build that failed) rendered as an error bubble. */
   | { type: 'error'; text: string }
@@ -864,10 +898,17 @@ export interface ChatUIContext {
  * whose card returns a config). One shape for both, so every approval and
  * input feature rides the same resume path.
  */
+/** An approval that also covers later calls: the rest of this chat, or every chat. */
+export type ChatApprovalScope = 'chat' | 'always';
+
 export type ChatApprovalDecision =
   | 'approved'
   | 'denied'
-  | { decision: 'approved' | 'denied'; input?: Record<string, unknown> };
+  | {
+      decision: 'approved' | 'denied';
+      input?: Record<string, unknown>;
+      scope?: ChatApprovalScope;
+    };
 
 export interface ChatSendMessageType {
   content: string;
@@ -896,6 +937,8 @@ export enum ChatMentionType {
   DASHBOARD = 'dashboard',
   SCRIPT = 'script',
   DOCUMENT = 'document',
+  /** One of the person's own connector connections (MCP). */
+  CONNECTOR = 'connector',
 }
 
 /**

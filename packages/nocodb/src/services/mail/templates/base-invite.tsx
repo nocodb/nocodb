@@ -1,19 +1,22 @@
-import {
-  Body,
-  Button,
-  Head,
-  Heading,
-  Html,
-  Preview,
-  Section,
-  Text,
-} from '@react-email/components';
 import * as React from 'react';
 import type { WhiteLabelConfig } from 'nocodb-sdk';
 import {
+  article,
+  Button,
+  ButtonRow,
   ContentWrapper,
   Footer,
+  Heading,
+  Kicker,
+  Muted,
+  resolveProductName,
+  roleAbility,
+  roleTitle,
   RootWrapper,
+  Section,
+  Strong,
+  Text,
+  WorkspaceCard,
 } from '~/services/mail/templates/components';
 
 interface BaseInviteTemplateProps {
@@ -21,6 +24,8 @@ interface BaseInviteTemplateProps {
   name: string;
   email: string;
   link: string;
+  /** RoleLabels slug of the role they'll have, e.g. 'editor'. */
+  role?: string;
   branding?: WhiteLabelConfig | null;
 }
 
@@ -29,43 +34,53 @@ export const BaseInvite = ({
   name,
   email,
   link,
+  role,
   branding,
-}: BaseInviteTemplateProps) => (
-  <Html>
-    <RootWrapper branding={branding}>
-      <Head />
-      <Preview>You’ve been invited to a Base</Preview>
-      <Body className="bg-white">
-        <ContentWrapper branding={branding}>
-          <Heading className="text-gray-900 text-center font-bold m-auto text-xl md:text-2xl">
-            You’ve been invited to a Base
+}: BaseInviteTemplateProps) => {
+  const product = resolveProductName(branding);
+  const title = roleTitle(role);
+  const ability = roleAbility(role, 'base');
+  return (
+    <RootWrapper
+      branding={branding}
+      preview={`${name} invited you to collaborate on ${product}.`}
+    >
+      <ContentWrapper branding={branding}>
+        <Section>
+          <Kicker>Invitation</Kicker>
+          <Heading>
+            Join {baseTitle} on {product}
           </Heading>
-          <Section className="py-6 mx-auto font-bold mx-auto text-center text-gray-900 text-base">
-            {baseTitle}
-          </Section>
-          <Text className="text-gray-600 text-center text-sm !mt-0 !mb-6">
-            <span className="font-bold text-gray-800">{name}</span> ({email})
-            has invited you to collaborate on{' '}
-            <span className="font-bold text-gray-800">{baseTitle}</span> base.
+          <Text>
+            <Strong>{name}</Strong> ({email}) invited you to this base
+            {title ? (
+              <>
+                {' '}
+                as {article(title)} <Strong>{title}</Strong>
+              </>
+            ) : null}
+            .{ability ? ` ${ability}` : ''}
           </Text>
-          <Button
-            className="text-center w-full text-base font-bold bg-brand-500 text-white rounded-lg h-10"
-            href={link}
-          >
-            <Text className="!my-[8px]">Accept Base Invite</Text>
-          </Button>
-        </ContentWrapper>
-        <Footer branding={branding} />
-      </Body>
+          <WorkspaceCard base title={baseTitle} subtitle="Base" />
+          <ButtonRow>
+            <Button href={link}>Accept invite</Button>
+          </ButtonRow>
+          <Muted>
+            If you weren't expecting this invite, you can ignore this email.
+          </Muted>
+        </Section>
+        <Footer variant="transactional" branding={branding} />
+      </ContentWrapper>
     </RootWrapper>
-  </Html>
-);
+  );
+};
 
 BaseInvite.PreviewProps = {
-  baseTitle: 'Base Title',
+  baseTitle: 'Sales CRM',
   name: 'John Doe',
-  email: 'johndoe@nocodb.com',
+  email: 'johndoe@example.com',
   link: 'https://app.nocodb.com',
+  role: 'editor',
 };
 
 export default BaseInvite;

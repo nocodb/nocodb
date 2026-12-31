@@ -337,16 +337,16 @@ async function openNewRecordHandler() {
         <Table ref="tableHeader" class="mb-2" :data="[]" :hide-checkbox="true" :header-only="true" />
       </div>
       <div :class="{ 'pl-2': vGroup.root === true }">
-        <a-collapse
+        <NcCollapse
           v-model:active-key="_activeGroupKeys"
           class="nc-group-wrapper !rounded-lg"
           :bordered="false"
           @change="findAndLoadSubGroup"
         >
-          <a-collapse-panel
+          <NcCollapsePanel
             v-for="grp of vGroup?.children ?? []"
             :key="`group-panel-${grp.key}`"
-            class="!border-1 border-nc-border-gray-dark nc-group rounded-[8px] mb-2"
+            class="!border-1 border-nc-border-gray-dark nc-group rounded-lg mb-2"
             :style="`background: ${bgColor};`"
             :show-arrow="false"
           >
@@ -356,17 +356,17 @@ async function openNewRecordHandler() {
                   '!rounded-b-none': activeGroups.includes(grp.key.toString()),
                   '!border-b-1': _depth === (maxDepth ?? 1) - 1 && activeGroups.includes(grp.key.toString()),
                 }"
-                class="flex !sticky w-full items-center rounded-b-lg select-none transition-all !rounded-t-[8px] !h-10"
+                class="flex !sticky w-full items-center rounded-b-lg select-none transition-all !rounded-t-lg !h-10"
               >
                 <div
                   :class="{
-                    '!rounded-bl-[8px]': !activeGroups.includes(grp.key.toString()),
+                    '!rounded-bl-lg': !activeGroups.includes(grp.key.toString()),
                   }"
                   :style="`width:${computedWidth};background: ${bgColor};`"
-                  class="!sticky flex z-10 justify-between !h-9.8 border-r-1 !rounded-tl-[8px] group pr-2 border-nc-border-gray-dark overflow-clip items-center !left-0"
+                  class="!sticky flex z-10 justify-between !h-[39.2px] border-r-1 !rounded-tl-lg group pr-2 border-nc-border-gray-dark overflow-clip items-center !left-0"
                 >
                   <div class="flex items-center">
-                    <NcButton class="!border-0 !shadow-none !bg-transparent !hover:bg-transparent" type="secondary" size="small">
+                    <NcButton class="!border-0 !shadow-none !bg-transparent hover:!bg-transparent" type="secondary" size="small">
                       <GeneralIcon
                         icon="chevronDown"
                         class="transition-all"
@@ -378,10 +378,10 @@ async function openNewRecordHandler() {
 
                     <div class="flex">
                       <template v-if="grp.column.uidt === 'MultiSelect'">
-                        <a-tag
+                        <NcTag
                           v-for="[tagIndex, tag] of Object.entries(grp.key.split(','))"
                           :key="`panel-tag-${grp.column.id}-${tag}`"
-                          class="!py-0 !px-[12px] !rounded-[12px]"
+                          class="!py-0 !px-[12px] !rounded-xl"
                           :color="
                             getSelectTypeFieldOptionBgColor({
                               isDark,
@@ -406,7 +406,7 @@ async function openNewRecordHandler() {
                           >
                             {{ tag in GROUP_BY_VARS.VAR_TITLES ? GROUP_BY_VARS.VAR_TITLES[tag] : tag }}
                           </span>
-                        </a-tag>
+                        </NcTag>
                       </template>
                       <div
                         v-else-if="!(grp.key in GROUP_BY_VARS.VAR_TITLES) && shouldRenderCell(grp.column)"
@@ -417,11 +417,11 @@ async function openNewRecordHandler() {
                           <span v-else class="text-nc-content-gray-disabled">{{ $t('labels.noMappedValue') }}</span>
                         </template>
                       </div>
-                      <a-tag
+                      <NcTag
                         v-else
                         :key="`panel-tag-${grp.column.id}-${grp.key}`"
                         class="!py-0 !px-[12px]"
-                        :class="`${grp.column.uidt === 'SingleSelect' ? '!rounded-[12px]' : '!rounded-[6px]'}`"
+                        :class="`${grp.column.uidt === 'SingleSelect' ? '!rounded-xl' : '!rounded-md'}`"
                         :color="
                           getSelectTypeFieldOptionBgColor({
                             isDark,
@@ -447,7 +447,7 @@ async function openNewRecordHandler() {
                             {{ parseKey(grp)?.join(', ') }}
                           </template>
                         </span>
-                      </a-tag>
+                      </NcTag>
                     </div>
                   </div>
                   <div
@@ -461,7 +461,7 @@ async function openNewRecordHandler() {
                       <span class="text-nc-content-gray-subtle ml-2"> {{ grp.count }} </span>
                     </div>
 
-                    <NcDropdown class="!hidden !group-hover:block">
+                    <NcDropdown class="!hidden group-hover:!block">
                       <NcButton size="small" type="text" @click.stop>
                         <GeneralIcon icon="threeDotVertical" />
                       </NcButton>
@@ -534,8 +534,8 @@ async function openNewRecordHandler() {
               :scroll-left="scrollBump"
               :full-page="fullPage"
             />
-          </a-collapse-panel>
-        </a-collapse>
+          </NcCollapsePanel>
+        </NcCollapse>
       </div>
     </div>
   </div>
@@ -569,7 +569,7 @@ async function openNewRecordHandler() {
     :selected-cell-count="groupByTableRef?.selectedCellCount ?? 0"
   ></LazySmartsheetPagination>
 
-  <div v-if="depth !== 0" class="absolute bottom-12 z-5 left-2 rtl:(right-2 left-auto)" @click.stop>
+  <div v-if="depth !== 0" class="absolute bottom-12 z-5 left-2 rtl:right-2 rtl:left-auto" @click.stop>
     <NcButton
       v-e="['c:row:add:grid']"
       class="nc-group-grid-add-new-row"

@@ -24,7 +24,7 @@ function isAttachmentCellWithFiles(col: Record<string, any>) {
 <template>
   <div class="nc-form-field-body">
     <div class="mt-2">
-      <a-form-item
+      <NcFormItem
         v-if="fieldMappings[field.title]"
         :name="fieldMappings[field.title]"
         class="!my-0 nc-input-required-error nc-form-input-item"
@@ -56,7 +56,7 @@ function isAttachmentCellWithFiles(col: Record<string, any>) {
             :edit-enabled="true"
           />
         </LazySmartsheetDivDataCell>
-      </a-form-item>
+      </NcFormItem>
 
       <div>
         <LazySmartsheetFormFieldConfigError :column="field" mode="preview" />
@@ -75,7 +75,11 @@ function isAttachmentCellWithFiles(col: Record<string, any>) {
   // (e.g. the activeRow class toggle), which was the dominant RecalcStyle cost on
   // large forms. A direct class is O(1) invalidation.
   &:not(.layout-list):not(.nc-input-has-attachments) {
-    @apply !bg-nc-bg-default rounded-lg border-solid border-1 border-nc-border-gray-medium !focus-within:border-nc-border-brand;
+    @apply !bg-nc-bg-default !rounded-lg !border-solid !border-1 !border-nc-border-gray-medium focus-within:!border-nc-border-brand;
+
+    &[data-popup-open] {
+      @apply !border-nc-border-brand;
+    }
   }
   &.layout-list {
     @apply h-auto !p-0;
@@ -113,7 +117,40 @@ function isAttachmentCellWithFiles(col: Record<string, any>) {
     }
   }
   &.nc-virtual-cell {
-    @apply px-2 py-1 min-h-10;
+    @apply !pl-3 pr-2 py-1 min-h-10;
+  }
+
+  &:not(.layout-list) {
+    // Every value starts on the same edge as the text inputs
+    &.nc-cell-date,
+    &.nc-cell-time,
+    &.nc-cell-year,
+    &.nc-cell-json,
+    &.nc-cell-singleselect,
+    &.nc-cell-multiselect,
+    &.nc-cell-user,
+    &.nc-cell-geodata {
+      @apply !pl-3;
+    }
+
+    &.nc-cell-colour {
+      @apply !pl-2.5;
+    }
+
+    &.nc-cell-rating {
+      @apply !pl-2.5 !pt-2.5;
+    }
+
+    &.nc-cell-checkbox > :deep(div) {
+      @apply !pl-3;
+    }
+
+    &.nc-cell-datetime,
+    &.nc-cell-year {
+      > :deep(div) {
+        @apply h-full;
+      }
+    }
   }
 
   &.nc-cell-json {
@@ -160,7 +197,7 @@ function isAttachmentCellWithFiles(col: Record<string, any>) {
     @apply px-4 min-h-[75px] w-full h-full;
 
     .nc-attachment {
-      @apply md:(w-[50px] h-[50px]) lg:(w-[75px] h-[75px]) min-h-[50px] min-w-[50px];
+      @apply md:w-[50px] md:h-[50px] lg:w-[75px] lg:h-[75px] min-h-[50px] min-w-[50px];
     }
 
     .nc-attachment-cell-dropzone {

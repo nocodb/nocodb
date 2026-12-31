@@ -43,6 +43,7 @@ function onResetPassword() {
     title: t('labels.resetConnectionPassword'),
     content: t('msg.info.resetConnectionPassword'),
     okText: t('labels.resetConnectionPassword'),
+    okProps: { type: 'danger' },
     showCancelBtn: true,
     okCallback: async () => {
       await onRefreshConnection(true)
@@ -91,11 +92,11 @@ onMounted(async () => {
             <!-- For spacing  -->
           </div>
         </div>
-        <div v-else class="connection-details bg-nc-bg-default relative h-full flex flex-col w-full">
+        <div v-else class="connection-details nc-form-boxes bg-nc-bg-default relative h-full flex flex-col w-full">
           <div class="h-full max-h-[calc(100%_-_65px)] flex">
             <div class="connection-details-left-panel nc-scrollbar-thin relative">
               <div v-if="connectionDetails" class="h-full w-[768px] mx-auto">
-                <a-form
+                <NcForm
                   ref="form"
                   :model="connectionDetails"
                   hide-required-mark
@@ -107,13 +108,13 @@ onMounted(async () => {
                   <div class="nc-form-section">
                     <div class="nc-form-section-title">{{ $t('general.general') }}</div>
                     <div class="nc-form-section-body">
-                      <a-row :gutter="24">
-                        <a-col :span="12">
-                          <a-form-item :label="$t('labels.connectionName')">
-                            <a-input value="NocoDB" disabled />
-                          </a-form-item>
-                        </a-col>
-                      </a-row>
+                      <NcRow :gutter="24">
+                        <NcCol :span="12">
+                          <NcFormItem :label="$t('labels.connectionName')">
+                            <NcInput value="NocoDB" disabled />
+                          </NcFormItem>
+                        </NcCol>
+                      </NcRow>
                     </div>
                   </div>
                   <div class="nc-form-section">
@@ -122,63 +123,63 @@ onMounted(async () => {
                     </div>
 
                     <div class="nc-form-section-body">
-                      <a-row :gutter="24">
-                        <a-col :span="24">
-                          <a-form-item :label="$t('labels.connectionUrl')">
+                      <NcRow :gutter="24">
+                        <NcCol :span="24">
+                          <NcFormItem :label="$t('labels.connectionUrl')">
                             <LazyGeneralCopyInput v-model="connectionUrl" class="nc-connection-url" />
-                          </a-form-item>
-                        </a-col>
-                      </a-row>
+                          </NcFormItem>
+                        </NcCol>
+                      </NcRow>
 
-                      <a-row :gutter="24">
-                        <a-col :span="12">
-                          <a-form-item :label="$t('labels.host')">
+                      <NcRow :gutter="24">
+                        <NcCol :span="12">
+                          <NcFormItem :label="$t('labels.host')">
                             <LazyGeneralCopyInput v-model="connectionHost" class="nc-connection-host" />
-                          </a-form-item>
-                        </a-col>
-                        <a-col :span="12">
-                          <a-form-item :label="$t('labels.pgPort')">
+                          </NcFormItem>
+                        </NcCol>
+                        <NcCol :span="12">
+                          <NcFormItem :label="$t('labels.pgPort')">
                             <LazyGeneralCopyInput v-model="connectionDetails.port" class="nc-connection-port" />
-                          </a-form-item>
-                        </a-col>
-                      </a-row>
+                          </NcFormItem>
+                        </NcCol>
+                      </NcRow>
 
-                      <a-row :gutter="24">
-                        <a-col :span="12">
-                          <a-form-item :label="$t('labels.username')">
+                      <NcRow :gutter="24">
+                        <NcCol :span="12">
+                          <NcFormItem :label="$t('labels.username')">
                             <LazyGeneralCopyInput v-model="connectionDetails.username" class="nc-connection-username" />
-                          </a-form-item>
-                        </a-col>
-                        <a-col :span="12">
-                          <a-form-item :label="$t('labels.password')">
+                          </NcFormItem>
+                        </NcCol>
+                        <NcCol :span="12">
+                          <NcFormItem :label="$t('labels.password')">
                             <LazyGeneralCopyInput v-model="connectionDetails.password" password class="nc-connection-password" />
-                          </a-form-item>
-                        </a-col>
-                      </a-row>
+                          </NcFormItem>
+                        </NcCol>
+                      </NcRow>
 
-                      <a-row :gutter="24">
-                        <a-col :span="12">
-                          <a-form-item :label="$t('labels.database')">
+                      <NcRow :gutter="24">
+                        <NcCol :span="12">
+                          <NcFormItem :label="$t('labels.database')">
                             <LazyGeneralCopyInput v-model="connectionDetails.database" class="nc-connection-database" />
-                          </a-form-item>
-                        </a-col>
-                        <a-col :span="12">
-                          <a-form-item :label="$t('labels.schema')">
+                          </NcFormItem>
+                        </NcCol>
+                        <NcCol :span="12">
+                          <NcFormItem :label="$t('labels.schema')">
                             <LazyWorkspaceIntegrationsConnectSchemaInput v-model="selectedBase" class="nc-connection-schema" />
-                          </a-form-item>
-                        </a-col>
-                      </a-row>
+                          </NcFormItem>
+                        </NcCol>
+                      </NcRow>
                     </div>
                   </div>
 
                   <div>
                     <!-- For spacing -->
                   </div>
-                </a-form>
+                </NcForm>
               </div>
-              <general-overlay v-else :model-value="true" inline transition class="!bg-opacity-15">
-                <div class="flex items-center justify-center h-full w-full !bg-nc-bg-default !bg-opacity-85 z-1000">
-                  <a-spin size="large" />
+              <general-overlay v-else :model-value="true" inline transition class="">
+                <div class="flex items-center justify-center h-full w-full !bg-nc-bg-default/85 z-1000">
+                  <GeneralLoader size="xlarge" />
                 </div>
               </general-overlay>
             </div>
@@ -196,7 +197,7 @@ onMounted(async () => {
 }
 
 :deep(.ant-collapse-header) {
-  @apply !-mt-4 !p-0 flex items-center !cursor-default children:first:flex;
+  @apply !-mt-4 !p-0 !flex !items-center !cursor-default *:first:flex;
 }
 :deep(.ant-collapse-icon-position-right > .ant-collapse-item > .ant-collapse-header .ant-collapse-arrow) {
   @apply !right-0;
@@ -223,26 +224,10 @@ onMounted(async () => {
 }
 
 :deep(.ant-select .ant-select-selector .ant-select-selection-item) {
-  @apply font-weight-400;
+  @apply font-normal;
 }
 
 .connection-details {
-  :deep(.ant-input-affix-wrapper),
-  :deep(.ant-input),
-  :deep(.ant-select) {
-    @apply !appearance-none border-solid rounded-md;
-
-    &:disabled {
-      @apply bg-nc-bg-gray-extralight text-nc-content-gray-muted border-nc-border-gray-medium;
-    }
-  }
-
-  :deep(.ant-input-password) {
-    input {
-      @apply !border-none my-0;
-    }
-  }
-
   .nc-connection-json-editor {
     @apply min-h-[300px] max-h-[600px];
     resize: vertical;
@@ -250,61 +235,7 @@ onMounted(async () => {
   }
 
   :deep(.ant-form-item-label > label.ant-form-item-required:after) {
-    @apply content-['*'] inline-block text-inherit text-nc-content-red-medium ml-1;
-  }
-
-  :deep(.ant-form-item) {
-    &.ant-form-item-has-error {
-      &:not(:has(.ant-input-password)) .ant-input {
-        &:not(:hover):not(:focus):not(:disabled) {
-          @apply shadow-default;
-        }
-        &:hover:not(:focus):not(:disabled) {
-          @apply shadow-hover;
-        }
-        &:focus {
-          @apply shadow-error ring-0;
-        }
-      }
-
-      .ant-input-number,
-      .ant-input-affix-wrapper.ant-input-password {
-        &:not(:hover):not(:focus-within):not(:disabled) {
-          @apply shadow-default;
-        }
-        &:hover:not(:focus-within):not(:disabled) {
-          @apply shadow-hover;
-        }
-        &:focus-within {
-          @apply shadow-error ring-0;
-        }
-      }
-    }
-    &:not(.ant-form-item-has-error) {
-      &:not(:has(.ant-input-password)) .ant-input {
-        &:not(:hover):not(:focus):not(:disabled) {
-          @apply shadow-default border-nc-border-gray-medium;
-        }
-        &:hover:not(:focus):not(:disabled) {
-          @apply border-nc-border-gray-medium shadow-hover;
-        }
-        &:focus {
-          @apply shadow-selected ring-0;
-        }
-      }
-      .ant-input-number,
-      .ant-input-affix-wrapper.ant-input-password {
-        &:not(:hover):not(:focus-within):not(:disabled) {
-          @apply shadow-default border-nc-border-gray-medium;
-        }
-        &:hover:not(:focus-within):not(:disabled) {
-          @apply border-nc-border-gray-medium shadow-hover;
-        }
-        &:focus-within {
-          @apply shadow-selected ring-0;
-        }
-      }
-    }
+    @apply content-['*'] inline-block text-nc-content-red-medium ml-1;
   }
 
   :deep(.ant-row:not(.ant-form-item)) {

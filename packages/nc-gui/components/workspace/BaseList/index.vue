@@ -1,5 +1,4 @@
 <script lang="ts" setup>
-import { Empty } from 'ant-design-vue'
 import { ProjectRoles } from 'nocodb-sdk'
 
 provide(IsWsBaseListModalInj, readonly(ref(true)))
@@ -85,7 +84,7 @@ const hasNoSearchResults = computed(() => {
 <template>
   <div class="flex flex-col h-full">
     <!-- Toolbar -->
-    <div class="w-full nc-content-max-w mx-auto px-4 pt-4 md:(px-6 pt-4) flex-none">
+    <div class="w-full nc-shell-gutter pt-4 flex-none">
       <WorkspaceBaseListHeader
         v-model:search-query="searchQuery"
         :base-count="baseCount"
@@ -96,7 +95,7 @@ const hasNoSearchResults = computed(() => {
 
     <!-- Bases Content -->
     <div class="flex-1 overflow-y-auto nc-scrollbar-thin w-full">
-      <div class="nc-content-max-w mx-auto px-4 md:px-6 py-4 flex flex-col relative">
+      <div class="nc-shell-gutter py-4 flex flex-col relative">
         <WorkspaceBaseListModalBasesSection
           v-for="section in displayedSections"
           :key="section.type"
@@ -113,17 +112,17 @@ const hasNoSearchResults = computed(() => {
           :model-value="true"
           inline
           transition
-          class="!bg-opacity-15"
+          class=""
           data-testid="nc-base-list-loading"
         >
           <div class="flex flex-col items-center justify-center h-full w-full mt-20">
-            <a-spin size="large" />
+            <GeneralLoader size="xlarge" />
           </div>
         </GeneralOverlay>
 
         <!-- Empty State -->
         <div v-else-if="emptyFilterResult" class="flex flex-col items-center justify-center h-full text-nc-content-gray-muted">
-          <a-empty :image="Empty.PRESENTED_IMAGE_SIMPLE" :description="$t('activity.noBases')" />
+          <NcEmpty :description="$t('activity.noBases')" />
         </div>
 
         <!-- No Search Results -->

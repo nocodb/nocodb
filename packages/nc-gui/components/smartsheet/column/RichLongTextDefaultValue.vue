@@ -76,7 +76,7 @@ const handleShowInput = () => {
     <div class="flex flex-row gap-2">
       <div
         ref="defaultValueWrapperRef"
-        class="nc-default-value-wrapper nc-rich-long-text-default-value border-1 relative flex items-center w-full px-0 border-nc-border-gray-dark rounded-md max-h-40 py-1 focus-within:(border-nc-border-brand shadow-selected) transition-all duration-0.3s"
+        class="nc-default-value-wrapper nc-rich-long-text-default-value border-1 relative flex items-center w-full px-0 border-nc-border-gray-medium shadow-input not-focus-within:hover:border-nc-border-gray-dark not-focus-within:hover:shadow-input-hover rounded-lg max-h-40 py-1 focus-within:border-nc-border-brand focus-within:shadow-selected transition-all duration-300"
         :class="{
           'bg-nc-bg-default': isAiModeFieldModal,
           'bg-nc-bg-gray-light opacity-60 pointer-events-none': vModel.unique,

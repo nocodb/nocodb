@@ -19,7 +19,7 @@ const RADII = [
         <span class="text-captionSmBold text-nc-content-gray-subtle">Corner radius</span>
         <span class="ml-auto text-captionXs font-mono text-nc-content-gray-muted">× {{ overrides.radiusScale }}</span>
       </div>
-      <a-slider v-model:value="overrides.radiusScale" :min="0" :max="2" :step="0.25" class="!m-0 !mt-1" />
+      <NcSlider v-model:value="overrides.radiusScale" :min="0" :max="2" :step="0.25" class="!m-0 !mt-1" />
       <div class="text-captionXs text-nc-content-gray-muted mt-1">
         Multiplies the rounded-* utilities and the Ant button, input, select, dropdown and modal corners.
       </div>
@@ -33,7 +33,7 @@ const RADII = [
     <div class="flex items-center gap-2">
       <NcButton size="small">Primary</NcButton>
       <NcButton size="small" type="secondary">Secondary</NcButton>
-      <a-input class="nc-input-sm nc-input-shadow !w-28" placeholder="Input" />
+      <NcInput class="nc-input-sm nc-input-shadow !w-28" placeholder="Input" />
     </div>
   </section>
 </template>

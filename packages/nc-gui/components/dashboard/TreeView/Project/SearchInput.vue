@@ -35,7 +35,7 @@ const onKeydown = (e: KeyboardEvent) => {
 </script>
 
 <template>
-  <a-input
+  <NcInput
     ref="inputRef"
     v-model:value="vModel"
     type="text"
@@ -48,5 +48,5 @@ const onKeydown = (e: KeyboardEvent) => {
     <template #prefix>
       <GeneralIcon icon="search" class="mr-1 h-4 w-4 text-nc-content-gray-muted group-hover:text-nc-content-gray-extreme" />
     </template>
-  </a-input>
+  </NcInput>
 </template>

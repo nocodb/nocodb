@@ -76,12 +76,10 @@ export default {
         :force-vertical-mode="forceVerticalMode"
         :compact-mode="compactMode"
       />
-
-      <div class="p-2" />
     </div>
     <div
       v-if="showRightSections && !isUnsavedDuplicatedRecordExist"
-      class="nc-comments-drawer border-l-1 rtl:(border-l-0 border-r-1) relative border-nc-border-gray-medium bg-nc-bg-gray-extralight h-full xs:hidden rounded-br-2xl flex-shrink-0"
+      class="nc-comments-drawer border-l-1 rtl:border-l-0 rtl:border-r-1 relative border-nc-border-gray-medium bg-nc-bg-gray-extralight h-full xs:hidden rounded-br-2xl flex-shrink-0"
       :style="{ width: `${sidebarWidth}px` }"
       :class="{
         active: commentsDrawer && isUIAllowed('commentList'),

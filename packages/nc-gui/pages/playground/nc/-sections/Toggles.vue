@@ -86,12 +86,12 @@ function toggleAll(value: boolean) {
       </PgDemo>
 
       <PgDemo label="Radio group" hint="a-radio-group">
-        <a-radio-group v-model:value="role" class="!flex flex-col gap-2">
-          <a-radio value="owner">{{ $t('objects.owner') }}</a-radio>
-          <a-radio value="editor">{{ $t('objects.roleType.editor') }}</a-radio>
-          <a-radio value="viewer">{{ $t('objects.roleType.viewer') }}</a-radio>
-          <a-radio value="guest" disabled>Guest (disabled)</a-radio>
-        </a-radio-group>
+        <NcRadioGroup v-model:value="role" class="!flex flex-col gap-2">
+          <NcRadio value="owner">{{ $t('objects.owner') }}</NcRadio>
+          <NcRadio value="editor">{{ $t('objects.roleType.editor') }}</NcRadio>
+          <NcRadio value="viewer">{{ $t('objects.roleType.viewer') }}</NcRadio>
+          <NcRadio value="guest" disabled>Guest (disabled)</NcRadio>
+        </NcRadioGroup>
       </PgDemo>
     </div>
   </PgSection>

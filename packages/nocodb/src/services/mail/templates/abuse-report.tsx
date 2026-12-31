@@ -1,21 +1,16 @@
-import {
-  Body,
-  Column,
-  Head,
-  Heading,
-  Hr,
-  Html,
-  Preview,
-  Row,
-  Section,
-  Text,
-} from '@react-email/components';
 import * as React from 'react';
 import type { WhiteLabelConfig } from 'nocodb-sdk';
 import {
+  Callout,
   ContentWrapper,
   Footer,
+  Heading,
+  KeyValue,
+  Kicker,
+  Muted,
   RootWrapper,
+  Section,
+  Text,
 } from '~/services/mail/templates/components';
 
 interface AbuseReportTemplateProps {
@@ -33,20 +28,18 @@ interface AbuseReportTemplateProps {
   branding?: WhiteLabelConfig | null;
 }
 
-const Field = ({ label, value }: { label: string; value: string }) => (
-  <Row className="mb-3">
-    <Column>
-      <Text className="text-gray-500 text-xs font-semibold !m-0 uppercase">
-        {label}
-      </Text>
-      <Text
-        className="text-gray-900 text-sm !m-0 break-all"
-        style={{ whiteSpace: 'pre-wrap' }}
-      >
-        {value || '—'}
-      </Text>
-    </Column>
-  </Row>
+// Breaks inside a word only for the link; prose wraps at spaces.
+const plain = (value: string, breakAll = false) => (
+  <span
+    style={{
+      whiteSpace: 'pre-wrap',
+      ...(breakAll
+        ? { wordBreak: 'break-all' }
+        : { wordBreak: 'break-word', overflowWrap: 'anywhere' }),
+    }}
+  >
+    {value || '—'}
+  </span>
 );
 
 export const AbuseReport = ({
@@ -62,47 +55,46 @@ export const AbuseReport = ({
   suppressed,
   branding,
 }: AbuseReportTemplateProps) => (
-  <Html>
-    <RootWrapper branding={branding}>
-      <Head />
-      <Preview>A public page was reported for abuse</Preview>
-      <Body className="bg-white">
-        <ContentWrapper branding={branding}>
-          <Heading className="text-gray-900 text-center font-bold m-auto text-xl md:text-2xl">
-            A public page was reported for abuse
-          </Heading>
-          <Text className="text-gray-600 text-center text-sm !mt-2 !mb-6">
-            A visitor reported a publicly shared {resourceType}. Review it and
-            disable the public link if it is abusive.
-          </Text>
-          <Section>
-            <Field label="Reported page" value={resourceTitle} />
-            <Field label="Workspace" value={workspace} />
-            <Field label="Public link" value={publicUrl} />
-            <Field label="Reason" value={reason} />
-            <Field label="Details" value={description} />
-            <Field label="Reported by" value={reporter} />
-            <Field label="Reported at" value={reportedAt} />
-            <Field label="Reference" value={ids} />
-          </Section>
-          {suppressed ? (
-            <Text className="text-gray-900 text-sm !my-4">
-              {suppressed} more {suppressed === 1 ? 'report' : 'reports'}{' '}
-              arrived while notifications were paused for volume. They are
-              stored and not listed here.
-            </Text>
-          ) : null}
-          <Hr />
-          <Text className="text-gray-500 text-xs !my-4">
-            Links are shown in a non-clickable form ([.] for dots) because the
-            reported page may be malicious. Inspect it in a private window, not
-            while signed in.
-          </Text>
-        </ContentWrapper>
-        <Footer branding={branding} />
-      </Body>
-    </RootWrapper>
-  </Html>
+  <RootWrapper
+    branding={branding}
+    preview={`A visitor reported a public ${resourceType}: ${reason}`}
+  >
+    <ContentWrapper branding={branding}>
+      <Section>
+        <Kicker tone="red">Abuse report</Kicker>
+        <Heading>A public page was reported for abuse</Heading>
+        <Text>
+          A visitor reported a publicly shared {resourceType}. Review it and
+          disable the public link if it is abusive.
+        </Text>
+        <KeyValue
+          rows={[
+            { label: 'Reported page', value: plain(resourceTitle) },
+            { label: 'Workspace', value: plain(workspace) },
+            { label: 'Public link', value: plain(publicUrl, true), mono: true },
+            { label: 'Reason', value: plain(reason) },
+            { label: 'Details', value: plain(description) },
+            { label: 'Reported by', value: plain(reporter) },
+            { label: 'Reported at', value: plain(reportedAt) },
+            { label: 'Reference', value: plain(ids), mono: true },
+          ]}
+        />
+        {suppressed ? (
+          <Callout tone="amber">
+            {suppressed} more {suppressed === 1 ? 'report' : 'reports'} arrived
+            while notifications were paused for volume. They are stored and not
+            listed here.
+          </Callout>
+        ) : null}
+        <Muted>
+          Links are shown in a non-clickable form ([.] for dots) because the
+          reported page may be malicious. Inspect it in a private window, not
+          while signed in.
+        </Muted>
+      </Section>
+      <Footer variant="transactional" branding={branding} />
+    </ContentWrapper>
+  </RootWrapper>
 );
 
 AbuseReport.PreviewProps = {
@@ -114,7 +106,7 @@ AbuseReport.PreviewProps = {
   reporter: 'Jane Doe <jane@example.com>',
   description:
     'This form pretends to be a bank login page and asks visitors for their password.',
-  reportedAt: '2026-10-08 12:00 UTC',
+  reportedAt: 'Oct 8, 2026, 12:00 UTC',
   ids: 'Report abr_123 · Resource vw_456 · Base p_789',
 };
 

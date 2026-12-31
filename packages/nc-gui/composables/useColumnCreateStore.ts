@@ -10,11 +10,9 @@ import {
   isSystemColumn,
 } from 'nocodb-sdk'
 import type { Ref } from 'vue'
-import type { RuleObject } from 'ant-design-vue/es/form'
+import type { RuleObject } from '~/utils/formRules'
 import { generateUniqueColumnName } from '~/helpers/parsers/parserHelpers'
 import { normalizeFormulaEquals } from '~/utils/formulaUtils'
-
-const useForm = Form.useForm
 
 interface ValidationsObj {
   [key: string]: RuleObject[]

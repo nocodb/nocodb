@@ -156,8 +156,6 @@ const dialogShow = computed({
   set: (v) => emit('update:modelValue', v),
 })
 
-const useForm = Form.useForm
-
 const { validateInfos } = useForm(syncSource, validators)
 
 const disableImportButton = computed(
@@ -357,7 +355,7 @@ const collapseKey = ref('')
 </script>
 
 <template>
-  <a-modal
+  <NcDialog
     v-model:visible="dialogShow"
     class="!top-[25vh]"
     :class="{ active: dialogShow }"
@@ -370,7 +368,7 @@ const collapseKey = ref('')
     hide
     @keydown.esc="dialogShow = false"
   >
-    <div class="text-base font-weight-bold flex items-center gap-4 mb-6" @dblclick="enableAbort = true">
+    <div class="text-subHeading2 flex items-center gap-4 mb-6 text-nc-content-gray-emphasis" @dblclick="enableAbort = true">
       <GeneralIcon icon="airtable" class="w-6 h-6" />
 
       <span v-if="step === 1" class="flex-1">
@@ -382,7 +380,7 @@ const collapseKey = ref('')
       <template v-if="step === 1">
         <a
           href="https://nocodb.com/docs/product-docs/bases/import-base-from-airtable#get-airtable-credentials"
-          class="!text-nc-content-gray-subtle2 text-sm font-weight-500 ml-auto"
+          class="!text-nc-content-gray-subtle2 text-sm font-normal ml-auto"
           target="_blank"
           rel="noopener"
         >
@@ -392,7 +390,7 @@ const collapseKey = ref('')
 
       <div v-else-if="step === 2" class="flex items-center gap-2">
         <nc-button type="text" size="xs" class="ml-auto" @click="detailsIsShown = !detailsIsShown">
-          {{ detailsIsShown ? 'Hide' : 'Show' }} Details
+          {{ detailsIsShown ? 'Hide' : 'Show' }} details
           <GeneralIcon icon="chevronDown" class="ml-2 transition-all transform" :class="{ 'rotate-180': detailsIsShown }" />
         </nc-button>
         <NcButton v-if="!isInProgress" icon-only type="text" size="xs" @click.stop="dialogShow = false">
@@ -404,19 +402,19 @@ const collapseKey = ref('')
     </div>
 
     <div v-if="step === 1">
-      <a-form
+      <NcForm
         ref="form"
         :model="syncSource"
         name="quick-import-airtable-form"
         layout="vertical"
         class="m-0 !text-nc-content-gray"
       >
-        <a-form-item v-bind="validateInfos['details.apiKey']" class="!my-5">
+        <NcFormItem v-bind="validateInfos['details.apiKey']" class="!my-5">
           <div class="flex items-end">
-            <label class="text-nc-content-gray text-sm"> {{ $t('labels.personalAccessToken') }} </label>
+            <label class="text-nc-content-gray-subtle text-sm"> {{ $t('labels.personalAccessToken') }} </label>
             <a
               href="https://nocodb.com/docs/product-docs/bases/import-base-from-airtable#get-airtable-credentials"
-              class="!text-brand text-sm ml-auto"
+              class="!text-nc-content-brand text-sm ml-auto"
               target="_blank"
               rel="noopener"
             >
@@ -424,26 +422,26 @@ const collapseKey = ref('')
             </a>
           </div>
 
-          <a-input-password
+          <NcInputPassword
             v-model:value="syncSource.details.apiKey"
             :placeholder="$t('placeholder.airtablePersonalAccessToken')"
             class="!rounded-lg mt-2 nc-input-api-key nc-input-shadow !text-nc-content-gray"
           >
-            <template #iconRender="isVisible">
+            <template #iconRender="{ isVisible }">
               <GeneralIcon :icon="!isVisible ? 'ncEye' : 'ncEyeOff'" />
             </template>
-          </a-input-password>
+          </NcInputPassword>
           <div class="text-nc-content-gray-muted text-xs mt-1">{{ $t('labels.airtableTokenViewHint') }}</div>
-        </a-form-item>
+        </NcFormItem>
 
-        <a-form-item v-bind="validateInfos['details.syncSourceUrlOrId']" class="!my-5">
-          <label class="text-nc-content-gray text-sm"> {{ $t('labels.airtableSharedLink') }} </label>
-          <a-input
+        <NcFormItem v-bind="validateInfos['details.syncSourceUrlOrId']" class="!my-5">
+          <label class="text-nc-content-gray-subtle text-sm"> {{ $t('labels.airtableSharedLink') }} </label>
+          <NcInput
             v-model:value="syncSource.details.syncSourceUrlOrId"
             :placeholder="$t('placeholder.airtableBaseUrlOrId')"
             class="!rounded-lg !mt-2 nc-input-shared-base nc-input-shadow !text-nc-content-gray"
           />
-        </a-form-item>
+        </NcFormItem>
 
         <div class="my-5">
           <NcListSourceSelector
@@ -455,7 +453,7 @@ const collapseKey = ref('')
           />
         </div>
 
-        <nc-button type="text" size="small" @click="collapseKey = !collapseKey ? 'advanced-settings' : ''">
+        <nc-button type="text" size="small" class="-ml-1.75" @click="collapseKey = !collapseKey ? 'advanced-settings' : ''">
           {{ $t('title.advancedSettings') }}
           <GeneralIcon
             icon="chevronDown"
@@ -464,8 +462,8 @@ const collapseKey = ref('')
           />
         </nc-button>
 
-        <a-collapse v-model:active-key="collapseKey" ghost class="nc-import-collapse">
-          <a-collapse-panel key="advanced-settings">
+        <NcCollapse v-model:active-key="collapseKey" ghost class="nc-import-collapse">
+          <NcCollapsePanel key="advanced-settings">
             <div class="mb-2">
               <NcCheckbox v-model:checked="syncSource.details.options.syncData">{{ $t('labels.importData') }}</NcCheckbox>
             </div>
@@ -499,9 +497,9 @@ const collapseKey = ref('')
                 {{ $t('labels.importFormulaColumns') }}
               </NcCheckbox>
             </div>
-          </a-collapse-panel>
-        </a-collapse>
-      </a-form>
+          </NcCollapsePanel>
+        </NcCollapse>
+      </NcForm>
     </div>
 
     <div v-if="step === 2">
@@ -602,11 +600,11 @@ const collapseKey = ref('')
           :disabled="disableImportButton"
           @click="saveAndSync"
         >
-          {{ $t('activity.import') }} Base
+          {{ $t('activity.import') }} base
         </nc-button>
       </div>
     </template>
-  </a-modal>
+  </NcDialog>
 </template>
 
 <style lang="scss" scoped>
@@ -615,12 +613,12 @@ const collapseKey = ref('')
 }
 
 .nc-import-collapse :deep(.ant-collapse-content-box) {
-  @apply !pb-0 !pt-2 !pr-0.2;
+  @apply !pb-0 !pt-2 !pr-[0.8px];
 }
 
 .nc-input-api-key {
   :deep(.ant-input-password-icon) {
-    @apply !text-current !hover:text-current;
+    @apply !text-current hover:!text-current;
   }
 }
 
@@ -633,9 +631,9 @@ const collapseKey = ref('')
 }
 </style>
 
-<style>
+<style lang="scss">
 .nc-modal-airtable-import .ant-modal-footer {
-  @apply !border-none p-0;
+  @apply !border-none !p-0;
 }
 .nc-modal-airtable-import .ant-collapse-content-box {
   padding-left: 6px;

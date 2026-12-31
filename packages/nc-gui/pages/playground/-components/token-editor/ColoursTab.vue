@@ -134,7 +134,7 @@ onMounted(() => {
         <button
           v-for="c in BRAND_PRESETS"
           :key="c"
-          class="w-6 h-6 rounded-full border-2 ring-1 ring-nc-border-gray-medium focus-visible:(outline-none ring-2 ring-nc-border-brand)"
+          class="w-6 h-6 rounded-full border-2 ring-1 ring-nc-border-gray-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-nc-border-brand"
           :class="brandBase === c ? 'border-nc-border-gray-dark' : 'border-transparent'"
           :style="{ background: c }"
           :aria-label="`Brand colour ${c}`"
@@ -142,7 +142,7 @@ onMounted(() => {
           @click="onBrand(c)"
         />
         <label
-          class="relative w-6 h-6 rounded-full cursor-pointer ring-1 ring-nc-border-gray-medium focus-within:(ring-2 ring-nc-border-brand)"
+          class="relative w-6 h-6 rounded-full cursor-pointer ring-1 ring-nc-border-gray-medium focus-within:ring-2 focus-within:ring-nc-border-brand"
           :class="isCustomBrand ? 'border-2 border-nc-border-gray-dark' : 'border-1 border-dashed border-nc-border-gray-dark'"
           :style="isCustomBrand ? { background: brandBase } : undefined"
         >
@@ -197,7 +197,7 @@ onMounted(() => {
         <span class="text-captionSm text-nc-content-gray capitalize">{{ ramp.hue }}</span>
         <NcTooltip title="Regenerate ramp from one colour" :arrow="false">
           <label
-            class="relative inline-block flex-none w-3.5 h-3.5 rounded-full border-1 border-nc-border-gray-medium cursor-pointer focus-within:(ring-2 ring-nc-border-brand)"
+            class="relative inline-block flex-none w-3.5 h-3.5 rounded-full border-1 border-nc-border-gray-medium cursor-pointer focus-within:ring-2 focus-within:ring-nc-border-brand"
             :style="{ background: swatch(`--color-${ramp.hue}-500`) }"
           >
             <input
@@ -222,7 +222,7 @@ onMounted(() => {
           :arrow="false"
         >
           <label
-            class="relative block h-6 rounded cursor-pointer focus-within:(ring-2 ring-nc-border-brand)"
+            class="relative block h-6 rounded cursor-pointer focus-within:ring-2 focus-within:ring-nc-border-brand"
             :class="
               isChanged(`--color-${ramp.hue}-${stop}`)
                 ? 'ring-2 ring-offset-1 ring-nc-border-brand'
@@ -250,11 +250,11 @@ onMounted(() => {
         What components ask for. Type a stop like <code>gray-700</code> or pick any colour.
       </div>
     </div>
-    <a-input v-model:value="search" placeholder="Filter, e.g. brand or subtle" allow-clear class="nc-input-sm">
+    <NcInput v-model:value="search" placeholder="Filter, e.g. brand or subtle" allow-clear class="nc-input-sm">
       <template #prefix>
         <GeneralIcon icon="ncSearch" class="w-3.5 h-3.5 text-nc-content-gray-muted" />
       </template>
-    </a-input>
+    </NcInput>
 
     <div v-for="group in SEMANTIC_GROUPS" :key="group.id" class="flex flex-col">
       <button class="h-8 flex items-center gap-1.5 text-left" @click="toggleGroup(group.id)">

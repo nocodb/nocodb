@@ -1,6 +1,7 @@
 import {
   CURRENT_USER_TOKEN,
   EventType,
+  FormulaDataTypes,
   UITypes,
   isBcryptHash,
   isLinksOrLTAR,
@@ -8,8 +9,10 @@ import {
   parseProp,
 } from 'nocodb-sdk'
 import type {
+  ColumnType,
   DataPayload,
   FilterType,
+  FormulaType,
   InterfaceFilterNode,
   LinkToAnotherRecordType,
   LookupType,
@@ -212,8 +215,7 @@ export function unloadedRowCountChange(wasIn: ViewMembership, isIn: ViewMembersh
 /**
  * What a grid does with a peer's update to a row it hasn't loaded: `ignore` it, reload only the
  * group header aggregations (`aggregates`: the row stayed in its group), or `refresh` in place
- * because the view's or a group's rows changed. A row that starts matching is refreshed rather
- * than inserted: the update carries no order value, so a local insert can only append it.
+ * because the view's or a group's rows changed. A flat grid first tries `unloadedRowPatchKind`.
  */
 export function classifyUnloadedRowUpdate({
   wasIn,
@@ -255,11 +257,203 @@ export function classifyUnloadedRowUpdate({
 }
 
 /**
+ * How a flat grid can apply a peer's update to a row it hasn't loaded without refetching:
+ * `insert` a row that entered the view, `remove` one that left with its sorted fields untouched
+ * (the update has no earlier values, so only then does the payload still give its old place),
+ * `move` one that stayed with a sorted field changed. Null: both memberships aren't known, or
+ * the old place can't be.
+ */
+export function unloadedRowPatchKind({
+  wasIn,
+  isIn,
+  changedFields,
+  sortTitles,
+}: {
+  wasIn: ViewMembership
+  isIn: ViewMembership
+  changedFields?: string[]
+  sortTitles: string[]
+}): 'insert' | 'remove' | 'move' | null {
+  if (wasIn === 'unknown' || isIn === 'unknown') return null
+  if (wasIn === 'out') return isIn === 'in' ? 'insert' : null
+  if (!changedFields) return null
+  const isSortChanged = sortTitles.some((title) => changedFields.includes(title))
+  if (isIn === 'out') return isSortChanged ? null : 'remove'
+  return isSortChanged ? 'move' : null
+}
+
+/**
+ * Rate limit for the refreshes that peers' events and reconnects ask of a view; every client gets
+ * them at once. A burst shares one run after `wait` (`maxWait` at most), offset by this client's
+ * `jitter`. The next run starts no sooner than `minInterval` after the last one ended, or twice
+ * as long as it took (up to `maxInterval`). A hidden tab runs nothing until `resume`.
+ */
+export function createPeerRefreshLimiter(
+  run: () => unknown,
+  {
+    wait = 300,
+    maxWait = 3000,
+    minInterval = 2000,
+    maxInterval = 30000,
+    jitter = Math.random() * 1000,
+    isHidden = () => false,
+  }: {
+    wait?: number
+    maxWait?: number
+    minInterval?: number
+    maxInterval?: number
+    jitter?: number
+    isHidden?: () => boolean
+  } = {},
+) {
+  let timer: ReturnType<typeof setTimeout> | undefined
+  // When the burst being waited out began.
+  let since: number | null = null
+  let notBefore = 0
+  let isRunning = false
+  let isQueued = false
+  let isStale = false
+
+  function schedule(delay: number) {
+    const now = Date.now()
+    since ??= now
+    clearTimeout(timer)
+    timer = setTimeout(fire, Math.max(Math.min(now + delay, since + maxWait + jitter), notBefore) - now)
+  }
+
+  async function fire() {
+    timer = undefined
+    since = null
+    if (isHidden()) {
+      isStale = true
+      return
+    }
+
+    isRunning = true
+    const startedAt = Date.now()
+    try {
+      await run()
+    } catch (e) {
+      console.error('Failed to refresh after a peer change', e)
+    }
+    isRunning = false
+    const endedAt = Date.now()
+    notBefore = Math.max(notBefore, endedAt + Math.min(maxInterval, Math.max(minInterval, (endedAt - startedAt) * 2)))
+
+    if (isQueued) {
+      isQueued = false
+      request()
+    }
+  }
+
+  /** `delay`: nothing runs sooner than this from now (a reconnect's own spread). */
+  function request(delay = 0) {
+    if (delay) notBefore = Math.max(notBefore, Date.now() + delay)
+    if (isHidden()) isStale = true
+    else if (isRunning) isQueued = true
+    else schedule(wait + jitter)
+  }
+
+  /** The tab is visible again: run what was skipped while hidden. */
+  function resume() {
+    if (!isStale) return
+    isStale = false
+    if (isRunning) isQueued = true
+    else schedule(0)
+  }
+
+  function cancel() {
+    clearTimeout(timer)
+    timer = undefined
+    since = null
+    isQueued = false
+    isStale = false
+  }
+
+  return { request, resume, cancel }
+}
+
+/**
+ * Times the refresh a socket reconnect asks of a view, from how long the socket was down
+ * (`downMs`). A load balancer cutting idle websockets reconnects every client on a cycle: after a
+ * cut of `briefCut` or less, a run comes no sooner than `minInterval` after the last one, and one
+ * stays pending so the last cut is covered. After a longer disconnect, or one of unknown length,
+ * the run comes after `jitter` alone: events were missed for as long as it lasted.
+ */
+export function createReconnectRefreshGate(
+  run: () => void,
+  {
+    minInterval = 5 * 60 * 1000,
+    briefCut = 10 * 1000,
+    jitter = () => Math.random() * 3000,
+  }: {
+    minInterval?: number
+    briefCut?: number
+    jitter?: () => number
+  } = {},
+) {
+  let timer: ReturnType<typeof setTimeout> | undefined
+  let dueAt = 0
+  let lastRunAt: number | null = null
+
+  function request(downMs: number | undefined) {
+    const now = Date.now()
+    const isBriefCut = downMs !== undefined && downMs <= briefCut
+    const wait = isBriefCut && lastRunAt !== null ? Math.max(0, lastRunAt + minInterval - now) : 0
+    const due = now + wait + jitter()
+    // A pending run that comes sooner covers this one.
+    if (timer && dueAt <= due) return
+
+    clearTimeout(timer)
+    dueAt = due
+    timer = setTimeout(() => {
+      timer = undefined
+      lastRunAt = Date.now()
+      run()
+    }, due - now)
+  }
+
+  function cancel() {
+    clearTimeout(timer)
+    timer = undefined
+  }
+
+  return { request, cancel }
+}
+
+/**
  * Whether a view's filters compare against the viewer (`@me`). The server matches rows to views
  * without a viewer, so its matched-view lists never include such a view: membership is unknown.
  */
 export function hasViewerScopedFilter(filters: Array<{ value?: unknown }>): boolean {
   return filters.some((filter) => `${filter.value ?? ''}`.split(',').some((value) => value.trim() === CURRENT_USER_TOKEN))
+}
+
+const ZONED_DATE_TYPES = new Set<string>([UITypes.Date, UITypes.DateTime, UITypes.CreatedTime, UITypes.LastModifiedTime])
+
+const BLANK_FILTER_OPS = new Set(['empty', 'blank', 'notempty', 'notblank', 'gb_null'])
+
+/**
+ * Whether a view filter compares a date in the viewer's timezone: one with no timezone on the
+ * filter or its field. The server matches rows to views in UTC then, while the list uses the
+ * viewer's zone, so its matched-view lists can disagree with the rows this viewer is served.
+ * What a lookup or rollup resolves to isn't known here: a filter on one counts.
+ */
+export function hasViewerZoneDateFilter(
+  filters: Array<Pick<FilterType, 'fk_column_id' | 'comparison_op' | 'meta'>>,
+  columns: ColumnType[],
+): boolean {
+  return filters.some((filter) => {
+    if (!filter.fk_column_id || BLANK_FILTER_OPS.has(filter.comparison_op as string)) return false
+    const column = columns.find((c) => c.id === filter.fk_column_id)
+    if (!column) return false
+    const isDate =
+      ZONED_DATE_TYPES.has(column.uidt as string) ||
+      column.uidt === UITypes.Lookup ||
+      column.uidt === UITypes.Rollup ||
+      (column.uidt === UITypes.Formula && (column.colOptions as FormulaType)?.parsed_tree?.dataType === FormulaDataTypes.DATE)
+    return isDate && !parseProp(filter.meta).timezone && !parseProp(column.meta).timezone
+  })
 }
 
 const isSameMetaValue = (a: unknown, b: unknown) => {

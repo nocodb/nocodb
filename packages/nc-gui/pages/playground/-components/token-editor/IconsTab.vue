@@ -39,7 +39,7 @@ const PREVIEW_ICONS = [
         <span class="text-captionSmBold text-nc-content-gray-subtle">Stroke weight</span>
         <span class="ml-auto text-captionXs font-mono text-nc-content-gray-muted">× {{ overrides.iconStroke }}</span>
       </div>
-      <a-slider v-model:value="overrides.iconStroke" :min="0.5" :max="2" :step="0.05" class="!m-0 !mt-1" />
+      <NcSlider v-model:value="overrides.iconStroke" :min="0.5" :max="2" :step="0.05" class="!m-0 !mt-1" />
       <div class="flex gap-1.5 mt-2">
         <button
           v-for="p in WEIGHT_PRESETS"

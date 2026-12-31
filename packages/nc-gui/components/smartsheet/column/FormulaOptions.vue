@@ -282,7 +282,7 @@ watch(
 <template>
   <div class="formula-wrapper relative">
     <NcTabs v-model:active-key="activeKey">
-      <a-tab-pane key="formula">
+      <NcTabPane key="formula">
         <template #tab>
           <div class="tab">
             <div>{{ $t('general.general') }}</div>
@@ -299,18 +299,18 @@ watch(
             @submit="emit('onSubmit')"
           />
         </div>
-      </a-tab-pane>
+      </NcTabPane>
 
-      <a-tab-pane key="format" :disabled="!supportedFormulaAlias?.length || !parsedTree?.dataType">
+      <NcTabPane key="format" :disabled="!supportedFormulaAlias?.length || !parsedTree?.dataType">
         <template #tab>
           <div class="tab">
             <div>{{ $t('labels.formatting') }}</div>
           </div>
         </template>
         <div class="flex flex-col px-0.5 gap-4 pb-0.5">
-          <a-form-item :label="$t('general.format')">
+          <NcFormItem :label="$t('general.format')">
             <NcSelect v-model:value="displayType" class="w-full nc-select-shadow" dropdown-class-name="nc-field-editor-menu">
-              <a-select-option value="">
+              <NcSelectOption value="">
                 <div class="flex w-full items-center gap-2 justify-between">
                   <span>{{ $t('general.none') }}</span>
                   <component
@@ -320,11 +320,11 @@ watch(
                     class="text-nc-content-brand w-4 h-4"
                   />
                 </div>
-              </a-select-option>
-              <a-select-option v-for="option in supportedFormulaAlias" :key="option.value" :value="option.value">
+              </NcSelectOption>
+              <NcSelectOption v-for="option in supportedFormulaAlias" :key="option.value" :value="option.value">
                 <div class="flex w-full items-center gap-2 justify-between">
                   <div class="flex-1 min-w-0 flex items-center gap-2">
-                    <component :is="option.icon" class="nc-field-icon flex-none w-4 h-4" color="text-nc-content-gray-subtle2" />
+                    <component :is="option.icon" class="nc-field-icon flex-none" />
                     <span class="truncate">{{ option.label }}</span>
                   </div>
                   <component
@@ -334,9 +334,9 @@ watch(
                     class="text-nc-content-brand w-4 h-4"
                   />
                 </div>
-              </a-select-option>
+              </NcSelectOption>
             </NcSelect>
-          </a-form-item>
+          </NcFormItem>
 
           <template
             v-if="
@@ -383,14 +383,14 @@ watch(
             />
             <template v-else-if="vModel.meta.display_type === UITypes.SingleSelect">
               <SmartsheetColumnSelectOptions :value="vModel.meta.display_column_meta" is-display-format />
-              <a-form-item :label="$t('labels.formulaSelectFallback')">
+              <NcFormItem :label="$t('labels.formulaSelectFallback')">
                 <NcSelect
                   v-model:value="displaySelectFallback"
                   dropdown-class-name="nc-field-editor-menu"
                   class="w-full nc-select-shadow nc-formula-select-fallback"
                   data-testid="nc-formula-select-fallback"
                 >
-                  <a-select-option value="">
+                  <NcSelectOption value="">
                     <div class="flex w-full items-center gap-2 justify-between">
                       <span>{{ $t('labels.formulaSelectFallbackResult') }}</span>
                       <component
@@ -400,10 +400,10 @@ watch(
                         class="text-nc-content-brand w-4 h-4"
                       />
                     </div>
-                  </a-select-option>
-                  <a-select-option v-for="option in displaySelectOptions" :key="option.id" :value="option.id">
+                  </NcSelectOption>
+                  <NcSelectOption v-for="option in displaySelectOptions" :key="option.id" :value="option.id">
                     <div class="flex w-full items-center gap-2 justify-between">
-                      <a-tag
+                      <NcTag
                         class="rounded-tag max-w-full"
                         :color="
                           getSelectTypeFieldOptionBgColor({
@@ -427,7 +427,7 @@ watch(
                         >
                           {{ option.title }}
                         </span>
-                      </a-tag>
+                      </NcTag>
                       <component
                         :is="iconMap.check"
                         v-if="option.id === displaySelectFallback"
@@ -435,13 +435,13 @@ watch(
                         class="text-nc-content-brand w-4 h-4"
                       />
                     </div>
-                  </a-select-option>
+                  </NcSelectOption>
                 </NcSelect>
-              </a-form-item>
+              </NcFormItem>
             </template>
           </template>
         </div>
-      </a-tab-pane>
+      </NcTabPane>
     </NcTabs>
   </div>
 </template>
@@ -456,11 +456,11 @@ watch(
 }
 
 :deep(.ant-tabs-content-holder) {
-  @apply mt-4;
+  @apply mt-4 -mx-0.5;
 }
 
 :deep(.ant-tabs-tab) {
-  @apply !pb-0 pt-1;
+  @apply !pb-0 !pt-1;
 }
 
 :deep(.ant-tabs-nav) {
@@ -472,7 +472,7 @@ watch(
 }
 
 .rounded-tag {
-  @apply py-[1px] px-2 rounded-[12px];
+  @apply py-[1px] px-2 rounded-xl;
 }
 
 .mono-font {

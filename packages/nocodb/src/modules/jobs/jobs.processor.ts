@@ -2,13 +2,14 @@ import { Process, Processor } from '@nestjs/bull';
 import { Inject, Logger } from '@nestjs/common';
 import { Job } from 'bull';
 import { Timer } from 'nocodb-sdk';
-import type { JobData } from '~/interface/Jobs';
+import type { JobData, JobRequeueListener } from '~/interface/Jobs';
 import {
   JOB_REQUEUE_LIMIT,
   jobRequeueDelay,
   JOBS_QUEUE,
   JobTypes,
   JobVersions,
+  LONG_WAITING_JOBS,
   parseWorkerConcurrency,
 } from '~/interface/Jobs';
 import { IJobsService } from '~/modules/jobs/jobs-service.interface';
@@ -25,6 +26,13 @@ const NC_WORKER_CONCURRENCY = parseWorkerConcurrency(
 
 const LOCAL_CONCURRENCY_LIMIT = {
   [JobTypes.AtImport]: 2,
+  // Mostly waits for Notion, for minutes at a time.
+  [JobTypes.NotionScan]: 4,
+  // Each also takes one of the NC_WORKER_CONCURRENCY places.
+  [JobTypes.NotionImport]: parseWorkerConcurrency(
+    process.env.NC_NOTION_IMPORT_CONCURRENCY,
+    4,
+  ),
   [JobTypes.ThumbnailGenerator]: 1,
   [JobTypes.AttachmentUrlUpload]: 1,
   // Each move-back is a full pg_dump into the shared data DB.
@@ -86,7 +94,7 @@ export class JobsProcessor {
     const localRunning = LOCAL_JOB_COUNT_MAP.get(jobName) ?? 0;
 
     if (localLimit !== undefined && localRunning >= localLimit) {
-      await this.requeue(job);
+      await this.requeue(job, LONG_WAITING_JOBS.includes(jobName));
       return;
     }
 
@@ -140,14 +148,28 @@ export class JobsProcessor {
     }
   }
 
-  async requeue(job: Job<JobData>) {
+  private async tellProcessor(
+    job: Job<JobData>,
+    event: keyof JobRequeueListener,
+  ) {
+    const processor: JobRequeueListener | undefined =
+      this.jobsMap.jobs[job.data.jobName]?.this;
+    try {
+      return await processor?.[event]?.(job.data);
+    } catch (e) {
+      this.logger.error(`${event} of ${job.data.jobName} failed: ${e?.name}`);
+    }
+  }
+
+  /** `isWaiting`: only for a free place, however long that takes. */
+  async requeue(job: Job<JobData>, isWaiting = false) {
     // Remove the job from the queue otherwise ids will clash
     await job.releaseLock();
     await job.remove();
 
     const attempt = job.data?._jobAttempt ?? 1;
 
-    if (attempt > JOB_REQUEUE_LIMIT) {
+    if (!isWaiting && attempt > JOB_REQUEUE_LIMIT) {
       const message = `Job ${job.data.jobName} dropped after ${JOB_REQUEUE_LIMIT} requeues`;
       const error = Object.assign(new Error(message), {
         data: { dropped: true, attempts: attempt - 1 },
@@ -157,6 +179,7 @@ export class JobsProcessor {
       // Surface as FAILED so listeners + nc_jobs row reach a terminal state
       // (otherwise the row sits in WAITING and clients hang on REQUEUED).
       this.jobsEventService.onFailed(job, error as Error & { data: any });
+      await this.tellProcessor(job, 'onJobDropped');
 
       this.telemetryService
         .sendSystemEvent({
@@ -175,12 +198,17 @@ export class JobsProcessor {
     }
 
     await this.jobsEventService.onCompleted(job, JobStatus.REQUEUED);
+    if ((await this.tellProcessor(job, 'onJobRequeued')) === false) {
+      return this.jobsEventService.onCompleted(job, null);
+    }
 
-    job.data._jobAttempt = attempt + 1;
+    const waits = job.data._jobWaits ?? 0;
+    if (isWaiting) job.data._jobWaits = waits + 1;
+    else job.data._jobAttempt = attempt + 1;
 
     return this.jobsService.add(job.data.jobName, job.data, {
       jobId: job.id.toString(),
-      delay: jobRequeueDelay(attempt),
+      delay: jobRequeueDelay(isWaiting ? waits + 1 : attempt),
     });
   }
 }

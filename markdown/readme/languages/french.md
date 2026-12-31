@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://www.nocodb.com">
+  <a href="https://www.nocodb.com/?utm_source=github&utm_medium=referral&utm_campaign=readme">
     <img src="../assets/banner.png" alt="NocoDB : créez les logiciels qui font tourner votre entreprise. Bases de données, applications internes, automatisations et agents IA.">
   </a>
 </p>
@@ -12,12 +12,12 @@ Dans notre cloud ou sur vos propres serveurs.
 </p>
 
 <p align="center">
-    <a href="https://www.nocodb.com"><b>Site web</b></a> •
+    <a href="https://www.nocodb.com/?utm_source=github&utm_medium=referral&utm_campaign=readme"><b>Site web</b></a> •
     <a href="https://discord.gg/c7GEYrvFtT"><b>Discord</b></a> •
-    <a href="https://community.nocodb.com/"><b>Communauté</b></a> •
+    <a href="https://community.nocodb.com/?utm_source=github&utm_medium=referral&utm_campaign=readme"><b>Communauté</b></a> •
     <a href="https://twitter.com/nocodb"><b>Twitter</b></a> •
     <a href="https://www.reddit.com/r/NocoDB/"><b>Reddit</b></a> •
-    <a href="https://nocodb.com/docs"><b>Documentation</b></a>
+    <a href="https://nocodb.com/docs/product?utm_source=github&utm_medium=referral&utm_campaign=readme"><b>Documentation</b></a>
 </p>
 
 <p align="center"><a href="../../../README.md"><b>English</b></a> • <a href="README.md"><b>Autres langues »</b></a></p>
@@ -48,7 +48,7 @@ Vous utilisez déjà PostgreSQL ou MySQL ? Inutile d'importer quoi que ce soit :
 
 # Installation
 
-Pour essayer NocoDB sans rien installer, [commencez gratuitement sur NocoDB Cloud](https://www.nocodb.com).
+Pour essayer NocoDB sans rien installer, [commencez gratuitement sur NocoDB Cloud](https://www.nocodb.com/?utm_source=github&utm_medium=referral&utm_campaign=readme).
 
 ## Une commande, vos serveurs
 
@@ -85,13 +85,12 @@ docker run -d \
   -v "$(pwd)"/nocodb:/usr/app/data/ \
   -p 8080:8080 \
   -e NC_DB="pg://host.docker.internal:5432?u=root&p=password&d=d1" \
-  -e NC_AUTH_JWT_SECRET="569a1821-0a93-45e8-87ab-eb857f20a010" \
   nocodb/nocodb:latest
 ```
 
 ## Autres méthodes
 
-Pour découvrir d'autres méthodes d'installation, consultez [notre documentation](https://nocodb.com/docs/self-hosting)
+Pour découvrir d'autres méthodes d'installation, consultez [notre documentation](https://nocodb.com/docs/self-hosting?utm_source=github&utm_medium=referral&utm_campaign=readme)
 
 > En local, accédez à NocoDB à l'adresse : [http://localhost:8080/dashboard](http://localhost:8080/dashboard)
 

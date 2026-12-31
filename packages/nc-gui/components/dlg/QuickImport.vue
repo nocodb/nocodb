@@ -1,8 +1,7 @@
 <script setup lang="ts">
-import type { UploadChangeParam, UploadFile } from 'ant-design-vue'
-import { Upload } from 'ant-design-vue'
 import { type ColumnType, type ImportPreviewSheet, type TableType, charsetOptions, charsetOptionsMap } from 'nocodb-sdk'
 import { defineAsyncComponent } from 'vue'
+import type { UploadChangeParam, UploadFile } from '~/utils/uploadUtils'
 import type { InterfacePageDataApi } from '~/lib/interfaceData'
 
 const {
@@ -91,8 +90,6 @@ const sourceSelectorRef = ref()
 
 const sourceIdRef = ref(sourceId)
 
-const useForm = Form.useForm
-
 // Parser settings (how to read the file) live here.
 const defaultParserConfig = {
   firstRowAsHeaders: true,
@@ -159,6 +156,15 @@ const importMeta = computed(() => {
   }
   return {}
 })
+
+// `acceptTypes` also lists MIME types for the file picker; show users only the extensions.
+const supportedExtensions = computed(() =>
+  (importMeta.value.acceptTypes ?? '')
+    .split(',')
+    .map((type) => type.trim())
+    .filter((type) => type.startsWith('.'))
+    .join(', '),
+)
 
 const dialogShow = useVModel(rest, 'modelValue', emit)
 
@@ -481,7 +487,7 @@ const beforeUpload = (file: UploadFile, fileList: UploadFile[]) => {
   if (exceedLimit) {
     message.error(t('msg.error.fileTooLarge', { name: file.name, size: `${maxSizeMB}MB` }))
   }
-  return !exceedLimit || Upload.LIST_IGNORE
+  return !exceedLimit || UPLOAD_IGNORE
 }
 
 const onError = () => {
@@ -567,7 +573,7 @@ watch(
 </script>
 
 <template>
-  <a-modal
+  <NcDialog
     v-model:visible="dialogShow"
     :class="{ active: dialogShow }"
     :closable="false"
@@ -583,12 +589,12 @@ watch(
         'cursor-wait': preImportLoading || importLoading,
       }"
     >
-      <div class="text-base font-weight-700 m-0 flex items-center gap-3">
+      <div class="text-subHeading2 m-0 flex items-center gap-4 text-nc-content-gray-emphasis">
         <GeneralIcon :icon="importMeta.icon" class="w-6 h-6" />
         {{ importMeta.header }}
         <a
           href="https://nocodb.com/docs/product-docs/tables/create-table-via-import"
-          class="!text-nc-content-gray-subtle2 text-sm font-weight-500 ml-auto"
+          class="!text-nc-content-gray-subtle2 text-sm font-normal ml-auto"
           target="_blank"
           rel="noopener"
         >
@@ -624,21 +630,21 @@ watch(
         />
         <div v-else>
           <NcTabs v-model:active-key="activeTab" class="nc-quick-import-tabs" @update:active-key="handleResetImportError">
-            <a-tab-pane :key="ImportTypeTabs.upload" :disabled="preImportLoading" class="!h-full">
+            <NcTabPane :key="ImportTypeTabs.upload" :disabled="preImportLoading" class="!h-full">
               <template #tab>
                 <div class="flex gap-2 items-center">
                   <span class="text-sm">{{ $t('general.upload') }} </span>
                 </div>
               </template>
               <div class="relative mt-5">
-                <a-upload-dragger
+                <NcUpload
                   v-model:file-list="importState.fileList"
+                  dragger
                   name="file"
                   class="nc-modern-drag-import nc-input-import !scrollbar-thin-dull !py-4 !transition !rounded-lg !border-nc-border-gray-medium"
                   :class="{
                     hidden: hideUpload,
                   }"
-                  list-type="picture"
                   :accept="importMeta.acceptTypes"
                   :max-count="maxFileUploadLimit"
                   :multiple="true"
@@ -656,7 +662,7 @@ watch(
                   </p>
 
                   <p class="!mt-3 text-[13px] text-nc-content-gray-muted">
-                    {{ $t('general.supported') }}: {{ importMeta.acceptTypes }}
+                    {{ $t('general.supported') }}: {{ supportedExtensions }}
                   </p>
 
                   <p class="ant-upload-hint">
@@ -670,7 +676,7 @@ watch(
                       </div>
                       <div class="flex flex-col flex-grow min-w-[0px] w-[calc(100%_-_233px)]">
                         <div class="flex-none">
-                          <NcTooltip show-on-truncate-only class="truncate text-sm text-nc-content-gray font-weight-500">
+                          <NcTooltip show-on-truncate-only class="truncate text-sm text-nc-content-gray font-normal">
                             <template #title>
                               {{ file.name }}
                             </template>
@@ -679,15 +685,15 @@ watch(
                           </NcTooltip>
                         </div>
 
-                        <div class="text-small text-nc-content-gray-muted font-weight-500">
+                        <div class="text-small text-nc-content-gray-muted font-normal">
                           {{ getReadableFileSize(file.size) }}
                         </div>
                       </div>
                       <template v-if="!preImportLoading">
-                        <a-form-item class="flex-1 !my-0 max-w-[120px] min-w-[120px]">
+                        <NcFormItem class="flex-1 !my-0 max-w-[120px] min-w-[120px]">
                           <NcDropdown placement="bottomRight" overlay-class-name="overflow-hidden !w-[170px]">
                             <template #default="{ visible }">
-                              <NcButton size="small" type="secondary" class="w-[120px] children:children:w-full !text-small">
+                              <NcButton size="small" type="secondary" class="w-[120px] *:*:w-full !text-small">
                                 <NcTooltip class="flex-none w-[85px] truncate text-left !leading-[20px]" show-on-truncate-only>
                                   <template #title> {{ charsetOptionsMap[file.encoding]?.sortLabel ?? '' }}</template>
 
@@ -713,13 +719,12 @@ watch(
                                 option-label-key="sortLabel"
                                 option-value-key="value"
                                 class="!w-full"
-                                variant="small"
                                 @update:open="onChangeVisibility"
                               >
                               </NcList>
                             </template>
                           </NcDropdown>
-                        </a-form-item>
+                        </NcFormItem>
                         <NcButton type="text" size="xsmall" class="flex-shrink" @click="actions?.remove?.()">
                           <GeneralIcon icon="deleteListItem" />
                         </NcButton>
@@ -740,7 +745,7 @@ watch(
                       </template>
                     </div>
                   </template>
-                </a-upload-dragger>
+                </NcUpload>
 
                 <NcAlert
                   v-model:visible="showMaxFileLimitError"
@@ -767,16 +772,16 @@ watch(
                   "
                 />
               </div>
-            </a-tab-pane>
-            <a-tab-pane v-if="!isImportTypeJson" :key="ImportTypeTabs.uploadFromUrl" :disabled="preImportLoading" class="!h-full">
+            </NcTabPane>
+            <NcTabPane v-if="!isImportTypeJson" :key="ImportTypeTabs.uploadFromUrl" :disabled="preImportLoading" class="!h-full">
               <template #tab>
                 <div class="flex gap-2 items-center">
                   <span class="text-sm">{{ $t('labels.addFromUrl') }} </span>
                 </div>
               </template>
               <div class="relative mt-5 mb-1 px-1">
-                <a-form :model="importState" name="quick-import-url-form" layout="vertical" class="!my-0">
-                  <a-form-item v-bind="validateInfos.url" :required="false" class="!my-0 quick-import-url-form">
+                <NcForm :model="importState" name="quick-import-url-form" layout="vertical" class="!my-0">
+                  <NcFormItem v-bind="validateInfos.url" :required="false" class="!my-0 quick-import-url-form">
                     <template #label>
                       <div class="flex items-center space-x-2 w-full">
                         <span class="flex-1 text-nc-content-gray text-sm">
@@ -798,17 +803,16 @@ watch(
                         </template>
                       </div>
                     </template>
-                    <a-input
+                    <NcInput
                       v-model:value="importState.url"
-                      class="!rounded-md"
                       :placeholder="$t('placeholder.pasteFileLink')"
                       :disabled="preImportLoading"
                     />
-                  </a-form-item>
-                </a-form>
+                  </NcFormItem>
+                </NcForm>
               </div>
-            </a-tab-pane>
-            <a-tab-pane v-if="isImportTypeJson" :key="ImportTypeTabs.uploadJSON" :disabled="preImportLoading" class="!h-full">
+            </NcTabPane>
+            <NcTabPane v-if="isImportTypeJson" :key="ImportTypeTabs.uploadJSON" :disabled="preImportLoading" class="!h-full">
               <template #tab>
                 <div class="flex gap-2 items-center">
                   <span class="text-sm">{{ $t('labels.enterJson') }} </span>
@@ -835,11 +839,12 @@ watch(
                 </div>
 
                 <div
-                  class="mx-0.5 mb-0.5 h-30 min-h-30 resize-y overflow-y-auto h-[calc(100%_-_8px)] max-h-[400px] border-1 rounded-lg mt-2 transition duration-300 focus-within:(shadow-selected border-primary)"
-                  :class="{
-                    'border-nc-border-red focus-within:(shadow-error border-nc-border-red) ':
-                      jsonErrorText || refMonacoEditor?.error,
-                  }"
+                  class="mx-0.5 mb-0.5 min-h-30 resize-y overflow-y-auto h-[calc(100%_-_8px)] max-h-[400px] border-1 rounded-lg mt-2 transition duration-300"
+                  :class="
+                    jsonErrorText || refMonacoEditor?.error
+                      ? 'border-nc-border-red focus-within:shadow-error'
+                      : 'focus-within:shadow-selected focus-within:border-primary'
+                  "
                 >
                   <Suspense>
                     <template #default>
@@ -867,7 +872,7 @@ watch(
                 </div>
                 <div v-else></div>
               </div>
-            </a-tab-pane>
+            </NcTabPane>
           </NcTabs>
         </div>
       </div>
@@ -899,7 +904,7 @@ watch(
           />
         </div>
 
-        <NcButton type="text" size="small" @click="collapseKey = !collapseKey ? 'advanced-settings' : ''">
+        <NcButton type="text" size="small" class="-ml-1.75" @click="collapseKey = !collapseKey ? 'advanced-settings' : ''">
           {{ $t('title.advancedSettings') }}
           <GeneralIcon
             icon="chevronDown"
@@ -908,7 +913,7 @@ watch(
           />
         </NcButton>
 
-        <a-collapse
+        <NcCollapse
           v-model:active-key="collapseKey"
           ghost
           class="nc-import-collapse"
@@ -916,24 +921,24 @@ watch(
             'pointer-events-none': preImportLoading || importLoading,
           }"
         >
-          <a-collapse-panel key="advanced-settings">
-            <a-form-item v-if="isImportTypeCsv || IsImportTypeExcel" class="!my-2 nc-dense-checkbox-container">
+          <NcCollapsePanel key="advanced-settings">
+            <NcFormItem v-if="isImportTypeCsv || IsImportTypeExcel" class="!my-2 nc-dense-checkbox-container">
               <NcCheckbox v-model:checked="importState.parserConfig.firstRowAsHeaders">
                 <span class="caption">{{ $t('labels.firstRowAsHeaders') }}</span>
               </NcCheckbox>
-            </a-form-item>
+            </NcFormItem>
 
-            <a-form-item v-if="isImportTypeJson" class="!my-2 nc-dense-checkbox-container">
+            <NcFormItem v-if="isImportTypeJson" class="!my-2 nc-dense-checkbox-container">
               <NcCheckbox v-model:checked="importState.parserConfig.normalizeNested">
                 <span class="caption">{{ $t('labels.flattenNested') }}</span>
               </NcCheckbox>
-            </a-form-item>
+            </NcFormItem>
 
-            <a-form-item v-if="!importDataOnly" class="!my-2 nc-dense-checkbox-container">
+            <NcFormItem v-if="!importDataOnly" class="!my-2 nc-dense-checkbox-container">
               <NcCheckbox v-model:checked="importState.options.shouldImportData">{{ $t('labels.importData') }} </NcCheckbox>
-            </a-form-item>
-          </a-collapse-panel>
-        </a-collapse>
+            </NcFormItem>
+          </NcCollapsePanel>
+        </NcCollapse>
       </div>
     </div>
 
@@ -984,7 +989,7 @@ watch(
         </NcButton>
       </div>
     </template>
-  </a-modal>
+  </NcDialog>
 </template>
 
 <style lang="scss">
@@ -1041,13 +1046,13 @@ watch(
   display: none !important;
 }
 .nc-import-collapse :deep(.ant-collapse-content-box) {
-  @apply !pr-0.2;
+  @apply !pr-[0.8px];
 }
-span:has(> .nc-modern-drag-import) {
+.nc-upload {
   display: flex;
   flex-direction: column-reverse;
-  :deep(> .ant-upload-list:has(.ant-upload-list-picture-container)) {
-    @apply mb-4 space-y-2 transition-all nc-scrollbar-thin overflow-hidden;
+  :deep(> .ant-upload-list:not(:empty)) {
+    @apply mb-4 space-y-2 transition-all nc-scrollbar-thin;
   }
 }
 :deep(.nc-modern-drag-import:not(.ant-upload-disabled)) {
@@ -1068,10 +1073,6 @@ span:has(> .nc-modern-drag-import) {
   }
   :deep(.ant-tabs-tab) {
     @apply px-0 pt-0 pb-2;
-
-    &.ant-tabs-tab-active {
-      @apply font-medium;
-    }
   }
 
   :deep(.ant-tabs-tab + .ant-tabs-tab) {

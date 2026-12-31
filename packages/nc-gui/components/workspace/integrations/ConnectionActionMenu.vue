@@ -60,14 +60,14 @@ const openEditIntegration = (integration: IntegrationType) => {
             v-e="['c:integration:set-default']"
             @click="setDefaultIntegration(props.integration)"
           >
-            <GeneralIcon class="text-current opacity-80" icon="star" />
+            <GeneralIcon icon="star" />
             <span>{{ t('general.setAsDefault') }}</span>
           </NcMenuItem>
           <NcMenuItem
             v-if="props.integration?.sub_type !== SyncDataType.NOCODB"
             @click="emits('base-assignment', props.integration)"
           >
-            <GeneralIcon class="text-current opacity-80" icon="ncDatabase" />
+            <GeneralIcon icon="ncDatabase" />
             <span>{{ t('labels.manageBaseAccess') }}</span>
           </NcMenuItem>
           <NcMenuItem
@@ -75,7 +75,7 @@ const openEditIntegration = (integration: IntegrationType) => {
             :disabled="!isFeatureEnabled(FEATURE_FLAG.DATA_REFLECTION) && props.integration.sub_type === SyncDataType.NOCODB"
             @click="openEditIntegration(props.integration)"
           >
-            <GeneralIcon class="text-current opacity-80" icon="edit" />
+            <GeneralIcon icon="edit" />
             <span>{{ t('general.edit') }}</span>
           </NcMenuItem>
           <NcTooltip :disabled="props.integration?.sub_type !== ClientType.SQLITE">
@@ -93,7 +93,7 @@ const openEditIntegration = (integration: IntegrationType) => {
               :disabled="props.integration?.sub_type === ClientType.SQLITE || props.integration?.sub_type === SyncDataType.NOCODB"
               @click="duplicateIntegration(props.integration)"
             >
-              <GeneralIcon class="text-current opacity-80" icon="duplicate" />
+              <GeneralIcon icon="duplicate" />
               <span>{{ t('general.duplicate') }}</span>
             </NcMenuItem>
           </NcTooltip>
@@ -109,13 +109,13 @@ const openEditIntegration = (integration: IntegrationType) => {
         <!-- Base mode: edit + unlink -->
         <template v-else>
           <NcMenuItem v-if="canEdit" @click="openEditIntegration(props.integration)">
-            <GeneralIcon class="text-current opacity-80" icon="edit" />
+            <GeneralIcon icon="edit" />
             <span>{{ t('general.edit') }}</span>
           </NcMenuItem>
           <template v-if="canUnlink">
             <NcDivider v-if="canEdit" />
             <NcMenuItem class="!text-nc-content-red-dark" @click="emits('unlink', props.integration.id!)">
-              <GeneralIcon class="text-current" icon="linkRemove" />
+              <GeneralIcon icon="linkRemove" />
               <span>{{ t('general.unlink') }}</span>
             </NcMenuItem>
           </template>

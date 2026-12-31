@@ -50,8 +50,6 @@ const defaultHookName = t('labels.webhook')
 
 const isV3ModalOpen = ref(false)
 
-const useForm = Form.useForm
-
 const hookRef = reactive<
   Omit<HookType, 'notification'> & {
     notification: Record<string, any> & {
@@ -568,7 +566,7 @@ const toggleIncludeUser = async () => {
       <div class="flex w-full items-center px-4 py-2 justify-between">
         <div class="flex items-center gap-3 flex-1">
           <GeneralIcon class="text-nc-content-gray-emphasis h-5 w-5" icon="ncWebhook" />
-          <span class="text-nc-content-gray-emphasis font-semibold text-xl">
+          <span class="text-subHeading2 text-nc-content-gray-emphasis">
             <template v-if="activeTab === HookTab.Configuration">
               {{ !hook ? $t('activity.newWebhook') : $t('activity.webhookDetails') }}
             </template>
@@ -614,7 +612,7 @@ const toggleIncludeUser = async () => {
         class="h-full flex-1 flex flex-col overflow-y-auto scroll-smooth nc-scrollbar-thin px-8 py-6 mx-auto"
       >
         <div style="max-width: 700px; min-width: 640px" class="mx-auto gap-8 flex flex-col">
-          <a-form-item v-bind="validateInfos.title">
+          <NcFormItem v-bind="validateInfos.title">
             <div
               class="flex flex-grow px-2 py-1 title-input items-center border-b-1 rounded-t-md border-nc-border-gray-medium bg-nc-bg-gray-light"
               @click.prevent="titleDomRef?.focus()"
@@ -630,7 +628,7 @@ const toggleIncludeUser = async () => {
               />
               <GeneralIcon icon="rename" class="cursor-text" @click="titleDomRef?.focus()" />
             </div>
-          </a-form-item>
+          </NcFormItem>
 
           <NcAlert
             type="warning"
@@ -646,11 +644,11 @@ const toggleIncludeUser = async () => {
             </template>
           </NcAlert>
 
-          <a-form class="flex flex-col gap-8" :model="hookRef" name="create-or-edit-webhook">
+          <NcForm class="flex flex-col gap-8" :model="hookRef" name="create-or-edit-webhook">
             <div class="flex flex-col gap-4">
               <div class="flex w-full gap-3 custom-select">
-                <a-form-item class="w-1/3" v-bind="validateInfos.eventOperation">
-                  <a-select
+                <NcFormItem class="w-1/3" v-bind="validateInfos.eventOperation">
+                  <NcSelectBase
                     v-model:value="hookRef.eventOperation"
                     size="medium"
                     :disabled="true"
@@ -661,7 +659,7 @@ const toggleIncludeUser = async () => {
                     <template #suffixIcon>
                       <GeneralIcon icon="arrowDown" class="text-nc-content-gray-subtle" />
                     </template>
-                    <a-select-option
+                    <NcSelectOption
                       v-for="(event, i) in eventList"
                       :key="i"
                       class="capitalize"
@@ -682,11 +680,11 @@ const toggleIncludeUser = async () => {
                           class="text-primary w-4 h-4 flex-none"
                         />
                       </div>
-                    </a-select-option>
-                  </a-select>
-                </a-form-item>
-                <a-form-item class="w-2/3" v-bind="validateInfos['notification.type']">
-                  <a-select
+                    </NcSelectOption>
+                  </NcSelectBase>
+                </NcFormItem>
+                <NcFormItem class="w-2/3" v-bind="validateInfos['notification.type']">
+                  <NcSelectBase
                     v-model:value="hookRef.notification.type"
                     size="medium"
                     :disabled="true"
@@ -698,11 +696,7 @@ const toggleIncludeUser = async () => {
                     <template #suffixIcon>
                       <GeneralIcon icon="arrowDown" class="text-nc-content-gray-subtle" />
                     </template>
-                    <a-select-option
-                      v-for="(notificationOption, i) in notificationList"
-                      :key="i"
-                      :value="notificationOption.type"
-                    >
+                    <NcSelectOption v-for="(notificationOption, i) in notificationList" :key="i" :value="notificationOption.type">
                       <div class="flex items-center w-full gap-2">
                         <GeneralIcon :icon="getNotificationIconName(notificationOption.type)" class="mr-2 stroke-transparent" />
 
@@ -714,16 +708,16 @@ const toggleIncludeUser = async () => {
                           class="text-primary w-4 h-4 flex-none"
                         />
                       </div>
-                    </a-select-option>
-                  </a-select>
-                </a-form-item>
+                    </NcSelectOption>
+                  </NcSelectBase>
+                </NcFormItem>
               </div>
 
               <div v-if="hookRef.notification.type === 'URL'" class="flex flex-col gap-8">
                 <div class="flex flex-col custom-select w-full gap-4">
                   <div class="flex w-full gap-3">
-                    <a-form-item class="w-1/3">
-                      <a-select
+                    <NcFormItem class="w-1/3">
+                      <NcSelectBase
                         v-model:value="hookRef.notification.payload.method"
                         :disabled="true"
                         size="medium"
@@ -734,7 +728,7 @@ const toggleIncludeUser = async () => {
                           <GeneralIcon icon="arrowDown" class="text-nc-content-gray-subtle" />
                         </template>
 
-                        <a-select-option v-for="(method, i) in methodList" :key="i" :value="method.title">
+                        <NcSelectOption v-for="(method, i) in methodList" :key="i" :value="method.title">
                           <div class="flex items-center gap-2 justify-between w-full">
                             <div>{{ method.title }}</div>
                             <component
@@ -744,13 +738,13 @@ const toggleIncludeUser = async () => {
                               class="text-primary w-4 h-4 flex-none"
                             />
                           </div>
-                        </a-select-option>
-                      </a-select>
-                    </a-form-item>
+                        </NcSelectOption>
+                      </NcSelectBase>
+                    </NcFormItem>
 
-                    <a-form-item class="w-2/3" v-bind="validateInfos['notification.payload.path']">
+                    <NcFormItem class="w-2/3" v-bind="validateInfos['notification.payload.path']">
                       <div class="flex flex-col gap-2">
-                        <a-input
+                        <NcInput
                           v-model:value="hookRef.notification.payload.path"
                           size="medium"
                           placeholder="http://example.com"
@@ -760,26 +754,21 @@ const toggleIncludeUser = async () => {
                           {{ $t('msg.cyclicCallsWarning') }}
                         </div>
                       </div>
-                    </a-form-item>
+                    </NcFormItem>
                   </div>
                 </div>
                 <div>
                   <NcTabs v-model:active-key="urlTabKey">
-                    <a-tab-pane key="params" :tab="$t('title.parameter')" force-render>
+                    <NcTabPane key="params" :tab="$t('title.parameter')" force-render>
                       <LazyApiClientParams v-model="hookRef.notification.payload.parameters" disabled />
-                    </a-tab-pane>
+                    </NcTabPane>
 
-                    <a-tab-pane key="headers" :tab="$t('title.headers')" class="nc-tab-headers">
+                    <NcTabPane key="headers" :tab="$t('title.headers')" class="nc-tab-headers">
                       <LazyApiClientHeaders v-model="hookRef.notification.payload.headers" disabled />
-                    </a-tab-pane>
+                    </NcTabPane>
 
-                    <a-tab-pane v-if="isBodyShown" key="body" :tab="$t('labels.body')">
-                      <div
-                        style="
-                          box-shadow: 0px 0px 4px 0px rgba(var(--rgb-base), 0.08), 0px 0px 4px 0px rgba(var(--rgb-base), 0.08);
-                        "
-                        class="my-3 mx-1 rounded-lg"
-                      >
+                    <NcTabPane v-if="isBodyShown" key="body" :tab="$t('labels.body')">
+                      <div style="box-shadow: var(--nc-shadow-input)" class="my-3 mx-1 rounded-lg">
                         <Suspense>
                           <template #default>
                             <MonacoEditor
@@ -831,53 +820,53 @@ const toggleIncludeUser = async () => {
                           </template>
                         </Suspense>
                       </div>
-                    </a-tab-pane>
+                    </NcTabPane>
                   </NcTabs>
                 </div>
               </div>
 
               <div v-if="hookRef.notification.type === 'Slack'" class="flex flex-col w-full gap-3">
-                <a-form-item v-bind="validateInfos['notification.payload.channels']">
+                <NcFormItem v-bind="validateInfos['notification.payload.channels']">
                   <WebhookChannelMultiSelect
                     v-model="hookRef.notification.payload.channels"
                     :selected-channel-list="hookRef.notification.payload.channels"
                     :available-channel-list="slackChannels"
                     :placeholder="$t('placeholder.selectSlackChannels')"
                   />
-                </a-form-item>
+                </NcFormItem>
               </div>
 
               <div v-if="hookRef.notification.type === 'Microsoft Teams'" class="flex flex-col w-full gap-3">
-                <a-form-item v-bind="validateInfos['notification.payload.channels']">
+                <NcFormItem v-bind="validateInfos['notification.payload.channels']">
                   <WebhookChannelMultiSelect
                     v-model="hookRef.notification.payload.channels"
                     :selected-channel-list="hookRef.notification.payload.channels"
                     :available-channel-list="teamsChannels"
                     :placeholder="$t('placeholder.selectTeamsChannels')"
                   />
-                </a-form-item>
+                </NcFormItem>
               </div>
 
               <div v-if="hookRef.notification.type === 'Discord'" class="flex flex-col w-full gap-3">
-                <a-form-item v-bind="validateInfos['notification.payload.channels']">
+                <NcFormItem v-bind="validateInfos['notification.payload.channels']">
                   <LazyWebhookChannelMultiSelect
                     v-model="hookRef.notification.payload.channels"
                     :selected-channel-list="hookRef.notification.payload.channels"
                     :available-channel-list="discordChannels"
                     :placeholder="$t('placeholder.selectDiscordChannels')"
                   />
-                </a-form-item>
+                </NcFormItem>
               </div>
 
               <div v-if="hookRef.notification.type === 'Mattermost'" class="flex flex-col w-full gap-3">
-                <a-form-item v-bind="validateInfos['notification.payload.channels']">
+                <NcFormItem v-bind="validateInfos['notification.payload.channels']">
                   <WebhookChannelMultiSelect
                     v-model="hookRef.notification.payload.channels"
                     :selected-channel-list="hookRef.notification.payload.channels"
                     :available-channel-list="mattermostChannels"
                     :placeholder="$t('placeholder.selectMattermostChannels')"
                   />
-                </a-form-item>
+                </NcFormItem>
               </div>
             </div>
 
@@ -908,41 +897,41 @@ const toggleIncludeUser = async () => {
               <div>
                 <div class="w-full cursor-pointer flex items-center" @click.prevent="toggleIncludeUser">
                   <NcSwitch :checked="Boolean(hookRef.notification.include_user)" class="nc-check-box-include-user">
-                    <span class="!text-nc-content-gray-subtle font-semibold">{{ $t('labels.includeUser') }}</span> jkl
+                    <span class="!text-nc-content-gray-subtle font-semibold">{{ $t('labels.includeUser') }}</span>
                   </NcSwitch>
                   <NcTooltip class="flex">
                     <template #title>
                       {{ $t('tooltip.includeUserHint') }}
                     </template>
-                    <GeneralIcon icon="info" class="text-gray-400 ml-1" />
+                    <GeneralIcon icon="info" class="text-nc-content-gray-disabled ml-1" />
                   </NcTooltip>
                 </div>
               </div>
             </div>
 
-            <a-form-item v-if="formInput[hookRef.notification.type] && hookRef.notification.payload">
+            <NcFormItem v-if="formInput[hookRef.notification.type] && hookRef.notification.payload">
               <div class="flex flex-col gap-4">
                 <div v-for="(input, i) in formInput[hookRef.notification.type]" :key="i">
-                  <a-form-item v-if="input.type === 'LongText'" v-bind="validateInfos[`notification.payload.${input.key}`]">
-                    <a-textarea
+                  <NcFormItem v-if="input.type === 'LongText'" v-bind="validateInfos[`notification.payload.${input.key}`]">
+                    <NcTextarea
                       v-model:value="hookRef.notification.payload[input.key]"
                       :disabled="true"
                       class="!rounded-lg !min-h-[120px] nc-scrollbar-thin nc-input-shadow"
                       :placeholder="input.label"
                     />
-                  </a-form-item>
+                  </NcFormItem>
 
-                  <a-form-item v-else v-bind="validateInfos[`notification.payload.${input.key}`]">
-                    <a-input
+                  <NcFormItem v-else v-bind="validateInfos[`notification.payload.${input.key}`]">
+                    <NcInput
                       v-model:value="hookRef.notification.payload[input.key]"
                       :disabled="true"
                       class="!rounded-lg nc-input-shadow !h-9"
                       :placeholder="input.label"
                     />
-                  </a-form-item>
+                  </NcFormItem>
                 </div>
               </div>
-            </a-form-item>
+            </NcFormItem>
 
             <div>
               <div class="flex items-center justify-between -ml-1.5">
@@ -992,7 +981,7 @@ const toggleIncludeUser = async () => {
                       }"
                       :monaco-custom-theme="isDark ? jsonThemeDark : jsonThemeLight"
                       class="transition-all border-1 rounded-lg"
-                      style="box-shadow: 0px 0px 4px 0px rgba(var(--rgb-base), 0.08), 0px 0px 4px 0px rgba(var(--rgb-base), 0.08)"
+                      style="box-shadow: var(--nc-shadow-input)"
                       :class="{
                         'w-0 min-w-0': !isVisible,
                         'min-h-60 max-h-80': isVisible,
@@ -1005,7 +994,7 @@ const toggleIncludeUser = async () => {
                 </Suspense>
               </div>
             </div>
-          </a-form>
+          </NcForm>
         </div>
       </div>
     </div>
@@ -1030,7 +1019,7 @@ const toggleIncludeUser = async () => {
 .nc-modal-webhook-create-edit {
   z-index: 1050;
   a:not(.nc-link) {
-    @apply !no-underline !text-nc-content-gray-subtle !hover:text-primary;
+    @apply !no-underline !text-nc-content-gray-subtle hover:!text-primary;
   }
   .nc-modal-header {
     @apply !mb-0 !pb-0;
@@ -1045,20 +1034,20 @@ const toggleIncludeUser = async () => {
 
 .title-input {
   &:focus-within {
-    @apply transition-all duration-0.3s border-b-brand-500;
+    @apply transition-all duration-300 border-b-brand-500;
     box-shadow: 0px 2px 0px 0px rgba(var(--nc-brand-accent-rgb), 0.24);
   }
 }
 
 :deep(.ant-radio-group .ant-radio-wrapper) {
-  @apply transition-all duration-0.3s;
+  @apply transition-all duration-300;
 
   &.ant-radio-wrapper-checked:not(.ant-radio-wrapper-disabled):focus-within {
     @apply shadow-selected;
   }
 
   &.ant-radio-wrapper-disabled {
-    @apply pointer-events-none !bg-[#f5f5f5];
+    @apply !pointer-events-none !bg-nc-bg-gray-light;
     box-shadow: none;
 
     &:hover {
@@ -1067,11 +1056,11 @@ const toggleIncludeUser = async () => {
   }
 
   &:not(.ant-radio-wrapper-disabled):not(:hover):not(:focus-within):not(.shadow-selected) {
-    box-shadow: 0px 0px 4px 0px rgba(var(--rgb-base), 0.08);
+    box-shadow: var(--nc-shadow-input);
   }
 
   &:hover:not(:focus-within):not(.ant-radio-wrapper-disabled) {
-    box-shadow: 0px 0px 4px 0px rgba(var(--rgb-base), 0.24);
+    box-shadow: var(--nc-shadow-input-hover);
   }
 }
 
@@ -1091,12 +1080,12 @@ const toggleIncludeUser = async () => {
 
     &:not(.ant-select-disabled):not(:hover):not(.ant-select-focused) .ant-select-selector,
     &:not(.ant-select-disabled):hover.ant-select-disabled .ant-select-selector {
-      box-shadow: 0px 0px 4px 0px rgba(var(--rgb-base), 0.08);
+      box-shadow: var(--nc-shadow-input);
     }
 
     &:hover:not(.ant-select-focused):not(.ant-select-disabled) .ant-select-selector {
       @apply border-nc-border-gray-dark;
-      box-shadow: 0px 0px 4px 0px rgba(var(--rgb-base), 0.24);
+      box-shadow: var(--nc-shadow-input-hover);
     }
 
     &.ant-select-disabled .ant-select-selector {
@@ -1130,7 +1119,7 @@ const toggleIncludeUser = async () => {
 }
 
 :deep(.ant-form-item-explain) {
-  @apply !text-[10px] leading-normal;
+  @apply !text-[11px] !leading-normal;
 
   & > div:first-child {
     @apply mt-0.5;
@@ -1145,11 +1134,11 @@ const toggleIncludeUser = async () => {
   @apply !rounded-lg !bg-transparent !border-none !p-0;
 
   .ant-alert-message {
-    @apply text-sm text-nc-content-gray font-weight-600;
+    @apply text-sm text-nc-content-gray font-medium;
   }
 
   .ant-alert-description {
-    @apply text-small text-nc-content-gray-muted font-weight-500;
+    @apply text-small text-nc-content-gray-muted font-normal;
   }
 }
 
@@ -1182,11 +1171,15 @@ const toggleIncludeUser = async () => {
   @apply w-4;
 }
 .tab .tab-title {
-  @apply min-w-0 text-sm;
+  @apply min-w-0 text-sm font-normal;
   word-break: keep-all;
   white-space: nowrap;
   display: inline;
   line-height: 0.95;
+}
+
+.tab.active .tab-title {
+  @apply font-medium;
 }
 
 .active {

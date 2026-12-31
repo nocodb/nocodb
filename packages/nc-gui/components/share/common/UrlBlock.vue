@@ -43,7 +43,7 @@ const onCopy = async () => {
 <template>
   <div class="px-3 py-2">
     <div
-      class="nc-share-url-block flex items-stretch h-9 bg-nc-bg-default border-1 border-nc-border-gray-medium rounded-lg overflow-hidden shadow-default hover:border-nc-border-gray-dark transition-colors"
+      class="nc-share-url-block flex items-stretch h-9 bg-nc-bg-default border-1 border-nc-border-gray-medium rounded-lg overflow-hidden shadow-input hover:border-nc-border-gray-dark transition-colors"
     >
       <div
         class="flex-1 min-w-0 flex items-center pl-3 pr-2 cursor-pointer truncate"
@@ -62,7 +62,7 @@ const onCopy = async () => {
         type="button"
         :aria-label="$t('activity.copyLink')"
         data-testid="nc-share-copy-url"
-        class="nc-share-url-copy flex items-center gap-1.5 px-3 text-bodySm font-weight-600 border-l-1 border-nc-border-gray-light transition-colors"
+        class="nc-share-url-copy flex items-center gap-1.5 px-3 text-bodySm font-medium border-l-1 border-nc-border-gray-light transition-colors"
         :class="
           isCopied
             ? 'bg-nc-bg-green-light text-nc-content-green-dark'

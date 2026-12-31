@@ -76,8 +76,8 @@ const onResultDone = () => {
     <div class="max-w-150 flex flex-col gap-6">
       <!-- Name -->
       <div class="flex flex-col gap-1.5">
-        <label class="text-sm font-bold text-nc-content-gray">{{ $t('general.name') }}</label>
-        <a-input
+        <label class="text-sm text-nc-content-gray-subtle">{{ $t('general.name') }}</label>
+        <NcInput
           ref="nameInputRef"
           v-model:value="tokenName"
           class="!rounded-lg max-w-150"

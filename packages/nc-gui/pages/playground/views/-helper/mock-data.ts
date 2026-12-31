@@ -377,7 +377,7 @@ function coverImage(i: number, label: string) {
   ctx.arc(120 + ((i * 53) % 260), 90 + ((i * 37) % 140), 60 + ((i * 11) % 50), 0, Math.PI * 2)
   ctx.fillStyle = 'rgba(255, 255, 255, 0.18)'
   ctx.fill()
-  ctx.font = '700 30px Inter, Arial, sans-serif'
+  ctx.font = '600 30px Inter, Arial, sans-serif'
   ctx.fillStyle = '#ffffff'
   ctx.fillText(label, 32, 262)
   const url = canvas.toDataURL('image/png')

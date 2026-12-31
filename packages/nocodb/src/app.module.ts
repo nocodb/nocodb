@@ -11,6 +11,7 @@ import { NocoModule } from '~/modules/noco.module';
 import { AuthModule } from '~/modules/auth/auth.module';
 import { GlobalExceptionFilter } from '~/filters/global-exception/global-exception.filter';
 import { GlobalMiddleware } from '~/middlewares/global/global.middleware';
+import { clientIpScope } from '~/helpers/requestClientIp';
 import { GuiMiddleware } from '~/middlewares/gui/gui.middleware';
 import { EventEmitterModule } from '~/modules/event-emitter/event-emitter.module';
 import { JobsModule } from '~/modules/jobs/jobs.module';
@@ -68,6 +69,10 @@ export const ceModuleConfig = {
 export class AppModule {
   // Global Middleware
   configure(consumer: MiddlewareConsumer) {
+    consumer
+      .apply(clientIpScope)
+      .forRoutes({ path: '*', method: RequestMethod.ALL });
+
     // GUI — serve frontend static files + SPA fallback (GET only, non-backend paths)
     consumer
       .apply(GuiMiddleware)

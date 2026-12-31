@@ -155,7 +155,7 @@ watch(
     click.stop
   >
     <NcTabs v-model:active-key="isDefaultColorTab" class="nc-advance-color-picker-tab w-full">
-      <a-tab-pane key="true">
+      <NcTabPane key="true">
         <template #tab>
           <div class="tab" data-testid="nc-default-colors-tab">{{ $t('labels.defaultColours') }}</div>
         </template>
@@ -198,8 +198,8 @@ watch(
             </div>
           </div>
         </div>
-      </a-tab-pane>
-      <a-tab-pane key="false">
+      </NcTabPane>
+      <NcTabPane key="false">
         <template #tab>
           <div class="tab" data-testid="nc-custom-colors-tab">
             <div>{{ $t('labels.customColours') }}</div>
@@ -208,7 +208,7 @@ watch(
         <div class="h-full p-2">
           <LazyGeneralChromeWrapper v-model="picked" class="!w-full !shadow-none" />
         </div>
-      </a-tab-pane>
+      </NcTabPane>
     </NcTabs>
   </div>
 </template>

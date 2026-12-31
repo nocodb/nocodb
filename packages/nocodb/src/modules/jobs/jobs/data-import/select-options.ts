@@ -1,3 +1,4 @@
+import { Logger } from '@nestjs/common';
 import { NATIVE_SELECT_DATA_TYPES, UITypes } from 'nocodb-sdk';
 import type Column from '~/models/Column';
 import type { IBaseModelSqlV2 } from '~/db/IBaseModelSqlV2';
@@ -30,6 +31,18 @@ export type NewSelectOptions = Array<[SelectTarget, string]>;
  * here: unknown values are added as options, or dropped from the cell.
  */
 export class ImportSelectGuard {
+  /**
+   * How often open grids are told while rows still go in. Each message carries
+   * every option of the field, but saving a field from a stale list deletes the
+   * options it lacks, so don't wait for the end of a long import.
+   */
+  static announceIntervalMs = 5000;
+
+  private announcedAt = Date.now();
+  private readonly logger = new Logger(ImportSelectGuard.name);
+  /** Fields that got options which open grids haven't been told about. */
+  private readonly unannounced = new Set<Column>();
+
   private constructor(
     private readonly targets: SelectTarget[],
     private readonly getBaseModel: () => Promise<IBaseModelSqlV2>,
@@ -126,10 +139,35 @@ export class ImportSelectGuard {
    */
   async addOptions(rows: NewSelectOptions[]) {
     for (const [t, titles] of this.unknownByTarget(rows)) {
-      // Same path as typecast inserts: refreshes the request cache, tells open grids.
       await (await this.getBaseModel()).addSelectOptions(t.col, [...titles]);
+      this.unannounced.add(t.col);
       for (const title of titles) t.known.add(title);
     }
+  }
+
+  /** `broadcast`, if the last one is `announceIntervalMs` old. */
+  async broadcastIfDue() {
+    if (Date.now() - this.announcedAt >= ImportSelectGuard.announceIntervalMs) {
+      await this.broadcast();
+    }
+  }
+
+  /**
+   * Tells open grids about the options added since the last call, one message
+   * per field. Best effort: the options are saved either way.
+   */
+  async broadcast() {
+    for (const col of this.unannounced) {
+      try {
+        await (await this.getBaseModel()).broadcastSelectOptions(col);
+      } catch (e: any) {
+        this.logger.warn(
+          `Broadcasting new options of column ${col.id} failed: ${e?.message}`,
+        );
+      }
+    }
+    this.unannounced.clear();
+    this.announcedAt = Date.now();
   }
 
   private unknownByTarget(rows: NewSelectOptions[]) {

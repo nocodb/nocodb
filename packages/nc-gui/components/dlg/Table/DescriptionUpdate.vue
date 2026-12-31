@@ -29,8 +29,6 @@ const inputEl = ref<HTMLTextAreaElement>()
 
 const loading = ref(false)
 
-const useForm = Form.useForm
-
 const formState = reactive({
   description: '',
 })
@@ -117,17 +115,17 @@ const updateDescription = async () => {
 <template>
   <NcModal v-model:visible="dialogShow" size="small" :show-separator="false">
     <template #header>
-      <div class="flex flex-row items-center gap-x-2 text-base">
-        <GeneralTableIcon :meta="tableMeta" class="!mx-0 !w-5 !h-5 !text-nc-content-subtle2" />
-        <span class="text-base font-semibold text-nc-content-gray">
+      <div class="text-subHeading2 flex flex-row items-center gap-x-2 text-nc-content-gray-emphasis">
+        <GeneralTableIcon :meta="tableMeta" class="flex-none !mx-0 !w-5 !h-5 !text-nc-content-gray-subtle2" />
+        <span class="text-subHeading2 text-nc-content-gray-emphasis">
           {{ tableMeta?.title ?? tableMeta?.table_name }}
         </span>
       </div>
     </template>
     <div class="mt-1">
-      <a-form layout="vertical" :model="formState" name="create-new-table-form">
-        <a-form-item :label="$t('labels.description')" v-bind="validateInfos.description">
-          <a-textarea
+      <NcForm layout="vertical" :model="formState" name="create-new-table-form">
+        <NcFormItem :label="$t('labels.description')" v-bind="validateInfos.description">
+          <NcTextarea
             ref="inputEl"
             v-model:value="formState.description"
             class="nc-input-sm !py-2 nc-text-area nc-input-shadow"
@@ -136,8 +134,8 @@ const updateDescription = async () => {
             :placeholder="$t('msg.info.enterTableDescription')"
             @keydown.enter.exact="() => updateDescription()"
           />
-        </a-form-item>
-      </a-form>
+        </NcFormItem>
+      </NcForm>
       <div class="flex flex-row justify-end gap-x-2 mt-5">
         <NcButton type="secondary" size="small" @click="dialogShow = false">{{ $t('general.cancel') }}</NcButton>
 
@@ -164,7 +162,7 @@ const updateDescription = async () => {
 }
 
 :deep(.ant-form-item-label > label) {
-  @apply !text-md font-base  !leading-[20px] text-nc-content-gray flex;
+  @apply font-normal !leading-[20px] text-nc-content-gray-subtle flex;
 
   &.ant-form-item-required:not(.ant-form-item-required-mark-optional)::before {
     @apply content-[''] m-0;

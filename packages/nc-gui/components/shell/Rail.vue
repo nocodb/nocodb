@@ -191,7 +191,7 @@ const onSearchEnter = () => {
         <slot name="subject" />
       </div>
 
-      <a-input
+      <NcInput
         v-model:value="search"
         class="nc-shell-rail-search !h-8 !rounded-lg !pl-2.5"
         :placeholder="searchPlaceholder ?? $t('placeholder.searchTools')"
@@ -200,9 +200,9 @@ const onSearchEnter = () => {
         @keydown.enter.prevent="onSearchEnter"
       >
         <template #prefix>
-          <GeneralIcon icon="search" class="mr-1.5 h-3.5 w-3.5 text-nc-content-gray-muted" />
+          <GeneralIcon icon="search" class="me-1.5 h-3.5 w-3.5 text-nc-content-gray-muted" />
         </template>
-      </a-input>
+      </NcInput>
     </div>
 
     <div class="flex-1 min-h-0 overflow-y-auto nc-scrollbar-thin px-3 pb-4">
@@ -233,7 +233,7 @@ const onSearchEnter = () => {
             v-if="group.collapsible"
             icon="chevronDown"
             class="nc-shell-rail-chevron"
-            :class="{ '-rotate-90': !isGroupOpen(group) }"
+            :class="{ '-rotate-90 rtl:rotate-90': !isGroupOpen(group) }"
           />
         </component>
         <div
@@ -286,7 +286,7 @@ const onSearchEnter = () => {
             v-if="isParent"
             icon="chevronDown"
             class="nc-shell-rail-chevron text-nc-content-gray-muted"
-            :class="{ '-rotate-90': !isSearching && !containsActive(item) }"
+            :class="{ '-rotate-90 rtl:rotate-90': !isSearching && !containsActive(item) }"
           />
         </div>
       </template>
@@ -320,7 +320,7 @@ const onSearchEnter = () => {
 
 // Indented so a child's icon sits under its parent's title.
 .nc-shell-rail-item-child {
-  @apply pl-9;
+  @apply ps-9;
 }
 
 .nc-shell-rail-item-holds-active {
@@ -328,16 +328,16 @@ const onSearchEnter = () => {
 }
 
 .nc-shell-rail-badge {
-  @apply flex-none px-1.5 rounded text-[10px] leading-4 font-semibold tracking-wide bg-nc-bg-gray-medium text-nc-content-gray-subtle;
+  @apply flex-none px-1.5 rounded text-[11px] leading-4 font-semibold tracking-wide bg-nc-bg-gray-medium text-nc-content-gray-subtle;
 }
 
 .nc-shell-rail-group {
-  @apply px-2 pt-2.5 pb-1.5 text-[10px] font-bold tracking-wide text-nc-content-gray-muted uppercase;
+  @apply px-2 pt-2.5 pb-1.5 text-[11px] font-bold tracking-wide text-nc-content-gray-muted uppercase;
 }
 
 // A foldable heading is a control, so it takes the whole row as its hit target.
 .nc-shell-rail-group-toggle {
-  @apply w-full flex items-center justify-between gap-1 text-left cursor-pointer bg-transparent border-0;
+  @apply w-full flex items-center justify-between gap-1 text-start cursor-pointer bg-transparent border-0;
   // Only the font family, which a <button> swaps for the UA's own. Every other
   // type property is left to the base class: `inherit` takes the parent's value
   // rather than this class's, which is how the heading first lost its uppercase.
@@ -365,11 +365,11 @@ const onSearchEnter = () => {
 .nc-shell-rail-logos {
   @apply grid flex-none;
   grid-template-columns: 0fr;
-  margin-left: -0.625rem;
+  margin-inline-start: -0.625rem;
   opacity: 0;
   // 200ms matches NcSidebarMenuItem's own transition-all, so the marks arrive in
   // step with the row surface rather than ahead of it.
-  transition: opacity 200ms ease, grid-template-columns 200ms ease, margin-left 200ms ease;
+  transition: opacity 200ms ease, grid-template-columns 200ms ease, margin-inline-start 200ms ease;
 }
 
 .nc-shell-rail-logos-stack {
@@ -382,10 +382,6 @@ const onSearchEnter = () => {
 // it carves the mark out of the row instead of sitting on it as a light block.
 .nc-shell-rail-item {
   --nc-shell-chip-surface: var(--color-gray-100);
-
-  &:hover {
-    --nc-shell-chip-surface: var(--color-gray-200);
-  }
 
   &.active {
     --nc-shell-chip-surface: var(--color-brand-50);
@@ -416,12 +412,17 @@ const onSearchEnter = () => {
   :deep(svg > rect:first-child) {
     fill: transparent;
   }
+
+  // Zendesk's dark green can't be seen on a dark chip
+  .dark & :deep(path[fill='#03363D']) {
+    fill: var(--nc-content-gray);
+  }
 }
 
 .nc-shell-rail-item:hover .nc-shell-rail-logos,
 .nc-shell-rail-item.active .nc-shell-rail-logos {
   grid-template-columns: 1fr;
-  margin-left: 0;
+  margin-inline-start: 0;
   opacity: 1;
 }
 

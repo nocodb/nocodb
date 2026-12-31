@@ -394,7 +394,7 @@ export class DatasService {
     listArgs.customConditions = param.customConditions;
 
     const [count, data] = await Promise.all([
-      apiVersion === NcApiVersion.V3 && query.excludeCount === true
+      ['true', true].includes(query.excludeCount)
         ? undefined
         : baseModel.count(listArgs, false, param.throwErrorIfInvalidParams),
       (async () => {

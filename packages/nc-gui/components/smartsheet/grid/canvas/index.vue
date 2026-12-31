@@ -34,6 +34,7 @@ import {
   ADD_NEW_COLUMN_WIDTH,
   AGGREGATION_HEIGHT,
   COLUMN_DRAG_LEFT_SCROLL_ZONE,
+  GRID_HEADER_FONT,
   GROUP_CHUNK_SIZE,
   GROUP_HEADER_HEIGHT,
   GROUP_MENU_BUTTON_RIGHT_OFFSET,
@@ -254,7 +255,7 @@ const editColumn = ref<ColumnType | null>(null)
 const lastOpenColumnDropdownField = ref<ColumnType | null>(null)
 const columnOrder = ref<Pick<ColumnReqType, 'column_order'> | null>(null)
 const isEditColumnDescription = ref(false)
-const mousePosition = reactive({ x: 0, y: 0 })
+const mousePosition = reactive({ x: -1, y: -1 })
 const clientMousePosition = reactive(clientMousePositionDefaultValue)
 const paddingLessUITypes = new Set([
   UITypes.LongText,
@@ -1431,7 +1432,7 @@ function extractHoverMetaColRegions(row: Row, group?: CanvasGroup) {
       render: false,
       text: commentCount,
       maxWidth: rowMetaColumnWidth.value / 2 - rowColouringBoxTotalWidth,
-      fontFamily: `600 ${reduceFontSize ? '10px' : '12px'} Inter`,
+      fontFamily: `500 ${reduceFontSize ? '10px' : '12px'} Inter`,
       textAlign: 'center',
       isTagLabel: true,
       fillStyle: getColor('var(--nc-brand-accent)'),
@@ -1725,11 +1726,7 @@ async function handleMouseDown(e: MouseEvent) {
     return
   }
 
-  const element = _elementMap.findElementAt(mousePosition.x, mousePosition.y, [
-    ElementTypes.ADD_NEW_ROW,
-    ElementTypes.ROW,
-    ElementTypes.GROUP,
-  ])
+  const element = _elementMap.findElementAt(x, y, [ElementTypes.ADD_NEW_ROW, ElementTypes.ROW, ElementTypes.GROUP])
   const group = element?.group
   const row = element?.row
   const rowIndex = element?.rowIndex
@@ -2036,7 +2033,7 @@ async function handleMouseUp(e: MouseEvent, _elementMap: CanvasElement) {
     if (x < rowMetaColumnWidth.value + groupByColumns.value.length * 13) {
       // If the click is not normal single click, return
       if (clickType !== MouseClickType.SINGLE_CLICK || readOnly.value || isGroupBy.value) return
-      if (isBoxHovered({ x: isRowDraggingEnabled.value ? 4 + 26 : 10, y: 8, height: 16, width: 16 }, mousePosition)) {
+      if (isBoxHovered({ x: isRowDraggingEnabled.value ? 4 + 26 : 10, y: 8, height: 16, width: 16 }, { x, y })) {
         if (vSelectedAllRecords.value && !ncIsEmptyObject(vSelectedAllRecordsSkipPks.value)) {
           vSelectedAllRecordsSkipPks.value = {}
         } else {
@@ -2376,6 +2373,7 @@ async function handleMouseUp(e: MouseEvent, _elementMap: CanvasElement) {
       return
     } else {
       if (upgradeModalInlineState.value.isHoveredLearnMore) {
+        $e('c:payment:pricing:open', { source: 'grid-record-limit' })
         window.open('https://nocodb.com/pricing', '_blank', 'noopener,noreferrer')
         return
       }
@@ -2586,7 +2584,7 @@ const getHeaderTooltipRegions = (
 
   const ctx = defaultOffscreen2DContext
   ctx.save()
-  ctx.font = '600 12px Inter'
+  ctx.font = GRID_HEADER_FONT
   columns.value.slice(startColIndex, endColIndex).forEach((column) => {
     const width = parseCellWidth(column.width)
 
@@ -3048,7 +3046,13 @@ const handleMouseMove = (e: MouseEvent) => {
   }
 }
 
-const handleMouseLeave = () => {
+const handleMouseLeave = (e: MouseEvent) => {
+  // Drags keep reading the last position after the pointer leaves
+  if (!e.buttons) {
+    mousePosition.x = -1
+    mousePosition.y = -1
+  }
+
   setCursor('auto')
   hideTooltip()
   scheduleHideDescriptionPopover()
@@ -4266,12 +4270,33 @@ useEventListener(document, 'mousedown', (e: MouseEvent) => {
   }
 })
 
-onKeyStroke('Escape', () => {
+// A list or picker opened from the grid's own dropdown closes on its own
+const INNER_POPUP_SELECTOR = '.ant-select-dropdown, .ant-picker-dropdown, .ant-dropdown:not(.nc-canvas-dropdown)'
+
+let isInnerPopupOpen = false
+
+// Read before the popup reacts to the key and is gone
+useEventListener(
+  window,
+  'keydown',
+  (e: KeyboardEvent) => {
+    if (e.key !== 'Escape') return
+    // A dialog from the column menu lives in the menu, which is already hidden
+    const isMenuMounted = isDropdownVisible.value || !!openColumnDropdownField.value
+    isInnerPopupOpen = isMenuMounted && isAnyOverlayVisible(INNER_POPUP_SELECTOR)
+  },
+  { capture: true },
+)
+
+onKeyStroke('Escape', (e) => {
+  if (isInnerPopupOpen || isEscapeHandledByModal(e)) return
+
   openColumnDropdownField.value = null
   openAggregationField.value = null
   openAddNewRowDropdown.value = null
   openGroupContextMenuDropdown.value = null
   isDropdownVisible.value = false
+  isCreateOrEditColumnDropdownOpen.value = false
   clearHeaderSelection()
 })
 
@@ -4534,7 +4559,7 @@ watch(
       v-if="isBulkOperationInProgress"
       class="absolute h-full flex items-center justify-center z-70 w-full inset-0 bg-nc-bg-default/30"
     >
-      <a-spin size="large" />
+      <GeneralLoader size="xlarge" />
     </div>
     <Scroller
       ref="scroller"
@@ -4667,6 +4692,7 @@ watch(
               top: editEnabledCellPosition.top,
               left: editEnabledCellPosition.left,
               width: `${editEnabled.width}px`,
+              '--nc-cell-width': `${editEnabled.width}px`,
               minHeight: `${editEnabled.minHeight + (increaseMinHeightBy[editEnabled.column.uidt as UITypes] ?? 0)}px`,
               height: `${editEnabled.height}px`,
               borderRadius: '2px',
@@ -4745,11 +4771,13 @@ watch(
             openGroupContextMenuDropdown
           )
         "
-        :overlay-class-name="`!bg-transparent ${interfacePageDataApi && openColumnDropdownField ? '' : '!min-w-[220px]'} ${
+        :overlay-class-name="`nc-canvas-dropdown !bg-transparent ${
+          interfacePageDataApi && openColumnDropdownField ? '' : '!min-w-[220px]'
+        } ${
           !openAggregationField && !openColumnDropdownField && !openGroupContextMenuDropdown && !openAddNewRowDropdown
             ? '!border-none !shadow-none'
             : ''
-        } ${isCreateOrEditColumnDropdownOpen ? '!rounded-2xl' : ''}`"
+        } ${isCreateOrEditColumnDropdownOpen ? '!rounded-xl' : ''}`"
         placement="bottomRight"
         @visible-change="onVisibilityChange"
         @update:visible="onVisibilityChange"
@@ -4781,7 +4809,7 @@ watch(
               @click="onInterfaceEditField($event)"
             >
               <div v-e="['c:interface:grid:field:edit']" class="text-bodyDefaultSm flex items-center gap-2">
-                <component :is="iconMap.ncEdit" class="opacity-80" />
+                <component :is="iconMap.ncEdit" />
                 {{ $t('labels.editField') }}
               </div>
             </NcMenuItem>
@@ -4791,7 +4819,7 @@ watch(
               @click="onInterfaceHideField"
             >
               <div v-e="['c:interface:grid:field:hide']" class="text-bodyDefaultSm flex items-center gap-2">
-                <component :is="iconMap.eyeSlash" class="!w-4 !h-4 opacity-80" />
+                <component :is="iconMap.eyeSlash" />
                 {{ $t('general.hideField') }}
               </div>
             </NcMenuItem>
@@ -4990,13 +5018,39 @@ watch(
 }
 
 .nc-canvas-table-editable-cell-wrapper {
-  @apply sticky !text-small !leading-[18px] overflow-hidden;
+  @apply !sticky !text-small !leading-[18px] !overflow-hidden font-[450];
+  --nc-cell-font-weight: 450;
+
+  :deep(.nc-cell-singleselect .ant-select-selector *) {
+    font-weight: inherit;
+  }
 
   &.on-stick {
     @apply bg-nc-bg-default border-2 !rounded;
   }
 
   &.row-height-1 {
+    :deep(.nc-cell-geodata .nc-cell-field) {
+      @apply relative -top-0.5;
+    }
+
+    :deep(.nc-cell-singleselect .nc-cell-field) {
+      @apply -top-0.5;
+    }
+
+    :deep(.nc-cell-multiselect .nc-cell-field) {
+      @apply -top-px;
+    }
+
+    :deep(.nc-cell-user .nc-cell-field) {
+      @apply -top-0.5;
+    }
+
+    :deep(.nc-virtual-cell-linktoanotherrecord .chips),
+    :deep(.nc-virtual-cell-links .nc-canvas-links-text) {
+      @apply -top-px;
+    }
+
     :deep(.nc-multi-select) {
       height: 28px !important;
     }
@@ -5013,7 +5067,7 @@ watch(
     }
 
     :deep(.nc-cell-datetime:not(.nc-under-ltar)) {
-      @apply !py-0.75 !px-1.5;
+      @apply !py-0.5 !px-[4.5px];
     }
 
     :deep(.nc-cell-geodata) {
@@ -5022,6 +5076,87 @@ watch(
 
     :deep(.nc-virtual-cell-lookup:has(.nc-cell-attachment)) {
       @apply !h-full;
+    }
+  }
+
+  // Chips start where the grid draws them, so they don't jump when the cell opens.
+  :deep(.nc-lookup-cell:has(.nc-lookup-chip)) {
+    @apply relative -top-px -ml-1.5 !w-[calc(100%+6px)];
+  }
+
+  // The rest of the block does the same for the other field types.
+  :deep(.nc-cell-longtext:not(.nc-under-ltar) .nc-inline-textarea) {
+    @apply !pt-[3px];
+  }
+
+  // Taller rows: content stays on the first line instead of dropping to the middle.
+  &:not(.row-height-1) {
+    :deep(.nc-cell-geodata .nc-cell-field) {
+      @apply relative -top-2;
+    }
+
+    :deep(.nc-cell-colour div.nc-cell-field) {
+      @apply !h-8;
+    }
+
+    :deep(.nc-cell-user .nc-cell-field) {
+      @apply -top-1;
+    }
+
+    :deep(.nc-cell-singleselect .nc-cell-field) {
+      @apply -top-[3px];
+    }
+
+    :deep(.nc-cell-multiselect .nc-cell-field) {
+      @apply -top-[3px];
+    }
+
+    :deep(.nc-cell-datetime:not(.nc-under-ltar) .nc-cell-field) {
+      @apply -top-0.5 -left-0.5;
+    }
+  }
+
+  :deep(.nc-virtual-cell-linktoanotherrecord .chips) {
+    @apply relative -left-0.5;
+  }
+
+  :deep(.nc-virtual-cell-links .nc-canvas-links-text) {
+    @apply relative !text-[rgb(67,81,232)] dark:!text-nc-content-brand;
+    font-weight: 450;
+  }
+
+  :deep(.nc-cell-singleselect .nc-cell-field),
+  :deep(.nc-cell-multiselect .nc-cell-field) {
+    @apply relative -left-px;
+  }
+
+  :deep(.nc-cell-decimal:not(.nc-under-ltar) .nc-cell-field) {
+    @apply relative -top-px;
+  }
+
+  // The grid draws the text a little lower in the badge, and every badge 22px tall
+  :deep(.nc-cell-singleselect .ant-select-selector .ant-tag > span) {
+    @apply relative top-[1.5px];
+  }
+
+  :deep(.nc-cell-multiselect .ant-select-selector .ant-tag) {
+    @apply !h-[22px];
+  }
+
+  :deep(.nc-cell-user .nc-cell-field) {
+    @apply relative -left-0.5;
+  }
+
+  :deep(.nc-cell-colour div.nc-cell-field > div:first-child) {
+    @apply relative -left-0.5;
+  }
+
+  // Same date width as the canvas (DATE_SLOT_RATIO, DATE_SLOT_MAX_WIDTH), so the time doesn't move on edit
+  :deep(.nc-cell-datetime:not(.nc-under-ltar) .nc-date-picker) {
+    @apply !gap-0.5;
+
+    > :first-child {
+      min-width: calc(min((var(--nc-cell-width) - 32px) * 0.6, 110px) + 8.5px);
     }
   }
 
@@ -5039,7 +5174,7 @@ watch(
       }
 
       .nc-readonly-rich-text-wrapper {
-        @apply !pl-2 pt-0.5;
+        @apply !pl-2 !pt-0.5;
       }
     }
   }
@@ -5061,7 +5196,7 @@ watch(
     }
 
     .nc-attachment-image {
-      @apply !hover:cursor-pointer;
+      @apply hover:!cursor-pointer;
     }
   }
 
@@ -5123,10 +5258,13 @@ watch(
     :deep(input),
     :deep(textarea),
     :deep(.nc-cell-field-link) {
-      @apply !text-small leading-[18px];
+      @apply !text-small !leading-[18px];
+      /* Same digit widths as the canvas, so text doesn't shift when editing starts */
+      font-variant-numeric: tabular-nums;
+      letter-spacing: normal !important;
 
       &:not(.ant-select-selection-search-input) {
-        @apply !text-small leading-[18px];
+        @apply !text-small !leading-[18px];
       }
     }
   }
@@ -5135,7 +5273,7 @@ watch(
   :deep(.nc-virtual-cell) {
     &:not(.nc-cell-date):not(.nc-cell-datetime):not(.nc-cell-year):not(.nc-cell-time) {
       input {
-        @apply min-h-[26px] !important;
+        @apply !min-h-[26px];
       }
     }
   }

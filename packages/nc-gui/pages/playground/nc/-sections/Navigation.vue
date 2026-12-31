@@ -58,24 +58,24 @@ const NAV_ITEMS = [
       <PgDemo label="NcTabs">
         <div class="flex flex-col gap-4">
           <NcTabs v-model:active-key="activeTab">
-            <a-tab-pane key="fields" :tab="$t('objects.fields')">
+            <NcTabPane key="fields" :tab="$t('objects.fields')">
               <div class="py-3 text-caption text-nc-content-gray-subtle">12 fields, 2 hidden.</div>
-            </a-tab-pane>
-            <a-tab-pane key="relations" :tab="$t('title.relations')">
+            </NcTabPane>
+            <NcTabPane key="relations" :tab="$t('title.relations')">
               <div class="py-3 text-caption text-nc-content-gray-subtle">3 linked tables.</div>
-            </a-tab-pane>
-            <a-tab-pane key="api" :tab="$t('labels.apis')">
+            </NcTabPane>
+            <NcTabPane key="api" :tab="$t('labels.apis')">
               <div class="py-3 text-caption text-nc-content-gray-subtle">REST and SDK snippets.</div>
-            </a-tab-pane>
-            <a-tab-pane key="webhooks" :tab="$t('objects.webhooks')" disabled />
+            </NcTabPane>
+            <NcTabPane key="webhooks" :tab="$t('objects.webhooks')" disabled />
             <template #rightExtra>
               <NcButton size="xsmall" type="text" class="!px-2">{{ $t('title.docs') }}</NcButton>
             </template>
           </NcTabs>
           <NcTabs v-model:active-key="aiTab" theme="ai" centered>
-            <a-tab-pane key="chat" :tab="$t('objects.chat')" />
-            <a-tab-pane key="history" :tab="$t('labels.history')" />
-            <a-tab-pane key="prompts" :tab="$t('labels.prompts')" />
+            <NcTabPane key="chat" :tab="$t('objects.chat')" />
+            <NcTabPane key="history" :tab="$t('labels.history')" />
+            <NcTabPane key="prompts" :tab="$t('labels.prompts')" />
           </NcTabs>
         </div>
       </PgDemo>

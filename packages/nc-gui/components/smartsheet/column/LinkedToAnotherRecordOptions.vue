@@ -574,110 +574,110 @@ const handleScrollIntoView = () => {
 <template>
   <div class="w-full flex flex-col gap-4">
     <div class="flex flex-col gap-4">
-      <a-form-item :label="$t('labels.relationType')" class="nc-ltar-relation-type !mb-0">
+      <NcFormItem :label="$t('labels.relationType')" class="nc-ltar-relation-type !mb-0">
         <NcTooltip :disabled="!isEdit" placement="top" class="w-full">
           <template #title>{{ $t('labels.fieldEditor.linkSetupLocked') }}</template>
-          <a-radio-group v-model:value="linkType" name="type" :disabled="isEdit" class="w-full">
+          <NcRadioGroup v-model:value="linkType" name="type" :disabled="isEdit" class="w-full">
             <!-- Custom links use V1 relation types: MM, HM, OO -->
             <template v-if="vModel.is_custom_link">
-              <a-row :gutter="[8, 8]" class="nc-links-3-col">
-                <a-col :span="8">
-                  <a-radio value="mm" data-testid="Many to Many">
+              <NcRow :gutter="[8, 8]">
+                <NcCol :span="12">
+                  <NcRadio value="mm" data-testid="Many to Many">
                     <span class="nc-ltar-icon nc-mm-icon">
                       <GeneralIcon icon="mm_solid" />
                     </span>
                     {{ $t('labels.fieldEditor.manyToMany') }}
-                  </a-radio>
-                </a-col>
-                <a-col :span="8">
-                  <a-radio value="hm" data-testid="Has Many">
+                  </NcRadio>
+                </NcCol>
+                <NcCol :span="12">
+                  <NcRadio value="hm" data-testid="Has Many">
                     <span class="nc-ltar-icon nc-hm-icon">
                       <GeneralIcon icon="hm_solid" />
                     </span>
                     {{ $t('labels.fieldEditor.hasMany') }}
-                  </a-radio>
-                </a-col>
-                <a-col :span="8">
-                  <a-radio value="oo" data-testid="One to One">
+                  </NcRadio>
+                </NcCol>
+                <NcCol :span="12">
+                  <NcRadio value="oo" data-testid="One to One">
                     <span class="nc-ltar-icon nc-oo-icon">
                       <GeneralIcon icon="oneToOneSolid" />
                     </span>
                     {{ $t('labels.fieldEditor.oneToOne') }}
-                  </a-radio>
-                </a-col>
-              </a-row>
+                  </NcRadio>
+                </NcCol>
+              </NcRow>
             </template>
             <!-- V2 relation types: MM, OM, MO, OO -->
             <template
               v-else-if="vModel.uidt === UITypes.LinkToAnotherRecord || isUpgradeable || (vModel.colOptions as LinkToAnotherRecordType)?.version === LinksVersion.V2"
             >
-              <a-row :gutter="[8, 8]">
-                <a-col :span="12">
-                  <a-radio value="mm" data-testid="Many to Many">
+              <NcRow :gutter="[8, 8]">
+                <NcCol :span="12">
+                  <NcRadio value="mm" data-testid="Many to Many">
                     <span class="nc-ltar-icon nc-mm-icon">
                       <GeneralIcon icon="mm_solid" />
                     </span>
                     {{ $t('labels.fieldEditor.manyToMany') }}
-                  </a-radio>
-                </a-col>
-                <a-col :span="12">
-                  <a-radio :value="RelationTypes.ONE_TO_MANY" data-testid="One to Many">
+                  </NcRadio>
+                </NcCol>
+                <NcCol :span="12">
+                  <NcRadio :value="RelationTypes.ONE_TO_MANY" data-testid="One to Many">
                     <span class="nc-ltar-icon nc-om-icon">
                       <GeneralIcon icon="hm_solid" />
                     </span>
                     {{ $t('labels.fieldEditor.oneToMany') }}
-                  </a-radio>
-                </a-col>
-                <a-col :span="12">
-                  <a-radio :value="RelationTypes.MANY_TO_ONE" data-testid="Many to One">
+                  </NcRadio>
+                </NcCol>
+                <NcCol :span="12">
+                  <NcRadio :value="RelationTypes.MANY_TO_ONE" data-testid="Many to One">
                     <span class="nc-ltar-icon nc-mo-icon">
                       <GeneralIcon icon="bt_solid" />
                     </span>
                     {{ $t('labels.fieldEditor.manyToOne') }}
-                  </a-radio>
-                </a-col>
-                <a-col :span="12">
-                  <a-radio value="oo" data-testid="One to One">
+                  </NcRadio>
+                </NcCol>
+                <NcCol :span="12">
+                  <NcRadio value="oo" data-testid="One to One">
                     <span class="nc-ltar-icon nc-oo-icon">
                       <GeneralIcon icon="oneToOneSolid" />
                     </span>
                     {{ $t('labels.fieldEditor.oneToOne') }}
-                  </a-radio>
-                </a-col>
-              </a-row>
+                  </NcRadio>
+                </NcCol>
+              </NcRow>
             </template>
             <!-- Legacy Links (V1): MM, HM, OO -->
             <template v-else>
-              <a-row :gutter="[8, 8]" class="nc-links-3-col">
-                <a-col :span="8">
-                  <a-radio value="mm" data-testid="Many to Many">
+              <NcRow :gutter="[8, 8]">
+                <NcCol :span="12">
+                  <NcRadio value="mm" data-testid="Many to Many">
                     <span class="nc-ltar-icon nc-mm-icon">
                       <GeneralIcon icon="mm_solid" />
                     </span>
                     {{ $t('labels.fieldEditor.manyToMany') }}
-                  </a-radio>
-                </a-col>
-                <a-col :span="8">
-                  <a-radio value="hm" data-testid="Has Many">
+                  </NcRadio>
+                </NcCol>
+                <NcCol :span="12">
+                  <NcRadio value="hm" data-testid="Has Many">
                     <span class="nc-ltar-icon nc-hm-icon">
                       <GeneralIcon icon="hm_solid" />
                     </span>
                     {{ $t('labels.fieldEditor.hasMany') }}
-                  </a-radio>
-                </a-col>
-                <a-col :span="8">
-                  <a-radio value="oo" data-testid="One to One">
+                  </NcRadio>
+                </NcCol>
+                <NcCol :span="12">
+                  <NcRadio value="oo" data-testid="One to One">
                     <span class="nc-ltar-icon nc-oo-icon">
                       <GeneralIcon icon="oneToOneSolid" />
                     </span>
                     {{ $t('labels.fieldEditor.oneToOne') }}
-                  </a-radio>
-                </a-col>
-              </a-row>
+                  </NcRadio>
+                </NcCol>
+              </NcRow>
             </template>
-          </a-radio-group>
+          </NcRadioGroup>
         </NcTooltip>
-      </a-form-item>
+      </NcFormItem>
     </div>
     <div
       v-if="isUpgradeable"
@@ -736,9 +736,9 @@ const handleScrollIntoView = () => {
           @base-change="onBaseChange"
         />
       </template>
-      <a-form-item :label="$t('labels.fieldEditor.linkedTable')" class="nc-ltar-child-table" v-bind="validateInfos.childId">
+      <NcFormItem :label="$t('labels.fieldEditor.linkedTable')" class="nc-ltar-child-table" v-bind="validateInfos.childId">
         <NcTooltip :disabled="!isEdit && !isLinkedTablePrivate" placement="right">
-          <a-select
+          <NcSelectBase
             v-model:value="referenceTableChildId"
             show-search
             :disabled="isEdit || isLinkedTablePrivate"
@@ -750,7 +750,7 @@ const handleScrollIntoView = () => {
             <template #suffixIcon>
               <GeneralIcon icon="arrowDown" class="text-nc-content-gray-subtle" />
             </template>
-            <a-select-option
+            <NcSelectOption
               v-for="table of refTables"
               :key="table.id"
               :data-label="table.title"
@@ -758,9 +758,9 @@ const handleScrollIntoView = () => {
               :disabled="(table as any).is_private"
             >
               <div class="flex w-full items-center gap-2">
-                <div class="min-w-5 flex items-center justify-center">
+                <div class="min-w-3.5 flex items-center justify-center">
                   <GeneralTableIcon v-if="(table as any).is_private" class="!text-nc-content-gray-disabled" />
-                  <GeneralTableIcon v-else :meta="table" class="text-nc-content-gray-muted" />
+                  <GeneralTableIcon v-else :meta="table" />
                 </div>
                 <NcTooltip v-if="!(table as any).is_private" class="flex-1 truncate" show-on-truncate-only>
                   <template #title>{{ table.title }}</template>
@@ -768,8 +768,8 @@ const handleScrollIntoView = () => {
                 </NcTooltip>
                 <span v-else class="text-nc-content-gray-disabled">{{ $t('labels.privateTable') }}</span>
               </div>
-            </a-select-option>
-          </a-select>
+            </NcSelectOption>
+          </NcSelectBase>
 
           <template #title>
             {{
@@ -781,7 +781,7 @@ const handleScrollIntoView = () => {
             }}
           </template>
         </NcTooltip>
-      </a-form-item>
+      </NcFormItem>
     </template>
 
     <!-- Optional settings appear once a table is picked -->
@@ -793,11 +793,12 @@ const handleScrollIntoView = () => {
           @change="onToggleCustomDisplayField"
         >
           <span data-testid="nc-use-custom-display-field">{{ $t('labels.fieldEditor.useDifferentDisplayField') }}</span>
-          <LazyPaymentUpgradeBadge v-if="!useCustomDisplayField" :feature-enabled-callback="() => !isEEFeatureBlocked" />
+          <PaymentUpgradeBadge v-if="!useCustomDisplayField" :feature-enabled-callback="() => !isEEFeatureBlocked" />
         </SmartsheetColumnOptionToggle>
         <div v-if="useCustomDisplayField" class="pl-9">
-          <a-form-item class="!mb-0">
+          <NcFormItem class="!mb-0">
             <NcSelect
+              class="nc-select-shadow"
               v-model:value="vModel.fk_display_value_column_id"
               :placeholder="$t('labels.fieldEditor.selectAField')"
               show-search
@@ -805,19 +806,19 @@ const handleScrollIntoView = () => {
               :filter-option="(input, option) => antSelectFilterOption(input, option, ['data-label'])"
               dropdown-class-name="nc-dropdown-ltar-display-value-field nc-field-editor-menu"
             >
-              <a-select-option v-for="field of eligibleDisplayFields" :key="field.id" :value="field.id" :data-label="field.title">
+              <NcSelectOption v-for="field of eligibleDisplayFields" :key="field.id" :value="field.id" :data-label="field.title">
                 <div class="flex w-full items-center gap-2">
-                  <div class="min-w-5 flex items-center justify-center">
-                    <SmartsheetHeaderIcon :column="field" class="text-nc-content-gray-muted" />
+                  <div class="min-w-3.5 flex items-center justify-center">
+                    <SmartsheetHeaderIcon :column="field" />
                   </div>
                   <NcTooltip class="flex-1 truncate" show-on-truncate-only>
                     <template #title>{{ field.title }}</template>
                     <span>{{ field.title }}</span>
                   </NcTooltip>
                 </div>
-              </a-select-option>
+              </NcSelectOption>
             </NcSelect>
-          </a-form-item>
+          </NcFormItem>
         </div>
       </template>
 
@@ -842,9 +843,10 @@ const handleScrollIntoView = () => {
         <span data-testid="nc-limit-record-view">{{ $t('labels.fieldEditor.limitChoicesToView') }}</span>
       </SmartsheetColumnOptionToggle>
       <div v-if="limitRecToView" class="pl-9">
-        <a-form-item class="!mb-0 nc-ltar-child-view">
+        <NcFormItem class="!mb-0 nc-ltar-child-view">
           <NcTooltip :disabled="!isLinkedViewPrivate" placement="right">
             <NcSelect
+              class="nc-select-shadow"
               v-model:value="vModel.childViewId"
               :placeholder="$t('labels.fieldEditor.selectAView')"
               show-search
@@ -852,7 +854,7 @@ const handleScrollIntoView = () => {
               :filter-option="(input, option) => antSelectFilterOption(input, option, ['data-label'])"
               dropdown-class-name="nc-dropdown-ltar-child-view nc-field-editor-menu"
             >
-              <a-select-option
+              <NcSelectOption
                 v-for="view of refViews"
                 :key="view.id"
                 :value="view.id"
@@ -860,13 +862,13 @@ const handleScrollIntoView = () => {
                 :disabled="(view as any).is_private"
               >
                 <div class="flex w-full items-center gap-2">
-                  <div class="min-w-5 flex items-center justify-center">
+                  <div class="min-w-3.5 flex items-center justify-center">
                     <GeneralViewIcon
                       v-if="(view as any).is_private"
                       :meta="{type: ViewTypes.GRID} as any"
                       class="!text-nc-content-gray-disabled"
                     />
-                    <GeneralViewIcon v-else :meta="view" class="text-nc-content-gray-muted" />
+                    <GeneralViewIcon v-else :meta="view" />
                   </div>
                   <NcTooltip v-if="!(view as any).is_private" class="flex-1 truncate" show-on-truncate-only>
                     <template #title>{{ view.title }}</template>
@@ -874,7 +876,7 @@ const handleScrollIntoView = () => {
                   </NcTooltip>
                   <span v-else class="text-nc-content-gray-disabled">{{ $t('labels.privateView') }}</span>
                 </div>
-              </a-select-option>
+              </NcSelectOption>
             </NcSelect>
 
             <template #title>
@@ -885,7 +887,7 @@ const handleScrollIntoView = () => {
               }}
             </template>
           </NcTooltip>
-        </a-form-item>
+        </NcFormItem>
       </div>
 
       <PaymentUpgradeBadgeProvider v-if="showEEFeatures" :feature="PlanFeatureTypes.FEATURE_LTAR_LIMIT_SELECTION_BY_FILTER">
@@ -909,7 +911,7 @@ const handleScrollIntoView = () => {
             "
           >
             <span data-testid="nc-limit-record-filters">{{ $t('labels.fieldEditor.limitChoicesByFilter') }}</span>
-            <LazyPaymentUpgradeBadge
+            <PaymentUpgradeBadge
               v-if="!limitRecToCond"
               :feature="PlanFeatureTypes.FEATURE_LTAR_LIMIT_SELECTION_BY_FILTER"
               :content="
@@ -947,7 +949,7 @@ const handleScrollIntoView = () => {
         <NcButton
           size="small"
           type="text"
-          class="-ml-1.75 !text-nc-content-gray-muted !hover:text-nc-content-gray-subtle"
+          class="-ml-1.75 !text-nc-content-gray-muted hover:!text-nc-content-gray-subtle"
           @click.stop="advancedOptions = !advancedOptions"
         >
           <div class="flex items-center gap-2">
@@ -964,7 +966,7 @@ const handleScrollIntoView = () => {
         <LazySmartsheetColumnLinkOptions v-if="isLinks" v-model:value="vModel" />
         <template v-if="!isXcdbBase && !isEdit">
           <div class="flex flex-row">
-            <a-form-item>
+            <NcFormItem>
               <SmartsheetColumnOptionToggle
                 v-model:checked="vModel.virtual"
                 :disabled="vModel.is_custom_link"
@@ -975,7 +977,7 @@ const handleScrollIntoView = () => {
                   <span class="nc-link-fk-rule-info">{{ $t('msg.info.linkForeignKeyNoAction') }}</span>
                 </template>
               </SmartsheetColumnOptionToggle>
-            </a-form-item>
+            </NcFormItem>
           </div>
         </template>
       </div>
@@ -1001,7 +1003,7 @@ const handleScrollIntoView = () => {
     @apply transition-all flex-row-reverse justify-between items-center h-9 py-0 pl-1.5 pr-3 m-0 border-1 border-nc-border-gray-medium rounded-lg flex-1;
 
     &.ant-radio-wrapper-checked {
-      @apply border-nc-border-brand bg-nc-bg-brand-light;
+      @apply border-nc-border-brand bg-nc-bg-brand;
 
       &:not(.ant-radio-wrapper-disabled):focus-within {
         @apply border-nc-border-brand;

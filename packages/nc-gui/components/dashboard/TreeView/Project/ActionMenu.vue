@@ -122,7 +122,7 @@ const isOptionVisible = computed(() => {
     <NcMenuItem key="mcp" data-testid="nc-sidebar-mcp-server" @click="emits('openMcpServer', base.id!)">
       <div v-e="['c:base:mcp-server']" class="flex gap-2 items-center">
         <GeneralIcon icon="mcp" />
-        {{ $t('title.mcpServer') }}
+        {{ $t('labels.baseNav.nocodbMcp') }}
       </div>
     </NcMenuItem>
 
@@ -138,7 +138,7 @@ const isOptionVisible = computed(() => {
       <template #title>
         <!-- v-e sits on the title element: NcSubMenu resolves to a fragment root, so a directive on it never runs -->
         <div v-e="['e:api-docs']" class="flex flex-row items-center gap-x-2">
-          <GeneralIcon icon="ncCode" class="opacity-80 !max-w-3.9" />
+          <GeneralIcon icon="ncCode" class="!max-w-[15.6px]" />
           {{ $t('activity.account.swagger') }}
         </div>
       </template>
@@ -147,7 +147,7 @@ const isOptionVisible = computed(() => {
         data-testid="nc-sidebar-base-rest-apis-v2"
         @click.stop="openLink(`/api/v2/meta/bases/${base.id}/swagger`, appInfo.ncSiteUrl)"
       >
-        <GeneralIcon icon="ncCode" class="opacity-80 !max-w-3.9" />
+        <GeneralIcon icon="ncCode" class="!max-w-[15.6px]" />
         API v2
       </NcMenuItem>
 
@@ -155,7 +155,7 @@ const isOptionVisible = computed(() => {
         data-testid="nc-sidebar-base-rest-apis-v3"
         @click.stop="openLink(`/api/v3/meta/bases/${base.id}/swagger`, appInfo.ncSiteUrl)"
       >
-        <GeneralIcon icon="ncCode" class="opacity-80 !max-w-3.9" />
+        <GeneralIcon icon="ncCode" class="!max-w-[15.6px]" />
         API v3
       </NcMenuItem>
     </NcSubMenu>
@@ -166,7 +166,7 @@ const isOptionVisible = computed(() => {
       @click="openLink(`/api/v3/meta/bases/${base.id}/swagger`, appInfo.ncSiteUrl)"
     >
       <div v-e="['e:api-docs']" class="flex gap-2 items-center">
-        <GeneralIcon icon="ncCode" class="opacity-80 !max-w-3.9" />
+        <GeneralIcon icon="ncCode" class="!max-w-[15.6px]" />
         {{ $t('activity.account.swagger') }}
       </div>
     </NcMenuItem>
@@ -192,7 +192,7 @@ const isOptionVisible = computed(() => {
     </NcMenuItem>
     <NcMenuItem v-if="isOptionVisible.baseDelete" data-testid="nc-sidebar-base-delete" danger @click="emits('delete')">
       <div class="flex gap-2 items-center">
-        <GeneralIcon icon="delete" class="w-4" />
+        <GeneralIcon icon="delete" />
         {{ $t('general.delete') }}
       </div>
     </NcMenuItem>

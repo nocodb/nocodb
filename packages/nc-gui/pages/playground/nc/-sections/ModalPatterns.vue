@@ -136,7 +136,7 @@ function createTable() {
               <div class="text-subHeading2 text-nc-content-gray-emphasis">{{ $t('general.connection') }}</div>
               <div v-for="label in ['Connection name', 'Host', 'Port', 'Database', 'Username', 'Password']" :key="label">
                 <div class="text-captionSm text-nc-content-gray-subtle mb-1.5">{{ label }}</div>
-                <a-input class="nc-input-sm nc-input-shadow" :placeholder="label" />
+                <NcInput class="nc-input-sm nc-input-shadow" :placeholder="label" />
               </div>
             </div>
           </div>
@@ -184,7 +184,7 @@ function createTable() {
           {{ $t('labels.createTable') }}
         </div>
         <div class="px-5">
-          <a-input
+          <NcInput
             ref="tableNameInput"
             v-model:value="tableName"
             class="nc-input-sm nc-input-shadow"

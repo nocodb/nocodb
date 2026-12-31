@@ -405,7 +405,7 @@ export class ActionManager {
                 recordId: rowId,
                 displayValue,
                 scriptId: script.id!,
-                scriptName: script.title || 'Untitled Script',
+                scriptName: script.title || 'Untitled script',
                 buttonFieldName: column.columnObj.title || 'Button',
                 ...(this.interfaceDataApi ? { surface: 'interface' as const } : {}),
               })

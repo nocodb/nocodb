@@ -56,23 +56,20 @@ defineExpose({
     <slot :is-open="isDropdownOpen" :icon="vModel" />
 
     <template #overlay>
-      <div class="bg-nc-bg-default w-80 space-y-3 h-70 overflow-y-auto rounded-lg">
-        <div class="!sticky top-0 flex gap-2 bg-nc-bg-default px-2 py-2">
-          <a-input
-            v-model:value="iconSearchQuery"
-            :placeholder="$t('placeholder.searchIcons')"
-            class="nc-dropdown-search-unified-input z-10 nc-input-shadow"
-          >
-            <template #prefix> <GeneralIcon icon="search" class="nc-search-icon h-3.5 w-3.5 mr-1" /> </template>
-          </a-input>
-          <NcButton size="small" class="!px-4" type="text" @click="removeIcon">
-            <span class="text-[13px]">
+      <div class="bg-nc-bg-default w-80 h-70 overflow-y-auto rounded-lg">
+        <NcPopupSearch
+          v-model:value="iconSearchQuery"
+          :placeholder="$t('placeholder.searchIcons')"
+          class="sticky top-0 z-10 bg-nc-bg-default"
+        >
+          <template #extra>
+            <NcButton size="small" class="!px-2" type="text" @click="removeIcon">
               {{ $t('general.remove') }}
-            </span>
-          </NcButton>
-        </div>
+            </NcButton>
+          </template>
+        </NcPopupSearch>
 
-        <div class="grid px-3 auto-rows-max pb-2 nc-scrollbar-md gap-3 grid-cols-10">
+        <div class="grid px-3 auto-rows-max pt-1 pb-2 nc-scrollbar-md gap-y-3 grid-cols-[repeat(10,24px)] justify-between">
           <component
             :is="icon"
             v-for="({ icon, name }, i) in icons"

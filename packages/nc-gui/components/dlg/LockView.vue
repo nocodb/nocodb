@@ -77,7 +77,7 @@ const changeLockType = async () => {
       },
     })
 
-    message.success(`Successfully Switched to ${view.value.lock_type} view`)
+    message.success(`Successfully switched to ${view.value.lock_type} view`)
 
     $e(`a:${viewTypeAlias[view.value.type] || 'view'}:lock`, { lockType: view.value.lock_type, title: view.value.title })
   } catch (e: any) {
@@ -88,7 +88,8 @@ const changeLockType = async () => {
   }
 }
 
-onKeyStroke('Enter', () => {
+onKeyStroke('Enter', (e) => {
+  if (!isDialogConfirmKey(e)) return
   if (isLoading.value || !dialogShow.value || isForm.value || !(changeType.value !== LockType.Locked)) return
 
   changeLockType()
@@ -118,7 +119,7 @@ watch(
 <template>
   <div v-if="isForm" class="nc-unlock-view-wrapper rounded-2xl bg-nc-bg-default p-6 w-full max-w-[384px] flex flex-col gap-5">
     <div class="flex flex-col gap-2">
-      <div class="text-base font-bold text-nc-content-gray-emphasis">
+      <div class="text-subHeading2 text-nc-content-gray-emphasis">
         {{ $t('title.thisFormIsLocked') }}
       </div>
       <div v-if="view?.meta?.lockedViewDescription" class="text-sm bg-nc-bg-gray-light rounded-lg px-2 py-2">
@@ -160,7 +161,7 @@ watch(
   >
     <template v-if="changeType === LockType.Locked" #header>
       <div class="flex flex-col gap-2 w-full">
-        <div class="text-base font-bold text-nc-content-gray-emphasis">
+        <div class="text-subHeading2 text-nc-content-gray-emphasis">
           {{ $t('title.lockThisView') }}
         </div>
         <div class="text-sm font-normal text-nc-content-gray-subtle">
@@ -169,7 +170,7 @@ watch(
       </div>
     </template>
 
-    <a-form
+    <NcForm
       ref="formValidator"
       :model="form"
       layout="vertical"
@@ -178,8 +179,8 @@ watch(
       @finish="changeLockType"
     >
       <div v-if="changeType === LockType.Locked" class="flex flex-col gap-5">
-        <a-form-item name="description" :rules="formRules.description">
-          <a-textarea
+        <NcFormItem name="description" :rules="formRules.description">
+          <NcTextarea
             :ref="focusInput"
             v-model:value="form.description"
             class="!rounded-lg !text-sm nc-input-shadow !min-h-[120px] max-h-[500px] nc-scrollbar-thin"
@@ -188,10 +189,10 @@ watch(
             data-testid="nc-lock-view-description-input"
             :placeholder="$t('placeholder.lockViewDescription')"
           />
-        </a-form-item>
+        </NcFormItem>
       </div>
       <div v-else class="flex flex-col gap-2">
-        <div class="text-base font-bold text-nc-content-gray-emphasis">
+        <div class="text-subHeading2 text-nc-content-gray-emphasis">
           {{ $t('title.unlockViewTitle') }}
         </div>
         <div v-if="view?.meta?.lockedViewDescription" class="text-sm bg-nc-bg-gray-light rounded-lg px-2 py-2">
@@ -199,7 +200,9 @@ watch(
         </div>
         <div class="text-sm text-nc-content-gray">
           {{ $t('title.unlockViewTitleSubtitle') }}
-          <span v-if="idUserMap[view?.meta?.lockedByUserId]?.id === user.id" class="font-bold"> {{ $t('general.you') }} </span>
+          <span v-if="idUserMap[view?.meta?.lockedByUserId]?.id === user.id" class="font-bold">
+            {{ $t('general.you') }}
+          </span>
           <span v-else class="font-bold">
             {{ extractUserDisplayNameOrEmail(idUserMap[view?.meta?.lockedByUserId]) }}
           </span>
@@ -232,7 +235,7 @@ watch(
           </div>
         </NcButton>
       </div>
-    </a-form>
+    </NcForm>
   </NcModal>
 </template>
 

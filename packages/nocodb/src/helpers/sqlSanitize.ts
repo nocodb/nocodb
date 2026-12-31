@@ -230,8 +230,15 @@ export function sanitiseDataTypePrecision(
   // Normalise to upper-case `MAX` regardless of stored casing.
   if (/^max$/i.test(value)) return 'MAX';
 
-  // enum/set value list: `'a','b',…` — each a quoted literal with `''` escaping
-  if (/^'(?:[^']|'')*'(?:\s*,\s*'(?:[^']|'')*')*$/.test(value)) {
+  // enum/set value list: `'a','b',…` — each a quoted literal with `''` escaping.
+  // SQLite has no enum/set type — a column never legitimately has this dtxp
+  // shape there, and SqliteClient's callers interpolate the result outside any
+  // enclosing quotes, so a value that merely looks like a quoted literal is
+  // live SQL, not data.
+  if (
+    clientType !== 'sqlite3' &&
+    /^'(?:[^']|'')*'(?:\s*,\s*'(?:[^']|'')*')*$/.test(value)
+  ) {
     // Outside the literals there are only commas and spaces, so this only
     // touches literal content.
     return BACKSLASH_ESCAPE_CLIENTS.has(clientType)

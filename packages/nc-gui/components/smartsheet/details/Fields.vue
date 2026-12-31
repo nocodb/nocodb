@@ -404,6 +404,12 @@ const displayColumn = computed(() => {
   return localMetaColumns.value.find((col) => col.pv)
 })
 
+const hasSearchResult = computed(() => {
+  const query = searchQuery.value.toLowerCase()
+
+  return [displayColumn.value, ...fields.value].some((field) => field?.title?.toLowerCase().includes(query))
+})
+
 const duplicateField = async (field: TableExplorerColumn) => {
   if (!localMetaColumns.value || isSqlView.value) return
 
@@ -1782,7 +1788,7 @@ const confirmUnsavedChangesBeforeLeaving = (from: RouteLocationNormalizedLoadedG
         closeDialog(false)
       },
       'okProps': okProps,
-      'update:visible': closeDialog,
+      'onUpdate:visible': closeDialog,
       'showIcon': false,
       'keyboard': false,
       'loading': loading.value,
@@ -1810,17 +1816,17 @@ onBeforeRouteUpdate((_to, from) => confirmUnsavedChangesBeforeLeaving(from))
   <div class="nc-fields-wrapper w-full h-full py-4">
     <div class="h-full w-full flex flex-col gap-6">
       <div v-if="isViewColumnsLoading && !hasLoadedViewColumns" class="flex flex-row justify-between mt-2">
-        <a-skeleton-input class="!h-8 !w-68 !rounded !overflow-hidden" active size="small" />
+        <NcSkeletonInput class="!h-8 !w-68 !rounded !overflow-hidden" active size="small" />
         <div class="flex flex-row gap-x-4">
-          <a-skeleton-input class="!h-8 !w-22 !rounded !overflow-hidden" active size="small" />
-          <a-skeleton-input class="!h-8 !w-22 !rounded !overflow-hidden" active size="small" />
-          <a-skeleton-input class="!h-8 !w-22 !rounded !overflow-hidden" active size="small" />
+          <NcSkeletonInput class="!h-8 !w-22 !rounded !overflow-hidden" active size="small" />
+          <NcSkeletonInput class="!h-8 !w-22 !rounded !overflow-hidden" active size="small" />
+          <NcSkeletonInput class="!h-8 !w-22 !rounded !overflow-hidden" active size="small" />
         </div>
       </div>
       <template v-else>
         <div class="flex w-full justify-between pt-2">
           <div class="flex gap-2">
-            <a-input
+            <NcInput
               v-model:value="searchQuery"
               data-testid="nc-field-search-input"
               class="!h-8 !px-1 !rounded-lg !w-72"
@@ -1841,7 +1847,7 @@ onBeforeRouteUpdate((_to, from) => confirmUnsavedChangesBeforeLeaving(from))
                   @click="searchQuery = ''"
                 />
               </template>
-            </a-input>
+            </NcInput>
             <NcDropdown v-if="!isLocked" :trigger="['hover']" placement="bottomRight">
               <NcButton size="small" type="secondary" icon-only :shadow="false">
                 <template #icon>
@@ -1850,11 +1856,11 @@ onBeforeRouteUpdate((_to, from) => confirmUnsavedChangesBeforeLeaving(from))
               </NcButton>
               <template #overlay>
                 <NcMenu variant="small">
-                  <NcMenuItem class="!children:w-full" @click="showOrHideAllFields(isAllFieldsVisible)">
+                  <NcMenuItem class="*:!w-full" @click="showOrHideAllFields(isAllFieldsVisible)">
                     {{ isAllFieldsVisible ? $t('general.hideAll') : $t('general.showAll') }}
                     {{ $t('objects.fields').toLowerCase() }}
                   </NcMenuItem>
-                  <NcMenuItem class="!children:w-full" @click="showOrHideSystemFields = !showOrHideSystemFields">
+                  <NcMenuItem class="*:!w-full" @click="showOrHideSystemFields = !showOrHideSystemFields">
                     {{ showOrHideSystemFields ? $t('title.hideSystemFields') : $t('activity.showSystemFields') }}
                   </NcMenuItem>
                 </NcMenu>
@@ -1911,26 +1917,26 @@ onBeforeRouteUpdate((_to, from) => confirmUnsavedChangesBeforeLeaving(from))
                     <template #overlay>
                       <NcMenu variant="medium">
                         <NcMenuItem
-                          class="!children:w-full !text-nc-content-purple-dark dark:!text-nc-content-purple-medium"
+                          class="*:!w-full !text-nc-content-purple-dark dark:!text-nc-content-purple-medium"
                           @click="toggleAiMode()"
                         >
-                          <component :is="getUIDTIcon(UITypes.SingleLineText)" class="flex-none w-3.5 h-3.5" />
+                          <component :is="getUIDTIcon(UITypes.SingleLineText)" class="flex-none" />
                           {{ $t('labels.autoSuggestFields') }}
                         </NcMenuItem>
                         <NcMenuItem
                           v-show="!isForm"
-                          class="!children:w-full !text-nc-content-purple-dark dark:!text-nc-content-purple-medium"
+                          class="*:!w-full !text-nc-content-purple-dark dark:!text-nc-content-purple-medium"
                           @click="toggleAiMode('formula')"
                         >
-                          <component :is="getUIDTIcon(UITypes.Formula)" class="flex-none w-3.5 h-3.5" />
+                          <component :is="getUIDTIcon(UITypes.Formula)" class="flex-none" />
                           {{ $t('labels.autoSuggestFormulas') }}
                         </NcMenuItem>
                         <NcMenuItem
                           v-show="!isForm && isAiBetaFeaturesEnabled"
-                          class="!children:w-full !text-nc-content-purple-dark dark:!text-nc-content-purple-medium"
+                          class="*:!w-full !text-nc-content-purple-dark dark:!text-nc-content-purple-medium"
                           @click="toggleAiMode('button')"
                         >
-                          <component :is="getUIDTIcon(UITypes.Button)" class="flex-none w-3.5 h-3.5" />
+                          <component :is="getUIDTIcon(UITypes.Button)" class="flex-none" />
                           {{ $t('labels.autoSuggestActions') }}
                         </NcMenuItem>
                       </NcMenu>
@@ -2052,7 +2058,7 @@ onBeforeRouteUpdate((_to, from) => confirmUnsavedChangesBeforeLeaving(from))
                                   </div>
                                 </template>
 
-                                <a-tag
+                                <NcTag
                                   class="nc-ai-suggested-tag"
                                   :class="{
                                     'nc-disabled':
@@ -2075,7 +2081,7 @@ onBeforeRouteUpdate((_to, from) => confirmUnsavedChangesBeforeLeaving(from))
 
                                     <div>{{ f.title }}</div>
                                   </div>
-                                </a-tag>
+                                </NcTag>
                               </NcTooltip>
                             </template>
                           </template>
@@ -2161,7 +2167,7 @@ onBeforeRouteUpdate((_to, from) => confirmUnsavedChangesBeforeLeaving(from))
                 <template #item="{ element: field }">
                   <div
                     v-if="field.title.toLowerCase().includes(searchQuery.toLowerCase()) && !field.pv"
-                    class="nc-field-row flex min-h-11 px-2 border-b-1 border-nc-border-gray-medium pl-5 rtl:(pr-5 pl-2) group"
+                    class="nc-field-row flex min-h-11 px-2 border-b-1 border-nc-border-gray-medium pl-5 rtl:pr-5 rtl:pl-2 group"
                     :class="{
                       'selected': compareCols(field, activeField),
                       'cursor-not-allowed': !isColumnUpdateAllowed(field),
@@ -2173,7 +2179,7 @@ onBeforeRouteUpdate((_to, from) => confirmUnsavedChangesBeforeLeaving(from))
                     <div class="flex items-center flex-1 gap-1 w-2/6">
                       <component
                         :is="iconMap.drag"
-                        class="cursor-move !h-3.5 text-nc-content-gray-subtle2 mr-1 rtl:(ml-1 mr-0)"
+                        class="cursor-move !h-3.5 text-nc-content-gray-subtle2 mr-1 rtl:ml-1 rtl:mr-0"
                         :class="{
                           'opacity-0 !cursor-default': isLocked || isSqlView,
                         }"
@@ -2310,13 +2316,13 @@ onBeforeRouteUpdate((_to, from) => confirmUnsavedChangesBeforeLeaving(from))
                         <NcButton
                           size="xsmall"
                           type="text"
-                          class="!opacity-0 !group-hover:(opacity-100)"
+                          class="!opacity-0 group-hover:!opacity-100"
                           :class="{
-                            '!hover:(text-nc-brand-700 bg-nc-brand-100) !group-hover:(text-nc-content-brand)': compareCols(
+                            'hover:!text-nc-brand-700 hover:!bg-nc-brand-100 group-hover:!text-nc-content-brand': compareCols(
                               field,
                               activeField,
                             ),
-                            '!hover:(text-nc-content-inverted-secondary bg-nc-bg-gray-medium) !group-hover:(text-nc-content-inverted-secondary-disabled)':
+                            'hover:!text-nc-content-inverted-secondary hover:!bg-nc-bg-gray-medium group-hover:!text-nc-content-inverted-secondary-disabled':
                               !compareCols(field, activeField),
                           }"
                           data-testid="nc-field-item-action-button"
@@ -2406,10 +2412,10 @@ onBeforeRouteUpdate((_to, from) => confirmUnsavedChangesBeforeLeaving(from))
                   #header
                 >
                   <div
-                    class="nc-field-row flex min-h-11 px-2 bg-nc-bg-default hover:bg-nc-bg-gray-light border-b-1 border-nc-border-gray-medium last:border-b-1 pl-5 rtl:(pr-5 pl-2) group"
+                    class="nc-field-row flex min-h-11 px-2 bg-nc-bg-default hover:bg-nc-bg-gray-light border-b-1 border-nc-border-gray-medium last:border-b-1 pl-5 rtl:pr-5 rtl:pl-2 group"
                     :class="{
                       'selected': compareCols(displayColumn, activeField),
-                      'first:rounded-tl-lg rtl:(first:rounded-tl-none first:rounded-tr-lg)': !aiMode,
+                      'first:rounded-tl-lg rtl:first:rounded-tl-none rtl:first:rounded-tr-lg': !aiMode,
                     }"
                     :data-testid="`nc-field-item-${fieldState(displayColumn)?.title || displayColumn.title}`"
                     @click="changeField(displayColumn, $event)"
@@ -2417,7 +2423,7 @@ onBeforeRouteUpdate((_to, from) => confirmUnsavedChangesBeforeLeaving(from))
                     <div class="flex items-center flex-1 gap-1 w-2/6">
                       <component
                         :is="iconMap.drag"
-                        class="cursor-move !h-3.5 text-nc-gray-200 mr-1 rtl:(ml-1 mr-0)"
+                        class="cursor-move !h-3.5 text-nc-gray-200 mr-1 rtl:ml-1 rtl:mr-0"
                         :class="{
                           'opacity-0 !cursor-default': isLocked || isSqlView,
                         }"
@@ -2493,13 +2499,13 @@ onBeforeRouteUpdate((_to, from) => confirmUnsavedChangesBeforeLeaving(from))
                         <NcButton
                           size="xsmall"
                           type="text"
-                          class="!opacity-0 !group-hover:(opacity-100)"
+                          class="!opacity-0 group-hover:!opacity-100"
                           :class="{
-                            '!hover:(text-nc-brand-700 bg-nc-brand-100) !group-hover:(text-nc-content-brand)': compareCols(
+                            'hover:!text-nc-brand-700 hover:!bg-nc-brand-100 group-hover:!text-nc-content-brand': compareCols(
                               displayColumn,
                               activeField,
                             ),
-                            '!hover:(text-nc-content-inverted-secondary bg-nc-bg-gray-medium) !group-hover:(text-nc-content-inverted-secondary-disabled)':
+                            'hover:!text-nc-content-inverted-secondary hover:!bg-nc-bg-gray-medium group-hover:!text-nc-content-inverted-secondary-disabled':
                               !compareCols(displayColumn, activeField),
                           }"
                           data-testid="nc-field-item-action-button"
@@ -2532,13 +2538,20 @@ onBeforeRouteUpdate((_to, from) => confirmUnsavedChangesBeforeLeaving(from))
                   </div>
                 </template>
               </Draggable>
+              <div
+                v-if="searchQuery && !hasSearchResult"
+                class="px-5 py-8 text-center text-small text-nc-content-gray-muted"
+                data-testid="nc-field-no-search-result"
+              >
+                {{ $t('title.noResultsMatchedYourSearch') }}
+              </div>
             </div>
           </div>
           <Transition name="slide-fade">
             <div
               v-if="!changingField"
               ref="rightPanelRef"
-              class="nc-fields-editor flex-none border-nc-border-gray-medium border-l-1 rtl:(border-l-0 border-r-1) nc-scrollbar-md h-full !overflow-y-auto"
+              class="nc-fields-editor flex-none border-nc-border-gray-medium border-l-1 rtl:border-l-0 rtl:border-r-1 nc-scrollbar-md h-full !overflow-y-auto"
               @keydown.up.stop
               @keydown.down.stop
             >

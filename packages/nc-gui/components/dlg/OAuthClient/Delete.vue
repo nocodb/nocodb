@@ -1,6 +1,10 @@
 <script lang="ts" setup>
 import type { OAuthClient } from 'nocodb-sdk'
 
+const props = defineProps<Props>()
+
+const emits = defineEmits<Emits>()
+
 const { t } = useI18n()
 
 interface Props {
@@ -12,10 +16,6 @@ interface Emits {
   (event: 'update:modelValue', data: boolean): void
   (event: 'deleted'): void
 }
-
-const props = defineProps<Props>()
-
-const emits = defineEmits<Emits>()
 
 const { oauthClient } = props
 
@@ -41,7 +41,7 @@ async function onDelete() {
 </script>
 
 <template>
-  <GeneralDeleteModal v-model:visible="vModel" entity-name="OAuth Client" :on-delete="onDelete" :show-default-delete-msg="false">
+  <GeneralDeleteModal v-model:visible="vModel" entity-name="OAuth client" :on-delete="onDelete" :show-default-delete-msg="false">
     <template #entity-preview>
       <div class="text-nc-content-gray-subtle text-sm mb-3">
         Are you sure you want to delete
@@ -49,9 +49,9 @@ async function onDelete() {
         >? This action cannot be undone and will immediately revoke all access tokens.
       </div>
 
-      <div class="flex flex-row items-center py-2 px-3 bg-nc-bg-gray-extralight rounded-lg text-gray-700">
+      <div class="flex flex-row items-center py-2.25 px-2.5 bg-nc-bg-gray-extralight rounded-lg text-nc-content-gray-subtle">
         <div
-          class="capitalize text-ellipsis overflow-hidden font-bold select-none w-full pl-3"
+          class="text-ellipsis overflow-hidden select-none w-full"
           :style="{ wordBreak: 'keep-all', whiteSpace: 'nowrap', display: 'inline' }"
         >
           <span>

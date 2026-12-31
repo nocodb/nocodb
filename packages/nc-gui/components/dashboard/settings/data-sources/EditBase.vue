@@ -1,6 +1,5 @@
 <script lang="ts" setup>
 import { IntegrationsType, type SourceType, sslModeFromConfig, validateAndExtractSSLProp } from 'nocodb-sdk'
-import { Form } from 'ant-design-vue'
 import {
   ClientType,
   type DatabricksConnection,
@@ -32,13 +31,11 @@ const filteredIntegrations = computed(() =>
   integrations.value.filter((i) => i.sub_type !== SyncDataType.NOCODB && i.type === IntegrationsType.Database),
 )
 
-const useForm = Form.useForm
-
 const testSuccess = ref(false)
 
 const testingConnection = ref(false)
 
-const form = ref<typeof Form>()
+const form = ref<any>()
 
 const { api } = useApi()
 
@@ -355,11 +352,11 @@ function handleAutoScroll(scroll: boolean, className: string) {
 </script>
 
 <template>
-  <div class="edit-source bg-nc-bg-default relative h-full flex flex-col w-full">
+  <div class="edit-source nc-form-boxes bg-nc-bg-default relative h-full flex flex-col w-full">
     <div class="h-full max-h-[calc(100%_-_65px)] flex">
       <div class="nc-edit-source-left-panel nc-scrollbar-thin relative">
         <div class="h-full max-w-[768px] mx-auto">
-          <a-form
+          <NcForm
             ref="form"
             :model="formState"
             hide-required-mark
@@ -370,16 +367,16 @@ function handleAutoScroll(scroll: boolean, className: string) {
           >
             <div class="nc-form-section">
               <div class="nc-form-section-body">
-                <a-row :gutter="24">
-                  <a-col :span="12">
-                    <a-form-item :label="$t('labels.dataSourceName')" v-bind="validateInfos.title">
-                      <a-input v-model:value="formState.title" class="nc-extdb-proj-name" />
-                    </a-form-item>
-                  </a-col>
-                </a-row>
-                <a-row :gutter="24">
-                  <a-col :span="12">
-                    <a-form-item :label="$t('placeholder.selectConnection')">
+                <NcRow :gutter="24">
+                  <NcCol :span="12">
+                    <NcFormItem :label="$t('labels.dataSourceName')" v-bind="validateInfos.title">
+                      <NcInput v-model:value="formState.title" class="nc-extdb-proj-name" />
+                    </NcFormItem>
+                  </NcCol>
+                </NcRow>
+                <NcRow :gutter="24">
+                  <NcCol :span="12">
+                    <NcFormItem :label="$t('placeholder.selectConnection')">
                       <NcSelect
                         :value="formState.fk_integration_id"
                         disabled
@@ -390,15 +387,12 @@ function handleAutoScroll(scroll: boolean, className: string) {
                         show-search
                         dropdown-match-select-width
                       >
-                        <a-select-option
-                          v-for="integration in filteredIntegrations"
-                          :key="integration.id"
-                          :value="integration.id"
-                        >
+                        <NcSelectOption v-for="integration in filteredIntegrations" :key="integration.id" :value="integration.id">
                           <div class="w-full flex gap-2 items-center" :data-testid="integration.title">
                             <GeneralIntegrationIcon
                               v-if="integration?.sub_type"
                               :type="integration.sub_type"
+                              size="sx"
                               :style="{
                                 filter: 'grayscale(100%) brightness(115%)',
                               }"
@@ -416,11 +410,11 @@ function handleAutoScroll(scroll: boolean, className: string) {
                               class="text-primary w-4 h-4"
                             />
                           </div>
-                        </a-select-option>
+                        </NcSelectOption>
                       </NcSelect>
-                    </a-form-item>
-                  </a-col>
-                </a-row>
+                    </NcFormItem>
+                  </NcCol>
+                </NcRow>
               </div>
             </div>
 
@@ -429,64 +423,64 @@ function handleAutoScroll(scroll: boolean, className: string) {
                 <!-- SQLite File -->
                 <template v-if="formState.dataSource.client === ClientType.SQLITE"> </template>
                 <template v-else-if="formState.dataSource.client === ClientType.SNOWFLAKE">
-                  <a-row :gutter="24">
-                    <a-col :span="12">
+                  <NcRow :gutter="24">
+                    <NcCol :span="12">
                       <!-- Database -->
-                      <a-form-item :label="$t('labels.database')" v-bind="validateInfos['dataSource.connection.database']">
-                        <a-input
+                      <NcFormItem :label="$t('labels.database')" v-bind="validateInfos['dataSource.connection.database']">
+                        <NcInput
                           v-model:value="(formState.dataSource.connection as SnowflakeConnection).database"
                           class="nc-extdb-host-database"
                         />
-                      </a-form-item>
-                    </a-col>
-                    <a-col :span="12">
+                      </NcFormItem>
+                    </NcCol>
+                    <NcCol :span="12">
                       <!-- Schema -->
-                      <a-form-item :label="$t('labels.schema')" v-bind="validateInfos['dataSource.connection.schema']">
-                        <a-input
+                      <NcFormItem :label="$t('labels.schema')" v-bind="validateInfos['dataSource.connection.schema']">
+                        <NcInput
                           v-model:value="(formState.dataSource.connection as SnowflakeConnection).schema"
                           class="nc-extdb-host-database"
                         />
-                      </a-form-item>
-                    </a-col>
-                  </a-row>
+                      </NcFormItem>
+                    </NcCol>
+                  </NcRow>
                 </template>
 
                 <template v-else-if="formState.dataSource.client === ClientType.DATABRICKS">
-                  <a-row :gutter="24">
-                    <a-col :span="12">
-                      <a-form-item :label="$t('labels.database')" v-bind="validateInfos['dataSource.connection.database']">
-                        <a-input
+                  <NcRow :gutter="24">
+                    <NcCol :span="12">
+                      <NcFormItem :label="$t('labels.database')" v-bind="validateInfos['dataSource.connection.database']">
+                        <NcInput
                           v-model:value="(formState.dataSource.connection as DatabricksConnection).database"
                           class="nc-extdb-host-database"
                         />
-                      </a-form-item>
-                    </a-col>
-                    <a-col :span="12">
-                      <a-form-item :label="$t('labels.schema')" v-bind="validateInfos['dataSource.connection.schema']">
-                        <a-input
+                      </NcFormItem>
+                    </NcCol>
+                    <NcCol :span="12">
+                      <NcFormItem :label="$t('labels.schema')" v-bind="validateInfos['dataSource.connection.schema']">
+                        <NcInput
                           v-model:value="(formState.dataSource.connection as DatabricksConnection).schema"
                           class="nc-extdb-host-schema"
                         />
-                      </a-form-item>
-                    </a-col>
-                  </a-row>
+                      </NcFormItem>
+                    </NcCol>
+                  </NcRow>
                 </template>
                 <template v-else>
-                  <a-row :gutter="24">
-                    <a-col :span="12">
+                  <NcRow :gutter="24">
+                    <NcCol :span="12">
                       <!-- Database -->
-                      <a-form-item :label="$t('labels.database')" v-bind="validateInfos['dataSource.connection.database']">
+                      <NcFormItem :label="$t('labels.database')" v-bind="validateInfos['dataSource.connection.database']">
                         <!-- Database : create if not exists -->
-                        <a-input
+                        <NcInput
                           v-model:value="formState.dataSource.connection.database"
                           :placeholder="$t('labels.dbCreateIfNotExists')"
                           class="nc-extdb-host-database"
                         />
-                      </a-form-item>
-                    </a-col>
-                    <a-col :span="12">
+                      </NcFormItem>
+                    </NcCol>
+                    <NcCol :span="12">
                       <!-- Schema name -->
-                      <a-form-item
+                      <NcFormItem
                         v-if="
                           ([ClientType.PG].includes(formState.dataSource.client) ||
                             [ClientType.PG].includes(selectedIntegration?.sub_type)) &&
@@ -495,13 +489,13 @@ function handleAutoScroll(scroll: boolean, className: string) {
                         :label="$t('labels.schemaName')"
                         v-bind="validateInfos['dataSource.searchPath.0']"
                       >
-                        <a-input
+                        <NcInput
                           v-model:value="formState.dataSource.searchPath[0]"
                           :placeholder="selectedIntegrationSchema && `${selectedIntegrationSchema} (default)`"
                         />
-                      </a-form-item>
-                    </a-col>
-                  </a-row>
+                      </NcFormItem>
+                    </NcCol>
+                  </NcRow>
                 </template>
               </div>
             </div>
@@ -518,7 +512,7 @@ function handleAutoScroll(scroll: boolean, className: string) {
             <template
               v-if="![ClientType.SQLITE, ClientType.SNOWFLAKE, ClientType.DATABRICKS].includes(formState.dataSource.client)"
             >
-              <a-collapse v-model:active-key="advancedOptionsExpansionPanel" ghost class="nc-source-advanced-options !mt-4">
+              <NcCollapse v-model:active-key="advancedOptionsExpansionPanel" ghost class="nc-source-advanced-options !mt-4">
                 <template #expandIcon="{ isActive }">
                   <NcButton
                     type="text"
@@ -535,50 +529,50 @@ function handleAutoScroll(scroll: boolean, className: string) {
                     />
                   </NcButton>
                 </template>
-                <a-collapse-panel key="1" collapsible="disabled">
+                <NcCollapsePanel key="1" collapsible="disabled">
                   <template #header>
                     <span></span>
                   </template>
 
                   <div class="flex flex-col gap-4">
                     <div class="flex flex-col gap-4">
-                      <a-row :gutter="24">
-                        <a-col :span="12">
-                          <a-form-item :label="$t('labels.inflection.tableName')">
+                      <NcRow :gutter="24">
+                        <NcCol :span="12">
+                          <NcFormItem :label="$t('labels.inflection.tableName')">
                             <NcSelect
                               v-model:value="formState.inflection.inflectionTable"
                               class="nc-select-shadow"
                               dropdown-class-name="nc-dropdown-inflection-table-name"
                             >
-                              <a-select-option v-for="tp in inflectionTypes" :key="tp" :value="tp">{{ tp }}</a-select-option>
+                              <NcSelectOption v-for="tp in inflectionTypes" :key="tp" :value="tp">{{ tp }}</NcSelectOption>
                             </NcSelect>
-                          </a-form-item>
-                        </a-col>
-                        <a-col :span="12">
-                          <a-form-item :label="$t('labels.inflection.columnName')">
+                          </NcFormItem>
+                        </NcCol>
+                        <NcCol :span="12">
+                          <NcFormItem :label="$t('labels.inflection.columnName')">
                             <NcSelect
                               v-model:value="formState.inflection.inflectionColumn"
                               class="nc-select-shadow"
                               dropdown-class-name="nc-dropdown-inflection-column-name"
                             >
-                              <a-select-option v-for="tp in inflectionTypes" :key="tp" :value="tp">{{ tp }}</a-select-option>
+                              <NcSelectOption v-for="tp in inflectionTypes" :key="tp" :value="tp">{{ tp }}</NcSelectOption>
                             </NcSelect>
-                          </a-form-item>
-                        </a-col>
-                      </a-row>
+                          </NcFormItem>
+                        </NcCol>
+                      </NcRow>
                     </div>
                   </div>
-                </a-collapse-panel>
-              </a-collapse>
+                </NcCollapsePanel>
+              </NcCollapse>
             </template>
             <div>
               <!-- For spacing -->
             </div>
-          </a-form>
+          </NcForm>
         </div>
-        <general-overlay :model-value="isLoading" inline transition class="!bg-opacity-15">
-          <div class="flex items-center justify-center h-full w-full !bg-nc-bg-default !bg-opacity-85 z-1000">
-            <a-spin size="large" />
+        <general-overlay :model-value="isLoading" inline transition class="">
+          <div class="flex items-center justify-center h-full w-full !bg-nc-bg-default/85 z-1000">
+            <GeneralLoader size="xlarge" />
           </div>
         </general-overlay>
       </div>
@@ -589,7 +583,7 @@ function handleAutoScroll(scroll: boolean, className: string) {
     </div>
     <div class="p-4 w-full flex items-center justify-between gap-3 border-t-1 border-nc-border-gray-medium">
       <div class="flex-1 flex items-center gap-3">
-        <div class="flex-1 flex items-center gap-3 text-[#C86827]">
+        <div class="flex-1 flex items-center gap-3 text-nc-content-orange-dark">
           <GeneralIcon icon="alertTriangle" class="flex-none" />
           <div>{{ $t('msg.warning.dbValid') }}</div>
         </div>
@@ -645,7 +639,7 @@ function handleAutoScroll(scroll: boolean, className: string) {
   @apply p-4 w-[320px] border-l-1 border-nc-border-gray-medium flex flex-col gap-4 bg-nc-bg-gray-extralight rounded-br-2xl;
 }
 :deep(.ant-collapse-header) {
-  @apply !-mt-4 !p-0 flex items-center !cursor-default children:first:flex;
+  @apply !-mt-4 !p-0 !flex !items-center !cursor-default *:first:flex;
 }
 :deep(.ant-collapse-icon-position-right > .ant-collapse-item > .ant-collapse-header .ant-collapse-arrow) {
   @apply !right-0;
@@ -672,22 +666,10 @@ function handleAutoScroll(scroll: boolean, className: string) {
 }
 
 :deep(.ant-select .ant-select-selector .ant-select-selection-item) {
-  @apply font-weight-400;
+  @apply font-normal;
 }
 
 .edit-source {
-  :deep(.ant-input-affix-wrapper),
-  :deep(.ant-input),
-  :deep(.ant-select) {
-    @apply !appearance-none border-solid rounded-md;
-  }
-
-  :deep(.ant-input-password) {
-    input {
-      @apply !border-none my-0;
-    }
-  }
-
   .nc-connection-json-editor {
     @apply min-h-[300px] max-h-[600px];
     resize: vertical;
@@ -695,75 +677,7 @@ function handleAutoScroll(scroll: boolean, className: string) {
   }
 
   :deep(.ant-form-item-label > label.ant-form-item-required:after) {
-    @apply content-['*'] inline-block text-inherit text-nc-content-red-medium ml-1;
-  }
-
-  .nc-form-extra-connectin-parameters {
-    :deep(.ant-input) {
-      &:not(:hover):not(:focus):not(:disabled) {
-        @apply !shadow-default !border-nc-border-gray-medium;
-      }
-      &:hover:not(:focus):not(:disabled) {
-        @apply !border-nc-border-gray-medium !shadow-hover;
-      }
-      &:focus {
-        @apply !shadow-selected !ring-0;
-        border-color: var(--ant-primary-color-hover) !important;
-      }
-    }
-  }
-  :deep(.ant-form-item) {
-    &.ant-form-item-has-error {
-      &:not(:has(.ant-input-password)) .ant-input {
-        &:not(:hover):not(:focus):not(:disabled) {
-          @apply shadow-default;
-        }
-        &:hover:not(:focus):not(:disabled) {
-          @apply shadow-hover;
-        }
-        &:focus {
-          @apply shadow-error ring-0;
-        }
-      }
-
-      .ant-input-number,
-      .ant-input-affix-wrapper.ant-input-password {
-        &:not(:hover):not(:focus-within):not(:disabled) {
-          @apply shadow-default;
-        }
-        &:hover:not(:focus-within):not(:disabled) {
-          @apply shadow-hover;
-        }
-        &:focus-within {
-          @apply shadow-error ring-0;
-        }
-      }
-    }
-    &:not(.ant-form-item-has-error) {
-      &:not(:has(.ant-input-password)) .ant-input {
-        &:not(:hover):not(:focus):not(:disabled) {
-          @apply shadow-default border-nc-border-gray-medium;
-        }
-        &:hover:not(:focus):not(:disabled) {
-          @apply border-nc-border-gray-medium shadow-hover;
-        }
-        &:focus {
-          @apply shadow-selected ring-0;
-        }
-      }
-      .ant-input-number,
-      .ant-input-affix-wrapper.ant-input-password {
-        &:not(:hover):not(:focus-within):not(:disabled) {
-          @apply shadow-default border-nc-border-gray-medium;
-        }
-        &:hover:not(:focus-within):not(:disabled) {
-          @apply border-nc-border-gray-medium shadow-hover;
-        }
-        &:focus-within {
-          @apply shadow-selected ring-0;
-        }
-      }
-    }
+    @apply content-['*'] inline-block text-nc-content-red-medium ml-1;
   }
 
   :deep(.ant-row:not(.ant-form-item)) {

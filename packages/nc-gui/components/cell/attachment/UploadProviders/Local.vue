@@ -135,7 +135,7 @@ onBeforeUnmount(() => {
             {{ $t('labels.clickTo') }}
 
             <span class="font-semibold text-nc-content-brand"> {{ $t('labels.browseFiles') }} </span>
-            {{ $t('general.or') }}
+            {{ $t('general.or').toLowerCase() }}
             <span class="font-semibold"> {{ $t('labels.dragFilesHere') }} </span>
 
             {{ $t('labels.toUpload') }}
@@ -166,7 +166,7 @@ onBeforeUnmount(() => {
                 {{ file.name }}
               </NcTooltip>
 
-              <div class="flex-none hide-ui transition-all transition-ease-in-out !h-4 flex items-center bg-nc-bg-default">
+              <div class="flex-none hide-ui transition-all ease-in-out !h-4 flex items-center bg-nc-bg-default">
                 <NcTooltip placement="bottom">
                   <template #title> {{ $t('title.removeFile') }} </template>
                   <component
@@ -177,10 +177,10 @@ onBeforeUnmount(() => {
                 </NcTooltip>
               </div>
             </div>
-            <div v-if="isOverSizeLimit(file)" class="flex-none text-[10px] font-semibold text-nc-content-red-dark">
+            <div v-if="isOverSizeLimit(file)" class="flex-none text-[11px] font-semibold text-nc-content-red-dark">
               {{ $t('msg.error.fileExceedsSizeLimit', { size: getReadableFileSize(attachmentLimits.maxAttachmentSize) }) }}
             </div>
-            <div v-else class="flex-none text-[10px] font-semibold text-nc-content-gray-muted">
+            <div v-else class="flex-none text-[11px] font-semibold text-nc-content-gray-muted">
               {{ formatBytes(file.size, 0) }}
             </div>
           </div>
@@ -210,7 +210,7 @@ onBeforeUnmount(() => {
 
 <style lang="scss">
 .hide-ui {
-  @apply md:(h-0 w-0 overflow-hidden whitespace-nowrap);
+  @apply md:h-0 md:w-0 md:overflow-hidden md:whitespace-nowrap;
   .group:hover & {
     @apply h-auto w-auto overflow-visible whitespace-normal;
   }

@@ -134,12 +134,12 @@ watch(
     /></span>
 
     <div v-if="column.meta?.validate && !isValid && value?.length && !editEnabled" class="mr-1 w-1/10">
-      <a-tooltip placement="top">
+      <NcTooltip placement="top">
         <template #title> {{ t('msg.error.invalidURL') }} </template>
         <div class="flex flex-row items-center">
           <MiCircleWarning class="text-red-400 h-4" />
         </div>
-      </a-tooltip>
+      </NcTooltip>
     </div>
   </div>
 </template>

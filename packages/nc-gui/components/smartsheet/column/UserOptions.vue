@@ -65,7 +65,7 @@ const updateIsMulti = (isChecked: boolean) => {
           "
         >
           {{ $t('labels.fieldEditor.notifyWhenAdded') }}
-          <LazyPaymentUpgradeBadge
+          <PaymentUpgradeBadge
             v-if="!vModel.meta.notify"
             class="flex-none"
             :feature="PlanFeatureTypes.FEATURE_USER_FIELD_NOTIFY"
@@ -78,10 +78,10 @@ const updateIsMulti = (isChecked: boolean) => {
         </SmartsheetColumnOptionToggle>
       </template>
     </PaymentUpgradeBadgeProvider>
-    <a-alert v-if="initialIsMulti && isEdit && !vModel.meta.is_multi" type="warning" show-icon>
+    <NcInlineAlert v-if="initialIsMulti && isEdit && !vModel.meta.is_multi" type="warning" show-icon>
       <template #icon><GeneralIcon icon="alertTriangle" class="h-6 w-6" width="24" height="24" /></template>
       <template #message> {{ $t('objects.ncMessage.warning') }} </template>
       <template #description> {{ $t('msg.changingMultipleToSingleRetainsFirstUser') }} </template>
-    </a-alert>
+    </NcInlineAlert>
   </div>
 </template>

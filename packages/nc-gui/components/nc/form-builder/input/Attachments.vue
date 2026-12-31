@@ -465,25 +465,25 @@ const chipTooltip = (item: FormBuilderAttachmentItem) => {
         </NcTooltip>
 
         <template #overlay>
-          <NcMenu v-if="panel === 'menu'">
+          <NcMenu v-if="panel === 'menu'" variant="small">
             <NcTooltip :disabled="!!flatAttachmentVariables.length" placement="right">
               <template #title>{{ $t('msg.info.noAttachmentFieldsAvailable') }}</template>
               <NcMenuItem :disabled="!flatAttachmentVariables.length" @click="panel = 'picker'">
                 <div class="flex items-center gap-2 text-[13px]">
-                  <GeneralIcon icon="cellAttachment" class="w-4 h-4" />
+                  <GeneralIcon icon="cellAttachment" />
                   <span>{{ $t('labels.fromAttachmentField') }}</span>
                 </div>
               </NcMenuItem>
             </NcTooltip>
             <NcMenuItem v-if="allowUpload" @click="triggerUpload">
               <div class="flex items-center gap-2 text-[13px]">
-                <GeneralIcon icon="ncUpload" class="w-4 h-4" />
+                <GeneralIcon icon="ncUpload" />
                 <span>{{ $t('labels.uploadFile') }}</span>
               </div>
             </NcMenuItem>
             <NcMenuItem v-if="allowUrl" @click="openUrlPopover">
               <div class="flex items-center gap-2 text-[13px]">
-                <GeneralIcon icon="ncLink" class="w-4 h-4" />
+                <GeneralIcon icon="ncLink" />
                 <span>{{ $t('labels.fromUrl') }}</span>
               </div>
             </NcMenuItem>
@@ -517,7 +517,7 @@ const chipTooltip = (item: FormBuilderAttachmentItem) => {
                   @enter="addUrl"
                 />
               </div>
-              <NcButton type="primary" size="small" class="!h-[38px] !px-4" :disabled="!urlIsValid" @click="addUrl">{{
+              <NcButton type="primary" size="small" class="!px-4" :disabled="!urlIsValid" @click="addUrl">{{
                 $t('general.add')
               }}</NcButton>
             </div>

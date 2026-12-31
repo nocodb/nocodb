@@ -444,7 +444,7 @@ onMounted(() => nextTick(syncScrollState))
 /* Number format needs room for two digits — bigger circle, line re-centered. */
 .nc-stepper-format-number {
   .nc-stepper-indicator {
-    @apply w-5 h-5 text-[10px];
+    @apply w-5 h-5 text-[11px];
   }
 
   .nc-stepper-item-h::before,
@@ -481,7 +481,7 @@ onMounted(() => nextTick(syncScrollState))
 }
 
 .nc-stepper-menu-clear-chip {
-  @apply inline-flex items-center px-2 rounded-[12px] text-small text-nc-content-gray;
+  @apply inline-flex items-center px-2 rounded-xl text-small text-nc-content-gray;
   border: 1px solid var(--nc-border-gray-medium);
   background: var(--nc-bg-default);
 }

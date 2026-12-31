@@ -71,7 +71,7 @@ function onKeydown(e: KeyboardEvent, index: number) {
       class="relative flex items-center gap-2 h-10 -mb-px border-b-2 text-bodyDefaultSm whitespace-nowrap outline-none cursor-pointer transition-colors focus-visible:shadow-focus rounded-t-md"
       :class="
         pane === tab.key
-          ? 'border-nc-content-brand text-nc-content-gray font-semibold'
+          ? 'border-nc-content-brand text-nc-content-gray font-medium tracking-[-0.007em]'
           : 'border-transparent text-nc-content-gray-subtle hover:text-nc-content-gray'
       "
       :data-testid="`nc-ws-members-tab-${tab.key}`"

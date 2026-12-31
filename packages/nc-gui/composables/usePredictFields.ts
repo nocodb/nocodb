@@ -1,6 +1,6 @@
 import { ColumnHelper, UITypes } from 'nocodb-sdk'
 import type { WritableComputedRef } from '@vue/reactivity'
-import type { RuleObject } from 'ant-design-vue/es/form'
+import type { RuleObject } from '~/utils/formRules'
 import { AiWizardTabsType, type PredictedFieldType } from '#imports'
 
 enum AiStep {
@@ -9,8 +9,6 @@ enum AiStep {
 }
 
 const maxSelectionCount = 100
-
-const useForm = Form.useForm
 
 export const usePredictFields = createSharedComposable(
   (isFromTableExplorer?: Ref<boolean>, fields?: WritableComputedRef<Record<string, any>[]>) => {

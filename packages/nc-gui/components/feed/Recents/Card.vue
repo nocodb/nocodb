@@ -75,7 +75,7 @@ const handleOpenUrl = (url: string) => {
     <div class="flex items-center justify-between px-5 py-4">
       <div class="flex items-center gap-3">
         <component :is="feedIcon[source]" class="w-4 h-4 stroke-transparent" />
-        <span class="font-weight-medium text-nc-content-gray leading-5 cursor-pointer" @click="handleOpenUrl(Url)">
+        <span class="font-medium text-nc-content-gray leading-5 cursor-pointer" @click="handleOpenUrl(Url)">
           {{ source }}
         </span>
       </div>
@@ -110,7 +110,7 @@ const handleOpenUrl = (url: string) => {
           {{ Title }}
         </div>
 
-        <div class="font-weight-base text-md">
+        <div class="font-normal">
           {{ Description.substring(0, 200).concat('...') }}
         </div>
       </div>
@@ -127,7 +127,7 @@ const handleOpenUrl = (url: string) => {
     }
     h1 {
       @apply text-3xl text-nc-content-gray-emphasis truncate leading-9 mb-0;
-      font-weight: 700;
+      font-weight: 600;
     }
 
     h2 {
@@ -135,12 +135,12 @@ const handleOpenUrl = (url: string) => {
     }
     p {
       @apply text-nc-content-gray-emphasis leading-6;
-      font-size: 14px !important;
+      font-size: 13px !important;
     }
 
     li {
       @apply text-nc-content-gray-emphasis leading-6;
-      font-size: 14px !important;
+      font-size: 13px !important;
     }
 
     h3 {

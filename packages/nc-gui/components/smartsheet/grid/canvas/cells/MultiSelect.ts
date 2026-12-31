@@ -97,7 +97,7 @@ export const MultiSelectCellRenderer: CellRenderer = {
         maxWidth: layout.maxWidth,
         textAlign: 'left',
         verticalAlign: 'middle',
-        fontFamily: `${pv ? 600 : 500} 13px Inter`,
+        fontFamily: `${pv ? 500 : 450} 13px Inter`,
         fillStyle: opTextColor,
         height,
       })
@@ -111,7 +111,7 @@ export const MultiSelectCellRenderer: CellRenderer = {
         maxWidth: ellipsisWidth,
         textAlign: 'right',
         verticalAlign: 'middle',
-        fontFamily: '500 13px Inter',
+        fontFamily: '450 13px Inter',
         fillStyle: defaultColor,
         height,
       })

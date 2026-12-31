@@ -349,7 +349,7 @@ defineExpose({
           'px-[0.25rem]': props.readOnly,
           'min-h-[2.5rem]': !hideOptions,
         }"
-        class="nc-rich-text-content flex flex-col nc-comment-rich-editor w-full scrollbar-thin scrollbar-thumb-gray-200 nc-rich-truncate scrollbar-track-transparent"
+        class="nc-rich-text-content flex flex-col nc-comment-rich-editor w-full nc-scrollbar-thin nc-rich-truncate"
         @keydown.stop="handleKeyPress"
       />
 
@@ -368,7 +368,7 @@ defineExpose({
         <NcButton
           :aria-label="$t('general.send')"
           :disabled="!vModel?.length && !extraSaveEnabled"
-          class="!disabled:bg-nc-bg-gray-light nc-comment-save-btn !h-7 !w-7 !shadow-none"
+          class="disabled:!bg-nc-bg-gray-light nc-comment-save-btn !h-7 !w-7 !shadow-none"
           size="xsmall"
           @click="onSaveClick"
         >
@@ -419,7 +419,7 @@ defineExpose({
     .tiptap p.is-editor-empty:first-child::before {
       @apply text-nc-content-gray-muted;
       content: attr(data-placeholder);
-      float: left;
+      float: inline-start;
       height: 0;
       pointer-events: none;
     }

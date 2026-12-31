@@ -56,6 +56,7 @@ function toggleFieldComments(source: 'field-label' | 'field-label-add') {
     <component
       :is="canFilter ? 'button' : 'span'"
       :type="canFilter ? 'button' : undefined"
+      :tabindex="canFilter ? -1 : undefined"
       class="nc-field-comment-count ml-1 mr-1 flex-none inline-flex items-center gap-0.5 h-5 px-1.5 rounded-md text-captionSm font-semibold"
       :class="
         isActive
@@ -72,14 +73,16 @@ function toggleFieldComments(source: 'field-label' | 'field-label-add') {
     </component>
   </NcTooltip>
   <!-- Overlays the label's end so it takes no room from the field name -->
-  <NcTooltip v-else-if="canAdd" :title="addLabel" placement="top" class="absolute right-1 top-1/2 -translate-y-1/2 flex">
+  <NcTooltip v-else-if="canAdd" :title="addLabel" placement="top" class="absolute end-1 top-1/2 -translate-y-1/2 flex">
+    <!-- Not a Tab stop: Tab moves from field to field -->
     <button
       type="button"
+      tabindex="-1"
       class="nc-field-comment-add flex-none inline-flex items-center justify-center h-5 w-5 rounded-md cursor-pointer"
       :class="
         isActive
           ? 'nc-field-comment-add-active bg-nc-fill-primary text-white hover:bg-nc-fill-primary-hover'
-          : 'bg-nc-bg-default text-nc-content-gray-muted hover:(bg-nc-bg-gray-light text-nc-content-gray)'
+          : 'bg-nc-bg-default text-nc-content-gray-muted hover:bg-nc-bg-gray-light hover:text-nc-content-gray'
       "
       :aria-label="addLabel"
       :aria-pressed="isActive"
@@ -92,14 +95,21 @@ function toggleFieldComments(source: 'field-label' | 'field-label-add') {
 </template>
 
 <style lang="scss">
-// Shown on row hover, keyboard focus or while selected, so labels stay quiet otherwise.
+// Shown on row hover or while selected, so labels stay quiet otherwise.
 .nc-field-comment-add {
   opacity: 0;
 }
 
 .nc-expanded-form-row:hover .nc-field-comment-add,
-.nc-field-comment-add:focus-visible,
 .nc-field-comment-add.nc-field-comment-add-active {
   opacity: 1;
+}
+
+// Keeps the field menu arrow of a long name clear of the button.
+.nc-expanded-cell-header:has(~ * .nc-field-comment-add) {
+  &:hover,
+  &:has(~ *:hover) {
+    padding-inline-end: 28px !important;
+  }
 }
 </style>

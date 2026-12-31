@@ -76,10 +76,10 @@ const activeIntegrationType = computed(() => {
 .nc-modal-edit-or-add-integration {
   .nc-modal {
     .nc-edit-or-add-integration-left-panel {
-      @apply w-full p-6 flex-1 flex justify-center;
+      @apply w-full p-6 max-md:p-4 flex-1 flex justify-center;
     }
     .nc-edit-or-add-integration-right-panel {
-      @apply p-5 w-[320px] border-l-1 border-nc-border-gray-medium flex flex-col gap-4 bg-nc-bg-gray-extralight rounded-br-2xl;
+      @apply p-5 w-[320px] border-l-1 border-nc-border-gray-medium flex flex-col gap-4 bg-nc-bg-gray-extralight rounded-br-2xl max-md:hidden;
     }
   }
 }

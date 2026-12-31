@@ -146,7 +146,7 @@ const getCountWithLabel = (defaultCount: number) => {
       >
         <div
           v-if="displayFieldComputed.field && displayFieldComputed.column?.id"
-          class="flex items-center overflow-x-hidden text-nc-content-gray-muted justify-end transition-all transition-linear px-3 py-2"
+          class="flex items-center overflow-x-hidden text-nc-content-gray-muted justify-end transition-all px-3 py-2"
           :class="{
             'cursor-pointer': !isLocked && isViewOperationsAllowed && !isMmTable,
             'hover:bg-nc-bg-gray-light': isViewOperationsAllowed && !isMmTable,
@@ -161,7 +161,7 @@ const getCountWithLabel = (defaultCount: number) => {
           <div class="flex relative justify-between gap-2 w-full">
             <template v-if="!disablePagination && !isMmTable">
               <div v-if="isViewDataLoading" class="nc-pagination-skeleton flex justify-center item-center min-h-10 min-w-16 w-16">
-                <a-skeleton :active="true" :title="true" :paragraph="false" class="w-16 max-w-16" />
+                <NcSkeleton :active="true" :title="true" :paragraph="false" class="w-16 max-w-16" />
               </div>
               <NcTooltip v-else class="flex sticky items-center h-full">
                 <template #title> {{ getCountWithLabel(count).count }} {{ getCountWithLabel(count).label }} </template>
@@ -220,7 +220,7 @@ const getCountWithLabel = (defaultCount: number) => {
                 class="text-nc-content-gray-muted opacity-0 transition"
               >
                 <GeneralIcon class="text-nc-content-gray-muted" icon="arrowDown" />
-                <span class="text-[10px] font-semibold"> {{ $t('labels.summary') }} </span>
+                <span class="text-[11px] font-semibold"> {{ $t('labels.summary') }} </span>
               </div>
               <NcTooltip
                 v-else-if="displayFieldComputed.value !== undefined"
@@ -282,7 +282,7 @@ const getCountWithLabel = (defaultCount: number) => {
         </div>
 
         <template #overlay>
-          <NcMenu v-if="displayFieldComputed.field && displayFieldComputed.column?.id" variant="small">
+          <NcMenu v-if="displayFieldComputed.field && displayFieldComputed.column?.id" options>
             <NcMenuItem
               v-for="(agg, index) in getAggregations(displayFieldComputed.column)"
               :key="index"
@@ -318,7 +318,7 @@ const getCountWithLabel = (defaultCount: number) => {
         overlay-class-name="max-h-96 relative scroll-container nc-scrollbar-md overflow-auto"
       >
         <div
-          class="flex items-center overflow-hidden justify-end group text-nc-content-gray-muted transition-all transition-linear px-3 py-2"
+          class="flex items-center overflow-hidden justify-end group text-nc-content-gray-muted transition-all px-3 py-2"
           :class="{
             'cursor-pointer': !isLocked && isViewOperationsAllowed && !isMmTable,
             'hover:bg-nc-bg-gray-light': isViewOperationsAllowed && !isMmTable,
@@ -338,7 +338,7 @@ const getCountWithLabel = (defaultCount: number) => {
               class="text-nc-content-gray-muted opacity-0 transition"
             >
               <GeneralIcon class="text-nc-content-gray-muted" icon="arrowDown" />
-              <span class="text-[10px] font-semibold"> {{ $t('labels.summary') }} </span>
+              <span class="text-[11px] font-semibold"> {{ $t('labels.summary') }} </span>
             </div>
 
             <NcTooltip
@@ -389,7 +389,7 @@ const getCountWithLabel = (defaultCount: number) => {
         </div>
 
         <template #overlay>
-          <NcMenu variant="small">
+          <NcMenu options>
             <NcMenuItem v-for="(agg, i) in getAggregations(column)" :key="i" @click="updateAggregate(column.id, agg)">
               <div class="flex !w-full text-[13px] text-nc-content-gray items-center justify-between">
                 {{ $t(`aggregation_type.${agg}`) }}
@@ -413,7 +413,7 @@ const getCountWithLabel = (defaultCount: number) => {
         v-model:current="page"
         v-model:page-size="size"
         :show-size-changer="showSizeChanger"
-        class="xs:(mr-2)"
+        class="xs:mr-2"
         :total="+count"
         entity-name="grid"
         :prev-page-tooltip="`${renderAltOrOptlKey()}+←`"
@@ -433,7 +433,7 @@ const getCountWithLabel = (defaultCount: number) => {
 .nc-grid-pagination-wrapper {
   .ant-pagination-item-active {
     a {
-      @apply text-sm !text-nc-content-gray-subtle !hover:text-nc-content-gray;
+      @apply text-sm !text-nc-content-gray-subtle hover:!text-nc-content-gray;
     }
   }
 }

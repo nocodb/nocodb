@@ -126,6 +126,6 @@ onMounted(() => {
 
 <style scoped lang="scss">
 .duration-warning {
-  @apply text-left mt-[10px] text-[#e65100];
+  @apply text-left mt-[10px] text-nc-content-orange-dark;
 }
 </style>

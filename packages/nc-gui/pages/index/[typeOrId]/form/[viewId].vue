@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import type { VNodeRef } from '@vue/runtime-core'
-import type { InputPassword } from 'ant-design-vue'
 import { setI18nLanguage } from '~/plugins/a.i18n'
 
 definePageMeta({
@@ -47,7 +46,7 @@ watch(
   },
 )
 
-const focus: VNodeRef = (el: typeof InputPassword) => {
+const focus: VNodeRef = (el: any) => {
   return el && el?.focus?.()
 }
 </script>
@@ -59,7 +58,7 @@ const focus: VNodeRef = (el: typeof InputPassword) => {
 
       <GeneralPageDoesNotExist v-if="notFound" />
 
-      <a-modal
+      <NcDialog
         v-model:visible="passwordDlg"
         :class="{ active: passwordDlg }"
         :closable="false"
@@ -69,24 +68,24 @@ const focus: VNodeRef = (el: typeof InputPassword) => {
         :mask-closable="false"
         wrap-class-name="nc-modal-shared-form-password-dlg"
         :mask-style="{
-          backgroundColor: 'rgba(var(--color-base-white), 0.64)',
+          backgroundColor: 'rgba(var(--rgb-color-base-white), 0.64)',
           backdropFilter: 'blur(8px)',
         }"
         @close="passwordDlg = false"
       >
         <div class="flex flex-col gap-5">
-          <div class="flex flex-row items-center gap-x-2 text-base font-weight-700 text-nc-content-gray">
-            <GeneralIcon icon="ncKey" class="!text-base w-5 h-5" />
+          <div class="text-subHeading2 flex flex-row items-center gap-x-2 text-nc-content-gray-emphasis">
+            <GeneralIcon icon="ncKey" class="!text-[16px] w-5 h-5" />
             {{ $t('msg.thisSharedViewIsProtected') }}
           </div>
 
-          <a-form :model="form" @finish="loadSharedView">
-            <a-form-item
+          <NcForm :model="form" @finish="loadSharedView">
+            <NcFormItem
               name="password"
               :rules="[{ required: true, message: $t('msg.error.signUpRules.passwdRequired') }]"
               class="!mb-0"
             >
-              <a-input-password
+              <NcInputPassword
                 :ref="focus"
                 v-model:value="form.password"
                 class="!rounded-lg !text-small"
@@ -96,8 +95,8 @@ const focus: VNodeRef = (el: typeof InputPassword) => {
               <Transition name="layout">
                 <div v-if="passwordError" class="mb-2 text-sm text-nc-content-red-medium">{{ passwordError }}</div>
               </Transition>
-            </a-form-item>
-          </a-form>
+            </NcFormItem>
+          </NcForm>
           <div class="flex flex-row justify-end gap-x-2">
             <NcButton
               :disabled="!form.password"
@@ -112,7 +111,7 @@ const focus: VNodeRef = (el: typeof InputPassword) => {
             </NcButton>
           </div>
         </div>
-      </a-modal>
+      </NcDialog>
 
       <img
         v-if="passwordDlg"
@@ -137,7 +136,7 @@ const focus: VNodeRef = (el: typeof InputPassword) => {
     @apply px-4 min-h-[75px] w-full h-full;
 
     .nc-attachment {
-      @apply md:(w-[50px] h-[50px]) lg:(w-[75px] h-[75px]) min-h-[50px] min-w-[50px];
+      @apply md:w-[50px] md:h-[50px] lg:w-[75px] lg:h-[75px] min-h-[50px] min-w-[50px];
     }
 
     .nc-attachment-cell-dropzone {

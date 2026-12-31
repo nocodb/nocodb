@@ -23,14 +23,14 @@ useHideBlankFieldsCommands({ isNew: () => !!props.isNew, hideBlankFields })
 <template>
   <div
     class="nc-expanded-form-field-filters flex-shrink-0 flex items-center border-b border-nc-border-gray-medium bg-nc-bg-gray-extralight"
-    :class="[props.compact ? 'h-8 gap-3 px-3' : 'gap-3 min-h-7 p-4 xs:(px-2 py-0 min-h-[48px])']"
+    :class="[props.compact ? 'h-8 gap-3 px-3' : 'gap-3 min-h-7 p-4 xs:px-2 xs:py-0 xs:min-h-[48px]']"
   >
     <div class="flex-1 min-w-0 flex items-center gap-2">
       <GeneralIcon icon="search" class="flex-none text-nc-content-gray-muted" :class="[props.compact ? 'h-3 w-3' : 'h-4 w-4']" />
       <input
         v-model="searchQuery"
         type="text"
-        class="nc-expanded-form-search-input flex-1 min-w-0 bg-transparent border-none outline-none text-nc-content-gray placeholder-nc-content-gray-muted focus:(outline-none border-none ring-0 shadow-none)"
+        class="nc-expanded-form-search-input flex-1 min-w-0 bg-transparent border-none outline-none text-nc-content-gray placeholder-nc-content-gray-muted focus:outline-none focus:border-none focus:ring-0 focus:shadow-none"
         :class="[props.compact ? 'text-xs' : 'text-sm']"
         :placeholder="$t('placeholder.searchFields')"
         data-testid="nc-expanded-form-search-input"

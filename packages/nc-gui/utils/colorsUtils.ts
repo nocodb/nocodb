@@ -1,7 +1,7 @@
-import { colors as unoColors } from '@unocss/preset-mini/colors'
 import { enumColors as enumColor } from 'nocodb-sdk'
 import tinycolor from 'tinycolor2'
 import { ref } from 'vue'
+import { apcaContrast, shiftLightnessUntil, wcagRatio } from './contrastUtils'
 export { enumColors as enumColor } from 'nocodb-sdk'
 
 /** The surface a dark-mode chip sits on, and the separation the deep row has to keep from it. */
@@ -56,13 +56,6 @@ export const toDisplayOptionColor = <T extends string | null | undefined>(color:
   return lifted as T
 }
 
-// UnoCSS ships shorthand (1-9), 950 and DEFAULT keys alongside the 50-900 shades.
-// Callers iterate palette values, so keep only the shades WindiCSS exposed.
-const WINDI_SHADES = ['50', '100', '200', '300', '400', '500', '600', '700', '800', '900']
-
-const canonicalShades = (palette: Record<string, string>) =>
-  Object.fromEntries(WINDI_SHADES.filter((shade) => shade in palette).map((shade) => [shade, palette[shade]]))
-
 export const theme = {
   light: ['#ffdce5', '#fee2d5', '#ffeab6', '#d1f7c4', '#ede2fe', '#eee', '#cfdffe', '#d0f1fd', '#c2f5e8', '#ffdaf6'],
   dark: [
@@ -114,14 +107,20 @@ export const themeV2Colors = {
   },
 
   /** Accent shades */
-  'pink': canonicalShades(unoColors.pink),
+  'pink': {
+    '50': '#fdf2f8',
+    '100': '#fce7f3',
+    '200': '#fbcfe8',
+    '300': '#f9a8d4',
+    '400': '#f472b6',
+    '500': '#ec4899',
+    '600': '#db2777',
+    '700': '#be185d',
+    '800': '#9d174d',
+    '900': '#831843',
+  },
 }
 
-// @deprecated
-// Use CSS variables from variables.css directly in future like:
-// color: var(--nc-content-brand)
-// background: var(--nc-bg-brand)
-// The above values map 1:1 directly with Figma CSS variables.
 export const themeV3Colors = {
   base: {
     white: '#FFFFFF',
@@ -284,26 +283,6 @@ export function getThemeV3RandomColor(randomNumber = 1, shade: Shade = 600): str
   return selectedGroup[shade]
 }
 
-const isValidHex = (hex: string) => /^#([A-Fa-f0-9]{3,4}){1,2}$/.test(hex)
-
-const getChunksFromString = (st: string, chunkSize: number) => st.match(new RegExp(`.{${chunkSize}}`, 'g'))
-
-const convertHexUnitTo256 = (hexStr: string) => parseInt(hexStr.repeat(2 / hexStr.length), 16)
-
-export const hexToRGB = (hex: string) => {
-  if (!isValidHex(hex)) {
-    throw new Error('Invalid HEX')
-  }
-
-  const chunkSize = Math.floor((hex.length - 1) / 3)
-
-  const hexArr = getChunksFromString(hex.slice(1), chunkSize)!
-
-  const [r, g, b] = hexArr.map(convertHexUnitTo256)
-
-  return `${r}, ${g}, ${b}`
-}
-
 export const baseThemeColors = [
   themeV2Colors['royal-blue'].DEFAULT,
   '#2D7FF9',
@@ -464,38 +443,6 @@ export function hexToRgb(hex: string) {
   return `${r}, ${g}, ${b}`
 }
 
-export function flattenColors(colors: Record<string, any>, prefix = ''): Record<string, string> {
-  const result: Record<string, string> = {}
-
-  Object.entries(colors).forEach(([key, value]) => {
-    const newKey = prefix ? (key === 'DEFAULT' ? prefix : `${prefix}-${key}`) : key
-
-    if (typeof value === 'string') {
-      result[newKey] = value
-    } else {
-      Object.assign(result, flattenColors(value, newKey))
-    }
-  })
-
-  return result
-}
-
-export function ncBuildColorsWithOpacity(colors: Record<string, any>, prefix: string = ''): Record<string, any> {
-  const flat = flattenColors(colors, prefix)
-
-  const result: Record<string, any> = {}
-
-  Object.entries(flat).forEach(([key, value]) => {
-    const rgb = value.startsWith('#') ? hexToRgb(value) : `var(${value})`
-
-    // UnoCSS substitutes <alpha-value> with the utility's alpha (1 when unspecified),
-    // replacing WindiCSS's opacityVariable/opacityValue callback form.
-    result[key] = `rgba(${rgb}, <alpha-value>)`
-  })
-
-  return result
-}
-
 export const themeV4Colors = {
   base: { white: '--rgb-color-base-white', black: '--rgb-color-base-black' },
   brand: {
@@ -629,303 +576,6 @@ export const themeV4Colors = {
     700: '--rgb-color-green-700',
     800: '--rgb-color-green-800',
     900: '--rgb-color-green-900',
-  },
-}
-
-/**
- * In our WindiCSS config, we already added `themeV3Colors`.
- * To add `themeV4Colors` without conflicts, we create a new object
- * with all top-level keys prefixed by `nc-` (e.g., `gray` → `nc-gray`).
- *
- * This keeps both V3 and V4 colors available in the theme without overwriting each other.
- */
-export const themeV4ColorsWithNcPrefix: {
-  [K in keyof typeof themeV4Colors as `nc-${K}`]: (typeof themeV4Colors)[K]
-} = Object.entries(themeV4Colors).reduce((acc, [key, value]) => {
-  acc[`nc-${key}` as `nc-${string}`] = value
-  return acc
-}, {} as any)
-
-/**
- * ### Light Theme Configuration
- * In this project, we've integrated a custom WindiCSS configuration that aligns with our Figma design system.
- * This setup introduces shorthand class names for various UI elements like text color, border color,
- * background color, and more. The goal is to ensure design consistency and streamline the development
- * process by directly reflecting Figma styles in our codebase.
- *
- * #### Why We Introduced This
- *
- * The light theme was introduced to:
- * - **Maintain Consistency**: Ensures that the color scheme used in the design (Figma) is reflected accurately in the codebase.
- * - **Ease of Use**: Simplifies the application of colors by using intuitive, design-referenced class names.
- *
- * #### Usage
- *
- * The configuration extends WindiCSS with custom screens, font sizes, font weights, colors, and other utilities.
- * These can be used directly in files through class names.
- *
- * ###### Text Color
- * To apply a text color, you can use:
- * ```html
- * <p class="text-nc-content-gray-subtle">This is subtle gray text.</p>
- * ```
- *
- * ###### Border Color
- * To apply a border color, you can use:
- * ```html
- * <div class="border-nc-border-gray-light">This div has a light gray border.</div>
- * ```
- *
- * ###### Background Color
- * To apply a background color, you can use:
- * ```html
- * <div class="bg-nc-bg-brand">This div has a brand color background.</div>
- * <div class="bg-nc-bg-blue-dark">This div has a blue dark color background.</div>
- * ```
- *
- * ###### Fill Color
- * light theme fill colors are globally extended in WindiCSS and can be used for various purposes such as:
- * - **SVG Fill**:
- * ```html
- * <svg class="fill-nc-fill-primary">...</svg>
- * ```
- * - **Text Color**:
- * ```html
- * <p class="text-nc-fill-red-dark">...</p>
- * ```
- * - **Border Color**:
- * ```html
- * <div class="border-nc-fill-primary">...</div>
- * ```
- * - **Background Color**:
- * ```html
- * <div class="bg-nc-fill-primary-hover">...</div>
- * ```
- * This setup ensures that your styles are consistent with your design specifications and easily maintainable across the project.
- */
-export const themeVariables = {
-  content: {
-    'nc-content-gray': {
-      extreme: themeV4Colors.base.black,
-      emphasis: themeV4Colors.gray[900],
-      DEFAULT: themeV4Colors.gray[800],
-      subtle: themeV4Colors.gray[700],
-      subtle2: themeV4Colors.gray[600],
-      muted: themeV4Colors.gray[500],
-      disabled: themeV4Colors.gray[400],
-    },
-    'nc-content-brand': {
-      DEFAULT: themeV4Colors.brand[500],
-      disabled: themeV4Colors.brand[600],
-      hover: themeV4Colors.gray[300],
-    },
-    'nc-content-inverted-primary': {
-      DEFAULT: themeV4Colors.base.white,
-      hover: themeV4Colors.base.white,
-      disabled: themeV4Colors.gray[500],
-    },
-    'nc-content-inverted-secondary': {
-      DEFAULT: themeV4Colors.gray[700],
-      hover: themeV4Colors.gray[700],
-      disabled: themeV4Colors.gray[500],
-    },
-    'nc-content-red': {
-      dark: themeV4Colors.red[700],
-      medium: themeV4Colors.red[500],
-      light: themeV4Colors.red[300],
-    },
-    'nc-content-green': {
-      dark: themeV4Colors.green[700],
-      medium: themeV4Colors.green[500],
-      light: themeV4Colors.green[300],
-    },
-    'nc-content-yellow': {
-      dark: themeV4Colors.yellow[700],
-      medium: themeV4Colors.yellow[500],
-      light: themeV4Colors.yellow[300],
-    },
-    'nc-content-blue': {
-      dark: themeV4Colors.blue[700],
-      medium: themeV4Colors.blue[500],
-      light: themeV4Colors.blue[300],
-    },
-    'nc-content-purple': {
-      dark: themeV4Colors.purple[700],
-      medium: themeV4Colors.purple[500],
-      light: themeV4Colors.purple[300],
-    },
-    'nc-content-pink': {
-      dark: themeV4Colors.pink[700],
-      medium: themeV4Colors.pink[500],
-      light: themeV4Colors.pink[300],
-    },
-    'nc-content-orange': {
-      dark: themeV4Colors.orange[700],
-      medium: themeV4Colors.orange[500],
-      light: themeV4Colors.orange[300],
-    },
-    'nc-content-maroon': {
-      dark: themeV4Colors.maroon[700],
-      medium: themeV4Colors.maroon[500],
-      light: themeV4Colors.maroon[300],
-    },
-  },
-  background: {
-    'nc-bg-default': themeV4Colors.base.white,
-    // Dedicated surface tokens — chrome and overlays no longer share the gray ramp
-    'nc-bg-elevated': '--rgb-nc-bg-elevated',
-    'nc-bg-canvas': '--rgb-nc-bg-canvas',
-    // hover twin is a derived color-mix in dark, so it has no rgb triplet and no
-    // utility — consume it as raw var(--nc-bg-card-hover)
-    'nc-bg-card': '--rgb-nc-bg-card',
-    'nc-bg-brand': {
-      DEFAULT: themeV4Colors.brand[50],
-      inverted: themeV4Colors.brand.inverted,
-    },
-    'nc-bg-gray': {
-      extralight: themeV4Colors.gray[50],
-      sidebar: '--rgb-color-sidebar-bg',
-      minisidebar: '--rgb-color-minisidebar-bg',
-      light: themeV4Colors.gray[100],
-      medium: themeV4Colors.gray[200],
-      dark: themeV4Colors.gray[300],
-      extradark: themeV4Colors.gray[400],
-    },
-    'nc-bg-red': {
-      light: themeV4Colors.red[50],
-      dark: themeV4Colors.red[100],
-    },
-    'nc-bg-green': {
-      light: themeV4Colors.green[50],
-      dark: themeV4Colors.green[100],
-    },
-    'nc-bg-yellow': {
-      light: themeV4Colors.yellow[50],
-      dark: themeV4Colors.yellow[100],
-    },
-    'nc-bg-blue': {
-      light: themeV4Colors.blue[50],
-      dark: themeV4Colors.blue[100],
-    },
-    'nc-bg-purple': {
-      light: themeV4Colors.purple[50],
-      dark: themeV4Colors.purple[100],
-    },
-    'nc-bg-pink': {
-      light: themeV4Colors.pink[50],
-      dark: themeV4Colors.pink[100],
-    },
-    'nc-bg-orange': {
-      light: themeV4Colors.orange[50],
-      dark: themeV4Colors.orange[100],
-    },
-    'nc-bg-maroon': {
-      light: themeV4Colors.maroon[50],
-      dark: themeV4Colors.maroon[100],
-    },
-  },
-  border: {
-    'nc-border-brand': {
-      DEFAULT: themeV4Colors.brand[500],
-      medium: themeV4Colors.brand[200],
-    },
-    'nc-border-gray': {
-      extralight: themeV4Colors.gray[50],
-      light: themeV4Colors.gray[100],
-      medium: themeV4Colors.gray[200],
-      dark: themeV4Colors.gray[300],
-      extradark: themeV4Colors.gray[400],
-      underline: themeV4Colors.gray[600],
-    },
-    'nc-border-red': {
-      DEFAULT: themeV4Colors.red[500],
-    },
-    'nc-border-green': {
-      DEFAULT: themeV4Colors.green[500],
-    },
-    'nc-border-yellow': {
-      DEFAULT: themeV4Colors.yellow[500],
-    },
-    'nc-border-blue': {
-      DEFAULT: themeV4Colors.blue[500],
-    },
-    'nc-border-purple': {
-      DEFAULT: themeV4Colors.purple[500],
-      medium: themeV4Colors.purple[200],
-      light: themeV4Colors.purple[100],
-    },
-    'nc-border-pink': {
-      DEFAULT: themeV4Colors.pink[500],
-    },
-    'nc-border-orange': {
-      DEFAULT: themeV4Colors.orange[500],
-    },
-    'nc-border-maroon': {
-      DEFAULT: themeV4Colors.maroon[500],
-    },
-  },
-  fill: {
-    'nc-fill-primary': {
-      DEFAULT: themeV4Colors.brand[500],
-      hover: themeV4Colors.brand[600],
-      disabled: themeV4Colors.gray[300],
-      disabled2: themeV4Colors.brand[200],
-    },
-    'nc-fill-secondary': {
-      DEFAULT: themeV4Colors.base.white,
-      hover: themeV4Colors.gray[50],
-      disabled: themeV4Colors.base.white,
-    },
-    'nc-fill-warning': {
-      DEFAULT: themeV4Colors.red[500],
-      hover: themeV4Colors.red[600],
-      disabled: themeV4Colors.gray[50],
-    },
-    'nc-fill-success': {
-      DEFAULT: themeV4Colors.green[500],
-      hover: themeV4Colors.green[600],
-      disabled: themeV4Colors.gray[50],
-    },
-    'nc-fill-red': {
-      dark: themeV4Colors.red[700],
-      medium: themeV4Colors.red[500],
-      light: themeV4Colors.red[300],
-    },
-    'nc-fill-green': {
-      dark: themeV4Colors.green[700],
-      medium: themeV4Colors.green[500],
-      light: themeV4Colors.green[300],
-    },
-    'nc-fill-yellow': {
-      dark: themeV4Colors.yellow[700],
-      medium: themeV4Colors.yellow[500],
-      light: themeV4Colors.yellow[300],
-    },
-    'nc-fill-blue': {
-      dark: themeV4Colors.blue[700],
-      medium: themeV4Colors.blue[500],
-      light: themeV4Colors.blue[300],
-    },
-    'nc-fill-purple': {
-      dark: themeV4Colors.purple[700],
-      medium: themeV4Colors.purple[500],
-      light: themeV4Colors.purple[300],
-    },
-    'nc-fill-pink': {
-      dark: themeV4Colors.pink[700],
-      medium: themeV4Colors.pink[500],
-      light: themeV4Colors.pink[300],
-    },
-    'nc-fill-orange': {
-      dark: themeV4Colors.orange[700],
-      medium: themeV4Colors.orange[500],
-      light: themeV4Colors.orange[300],
-    },
-    'nc-fill-maroon': {
-      dark: themeV4Colors.maroon[700],
-      medium: themeV4Colors.maroon[500],
-      light: themeV4Colors.maroon[300],
-    },
   },
 }
 
@@ -1082,88 +732,64 @@ export const getAdaptiveTint = (
   return tinycolor({ h: hsv.h, s, v }).toHexString()
 }
 
-/** Contrast a chip label aims for. Not every background can reach it — see getReadableInkColor. */
-const INK_CONTRAST_TARGET = 7
+const CHIP_LIGHT_INK = '#ffffff'
+const CHIP_DARK_INK = '#0b0b0e'
 
-/** Lightness bounds for the solved ink — pure #000/#fff is reserved for the fallback. */
-const INK_L_BOUNDS = { min: 0.05, max: 0.985 }
+/** Every chip label clears both: WCAG 2 AA for text, and APCA's minimum for label text. */
+const CHIP_MIN_RATIO = 4.5
+const CHIP_MIN_LC = 60
 
-const inkColorCache = new Map<string, string>()
+/** What a hue-tinted dark label has to clear before it is preferred over plain near-black. */
+const TINTED_INK_MIN_RATIO = 7
+const TINTED_INK_MIN_LC = 75
 
-/**
- * Label colour for a coloured chip: the option's own hue, pushed along lightness
- * until it clears the contrast target against the background it will sit on.
- *
- * Replaces a pass/fail flip between the option colour and pure white, which fired
- * at a different shade in every hue family — across the 90 default options that
- * spanned 3.2:1–17.5:1 in dark and left seven of them below AA. Solving instead of
- * flipping puts every chip on the same weight.
- *
- * The target is deliberately mode-independent: it depends on the background, not the
- * theme, so a swatch whose background survives `getAdaptiveChipTint` untouched renders
- * identically in light and dark.
- *
- * `hueSource` is the raw option colour — an inverted dark background is a deep tint
- * that has lost most of the hue, so the label has to take it from the option. Where a
- * mid-tone background can't reach the target with its own hue, the ink desaturates in
- * steps and finally falls back to white / near-black — no worse than the flip it
- * replaces.
- */
-export const getReadableInkColor = (background: string, hueSource?: string): string => {
-  const cacheKey = `${background}|${hueSource ?? ''}`
+const isLegibleChip = (ink: string, bg: string) => apcaContrast(ink, bg) >= CHIP_MIN_LC && wcagRatio(ink, bg) >= CHIP_MIN_RATIO
 
-  const cached = inkColorCache.get(cacheKey)
-  if (cached) return cached
-
-  const bg = tinycolor(background)
-  const { h, s } = tinycolor(hueSource || background).toHsl()
-  const bgL = bg.toHsl().l
-  const target = INK_CONTRAST_TARGET
-
-  // Which way the ink has to travel — lighter on a dark chip, darker on a light one.
-  const up = tinycolor.readability(bg, '#ffffff') >= tinycolor.readability(bg, '#000000')
-  const baseS = Math.min(s * (up ? 0.72 : 0.9), 0.62)
-
-  let ink = up ? '#ffffff' : '#0b0b0e'
+/** Dark label for a light chip: the chip's own hue, as light as stays comfortable to read, else near-black. */
+const tintedDarkInk = (bg: string): string => {
+  const { h, s, l: bgL } = tinycolor(bg).toHsl()
+  const baseS = Math.min(s * 0.9, 0.62)
+  const minL = 0.05
+  const inkAt = (satScale: number, l: number) => tinycolor({ h, s: baseS * satScale, l }).toHexString()
+  const isComfortable = (ink: string) => apcaContrast(ink, bg) >= TINTED_INK_MIN_LC && wcagRatio(ink, bg) >= TINTED_INK_MIN_RATIO
 
   for (const satScale of [1, 0.7, 0.45, 0.2, 0]) {
-    const inkS = baseS * satScale
+    let best = inkAt(satScale, minL)
+    if (!isComfortable(best)) continue
 
-    // Contrast is monotonic in lightness, so the extreme tells us whether this
-    // saturation can reach the target at all before we bother searching.
-    if (tinycolor.readability(bg, tinycolor({ h, s: inkS, l: up ? INK_L_BOUNDS.max : INK_L_BOUNDS.min })) < target) continue
-
-    let lo = up ? bgL : INK_L_BOUNDS.min
-    let hi = up ? INK_L_BOUNDS.max : bgL
-    let best = tinycolor({ h, s: inkS, l: up ? INK_L_BOUNDS.max : INK_L_BOUNDS.min })
-
-    // Closest lightness to the background that still clears the target, so the
-    // label stays a tint of the option rather than slamming to the extreme.
+    let lo = minL
+    let hi = bgL
     for (let i = 0; i < 18; i++) {
       const mid = (lo + hi) / 2
-      const candidate = tinycolor({ h, s: inkS, l: mid })
-
-      if (tinycolor.readability(bg, candidate) >= target) {
+      const candidate = inkAt(satScale, mid)
+      if (isComfortable(candidate)) {
         best = candidate
-        if (up) hi = mid
-        else lo = mid
-      } else if (up) {
         lo = mid
       } else {
         hi = mid
       }
     }
 
-    ink = best.toHexString()
-    break
+    return best
   }
 
-  // Custom option colours are unbounded — drop the cache rather than grow forever.
-  if (inkColorCache.size > 2000) inkColorCache.clear()
+  return CHIP_DARK_INK
+}
 
-  inkColorCache.set(cacheKey, ink)
+/** On a near tie, darken: white labels land around Lc 75, dark ones only just clear 60. */
+const DARKEN_PREFERENCE = 1.1
 
-  return ink
+/**
+ * Some mid-tones are legible with neither white nor near-black. Those are drawn darker under white text or
+ * lighter under dark text, whichever moves the swatch less. Display only: the saved colour never changes.
+ */
+const legibleChip = (color: string) => {
+  const darkened = shiftLightnessUntil(color, 0, (bg) => isLegibleChip(CHIP_LIGHT_INK, bg))
+  const lightened = shiftLightnessUntil(color, 1, (bg) => isLegibleChip(CHIP_DARK_INK, bg))
+
+  if (darkened.distance <= lightened.distance * DARKEN_PREFERENCE) return { bg: darkened.hex, ink: CHIP_LIGHT_INK }
+
+  return { bg: lightened.hex, ink: tintedDarkInk(lightened.hex) }
 }
 
 /**
@@ -1195,14 +821,19 @@ const CHIP_PASTEL_SPAN = 0.68
 
 /**
  * The label on a lifted chip is the option's own colour at full strength, lightened
- * only as far as the floor demands — the least-light value that clears it, which is
- * also the most colourful. Solving to a high contrast target instead washes the
- * label out to a pastel and loses the one place the colour still lives.
+ * only until it is legible — the least-light value that clears it is also the most
+ * colourful, and the label is the one place the colour still lives.
  */
-const CHIP_SOLID_INK_FLOOR = 5
 const CHIP_SOLID_INK_SATURATION = 0.8
 
-const chipCache = new Map<string, { bg: string; ink: string }>()
+interface SelectChipColors {
+  bg: string
+  ink: string
+  /** Dark mode turned a pastel into a dark tile, so `ink` carries the option's colour. */
+  inverted: boolean
+}
+
+const chipCache = new Map<string, SelectChipColors>()
 
 /** Bisect HSL lightness for the lowest value satisfying a predicate monotonic in l. */
 const solveLightness = (predicate: (l: number) => boolean, lo: number, hi: number) => {
@@ -1213,7 +844,7 @@ const solveLightness = (predicate: (l: number) => boolean, lo: number, hi: numbe
     else lo = mid
   }
 
-  return (lo + hi) / 2
+  return hi
 }
 
 const liftedChipSurface = (color: tinycolor.Instance) => {
@@ -1231,11 +862,7 @@ const liftedChipSurface = (color: tinycolor.Instance) => {
 const solidChipInk = (color: tinycolor.Instance, background: string) => {
   const { h, s } = color.toHsl()
   const inkS = s < 0.05 ? 0 : Math.max(s, CHIP_SOLID_INK_SATURATION)
-  const l = solveLightness(
-    (mid) => tinycolor.readability(background, tinycolor({ h, s: inkS, l: mid })) >= CHIP_SOLID_INK_FLOOR,
-    0.2,
-    0.95,
-  )
+  const l = solveLightness((mid) => isLegibleChip(tinycolor({ h, s: inkS, l: mid }).toHexString(), background), 0.2, 0.95)
 
   return tinycolor({ h, s: inkS, l }).toHexString()
 }
@@ -1246,11 +873,11 @@ const solidChipInk = (color: tinycolor.Instance, background: string) => {
  * Three cases, and they have to be decided in one place because the label rule
  * depends on which one the background took:
  *
- *  - light mode — the swatch is the chip, label solved for contrast against it
- *  - dark, vivid or deep — same, untouched, so the chip is identical in both themes
+ *  - light mode — the swatch is the chip, nudged only where no label is legible on it
+ *  - dark, vivid or deep — same, so the chip is identical in both themes
  *  - dark, pastel — the surface lifted with white, the colour moved into the label
  */
-export const getSelectChipColors = (color: string, isDark: boolean): { bg: string; ink: string } => {
+export const getSelectChipColors = (color: string, isDark: boolean): SelectChipColors => {
   color = toDisplayOptionColor(color, isDark)
 
   const cacheKey = `${color}|${isDark ? 'd' : 'l'}`
@@ -1260,8 +887,14 @@ export const getSelectChipColors = (color: string, isDark: boolean): { bg: strin
 
   const parsed = tinycolor(color)
   const inverts = isDark && parsed.getLuminance() >= CHIP_INVERT_LUMINANCE && chromaOf(parsed) < CHIP_INVERT_CHROMA
-  const bg = inverts ? liftedChipSurface(parsed) : parsed.toHexString()
-  const resolved = { bg, ink: inverts ? solidChipInk(parsed, bg) : getReadableInkColor(bg, color) }
+  let resolved: SelectChipColors
+
+  if (inverts) {
+    const bg = liftedChipSurface(parsed)
+    resolved = { bg, ink: solidChipInk(parsed, bg), inverted: true }
+  } else {
+    resolved = { ...legibleChip(parsed.toHexString()), inverted: false }
+  }
 
   // Custom option colours are unbounded — drop the cache rather than grow forever.
   if (chipCache.size > 2000) chipCache.clear()

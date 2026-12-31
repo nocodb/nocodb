@@ -82,7 +82,7 @@ watch(isWebhookModal, (newVal) => {
 </script>
 
 <template>
-  <a-form-item>
+  <NcFormItem>
     <div class="mb-2 text-nc-content-gray text-[13px] flex justify-between">
       {{ $t('labels.webhook') }}
       <a
@@ -93,13 +93,14 @@ watch(isWebhookModal, (newVal) => {
         {{ $t('title.docs') }}
       </a>
     </div>
-    <div class="flex rounded-lg">
+    <div class="flex rounded-lg shadow-input">
       <NcDropdown v-model:visible="isWebHookSelectionDropdownOpen" :trigger="['click']">
         <template #overlay>
           <NcListWithSearch
             v-if="isWebHookSelectionDropdownOpen"
             :is-parent-open="isWebHookSelectionDropdownOpen"
             :search-input-placeholder="$t('title.searchWebhook')"
+            :empty-text="$t('labels.noWebhooksYet')"
             :option-config="{ selectOptionEvent: ['c:actions:webhook'], optionClassName: '' }"
             :options="manualHooks"
             :selected-option-id="selectedWebhook?.id"
@@ -110,7 +111,6 @@ watch(isWebhookModal, (newVal) => {
             @selected="onSelectWebhook"
           >
             <template v-if="isUIAllowed('hookCreate') || !!hookCreateReason" #bottom>
-              <a-divider style="margin: 4px 0" />
               <NcTooltip :title="hookCreateReason ? $t(hookCreateReason) : ''" :disabled="!hookCreateReason">
                 <div
                   class="flex items-center text-sm"
@@ -132,13 +132,10 @@ watch(isWebhookModal, (newVal) => {
           :class="{
             'nc-button-style-dropdown shadow-dropdown-open remove-right-shadow': isWebHookSelectionDropdownOpen,
           }"
-          class="nc-button-webhook-select border-r-0 flex items-center justify-center border-1 h-8 px-[8px] border-nc-border-gray-dark !w-full transition-all cursor-pointer !rounded-l-lg"
+          class="nc-button-webhook-select border-r-0 flex items-center justify-center border-1 h-8 pl-[11px] pr-2.5 rtl:pl-2.5 rtl:pr-[11px] border-nc-border-gray-medium hover:border-nc-border-gray-dark !w-full transition-all cursor-pointer !rounded-l-lg"
         >
           <div class="flex w-full items-center gap-2">
-            <div
-              :key="selectedWebhook?.id"
-              class="flex items-center overflow-x-clip truncate text-ellipsis w-full gap-1 text-nc-content-gray"
-            >
+            <div :key="selectedWebhook?.id" class="flex items-center truncate text-ellipsis w-full gap-1 text-nc-content-gray">
               <NcTooltip
                 :class="{
                   'text-nc-content-gray-muted': !selectedWebhook?.title,
@@ -157,7 +154,7 @@ watch(isWebhookModal, (newVal) => {
               :class="{
                 'transform rotate-180': isWebHookSelectionDropdownOpen,
               }"
-              class="text-nc-content-gray-muted transition-all transition-transform"
+              class="nc-select-arrow transition-transform"
             />
           </div>
         </div>
@@ -165,7 +162,8 @@ watch(isWebhookModal, (newVal) => {
       <NcButton
         size="small"
         type="secondary"
-        class="!rounded-l-none border-l-[#d9d9d9] !hover:bg-nc-bg-default nc-button-style-dropdown"
+        :shadow="false"
+        class="!rounded-l-none border-l-nc-border-gray-medium hover:!bg-nc-bg-default nc-button-style-dropdown"
         :class="{
           'nc-button-style-dropdown shadow-dropdown-open remove-left-shadow': isWebHookSelectionDropdownOpen,
         }"
@@ -180,7 +178,7 @@ watch(isWebhookModal, (newVal) => {
         />
       </NcButton>
     </div>
-  </a-form-item>
+  </NcFormItem>
 
   <Webhook
     v-if="isWebhookModal"
@@ -193,10 +191,10 @@ watch(isWebhookModal, (newVal) => {
 
 <style scoped lang="scss">
 .shadow-dropdown-open {
-  @apply transition-all duration-0.3s;
+  @apply transition-all duration-300;
 
   &:not(:focus-within) {
-    box-shadow: 0px 0px 4px 0px rgba(0, 0, 0, 0.24);
+    box-shadow: var(--nc-shadow-input-hover);
   }
 }
 

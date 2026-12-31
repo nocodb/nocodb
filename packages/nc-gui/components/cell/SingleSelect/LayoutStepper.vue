@@ -37,7 +37,7 @@ const optionsByKey = computed(() => new Map(props.options.map((op) => [op.title 
     <!-- Option color only on the selected chip (and in the All-options menu);
          unselected chips stay plain outlines — Airtable stepper parity. -->
     <template #chip="{ option, selected, inMenu }">
-      <a-tag
+      <NcTag
         class="nc-stepper-select-chip rounded-tag max-w-full !m-0"
         :class="{ 'nc-stepper-select-chip-plain': !(selected || inMenu) }"
         :color="selected || inMenu ? optionsByKey.get(option.key)?.bgColor : undefined"
@@ -59,14 +59,14 @@ const optionsByKey = computed(() => new Map(props.options.map((op) => [op.title 
             </span>
           </NcTooltip>
         </span>
-      </a-tag>
+      </NcTag>
     </template>
   </CellLayoutStepper>
 </template>
 
 <style lang="scss" scoped>
 .rounded-tag {
-  @apply py-[0.5px] px-2 rounded-[12px];
+  @apply py-[0.5px] px-2 rounded-xl;
 }
 
 .nc-stepper-select-chip-plain {

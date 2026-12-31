@@ -1,10 +1,14 @@
 <script setup lang="ts">
 import { IntegrationCategoryType } from 'nocodb-sdk'
 
+const props = withDefaults(defineProps<Props>(), {
+  mode: 'workspace',
+})
+
 // Auth-provider databases carry no manifest `order`, so they otherwise sort last.
 // The list is explicit because nothing in the manifest tells them apart from the
 // OAuth providers they sit beside.
-const AUTH_DATABASE_SUB_TYPES = ['postgres', 'mysql', 'mssql', 'redis', 'clickhouse']
+const AUTH_DATABASE_SUB_TYPES = ['postgres', 'mysql', 'mssql', 'lakebase', 'redis', 'clickhouse']
 
 interface Props {
   /**
@@ -13,10 +17,6 @@ interface Props {
    */
   mode?: 'workspace' | 'base' | 'ai'
 }
-
-const props = withDefaults(defineProps<Props>(), {
-  mode: 'workspace',
-})
 
 const { t } = useI18n()
 
@@ -109,7 +109,12 @@ const integrationListItems = computed(() => {
   const items: NcListItemType[] = []
 
   for (const cat of allowedCategories.value) {
-    const categoryIntegrations = allIntegrations.filter((i) => i.type === cat.value && isIntegrationAllowed(i, cat))
+    // An agent reaches databases through Auth, so `ai` keeps the stored type.
+    const categoryIntegrations = allIntegrations.filter(
+      (i) =>
+        (props.mode === 'ai' ? i.type : listedCategoryOf(i, isEEFeatureBlocked.value)) === cat.value &&
+        isIntegrationAllowed(i, cat),
+    )
 
     if (!categoryIntegrations.length) continue
 
@@ -160,7 +165,7 @@ const handleSelect = (option: NcListItemType) => {
         option-label-key="label"
         :show-selected-option="false"
         :close-on-select="true"
-        :item-height="36"
+        :item-height="44"
         class="nc-add-connection-list w-72 !h-auto"
         @change="handleSelect"
       >

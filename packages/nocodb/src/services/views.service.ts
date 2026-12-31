@@ -139,6 +139,18 @@ function isViewVisibleToRoles(
   );
 }
 
+// Share paths gate on the view's own rules only: with none set, a caller the
+// ACL admitted keeps access even without a base role (e.g. super admin).
+function isViewShareVisibleToRoles(
+  disabled: Record<string, boolean>,
+  baseRoles: Record<string, boolean> | string | undefined,
+) {
+  return (
+    !Object.values(disabled).some(Boolean) ||
+    isViewVisibleToRoles(disabled, baseRoles)
+  );
+}
+
 @Injectable()
 export class ViewsService {
   constructor(
@@ -189,6 +201,16 @@ export class ViewsService {
     );
   }
 
+  protected async disabledRolesByView(context: NcContext) {
+    const byView = new Map<string, Record<string, boolean>>();
+    for (const d of await ModelRoleVisibility.list(context, context.base_id)) {
+      const disabled = byView.get(d.fk_view_id) ?? {};
+      disabled[d.role] = !!d.disabled;
+      byView.set(d.fk_view_id, disabled);
+    }
+    return byView;
+  }
+
   // Single-view counterpart of the role filter in viewList
   async assertViewVisibleToUser(
     context: NcContext,
@@ -197,12 +219,24 @@ export class ViewsService {
       user: { base_roles?: Record<string, boolean> | string };
     },
   ) {
-    const disabled: Record<string, boolean> = {};
-    for (const d of await ModelRoleVisibility.list(context, context.base_id)) {
-      if (d.fk_view_id === param.viewId) disabled[d.role] = !!d.disabled;
-    }
+    const disabled =
+      (await this.disabledRolesByView(context)).get(param.viewId) ?? {};
     if (!isViewVisibleToRoles(disabled, param.user?.base_roles)) {
       NcError.get(context).viewNotFound(param.viewId);
+    }
+  }
+
+  // A share link exposes the view's rows, so a role it is hidden from can't
+  // mint, edit or revoke one
+  protected async assertViewShareable(
+    context: NcContext,
+    viewId: string,
+    req: NcRequest,
+  ) {
+    const disabled =
+      (await this.disabledRolesByView(context)).get(viewId) ?? {};
+    if (!isViewShareVisibleToRoles(disabled, req.user?.base_roles)) {
+      NcError.get(context).viewNotFound(viewId);
     }
   }
 
@@ -210,6 +244,8 @@ export class ViewsService {
     context: NcContext,
     param: { viewId: string; user: UserType; req: NcRequest },
   ) {
+    await this.assertViewShareable(context, param.viewId, param.req);
+
     assertViewConfigEditable(
       context,
       await View.get(context, param.viewId),
@@ -268,6 +304,10 @@ export class ViewsService {
     if (!oldView) {
       NcError.get(context).viewNotFound(param.viewId);
     }
+
+    // An update can publish the view (uuid, password, allow_sync) and answers
+    // with its share uuid, so a role it is hidden from can't update it at all
+    await this.assertViewShareable(context, param.viewId, param.req);
 
     if (param.view.title && param.view.title !== oldView.title) {
       const existingView = await View.getByTitleOrId(
@@ -812,6 +852,8 @@ export class ViewsService {
       NcError.get(context).viewNotFound(param.viewId);
     }
 
+    await this.assertViewShareable(context, view.id, param.req);
+
     assertViewConfigEditable(context, view, param.req);
 
     let customUrl: CustomUrl | undefined = await CustomUrl.get({
@@ -908,6 +950,8 @@ export class ViewsService {
     if (!view) {
       NcError.get(context).viewNotFound(param.viewId);
     }
+
+    await this.assertViewShareable(context, view.id, param.req);
 
     assertViewConfigEditable(context, view, param.req);
 
@@ -1062,9 +1106,20 @@ export class ViewsService {
     return true;
   }
 
-  async shareViewList(context: NcContext, param: { tableId: string }) {
+  async shareViewList(
+    context: NcContext,
+    param: { tableId: string; req: NcRequest },
+  ) {
     const views = await View.shareViewList(context, param.tableId);
-    return views.map((v) => View.maskPasswordForResponse(v));
+    const disabledByView = await this.disabledRolesByView(context);
+    return views
+      .filter((v) =>
+        isViewShareVisibleToRoles(
+          disabledByView.get(v.id) ?? {},
+          param.req.user?.base_roles,
+        ),
+      )
+      .map((v) => View.maskPasswordForResponse(v));
   }
 
   @TraceCommand(OperationName.viewColumnsBulkSetVisibility)

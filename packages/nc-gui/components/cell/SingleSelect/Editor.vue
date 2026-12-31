@@ -1,5 +1,4 @@
 <script lang="ts" setup>
-import type { Select as AntSelect } from 'ant-design-vue'
 import { type LocalSelectOptionType, getFilterSelectDropdownWidth, getOptions } from './utils'
 
 interface Props {
@@ -34,7 +33,7 @@ const isForm = inject(IsFormInj, ref(false))
 // since active will be false in case of form view
 const active = computed(() => activeCell.value || isEditable.value || isForm.value)
 
-const aselect = ref<typeof AntSelect>()
+const aselect = ref<any>()
 
 const cellAriaLabel = useCellAriaLabel()
 
@@ -226,10 +225,10 @@ async function addIfMissingAndSave() {
   }
 }
 
-const search = () => {
+const search = (text: string) => {
   if (isMobileMode.value) return
 
-  searchVal.value = aselect.value?.$el?.querySelector('.ant-select-selection-search-input')?.value
+  searchVal.value = text
 }
 
 // prevent propagation of keydown event if select is open
@@ -373,7 +372,8 @@ onMounted(() => {
       :disabled="readOnly || !editAllowed"
       :show-search="!isMobileMode && isOpen && active"
       :show-arrow="hasEditRoles && !readOnly && active && (vModel === null || vModel === undefined) && !searchVal"
-      :dropdown-class-name="`nc-dropdown-single-select-cell ${location === 'filter' ? '' : '!min-w-156px'} ${
+      :item-size="location === 'filter' ? 'medium' : 'relaxed'"
+      :dropdown-class-name="`nc-dropdown-single-select-cell ${location === 'filter' ? '' : '!min-w-[156px]'} ${
         isOpen && active ? 'active' : ''
       }`"
       :dropdown-match-select-width="dropdownMatchSelectWidth"
@@ -384,16 +384,16 @@ onMounted(() => {
       @blur="isOpen = false"
       @focus="onFocus"
     >
-      <a-select-option
+      <NcSelectOption
         v-for="op of options"
         :key="op.title"
         :value="op.title"
         class="gap-2"
         :data-testid="`select-option-${column.title}-${rowIndex}`"
-        :class="`nc-select-option-${column.title}-${op.title}`"
+        :class="`nc-select-option-${toSafeClassName(column.title)}-${toSafeClassName(op.title)}`"
         @click.stop
       >
-        <a-tag
+        <NcTag
           class="rounded-tag max-w-full"
           :color="op.bgColor"
           :class="{
@@ -422,28 +422,34 @@ onMounted(() => {
               </span>
             </NcTooltip>
           </span>
-        </a-tag>
-      </a-select-option>
-      <a-select-option v-if="searchVal && isOptionMissing && isNewOptionCreateEnabled" :key="searchVal" :value="searchVal">
+        </NcTag>
+        <GeneralIcon
+          v-if="vModel === op.title"
+          id="nc-selected-item-icon"
+          icon="check"
+          class="ms-auto flex-none w-4 h-4 text-nc-content-brand"
+        />
+      </NcSelectOption>
+      <NcSelectOption v-if="searchVal && isOptionMissing && isNewOptionCreateEnabled" :key="searchVal" :value="searchVal">
         <div class="flex gap-2 text-nc-content-gray-muted dark:text-nc-content-gray-subtle2 items-center h-full">
-          <component :is="iconMap.plusThick" class="min-w-4" />
+          <component :is="iconMap.plusThick" />
           <div class="text-xs whitespace-normal">
             {{ $t('msg.selectOption.createNewOptionNamed') }} <strong>{{ searchVal }}</strong>
           </div>
         </div>
-      </a-select-option>
+      </NcSelectOption>
     </NcSelect>
   </div>
 </template>
 
 <style scoped lang="scss">
 .rounded-tag {
-  @apply py-[1px] px-2 rounded-[12px];
+  @apply py-[1px] px-2 rounded-xl;
 }
 
 :deep(.ant-tag) {
   /* keep in sync with .rounded-tag above */
-  @apply py-[1px] px-2 rounded-[12px];
+  @apply py-[1px] px-2 rounded-xl;
 }
 
 :deep(.ant-select-clear) {
@@ -459,11 +465,11 @@ onMounted(() => {
 }
 
 :deep(.ant-select-selector) {
-  @apply !pl-0 !pr-4;
+  @apply !ps-0 !pe-4;
 }
 
 :deep(.ant-select-selector .ant-select-selection-item) {
-  @apply flex items-center;
+  @apply flex items-center font-normal;
   text-overflow: clip;
 }
 
@@ -481,7 +487,7 @@ onMounted(() => {
 </style>
 
 <style lang="scss">
-.ant-select-item-option-content {
+.nc-dropdown-single-select-cell .ant-select-item-option-content {
   @apply !flex !items-center;
 }
 </style>

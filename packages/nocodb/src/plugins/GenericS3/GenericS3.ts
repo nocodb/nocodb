@@ -175,30 +175,34 @@ export default class GenericS3 implements IStorageAdapterV2 {
     key: string,
     url: string,
     {
-      fetchOptions: { buffer } = { buffer: false },
+      fetchOptions: { buffer, timeout } = { buffer: false },
       source,
     }: FileCreateByUrlOptions = {},
   ): Promise<any> {
-    return fetchSourceFile(url, { buffer, source }, async (response) => {
-      try {
-        const uploadParams: PutObjectRequest = {
-          ...this.defaultParams,
-          Body: response.data,
-          Key: key,
-          ContentType: response.headers['content-type'] as string,
-        };
+    return fetchSourceFile(
+      url,
+      { buffer, source, timeout },
+      async (response) => {
+        try {
+          const uploadParams: PutObjectRequest = {
+            ...this.defaultParams,
+            Body: response.data,
+            Key: key,
+            ContentType: response.headers['content-type'] as string,
+          };
 
-        const data = await this.upload(uploadParams);
-        return {
-          url: data,
-          data: response.data,
-        };
-      } catch (error) {
-        NcError._.storageFileCreateError(
-          `Failed to create file from URL: ${error.message}`,
-        );
-      }
-    });
+          const data = await this.upload(uploadParams);
+          return {
+            url: data,
+            data: response.data,
+          };
+        } catch (error) {
+          NcError._.storageFileCreateError(
+            `Failed to create file from URL: ${error.message}`,
+          );
+        }
+      },
+    );
   }
 
   public async getSignedUrl(

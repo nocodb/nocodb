@@ -317,8 +317,10 @@ export function useKeyboardNavigation({
       case 'Enter':
         if (e.shiftKey) return
         if (!editEnabled.value) {
-          e.preventDefault()
           const column = columns.value[activeCell.value.column]
+          // No active cell: leave Enter to the focused button
+          if (!column) return
+          e.preventDefault()
           if (column?.columnObj?.uidt) {
             if (!NO_EDITABLE_CELL.includes(column.columnObj.uidt as UITypes) && !column.columnObj.readonly) {
               if (removeInlineAddRecord.value && activeCell.value.row && activeCell.value.row >= EXTERNAL_SOURCE_VISIBLE_ROWS) {

@@ -29,7 +29,7 @@ const { base, isPrivateBase } = storeToRefs(useBase())
     <template #header>
       <div class="flex flex-col w-full gap-1">
         <div class="flex w-full items-start justify-between gap-4">
-          <div class="flex-1 min-w-0 text-base font-semibold text-nc-content-gray-emphasis">
+          <div class="text-subHeading2 flex-1 min-w-0 text-nc-content-gray-emphasis">
             {{ $t('labels.shareNamed', { name: base?.title }) }}
           </div>
           <!-- -my-1 pulls the 32px button onto the title's 24px line box: up 4px to

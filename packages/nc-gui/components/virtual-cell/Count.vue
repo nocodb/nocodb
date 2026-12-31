@@ -3,5 +3,5 @@
 </script>
 
 <template>
-  <span class="prose-sm"></span>
+  <span class="text-sm"></span>
 </template>

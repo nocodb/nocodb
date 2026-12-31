@@ -101,8 +101,8 @@ function formatDateExample(format: string) {
 <template>
   <div class="flex flex-col gap-4">
     <div class="grid grid-cols-2 gap-3">
-      <a-form-item :label="$t('labels.dateFormat')">
-        <a-select
+      <NcFormItem :label="$t('labels.dateFormat')">
+        <NcSelectBase
           v-model:value="vModel.meta.date_format"
           class="nc-date-select"
           dropdown-class-name="nc-dropdown-date-format nc-field-editor-menu"
@@ -113,7 +113,7 @@ function formatDateExample(format: string) {
             <GeneralIcon icon="arrowDown" class="text-nc-content-gray-subtle" />
           </template>
 
-          <a-select-option v-for="(format, i) of allDateFormats" :key="i" :value="format">
+          <NcSelectOption v-for="(format, i) of allDateFormats" :key="i" :value="format">
             <div class="nc-format-row w-full min-w-[300px] flex items-center gap-2">
               <span class="nc-check-gutter flex-none w-4 h-4 flex items-center justify-center">
                 <component
@@ -126,12 +126,12 @@ function formatDateExample(format: string) {
               <span class="nc-format-example flex-1 min-w-0 truncate text-nc-content-gray">{{ formatDateExample(format) }}</span>
               <span class="nc-format-token flex-none">{{ format }}</span>
             </div>
-          </a-select-option>
-        </a-select>
-      </a-form-item>
+          </NcSelectOption>
+        </NcSelectBase>
+      </NcFormItem>
 
-      <a-form-item :label="$t('labels.timeFormat')">
-        <a-select
+      <NcFormItem :label="$t('labels.timeFormat')">
+        <NcSelectBase
           v-model:value="timeFormatKey"
           class="nc-time-select"
           dropdown-class-name="nc-dropdown-time-format nc-field-editor-menu"
@@ -141,7 +141,7 @@ function formatDateExample(format: string) {
             <GeneralIcon icon="arrowDown" class="text-nc-content-gray-subtle" />
           </template>
 
-          <a-select-option v-for="option of timeFormatOptions" :key="option.key" :value="option.key">
+          <NcSelectOption v-for="option of timeFormatOptions" :key="option.key" :value="option.key">
             <div class="nc-format-row w-full min-w-[220px] flex items-center gap-2" :data-testid="`nc-time-${option.token}`">
               <span class="nc-check-gutter flex-none w-4 h-4 flex items-center justify-center">
                 <component
@@ -154,14 +154,14 @@ function formatDateExample(format: string) {
               <span class="nc-format-example flex-1 min-w-0 truncate text-nc-content-gray">{{ today.format(option.token) }}</span>
               <span class="nc-format-token flex-none">{{ option.token }}</span>
             </div>
-          </a-select-option>
-        </a-select>
-      </a-form-item>
+          </NcSelectOption>
+        </NcSelectBase>
+      </NcFormItem>
     </div>
 
     <template v-if="appInfo.ee">
-      <a-form-item :label="$t('labels.fieldEditor.timeZone')">
-        <a-select
+      <NcFormItem :label="$t('labels.fieldEditor.timeZone')">
+        <NcSelectBase
           v-model:value="timezoneChoice"
           show-search
           :filter-option="(input, option) => antSelectFilterOption(input, option, ['key', 'data-abbreviation'])"
@@ -172,7 +172,7 @@ function formatDateExample(format: string) {
             <GeneralIcon icon="arrowDown" class="text-nc-content-gray-subtle" />
           </template>
 
-          <a-select-option :key="$t('labels.fieldEditor.viewersLocalTime')" :value="LOCAL_TIMEZONE">
+          <NcSelectOption :key="$t('labels.fieldEditor.viewersLocalTime')" :value="LOCAL_TIMEZONE">
             <div class="flex gap-2 w-full justify-between items-center">
               <span>{{ $t('labels.fieldEditor.viewersLocalTime') }}</span>
               <component
@@ -182,10 +182,10 @@ function formatDateExample(format: string) {
                 :class="{ invisible: timezoneChoice !== LOCAL_TIMEZONE }"
               />
             </div>
-          </a-select-option>
+          </NcSelectOption>
 
-          <a-select-opt-group v-for="group of timezoneGroups" :key="group.label" :label="group.label">
-            <a-select-option
+          <NcSelectOptGroup v-for="group of timezoneGroups" :key="group.label" :label="group.label">
+            <NcSelectOption
               v-for="timezone of group.zones"
               :key="`${group.label}-${timezone.name}`"
               :value="timezone.name"
@@ -205,10 +205,10 @@ function formatDateExample(format: string) {
                   />
                 </div>
               </div>
-            </a-select-option>
-          </a-select-opt-group>
-        </a-select>
-      </a-form-item>
+            </NcSelectOption>
+          </NcSelectOptGroup>
+        </NcSelectBase>
+      </NcFormItem>
 
       <SmartsheetColumnOptionToggle v-model:checked="isDisplayTimezone" :label="$t('labels.displayTimezone')" />
     </template>

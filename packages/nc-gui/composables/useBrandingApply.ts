@@ -3,7 +3,7 @@
  * config changes — favicon swap and the full brand-colour ramp override.
  *
  * The admin picks a single seed hex; we derive the entire `--color-brand-*`
- * ramp (light + inverted dark) plus the Ant Design primary tokens from it
+ * ramp (light + inverted dark) from it
  * (see utils/brandScale.ts), so every accented surface recolours coherently.
  *
  * Document title is intentionally not handled here — pages already manage
@@ -20,8 +20,6 @@ export const useBrandingApply = createSharedComposable(() => {
   if (typeof document === 'undefined') return
 
   const { faviconUrl, brandColor } = useBranding()
-
-  const { setTheme } = useAntDvTheme()
 
   const { clearColorCache } = useTheme()
 
@@ -79,11 +77,9 @@ export const useBrandingApply = createSharedComposable(() => {
     let style = document.getElementById(STYLE_ID) as HTMLStyleElement | null
     const css = hex ? buildBrandStyleCss(hex) : null
 
-    // No colour (or invalid hex) → drop the override and reset Ant Design's
-    // ConfigProvider back to the built-in NocoDB blue.
+    // No colour (or invalid hex) → back to the built-in NocoDB blue
     if (!css) {
       style?.remove()
-      setTheme()
       return
     }
 
@@ -93,10 +89,6 @@ export const useBrandingApply = createSharedComposable(() => {
       document.head.appendChild(style)
     }
     style.textContent = css
-
-    // Keep Ant Design's ConfigProvider token in sync with the injected CSS
-    // vars (some antd components read the JS token at render time).
-    setTheme({ primaryColor: hex! })
   }
 
   watch(faviconUrl, (v) => applyFavicon(v), { immediate: true })

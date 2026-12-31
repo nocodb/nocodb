@@ -173,8 +173,9 @@ const appFilterOptions = computed(() => {
   ]
 })
 
-const isUsesAppsOnly = (record: any) =>
-  !record.isTeam && (record.effective_role || record.roles) === WorkspaceUserRoles.NO_ACCESS && !!record.ai_apps?.length
+// Without a workspace role, a seat comes from a project or interface role.
+const showMemberAccess = (record: any) =>
+  !record.isTeam && (record.effective_role || record.roles) === WorkspaceUserRoles.NO_ACCESS
 
 watch(appFilter, (value) => {
   if (value !== 'all') $e('c:ws:members:app:filter')
@@ -481,15 +482,15 @@ const columns = computed<NcTableColumnProps[]>(() => [
   {
     key: 'email',
     title: t('labels.members'),
-    minWidth: 220,
+    minWidth: 300,
     dataIndex: 'email',
     showOrderBy: true,
   },
   {
     key: 'role',
-    title: t('general.role'),
-    basis: '30%',
-    minWidth: 272,
+    title: t('labels.workspaceRole'),
+    basis: '20%',
+    minWidth: 240,
     dataIndex: 'roles',
     showOrderBy: true,
   },
@@ -498,8 +499,8 @@ const columns = computed<NcTableColumnProps[]>(() => [
         {
           key: 'seat',
           title: t('payment.appSeat.seatColumn'),
-          width: 130,
-          minWidth: 130,
+          width: 148,
+          minWidth: 148,
           dataIndex: 'seat_type',
           showOrderBy: true,
         } as NcTableColumnProps,
@@ -521,16 +522,16 @@ const columns = computed<NcTableColumnProps[]>(() => [
         {
           key: 'apps',
           title: t('labels.appAccess.appsColumn'),
-          basis: '20%',
-          minWidth: 200,
+          basis: '15%',
+          minWidth: 180,
         } as NcTableColumnProps,
       ]
     : []),
   {
     key: 'created_at',
     title: t('title.dateJoined'),
-    basis: '20%',
-    minWidth: 200,
+    basis: '15%',
+    minWidth: 160,
   },
   {
     key: 'action',
@@ -670,7 +671,7 @@ watch(inviteDlg, (newVal) => {
     >
       <!-- Wraps rather than squeezes — a search box below its placeholder width is just an icon. -->
       <div class="w-full flex flex-wrap items-center justify-between gap-3">
-        <a-input
+        <NcInput
           v-model:value="userSearchText"
           allow-clear
           :disabled="isCollaboratorsLoading"
@@ -680,53 +681,53 @@ watch(inviteDlg, (newVal) => {
           <template #prefix>
             <GeneralIcon icon="search" class="mr-2 h-4 w-4 text-nc-content-gray-muted" />
           </template>
-        </a-input>
+        </NcInput>
 
         <div class="flex flex-wrap items-center gap-2">
           <NcSelect
             v-model:value="roleFilter"
-            class="nc-ws-members-filter flex-none !w-36"
+            class="nc-ws-members-filter flex-none !w-36 nc-select-shadow"
             :disabled="isCollaboratorsLoading"
             data-testid="nc-ws-members-role-filter"
             dropdown-class-name="nc-ws-members-filter-dropdown"
           >
-            <a-select-option v-for="option in roleFilterOptions" :key="option.value" :value="option.value">
+            <NcSelectOption v-for="option in roleFilterOptions" :key="option.value" :value="option.value">
               <div class="flex items-center gap-2">
                 <GeneralIcon
                   v-if="'icon' in option"
                   :icon="option.icon"
-                  class="flex-none h-4 w-4"
+                  class="flex-none"
                   :class="roleColorsMapping[option.color]?.content"
                 />
                 <span :class="'color' in option ? roleColorsMapping[option.color]?.content : ''">{{ option.label }}</span>
               </div>
-            </a-select-option>
+            </NcSelectOption>
           </NcSelect>
 
           <NcSelect
             v-if="isTeamsEnabled && showEEFeatures"
             v-model:value="typeFilter"
-            class="nc-ws-members-filter flex-none !w-36"
+            class="nc-ws-members-filter flex-none !w-36 nc-select-shadow"
             :disabled="isCollaboratorsLoading"
             data-testid="nc-ws-members-type-filter"
             dropdown-class-name="nc-ws-members-filter-dropdown"
           >
-            <a-select-option v-for="option in typeFilterOptions" :key="option.value" :value="option.value">
+            <NcSelectOption v-for="option in typeFilterOptions" :key="option.value" :value="option.value">
               {{ option.label }}
-            </a-select-option>
+            </NcSelectOption>
           </NcSelect>
 
           <NcSelect
             v-if="showAppsColumn"
             v-model:value="appFilter"
-            class="nc-ws-members-filter flex-none !w-36"
+            class="nc-ws-members-filter flex-none !w-36 nc-select-shadow"
             :disabled="isCollaboratorsLoading"
             data-testid="nc-ws-members-app-filter"
             dropdown-class-name="nc-ws-members-filter-dropdown"
           >
-            <a-select-option v-for="option in appFilterOptions" :key="option.value" :value="option.value">
+            <NcSelectOption v-for="option in appFilterOptions" :key="option.value" :value="option.value">
               {{ option.label }}
-            </a-select-option>
+            </NcSelectOption>
           </NcSelect>
         </div>
         <ShellActions>
@@ -738,7 +739,7 @@ watch(inviteDlg, (newVal) => {
               >
                 <button
                   class="flex items-center gap-1 border-none p-0 bg-transparent text-sm whitespace-nowrap cursor-pointer"
-                  :class="appSeatsAtCap ? 'text-nc-content-orange-dark' : 'text-nc-content-gray-default'"
+                  :class="appSeatsAtCap ? 'text-nc-content-orange-dark' : 'text-nc-content-gray'"
                   data-testid="nc-ws-members-seat-strip"
                   @click="navigateToBilling({ workspaceId: currentWorkspace?.id, triggerEvent: false })"
                 >
@@ -767,7 +768,7 @@ watch(inviteDlg, (newVal) => {
                   })
                 "
               >
-                <div class="flex items-center text-nc-content-gray-default text-sm whitespace-nowrap">
+                <div class="flex items-center text-nc-content-gray text-sm whitespace-nowrap">
                   <GeneralIcon icon="ncCrown" class="flex-none h-4 w-4 mr-1" />
 
                   {{ paidUsersCount }}
@@ -776,14 +777,14 @@ watch(inviteDlg, (newVal) => {
               </NcTooltip>
               <div
                 v-else-if="(appInfo.isOnPrem && !appInfo.ee) || seatModel === 'v2'"
-                class="flex items-center text-nc-content-gray-default text-sm whitespace-nowrap"
+                class="flex items-center text-nc-content-gray text-sm whitespace-nowrap"
               >
                 <GeneralIcon icon="ncCrown" class="flex-none h-4 w-4 mr-1" />
 
                 {{ paidUsersCount }}
                 {{ paidUsersCount === 1 ? $t('labels.editorSeat').toLowerCase() : $t('labels.editorSeats').toLowerCase() }}
               </div>
-              <div v-else class="flex items-center text-nc-content-gray-default text-sm whitespace-nowrap">
+              <div v-else class="flex items-center text-nc-content-gray text-sm whitespace-nowrap">
                 <GeneralIcon icon="ncCrown" class="flex-none h-4 w-4 mr-1" />
 
                 {{ paidUsersCount }} {{ $t('general.paid') }}
@@ -831,7 +832,7 @@ watch(inviteDlg, (newVal) => {
                 <div class="flex items-center gap-2">
                   <GeneralIcon :icon="isTeamsEnabled ? 'ncUsers' : 'plus'" class="h-4 w-4" />
                   <span class="hidden sm:inline">{{ $t('activity.addMembers') }}</span>
-                  <LazyPaymentUpgradeBadge :feature-enabled-callback="() => !blockWorkspaceMembers" remove-click />
+                  <PaymentUpgradeBadge :feature-enabled-callback="() => !blockWorkspaceMembers" remove-click />
                 </div>
               </NcButton>
             </div>
@@ -843,7 +844,6 @@ watch(inviteDlg, (newVal) => {
         v-if="showUpgradeAlert"
         ref="tableHeaderSectionRef"
         type="warning"
-        class=""
         :message="$t('upgrade.adjustCollaboratorRoles')"
         :description="
           $t('upgrade.UpgradeToInviteMoreSubtitle', {
@@ -858,7 +858,7 @@ watch(inviteDlg, (newVal) => {
           <NcButton
             type="text"
             size="small"
-            class="!text-nc-content-brand !font-700"
+            class="!text-nc-content-brand !font-bold"
             @click="
               navigateToPricing({
                 limitOrFeature:
@@ -974,7 +974,7 @@ watch(inviteDlg, (newVal) => {
                 </div>
                 <NcTooltip
                   v-if="!record.invite_pending"
-                  class="truncate max-w-full text-bodySm text-nc-content-gray-subtle2"
+                  class="truncate max-w-full text-bodySm text-nc-content-gray-subtle2 text-start"
                   show-on-truncate-only
                 >
                   <template #title>
@@ -988,7 +988,7 @@ watch(inviteDlg, (newVal) => {
               <template
                 v-if="isRoleUpdateAllowed(record) && isOwnerOrCreator && getTeamCompatibleAccessibleRoles(accessibleRoles, record).includes(record.roles as WorkspaceUserRoles)"
               >
-                <div class="flex flex-col gap-1">
+                <div class="flex flex-col" :class="showMemberAccess(record) ? 'gap-0' : 'gap-1'">
                   <RolesSelectorV2
                     plain
                     :on-role-change="(role) => showRoleChangeConfirmationModal(record, role as WorkspaceUserRoles)"
@@ -997,13 +997,13 @@ watch(inviteDlg, (newVal) => {
                     :effective-role="record.effective_role"
                     class="cursor-pointer"
                   />
-                  <div
-                    v-if="isUsesAppsOnly(record)"
-                    class="text-xs text-nc-content-gray-muted"
-                    data-testid="nc-ws-member-uses-apps-only"
-                  >
-                    {{ $t('labels.appAccess.usesAppsOnly') }}
-                  </div>
+                  <WorkspaceMemberAccessLine
+                    v-if="showMemberAccess(record)"
+                    :access="record.access"
+                    :in-apps="!!record.ai_apps?.length"
+                    :clickable="canOpenSeatDetail && !!record.billable"
+                    @open="openSeatDetail(record)"
+                  />
                   <NcTooltip v-if="record.role_source?.length" placement="bottom">
                     <template #title>
                       <div class="text-xs">
@@ -1021,15 +1021,15 @@ watch(inviteDlg, (newVal) => {
                 </div>
               </template>
               <template v-else>
-                <div class="flex flex-col gap-1">
+                <div class="flex flex-col" :class="showMemberAccess(record) ? 'gap-0' : 'gap-1'">
                   <RolesBadge plain :border="false" :role="record.effective_role || record.roles" class="cursor-default" />
-                  <div
-                    v-if="isUsesAppsOnly(record)"
-                    class="text-xs text-nc-content-gray-muted"
-                    data-testid="nc-ws-member-uses-apps-only"
-                  >
-                    {{ $t('labels.appAccess.usesAppsOnly') }}
-                  </div>
+                  <WorkspaceMemberAccessLine
+                    v-if="showMemberAccess(record)"
+                    :access="record.access"
+                    :in-apps="!!record.ai_apps?.length"
+                    :clickable="canOpenSeatDetail && !!record.billable"
+                    @open="openSeatDetail(record)"
+                  />
                   <NcTooltip v-if="record.role_source?.length" placement="bottom">
                     <template #title>
                       <div class="text-xs">
@@ -1066,14 +1066,14 @@ watch(inviteDlg, (newVal) => {
                   data-testid="nc-billable-badge"
                   @click="openSeatDetail(record)"
                 >
-                  <div v-if="activePlanTitle === PlanTitles.FREE && !appInfo.isOnPrem" class="text-nc-content-gray-default">
+                  <div v-if="activePlanTitle === PlanTitles.FREE && !appInfo.isOnPrem" class="text-nc-content-gray">
                     <GeneralIcon icon="ncCrown" class="flex-none mb-0.5" />
                   </div>
                   <NcBadge
                     v-else
                     :border="false"
                     color="green"
-                    class="text-nc-content-green-dark dark:!bg-nc-bg-green-light text-[10px] leading-[14px] !h-[18px] font-semibold"
+                    class="text-nc-content-green-dark dark:!bg-nc-bg-green-light text-[11px] leading-[14px] !h-[18px] font-semibold"
                   >
                     <GeneralIcon icon="ncCrown" class="flex-none mb-0.5" />
                   </NcBadge>
@@ -1136,7 +1136,7 @@ watch(inviteDlg, (newVal) => {
                       <NcDivider />
 
                       <NcMenuItem v-if="record.isTeam && teamsMap[record.id]?.is_member" @click="handleEditTeam(record)">
-                        <GeneralIcon icon="ncEdit" class="h-4 w-4" />
+                        <GeneralIcon icon="ncEdit" />
                         {{ $t('general.edit') }}
                       </NcMenuItem>
                       <NcMenuItem
@@ -1144,7 +1144,7 @@ watch(inviteDlg, (newVal) => {
                         data-testid="nc-workspace-member-apps-and-seat"
                         @click="openSeatDetail(record)"
                       >
-                        <GeneralIcon icon="ncApp" class="h-4 w-4" />
+                        <GeneralIcon icon="ncApp" />
                         {{ $t('labels.appAccess.appsAndSeat') }}
                       </NcMenuItem>
                       <NcMenuItem
@@ -1152,7 +1152,7 @@ watch(inviteDlg, (newVal) => {
                         data-testid="nc-workspace-member-resend-invite"
                         @click="resendCollaboratorInvite(record.id, currentWorkspace?.id)"
                       >
-                        <GeneralIcon icon="ncMail" class="h-4 w-4" />
+                        <GeneralIcon icon="ncMail" />
                         {{ $t('activity.resendInvite') }}
                       </NcMenuItem>
                       <template v-if="isAdminPanel && !record.isTeam">
@@ -1209,7 +1209,7 @@ watch(inviteDlg, (newVal) => {
             <!-- Sticky + capped on phones: the table scrolls sideways and would carry the panel off-screen -->
             <div
               v-if="collaborators?.length === 1"
-              class="w-full pt-12 pb-4 px-2 flex flex-col items-center gap-6 text-center xs:(sticky left-0 max-w-[calc(100vw-2.5rem)])"
+              class="w-full pt-12 pb-4 px-2 flex flex-col items-center gap-6 text-center xs:sticky xs:left-0 xs:max-w-[calc(100vw-2.5rem)]"
             >
               <div class="text-2xl text-nc-content-gray font-bold">
                 {{ $t('placeholder.inviteYourTeam') }}
@@ -1306,7 +1306,7 @@ watch(inviteDlg, (newVal) => {
 
 <style scoped lang="scss">
 .badge-text {
-  @apply text-[14px] pt-1 text-center;
+  @apply text-[13px] pt-1 text-center;
 }
 
 /* The role chip is a table cell, so it reads at the table's own size. */

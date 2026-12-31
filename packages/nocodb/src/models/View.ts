@@ -31,6 +31,7 @@ import type {
   ViewType,
 } from 'nocodb-sdk';
 import type { NcContext } from '~/interface/config';
+import { verifyAnonymousSharePassword } from '~/helpers/anonymousSharePassword';
 import { NcError } from '~/helpers/ncError';
 import { getReplay, isReplay } from '~/helpers/replayScope';
 import {
@@ -2049,6 +2050,20 @@ export default class View implements ViewType {
     if (!view || !view.password) return view;
     return Object.assign(Object.create(Object.getPrototypeOf(view)), view, {
       password: NC_VIEW_PASSWORD_PROTECTED_SENTINEL,
+    });
+  }
+
+  /** Every anonymous (public link) check goes through this, not `verifyPassword`. */
+  static async verifySharePassword(
+    view: { uuid?: string; password?: string },
+    inputPassword: string,
+    clientIp?: string,
+  ): Promise<boolean> {
+    return verifyAnonymousSharePassword({
+      share: view,
+      inputPassword,
+      clientIp,
+      verify: () => this.verifyPassword(view, inputPassword),
     });
   }
 

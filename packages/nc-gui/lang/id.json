@@ -788,7 +788,8 @@
     "uploading": "Mengunggah",
     "countAll": "Hitung semua",
     "config": "Konfigurasi",
-    "dismiss": "Tutup"
+    "dismiss": "Tutup",
+    "reconnect": "Hubungkan ulang"
   },
   "objects": {
     "script": "Skrip",
@@ -1470,7 +1471,7 @@
     "quickImportNocoDB": "Impor dari NocoDB",
     "quickImportCSV": "Import CSV",
     "quickImportExcel": "Import Excel",
-    "quickImportJSON": "Import Json",
+    "quickImportJSON": "Import JSON",
     "comingSoon": "Segera akan datang",
     "advancedSettings": "Pengaturan Lanjutan",
     "keyboardShortcut": "Pintasan Papan Ketik",
@@ -2107,7 +2108,7 @@
     "editFieldDescription": "Edit deskripsi field",
     "convertToNewLink": "Tingkatkan bidang",
     "urlFormula": "Rumus URL",
-    "visibilityCondition": "Kondisi jarak pandang",
+    "visibilityCondition": "Tampilkan hanya jika kondisi terpenuhi",
     "selectIcon": "none",
     "selectAWebhook": "--pilih webhook--",
     "selectAScript": "-- pilih skrip --",
@@ -2348,8 +2349,8 @@
     "defaultNumberPercent": "Default Number (%)",
     "dateFormat": "Format tanggal",
     "timeFormat": "Format waktu",
-    "singularLabel": "Label Tunggal",
-    "pluralLabel": "Label Jamak",
+    "singularLabel": "Label tunggal",
+    "pluralLabel": "Label jamak",
     "selectDateField": "Pilih bidang tanggal",
     "endDateField": "Bidang tanggal akhir",
     "optional": "(Opsional)",
@@ -2509,7 +2510,7 @@
     "created": "Dibuat.",
     "addOption": "Tambahkan opsi",
     "colorCodeOptions": "Opsi kode warna",
-    "alphabetize": "Abjad",
+    "alphabetize": "Urutkan A sampai Z",
     "interfaceColor": "Warna Antarmuka",
     "qrCodeValueTooLong": "Terlalu banyak karakter untuk kode QR",
     "barcodeValueTooLong": "Terlalu banyak karakter untuk barcode",
@@ -2611,9 +2612,9 @@
     "limitOptions": "Batas opsi",
     "limitOptionsSubtext": "Batasi opsi yang terlihat oleh pengguna dengan memilih opsi yang tersedia",
     "clearSelection": "Hapus pilihan",
-    "displayAsProgress": "Tampilkan sebagai kemajuan",
+    "displayAsProgress": "Tampilkan sebagai bilah kemajuan",
     "relationType": "Jenis hubungan",
-    "separator": "Pemisah ribuan dan desimal",
+    "separator": "Pemisah",
     "separatorLocale": "Lokal",
     "separatorNonePeriod": "Tidak ada dan periode",
     "separatorNoneComma": "Tidak ada dan koma",
@@ -2674,7 +2675,7 @@
     "enterJson": "Masukkan JSON",
     "airtableBase": "Basis Airtable",
     "useSameTimezoneForAllMembers": "Gunakan zona waktu yang sama untuk semua anggota",
-    "displayTimezone": "Tampilkan zona waktu",
+    "displayTimezone": "Tampilkan singkatan zona waktu",
     "upgradePlan": "Tingkatkan Paket",
     "contactSales": "Hubungi Penjualan",
     "requestToContactSales": "Permintaan untuk Menghubungi Bagian Penjualan",
@@ -2792,7 +2793,7 @@
     "andCountMore": "dan {count} lainnya",
     "addIntegration": "Tambahkan integrasi",
     "advancedLink": "Tautan lanjutan",
-    "allowAddingMultipleUsers": "Izinkan menambahkan beberapa pengguna",
+    "allowAddingMultipleUsers": "Izinkan banyak pengguna",
     "addAiIntegration": "Tambahkan integrasi AI",
     "addValidation": "Tambahkan validasi",
     "allActivity": "Semua aktivitas",
@@ -3009,7 +3010,10 @@
       "noChangesToField": "Tidak ada perubahan pada {field}",
       "noRecentChangesToField": "Tidak ada perubahan terbaru pada {field}",
       "mayHaveOlderChanges": "Mungkin ada yang lebih lama. {link}",
-      "showingRecentChanges": "Hanya menampilkan perubahan terbaru. {link}"
+      "showingRecentChanges": "Hanya menampilkan perubahan terbaru. {link}",
+      "viaMcpClient": "melalui {client}",
+      "viaMcpClientSelfReported": "melalui MCP, klien melaporkan diri sebagai {client}",
+      "viaMcp": "melalui MCP"
     },
     "appIsReady": "{app} sudah siap",
     "appBuilding": "Membangun…",
@@ -3018,7 +3022,6 @@
     "appBuildFailed": "Build gagal",
     "appOpening": "Membuka aplikasi…",
     "appNotPublishedYet": "Aplikasi ini belum tersedia. Periksa lagi setelah diterbitkan.",
-    "appTheme": "Tema",
     "appAssistant": "Obrolan dalam aplikasi",
     "appAssistantHint": "Obrolan AI di dalam aplikasi terbitan Anda, untuk orang-orang yang memakainya.",
     "appAssistantEnable": "Aktifkan obrolan",
@@ -3045,7 +3048,6 @@
     "appCustomDomain": "Domain khusus",
     "appCustomDomainHint": "Sajikan aplikasi ini di domain milik Anda sendiri, misalnya app.example.com. Alamat bawaan tetap berfungsi.",
     "appLiveAt": "Aktif di",
-    "appliesInstantly": "Berlaku seketika",
     "appViewingAs": "Melihat sebagai",
     "appVersionsEmptyHint": "Terbitkan aplikasi ini untuk membuat versi pertamanya.",
     "appVersionsHint": "Setiap versi aplikasi ini yang pernah diterbitkan. Pulihkan kapan saja.",
@@ -3710,7 +3712,7 @@
     "interfacePrintPage": "Cetak halaman ini",
     "linkValueDelimiter": "Pemisah",
     "jumpToSelected": "Lompat ke yang dipilih",
-    "largeNumberAbbreviation": "Singkatan angka besar",
+    "largeNumberAbbreviation": "Singkatan",
     "licenseLoadFailed": "Kami tidak dapat memuat lisensi ini. Periksa koneksi Anda dan coba lagi.",
     "inviteAs": "Mereka bergabung sebagai",
     "invoiceUpdate": "Perubahan tagihan",
@@ -3839,7 +3841,7 @@
     "newInterface": "Interface baru",
     "newPage": "Halaman baru",
     "nLevels": "{n} tingkat",
-    "nameYourInterface": "Beri nama aplikasi Anda",
+    "nameYourInterface": "Beri aplikasi Anda nama dan tampilan",
     "nMore": "+{count} lagi",
     "notifyMeOnlyForMentions": "Beri tahu saya hanya untuk sebutan dengan {'@'}",
     "notifyMeAboutAllComments": "Beri tahu saya tentang semua komentar",
@@ -3909,26 +3911,19 @@
     "onboarding": {
       "placeholder": "mis. CRM untuk melacak prospek, transaksi, dan kontak agensi saya",
       "creating": "Membuat…",
-      "buildingTitle": "Membangun proyek Anda…",
-      "readySubtitle": "Tabel, tampilan, dan app yang berfungsi.",
       "readyOpen": "Buka proyek Anda",
       "readyOpenApp": "Buka app Anda",
       "buildFailed": "Tidak dapat menyelesaikan pembuatan proyek Anda.",
       "openBaseToChat": "Buka proyek Anda untuk melanjutkan obrolan",
       "placeholderWebsite": "mis. Halaman arahan untuk toko roti saya dengan menu dan formulir pesanan",
-      "readySubtitleWebsite": "Halaman, konten, dan situs yang siap dibagikan.",
       "readyOpenWebsite": "Buka situs web Anda",
       "placeholderTable": "mis. Persediaan di tiga gudang, dengan pemasok dan batas pemesanan ulang",
-      "readySubtitleTable": "Tabel, bidang, dan tampilan, siap digunakan.",
       "readyOpenTable": "Buka data Anda",
       "placeholderForm": "mis. Formulir pendaftaran untuk lokakarya saya: nama, email, sesi, kebutuhan makanan",
-      "readySubtitleForm": "Formulir yang siap dibagikan dan tabel untuk tanggapannya.",
       "readyOpenForm": "Buka formulir Anda",
       "placeholderInterfaces": "mis. Alur rekrutmen dengan dashboard posisi terbuka dan satu halaman per kandidat",
-      "readySubtitleInterfaces": "Tabel, tampilan, dan interface siap digunakan.",
-      "readyOpenInterfaces": "Buka interface Anda",
+      "readyOpenInterfaces": "Buka dasbor Anda",
       "placeholderWorkflow": "mis. Ketika transaksi diam selama 14 hari, ingatkan pemiliknya di Slack",
-      "readySubtitleWorkflow": "Otomatisasi yang berjalan, beserta tabel yang mendasarinya.",
       "readyOpenWorkflow": "Buka alur kerja Anda",
       "homeHeadline": "Apa yang ingin Anda",
       "homeHeadlineAccent": "bangun hari ini?",
@@ -3946,8 +3941,7 @@
       "starterEvents": "Perencana acara",
       "starterEventsPrompt": "Bangun basis data perencanaan acara dengan acara, peserta, lokasi, dan tampilan kalender.",
       "starterEventsDesc": "Acara, peserta & lokasi dengan tampilan kalender",
-      "readyTitle": "{name} Anda sudah siap",
-      "skip": "Langsung ke proyek Anda",
+      "readyTitle": "{name} sudah siap.",
       "subtitleWebsite": "Jelaskan situs Anda dan kami akan membangun halaman serta konten di belakangnya.",
       "subtitleTable": "Jelaskan data Anda dan kami akan menyiapkan tabel, bidang, dan tampilan.",
       "subtitleForm": "Jelaskan formulir Anda dan kami akan membangun bidang serta tabel di belakangnya.",
@@ -3986,28 +3980,13 @@
       "tabDatabase": "Basis data",
       "tabWebsite": "Situs web",
       "tabWorkflow": "Alur kerja",
-      "stepTemplate": "Mulai dari templat {name}",
-      "stepTailor": "Sesuaikan dengan permintaan Anda",
-      "stepSchema": "Rancang model data",
-      "stepTables": "Buat tabel",
-      "stepFields": "Tambahkan kolom",
-      "stepViews": "Siapkan tampilan",
-      "stepInterfaces": "Tata antarmuka",
-      "stepApp": "Rakit aplikasinya",
-      "countTables": "{count} tabel | {count} tabel",
-      "countFields": "{count} kolom | {count} kolom",
-      "countViews": "{count} tampilan | {count} tampilan",
       "groupBuildSuite": "Paket pembangun",
       "groupAgents": "Agen",
-      "stepRecords": "Tambahkan catatan contoh",
       "countRecords": "{count} catatan | {count} catatan",
       "titleAgent": "Apa yang harus dilakukan agen Anda?",
       "subtitleAgent": "Jelaskan pekerjaannya dan kami akan menyiapkan agen, pemicunya, dan tabel yang dikerjakannya.",
       "placeholderAgent": "mis. agen yang menyaring prospek masuk dan menjadwalkan pertemuan pertama",
-      "readySubtitleAgent": "Instruksi, akses, dan prompt awalnya sudah siap. Buka untuk mencobanya.",
       "readyOpenAgent": "Buka agen Anda",
-      "stepAgent": "Siapkan agen",
-      "stepPlanAgent": "Rencanakan agen",
       "starterAgentDigest": "Ringkasan kesepakatan mingguan",
       "starterAgentDigestDesc": "Merangkum minggu ini setiap Senin",
       "starterAgentDigestPrompt": "Setiap Senin, rangkum kesepakatan baru minggu lalu dan tandai yang sudah tidak ada kabarnya",
@@ -4067,7 +4046,7 @@
     "people": "Orang",
     "planAndUsage": "Paket & penggunaan",
     "pickDateFormat": "Pilih format. Contoh menggunakan tanggal hari ini",
-    "progressBarShape": "Bentuk bilah kemajuan",
+    "progressBarShape": "Bentuk",
     "progressShapeBar": "Bilah",
     "progressShapeCircle": "Lingkaran",
     "planChange": "Perubahan paket",
@@ -4678,7 +4657,9 @@
         "cancelled": "Dihentikan",
         "stoppedAppSuspended": "Dihentikan — aplikasi ditangguhkan",
         "stoppedWorkspaceSuspended": "Dihentikan — ruang kerja ditangguhkan",
-        "skipped": "Dilewati"
+        "skipped": "Dilewati",
+        "notRun": "Tidak dijalankan",
+        "notRunRecords": "Tidak dijalankan ({count} catatan)"
       },
       "reason": "Alasan",
       "stepResult": {
@@ -4740,7 +4721,24 @@
         "loopExit": "Saat selesai",
         "loopBodyHint": "Berjalan sekali untuk setiap item",
         "loopExitHint": "Berjalan sekali, setelah semua item selesai",
-        "itemOf": "Item {current} dari {total}"
+        "itemOf": "Item {current} dari {total}",
+        "workflowCompleted": {
+          "completed": "Saat {workflow} berhasil",
+          "error": "Saat {workflow} gagal",
+          "cancelled": "Saat {workflow} dibatalkan",
+          "several": "Saat {workflow} berakhir"
+        },
+        "replyWith": "Balas {status}",
+        "waitsForReply": "Menunggu balasan hingga {seconds} detik",
+        "repeatTimes": "Ulangi {count} kali | Ulangi {count} kali",
+        "repeatFrom": "Ulangi {source} kali",
+        "loopBodyCount": "Setiap kali",
+        "loopBodyCountHint": "Berjalan sekali pada setiap putaran loop",
+        "loopExitCountHint": "Berjalan sekali, setelah putaran terakhir",
+        "routerBranches": "{n} cabang | {n} cabang",
+        "routerBranchWhen": "Berjalan saat {condition}, kecuali cabang sebelumnya sudah cocok",
+        "routerBranchWhenConditions": "Berjalan saat kondisinya terpenuhi, kecuali cabang sebelumnya sudah cocok",
+        "routerOtherwiseWhen": "Berjalan saat tidak ada cabang yang cocok"
       },
       "stepStatus": {
         "testedSuccessfully": "Berhasil diuji",
@@ -4895,7 +4893,51 @@
         "noRating": "Tanpa peringkat",
         "stars": "{count} bintang | {count} bintang"
       },
-      "respondNeedsWaitingWebhook": "Hanya membalas jika pemicunya adalah “Saat dipanggil oleh alur kerja lain”, atau “Saat webhook diterima” dengan “Tunggu respons” aktif."
+      "respondNeedsWaitingWebhook": "Hanya membalas jika pemicunya adalah “Saat dipanggil oleh alur kerja lain”, atau “Saat webhook diterima” dengan “Tunggu respons” aktif.",
+      "skipReason": {
+        "selfTriggered": "Dipicu oleh perubahan alur kerja ini sendiri, jadi tidak dijalankan lagi.",
+        "chainDepthExceeded": "Batas rantai {limit} tercapai: alur kerja dan agen yang saling memicu berhenti setelah {limit} langkah."
+      },
+      "runByUser": "Dijalankan oleh {user}",
+      "workflowCompleted": {
+        "workflow": "Alur kerja",
+        "selectWorkflow": "Pilih alur kerja",
+        "turnedOff": "Dimatikan",
+        "whenItsRun": "Saat dijalankan",
+        "succeeds": "Berhasil",
+        "fails": "Gagal",
+        "cancelled": "Dibatalkan",
+        "inputsHint": "Pilih nilai dari langkah-langkah {workflow} untuk digunakan di alur kerja ini. Langkah di dalam loop tidak ditampilkan: masing-masing punya hasil per item.",
+        "noTestedSteps": "Uji langkah-langkah {workflow} untuk memilih nilainya di sini.",
+        "inputPlaceholder": "Pilih nilai dari alur kerja lain",
+        "stepMissing": "{workflow} tidak lagi memiliki langkah bernama “{step}”, jadi masukan ini akan kosong. Pilih lagi nilainya.",
+        "stepInLoop": "“{step}” berjalan di dalam loop pada {workflow}, jadi tidak punya satu nilai untuk diteruskan. Pilih langkah di luar loop.",
+        "issuesOnCard": "Sebuah masukan membaca langkah yang tidak ada",
+        "inLoopOnCard": "Sebuah masukan membaca langkah di dalam loop",
+        "watchedMissing": "Alur kerja yang dipantaunya tidak ada lagi di basis ini. Pilih yang lain.",
+        "watchedMissingOnCard": "Alur kerja yang dipantaunya sudah hilang",
+        "duplicateName": "Masukan lain sudah memakai nama ini",
+        "nameRequired": "Beri nama masukan ini",
+        "publishInLoop": "Membaca {steps}, yang di versi ini berjalan di dalam loop, jadi masukan itu akan kosong.",
+        "publishTitle": "Alur kerja lain berjalan setelah yang ini",
+        "publishNote": "Alur kerja di bawah ini mulai saat yang ini berakhir. Menerbitkan akan mengubah apa yang diterimanya. | Alur kerja di bawah ini mulai saat yang ini berakhir. Menerbitkan akan mengubah apa yang mereka terima.",
+        "publishBreaks": "Membaca {steps}, yang tidak ada di versi ini, jadi masukan itu akan kosong."
+      },
+      "router": {
+        "branches": "Cabang",
+        "firstMatchHint": "Cabang diperiksa dari atas ke bawah. Cabang pertama yang kondisinya cocok akan dijalankan.",
+        "untitledBranch": "Cabang {n}",
+        "branchName": "Nama cabang",
+        "branchActions": "Tindakan cabang",
+        "addBranch": "Tambah cabang",
+        "moveUp": "Pindah ke atas",
+        "moveDown": "Pindah ke bawah",
+        "deleteBranch": "Hapus cabang",
+        "deleteBranchTitle": "Hapus {title}?",
+        "deleteBranchBody": "{n} langkah di cabang ini juga dihapus. | {n} langkah di cabang ini juga dihapus.",
+        "otherwise": "Jika tidak",
+        "otherwiseHint": "Berjalan jika tidak ada cabang yang cocok. Biarkan kosong agar berhenti di situ."
+      }
     },
     "xAxis": "Sumbu X",
     "yAxisLeft": "Sumbu Y (kiri)",
@@ -5216,6 +5258,10 @@
           "headline": "Apa yang harus dilakukan agen Anda berikutnya?",
           "subtitle": "Jelaskan agen baru, atau minta perubahan pada agen yang sudah Anda miliki.",
           "placeholder": "mis. Agen dukungan yang mencari pesanan berdasarkan nomornya dan menjelaskan statusnya"
+        },
+        "apps": {
+          "headline": "Apa yang ingin Anda bangun?",
+          "subtitle": "Jelaskan aplikasi Anda. NocoAI membangunnya di atas data proyek ini."
         }
       },
       "addFile": "Tambahkan berkas",
@@ -5249,7 +5295,33 @@
       "noChats": "Belum ada obrolan",
       "noChatsMatch": "Tidak ada obrolan yang cocok dengan pencarian Anda",
       "agentsPickToChat": "Pilih agen di sebelah kiri untuk mengobrol dengannya.",
-      "noWorkflowsOrScripts": "Belum ada alur kerja atau skrip."
+      "noWorkflowsOrScripts": "Belum ada alur kerja atau skrip.",
+      "appExamples": {
+        "portal": "Portal klien tempat setiap pelanggan melihat pesanannya sendiri",
+        "dashboard": "Dasbor penjualan dengan transaksi bulan ini per tahap",
+        "intake": "Formulir permintaan, dengan papan bagi tim untuk memilah yang masuk",
+        "tracker": "Pelacak inventaris yang menandai barang yang hampir habis",
+        "approvals": "Alur persetujuan pengeluaran dengan peninjau dan komentar"
+      },
+      "appIdeasTitle": "Mulai dari sebuah ide",
+      "appIdeas": {
+        "portal": {
+          "title": "Portal klien",
+          "desc": "Pelanggan hanya melihat catatan mereka sendiri"
+        },
+        "dashboard": {
+          "title": "Dasbor penjualan",
+          "desc": "Transaksi dan angka penting sekilas"
+        },
+        "intake": {
+          "title": "Papan permintaan",
+          "desc": "Kumpulkan permintaan dan pilah"
+        },
+        "tracker": {
+          "title": "Pelacak inventaris",
+          "desc": "Tingkat stok, barang menipis ditandai"
+        }
+      }
     },
     "showMoreConnections": "Tampilkan {count} koneksi lainnya",
     "chooseSignInProvider": "Pilih penyedia untuk melanjutkan",
@@ -5458,7 +5530,8 @@
       "mobileHandoffUnverifiedReturn": "Aplikasi apa pun di perangkat ini dapat mendaftarkan tautan nocodb://. Setujui hanya jika Anda sendiri memulai proses masuk ini dari aplikasi {product}.",
       "continuingWithGoogle": "Melanjutkan dengan Google…",
       "continuingWithApple": "Melanjutkan dengan Apple…",
-      "useAnotherMethod": "Gunakan metode lain"
+      "useAnotherMethod": "Gunakan metode lain",
+      "signingOut": "Mengeluarkan Anda…"
     },
     "useAVault": "Gunakan brankas",
     "useAPlainValue": "Masukkan nilai secara langsung",
@@ -5645,17 +5718,42 @@
       "unpublishedChanges": "Perubahan yang belum diterbitkan",
       "recordCount": "{count} catatan | {count} catatan",
       "appName": "Nama aplikasi",
-      "movedTitle": "Aplikasi kini ada di sini",
-      "movedBody": "Aplikasi AI dan aplikasi klasik (sebelumnya Interfaces) kini berada di satu tempat. Antarmuka Anda yang sudah ada ikut pindah.",
-      "movedBodyClassicOnly": "Interfaces kini menjadi aplikasi klasik dan berada di bawah Apps. Antarmuka Anda yang sudah ada ikut pindah.",
-      "openApps": "Buka Apps",
+      "movedTitle": "Antarmuka kini menjadi Classic Apps",
+      "movedBody": "Antarmuka yang sudah ada berada di sini, di bawah Classic Apps. Di Apps, NocoAI membangun aplikasi dari sebuah prompt.",
+      "movedBodyClassicOnly": "Antarmuka yang sudah ada berada di sini, di bawah Classic Apps.",
+      "openApps": "Buka Classic Apps",
       "wizardConnectSubtitle": "Pilih tabel yang akan dibaca dan ditulis oleh aplikasi ini.",
       "dismiss": "Abaikan",
-      "viewAllApps": "Lihat semua {count} aplikasi | Lihat semua {count} aplikasi",
       "noAppsYet": "Belum ada aplikasi",
       "noAppsYetSubtitle": "Bangun aplikasi di salah satu proyek Anda untuk dipakai team, pelanggan, atau mitra Anda.",
-      "noAppsShared": "Belum ada aplikasi yang dibagikan kepada Anda",
-      "noAppsSharedSubtitle": "Aplikasi yang aksesnya diberikan kepada Anda akan muncul di sini."
+      "classicHomeEmptyTitle": "Bangun aplikasi klasik pertama Anda di {base}",
+      "classicHomeEmptySubtitle": "Ubah tampilan yang sudah ada menjadi pelacak, formulir penerimaan, atau dasbor yang bisa dipakai tim Anda.",
+      "classicHomeAiTitle": "Apa yang tim Anda butuhkan?",
+      "classicHomeAiSubtitle": "Jelaskan sebuah pelacak, formulir, atau dasbor. NocoAI menyusun halaman dari tampilan {base}, dan Anda bisa menyunting semuanya.",
+      "classicExamples": {
+        "deals": "Dasbor transaksi terbuka per tahap, dengan formulir untuk mencatat yang baru",
+        "requests": "Pelacak permintaan dengan formulir penerimaan dan papan berdasarkan status",
+        "expenses": "Halaman untuk meninjau dan menyetujui pengeluaran satu per satu",
+        "tasks": "Ikhtisar tugas minggu ini dan siapa penanggung jawabnya",
+        "hiring": "Formulir lamaran untuk kandidat, dan tabel berisi tahap masing-masing"
+      },
+      "classicHomeOrBuild": "Lebih suka mengaturnya sendiri?",
+      "layoutNoDateField": "{table} tidak punya bidang tanggal untuk dipilih, jadi catatan ditempatkan berdasarkan waktu pembuatannya. Tambahkan bidang Tanggal untuk memilih tanggal mulai dan selesai.",
+      "layoutNoDateFieldAtAll": "{table} tidak punya bidang tanggal, jadi halaman ini belum bisa menempatkan catatan. Tambahkan bidang Tanggal, lalu pilih di halaman ini.",
+      "layoutNoStackField": "{table} tidak punya bidang pilihan tunggal untuk menumpuk. Tambahkan satu untuk mengelompokkan catatan ke dalam kolom.",
+      "layoutNeedsTable": "Tata letak ini menampilkan catatan, dan basis ini belum punya tabel. Tambahkan tabel, atau pilih tata letak yang tidak memerlukan data.",
+      "noTablesHint": "Basis ini belum punya tabel. Tata letak yang menampilkan catatan memerlukannya, jadi tambahkan tabel dulu atau lanjutkan dengan tata letak yang tidak memerlukan data.",
+      "previewByWeek": "{page} per minggu",
+      "previewFileCount": "{count} berkas | {count} berkas",
+      "previewSample": "{count} catatan pertama | {count} catatan pertama",
+      "classicHomeSampleApp": "Permintaan tim",
+      "sidebarStyle": "Gaya bilah sisi",
+      "allIcons": "Semua ikon",
+      "layoutSubtitle": "Pilih bagaimana halaman pertama menampilkan catatan Anda. Anda bisa menambah halaman nanti.",
+      "nextStep": "Berikutnya: {step}",
+      "noIconsMatch": "Tidak ada ikon yang cocok dengan “{query}”",
+      "pageConnectSubtitle": "Pilih tabel yang akan dibaca dan ditulis oleh halaman ini.",
+      "pageLayoutSubtitle": "Pilih bagaimana halaman ini menampilkan catatan Anda."
     },
     "createANewTeam": "Buat team baru",
     "factoryMachineApt": "Sistem (apt)",
@@ -5952,8 +6050,6 @@
     "workflowChangeRunAs": "Ubah jalankan sebagai",
     "workflowServiceAccount": "Akun layanan",
     "wsEmpty": {
-      "title": "Mulai proyek pertama Anda",
-      "subtitle": "Sebuah proyek menyimpan data Anda dan aplikasi yang dibangun di atasnya.",
       "sharedTitle": "Belum ada yang dibagikan dengan Anda",
       "sharedSubtitle": "Proyek dan aplikasi yang mengundang Anda akan muncul di sini."
     },
@@ -7224,7 +7320,11 @@
       "localDev": "Pengembangan lokal",
       "localDevHint": "Jalankan aplikasi di komputer Anda dengan data, tindakan, dan integrasinya di NocoDB.",
       "createDevToken": "Buat token pengembangan",
-      "devTokenHint": "Letakkan ini di berkas .env.local dalam repositori (berkas itu diabaikan git), lalu jalankan pnpm install dan pnpm dev:nocodb. Claude Code dan Cursor mengambil token yang sama melalui .mcp.json, sehingga agen pemrograman Anda dapat meminta tindakan, koneksi, dan tim kepada NocoDB. Token hanya ditampilkan sekali dan kedaluwarsa dalam 30 hari."
+      "devTokenHint": "Letakkan ini di berkas .env.local dalam repositori (berkas itu diabaikan git), lalu jalankan pnpm install dan pnpm dev:nocodb. Claude Code dan Cursor mengambil token yang sama melalui .mcp.json, sehingga agen pemrograman Anda dapat meminta tindakan, koneksi, dan tim kepada NocoDB. Token hanya ditampilkan sekali dan kedaluwarsa dalam 30 hari.",
+      "topbarSynced": "Tersinkron dengan {repo}",
+      "topbarPending": "{repo} punya commit yang menunggu untuk diterapkan",
+      "startConnect": "Hubungkan repo GitHub",
+      "startHint": "Lebih suka editor Anda sendiri?"
     },
     "richTextEditorMode": "Mode editor",
     "saveMine": "Simpan milik saya",
@@ -7365,6 +7465,249 @@
       "noStartDate": "Tidak ada tanggal mulai",
       "noEndDate": "Tidak ada tanggal selesai",
       "noDates": "Tidak ada tanggal"
+    },
+    "fieldEditor": {
+      "saveField": "Simpan bidang",
+      "savingField": "Menyimpan bidang",
+      "emptyValuesAllowed": "Nilai kosong diizinkan",
+      "selectAField": "Pilih bidang",
+      "selectAFormat": "Pilih format",
+      "locale": "Pengaturan lokal",
+      "currency": "Mata uang",
+      "notifyWhenAdded": "Beri tahu pengguna saat ditambahkan",
+      "notifyWhenAddedHelper": "Mengirim email ke pengguna yang punya akses ke basis",
+      "plainTextHelper": "Teks multibaris tanpa format",
+      "richTextHelper": "Tebal, daftar, tautan, dan judul, disimpan sebagai Markdown",
+      "generateWithAi": "Buat dengan AI",
+      "aiNeedsPlainText": "Alihkan editor ke Teks biasa untuk membuat dengan AI",
+      "noIcon": "Tanpa ikon",
+      "buttonStyleSolid": "Padat",
+      "buttonStyleLight": "Terang",
+      "buttonStyleText": "Teks",
+      "rollupField": "Bidang rollup",
+      "lookupField": "Bidang pencarian",
+      "filterRecords": "Saring catatan",
+      "limitRecords": "Batasi catatan",
+      "evaluateRecursivelyHelper": "Untuk tautan \"punya banyak\" yang merujuk ke dirinya sendiri",
+      "selectAFunction": "Pilih fungsi",
+      "manyToMany": "Banyak ke banyak",
+      "oneToMany": "Satu ke banyak",
+      "manyToOne": "Banyak ke satu",
+      "oneToOne": "Satu ke satu",
+      "hasMany": "Punya banyak",
+      "linkedTable": "Tabel tertaut",
+      "selectATable": "Pilih tabel",
+      "selectAView": "Pilih tampilan",
+      "limitChoicesToView": "Batasi pilihan ke satu tampilan",
+      "limitChoicesByFilter": "Batasi pilihan dengan filter",
+      "fieldTypeLocked": "Bidang {type} tidak bisa berganti tipe setelah dibuat. Tambahkan bidang baru sebagai gantinya.",
+      "kanbanFieldTypeLocked": "Bidang ini mengelompokkan tampilan Kanban dan tidak bisa diubah di sini.",
+      "logicalOpSetOnSecondRule": "Atur dan/atau pada aturan kedua. Ini berlaku untuk semua aturan.",
+      "completeRuleFirst": "Selesaikan aturan saat ini dulu.",
+      "linkSetupLocked": "Tidak bisa diubah setelah tautan dibuat. Tambahkan bidang tautan baru sebagai gantinya.",
+      "updateField": "Perbarui bidang",
+      "updatingField": "Memperbarui bidang",
+      "timeZone": "Zona waktu",
+      "viewersLocalTime": "Waktu lokal setiap penonton",
+      "smartTextHelper": "Editor blok dengan gambar dan tabel, dapat dicari dan difilter",
+      "smartText": "Teks pintar",
+      "trackedFields": "Bidang yang dilacak",
+      "trackedFieldsHelper": "Biarkan kosong untuk melacak setiap bidang yang dapat diedit",
+      "sortRecords": "Urutkan catatan",
+      "useDifferentDisplayField": "Gunakan bidang tampilan lain",
+      "urlFormula": "Rumus URL",
+      "systemFieldTypeLocked": "Tipe bidang sistem tidak dapat diubah.",
+      "systemFieldLocked": "Bidang sistem tidak dapat diubah.",
+      "validEmailHelp": "Alamat seperti nama{'@'}contoh.com: satu {'@'}, lalu domain dengan titik. Diperiksa setiap kali nilai ditambahkan atau diedit; nilai yang sudah disimpan tidak diperiksa ulang.",
+      "validUrlHelp": "Alamat web seperti example.com atau https://example.com. Tautan http, https, ftp, file, tel, dan mailto diterima. Diperiksa setiap kali nilai ditambahkan atau diedit; nilai yang sudah disimpan tidak diperiksa ulang.",
+      "validPhoneHelp": "Nomor ponsel dari negara mana pun. Spasi, tanda hubung, titik, dan tanda kurung diabaikan. Diperiksa setiap kali nilai ditambahkan atau diedit; nilai yang sudah disimpan tidak diperiksa ulang."
+    },
+    "appNoAiTitle": "Aplikasi dibangun dengan NocoAI",
+    "appNoAiBody": "NocoAI belum disiapkan di sini, jadi aplikasi ini belum bisa dibangun. Anda tetap bisa membuat aplikasi klasik dari tampilan Anda.",
+    "appNoAiPlanBody": "Obrolan NocoAI tidak termasuk dalam paket Anda saat ini. Tingkatkan paket untuk membangun aplikasi ini, atau buat aplikasi klasik dari tampilan Anda.",
+    "appNoAiClassic": "Buat aplikasi klasik",
+    "allAppSettings": "Semua pengaturan aplikasi",
+    "editAppUrl": "Edit URL aplikasi",
+    "buildStepsLookedAt": "Memeriksa {count} layar di desktop dan ponsel | Memeriksa {count} layar di desktop dan ponsel",
+    "appFirstLook": "Tampilan awal dari pemeriksaan pembangun sendiri. Pratinjau langsung terbuka saat pembangunan selesai.",
+    "appFirstBuildHint": "Pembangunan pertama biasanya memakan waktu 10 sampai 15 menit.",
+    "railClassicApps": "Aplikasi klasik",
+    "holidayDecorations": "Dekorasi hari raya",
+    "hideHolidayDecorations": "Sembunyikan dekorasi hari raya",
+    "showHolidayDecorations": "Tampilkan dekorasi hari raya",
+    "firstRun": {
+      "start": "Ayo mulai",
+      "askAi": "AI apa yang Anda gunakan?",
+      "noAi": "Belum ada",
+      "askRole": "Baik. Jenis pekerjaan apa yang Anda lakukan?",
+      "askRoleNoAi": "Tidak masalah. Jenis pekerjaan apa yang Anda lakukan?",
+      "askGoal": "Apa yang kita kerjakan lebih dulu?",
+      "listening": "Saya mendengarkan.",
+      "confirmGoal": "Haruskah saya membuatnya?",
+      "building": "Segera dikerjakan.",
+      "goHome": "Ke Beranda",
+      "copyFailed": "Itu tidak berhasil.",
+      "copyFailedHint": "Kami tidak dapat menyiapkan {name}. Coba lagi, atau mulai dari kosong dan tambahkan tabel Anda sendiri.",
+      "ready": "Proyek Anda sudah siap.",
+      "speak": "Bicara",
+      "build": "Buat proyek saya",
+      "orStartWith": "Atau mulai dengan salah satu dari ini",
+      "goalPlaceholder": "Ucapkan, atau ketik di sini",
+      "goalPlaceholderNoMic": "Ketik di sini",
+      "connect": "Hubungkan {name}",
+      "roles": {
+        "sales": "Penjualan",
+        "marketing": "Pemasaran",
+        "ops": "Operasional",
+        "eng": "Teknik",
+        "exec": "Kepemimpinan",
+        "support": "Dukungan pelanggan",
+        "finance": "Keuangan",
+        "people": "SDM",
+        "other": "Sesuatu yang lain"
+      },
+      "starters": {
+        "crm": {
+          "name": "CRM",
+          "goal": "Ikuti setiap kesepakatan dari panggilan pertama hingga tanda tangan"
+        },
+        "orders": {
+          "name": "Pesanan dan faktur",
+          "goal": "Lacak setiap pesanan sampai dikirim dan dibayar"
+        },
+        "competitors": {
+          "name": "Pelacak pesaing",
+          "goal": "Bandingkan pesaing dari harga dan fitur"
+        },
+        "content": {
+          "name": "Kalender konten",
+          "goal": "Rencanakan apa yang kami terbitkan, di mana dan kapan"
+        },
+        "events": {
+          "name": "Rencana acara",
+          "goal": "Jalankan acara tepat waktu dan sesuai anggaran"
+        },
+        "inventory": {
+          "name": "Inventaris",
+          "goal": "Ketahui apa yang tersedia dan apa yang harus dipesan ulang"
+        },
+        "assets": {
+          "name": "Daftar aset",
+          "goal": "Ketahui siapa memegang peralatan apa"
+        },
+        "bugs": {
+          "name": "Pelacak bug",
+          "goal": "Catat bug dan lihat siapa memperbaiki apa"
+        },
+        "feedback": {
+          "name": "Masukan pelanggan",
+          "goal": "Kumpulkan masukan dan lihat apa yang paling sering muncul"
+        },
+        "projects": {
+          "name": "Pelacak proyek",
+          "goal": "Lihat setiap proyek, penanggung jawab, dan tenggat"
+        },
+        "goals": {
+          "name": "Sasaran perusahaan",
+          "goal": "Tetapkan sasaran dan periksa kemajuan setiap minggu"
+        },
+        "resources": {
+          "name": "Rencana sumber daya",
+          "goal": "Lihat siapa yang luang dan siapa yang kelebihan beban"
+        },
+        "expenses": {
+          "name": "Pengeluaran",
+          "goal": "Lacak pengeluaran kami dan siapa yang menyetujuinya"
+        },
+        "compliance": {
+          "name": "Kepatuhan",
+          "goal": "Simpan semua audit dan tenggat di satu tempat"
+        },
+        "hiring": {
+          "name": "Perekrutan",
+          "goal": "Pindahkan kandidat dari melamar hingga diterima"
+        },
+        "newhires": {
+          "name": "Daftar periksa karyawan baru",
+          "goal": "Bantu orang baru menyesuaikan diri di bulan pertama"
+        },
+        "directory": {
+          "name": "Direktori karyawan",
+          "goal": "Temukan tim, peran, dan kontak siapa pun"
+        }
+      },
+      "cards": {
+        "sales": {
+          "status": "Proposal terkirim",
+          "event": "Demo dengan Acme",
+          "metric": "Peluang terbuka",
+          "value": "$48,200",
+          "chart": "Saluran penjualan"
+        },
+        "marketing": {
+          "record": "Peluncuran musim semi",
+          "status": "Sedang ditinjau",
+          "event": "Buletin dikirim",
+          "metric": "Pendaftaran baru",
+          "value": "1,284",
+          "chart": "Kampanye"
+        },
+        "ops": {
+          "record": "Lampu meja, hitam",
+          "status": "Stok menipis",
+          "event": "Pengiriman tiba",
+          "metric": "Unit tersedia",
+          "value": "3,410",
+          "chart": "Stok"
+        },
+        "eng": {
+          "record": "Login gagal di Safari",
+          "status": "Sedang berjalan",
+          "event": "Versi 2.4 dirilis",
+          "metric": "Bug terbuka",
+          "value": "17",
+          "chart": "Bug"
+        },
+        "exec": {
+          "record": "Membuka kantor Berlin",
+          "status": "Sesuai rencana",
+          "event": "Rapat dewan direksi",
+          "metric": "Pendapatan",
+          "value": "$1,2 jt",
+          "chart": "Sasaran"
+        },
+        "support": {
+          "record": "Tidak bisa mengatur ulang kata sandi",
+          "status": "Menunggu kami",
+          "event": "Panggilan dengan Priya",
+          "metric": "Tiket terbuka",
+          "value": "23",
+          "chart": "Tiket"
+        },
+        "finance": {
+          "record": "Penerbangan ke Lisbon",
+          "status": "Disetujui",
+          "event": "Penggajian diproses",
+          "metric": "Dibelanjakan bulan ini",
+          "value": "$9,640",
+          "chart": "Pengeluaran"
+        },
+        "people": {
+          "status": "Wawancara",
+          "event": "Hari pertama Tom",
+          "metric": "Lowongan terbuka",
+          "value": "6",
+          "chart": "Perekrutan"
+        },
+        "other": {
+          "record": "Renovasi dapur",
+          "status": "Sesuai rencana",
+          "event": "Kunjungan lokasi",
+          "metric": "Tugas tersisa",
+          "value": "12",
+          "chart": "Proyek"
+        }
+      }
     }
   },
   "activity": {
@@ -7473,7 +7816,7 @@
       "projInfo": "Salin info proyek"
     },
     "sort": "Menyortir",
-    "addSort": "Tambahkan opsi Urutkan",
+    "addSort": "Tambahkan pengurutan",
     "filter": "Saring",
     "filters": "Filter",
     "addFilter": "Tambahkan Filter",
@@ -8250,9 +8593,57 @@
       "hideThinking": "Sembunyikan pemikiran",
       "approveAllTools": "Menyetujui Semua",
       "denyAllTools": "Menyangkal Semua",
-      "pendingApprovalCount": "{count} tindakan memerlukan persetujuan | {count} tindakan memerlukan persetujuan"
+      "pendingApprovalCount": "{count} tindakan memerlukan persetujuan | {count} tindakan memerlukan persetujuan",
+      "allowTool": "Izinkan",
+      "approval": {
+        "approveAll": "Setujui semua {count}",
+        "goesLive": "Mulai aktif",
+        "agentLive": "Berlaku untuk setiap obrolan dan setiap proses mulai sekarang",
+        "agentNew": "Berjalan sendiri setelah dibuat",
+        "gone": "Dihapus selamanya. Tidak bisa dipulihkan dari Sampah.",
+        "access": "Akses",
+        "codingMode": "Bekerja pada repositori GitHub di mesinnya sendiri dan membuka pull request",
+        "counts": {
+          "records": "catatan | catatan",
+          "views": "tampilan | tampilan",
+          "fields": "bidang | bidang",
+          "widgets": "widget | widget",
+          "pages": "halaman | halaman"
+        },
+        "accessKey": {
+          "write_records": "Mengubah catatan",
+          "documents": "Membaca dokumen",
+          "web": "Mencari di web"
+        },
+        "delivery": {
+          "email": "Mengirimkan hasil temuannya ke email Anda",
+          "slack": "Memposting hasil temuannya ke Slack {channel}"
+        },
+        "action": {
+          "deleteTable": "Hapus tabel",
+          "deleteField": "Hapus bidang",
+          "deleteView": "Hapus tampilan",
+          "deleteRecords": "Hapus catatan | Hapus {count} catatan",
+          "deleteDashboard": "Hapus dasbor",
+          "deleteWidget": "Hapus widget",
+          "deleteDocument": "Hapus dokumen",
+          "deleteInterface": "Hapus antarmuka",
+          "deleteInterfacePage": "Hapus halaman",
+          "publishWorkflow": "Terbitkan",
+          "editAgent": "Terapkan perubahan",
+          "buildAgent": "Buat agen"
+        },
+        "heading": {
+          "deleteField": "Hapus bidang",
+          "deleteDashboard": "Hapus dasbor",
+          "deleteDocument": "Hapus dokumen",
+          "deleteInterface": "Hapus antarmuka",
+          "deleteInterfacePage": "Hapus halaman antarmuka",
+          "buildAgent": "Buat {title}"
+        }
+      }
     },
-    "autoNumberFieldInfo": "Secara otomatis menghasilkan angka pertambahan unik untuk setiap catatan. Nilai hanya dapat dibaca dan tidak dapat diedit.",
+    "autoNumberFieldInfo": "Menomori catatan baru secara berurutan. Hanya baca.",
     "selectAttachmentFieldDescription": "Bidang mana yang ingin Anda unggah file-file ini?",
     "noMatchingComments": "Tidak ada komentar yang cocok dengan filter saat ini",
     "documentUpdated": "Dokumen ini telah diperbarui. Muat ulang untuk melihat perubahan terbaru.",
@@ -8393,7 +8784,7 @@
     "noRecordsLinked": "Tidak ada catatan yang terhubung",
     "noLinkedRecords": "Tidak ada catatan terkait",
     "recordsLinked": "catatan terhubung",
-    "acceptOnlyValid": "Terima hanya {type} yang valid",
+    "acceptOnlyValid": "Hanya {type} yang valid",
     "apiTokenCreate": "Buat token API pribadi untuk digunakan dalam otomatisasi atau aplikasi eksternal.",
     "selectFieldToSort": "Pilih Kolom untuk Mengurutkan",
     "selectFieldToGroup": "Pilih Bidang untuk Dikelompokkan",
@@ -8482,7 +8873,7 @@
       "convertLinkV1Description": "Data Anda tidak akan terpengaruh. Bidang ini akan terus menampilkan catatan yang ditautkan setelah peningkatan.",
       "convertLinkV2Warning": "Perubahan ini tidak dapat dibatalkan. {learnMore}",
       "convertLinkV2Success": "Bidang tautan berhasil ditingkatkan",
-      "upgradeLinkFieldAvailable": "Versi yang lebih baru dari bidang tautan ini tersedia.",
+      "upgradeLinkFieldAvailable": "Tersedia versi yang lebih baru.",
       "noTemplates": "Belum ada templat",
       "noTemplatesDesc": "Membuat templat untuk menambahkan catatan dengan cepat dengan nilai yang telah diisi sebelumnya",
       "uploadingFiles": "Mengunggah file {count} ... | Mengunggah file {count}...",
@@ -8795,10 +9186,9 @@
       "interfacePageNotShareableShort": "Hanya halaman tabel dan dasbor yang dapat dibagikan secara publik",
       "interfaceHeroTitle": "Visualisasikan dan tindak lanjuti data Anda",
       "interfaceHeroSubtitle": "Bangun antarmuka yang mudah digunakan yang membuat alur kerja rumit sekalipun menjadi sederhana. Untuk semua orang di tim Anda.",
-      "interfaceNameSubtitle": "Aplikasi dibuat untuk dibagikan, jadi pilih nama yang mudah dirujuk oleh team Anda.",
+      "interfaceNameSubtitle": "Tim Anda melihatnya di bilah sisi aplikasi dan di tautan yang dibagikan. Anda bisa mengubahnya nanti.",
       "interfaceLayoutSubtitle": "Tata letak adalah cara mudah untuk memulai karena memandu desain dan alur kerja Anda. Tata letak dipilih sekali, di awal alur kerja Anda.",
       "interfaceConnectTableSubtitle": "Pilih tabel yang akan dibaca dan ditulis oleh aplikasi ini.",
-      "interfaceIdentityPreviewHint": "Diperbarui secara langsung saat Anda mengetik dan memilih",
       "interfaceConnectMoreTablesLater": "Anda dapat menghubungkan lebih banyak tabel ke aplikasi ini nanti.",
       "interfaceCreateDiscard": "Menutup akan membuang aplikasi yang sedang Anda siapkan.",
       "interfaceChangeSourceWarning": "Filter, pengurutan, pemilihan bidang, dan pengaturan lain yang terikat bidang di halaman ini merujuk ke tabel saat ini dan akan dihapus.",
@@ -9770,7 +10160,18 @@
     "skillPreviewUnavailable": "Tidak dapat memuat SKILL.md dari keahlian ini.",
     "skillWebsiteInstallSoon": "Keahlian ini diterbitkan di situs webnya sendiri. Pemasangan dari situs web segera hadir; keahlian di GitHub sudah dapat dipasang hari ini.",
     "invalidColumnSourceRemoved": "Sebuah bidang yang menjadi acuan bidang ini telah dihapus atau diubah. Edit bidang ini untuk memperbaikinya, atau hapus bidang ini.",
-    "workspaceSkillsEmpty": "Belum ada keahlian yang dipasang untuk ruang kerja ini."
+    "workspaceSkillsEmpty": "Belum ada keahlian yang dipasang untuk ruang kerja ini.",
+    "acceptOnlyValidEmail": "Hanya email yang valid",
+    "acceptOnlyValidURL": "Hanya URL yang valid",
+    "acceptOnlyValidPhoneNumber": "Hanya nomor telepon yang valid",
+    "agentFiles": {
+      "typeNotAllowed": "{names}: lampirkan berkas PDF, Word, Excel, CSV, teks, atau gambar.",
+      "tooLarge": "{names}: setiap berkas boleh sampai {size} MB.",
+      "tooMany": "Sebuah agen dapat memiliki hingga {max} berkas."
+    },
+    "appGithubInstallUnavailable": "Sinkronisasi {provider} belum disiapkan di server ini. Diperlukan instalasi App {provider}, dan tidak ada yang dikonfigurasi di sini.",
+    "agentCodeSubtitle": "Di mana agen ini bekerja dan bagaimana ia menyerahkan hasilnya kepada Anda.",
+    "agentMachinesSubtitle": "Setiap proses dimulai pada salinan mesin yang baru, sehingga proses tidak pernah saling mengganggu. Proses baru memakai mesin bawaan."
   },
   "trash": {
     "restore": "Mengembalikan",

@@ -89,7 +89,7 @@ const detailsBody = computed(() => {
         <img :src="getExtensionAssetsUrl(activeExtension.iconUrl)" alt="icon" class="h-[50px] w-[50px] object-contain" />
         <div class="flex-1 flex flex-col">
           <div class="flex items-center gap-2">
-            <div class="font-semibold text-xl truncate">{{ activeExtension.title }}</div>
+            <div class="text-subHeading2 truncate text-nc-content-gray-emphasis">{{ activeExtension.title }}</div>
             <NcBadgeBeta v-if="activeExtension.showAsBeta" />
           </div>
           <div class="text-small leading-[18px] text-nc-content-gray-muted truncate">{{ activeExtension.subTitle }}</div>
@@ -100,8 +100,8 @@ const detailsBody = computed(() => {
               {{ $t('tooltip.youDoNotHaveSufficientPermissionToAddExtension') }}
             </template>
             <NcButton size="small" class="w-full" :disabled="!extensionAccess.create" @click="onAddExtension(activeExtension)">
-              <div class="flex items-center justify-center gap-1 -ml-3px">
-                <GeneralIcon icon="plus" /> {{ $t('general.add') }} {{ $t('general.extension') }}
+              <div class="flex items-center justify-center gap-1 -ml-[3px]">
+                <GeneralIcon icon="plus" /> {{ $t('general.add') }} {{ toMidSentence($t('general.extension')) }}
               </div>
             </NcButton>
           </NcTooltip>
@@ -155,7 +155,7 @@ const detailsBody = computed(() => {
                 :href="activeExtension.publisher.url"
                 target="_blank"
                 rel="noopener noreferrer"
-                class="!no-underline !hover:underline"
+                class="!no-underline hover:!underline"
               >
                 {{ $t('labels.publisherWebsite') }}
               </a>
@@ -165,7 +165,7 @@ const detailsBody = computed(() => {
                   :href="`mailto:${activeExtension.publisher.email}`"
                   target="_blank"
                   rel="noopener noreferrer"
-                  class="!no-underline !hover:underline"
+                  class="!no-underline hover:!underline"
                 >
                   {{ $t('labels.publisherContact') }}
                 </a>
@@ -185,7 +185,7 @@ const detailsBody = computed(() => {
                     :href="doc.href"
                     target="_blank"
                     rel="noopener noreferrer"
-                    class="!text-nc-content-gray-subtle text-sm !no-underline !hover:underline"
+                    class="!text-nc-content-gray-subtle text-sm !no-underline hover:!underline"
                   >
                     {{ doc.title }}
                   </a>
@@ -218,7 +218,7 @@ const detailsBody = computed(() => {
       @apply text-sm font-semibold text-nc-content-gray;
     }
     .extension-details-right-subtitle {
-      @apply text-sm font-weight-500 text-nc-content-gray-subtle2;
+      @apply text-sm font-normal text-nc-content-gray-subtle2;
     }
   }
 }
@@ -234,7 +234,7 @@ const detailsBody = computed(() => {
     @apply max-w-[768px] mx-auto;
 
     p {
-      @apply !m-0 !leading-5 text-nc-content-gray;
+      @apply !m-0 !leading-5 !text-nc-content-gray;
     }
 
     ul {
@@ -260,7 +260,7 @@ const detailsBody = computed(() => {
     pre {
       @apply overflow-auto mt-3 bg-nc-bg-gray-light;
 
-      border-color: #d0d5dd;
+      border-color: var(--nc-border-gray-dark);
       border: 1px;
       color: var(--nc-content-gray-extreme);
       font-family: 'JetBrainsMono', monospace;
@@ -281,9 +281,9 @@ const detailsBody = computed(() => {
     }
 
     blockquote {
-      border-left: 3px solid #d0d5dd;
+      border-left: 3px solid var(--nc-border-gray-dark);
       padding: 0 1em;
-      color: #666;
+      color: var(--nc-content-gray-subtle2);
       margin: 1em 0;
       font-style: italic;
     }
@@ -295,7 +295,7 @@ const detailsBody = computed(() => {
 
     h1 {
       @apply text-nc-content-gray;
-      font-weight: 700;
+      font-weight: 600;
       font-size: 1.85rem;
       margin-bottom: 0.1rem;
       line-height: 36px;
@@ -303,7 +303,7 @@ const detailsBody = computed(() => {
 
     h2 {
       @apply text-nc-content-gray;
-      font-weight: 600;
+      font-weight: 500;
       font-size: 1.55rem;
       margin-bottom: 0.1em;
       line-height: 30px;
@@ -311,7 +311,7 @@ const detailsBody = computed(() => {
 
     h3 {
       @apply text-nc-content-gray;
-      font-weight: 600;
+      font-weight: 500;
       font-size: 1.15rem;
       margin-bottom: 0.1em;
       line-height: 24px;

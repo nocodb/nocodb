@@ -95,6 +95,8 @@ const maxVisibleDays = computed(() => {
 
 const { locale } = useI18n()
 
+const { inlineOffset } = useCalendarInlineOffset()
+
 const days = computed(() => {
   // Mon-Fri when weekends are hidden, regardless of the first day of the week
   if (maxVisibleDays.value === 5) return getCalendarWeekdayLabels(locale.value).slice(0, 5)
@@ -429,7 +431,7 @@ const recordsToDisplay = computed<{
         const isRecordDraggingOrResizeState = id === draggingId.value || id === resizeRecord.value?.rowMeta.id
 
         const style: Partial<CSSStyleDeclaration> = {
-          left: `${columnOffset(dayIndex)}px`,
+          insetInlineStart: `${columnOffset(dayIndex)}px`,
           width: `${columnWidth(dayIndex)}px`,
           top: isRecordDraggingOrResizeState
             ? `${weekIndex * perHeight}px`
@@ -499,7 +501,8 @@ const recordsToDisplay = computed<{
           const recordStart = currentWeekStart.isBefore(startDate) ? startDate : currentWeekStart
           const recordEnd = currentWeekEnd.isAfter(endDate) ? endDate : currentWeekEnd
 
-          if (maxVisibleDays.value === 5 && [0, 6].includes(startDate.day())) {
+          // This week's slice starts on a hidden weekend day: skip only this week.
+          if (maxVisibleDays.value === 5 && [0, 6].includes(recordStart.day())) {
             currentWeekStart = timezoneDayjs.timezonize(currentWeekStart.add(1, 'week'))
             continue
           }
@@ -543,7 +546,7 @@ const recordsToDisplay = computed<{
           const isRecordDraggingOrResizeState = id === draggingId.value || id === resizeRecord.value?.rowMeta.id
 
           const style: Partial<CSSStyleDeclaration> = {
-            left: `${columnOffset(startDayIndex) - 0.5}px`,
+            insetInlineStart: `${columnOffset(startDayIndex) - 0.5}px`,
             width: `${columnOffset(endDayIndex) + columnWidth(endDayIndex) - columnOffset(startDayIndex)}px`,
             top: isRecordDraggingOrResizeState
               ? `${weekIndex * perHeight + perRecordHeight}px`
@@ -733,9 +736,10 @@ const dragOffset = ref<{
 }>({ x: null, y: null })
 
 const calculateNewRow = (event: MouseEvent, updateSideBar?: boolean, skipChangeCheck?: boolean) => {
-  const { top, height, width, left } = calendarGridContainer.value.getBoundingClientRect()
+  const rect = calendarGridContainer.value.getBoundingClientRect()
+  const { top, height, width } = rect
 
-  let relativeX = event.clientX - left
+  let relativeX = inlineOffset(event.clientX, rect)
 
   if (dragOffset.value.x) {
     relativeX -= dragOffset.value.x
@@ -832,10 +836,11 @@ const useDebouncedRowUpdate = useDebounceFn((row: Row, updateProperty: string[],
 const onResize = (event: MouseEvent) => {
   if (!canEditCalendarData.value || !resizeRecord.value) return
 
-  const { top, height, width, left } = calendarGridContainer.value.getBoundingClientRect()
+  const rect = calendarGridContainer.value.getBoundingClientRect()
+  const { top, height, width } = rect
 
   const relativeY = event.clientY - top - window.scrollY
-  const percentX = (event.clientX - left - window.scrollX) / width
+  const percentX = inlineOffset(event.clientX, rect) / width
 
   const ogEndDate = resizeRecord.value.row[resizeRecord.value.rowMeta!.range!.fk_to_col!.title!]
   const ogStartDate = resizeRecord.value.row[resizeRecord.value.rowMeta!.range!.fk_from_col!.title!]
@@ -982,7 +987,7 @@ const dragStart = (event: MouseEvent, record: Row) => {
       dragRecord.value = record
 
       dragOffset.value = {
-        x: dragRecord.value?.rowMeta.maxSpanning > 1 ? event.clientX - target.getBoundingClientRect().left : 0,
+        x: dragRecord.value?.rowMeta.maxSpanning > 1 ? inlineOffset(event.clientX, target.getBoundingClientRect()) : 0,
         y: event.clientY,
       }
 
@@ -1164,7 +1169,7 @@ const addRecordWithRange = (range: any, date: dayjs.Dayjs) => {
       <div
         v-for="(day, index) in days"
         :key="index"
-        class="nc-calendar-weekday-label truncate text-center bg-nc-bg-gray-extralight py-1 border-r-1 last:border-r-0 border-nc-border-gray-light font-semibold leading-4 uppercase text-[10px] text-nc-content-gray-muted"
+        class="nc-calendar-weekday-label truncate text-center bg-nc-bg-gray-extralight py-1 border-r-1 last:border-r-0 border-nc-border-gray-light font-semibold leading-4 uppercase text-[11px] text-nc-content-gray-muted"
       >
         {{ day }}
       </div>
@@ -1184,11 +1189,11 @@ const addRecordWithRange = (range: any, date: dayjs.Dayjs) => {
             :class="{
               'selected-date': isDateSelected(day.date) || (focusedDate && day.date.isSame(focusedDate, 'day')),
               '!text-nc-content-gray-disabled': !day.isInPagedMonth,
-              '!bg-nc-bg-gray-extralight !hover:bg-nc-bg-gray-light !border-nc-border-gray-medium': day.isWeekend,
+              '!bg-nc-bg-gray-extralight hover:!bg-nc-bg-gray-light !border-nc-border-gray-medium': day.isWeekend,
               '!border-r-nc-border-gray-medium': week.days[i + 1]?.isWeekend,
               'border-t-1': week.weekIndex === 0,
             }"
-            class="text-right relative group last:border-r-0 bg-nc-bg-default transition text-sm h-full border-r-1 border-b-1 border-nc-border-gray-light font-medium hover:bg-nc-bg-gray-extralight text-nc-content-gray-default bg-nc-bg-default"
+            class="text-right relative group last:border-r-0 bg-nc-bg-default transition text-sm h-full border-r-1 border-b-1 border-nc-border-gray-light font-medium hover:bg-nc-bg-gray-extralight text-nc-content-gray bg-nc-bg-default"
             data-testid="nc-calendar-month-day"
             @click="isPhoneMonth ? viewMore(day.date) : selectDate(day.date)"
             @dblclick="!isPhoneMonth && addRecord(day.date)"
@@ -1219,7 +1224,7 @@ const addRecordWithRange = (range: any, date: dayjs.Dayjs) => {
                     '!block': isDateSelected(day.date),
                     '!hidden': !isDateSelected(day.date),
                   }"
-                  class="!group-hover:block !w-6 !h-6 !rounded nc-calendar-add-record-btn"
+                  class="group-hover:!block !w-6 !h-6 !rounded nc-calendar-add-record-btn"
                   size="xsmall"
                   type="text"
                   :aria-label="$t('activity.newRecord')"
@@ -1227,14 +1232,14 @@ const addRecordWithRange = (range: any, date: dayjs.Dayjs) => {
                   <component :is="iconMap.plus" class="h-4 w-4" />
                 </NcButton>
                 <template #overlay>
-                  <NcMenu class="w-64">
+                  <NcMenu variant="small" class="w-64">
                     <div class="px-3 py-1.5 text-captionSm text-nc-content-gray-muted">
                       {{ $t('labels.selectDateFieldToAdd') }}
                     </div>
                     <NcMenuItem
                       v-for="(range, index) in calendarRange"
                       :key="index"
-                      class="text-nc-content-gray-default font-semibold text-sm"
+                      class="text-nc-content-gray font-semibold text-sm"
                       @click="addRecordWithRange(range, day.date)"
                     >
                       <div class="flex items-center gap-2">
@@ -1266,7 +1271,7 @@ const addRecordWithRange = (range: any, date: dayjs.Dayjs) => {
                       '!block': isDateSelected(day.date),
                       '!hidden': !isDateSelected(day.date),
                     }"
-                    class="!group-hover:block !w-6 !h-6 !rounded nc-calendar-add-record-btn"
+                    class="group-hover:!block !w-6 !h-6 !rounded nc-calendar-add-record-btn"
                     size="xsmall"
                     type="text"
                     :aria-label="$t('activity.newRecord')"
@@ -1281,7 +1286,7 @@ const addRecordWithRange = (range: any, date: dayjs.Dayjs) => {
                 :class="{
                   'bg-nc-bg-brand text-nc-content-brand !font-bold': day.isToday,
                 }"
-                class="nc-calendar-day-label px-1.3 py-1 text-[13px] leading-3 font-medium rounded-lg"
+                class="nc-calendar-day-label px-[5.2px] py-1 text-[13px] leading-3 font-medium rounded-lg"
               >
                 {{ day.dayNumber }}
               </span>
@@ -1294,7 +1299,7 @@ const addRecordWithRange = (range: any, date: dayjs.Dayjs) => {
                 :class="{
                   'bg-nc-bg-brand text-nc-content-brand !font-bold': day.isToday,
                 }"
-                class="nc-calendar-day-label px-1.3 py-1 text-[13px] leading-3 font-medium rounded-lg"
+                class="nc-calendar-day-label px-[5.2px] py-1 text-[13px] leading-3 font-medium rounded-lg"
               >
                 {{ day.dayNumber }}
               </span>
@@ -1488,6 +1493,10 @@ const addRecordWithRange = (range: any, date: dayjs.Dayjs) => {
     background: var(--nc-bg-brand) !important;
     color: var(--nc-content-brand) !important;
   }
+
+  &:focus-visible {
+    @apply !shadow-focus;
+  }
 }
 
 .nc-cal-jump-target {
@@ -1507,7 +1516,7 @@ const addRecordWithRange = (range: any, date: dayjs.Dayjs) => {
 }
 
 .selected-date {
-  @apply relative !bg-nc-bg-brand;
+  @apply !relative !bg-nc-bg-brand;
 
   &:first-of-type::after {
     @apply left-0.5 w-[calc(100%_-_2px)];

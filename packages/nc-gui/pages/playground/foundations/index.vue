@@ -26,7 +26,7 @@ const sections = [
     <PgSection
       id="palette"
       title="Palette ramps"
-      source="assets/css/variables.css"
+      source="nc-ui/src/nc/styles/variables.css"
       description="Reference colours. Dark mode inverts each ramp, so low stops stay the subtle tints in both themes."
     >
       <Palette />
@@ -44,7 +44,7 @@ const sections = [
     <PgSection
       id="typography"
       title="Typography"
-      source="assets/nc-typography-preset.ts"
+      source="nc-ui/src/nc/styles/theme.css → @utility text-*"
       description="Figma-aligned text utilities. Each one sets the weight too, so never add font-medium or similar on top."
     >
       <Typography />
@@ -58,7 +58,7 @@ const sections = [
       <Effects kind="surfaces" />
     </PgSection>
 
-    <PgSection id="shadows" title="Shadows" source="uno.config.ts → theme.boxShadow">
+    <PgSection id="shadows" title="Shadows" source="nc-ui/src/nc/styles/theme.css → --shadow-*">
       <Effects kind="shadows" />
     </PgSection>
 

@@ -31,6 +31,9 @@ export const useNocoAi = createSharedComposable(() => {
 
   const isNocoAiAvailable = computed(() => aiIntegrations.value.some((integration) => integration.id?.startsWith('global_')))
 
+  /** Set once the workspace read has brought the AI integrations; until then `isNocoAiAvailable` isn't known. */
+  const isAiIntegrationsLoaded = ref(false)
+
   const isAiIntegrationAvailableInList = (integrationId?: string) => {
     if (!aiIntegrationAvailable.value) return false
 
@@ -544,6 +547,7 @@ export const useNocoAi = createSharedComposable(() => {
   return {
     aiIntegrationAvailable,
     isNocoAiAvailable,
+    isAiIntegrationsLoaded,
     isAiIntegrationAvailableInList,
     aiLoading,
     aiError,

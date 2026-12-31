@@ -31,8 +31,8 @@ const swatchStyleOptions = [
 
 <template>
   <div class="grid grid-cols-2 gap-3">
-    <a-form-item :label="$t('labels.displayFormat')">
-      <a-select
+    <NcFormItem :label="$t('labels.displayFormat')">
+      <NcSelectBase
         v-model:value="vModel.meta.displayFormat"
         class="w-full"
         dropdown-class-name="nc-dropdown-colour-display-format nc-field-editor-menu"
@@ -41,7 +41,7 @@ const swatchStyleOptions = [
           <GeneralIcon icon="arrowDown" class="text-nc-content-gray-subtle" />
         </template>
 
-        <a-select-option v-for="option of displayFormatOptions" :key="option.value" :value="option.value">
+        <NcSelectOption v-for="option of displayFormatOptions" :key="option.value" :value="option.value">
           <div class="flex gap-2 w-full justify-between items-center">
             {{ option.label }}
             <component
@@ -51,12 +51,12 @@ const swatchStyleOptions = [
               class="text-nc-content-brand w-4 h-4"
             />
           </div>
-        </a-select-option>
-      </a-select>
-    </a-form-item>
+        </NcSelectOption>
+      </NcSelectBase>
+    </NcFormItem>
 
-    <a-form-item :label="$t('labels.swatchStyle')">
-      <a-select
+    <NcFormItem :label="$t('labels.swatchStyle')">
+      <NcSelectBase
         v-model:value="vModel.meta.swatchStyle"
         class="w-full"
         dropdown-class-name="nc-dropdown-colour-swatch-style nc-field-editor-menu"
@@ -65,7 +65,7 @@ const swatchStyleOptions = [
           <GeneralIcon icon="arrowDown" class="text-nc-content-gray-subtle" />
         </template>
 
-        <a-select-option v-for="option of swatchStyleOptions" :key="option.value" :value="option.value">
+        <NcSelectOption v-for="option of swatchStyleOptions" :key="option.value" :value="option.value">
           <div class="flex gap-2 w-full justify-between items-center">
             {{ option.label }}
             <component
@@ -75,8 +75,8 @@ const swatchStyleOptions = [
               class="text-nc-content-brand w-4 h-4"
             />
           </div>
-        </a-select-option>
-      </a-select>
-    </a-form-item>
+        </NcSelectOption>
+      </NcSelectBase>
+    </NcFormItem>
   </div>
 </template>

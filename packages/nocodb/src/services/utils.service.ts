@@ -5,6 +5,7 @@ import { compareVersions, validate } from 'compare-versions';
 import { getCircularReplacer, OperationSource, ViewTypes } from 'nocodb-sdk';
 import { ConfigService } from '@nestjs/config';
 import dayjs from 'dayjs';
+import { nanoid } from 'nanoid';
 import type { IncomingHttpHeaders } from 'http';
 import type { ErrorReportReqType } from 'nocodb-sdk';
 import type { AppConfig, NcRequest } from '~/interface/config';
@@ -22,10 +23,12 @@ import { NcError } from '~/helpers/catchError';
 import { getInstanceCurrencyDefault } from '~/helpers/instanceCurrencyDefault';
 import { checkReadiness } from '~/helpers/healthCheck';
 import { fetchForDataImport } from '~/helpers/dataImportFetch';
+import { emitAbuseSignal } from '~/helpers/abuseSignals';
 import { reportInternalUrlLiteral } from '~/helpers/ssrfSignals';
 import { Base, User } from '~/models';
 import Noco from '~/Noco';
 import { isCloud, isEE, isOnPrem, T } from '~/utils';
+import { elevenLabsApiKey, elevenLabsApiUrl } from '~/utils/envs';
 import getInstance from '~/utils/getInstance';
 import { CacheScope, MetaTable, RootScopes } from '~/utils/globals';
 import { jdbcToXcConfig } from '~/utils/nc-config/helpers';
@@ -42,11 +45,17 @@ import {
 } from '~/utils/nc-config';
 import NocoCache from '~/cache/NocoCache';
 import { isGlobalSearchEnabled } from '~/db/search/searchIndexMeta';
+import { isRealtimeEnabled } from '~/helpers/collabFlags';
 
 const versionCache = {
   releaseVersion: null,
   lastFetched: null,
 };
+
+const VOICE_SESSION_MAX_SECONDS = 300;
+
+/** Shorter than the 5 s the browser waits, so it gets our error and not its own timeout. */
+const VOICE_TOKEN_TIMEOUT_MS = 4000;
 
 const defaultConnectionConfig: any = {
   // https://github.com/knex/knex/issues/97
@@ -433,6 +442,7 @@ export class UtilsService {
       sentryEnvironment: process.env.NC_SENTRY_ENVIRONMENT || null,
       auditEnabled: process.env.NC_DISABLE_AUDIT !== 'true',
       undoRedoEnabled: !NC_DISABLE_UNDO_REDO,
+      realtimeEnabled: isRealtimeEnabled(),
       ncSiteUrl: (param.req as any).ncSiteUrl,
       ee: Noco.isEE(),
       ncAttachmentFieldSize: NC_ATTACHMENT_FIELD_SIZE,
@@ -467,25 +477,23 @@ export class UtilsService {
       disableSupportChat: NC_DISABLE_SUPPORT_CHAT,
       disableGroupByAggregation: NC_DISABLE_GROUP_BY_AGG,
       /**
-       * Allow disabling onboarding flow based on env variable or development mode
+       * Onboarding is on unless the env variable turns it off, in every environment but `test`
        *
        * TODO: @rameshmane7218 remove test env once we enable onboarding flow in playwright
        */
       disableOnboardingFlow:
         process.env.NC_DISABLE_ONBOARDING_FLOW === 'true' ||
-        process.env.NODE_ENV === 'development' ||
         process.env.NODE_ENV === 'test',
       /**
        * Kill switch for in-app product tours.
        *
        * Hard-disabled under `test` so tour overlays can never intercept clicks
-       * in the Playwright suite. Unlike `disableOnboardingFlow` this stays
-       * ENABLED in `development` — engineers need to see tours while authoring
-       * them.
+       * in the Playwright suite.
        */
       disableTours:
         process.env.NC_DISABLE_TOURS === 'true' ||
         process.env.NODE_ENV === 'test',
+      voiceInputEnabled: !!elevenLabsApiKey,
       ...(isEE === false
         ? {
             defaultWorkspaceId: Noco.ncDefaultWorkspaceId || null,
@@ -494,6 +502,62 @@ export class UtilsService {
     };
 
     return result;
+  }
+
+  /** A URL that lets one browser stream speech to ElevenLabs without seeing our key. */
+  async voiceSession() {
+    if (!elevenLabsApiKey) {
+      NcError.get().badRequest('Voice input is not set up');
+    }
+
+    try {
+      const { data } = await axios.post<{ token?: string }>(
+        new URL(
+          '/v1/single-use-token/realtime_scribe',
+          elevenLabsApiUrl,
+        ).toString(),
+        null,
+        {
+          params: { max_session_duration_seconds: VOICE_SESSION_MAX_SECONDS },
+          headers: { 'xi-api-key': elevenLabsApiKey },
+          timeout: VOICE_TOKEN_TIMEOUT_MS,
+        },
+      );
+      if (!data?.token) throw new Error('The response has no token');
+
+      emitAbuseSignal({ kind: 'voice.session', target: nanoid() });
+
+      const url = new URL('/v1/speech-to-text/realtime', elevenLabsApiUrl);
+      url.protocol = url.protocol === 'http:' ? 'ws:' : 'wss:';
+      url.search = new URLSearchParams({
+        model_id: 'scribe_v3_live',
+        audio_format: 'pcm_16000',
+        commit_strategy: 'vad',
+        token: data.token,
+      }).toString();
+
+      return { url: url.toString() };
+    } catch (e) {
+      const status = e?.response?.status;
+      // Message only: the error object carries the key in its request headers.
+      const reason = `ElevenLabs voice session failed: ${e?.message}`;
+
+      if (status === 429) {
+        this.logger.warn(reason);
+        NcError.get().integrationRequestFailed(
+          'Voice input is busy right now. Try again in a moment.',
+        );
+      }
+
+      this.logger.error(
+        [401, 403].includes(status)
+          ? `${reason}. Check NC_ELEVENLABS_API_KEY and its account.`
+          : reason,
+      );
+      NcError.get().integrationRequestFailed(
+        'Voice input is unavailable right now',
+      );
+    }
   }
 
   async reportErrors(param: { body: ErrorReportReqType; req: NcRequest }) {

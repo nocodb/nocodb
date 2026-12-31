@@ -90,7 +90,7 @@ const resetError = () => {
       <div class="flex flex-col gap-6 w-150 max-w-full mx-auto">
         <div class="mt-5 flex flex-col border-1 rounded-2xl border-nc-border-gray-medium p-6 gap-y-2">
           <div class="relative flex flex-col justify-start gap-2 w-full">
-            <a-form
+            <NcForm
               ref="formValidator"
               data-testid="nc-user-settings-form"
               layout="vertical"
@@ -108,45 +108,45 @@ const resetError = () => {
                 </div>
               </Transition>
 
-              <a-form-item
+              <NcFormItem
                 :label="$t('placeholder.password.current')"
                 data-rec="true"
                 name="currentPassword"
                 :rules="formRules.currentPassword"
               >
-                <a-input-password
+                <NcInputPassword
                   v-model:value="form.currentPassword"
                   data-testid="nc-user-settings-form__current-password"
                   class="password"
                   :placeholder="$t('placeholder.password.current')"
                   @focus="resetError"
                 />
-              </a-form-item>
+              </NcFormItem>
 
-              <a-form-item :label="$t('placeholder.password.new')" data-rec="true" name="password" :rules="formRules.password">
-                <a-input-password
+              <NcFormItem :label="$t('placeholder.password.new')" data-rec="true" name="password" :rules="formRules.password">
+                <NcInputPassword
                   v-model:value="form.password"
                   data-testid="nc-user-settings-form__new-password"
                   class="password"
                   :placeholder="$t('placeholder.password.new')"
                   @focus="resetError"
                 />
-              </a-form-item>
+              </NcFormItem>
 
-              <a-form-item
+              <NcFormItem
                 :label="$t('placeholder.password.confirm')"
                 data-rec="true"
                 name="passwordRepeat"
                 :rules="formRules.passwordRepeat"
               >
-                <a-input-password
+                <NcInputPassword
                   v-model:value="form.passwordRepeat"
                   data-testid="nc-user-settings-form__new-password-repeat"
                   class="password"
                   :placeholder="$t('placeholder.password.confirm')"
                   @focus="resetError"
                 />
-              </a-form-item>
+              </NcFormItem>
 
               <div class="text-nc-content-gray-muted text-small" data-rec="true">
                 {{ $t('msg.info.passwordChangeSignsOut') }}
@@ -173,7 +173,7 @@ const resetError = () => {
                   </div>
                 </NcButton>
               </div>
-            </a-form>
+            </NcForm>
           </div>
         </div>
       </div>
@@ -187,7 +187,7 @@ const resetError = () => {
 
   .ant-input-affix-wrapper,
   .ant-input {
-    @apply !appearance-none rounded-lg;
+    @apply !appearance-none !rounded-lg;
   }
 
   .ant-input-affix-wrapper {
@@ -201,7 +201,7 @@ const resetError = () => {
   }
 
   :deep(.ant-form-item-label > label) {
-    @apply !text-sm font-default mb-2 text-nc-content-gray-subtle flex;
+    @apply !text-sm font-normal mb-2 text-nc-content-gray-subtle flex;
 
     &.ant-form-item-required:not(.ant-form-item-required-mark-optional)::before {
       @apply content-[''] m-0;
@@ -221,7 +221,7 @@ const resetError = () => {
   }
 
   :deep(.ant-form-item-explain) {
-    @apply !text-[10px] leading-normal;
+    @apply !text-[11px] !leading-normal;
 
     & > div:first-child {
       @apply mt-0.5;

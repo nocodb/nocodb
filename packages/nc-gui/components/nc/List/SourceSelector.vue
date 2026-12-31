@@ -106,7 +106,7 @@ defineExpose({
 </script>
 
 <template>
-  <a-form-item
+  <NcFormItem
     v-if="selectedSource"
     name="sourceId"
     class="!mb-0 nc-source-selector"
@@ -129,8 +129,8 @@ defineExpose({
 
         <GeneralIcon
           v-if="isSourceChangeable"
-          icon="ncChevronDown"
-          class="flex-none h-4 w-4 transition-transform opacity-70"
+          icon="arrowDown"
+          class="nc-select-arrow transition-transform"
           :class="{ 'transform rotate-180': isOpenSourceSelectDropdown }"
         />
       </div>
@@ -148,5 +148,5 @@ defineExpose({
         </NcList>
       </template>
     </NcListDropdown>
-  </a-form-item>
+  </NcFormItem>
 </template>

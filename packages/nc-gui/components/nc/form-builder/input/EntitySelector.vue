@@ -156,7 +156,7 @@ watch(currentModeIndex, () => {
       <div class="nc-entity-selector-input-container">
         <!-- List mode (dropdown) -->
         <template v-if="currentMode?.type === 'list'">
-          <a-select
+          <NcSelectBase
             :value="vModel"
             :options="listOptions"
             :disabled="disabled"
@@ -170,9 +170,9 @@ watch(currentModeIndex, () => {
             @search="handleSearch"
           >
             <template #suffixIcon>
-              <GeneralIcon icon="ncChevronDown" class="text-nc-content-gray-muted" />
+              <GeneralIcon icon="arrowDown" class="text-nc-content-gray-muted" />
             </template>
-          </a-select>
+          </NcSelectBase>
         </template>
 
         <!-- Manual mode (WorkflowInput) -->

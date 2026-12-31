@@ -325,11 +325,11 @@ const tabIndex = computed(() => {
     >
       <div class="flex items-center gap-x-1">
         <div class="!py-0.5 bg-nc-bg-default rounded-md !z-10 flex-1">
-          <a-input
+          <NcInput
             ref="inputRef"
             v-model:value="href"
             :tabindex="tabIndex"
-            class="nc-text-area-rich-link-option-input flex-1 !mx-0.5 !px-1.5 !py-0.5 !rounded-md z-10"
+            class="nc-text-area-rich-link-option-input flex-1 !mx-0.5 !px-1.5 !py-0.5 z-10"
             :bordered="false"
             :placeholder="$t('placeholder.enterALink')"
             @change="onChange"
@@ -357,7 +357,7 @@ const tabIndex = computed(() => {
           <template #title> {{ $t('activity.deleteLink') }} </template>
           <NcButton
             :tabindex="tabIndex"
-            class="!duration-0 !hover:(text-nc-content-red-medium bg-nc-bg-red-light)"
+            class="!duration-0 hover:!text-nc-content-red-medium hover:!bg-nc-bg-red-light"
             data-testid="nc-text-area-rich-link-options-open-delete"
             size="small"
             type="text"
@@ -406,7 +406,7 @@ const tabIndex = computed(() => {
     }
   }
   .ant-popover-inner {
-    @apply !shadow-none !bg-nc-bg-gray-light py-1.5 px-2.5 text-xs !rounded-sm;
+    @apply !shadow-none !bg-nc-bg-gray-light !py-1.5 !px-2.5 !text-xs !rounded-sm;
   }
 }
 </style>

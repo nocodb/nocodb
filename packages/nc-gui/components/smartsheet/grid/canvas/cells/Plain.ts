@@ -12,7 +12,7 @@ export const PlainCellRenderer: CellRenderer = {
       padding,
       textColor = themeV4Colors.gray['600'],
       getColor,
-      fontFamily = '500 13px Inter',
+      fontFamily = '450 13px Inter',
       meta,
       metas,
       sqlUis,

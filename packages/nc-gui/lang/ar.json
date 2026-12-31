@@ -788,7 +788,8 @@
     "uploading": "جارٍ الرفع",
     "countAll": "عدّ الكل",
     "config": "التكوين",
-    "dismiss": "إغلاق"
+    "dismiss": "إغلاق",
+    "reconnect": "إعادة الاتصال"
   },
   "objects": {
     "script": "سكربت",
@@ -1472,7 +1473,7 @@
     "quickImportNocoDB": "استيراد من NocoDB",
     "quickImportCSV": "Import CSV",
     "quickImportExcel": "Import Excel",
-    "quickImportJSON": "Import Json",
+    "quickImportJSON": "Import JSON",
     "comingSoon": "قريبا",
     "advancedSettings": "الإعدادات المتقدمة",
     "keyboardShortcut": "اختصارات لوحة المفاتيح",
@@ -2109,7 +2110,7 @@
     "editFieldDescription": "تعديل وصف الحقل",
     "convertToNewLink": "ترقية الحقل",
     "urlFormula": "صيغة URL",
-    "visibilityCondition": "حالة الرؤية",
+    "visibilityCondition": "الإظهار فقط عند تطابق الشروط",
     "selectIcon": "لا شيء",
     "selectAWebhook": "--اختر خطاف ويب--",
     "selectAScript": "-- اختر سكربت --",
@@ -2350,7 +2351,7 @@
     "defaultNumberPercent": "رقم افتراضي (%)",
     "dateFormat": "تنسيق التاريخ",
     "timeFormat": "تنسيق الوقت",
-    "singularLabel": "تسمية مفردة",
+    "singularLabel": "تسمية المفرد",
     "pluralLabel": "تسمية الجمع",
     "selectDateField": "حدد حقل التاريخ",
     "endDateField": "حقل تاريخ النهاية",
@@ -2511,7 +2512,7 @@
     "created": "إنشاء",
     "addOption": "إضافة خيار",
     "colorCodeOptions": "خيارات رمز اللون",
-    "alphabetize": "Alphabetize",
+    "alphabetize": "الفرز من أ إلى ي",
     "interfaceColor": "لون الواجهة",
     "qrCodeValueTooLong": "عدد كبير من الأحرف لرمز الاستجابة السريعة",
     "barcodeValueTooLong": "عدد كبير من الأحرف للباركود",
@@ -2613,9 +2614,9 @@
     "limitOptions": "تقييد الخيارات",
     "limitOptionsSubtext": "حدد خيارات مرئية للمستخدمين عن طريق اختيار الخيارات المتاحة",
     "clearSelection": "مسح التحديد",
-    "displayAsProgress": "العرض كنسبة مئوية للتقدم",
+    "displayAsProgress": "العرض كشريط تقدم",
     "relationType": "نوع العلاقة",
-    "separator": "ألف - الفواصل العشرية",
+    "separator": "الفواصل",
     "separatorLocale": "محلي",
     "separatorNonePeriod": "لا شيء ولا فترة",
     "separatorNoneComma": "لا شيء ولا فاصلة",
@@ -2676,7 +2677,7 @@
     "enterJson": "أدخل JSON",
     "airtableBase": "قاعدة Airtable",
     "useSameTimezoneForAllMembers": "استخدم نفس المنطقة الزمنية لجميع الأعضاء",
-    "displayTimezone": "عرض المنطقة الزمنية",
+    "displayTimezone": "إظهار اختصار المنطقة الزمنية",
     "upgradePlan": "ترقية الخطة",
     "contactSales": "تواصل مع المبيعات",
     "requestToContactSales": "طلب الاتصال بالمبيعات",
@@ -2793,8 +2794,8 @@
     "allDay": "طوال اليوم",
     "andCountMore": "و {count} أخرى",
     "addIntegration": "إضافة تكامل",
-    "advancedLink": "ربط متقدم",
-    "allowAddingMultipleUsers": "السماح بإضافة عدة مستخدمين",
+    "advancedLink": "رابط متقدم",
+    "allowAddingMultipleUsers": "السماح بعدة مستخدمين",
     "addAiIntegration": "إضافة تكامل ذكاء اصطناعي",
     "addValidation": "إضافة تحقق",
     "allActivity": "كل النشاط",
@@ -3011,7 +3012,10 @@
       "noChangesToField": "لا توجد تغييرات على {field}",
       "noRecentChangesToField": "لا توجد تغييرات حديثة على {field}",
       "mayHaveOlderChanges": "قد تكون هناك تغييرات أقدم. {link}",
-      "showingRecentChanges": "يتم عرض التغييرات الحديثة فقط. {link}"
+      "showingRecentChanges": "يتم عرض التغييرات الحديثة فقط. {link}",
+      "viaMcpClient": "عبر {client}",
+      "viaMcpClientSelfReported": "عبر MCP، وقد عرّف العميل نفسه بأنه {client}",
+      "viaMcp": "عبر MCP"
     },
     "appIsReady": "{app} جاهز",
     "appBuilding": "جارٍ البناء…",
@@ -3020,7 +3024,6 @@
     "appBuildFailed": "فشل البناء",
     "appOpening": "جارٍ فتح التطبيق…",
     "appNotPublishedYet": "هذا التطبيق غير متاح بعد. عد إليه بعد نشره.",
-    "appTheme": "السمة",
     "appAssistant": "الدردشة داخل التطبيق",
     "appAssistantHint": "محادثة بالذكاء الاصطناعي داخل تطبيقك المنشور، لمن يستخدمونه.",
     "appAssistantEnable": "تفعيل الدردشة",
@@ -3047,7 +3050,6 @@
     "appCustomDomain": "نطاق مخصص",
     "appCustomDomainHint": "قدّم هذا التطبيق على نطاق تملكه، مثل app.example.com. ويظل العنوان الافتراضي يعمل.",
     "appLiveAt": "متاح على",
-    "appliesInstantly": "يسري في الحال",
     "appViewingAs": "العرض بصفة",
     "appVersionsEmptyHint": "انشر هذا التطبيق لإنشاء نسخته الأولى.",
     "appVersionsHint": "كل نسخة منشورة من هذا التطبيق. استعدها متى شئت.",
@@ -3713,7 +3715,7 @@
     "interfacePrintPage": "طباعة هذه الصفحة",
     "linkValueDelimiter": "الفاصل",
     "jumpToSelected": "القفز إلى المحدد",
-    "largeNumberAbbreviation": "اختصار الأعداد الكبيرة",
+    "largeNumberAbbreviation": "الاختصار",
     "licenseLoadFailed": "تعذّر تحميل هذا الترخيص. تحقّق من اتصالك وحاول مرة أخرى.",
     "inviteAs": "ينضمون بصفة",
     "invoiceUpdate": "تحديث الفاتورة",
@@ -3844,7 +3846,7 @@
     "newInterface": "Interface جديد",
     "newPage": "صفحة جديدة",
     "nLevels": "{n} مستويات",
-    "nameYourInterface": "أطلق اسمًا على تطبيقك",
+    "nameYourInterface": "امنح تطبيقك اسمًا ومظهرًا",
     "nMore": "+{count} أخرى",
     "notifyMeOnlyForMentions": "أعلِمني فقط عند الإشارة إليّ بـ {'@'}",
     "notifyMeAboutAllComments": "أعلِمني بجميع التعليقات",
@@ -3914,26 +3916,19 @@
     "onboarding": {
       "placeholder": "مثال: نظام CRM لتتبّع العملاء المحتملين والصفقات وجهات الاتصال لوكالتي",
       "creating": "جارٍ الإنشاء…",
-      "buildingTitle": "جارٍ إنشاء مشروعك…",
-      "readySubtitle": "جداول وطرق عرض وتطبيق يعمل.",
       "readyOpen": "افتح مشروعك",
       "readyOpenApp": "افتح تطبيقك",
       "buildFailed": "تعذّر إكمال إنشاء مشروعك.",
       "openBaseToChat": "افتح مشروعك لمتابعة الدردشة",
       "placeholderWebsite": "مثال: صفحة هبوط لمخبزي مع قائمة طعام ونموذج طلب",
-      "readySubtitleWebsite": "صفحات ومحتوى وموقع جاهز للمشاركة.",
       "readyOpenWebsite": "افتح موقعك",
       "placeholderTable": "مثال: مخزون موزّع على ثلاثة مستودعات، مع المورّدين وحدود إعادة الطلب",
-      "readySubtitleTable": "جداول وحقول وطرق عرض، جاهزة للاستخدام.",
       "readyOpenTable": "افتح بياناتك",
       "placeholderForm": "مثال: نموذج تسجيل لورشتي: الاسم، البريد الإلكتروني، الجلسة، المتطلبات الغذائية",
-      "readySubtitleForm": "نموذج جاهز للمشاركة، وجدول لحفظ الردود.",
       "readyOpenForm": "افتح نموذجك",
       "placeholderInterfaces": "مثال: مسار توظيف مع لوحة للوظائف الشاغرة وصفحة لكل مرشح",
-      "readySubtitleInterfaces": "جداول وطرق عرض وواجهات جاهزة للاستخدام.",
-      "readyOpenInterfaces": "افتح واجهاتك",
+      "readyOpenInterfaces": "افتح لوحة التحكم",
       "placeholderWorkflow": "مثال: عندما تتوقف صفقة لمدة 14 يومًا، نبّه المسؤول عنها على Slack",
-      "readySubtitleWorkflow": "أتمتة تعمل الآن، والجداول التي تعتمد عليها.",
       "readyOpenWorkflow": "افتح سير عملك",
       "homeHeadline": "ما الذي تريد",
       "homeHeadlineAccent": "بناءه اليوم؟",
@@ -3951,8 +3946,7 @@
       "starterEvents": "مخطط الفعاليات",
       "starterEventsPrompt": "أنشئ قاعدة بيانات لتخطيط الفعاليات تتضمن الفعاليات والحضور والأماكن وعرض تقويم.",
       "starterEventsDesc": "الفعاليات والحضور والأماكن مع عرض تقويم",
-      "readyTitle": "{name} جاهز",
-      "skip": "الانتقال مباشرة إلى مشروعك",
+      "readyTitle": "{name} جاهز.",
       "subtitleWebsite": "صف موقعك وسننشئ الصفحات والمحتوى الذي يقف خلفها.",
       "subtitleTable": "صف بياناتك وسنعد الجداول والحقول وطرق العرض.",
       "subtitleForm": "صف نموذجك وسننشئ الحقول والجدول الذي يقف خلفها.",
@@ -3991,28 +3985,13 @@
       "tabDatabase": "قاعدة بيانات",
       "tabWebsite": "موقع إلكتروني",
       "tabWorkflow": "سير العمل",
-      "stepTemplate": "ابدأ من قالب {name}",
-      "stepTailor": "تخصيصه حسب طلبك",
-      "stepSchema": "تصميم نموذج البيانات",
-      "stepTables": "إنشاء الجداول",
-      "stepFields": "إضافة الحقول",
-      "stepViews": "إعداد العروض",
-      "stepInterfaces": "تخطيط الواجهات",
-      "stepApp": "تجميع التطبيق",
-      "countTables": "{count} جدول | {count} جداول",
-      "countFields": "{count} حقل | {count} حقول",
-      "countViews": "{count} عرض | {count} عروض",
       "groupBuildSuite": "حزمة البناء",
       "groupAgents": "الوكلاء",
-      "stepRecords": "أضف سجلات نموذجية",
       "countRecords": "{count} سجل | {count} سجل",
       "titleAgent": "ماذا يجب أن يفعل وكيلك؟",
       "subtitleAgent": "صف المهمة وسنعدّ الوكيل ومشغّلاته والجداول التي يعمل عليها.",
       "placeholderAgent": "مثال: وكيل يؤهّل العملاء المحتملين الواردين ويحجز الاجتماعات الأولى",
-      "readySubtitleAgent": "تعليماته وصلاحياته ومطالباته الأولية جاهزة. افتحه لتجربته.",
       "readyOpenAgent": "افتح وكيلك",
-      "stepAgent": "إعداد الوكيل",
-      "stepPlanAgent": "تخطيط الوكيل",
       "starterAgentDigest": "ملخص الصفقات الأسبوعي",
       "starterAgentDigestDesc": "يلخّص الأسبوع كل يوم اثنين",
       "starterAgentDigestPrompt": "كل يوم اثنين، لخّص الصفقات الجديدة للأسبوع الماضي وأشِر إلى التي توقّف نشاطها",
@@ -4072,7 +4051,7 @@
     "people": "الأشخاص",
     "planAndUsage": "الخطة والاستخدام",
     "pickDateFormat": "اختر تنسيقًا. يستخدم المثال تاريخ اليوم",
-    "progressBarShape": "شكل شريط التقدّم",
+    "progressBarShape": "الشكل",
     "progressShapeBar": "شريط",
     "progressShapeCircle": "دائرة",
     "planChange": "تغيير الخطة",
@@ -4685,7 +4664,9 @@
         "cancelled": "متوقف",
         "stoppedAppSuspended": "متوقف — التطبيق معلّق",
         "stoppedWorkspaceSuspended": "متوقف — مساحة العمل معلّقة",
-        "skipped": "تم التخطي"
+        "skipped": "تم التخطي",
+        "notRun": "لم يعمل",
+        "notRunRecords": "لم يعمل ({count} سجل)"
       },
       "reason": "السبب",
       "stepResult": {
@@ -4747,7 +4728,24 @@
         "loopExit": "عند الانتهاء",
         "loopBodyHint": "يُنفَّذ مرة واحدة لكل عنصر",
         "loopExitHint": "يُنفَّذ مرة واحدة، بعد انتهاء كل العناصر",
-        "itemOf": "العنصر {current} من {total}"
+        "itemOf": "العنصر {current} من {total}",
+        "workflowCompleted": {
+          "completed": "عند نجاح {workflow}",
+          "error": "عند فشل {workflow}",
+          "cancelled": "عند إلغاء {workflow}",
+          "several": "عند انتهاء {workflow}"
+        },
+        "replyWith": "الرد {status}",
+        "waitsForReply": "ينتظر ردًا حتى {seconds} ثانية",
+        "repeatTimes": "كرر {count} مرة | كرر {count} مرة",
+        "repeatFrom": "كرر {source} مرة",
+        "loopBodyCount": "في كل مرة",
+        "loopBodyCountHint": "يعمل مرة واحدة في كل دورة من الحلقة",
+        "loopExitCountHint": "يعمل مرة واحدة، بعد الدورة الأخيرة",
+        "routerBranches": "{n} فرع | {n} فروع",
+        "routerBranchWhen": "يعمل عندما {condition}، ما لم يتطابق فرع سابق",
+        "routerBranchWhenConditions": "يعمل عندما تتحقق شروطه، ما لم يتطابق فرع سابق",
+        "routerOtherwiseWhen": "يعمل عندما لا يتطابق أي فرع"
       },
       "stepStatus": {
         "testedSuccessfully": "تم الاختبار بنجاح",
@@ -4902,7 +4900,51 @@
         "noRating": "بدون تقييم",
         "stars": "{count} نجمة | {count} نجوم"
       },
-      "respondNeedsWaitingWebhook": "يرد فقط عندما يكون المشغل «عند الاستدعاء من سير عمل آخر»، أو «عند استلام خطاف ويب» مع تفعيل «انتظار الرد»."
+      "respondNeedsWaitingWebhook": "يرد فقط عندما يكون المشغل «عند الاستدعاء من سير عمل آخر»، أو «عند استلام خطاف ويب» مع تفعيل «انتظار الرد».",
+      "skipReason": {
+        "selfTriggered": "تم تشغيله بسبب تغيير مسار العمل نفسه، لذلك لم يعمل مرة أخرى.",
+        "chainDepthExceeded": "تم بلوغ حد السلسلة {limit}: تتوقف مسارات العمل والوكلاء الذين يشغّل بعضهم بعضًا بعد {limit} خطوة."
+      },
+      "runByUser": "شغّله {user}",
+      "workflowCompleted": {
+        "workflow": "مسار العمل",
+        "selectWorkflow": "اختر مسار عمل",
+        "turnedOff": "مُعطَّل",
+        "whenItsRun": "عند تشغيله",
+        "succeeds": "ينجح",
+        "fails": "يفشل",
+        "cancelled": "يتم إلغاؤه",
+        "inputsHint": "اختر قيمًا من خطوات {workflow} لاستخدامها في مسار العمل هذا. الخطوات داخل الحلقة غير مدرجة: لها نتيجة لكل عنصر.",
+        "noTestedSteps": "اختبر خطوات {workflow} لاختيار قيمها هنا.",
+        "inputPlaceholder": "اختر قيمة من مسار العمل الآخر",
+        "stepMissing": "لم يعد في {workflow} خطوة باسم «{step}»، لذلك سيكون هذا المُدخل فارغًا. اختر القيمة مرة أخرى.",
+        "stepInLoop": "«{step}» يعمل داخل حلقة في {workflow}، لذلك ليس له قيمة واحدة لتمريرها. اختر خطوة خارج الحلقة.",
+        "issuesOnCard": "مُدخل يقرأ خطوة غير موجودة",
+        "inLoopOnCard": "مُدخل يقرأ خطوة داخل حلقة",
+        "watchedMissing": "مسار العمل الذي يراقبه لم يعد في هذه القاعدة. اختر واحدًا آخر.",
+        "watchedMissingOnCard": "مسار العمل الذي يراقبه اختفى",
+        "duplicateName": "يوجد مُدخل آخر بهذا الاسم بالفعل",
+        "nameRequired": "امنح هذا المُدخل اسمًا",
+        "publishInLoop": "يقرأ {steps}، وهو يعمل داخل حلقة في هذا الإصدار، لذلك سيكون هذا المُدخل فارغًا.",
+        "publishTitle": "تعمل مسارات عمل أخرى بعد هذا",
+        "publishNote": "يبدأ مسار العمل أدناه عند انتهاء هذا. النشر يغيّر ما يتلقاه. | تبدأ مسارات العمل أدناه عند انتهاء هذا. النشر يغيّر ما تتلقاه.",
+        "publishBreaks": "يقرأ {steps}، وهو غير موجود في هذا الإصدار، لذلك سيكون هذا المُدخل فارغًا."
+      },
+      "router": {
+        "branches": "الفروع",
+        "firstMatchHint": "يتم فحص الفروع من الأعلى إلى الأسفل. يعمل أول فرع تتطابق شروطه.",
+        "untitledBranch": "الفرع {n}",
+        "branchName": "اسم الفرع",
+        "branchActions": "إجراءات الفرع",
+        "addBranch": "إضافة فرع",
+        "moveUp": "تحريك لأعلى",
+        "moveDown": "تحريك لأسفل",
+        "deleteBranch": "حذف الفرع",
+        "deleteBranchTitle": "حذف {title}؟",
+        "deleteBranchBody": "يتم حذف {n} خطوة في هذا الفرع أيضًا. | يتم حذف {n} خطوات في هذا الفرع أيضًا.",
+        "otherwise": "وإلا",
+        "otherwiseHint": "يعمل عندما لا يتطابق أي فرع. اتركه فارغًا للتوقف عند هذا الحد."
+      }
     },
     "xAxis": "المحور السيني",
     "yAxisLeft": "المحور الصادي (يسار)",
@@ -5232,6 +5274,10 @@
           "headline": "ما الذي يجب أن يقوم به وكيلك التالي؟",
           "subtitle": "صِف وكيلاً جديداً، أو اطلب تعديل وكيل لديك بالفعل.",
           "placeholder": "مثال: وكيل دعم يبحث عن طلب برقمه ويشرح حالته"
+        },
+        "apps": {
+          "headline": "ما الذي تريد بناءه؟",
+          "subtitle": "صِف تطبيقك. يبنيه NocoAI على بيانات هذا المشروع."
         }
       },
       "addFile": "إضافة ملف",
@@ -5265,7 +5311,33 @@
       "noChats": "لا توجد محادثات بعد",
       "noChatsMatch": "لا توجد محادثات مطابقة لبحثك",
       "agentsPickToChat": "اختر وكيلاً من اليسار للدردشة معه.",
-      "noWorkflowsOrScripts": "لا توجد سير عمل أو نصوص برمجية بعد."
+      "noWorkflowsOrScripts": "لا توجد سير عمل أو نصوص برمجية بعد.",
+      "appExamples": {
+        "portal": "بوابة عملاء يرى فيها كل عميل طلباته الخاصة",
+        "dashboard": "لوحة مبيعات تعرض صفقات هذا الشهر حسب المرحلة",
+        "intake": "نموذج طلب، مع لوحة يفرز فيها الفريق ما يَرِد",
+        "tracker": "متتبع للمخزون يشير إلى الأصناف التي أوشكت على النفاد",
+        "approvals": "سير عمل لاعتماد المصروفات مع مراجِع وتعليق"
+      },
+      "appIdeasTitle": "ابدأ من فكرة",
+      "appIdeas": {
+        "portal": {
+          "title": "بوابة العملاء",
+          "desc": "لا يرى العملاء سوى سجلاتهم الخاصة"
+        },
+        "dashboard": {
+          "title": "لوحة المبيعات",
+          "desc": "الصفقات والأرقام الرئيسية في لمحة"
+        },
+        "intake": {
+          "title": "لوحة الطلبات",
+          "desc": "جمع الطلبات وفرزها"
+        },
+        "tracker": {
+          "title": "متتبع المخزون",
+          "desc": "مستويات المخزون مع تمييز الأصناف المنخفضة"
+        }
+      }
     },
     "showMoreConnections": "إظهار {count} اتصالات إضافية",
     "chooseSignInProvider": "اختر مزوداً للمتابعة",
@@ -5474,7 +5546,8 @@
       "mobileHandoffUnverifiedReturn": "يمكن لأي تطبيق على هذا الجهاز تسجيل روابط nocodb://. وافق فقط إذا كنت قد بدأت تسجيل الدخول هذا بنفسك من تطبيق {product}.",
       "continuingWithGoogle": "جارٍ المتابعة باستخدام Google…",
       "continuingWithApple": "جارٍ المتابعة باستخدام Apple…",
-      "useAnotherMethod": "استخدام طريقة أخرى"
+      "useAnotherMethod": "استخدام طريقة أخرى",
+      "signingOut": "جارٍ تسجيل خروجك…"
     },
     "useAVault": "استخدام خزنة",
     "useAPlainValue": "أدخل القيمة مباشرة",
@@ -5663,17 +5736,42 @@
       "unpublishedChanges": "تغييرات غير منشورة",
       "recordCount": "{count} سجل | {count} سجلات",
       "appName": "اسم التطبيق",
-      "movedTitle": "التطبيقات هنا الآن",
-      "movedBody": "تطبيقات الذكاء الاصطناعي والتطبيقات الكلاسيكية (Interfaces سابقًا) صارت في مكان واحد. وانتقلت واجهاتك الحالية معها.",
-      "movedBodyClassicOnly": "أصبحت Interfaces تطبيقات كلاسيكية وتوجد ضمن Apps. وانتقلت واجهاتك الحالية معها.",
-      "openApps": "فتح Apps",
+      "movedTitle": "أصبحت الواجهات الآن Classic Apps",
+      "movedBody": "واجهاتك الحالية موجودة هنا، ضمن Classic Apps. أما Apps فهو المكان الذي ينشئ فيه NocoAI تطبيقًا من موجّه.",
+      "movedBodyClassicOnly": "واجهاتك الحالية موجودة هنا، ضمن Classic Apps.",
+      "openApps": "فتح Classic Apps",
       "wizardConnectSubtitle": "اختر الجدول الذي سيقرأ منه هذا التطبيق ويكتب فيه.",
       "dismiss": "تجاهل",
-      "viewAllApps": "عرض {count} تطبيق | عرض كل الـ {count} تطبيقات",
       "noAppsYet": "لا توجد تطبيقات بعد",
       "noAppsYetSubtitle": "ابنِ تطبيقًا على أحد مشاريعك ليستخدمه فريقك أو عملاؤك أو شركاؤك.",
-      "noAppsShared": "لم تتم مشاركة أي تطبيقات معك بعد",
-      "noAppsSharedSubtitle": "ستظهر هنا التطبيقات التي تُمنح صلاحية الوصول إليها."
+      "classicHomeEmptyTitle": "أنشئ أول تطبيق كلاسيكي لك في {base}",
+      "classicHomeEmptySubtitle": "حوّل طرق العرض الحالية إلى متتبع أو نموذج استقبال أو لوحة معلومات يستخدمها فريقك.",
+      "classicHomeAiTitle": "ما الذي يحتاجه فريقك؟",
+      "classicHomeAiSubtitle": "صِف متتبعًا أو نموذجًا أو لوحة معلومات. يرتّب NocoAI الصفحات من طرق العرض في {base}، ويمكنك تعديل كل صفحة.",
+      "classicExamples": {
+        "deals": "لوحة معلومات للصفقات المفتوحة حسب المرحلة، مع نموذج لتسجيل صفقات جديدة",
+        "requests": "متتبع للطلبات مع نموذج استقبال ولوحة حسب الحالة",
+        "expenses": "صفحة لمراجعة المصروفات واعتمادها واحدة تلو الأخرى",
+        "tasks": "نظرة عامة على مهام هذا الأسبوع ومن يتولى كلًا منها",
+        "hiring": "نموذج تقديم للمرشحين، وجدول يبيّن مرحلة كل منهم"
+      },
+      "classicHomeOrBuild": "هل تفضّل إعداده بنفسك؟",
+      "layoutNoDateField": "لا يحتوي {table} على حقل تاريخ للاختيار، لذا تُرتَّب السجلات حسب وقت إنشائها. أضف حقل تاريخ لاختيار تاريخي البداية والنهاية.",
+      "layoutNoDateFieldAtAll": "لا يحتوي {table} على حقل تاريخ، لذا لا يمكن لهذه الصفحة ترتيب السجلات بعد. أضف حقل تاريخ ثم اختره في الصفحة.",
+      "layoutNoStackField": "لا يحتوي {table} على حقل اختيار مفرد للتجميع. أضف واحدًا لتجميع السجلات في أعمدة.",
+      "layoutNeedsTable": "يعرض هذا التخطيط سجلات، وهذه القاعدة لا تحتوي على جداول بعد. أضف جدولًا، أو اختر تخطيطًا لا يحتاج إلى بيانات.",
+      "noTablesHint": "لا تحتوي هذه القاعدة على جداول بعد. التخطيطات التي تعرض السجلات تحتاج إلى جدول، لذا أضف جدولًا أولًا أو تابع بتخطيط لا يحتاج إلى بيانات.",
+      "previewByWeek": "{page} حسب الأسبوع",
+      "previewFileCount": "{count} ملف | {count} ملف",
+      "previewSample": "أول {count} سجل | أول {count} سجل",
+      "classicHomeSampleApp": "طلبات الفريق",
+      "sidebarStyle": "نمط الشريط الجانبي",
+      "allIcons": "كل الأيقونات",
+      "layoutSubtitle": "اختر كيف تعرض الصفحة الأولى سجلاتك. يمكنك إضافة صفحات أخرى لاحقًا.",
+      "nextStep": "التالي: {step}",
+      "noIconsMatch": "لا توجد أيقونات تطابق «{query}»",
+      "pageConnectSubtitle": "اختر الجدول الذي ستقرأ منه هذه الصفحة وتكتب فيه.",
+      "pageLayoutSubtitle": "اختر كيف تعرض هذه الصفحة سجلاتك."
     },
     "createANewTeam": "إنشاء فريق جديد",
     "factoryMachineApt": "النظام (apt)",
@@ -5972,8 +6070,6 @@
     "workflowChangeRunAs": "تغيير التشغيل باسم",
     "workflowServiceAccount": "حساب خدمة",
     "wsEmpty": {
-      "title": "ابدأ مشروعك الأول",
-      "subtitle": "يحتوي المشروع على بياناتك والتطبيقات المبنية عليها.",
       "sharedTitle": "لم تتم مشاركة أي شيء معك بعد",
       "sharedSubtitle": "تظهر هنا المشاريع والتطبيقات التي تُدعى إليها."
     },
@@ -7251,7 +7347,11 @@
       "localDev": "التطوير المحلي",
       "localDevHint": "شغّل التطبيق على جهازك مقابل بياناته وإجراءاته وتكاملاته على NocoDB.",
       "createDevToken": "إنشاء رمز تطوير",
-      "devTokenHint": "ضع هذا في ملف .env.local داخل المستودع (يتجاهله git)، ثم نفّذ pnpm install و pnpm dev:nocodb. يقرأ Claude Code و Cursor الرمز نفسه عبر .mcp.json، بحيث يستطيع وكيل البرمجة لديك طلب الإجراءات والاتصالات والفرق من NocoDB. يُعرض الرمز مرة واحدة فقط وتنتهي صلاحيته خلال 30 يومًا."
+      "devTokenHint": "ضع هذا في ملف .env.local داخل المستودع (يتجاهله git)، ثم نفّذ pnpm install و pnpm dev:nocodb. يقرأ Claude Code و Cursor الرمز نفسه عبر .mcp.json، بحيث يستطيع وكيل البرمجة لديك طلب الإجراءات والاتصالات والفرق من NocoDB. يُعرض الرمز مرة واحدة فقط وتنتهي صلاحيته خلال 30 يومًا.",
+      "topbarSynced": "متزامن مع {repo}",
+      "topbarPending": "يحتوي {repo} على commits في انتظار التطبيق",
+      "startConnect": "ربط مستودع GitHub",
+      "startHint": "هل تفضّل محررك الخاص؟"
     },
     "richTextEditorMode": "وضع المحرر",
     "saveMine": "حفظ نسختي",
@@ -7395,6 +7495,251 @@
       "noStartDate": "لا يوجد تاريخ بدء",
       "noEndDate": "لا يوجد تاريخ انتهاء",
       "noDates": "لا توجد تواريخ"
+    },
+    "fieldEditor": {
+      "saveField": "حفظ الحقل",
+      "savingField": "جارٍ حفظ الحقل",
+      "emptyValuesAllowed": "القيم الفارغة مسموح بها",
+      "selectAField": "اختر حقلًا",
+      "selectAFormat": "اختر تنسيقًا",
+      "locale": "الإعدادات المحلية",
+      "currency": "العملة",
+      "notifyWhenAdded": "إشعار المستخدمين عند إضافتهم",
+      "notifyWhenAddedHelper": "يرسل بريدًا إلكترونيًا إلى المستخدمين الذين لديهم حق الوصول إلى القاعدة",
+      "editor": "المحرر",
+      "plainTextHelper": "نص متعدد الأسطر بدون تنسيق",
+      "richTextHelper": "نص غامق وقوائم وروابط وعناوين، يُحفظ بتنسيق Markdown",
+      "generateWithAi": "التوليد بالذكاء الاصطناعي",
+      "aiNeedsPlainText": "بدّل المحرر إلى نص عادي للتوليد بالذكاء الاصطناعي",
+      "noIcon": "بدون أيقونة",
+      "buttonStyleSolid": "مصمت",
+      "buttonStyleLight": "فاتح",
+      "buttonStyleText": "نص",
+      "rollupField": "حقل التجميع",
+      "lookupField": "حقل البحث",
+      "filterRecords": "تصفية السجلات",
+      "limitRecords": "تقييد السجلات",
+      "evaluateRecursivelyHelper": "لروابط «لديه العديد» ذاتية الإشارة",
+      "selectAFunction": "اختر دالة",
+      "manyToMany": "متعدد إلى متعدد",
+      "oneToMany": "واحد إلى متعدد",
+      "manyToOne": "متعدد إلى واحد",
+      "oneToOne": "واحد إلى واحد",
+      "hasMany": "لديه العديد",
+      "linkedTable": "الجدول المرتبط",
+      "selectATable": "اختر جدولًا",
+      "selectAView": "اختر عرضًا",
+      "limitChoicesToView": "تقييد الخيارات على عرض واحد",
+      "limitChoicesByFilter": "تقييد الخيارات بمرشّح",
+      "fieldTypeLocked": "لا يمكن لحقول {type} تغيير النوع بعد إنشائها. أضف حقلًا جديدًا بدلًا من ذلك.",
+      "kanbanFieldTypeLocked": "يجمّع هذا الحقل عرض كانبان ولا يمكن تغييره هنا.",
+      "logicalOpSetOnSecondRule": "اضبط «و/أو» في القاعدة الثانية. تنطبق على جميع القواعد.",
+      "completeRuleFirst": "أكمل القاعدة الحالية أولًا.",
+      "linkSetupLocked": "لا يمكن التغيير بعد إنشاء الرابط. أضف حقل ربط جديدًا بدلًا من ذلك.",
+      "updateField": "تحديث الحقل",
+      "updatingField": "جارٍ تحديث الحقل",
+      "timeZone": "المنطقة الزمنية",
+      "viewersLocalTime": "التوقيت المحلي لكل مشاهد",
+      "smartTextHelper": "محرر كتل يدعم الصور والجداول، قابل للبحث والتصفية",
+      "smartText": "نص ذكي",
+      "trackedFields": "الحقول المتتبَّعة",
+      "trackedFieldsHelper": "اتركه فارغًا لتتبّع كل حقل قابل للتحرير",
+      "sortRecords": "ترتيب السجلات",
+      "useDifferentDisplayField": "استخدام حقل عرض آخر",
+      "urlFormula": "صيغة URL",
+      "systemFieldTypeLocked": "لا يمكن تغيير نوع حقول النظام.",
+      "systemFieldLocked": "لا يمكن تغيير حقول النظام.",
+      "validEmailHelp": "عنوان مثل name{'@'}example.com: علامة {'@'} واحدة، ثم نطاق يحتوي على نقطة. يتم التحقق عند كل إضافة أو تعديل لقيمة؛ القيم المحفوظة مسبقًا لا يُعاد التحقق منها.",
+      "validUrlHelp": "عنوان ويب مثل example.com أو https://example.com. تُقبل روابط http، https، ftp، file، tel، mailto. يتم التحقق عند كل إضافة أو تعديل لقيمة؛ القيم المحفوظة مسبقًا لا يُعاد التحقق منها.",
+      "validPhoneHelp": "رقم هاتف محمول من أي دولة. يتم تجاهل المسافات والشرطات والنقاط والأقواس. يتم التحقق عند كل إضافة أو تعديل لقيمة؛ القيم المحفوظة مسبقًا لا يُعاد التحقق منها."
+    },
+    "appNoAiTitle": "تُبنى التطبيقات باستخدام NocoAI",
+    "appNoAiBody": "لم يُضبط NocoAI هنا، لذا لا يمكن بناء هذا التطبيق بعد. لا يزال بإمكانك إنشاء تطبيق كلاسيكي من طرق العرض لديك.",
+    "appNoAiPlanBody": "محادثة NocoAI غير متضمَّنة في خطتك الحالية. قم بالترقية لبناء هذا التطبيق، أو أنشئ تطبيقًا كلاسيكيًا من طرق العرض لديك.",
+    "appNoAiClassic": "إنشاء تطبيق كلاسيكي",
+    "allAppSettings": "كل إعدادات التطبيق",
+    "editAppUrl": "تعديل عنوان URL للتطبيق",
+    "buildStepsLookedAt": "تمت مراجعة {count} شاشة على سطح المكتب والهاتف | تمت مراجعة {count} شاشة على سطح المكتب والهاتف",
+    "appFirstLook": "نظرة أولى من فحص أداة البناء نفسها. تُفتح المعاينة المباشرة عند انتهاء البناء.",
+    "appFirstBuildHint": "يستغرق أول بناء عادةً من 10 إلى 15 دقيقة.",
+    "railClassicApps": "التطبيقات الكلاسيكية",
+    "holidayDecorations": "زينة الأعياد",
+    "hideHolidayDecorations": "إخفاء زينة الأعياد",
+    "showHolidayDecorations": "إظهار زينة الأعياد",
+    "firstRun": {
+      "start": "لنبدأ",
+      "askAi": "ما الذكاء الاصطناعي الذي تستخدمه؟",
+      "noAi": "لا شيء بعد",
+      "askRole": "فهمت. ما نوع العمل الذي تقوم به؟",
+      "askRoleNoAi": "لا مشكلة. ما نوع العمل الذي تقوم به؟",
+      "askGoal": "بماذا نبدأ؟",
+      "listening": "أنا أستمع.",
+      "confirmGoal": "هل أنشئه؟",
+      "building": "سأتولى ذلك.",
+      "goHome": "الذهاب إلى الصفحة الرئيسية",
+      "copyFailed": "لم ينجح ذلك.",
+      "copyFailedHint": "لم نتمكن من إعداد {name}. حاول مرة أخرى، أو ابدأ من فارغ وأضف جداولك الخاصة.",
+      "ready": "مشروعك جاهز.",
+      "speak": "تحدث",
+      "build": "أنشئ مشروعي",
+      "orStartWith": "أو ابدأ بأحد هذه",
+      "goalPlaceholder": "قلها، أو اكتبها هنا",
+      "goalPlaceholderNoMic": "اكتبها هنا",
+      "connect": "ربط {name}",
+      "roles": {
+        "sales": "المبيعات",
+        "marketing": "التسويق",
+        "ops": "العمليات",
+        "eng": "الهندسة",
+        "exec": "القيادة",
+        "support": "دعم العملاء",
+        "finance": "المالية",
+        "people": "الموظفون والموارد البشرية",
+        "other": "شيء آخر"
+      },
+      "starters": {
+        "crm": {
+          "name": "CRM",
+          "goal": "تابع كل صفقة من أول مكالمة حتى التوقيع"
+        },
+        "orders": {
+          "name": "الطلبات والفواتير",
+          "goal": "تابع كل طلب حتى التسليم والدفع"
+        },
+        "competitors": {
+          "name": "متتبع المنافسين",
+          "goal": "قارن المنافسين من حيث السعر والميزات"
+        },
+        "content": {
+          "name": "تقويم المحتوى",
+          "goal": "خطط لما ننشره وأين ومتى"
+        },
+        "events": {
+          "name": "خطة الفعالية",
+          "goal": "نفّذ فعالية في وقتها وضمن الميزانية"
+        },
+        "inventory": {
+          "name": "المخزون",
+          "goal": "اعرف ما هو متوفر في المخزون وما يجب إعادة طلبه"
+        },
+        "assets": {
+          "name": "سجل الأصول",
+          "goal": "اعرف من لديه أي معدات"
+        },
+        "bugs": {
+          "name": "متتبع الأخطاء",
+          "goal": "سجّل الأخطاء وشاهد من يصلح ماذا"
+        },
+        "feedback": {
+          "name": "ملاحظات العملاء",
+          "goal": "اجمع الملاحظات واكتشف ما يتكرر أكثر"
+        },
+        "projects": {
+          "name": "متتبع المشاريع",
+          "goal": "اطلع على كل مشروع ومسؤوله وموعده النهائي"
+        },
+        "goals": {
+          "name": "أهداف الشركة",
+          "goal": "حدد الأهداف وتابع التقدم كل أسبوع"
+        },
+        "resources": {
+          "name": "خطة الموارد",
+          "goal": "اعرف من متفرغ ومن مُثقل بالعمل"
+        },
+        "expenses": {
+          "name": "المصروفات",
+          "goal": "تابع ما ننفقه ومن وافق عليه"
+        },
+        "compliance": {
+          "name": "الامتثال",
+          "goal": "احتفظ بكل عمليات التدقيق والمواعيد في مكان واحد"
+        },
+        "hiring": {
+          "name": "التوظيف",
+          "goal": "انقل المرشحين من التقديم إلى التوظيف"
+        },
+        "newhires": {
+          "name": "قائمة مهام الموظف الجديد",
+          "goal": "ساعد الموظفين الجدد على التأقلم في الشهر الأول"
+        },
+        "directory": {
+          "name": "دليل الموظفين",
+          "goal": "ابحث عن فريق أي شخص ودوره وبيانات التواصل معه"
+        }
+      },
+      "cards": {
+        "month": "يناير",
+        "sales": {
+          "status": "تم إرسال العرض",
+          "event": "عرض توضيحي مع Acme",
+          "metric": "الصفقات المفتوحة",
+          "value": "$48,200",
+          "chart": "مسار المبيعات"
+        },
+        "marketing": {
+          "record": "إطلاق الربيع",
+          "status": "قيد المراجعة",
+          "event": "إرسال النشرة البريدية",
+          "metric": "تسجيلات جديدة",
+          "value": "1,284",
+          "chart": "الحملات"
+        },
+        "ops": {
+          "record": "مصباح مكتب، أسود",
+          "status": "مخزون منخفض",
+          "event": "وصول الشحنة",
+          "metric": "الوحدات المتوفرة",
+          "value": "3,410",
+          "chart": "المخزون"
+        },
+        "eng": {
+          "record": "فشل تسجيل الدخول في Safari",
+          "status": "قيد التنفيذ",
+          "event": "إصدار النسخة 2.4",
+          "metric": "الأخطاء المفتوحة",
+          "value": "17",
+          "chart": "الأخطاء"
+        },
+        "exec": {
+          "record": "افتتاح مكتب برلين",
+          "status": "وفق الخطة",
+          "event": "اجتماع مجلس الإدارة",
+          "metric": "الإيرادات",
+          "value": "1.2 مليون دولار",
+          "chart": "الأهداف"
+        },
+        "support": {
+          "record": "تعذر إعادة تعيين كلمة المرور",
+          "status": "بانتظار ردنا",
+          "event": "مكالمة مع Priya",
+          "metric": "التذاكر المفتوحة",
+          "value": "23",
+          "chart": "التذاكر"
+        },
+        "finance": {
+          "record": "رحلات إلى لشبونة",
+          "status": "معتمد",
+          "event": "تشغيل كشوف الرواتب",
+          "metric": "المصروف هذا الشهر",
+          "value": "$9,640",
+          "chart": "المصروفات"
+        },
+        "people": {
+          "status": "مقابلة",
+          "event": "أول يوم لـ Tom",
+          "metric": "الوظائف الشاغرة",
+          "value": "6",
+          "chart": "التوظيف"
+        },
+        "other": {
+          "record": "تجديد المطبخ",
+          "status": "وفق الخطة",
+          "event": "زيارة ميدانية",
+          "metric": "المهام المتبقية",
+          "value": "12",
+          "chart": "المشاريع"
+        }
+      }
     }
   },
   "activity": {
@@ -7503,7 +7848,7 @@
       "projInfo": "نسخ معلومات المشروع"
     },
     "sort": "فرز",
-    "addSort": "إضافة خيار فرز",
+    "addSort": "إضافة فرز",
     "filter": "تصفية",
     "filters": "فلاتر",
     "addFilter": "إضافة تصفية",
@@ -8280,9 +8625,57 @@
       "hideThinking": "إخفاء التفكير",
       "approveAllTools": "الموافقة على الكل",
       "denyAllTools": "رفض الكل",
-      "pendingApprovalCount": "{count} الإجراء يتطلب الموافقة | {count} الإجراءات تتطلب الموافقة الإجراءات تتطلب الموافقة"
+      "pendingApprovalCount": "{count} الإجراء يتطلب الموافقة | {count} الإجراءات تتطلب الموافقة الإجراءات تتطلب الموافقة",
+      "allowTool": "السماح",
+      "approval": {
+        "approveAll": "الموافقة على كل الـ {count}",
+        "goesLive": "يدخل حيز التشغيل",
+        "agentLive": "ينطبق على كل محادثة وكل عملية تشغيل من الآن فصاعدًا",
+        "agentNew": "يعمل من تلقاء نفسه بمجرد إنشائه",
+        "gone": "تم الحذف نهائيًا. لا يمكن استعادته من سلة المهملات.",
+        "access": "الوصول",
+        "codingMode": "يعمل على مستودعات GitHub على جهازه الخاص ويفتح طلبات سحب",
+        "counts": {
+          "records": "سجل | سجلات",
+          "views": "عرض | عروض",
+          "fields": "حقل | حقول",
+          "widgets": "عنصر واجهة | عناصر واجهة",
+          "pages": "صفحة | صفحات"
+        },
+        "accessKey": {
+          "write_records": "تغيير السجلات",
+          "documents": "قراءة المستندات",
+          "web": "البحث في الويب"
+        },
+        "delivery": {
+          "email": "يرسل إليك بالبريد الإلكتروني ما يجده",
+          "slack": "ينشر ما يجده في Slack {channel}"
+        },
+        "action": {
+          "deleteTable": "حذف الجدول",
+          "deleteField": "حذف الحقل",
+          "deleteView": "حذف العرض",
+          "deleteRecords": "حذف السجل | حذف {count} سجل",
+          "deleteDashboard": "حذف لوحة المعلومات",
+          "deleteWidget": "حذف عنصر الواجهة",
+          "deleteDocument": "حذف المستند",
+          "deleteInterface": "حذف الواجهة",
+          "deleteInterfacePage": "حذف الصفحة",
+          "publishWorkflow": "نشر",
+          "editAgent": "تطبيق التغييرات",
+          "buildAgent": "إنشاء وكيل"
+        },
+        "heading": {
+          "deleteField": "حذف الحقل",
+          "deleteDashboard": "حذف لوحة المعلومات",
+          "deleteDocument": "حذف المستند",
+          "deleteInterface": "حذف الواجهة",
+          "deleteInterfacePage": "حذف صفحة الواجهة",
+          "buildAgent": "إنشاء {title}"
+        }
+      }
     },
-    "autoNumberFieldInfo": "ينشئ تلقائياً رقماً إضافياً فريداً لكل سجل. القيم للقراءة فقط ولا يمكن تحريرها.",
+    "autoNumberFieldInfo": "يرقّم السجلات الجديدة بالترتيب. للقراءة فقط.",
     "selectAttachmentFieldDescription": "ما الحقل الذي ترغب في تحميل هذه الملفات إلى؟",
     "noMatchingComments": "لا توجد تعليقات تطابق الفلاتر الحالية",
     "documentUpdated": "تم تحديث هذه الوثيقة. أعد تحميل للاطلاع على آخر التغييرات.",
@@ -8423,7 +8816,7 @@
     "noRecordsLinked": "لا توجد سجلات مرتبطة",
     "noLinkedRecords": "لا توجد سجلات مرتبطة",
     "recordsLinked": "السجلات المرتبطة",
-    "acceptOnlyValid": "اقبل فقط {type} صالح",
+    "acceptOnlyValid": "{type} صالحة فقط",
     "apiTokenCreate": "إنشاء رموز API شخصية للاستخدام في الأتمتة أو التطبيقات الخارجية.",
     "selectFieldToSort": "اختر الحقل للفرز",
     "selectFieldToGroup": "حدد الحقل للتجميع",
@@ -8512,7 +8905,7 @@
       "convertLinkV1Description": "لن تتأثر بياناتك. سيواصل الحقل عرض السجلات المرتبطة بعد الترقية.",
       "convertLinkV2Warning": "لا يمكن التراجع عن هذا التغيير. {learnMore}",
       "convertLinkV2Success": "تم ترقية حقل الرابط بنجاح",
-      "upgradeLinkFieldAvailable": "يتوفر إصدار أحدث لحقل هذا الرابط.",
+      "upgradeLinkFieldAvailable": "تتوفر نسخة أحدث.",
       "noTemplates": "لا توجد قوالب بعد",
       "noTemplatesDesc": "إنشاء قالب لإضافة السجلات بسرعة مع القيم المملوءة مسبقاً",
       "uploadingFiles": "تحميل ملف {count} ... | تحميل ملفات {count}...",
@@ -8825,10 +9218,9 @@
       "interfacePageNotShareableShort": "يمكن مشاركة صفحات الجداول ولوحات المعلومات فقط بشكل عام",
       "interfaceHeroTitle": "مثّل بياناتك بصريًا واتخذ إجراءات بشأنها",
       "interfaceHeroSubtitle": "ابنِ واجهات سهلة الاستخدام تجعل حتى سير العمل المعقد بسيطًا. لكل فرد في فريقك.",
-      "interfaceNameSubtitle": "التطبيقات مخصصة للمشاركة، لذا اختر اسمًا يمكن لفريقك الرجوع إليه.",
+      "interfaceNameSubtitle": "يرى فريقك هذا في الشريط الجانبي للتطبيق وفي الروابط المشتركة. يمكنك تغييره لاحقًا.",
       "interfaceLayoutSubtitle": "التخطيطات طريقة سهلة للبدء لأنها توجّه تصميمك وسير عملك. يتم اختيارها مرة واحدة، في بداية سير عملك.",
       "interfaceConnectTableSubtitle": "اختر الجدول الذي سيقرأ منه هذا التطبيق ويكتب فيه.",
-      "interfaceIdentityPreviewHint": "يتم التحديث مباشرةً أثناء الكتابة والاختيار",
       "interfaceConnectMoreTablesLater": "يمكنك ربط المزيد من الجداول بهذا التطبيق لاحقًا.",
       "interfaceCreateDiscard": "سيؤدي الإغلاق إلى تجاهل التطبيق الذي كنت تعدّه.",
       "interfaceChangeSourceWarning": "تشير عوامل التصفية والفرز واختيارات الحقول والإعدادات الأخرى المرتبطة بالحقول في هذه الصفحة إلى الجدول الحالي وسيتم مسحها.",
@@ -9800,7 +10192,18 @@
     "skillPreviewUnavailable": "تعذّر تحميل ملف SKILL.md لهذه المهارة.",
     "skillWebsiteInstallSoon": "تُنشر هذه المهارة على موقعها الخاص. التثبيت من المواقع قادم قريبًا؛ أما المهارات الموجودة على GitHub فيمكن تثبيتها اليوم.",
     "invalidColumnSourceRemoved": "حقل يعتمد عليه هذا الحقل تمت إزالته أو تغييره. حرّر هذا الحقل لإصلاحه، أو احذفه.",
-    "workspaceSkillsEmpty": "لم تُثبَّت أي مهارات لمساحة العمل هذه بعد."
+    "workspaceSkillsEmpty": "لم تُثبَّت أي مهارات لمساحة العمل هذه بعد.",
+    "acceptOnlyValidEmail": "رسائل بريد إلكتروني صالحة فقط",
+    "acceptOnlyValidURL": "عناوين URL صالحة فقط",
+    "acceptOnlyValidPhoneNumber": "أرقام هواتف صالحة فقط",
+    "agentFiles": {
+      "typeNotAllowed": "{names}: أرفق ملفات PDF أو Word أو Excel أو CSV أو نصية أو صورًا.",
+      "tooLarge": "{names}: يمكن أن يصل حجم كل ملف إلى {size} ميجابايت.",
+      "tooMany": "يمكن أن يحتوي الوكيل على {max} ملف كحد أقصى."
+    },
+    "appGithubInstallUnavailable": "مزامنة {provider} غير معدّة على هذا الخادم. تتطلب تثبيت {provider} App، ولا يوجد أي تثبيت مُهيّأ هنا.",
+    "agentCodeSubtitle": "أين يعمل هذا الوكيل وكيف يسلّمك العمل.",
+    "agentMachinesSubtitle": "تبدأ كل عملية تشغيل على نسخة جديدة من جهاز، حتى لا تتعارض عمليات التشغيل أبدًا. تستخدم عمليات التشغيل الجديدة الجهاز الافتراضي."
   },
   "trash": {
     "restore": "إستعادة",

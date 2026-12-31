@@ -18,8 +18,6 @@ const isForm = inject(IsFormInj, ref(false))
 
 const rowHeight = inject(RowHeightInj, ref(undefined))
 
-const isKanban = inject(IsKanbanInj, ref(false))
-
 const isInterfaceExistingRecord = inject(IsInterfaceExistingRecordInj, ref(false))
 
 const isUnderLookup = inject(IsUnderLookupInj, ref(false))
@@ -103,7 +101,7 @@ const selectedOptsListLayout = computed(() => selectedOpts.value.map((item) => i
       "
     >
       <template v-for="selectedOpt of selectedOpts" :key="selectedOpt.value">
-        <a-tag
+        <NcTag
           class="rounded-tag"
           :class="{
             '!my-0': !rowHeight || rowHeight === 1,
@@ -116,7 +114,7 @@ const selectedOptsListLayout = computed(() => selectedOpts.value.map((item) => i
             :style="{
               color: selectedOpt.textColor,
             }"
-            :class="{ 'text-sm': isKanban, 'text-small': !isKanban }"
+            class="text-small"
           >
             <NcTooltip class="truncate max-w-full" show-on-truncate-only>
               <template #title>
@@ -134,7 +132,7 @@ const selectedOptsListLayout = computed(() => selectedOpts.value.map((item) => i
               </span>
             </NcTooltip>
           </span>
-        </a-tag>
+        </NcTag>
       </template>
     </div>
   </div>
@@ -154,8 +152,8 @@ const selectedOptsListLayout = computed(() => selectedOpts.value.map((item) => i
   transition: color 0.3s ease, opacity 0.15s ease;
   width: 12px;
   z-index: 1;
-  margin-right: -6px;
-  margin-left: 3px;
+  margin-inline-end: -6px;
+  margin-inline-start: 3px;
 }
 
 .ms-close-icon:before {
@@ -173,11 +171,11 @@ const selectedOptsListLayout = computed(() => selectedOpts.value.map((item) => i
 }
 
 .rounded-tag {
-  @apply py-[0.5px] px-2 rounded-[12px];
+  @apply py-[0.5px] px-2 rounded-xl;
 }
 
 :deep(.ant-tag) {
   /* keep in sync with .rounded-tag above */
-  @apply py-[0.5px] px-2 rounded-[12px] my-[1px];
+  @apply py-[0.5px] px-2 rounded-xl my-[1px];
 }
 </style>

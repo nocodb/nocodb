@@ -81,34 +81,34 @@ onMounted(async () => {
     <AuthShell class="forgot-password" :title="$t('labels.auth.resetTitle')" :loading="isLoading">
       <AuthFormError v-if="isTokenInvalid" :message="$t('labels.auth.resetLinkInvalid')" data-testid="nc-reset-link-invalid" />
 
-      <a-form v-else ref="formValidator" layout="vertical" :model="form" no-style @finish="resetPassword">
-        <a-form-item
+      <NcForm v-else ref="formValidator" layout="vertical" :model="form" no-style @finish="resetPassword">
+        <NcFormItem
           :label="$t('placeholder.password.new')"
           name="password"
           :rules="[{ required: true, message: $t('msg.error.signUpRules.passwdRequired') }]"
         >
-          <a-input-password
+          <NcInputPassword
             v-model:value="form.password"
             autocomplete="new-password"
             :placeholder="$t('placeholder.password.new')"
             class="password"
             @focus="resetError"
           />
-        </a-form-item>
+        </NcFormItem>
 
-        <a-form-item
+        <NcFormItem
           :label="$t('placeholder.password.confirm')"
           name="newPassword"
           :rules="[{ required: true, message: $t('msg.error.signUpRules.passwdRequired') }]"
         >
-          <a-input-password
+          <NcInputPassword
             v-model:value="form.newPassword"
             autocomplete="new-password"
             class="password"
             :placeholder="$t('placeholder.password.confirm')"
             @focus="resetError"
           />
-        </a-form-item>
+        </NcFormItem>
 
         <div class="flex flex-col gap-1 mb-4">
           <NcCheckbox v-model:checked="disconnectApps" data-testid="nc-reset-disconnect-apps" @change="onDisconnectAppsChange">
@@ -122,7 +122,7 @@ onMounted(async () => {
         <AuthSubmitButton html-type="submit" :error="error" :loading="isLoading">
           {{ $t('labels.auth.resetPassword') }}
         </AuthSubmitButton>
-      </a-form>
+      </NcForm>
 
       <template #footer>
         <nuxt-link v-if="isTokenInvalid" to="/forgot-password" class="nc-auth-link">{{

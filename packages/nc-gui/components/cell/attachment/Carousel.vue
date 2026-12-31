@@ -283,7 +283,7 @@ const initEmblaApi = (val: any) => {
     transition
     :close-on-escape="false"
     :z-index="isExpandedFormOpen ? 1000 : 504"
-    class="bg-black bg-opacity-90"
+    class="bg-black/90"
   >
     <!-- The carousel is always dark; force the dark theme on its subtree (the
          comment popup + comments side-panel) regardless of the app theme.
@@ -297,7 +297,7 @@ const initEmblaApi = (val: any) => {
         class="flex w-full overflow-hidden outline-none justify-center text-center relative nc-h-screen items-center"
       >
         <NcButton
-          class="top-5 !absolute cursor-pointer !z-30 !hover:bg-transparent left-5"
+          class="top-5 !absolute cursor-pointer !z-30 hover:!bg-transparent left-5"
           size="xsmall"
           type="text"
           @click.stop="selectedFile = false"
@@ -306,7 +306,7 @@ const initEmblaApi = (val: any) => {
         </NcButton>
 
         <div
-          class="keep-open select-none absolute top-5 pointer-events-none inset-x-0 mx-auto group flex items-center justify-center leading-8 inline-block text-center rounded shadow"
+          class="keep-open select-none absolute top-5 pointer-events-none inset-x-0 mx-auto group flex items-center justify-center leading-8 text-center rounded shadow"
         >
           <h3
             style="width: max-content"
@@ -391,7 +391,9 @@ const initEmblaApi = (val: any) => {
                 <div v-else class="bg-white h-full flex flex-col justify-center rounded-md gap-1 items-center w-full px-6">
                   <component :is="iconMap.file" class="text-gray-600 w-20 h-20" />
                   <div class="text-gray-800 text-sm">{{ item.title }}</div>
-                  <div class="text-nc-content-gray-muted text-xs text-center max-w-100">{{ $t('labels.noPreviewAvailable') }}</div>
+                  <div class="text-gray-500 text-xs text-center max-w-100">
+                    {{ $t('labels.noPreviewAvailable') }}
+                  </div>
                 </div>
               </div>
             </NcCarouselItem>
@@ -416,7 +418,7 @@ const initEmblaApi = (val: any) => {
         </div>
 
         <div v-if="carouselCommentsEnabled" class="absolute top-2 right-2">
-          <NcButton class="!hover:bg-transparent" type="text" size="small" @click="toggleComment">
+          <NcButton class="hover:!bg-transparent" type="text" size="small" @click="toggleComment">
             <div class="flex gap-1 text-white justify-center items-center">
               {{ $t('general.comments') }}
               <GeneralIcon icon="messageCircle" />
@@ -452,7 +454,7 @@ const initEmblaApi = (val: any) => {
               >
                 <div class="flex items-center justify-center">
                   <CellAttachmentPreviewThumbnail
-                    class="nc-attachment-img-wrapper h-12"
+                    class="nc-attachment-img-wrapper !h-12"
                     :attachment="item"
                     thumbnail="tiny"
                     object-fit="contain"
@@ -465,35 +467,35 @@ const initEmblaApi = (val: any) => {
           </NcCarousel>
         </div>
 
-        <div class="absolute keep-open right-2 z-30 bottom-3 transition-all gap-3 transition-ease-in-out !h-6 flex items-center">
+        <div class="absolute keep-open right-2 z-30 bottom-3 transition-all gap-3 ease-in-out !h-6 flex items-center">
           <NcTooltip v-if="isEditAllowed && !isSelectedFailed" color="light" placement="bottom">
             <template #title> {{ $t('title.renameFile') }} </template>
             <NcButton
               size="xsmall"
-              class="nc-attachment-rename !hover:text-gray-400 !hover:bg-transparent !text-white"
+              class="nc-attachment-rename hover:!text-gray-400 hover:!bg-transparent !text-white"
               type="text"
               @click="renameFile(selectedFile, selectedIndex, true)"
             >
-              <component :is="iconMap.rename" class="!hover:text-gray-400" />
+              <component :is="iconMap.rename" class="hover:!text-gray-400" />
             </NcButton>
           </NcTooltip>
 
           <NcTooltip v-if="!isSelectedFailed" color="light" placement="bottom">
             <template #title> {{ $t('title.downloadFile') }} </template>
             <NcButton
-              class="!hover:bg-transparent !text-white"
+              class="hover:!bg-transparent !text-white"
               size="xsmall"
               type="text"
               @click="downloadAttachment(selectedFile)"
             >
-              <component :is="iconMap.download" class="!hover:text-gray-400" />
+              <component :is="iconMap.download" class="hover:!text-gray-400" />
             </NcButton>
           </NcTooltip>
 
           <NcTooltip v-if="isEditAllowed" color="light" placement="bottomRight">
             <template #title> {{ $t('title.removeFile') }} </template>
-            <NcButton class="!hover:bg-transparent !text-white" size="xsmall" type="text" @click="removeFile(selectedIndex)">
-              <component :is="iconMap.delete" class="!hover:text-gray-400" />
+            <NcButton class="hover:!bg-transparent !text-white" size="xsmall" type="text" @click="removeFile(selectedIndex)">
+              <component :is="iconMap.delete" class="hover:!text-gray-400" />
             </NcButton>
           </NcTooltip>
         </div>
@@ -514,7 +516,7 @@ const initEmblaApi = (val: any) => {
 
 <style scoped lang="scss">
 .carousel-navigation {
-  @apply absolute text-gray-400 hover:text-white  cursor-pointer text-white h-full flex items-center inset-y-0 my-0;
+  @apply absolute text-gray-400 hover:text-white cursor-pointer h-full flex items-center inset-y-0 my-0;
 }
 </style>
 

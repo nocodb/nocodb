@@ -139,7 +139,7 @@ const copyToken = async (token: string | undefined) => {
   if (!token) return
   try {
     await copy(token)
-    message.info(t('msg.info.copiedToClipboard'))
+    message.toast(t('msg.info.copiedToClipboard'))
     $e('c:api-token:copy')
   } catch (e: any) {
     message.error(e.message)
@@ -189,7 +189,7 @@ const onCreateCancel = () => {
       </template>
       <template #title>
         <span data-rec="true">
-          {{ viewMode === 'list' ? $t('title.tokens') : $t('title.createNewToken') }}
+          {{ viewMode === 'list' ? $t('title.apiTokens') : $t('title.createNewToken') }}
         </span>
       </template>
     </NcPageHeader>
@@ -213,32 +213,21 @@ const onCreateCancel = () => {
         :class="{ 'max-w-202 mx-auto': !lockedBaseId }"
         data-testid="nc-token-list"
       >
-        <!-- Account page keeps its own heading; in the shell the header band names the pane. -->
         <template v-if="!lockedBaseId">
-          <div class="flex gap-4 items-baseline justify-between">
-            <h6 class="text-xl text-left font-bold my-0 text-nc-content-gray" data-rec="true">{{ $t('title.apiTokens') }}</h6>
-            <NcButton
-              class="!rounded-md"
-              data-testid="nc-token-create"
-              size="middle"
-              type="primary"
-              tooltip="bottom"
-              @click="openCreateForm"
-            >
-              <span class="hidden md:block" data-rec="true">
+          <div class="flex gap-4 items-center justify-between">
+            <span data-rec="true">{{ $t('msg.apiTokenCreate') }}</span>
+            <NcButton data-testid="nc-token-create" size="small" type="primary" class="flex-none" @click="openCreateForm">
+              <div class="flex items-center gap-2" data-rec="true">
+                <GeneralIcon icon="plus" />
                 {{ $t('title.addNewToken') }}
-              </span>
-              <span class="flex items-center justify-center md:hidden" data-rec="true">
-                <component :is="iconMap.plus" />
-              </span>
+              </div>
             </NcButton>
           </div>
-          <span data-rec="true">{{ $t('msg.apiTokenCreate') }}</span>
         </template>
 
         <ShellActions v-else>
           <NcButton type="primary" size="small" data-testid="nc-token-create" @click="openCreateForm">
-            <div class="flex items-center gap-x-1">
+            <div class="flex items-center gap-2">
               <GeneralIcon icon="plus" />
               <span>{{ $t('labels.newApiToken') }}</span>
             </div>
@@ -333,11 +322,12 @@ const onCreateCancel = () => {
         </div>
 
         <div v-if="pagination.total > 10 && !lockedBaseId" class="flex-none flex items-center justify-center mt-5">
-          <a-pagination
+          <NcPagination
             v-model:current="currentPage"
+            :page-size="currentLimit"
             :total="pagination.total"
-            show-less-items
-            @change="loadTokens(currentPage, currentLimit)"
+            entity-name="token"
+            @update:current="(page: number) => loadTokens(page, currentLimit)"
           />
         </div>
       </div>

@@ -10,513 +10,549 @@
  */
 
 /**
- * Workflow execution with full details
+ * A page of an execution's steps.
  */
-export type WorkflowExecutionV1V3Type = any & {
-  /** Unique identifier for the execution */
-  id: string;
-  /** Unique identifier for the workflow */
-  workflow_id: string;
-  /** Execution status. A new execution starts as `queued`; `completed`, `error`, `cancelled` and `skipped` are terminal. */
-  status:
-    | 'queued'
-    | 'running'
-    | 'waiting'
-    | 'paused'
-    | 'completed'
-    | 'error'
-    | 'cancelled'
-    | 'skipped';
-  /** Full execution state including node results, loops, and pause/resume data */
-  execution_data?: WorkflowExecutionDataV3Type;
-  /**
-   * Timestamp when the execution started
-   * @format date-time
-   */
-  started_at?: string | null;
-  /**
-   * Timestamp when the execution finished
-   * @format date-time
-   */
-  finished_at?: string | null;
-  /** The execution whose record write triggered this one; null when not triggered by a workflow */
-  parent_execution_id?: string | null;
-  /** Trigger hops (workflow or agent writes) that led to this execution; 0 when started by a person or a schedule */
-  execution_depth?: number;
-  /** ID of the person who started this execution: a manual run, retry, button click or record change. Null for schedules, webhooks, service accounts, agents and other workflows' writes. The execution still runs as the workflow's run-as identity. Below Creator, only executions the caller started are returned. */
-  triggered_by?: string | null;
-  /**
-   * Timestamp when the execution record was created
-   * @format date-time
-   */
-  created_at?: string;
-};
-
-/**
- * The `data` of one server-sent event. `step` events carry the step's seq as the event id.
- */
-export type WorkflowRunStreamEventV3Type =
-  | {
-      type: any;
-      seq: number;
-      /** One step of a run. A step inside a loop has the loop's step as `parent_id` and its item index as `iteration`. */
-      step: WorkflowRunStepV3Type;
-    }
-  | {
-      type: any;
-      seq: number;
-      run: object;
-    }
-  | {
-      type: any;
-      seq: number;
-      /** A workflow run stored in the step format (`version: 2`). Its steps are paged from `GET .../executions/{executionId}/steps` or streamed from `GET .../executions/{executionId}/stream`. */
-      run: WorkflowRunV3Type;
-    }
-  | {
-      type: any;
-      seq: number;
-      /**
-       * Server time
-       * @format date-time
-       */
-      at: string;
-    };
-
 export interface WorkflowRunStepListV3Type {
+  /** The steps on this page, in the order they started (by iteration inside a loop). A page shorter than `limit` is the last. */
   list: WorkflowRunStepV3Type[];
-  /** Pass as `after_seq` for the next page; null on the last page */
-  next_after_seq: number | null;
 }
 
 /**
- * One step of a run. A step inside a loop has the loop's step as `parent_id` and its item index as `iteration`.
+ * One node running once. A node inside a loop has one step per item.
  */
 export interface WorkflowRunStepV3Type {
+  /** Unique identifier for this step of the run; for a step inside a loop, one per iteration */
   id: string;
-  /** Run-wide and increasing; a step gets a new one each time it is written */
-  seq: number;
+  /** The node (draft step `id`) that ran */
   node_id: string;
-  parent_id: string | null;
+  /** The node's title when it ran */
+  title: string | null;
+  /** The node's type */
+  type: string | null;
+  /** running; waiting (on a delay, a wait or another run); completed; error (see `error`); skipped (passed over without running). running and waiting are not final. */
+  status: 'running' | 'waiting' | 'completed' | 'error' | 'skipped';
+  /** What went in. Below Creator, credential values in its config are masked. */
+  input: any;
+  /** What came out */
+  output: any;
+  /** Why it failed; null unless `status` is error */
+  error: string | null;
+  /**
+   * When it started
+   * @format date-time
+   */
+  started_at: string | null;
+  /**
+   * When it ended; null while running or waiting
+   * @format date-time
+   */
+  finished_at: string | null;
+  /** `finished_at` minus `started_at`; null until it ends */
+  duration_ms: number | null;
+  /**
+   * More than 1 when the node's retry setting ran it again
+   * @min 1
+   */
+  attempts: number;
+  /** Inside a loop: the loop's step */
+  loop_step_id: string | null;
+  /**
+   * Inside a loop: the item, 0-based
+   * @min 0
+   */
   iteration: number | null;
-  status: 'running' | 'success' | 'error' | 'skipped' | 'pending';
-  /** Epoch ms */
-  started_at?: number | null;
-  /** Epoch ms */
-  ended_at?: number | null;
-  input?: any;
-  output?: any;
-  error?: string | null;
-  /** Loop steps: iterations with at least one step so far */
-  child_count: number;
-  title?: string;
-  logs?: object[];
-  attempts?: object[];
-  /** e.g. AI token counts */
-  metrics?: Record<string, number>;
-  retryable?: boolean;
-  /** Loop steps: how many items the loop goes over */
-  total_iterations?: number;
+  /** Loop steps only. Its steps are not in this list: page them with `loop_step_id` */
+  iterations: {
+    /** Items the loop goes over */
+    total: number;
+    /** Items it has reached */
+    done: number;
+    /** This loop step's own id: pass it as `loop_step_id` to list its iterations */
+    loop_step_id: string;
+  };
 }
 
 /**
- * A workflow run stored in the step format (`version: 2`). Its steps are paged from `GET .../executions/{executionId}/steps` or streamed from `GET .../executions/{executionId}/stream`.
+ * One execution of a workflow. Every execution has every field; a field with no value is null.
  */
 export interface WorkflowRunV3Type {
-  /** Unique identifier for the execution */
+  /** Unique identifier for the execution: the `executionId` of the execution routes. */
   id: string;
-  /** Storage format of the run */
-  version: number;
-  /** Unique identifier for the workflow */
+  /** The workflow it ran. */
   workflow_id: string;
-  base_id?: string;
-  status:
-    | 'queued'
-    | 'running'
-    | 'waiting'
-    | 'paused'
-    | 'completed'
-    | 'error'
-    | 'cancelled'
-    | 'skipped';
-  finished?: boolean;
-  /** @format date-time */
-  started_at?: string | null;
-  /** @format date-time */
-  finished_at?: string | null;
+  /** `waiting`: on a delay, a wait step or another run; `resume_at` says until when, if known. `paused`: paused by a person; resume continues it. */
+  status: WorkflowRunStatusV3Type;
+  /** What started the run. Below Creator, credential values in `data` are masked. */
+  trigger: {
+    /** The trigger node's type, e.g. `core.trigger.webhook` */
+    type: string | null;
+    /** What the trigger produced, e.g. the record or the request */
+    data: any;
+  };
+  /** Why the run failed or was skipped; null otherwise. */
+  error: {
+    /** What went wrong */
+    message: string | null;
+    /** The step that failed */
+    step_id: string | null;
+    /** The node of that step */
+    node_id: string | null;
+  };
+  /** The step in flight, while `running` or `waiting` */
+  current_step_id: string | null;
+  /**
+   * When the run was queued
+   * @format date-time
+   */
+  created_at: string | null;
+  /**
+   * When it started running; null while queued
+   * @format date-time
+   */
+  started_at: string | null;
+  /**
+   * When it reached a final status; null until then
+   * @format date-time
+   */
+  finished_at: string | null;
   /**
    * When a waiting run continues
    * @format date-time
    */
-  resume_at?: string | null;
-  /** Milliseconds from start to finish; null until the run has both */
-  duration_ms?: number | null;
-  /** @format date-time */
-  created_at?: string;
-  /** @format date-time */
-  updated_at?: string;
-  control?: 'pause' | 'cancel' | null;
-  /** The run this one retries */
-  retry_of_id?: string | null;
-  parent_execution_id?: string | null;
-  execution_depth?: number;
-  triggered_by?: string | null;
-  is_test?: boolean;
-  trigger?: {
-    node_id?: string | null;
-    /** What the trigger received */
-    inputs?: any;
-    /** The data the run started on, when it differs from `inputs` */
-    data?: any;
-  };
-  error?: {
-    code?: string | null;
-    message?: string | null;
-    /** The first failed step */
-    step_id?: string | null;
-    node_id?: string | null;
-  };
-  skip_reason?: string | null;
-  skipped_count?: number | null;
-  /** Seq of the run's latest step write; a stream resumes after it */
-  last_seq: number;
-  current_node_id?: string | null;
-  current_node_started_at?: number | null;
-  /** Where each loop the run is inside stands, outermost first */
-  active_loops?: {
-    node_id?: string;
-    step_id?: string | null;
-    index?: number;
-    total?: number | null;
-  }[];
-  pending_retry?: object | null;
-  awaiting_run?: object | null;
-  hold?: object | null;
-  /** Get only: the graph the run executes, with its trigger */
-  workflow_data?: object;
+  resume_at: string | null;
+  /** `finished_at` minus `started_at`; null until finished */
+  duration_ms: number | null;
+  /** The user who started it, when a user did */
+  triggered_by: string | null;
+  /** The execution this one retried */
+  retry_of_id: string | null;
+  /** The execution that started this one through a Run workflow step */
+  parent_execution_id: string | null;
 }
 
 /**
- * A workflow execution. Runs stored in the step format carry `version: 2` and are a `WorkflowRun` whose steps are read from the steps endpoint; other runs carry their whole state in `execution_data`.
+ * `waiting`: on a delay, a wait step or another run; `resume_at` says until when, if known. `paused`: paused by a person; resume continues it.
  */
-export type WorkflowExecutionGetResponseV3Type =
-  | WorkflowExecutionV1V3Type
-  | WorkflowRunV3Type;
+export enum WorkflowRunStatusV3Type {
+  Queued = 'queued',
+  Running = 'running',
+  Waiting = 'waiting',
+  Paused = 'paused',
+  Completed = 'completed',
+  Error = 'error',
+  Cancelled = 'cancelled',
+  Skipped = 'skipped',
+}
 
 /**
- * A run in the original format, without `version`
+ * A page of executions.
  */
-export type WorkflowExecutionListItemV3Type = any & {
-  /** Unique identifier for the execution */
-  id: string;
-  /** Unique identifier for the workflow */
-  workflow_id: string;
-  /** Execution status. A new execution starts as `queued`; `completed`, `error`, `cancelled` and `skipped` are terminal. */
-  status:
-    | 'queued'
-    | 'running'
-    | 'waiting'
-    | 'paused'
-    | 'completed'
-    | 'error'
-    | 'cancelled'
-    | 'skipped';
-  /**
-   * Timestamp when the execution started
-   * @format date-time
-   */
-  started_at?: string | null;
-  /**
-   * Timestamp when the execution finished
-   * @format date-time
-   */
-  finished_at?: string | null;
-  /** The execution whose record write triggered this one; null when not triggered by a workflow */
-  parent_execution_id?: string | null;
-  /** Trigger hops (workflow or agent writes) that led to this execution; 0 when started by a person or a schedule */
-  execution_depth?: number;
-  /** ID of the person who started this execution: a manual run, retry, button click or record change. Null for schedules, webhooks, service accounts, agents and other workflows' writes. The execution still runs as the workflow's run-as identity. Below Creator, only executions the caller started are returned. */
-  triggered_by?: string | null;
-  /**
-   * Timestamp when the execution record was created
-   * @format date-time
-   */
-  created_at?: string;
-};
-
 export interface WorkflowExecutionListV3Type {
-  list: (WorkflowExecutionListItemV3Type | WorkflowRunV3Type)[];
+  /** The executions on this page, newest first. A page shorter than `limit` is the last. */
+  list: WorkflowRunV3Type[];
 }
 
 /**
- * Update an existing workflow node
+ * What a step can be.
  */
-export interface WorkflowNodeUpdateReqV3Type {
-  /** Node type identifier. */
+export interface WorkflowNodeTypeV3Type {
+  /** The node type id: a step's `do`, e.g. `nocodb.update_record`. */
   type?: string;
-  /** Position of the node on the canvas. */
-  position?: {
-    /** X coordinate. */
-    x?: number;
-    /** Y coordinate. */
-    y?: number;
-  };
-  /** Node configuration and metadata. */
-  data?: {
-    /** Node-specific configuration. */
-    config?: object;
-    /** Display title for the node. */
-    title?: string;
-    /** Optional description. */
-    description?: string | null;
-  };
-  /** Position of the incoming connection handle. */
-  targetPosition?: 'top' | 'bottom' | 'left' | 'right';
-  /** Position of the outgoing connection handle. */
-  sourcePosition?: 'top' | 'bottom' | 'left' | 'right';
-}
-
-/**
- * Create a new workflow node
- */
-export interface WorkflowNodeCreateReqV3Type {
-  /** Node type identifier. */
-  type: string;
-  /** Position of the node on the canvas. */
-  position: {
-    /** X coordinate. */
-    x: number;
-    /** Y coordinate. */
-    y: number;
-  };
-  /** Node configuration and metadata. */
-  data: {
-    /** Node-specific configuration. */
-    config?: object;
-    /** Display title for the node. */
-    title?: string;
-    /** Optional description. */
-    description?: string | null;
-  };
-  /** Position of the incoming connection handle. Defaults to 'top'. */
-  targetPosition?: 'top' | 'bottom' | 'left' | 'right';
-  /** Position of the outgoing connection handle. Defaults to 'bottom'. */
-  sourcePosition?: 'top' | 'bottom' | 'left' | 'right';
-  /** Optional edges to add along with the node. */
-  edges?: WorkflowEdgeV3Type[];
-}
-
-/**
- * List of workflow nodes and edges
- */
-export interface WorkflowNodeListResponseV3Type {
-  /** Workflow nodes. */
-  nodes?: WorkflowNodeGetResponseV3Type[];
-  /** Connections between nodes. */
-  edges?: WorkflowEdgeV3Type[];
-}
-
-/**
- * A single workflow node
- */
-export interface WorkflowNodeGetResponseV3Type {
-  /** Unique identifier for the node. */
-  id: string;
-  /** Node type identifier. */
-  type: string;
-  /** Position of the node on the canvas. */
-  position: {
-    /** X coordinate. */
-    x: number;
-    /** Y coordinate. */
-    y: number;
-  };
-  /** Node configuration and metadata. */
-  data: WorkflowNodeDataV3Type;
-  /** Position of the incoming connection handle. */
-  targetPosition?: 'top' | 'bottom' | 'left' | 'right';
-  /** Position of the outgoing connection handle. */
-  sourcePosition?: 'top' | 'bottom' | 'left' | 'right';
-}
-
-/**
- * Workflow test node request body
- */
-export interface WorkflowTestNodeReqV3Type {
-  /** Unique identifier of the node to test. */
-  node_id: string;
-  /** Optional test data to pass to the node. */
-  test_trigger_data?: object;
-  /** Test mode. Defaults to sample_data if not specified. */
-  test_mode?: 'sample_data' | 'listen_webhook' | 'trigger_event';
+  /** The name the editor shows. */
+  title?: string;
+  /** What it does. */
+  description?: string | null;
+  /** trigger: starts a workflow (only as the trigger). action: does something (writes a row, sends, calls). flow: shapes the path (If, Router, loop, delay). */
+  category?: 'trigger' | 'action' | 'flow';
+  /** Its output ports. `output` is where the path goes on; any other port is a key of the step's `paths`. */
+  ports?: {
+    /** The port id, e.g. `output`, `true`, `false`, `body`. */
+    id?: string;
+    /** The port's label in the editor. */
+    label?: string | null;
+    /** True for `output`, the port a path goes on through. */
+    continues?: boolean;
+  }[];
+  /** Router: `{ config_key }`, one port per item of that setting. */
+  dynamic_ports?: object | null;
+  /** The keys of a step's `with`. */
+  settings?: {
+    /** The key in the step's `with`, snake_case, e.g. `model_id`. */
+    key?: string;
+    /** The setting's label in the editor. */
+    label?: string | null;
+    /** The canvas input kind. */
+    input?: string;
+    /** Whether the step needs it; an unset required setting leaves the step `needs_input`. */
+    required?: boolean;
+    /** What a name here stands for: table, view, column, integration, option… */
+    lookup?: string | null;
+    /** How to fill it in, e.g. the keys a condition or filter takes. */
+    help?: string | null;
+    /** A fixed list: the values the setting takes, by label or value. null where the choices come from the step's options endpoint, or there are none. */
+    choices?: any[] | null;
+  }[];
+  /** A trigger's output paths; null where the type doesn't declare them. */
+  outputs?: any[] | null;
+  /** An example of a trigger's output: the shape of a test's sample.data. */
+  sample_shape?: object | null;
+  /** check, declared or run_only; triggers: sample, listen or event. */
+  test?: string | null;
+  /** Execute accepts it. Record triggers need data.record_id. */
+  manual_run?: boolean;
+  /** The plan this type needs when the workspace's plan doesn't include it (a step of it gets a PLAN_REQUIRED issue); null when it is usable. */
+  required_plan?: string | null;
 }
 
 /**
  * Workflow execute request body
  */
 export interface WorkflowExecuteReqV3Type {
-  /** Data to pass to the workflow trigger. */
-  trigger_data?: object;
+  /** Becomes the run's trigger.data. A record trigger runs on the row in `record_id`. Ignored below Creator, where only a manual trigger runs. */
+  data?: object;
 }
 
 /**
- * Workflow with full details including nodes and edges
+ * A workflow with its draft, as create and duplicate return it.
  */
-export interface WorkflowGetResponseV3Type {
-  /** Unique identifier for the workflow */
-  id: string;
-  /** Title of the workflow */
-  title: string;
-  /** Description of the workflow */
+export interface WorkflowWithDraftV3Type {
+  /** The workflow. */
+  workflow?: WorkflowObjectV3Type;
+  /** A draft as a trigger and a path of steps; every step carries state. */
+  draft?: WorkflowDraftPathV3Type;
+}
+
+/**
+ * A draft as a trigger and a path of steps; every step carries state.
+ */
+export interface WorkflowDraftPathV3Type {
+  /** The draft's current revision: send it as `if_revision` on the next write, test, discard or publish. */
+  revision?: number;
+  /** The workflow's title. */
+  title?: string;
+  /** The workflow's description; null when unset. */
   description?: string | null;
-  /** Unique identifier for the base */
-  base_id: string;
-  /** Unique identifier for the workspace */
-  workspace_id: string;
-  /** Whether the workflow is enabled */
+  /** The trigger as a `WorkflowDraftStep` with its `state`, without `paths`; null until one is set. */
+  trigger?: null | WorkflowDraftStepV3Type;
+  /** The main path after the trigger, top to bottom; each step with its `state`, branches nested in `paths`, joins as `{ go_to }`. */
+  steps?: WorkflowDraftItemV3Type[];
+  /** The draft as a whole: whether it can be published, and what to do next. */
+  state?: {
+    /** True when it can be published: it has a trigger and at least one step, every step is tested and fresh, and no draft-level issue is an error. */
+    ready?: boolean;
+    /** Whether the workflow has a published version. */
+    published?: boolean;
+    /** Whether the workflow is on. */
+    enabled?: boolean;
+    /** True when the draft differs from the published version, or it was never published. */
+    has_unpublished_changes?: boolean;
+    /** How many steps, trigger included, are in each status: `{ tested, needs_input, needs_test, stale, test_failed, needs_run, error }`. */
+    counts?: object;
+    /** What the trigger's test reads. */
+    sample?: {
+      /** example: built from the trigger's sample shape (WorkflowNodeType.sample_shape). newest_row: the newest row of the trigger's table. record: the row in `record_id`, set with a sample. given: `sample.data`. none: nothing to test on. */
+      source?: 'newest_row' | 'record' | 'given' | 'example' | 'none';
+      /** The row the trigger's test read, when it read one. */
+      record_id?: string | number | null;
+    };
+    /** The one thing to do next, or null when there is nothing left (published and unchanged): `{ action, steps, setting, on, message }`. `action` is set_trigger, add_step, set (fill `setting` on `steps[0]`), fix (an error or failed test; `message` carries it), test (test `steps`; with mode run when `message` says so) or publish. `on` names a port `{ step, port }` when the place matters. */
+    next?: object | null;
+    /** Issues on no placed step: unreachable steps, ignored edges. Each also names its `step` (or null). */
+    issues?: WorkflowDraftIssueV3Type[];
+  };
+}
+
+/**
+ * A workflow: its title, whether it is published and on, its draft revision and its last run. Its steps are in the draft (`WorkflowDraftPath`).
+ */
+export interface WorkflowObjectV3Type {
+  /** Unique identifier for the workflow. */
+  id?: string;
+  /** The workflow's title. */
+  title?: string;
+  /** What the workflow does; null when unset. */
+  description?: string | null;
+  /** Whether it is on: its trigger fires and execute accepts runs. Only a published workflow can be on. */
   enabled?: boolean;
-  /** Published workflow node definitions */
-  nodes?: WorkflowNodeV3Type[];
-  /** Published connections between workflow nodes */
-  edges?: WorkflowEdgeV3Type[];
-  /** Draft configuration with unpublished changes. Null when no draft exists. */
-  draft?: WorkflowDraftV3Type;
-  /** Workflow options including execution configuration and display settings */
-  options?: WorkflowOptionsV3Type;
+  /** Whether it has a published (live) version. */
+  published?: boolean;
+  /** The draft's revision, starting at 1 and rising with every save, test result and publish. Send it as `if_revision` on draft writes, tests, discard and publish. */
+  revision?: number;
+  /** True when the draft differs from the published version, or it was never published. */
+  has_unpublished_changes?: boolean;
+  /** The trigger's node type, e.g. `nocodb.trigger.after_insert`, read from the published version when there is one; null when there is no trigger. */
+  trigger_type?: string | null;
   /**
-   * Timestamp when the workflow was created
+   * When it was last published; null for workflows published before this was kept.
    * @format date-time
    */
-  created_at: string;
+  published_at?: string | null;
+  /** The latest run, test and skipped runs left out. Below Creator, your own. */
+  last_run?: {
+    /** The execution id; read it with GET .../executions/{executionId}. */
+    id?: string;
+    /** `waiting`: on a delay, a wait step or another run; `resume_at` says until when, if known. `paused`: paused by a person; resume continues it. */
+    status?: WorkflowRunStatusV3Type;
+    /**
+     * When the run was queued.
+     * @format date-time
+     */
+    created_at?: string | null;
+    /**
+     * When it started running; null while queued.
+     * @format date-time
+     */
+    started_at?: string | null;
+  };
   /**
-   * Timestamp when the workflow was last updated
+   * When the workflow was created.
    * @format date-time
    */
-  updated_at: string;
-  /** User ID of the creator */
-  created_by?: string;
-  /** User ID of the last updater */
-  updated_by?: string;
+  created_at?: string | null;
+  /**
+   * When it last changed.
+   * @format date-time
+   */
+  updated_at?: string | null;
+  /** Id of the user who created it. */
+  created_by?: string | null;
+  /** Id of the user who last changed it. */
+  updated_by?: string | null;
 }
 
 /**
- * Workflow options including execution configuration and display settings
+ * How one step's test went.
  */
-export interface WorkflowOptionsV3Type {
-  /** Execution identity — determines the permissions context under which the workflow runs */
-  run_as?: {
-    /** Identity type. 'service_account' runs as a system user with creator role, 'role' runs with a specified role, 'user' runs as a specific user */
-    type: 'service_account' | 'role' | 'user';
-    /** Role name (when type='role') or user ID (when type='user'). Not required for 'service_account' */
-    value?: string;
-  };
-  /** Custom emoji icon for the workflow */
-  icon?: string;
+export interface WorkflowDraftTestResultV3Type {
+  /** The step's name. */
+  step?: string;
+  /** passed; failed (see `error`); skipped (an earlier step it depends on failed or needs a run, so it wasn't tested); needs_run (a check can't judge it: test it with mode run). */
+  status?: 'passed' | 'failed' | 'skipped' | 'needs_run';
+  /** check: tested without side effects. run: really ran. null when skipped. */
+  how?: 'check' | 'run' | null;
+  /** What the step produced when it passed; null otherwise. Later steps read it through expressions. */
+  output?: any;
+  /** Why it failed or was skipped; null when it passed. */
+  error?: string | null;
+  /** STEP_NEEDS_RUN when a check can't tell without running it; null otherwise. */
+  error_code?: string | null;
 }
 
 /**
- * Draft version of workflow nodes and edges for create/update requests. Node data does not accept testResult.
+ * One value a setting can take.
  */
-export interface WorkflowDraftRequestV3Type {
-  /** Draft workflow node definitions */
-  nodes?: WorkflowNodeRequestV3Type[];
-  /** Draft connections between nodes */
-  edges?: WorkflowEdgeV3Type[];
+export interface WorkflowDraftChoiceV3Type {
+  /** What to put in the step's `with`: the name, or `Name (id)` when several share the name. */
+  value?: string;
+  /** The name to show. */
+  label?: string;
+  /** The id the name stands for, e.g. a table or field id; null for plain values such as operators. */
+  id?: string | null;
+  /** A hint about this choice, when there is one. */
+  note?: string;
 }
 
 /**
- * A workflow node in create/update requests. Same as WorkflowNode but node data does not accept testResult.
+ * The fields to change; omitted ones stay as they are. No other field is accepted.
  */
-export interface WorkflowNodeRequestV3Type {
-  /** Unique identifier for this node within the workflow */
-  id: string;
-  /** Node type identifier determining behavior and available configuration. */
-  type: string;
-  /** Position of the node on the workflow canvas */
-  position: {
-    /** X coordinate */
-    x: number;
-    /** Y coordinate */
-    y: number;
-  };
-  /** Data payload for a workflow node in create/update requests. Does not accept testResult — that field is server-managed. */
-  data: WorkflowNodeDataRequestV3Type;
-  /** Position of the incoming connection handle */
-  targetPosition?: 'top' | 'bottom' | 'left' | 'right';
-  /** Position of the outgoing connection handle */
-  sourcePosition?: 'top' | 'bottom' | 'left' | 'right';
+export interface WorkflowPatchReqV3Type {
+  /** The new title. */
+  title?: string;
+  /** The new description; null clears it. */
+  description?: string | null;
+  /** true turns the workflow on (it must have been published, else 409 ERR_WORKFLOW_NOT_PUBLISHED); false turns it off, so its trigger stops firing and execute is refused. */
+  enabled?: boolean;
 }
 
 /**
- * Data payload for a workflow node in create/update requests. Does not accept testResult — that field is server-managed.
+ * Optional settings for the copy. The body may be empty.
  */
-export interface WorkflowNodeDataRequestV3Type {
-  /** Display title of the node */
+export interface WorkflowDuplicateReqV3Type {
+  /** The copy's title. Default: the source's title followed by " copy". */
+  title?: string;
+}
+
+/**
+ * A new workflow, with its first draft if `trigger` or `steps` is given.
+ */
+export interface WorkflowCreateDraftReqV3Type {
+  /** The workflow's title. Required. */
   title: string;
-  /** Description of the node */
-  description?: string;
-  /** Node-specific configuration. Structure varies by node type — e.g. table ID for record triggers, conditions array for If nodes, duration/unit for Delay nodes, array expression for Iterate nodes */
-  config: object;
-  /** Input variable definitions for this node */
-  inputVariables?: WorkflowVariableDefinitionV3Type[];
-  /** Output variable definitions produced by this node */
-  outputVariables?: WorkflowVariableDefinitionV3Type[];
+  /** What the workflow does. Default null. */
+  description?: string | null;
+  /** The step that starts the workflow: a `WorkflowDraftStep` whose `do` is a trigger type (category trigger in GET .../workflow-node-types). Omitted or null: no trigger yet; set one later with PATCH .../draft `set_trigger`. */
+  trigger?: null | WorkflowDraftStepV3Type;
+  /** The main path after the trigger, top to bottom. Default empty. */
+  steps?: WorkflowDraftItemV3Type[];
 }
 
 /**
- * Draft version of workflow nodes and edges with unpublished changes. Must be published via the publish endpoint for changes to take effect.
+ * A problem found in the draft. An `error` keeps the draft from being ready to publish; a `warning` doesn't.
  */
-export interface WorkflowDraftV3Type {
-  /** Draft workflow node definitions */
-  nodes?: WorkflowNodeV3Type[];
-  /** Draft connections between nodes */
-  edges?: WorkflowEdgeV3Type[];
+export interface WorkflowDraftIssueV3Type {
+  /** Where in the step it is: a path in `with` (e.g. `conditions[0].comparison_op`), or `name`, `do`, `paths.<port>`; null for the step as a whole. */
+  setting?: string | null;
+  /** Path issue codes, plus OUTPUT_UNKNOWN, SAMPLE_UNAVAILABLE, SAMPLE_SHAPE_INVALID (sample.data doesn't fit the trigger's output), TEST_WARNING (the test passed with a warning) and CHOICES_UNAVAILABLE. Path and setting codes: STEP_AFTER_FORK, PORT_UNKNOWN, DUPLICATE_NAME, GO_TO_UNKNOWN, CYCLE, UNKNOWN_NODE_TYPE, TRIGGER_TYPE_INVALID, STEP_IS_TRIGGER, PLAN_REQUIRED (the node type needs a higher plan), REFERENCE_INVALID, REFERENCE_NOT_UPSTREAM (an expression names a step that doesn't run before this one), REFERENCE_OUT_OF_LOOP, UNREACHABLE_STEP, EDGE_IGNORED, NAME_NOT_FOUND (no table, field, view or integration has that name; see `choices`), NAME_AMBIGUOUS (several do; pick one from `choices`), SETTING_INVALID, NO_TRIGGER, MULTIPLE_TRIGGERS, TRIGGER_HAS_INCOMING, EXPRESSION_INVALID, EXPRESSION_STRING_ARITHMETIC, EXPRESSION_UNKNOWN_IDENTIFIER and EXPRESSION_NON_UPSTREAM_REF. */
+  code?: string;
+  /** error: must be fixed before publishing. warning: worth a look; doesn't block. */
+  severity?: 'error' | 'warning';
+  /** What is wrong, in plain words, usually with the fix. */
+  message?: string;
+  /** For name issues, the closest or matching values to use instead; empty otherwise. */
+  choices?: WorkflowDraftChoiceV3Type[];
 }
 
 /**
- * Full execution state of a workflow run, including all node results, loop data, and pause/resume information
+ * Which steps to test, how, and on what.
  */
-export interface WorkflowExecutionDataV3Type {
-  /** Execution state ID */
-  id: string;
-  /** ID of the workflow being executed */
-  workflowId: string;
-  /** Execution status. A new execution starts as `queued`; `completed`, `error`, `cancelled` and `skipped` are terminal. */
-  status:
-    | 'queued'
-    | 'running'
-    | 'waiting'
-    | 'paused'
-    | 'completed'
-    | 'error'
-    | 'cancelled'
-    | 'skipped';
-  /** Execution start time (Unix timestamp in milliseconds) */
-  startTime: number;
-  /** Execution end time (Unix timestamp in milliseconds) */
-  endTime?: number;
-  /** Ordered list of node execution results */
-  nodeResults: WorkflowNodeExecutionResultV3Type[];
-  /** ID of the currently executing node (when status is 'running') */
-  currentNodeId?: string;
-  /** Data that triggered the workflow execution */
-  triggerData?: object;
-  /** Title of the trigger node */
-  triggerNodeTitle?: string;
-  /** Loop execution data keyed by iterate node ID */
-  loops?: Record<string, WorkflowLoopDataV3Type>;
-  /** Timestamp when execution was paused (for delay/wait-until nodes) */
-  pausedAt?: number;
-  /** Timestamp when execution should resume */
-  resumeAt?: number;
-  /** ID of the node to resume execution from */
-  nextNodeId?: string;
-  /** Why a `skipped` execution was not run by the trigger loop guard: the event came from this workflow's own write, or the trigger chain reached its limit of 3 */
-  skipReason?: 'self_triggered' | 'chain_depth_exceeded';
-  /** How many trigger events this `skipped` execution stands for, e.g. every record of a bulk change; the trigger data keeps the first */
-  skippedCount?: number;
-  /** Plain-language reason shown with the status, e.g. why a run was not run or was stopped */
-  errorMessage?: string;
+export interface WorkflowDraftTestReqV3Type {
+  /** The draft `revision` as last read. Required. A stale one is refused with 409 ERR_WORKFLOW_REVISION_CONFLICT. */
+  if_revision: number;
+  /** Names of the steps to test (the trigger included, by its name). Untested steps before them are tested first. Omitted or empty: every step not yet tested, stale, failed or waiting on a run. */
+  steps?: string[];
+  /** check (default) validates without acting; run really runs. check: nothing is written, sent or called; a step that can't be judged that way comes back needs_run. run: each step really runs (writes rows, sends messages, calls APIs); use it for needs_run steps, at most 10 steps a minute per user (429 with Retry-After). */
+  mode?: 'check' | 'run';
+  /** What the trigger tests on, saved with the draft. A sample that differs from the saved one tests the trigger again, and with no `steps` named every step after it. Omitted: the saved sample, else the newest row for a record trigger. */
+  sample?: {
+    /** Record triggers: test on this row of the trigger's table instead of the newest. */
+    record_id?: string | number;
+    /** Laid over the trigger's test output; keys must be ones it outputs (WorkflowNodeType.sample_shape). A webhook takes { request: { body, headers, query, method } }. */
+    data?: object;
+  };
+}
+
+/**
+ * Which draft to publish, and what to do with the workflow after.
+ */
+export interface WorkflowPublishReqV3Type {
+  /** The draft `revision` to publish, as last read (after the last test). Required. If a save landed since, nothing is published (409 ERR_WORKFLOW_REVISION_CONFLICT); a repeat of a publish that landed answers 200. */
+  if_revision: number;
+  /** Default true: turn the workflow on after publishing, so its trigger fires. false leaves it off, turning off one that was on. */
+  enable?: boolean;
+  /** Required when runs are waiting: true cancels them, false lets them finish on the old version. Unset with waiting runs is refused (400 ERR_WORKFLOW_WAITING_EXECUTIONS, details.count). Ignored when no run is waiting. */
+  cancel_pending_executions?: boolean;
+}
+
+/**
+ * Names the draft revision an action applies to.
+ */
+export interface WorkflowRevisionReqV3Type {
+  /** The draft `revision` as last read. Required. A stale one is refused with 409 ERR_WORKFLOW_REVISION_CONFLICT. */
+  if_revision: number;
+}
+
+/**
+ * Changes to apply to the draft, in order, all or nothing.
+ */
+export interface WorkflowDraftPatchReqV3Type {
+  /** The draft `revision` these changes apply to, as last read. Required. A stale one is refused with 409 ERR_WORKFLOW_REVISION_CONFLICT and nothing is saved. */
+  if_revision: number;
+  /** 1 to 100 edits, applied in order; each sees the ones before it. If one is refused, none is saved. */
+  changes: WorkflowDraftChangeV3Type[];
+}
+
+/**
+ * One edit. `op` says which, and which other fields it reads: set_details { title?, description? }; set_trigger { trigger }; add { step (a step or a go_to), after? | before? | on?, rest_to? }; set { step (a name), do?, with?, paths?, retry? }; rename { step, to }; move { step, after? | before? | on?, rest_to? }; remove { step, keep_path? }; sample { record_id?, data? }. Fields an op doesn't read are ignored.
+ */
+export interface WorkflowDraftChangeV3Type {
+  /** set_details: change title and description. set_trigger: set or replace the trigger. add: add a step or a go_to; with no place, it is appended to the main path. set: change a step's type, settings (merged into the old ones; null clears a key), whole port paths or retry. rename: rename a step; expressions and go_to that name it follow. move: move a step to another place. remove: remove a step. sample: choose the row (record_id) or data the trigger is tested with; the trigger and the steps after it test again. */
+  op:
+    | 'set_details'
+    | 'set_trigger'
+    | 'add'
+    | 'set'
+    | 'rename'
+    | 'move'
+    | 'remove'
+    | 'sample';
+  /** set_details: the new title. Omitted keeps it. */
+  title?: string;
+  /** set_details: the new description; null clears it. Omitted keeps it. */
+  description?: string | null;
+  /** A step, trigger included. Steps in a list run top to bottom. paths holds one list per port other than output; a list may end with { go_to }. A branching step (If, Router) ends its list: nothing follows it there, and its branches live in `paths`. A loop (core.flow.iterate) keeps its body in `paths.body`; the steps after it in the same list run once the loop is done. */
+  trigger?: WorkflowDraftStepV3Type;
+  /** add: the step (a `WorkflowDraftStep`) or `{ go_to }` to insert. set, rename, move, remove: the name of the step to act on. Required for those ops. */
+  step?: string | WorkflowDraftItemV3Type;
+  /** add, move: place right after the step with this name. Placing after an If or Router is refused (AFTER_FORK): use `on`. */
+  after?: string;
+  /** add, move: place right before the step with this name. */
+  before?: string;
+  /** add, move: place first on this port of a branching step, e.g. `{ "step": "Hot?", "port": "true" }`. */
+  on?: {
+    /** The branching step's name. */
+    step: string;
+    /** The port id: true/false for an If, a branch id or `fallback` for a Router, `body` for a loop. */
+    port: string;
+  };
+  /** add, move: when the step placed mid-path is an If or Router, the port the steps after it move into. Required then; otherwise refused with reason REST_TO_REQUIRED. */
+  rest_to?: string;
+  /** set: a new node type id. A type whose ports differ from the old one's is refused (TYPE_PORTS_DIFFER), e.g. turning an If into an action. */
+  do?: string;
+  /** set: settings merged into the step's own; a key set to null is cleared. Keys as in `WorkflowDraftStep.with`. */
+  with?: object;
+  /** set: whole port paths, `{ port: [items] }`, each replacing that port's list. */
+  paths?: object;
+  /** set: the step's retry policy, as in `WorkflowDraftStep.retry`; null goes back to the node type's default. */
+  retry?: object | null;
+  /** rename: the new name. Must not be taken (NAME_TAKEN). */
+  to?: string;
+  /** remove: the port whose path takes the step's place, or 'none' to delete its paths. Required when its paths hold steps; otherwise refused with reason KEEP_PATH_REQUIRED. */
+  keep_path?: string;
+  /** sample: test a record trigger on this row of its table instead of the newest. */
+  record_id?: string | number;
+  /** sample: trigger output to test with, in the trigger's `sample_shape` (WorkflowNodeType.sample_shape); laid over its test output. A webhook takes `{ request: { body, headers, query, method } }`. */
+  data?: object;
+}
+
+/**
+ * The whole draft, replacing the stored one.
+ */
+export interface WorkflowDraftPutReqV3Type {
+  /** The draft `revision` this replaces, as last read. Required. A stale one is refused with 409 ERR_WORKFLOW_REVISION_CONFLICT and nothing is saved. */
+  if_revision: number;
+  /** The workflow's title. Required. */
+  title: string;
+  /** What the workflow does. Omitted or null clears it. */
+  description?: string | null;
+  /** The step that starts the workflow: a `WorkflowDraftStep` whose `do` is a trigger type. Omitted or null leaves the draft without one; it can't be published until it has one. */
+  trigger?: null | WorkflowDraftStepV3Type;
+  /** The main path after the trigger, top to bottom. Required; may be empty. */
+  steps: WorkflowDraftItemV3Type[];
+}
+
+/**
+ * An item of a step list: a step, or a go_to that ends the list.
+ */
+export type WorkflowDraftItemV3Type =
+  | WorkflowDraftGoToV3Type
+  | WorkflowDraftStepV3Type;
+
+/**
+ * Ends a path by joining another step, so two branches can meet again. Always the last item of its list.
+ */
+export interface WorkflowDraftGoToV3Type {
+  /** The name of an existing step to continue at. A go_to back up its own path (a cycle) is refused; use core.flow.iterate for loops. */
+  go_to: string;
+}
+
+/**
+ * A step, trigger included. Steps in a list run top to bottom. paths holds one list per port other than output; a list may end with { go_to }. A branching step (If, Router) ends its list: nothing follows it there, and its branches live in `paths`. A loop (core.flow.iterate) keeps its body in `paths.body`; the steps after it in the same list run once the loop is done.
+ */
+export interface WorkflowDraftStepV3Type {
+  /** Node id; read-only, send it back to keep a renamed step's tests. */
+  id?: string;
+  /** A short name, unique in the workflow, in plain product terms ("Message the owner"). Changes, go_to and expressions (`{{ $('Message the owner').field }}`) address the step by it. Required. */
+  name: string;
+  /** Node type id (`WorkflowNodeType.type`), e.g. nocodb.trigger.after_insert, nocodb.update_record, core.flow.if. The trigger takes a trigger type; a step never does. */
+  do: string;
+  /** The node's settings, snake_case; lookups take names. Use only the keys the node type lists in `settings`; an unknown key is refused (SETTING_UNKNOWN). Tables, fields, views and integrations are given by name and resolved for you (listed in `state.resolved`). Strings may interpolate earlier steps' output: `{{ $('Step name').path.to.value }}`; a record trigger's field reads `{{ $('Trigger name').record.fields.Name }}`. Omitted means no settings. */
+  with?: object;
+  /** Branching and loop steps only: one list of steps per output port, keyed by port id from `WorkflowNodeType.ports`, e.g. `{ "true": [...], "false": [...] }` for an If, branch ids plus `fallback` for a Router, `body` for a loop. Each list is that branch; it may end with `{ "go_to": "Step name" }` to join another step. Omit for other steps. */
+  paths?: Record<string, WorkflowDraftItemV3Type[]>;
+  /** Retry the step when it fails: `{ retries, delay_seconds, backoff, max_delay_seconds, retry_on }`. `retries` is how many more tries (default 0), `delay_seconds` the wait before one (default 0), `backoff` `fixed` (default) or `exponential`, `max_delay_seconds` caps an exponential wait, `retry_on` `temporary` (default: timeouts, rate limits and server errors only) or `any`. Null or omitted: the node type's default, which retries retry-safe steps twice on temporary errors and others not at all; `retries: 0` turns retrying off. */
+  retry?: object | null;
+  /** Read-only; ignored on write. How the step stands: `status` (needs_input, error, needs_test, stale, test_failed, needs_run or tested), `missing` (required settings still unset, with choices), `issues` (`WorkflowDraftIssue` list), `resolved` (each name in `with` and the id it stands for), `outputs` (the expressions later steps can read, once tested), `info` (facts such as a webhook trigger's `url`, a schedule's `next_runs`, or who calls a called-by-workflow trigger) and `test` (the last test: status, how, stale, at, port, sample, output, error, error_code). */
+  state?: object;
 }
 
 /**
@@ -603,67 +639,6 @@ export interface WorkflowNodeExecutionResultV3Type {
 }
 
 /**
- * A directed connection between two workflow nodes defining execution flow. For conditional/loop nodes, sourcePortId determines which branch is followed.
- */
-export interface WorkflowEdgeV3Type {
-  /** Unique identifier for this edge */
-  id: string;
-  /** ID of the source node */
-  source: string;
-  /** ID of the target node */
-  target: string;
-  /** Whether the edge should be animated in the UI */
-  animated?: boolean;
-  /** Display label on the edge (e.g. 'True', 'False', 'For Each Item') */
-  label?: string;
-  /** Output port ID on the source node. Used for branching — e.g. 'true'/'false' for If nodes, 'body'/'output' for Iterate nodes */
-  sourcePortId?: string;
-  /** Input port ID on the target node */
-  targetPortId?: string;
-}
-
-/**
- * A node in the workflow graph representing a trigger, action, or flow control operation. Node type IDs follow the pattern '{provider}.{category}.{name}' (e.g. 'nocodb.trigger.after_insert', 'core.flow.if', 'slack.send_message').
- */
-export interface WorkflowNodeV3Type {
-  /** Unique identifier for this node within the workflow */
-  id: string;
-  /** Node type identifier determining behavior and available configuration. Categories: trigger (start events), action (operations), flow (control flow). Examples: 'nocodb.trigger.after_insert', 'core.action.http', 'core.flow.if', 'core.flow.iterate', 'core.flow.delay', 'slack.send_message', 'ai.action.generate-text' */
-  type: string;
-  /** Position of the node on the workflow canvas */
-  position: {
-    /** X coordinate */
-    x: number;
-    /** Y coordinate */
-    y: number;
-  };
-  /** Data payload of a workflow node containing its configuration and metadata */
-  data: WorkflowNodeDataV3Type;
-  /** Position of the incoming connection handle */
-  targetPosition?: 'top' | 'bottom' | 'left' | 'right';
-  /** Position of the outgoing connection handle */
-  sourcePosition?: 'top' | 'bottom' | 'left' | 'right';
-}
-
-/**
- * Data payload of a workflow node containing its configuration and metadata
- */
-export interface WorkflowNodeDataV3Type {
-  /** Display title of the node */
-  title: string;
-  /** Description of the node */
-  description?: string;
-  /** Node-specific configuration. Structure varies by node type — e.g. table ID for record triggers, conditions array for If nodes, duration/unit for Delay nodes, array expression for Iterate nodes */
-  config: object;
-  /** Result from the most recent test execution of this node (only present on draft nodes) */
-  testResult?: WorkflowNodeExecutionResultV3Type;
-  /** Input variable definitions for this node */
-  inputVariables?: WorkflowVariableDefinitionV3Type[];
-  /** Output variable definitions produced by this node */
-  outputVariables?: WorkflowVariableDefinitionV3Type[];
-}
-
-/**
  * Variable definition describing an input or output of a workflow node
  */
 export interface WorkflowVariableDefinitionV3Type {
@@ -705,48 +680,11 @@ export interface WorkflowVariableDefinitionV3Type {
 }
 
 /**
- * Port definition for a workflow node (input/output connection point)
+ * A page of workflows.
  */
-export interface WorkflowNodePortV3Type {
-  /** Unique port identifier within the node (e.g. 'true', 'false', 'body', 'output') */
-  id: string;
-  /** Display label for the port (e.g. 'True', 'False', 'For Each Item') */
-  label?: string;
-  /** Whether this port accepts incoming or outgoing connections */
-  direction: 'input' | 'output';
-  /** Display order of the port */
-  order?: number;
-}
-
 export interface WorkflowListV3Type {
-  list: {
-    /** Unique identifier for the workflow */
-    id: string;
-    /** Title of the workflow */
-    title: string;
-    /** Description of the workflow */
-    description?: string | null;
-    /** Unique identifier for the base */
-    base_id: string;
-    /** Unique identifier for the workspace */
-    workspace_id: string;
-    /** Whether the workflow is enabled */
-    enabled?: boolean;
-    /**
-     * Timestamp when the workflow was created
-     * @format date-time
-     */
-    created_at?: string;
-    /**
-     * Timestamp when the workflow was last updated
-     * @format date-time
-     */
-    updated_at?: string;
-    /** User ID of the creator */
-    created_by?: string;
-    /** User ID of the last updater */
-    updated_by?: string;
-  }[];
+  /** The workflows on this page. A page shorter than `limit` is the last. */
+  list: WorkflowObjectV3Type[];
 }
 
 /**
@@ -9020,6 +8958,26 @@ export interface UserType {
 }
 
 /**
+ * How a user left the first-run onboarding, and what they answered
+ */
+export interface UserOnboardingReqType {
+  /**
+   * Which onboarding flow asked; the keys in `answers` depend on it.
+   * @min 1
+   * @max 1000
+   */
+  version: number;
+  skipped: boolean;
+  /**
+   * Seconds from opening the flow to leaving it.
+   * @min 0
+   * @max 2147483647
+   */
+  time_taken?: number;
+  answers?: Record<string, string>;
+}
+
+/**
  * Model for User Info
  */
 export interface UserInfoType {
@@ -9811,6 +9769,8 @@ export interface WorkflowType {
   };
   /** The order of the workflow in the list */
   order?: number;
+  /** Revision of the draft; send it back on a draft save to be refused (409) if it changed since */
+  draft_revision?: number;
   /** ID of the automation folder this workflow is grouped under, if any */
   fk_automation_section_id?: string | null;
   /** Latest run of the workflow (runs the trigger filtered out are ignored); list responses only */
@@ -10286,7 +10246,13 @@ export class Api<
      * @request PATCH:/api/v1/user/profile
      * @response `200` `UserType`
      */
-    update: (data: UserType, params: RequestParams = {}) =>
+    update: (
+      data: UserType & {
+        /** How a user left the first-run onboarding, and what they answered */
+        onboarding?: UserOnboardingReqType;
+      },
+      params: RequestParams = {}
+    ) =>
       this.request<UserType, any>({
         path: `/api/v1/user/profile`,
         method: 'PATCH',

@@ -1,5 +1,6 @@
 import { parseStoredDate } from 'nocodb-sdk'
 import { defaultOffscreen2DContext, isBoxHovered, renderSingleLineText, renderTagLabel, truncateText } from '../utils/canvas'
+import { cachedDateText, localOffsetKey } from '~/utils/dateTextCache'
 import { parseFlexibleDate } from '~/utils/datetimeUtils'
 const defaultDateFormat = 'YYYY-MM-DD'
 
@@ -25,7 +26,7 @@ export const DateCellRenderer: CellRenderer = {
 
     if (!value && selected && !readonly) {
       ctx.fillStyle = getColor(themeV4Colors.gray['400'])
-      ctx.font = '400 13px Inter'
+      ctx.font = '450 13px Inter'
       ctx.textBaseline = 'middle'
       const placeholderY = Math.max(y, 36)
       const truncatedFormat = truncateText(ctx, dateFormat, width - padding * 2)
@@ -34,15 +35,11 @@ export const DateCellRenderer: CellRenderer = {
     }
 
     if (value) {
-      const date = parseStoredDate(value, defaultDateFormat)
-      if (date.isValid()) {
-        formattedDate = date.format(dateFormat)
-      } else {
-        const parsedDate = parseFlexibleDate(value)
-        if (parsedDate) {
-          formattedDate = parsedDate.format(dateFormat)
-        }
-      }
+      formattedDate = cachedDateText(`d|${value}|${dateFormat}|${localOffsetKey()}`, () => {
+        const date = parseStoredDate(value, defaultDateFormat)
+        if (date.isValid()) return date.format(dateFormat)
+        return parseFlexibleDate(value)?.format(dateFormat) ?? ''
+      })
     }
 
     if (!formattedDate) {
@@ -60,7 +57,7 @@ export const DateCellRenderer: CellRenderer = {
         y,
         text: formattedDate,
         maxWidth: width - padding * 2,
-        fontFamily: `${pv ? 600 : 500} 13px Inter`,
+        fontFamily: `${pv ? 500 : 450} 13px Inter`,
         fillStyle: pv ? getColor(themeV4Colors.brand['500']) : getColor(textColor),
         height,
       })
@@ -99,11 +96,11 @@ export const DateCellRenderer: CellRenderer = {
       }
     } else {
       text = dateFormat
-      canvasContext.font = '400 13px Inter'
+      canvasContext.font = '450 13px Inter'
     }
 
     if (text) {
-      canvasContext.font = value ? '500 13px Inter' : '400 13px Inter'
+      canvasContext.font = '450 13px Inter'
       const textWidth = canvasContext.measureText(text).width
 
       const clickableArea = {

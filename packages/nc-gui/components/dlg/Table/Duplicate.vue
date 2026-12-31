@@ -236,9 +236,9 @@ const _duplicate = async () => {
   }
 }
 
-onKeyStroke('Enter', () => {
+onKeyStroke('Enter', (e) => {
   // should only trigger this when our modal is open
-  if (dialogShow.value) {
+  if (dialogShow.value && !isLoading.value && isDialogConfirmKey(e)) {
     _duplicate()
   }
 })
@@ -264,16 +264,13 @@ onMounted(() => {
     :keyboard="!isLoading"
     centered
     wrap-class-name="nc-modal-table-duplicate"
-    :mask-style="{
-      'background-color': 'rgba(0, 0, 0, 0.08)',
-    }"
     :footer="null"
     class="!w-[30rem]"
     @keydown.esc="dialogShow = false"
   >
     <div>
-      <div class="text-base text-nc-content-gray-emphasis leading-6 font-bold self-center" @dblclick="isEaster = !isEaster">
-        {{ $t('general.duplicate') }} {{ $t('objects.table') }} "{{ table.title }}"
+      <div class="text-subHeading2 text-nc-content-gray-emphasis self-center" @dblclick="isEaster = !isEaster">
+        {{ $t('general.duplicate') }} {{ toMidSentence($t('objects.table')) }} "{{ table.title }}"
       </div>
 
       <div class="mt-5 flex gap-3 flex-col">
@@ -320,7 +317,7 @@ onMounted(() => {
               <NcListDropdown v-model:is-open="wsDropdownOpen" :disabled="!canTargetOtherBase" default-slot-wrapper-class="gap-2">
                 <GeneralWorkspaceIcon size="small" :workspace="targetWorkspace!" />
 
-                <div class="flex-1 capitalize truncate">
+                <div class="flex-1 truncate">
                   {{ targetWorkspace?.title }}
                 </div>
 
@@ -332,8 +329,8 @@ onMounted(() => {
                     :class="{
                       'transform rotate-180': wsDropdownOpen,
                     }"
-                    class="transition-all w-4 h-4 opacity-80"
-                    icon="ncChevronDown"
+                    class="nc-select-arrow transition-all"
+                    icon="arrowDown"
                   />
                 </div>
 
@@ -341,7 +338,7 @@ onMounted(() => {
                   <NcList
                     v-model:open="wsDropdownOpen"
                     :value="targetWorkspace?.id ?? ''"
-                    :item-height="32"
+                    variant="medium"
                     close-on-select
                     class="nc-base-workspace-selection w-full"
                     :min-items-for-search="6"
@@ -373,7 +370,7 @@ onMounted(() => {
                 </template>
               </NcListDropdown>
             </NcTooltip>
-            <LazyPaymentUpgradeBadge
+            <PaymentUpgradeBadge
               class="mt-2"
               :feature="PlanFeatureTypes.FEATURE_DUPLICATE_TABLE_TO_OTHER_WS"
               :content="$t('upgrade.upgradeToDuplicateTableToOtherWs')"
@@ -401,7 +398,7 @@ onMounted(() => {
                 default-slot-wrapper-class="gap-2"
               >
                 <template v-if="!!targetBase">
-                  <div class="flex-1 capitalize truncate flex gap-1">
+                  <div class="flex-1 truncate flex gap-1">
                     <GeneralProjectIcon
                       :color="parseProp(targetBase?.meta ?? {}).iconColor"
                       :icon="parseProp(targetBase?.meta ?? {}).icon"
@@ -415,7 +412,7 @@ onMounted(() => {
                   </div>
                 </template>
                 <template v-else>
-                  <div class="flex-1 capitalize truncate flex gap-1"></div>
+                  <div class="flex-1 truncate flex gap-1"></div>
                 </template>
                 <div class="flex gap-2 items-center">
                   <div v-if="activeBase?.id === targetBase?.id" class="text-nc-content-gray-muted leading-4.5 text-xs">
@@ -425,8 +422,8 @@ onMounted(() => {
                     :class="{
                       'transform rotate-180': baseDropdownOpen,
                     }"
-                    class="transition-all w-4 h-4 opacity-80"
-                    icon="ncChevronDown"
+                    class="nc-select-arrow transition-all"
+                    icon="arrowDown"
                   />
                 </div>
 
@@ -434,7 +431,7 @@ onMounted(() => {
                   <NcList
                     v-model:open="baseDropdownOpen"
                     :value="targetBase?.id ?? ''"
-                    :item-height="32"
+                    variant="medium"
                     close-on-select
                     class="nc-base-workspace-selection"
                     :min-items-for-search="6"
@@ -474,7 +471,7 @@ onMounted(() => {
                 </template>
               </NcListDropdown>
             </NcTooltip>
-            <LazyPaymentUpgradeBadge
+            <PaymentUpgradeBadge
               class="mt-2"
               :feature="PlanFeatureTypes.FEATURE_DUPLICATE_TABLE_TO_OTHER_BASE"
               :content="$t('upgrade.upgradeToDuplicateTableToOtherBase')"
@@ -505,9 +502,6 @@ onMounted(() => {
 .nc-base-workspace-selection {
   .nc-list {
     @apply !px-1;
-    .nc-list-item {
-      @apply !py-1;
-    }
   }
 }
 </style>

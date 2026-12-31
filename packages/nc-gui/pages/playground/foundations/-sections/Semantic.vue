@@ -59,7 +59,7 @@ onMounted(() => {
   <div ref="darkProbe" theme="dark" class="hidden" />
   <PgDemo :padded="false">
     <template #actions>
-      <a-input v-model:value="search" placeholder="Filter tokens" allow-clear size="small" class="nc-input-sm !w-48" />
+      <NcInput v-model:value="search" placeholder="Filter tokens" allow-clear size="small" class="nc-input-sm !w-48" />
     </template>
     <template #default>
       <div class="flex items-center gap-1 px-4 pt-3">

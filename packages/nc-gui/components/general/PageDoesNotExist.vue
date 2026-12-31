@@ -16,6 +16,7 @@ const brandIcon = computed(() => {
     <div class="flex flex-col items-center gap-5 mx-4" :class="containerClass">
       <slot name="icon">
         <img v-if="brandIcon" width="48" :alt="productName" :src="brandIcon" class="object-contain" />
+        <GeneralIcon v-else-if="isDark" icon="nocodb1Dark" class="!h-11 !w-11 select-none" />
         <img v-else width="48" alt="NocoDB" src="~/assets/img/icons/256x256.png" />
       </slot>
 

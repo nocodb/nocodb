@@ -66,7 +66,7 @@ const filterOption = (column: ColumnType) => {
             <div class="text-nc-content-gray font-medium">{{ $t('labels.showOnConditions') }}</div>
 
             <div class="flex flex-col">
-              <LazyPaymentUpgradeBadge
+              <PaymentUpgradeBadge
                 v-if="!isFeatureEnabled && !visibilityFilters?.length && !isFirstField"
                 :feature="PlanFeatureTypes.FEATURE_FORM_FIELD_ON_CONDITION"
                 :content="
@@ -91,7 +91,7 @@ const filterOption = (column: ColumnType) => {
                       '!border-nc-border-brand shadow-selected': isOpen,
                       'border-nc-border-gray-medium': !isOpen,
                       'bg-nc-bg-brand dark:bg-nc-bg-gray-light': visibilityFilters.length,
-                      'opacity-70 cursor-default nc-disabled': isFirstField && !visibilityFilters.length,
+                      'opacity-70 !cursor-default nc-disabled': isFirstField && !visibilityFilters.length,
                     }"
                     data-testid="nc-form-field-visibility-btn"
                   >
@@ -160,7 +160,7 @@ const filterOption = (column: ColumnType) => {
 
 <style lang="scss">
 .nc-form-field-visibility-dropdown {
-  @apply rounded-2xl border-nc-border-gray-medium;
-  box-shadow: 0px 20px 24px -4px rgba(0, 0, 0, 0.1), 0px 8px 8px -4px rgba(0, 0, 0, 0.04);
+  @apply rounded-xl border-nc-border-gray-medium;
+  box-shadow: var(--nc-shadow-overlay);
 }
 </style>

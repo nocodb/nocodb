@@ -120,22 +120,18 @@ onMounted(async () => {
     </NcPageHeader>
     <div class="nc-content-max-w p-6 h-[calc(100vh_-_100px)] flex flex-col gap-6 overflow-auto nc-scrollbar-thin">
       <div class="max-w-202 mx-auto h-full w-full" data-testid="nc-token-list">
-        <div class="flex gap-4 items-baseline justify-between">
-          <h6 class="text-xl text-left font-bold my-0" data-rec="true">{{ $t('title.oauthClients') }}</h6>
+        <div v-if="isSuper" class="flex justify-end">
           <NcButton
-            v-if="isSuper"
             :disabled="isOauthClientsLoading"
             data-testid="nc-token-create-top"
             size="small"
             type="primary"
             @click="addNewClient"
           >
-            <span class="hidden md:block" data-rec="true">
+            <div class="flex items-center gap-2" data-rec="true">
+              <GeneralIcon icon="plus" />
               {{ $t('labels.addNewClient') }}
-            </span>
-            <span class="flex items-center justify-center md:hidden" data-rec="true">
-              <component :is="iconMap.plus" />
-            </span>
+            </div>
           </NcButton>
         </div>
         <NcTable
@@ -144,7 +140,8 @@ onMounted(async () => {
           header-row-height="44px"
           row-height="44px"
           :data="sortedOAuthClients"
-          class="h-full mt-5"
+          class="h-full"
+          :class="{ 'mt-5': isSuper }"
           body-row-class-name="nc-base-settings-mcp-token-item group no-border-last cursor-pointer"
           @row-click="(record) => viewClientDetails(record.client_id)"
         >
@@ -154,7 +151,9 @@ onMounted(async () => {
                 {{ oAuthClient.client_name }}
 
                 <template #title>
-                  <div class="text-[10px] leading-[14px] uppercase font-semibold pt-1 text-nc-content-brand-hover">
+                  <div
+                    class="text-[11px] leading-[14px] uppercase font-semibold pt-1 text-nc-content-brand-hover dark:text-nc-content-gray-muted"
+                  >
                     {{ $t('labels.createdOn') }}
                   </div>
                   <div class="mt-1 text-[13px]">
@@ -171,7 +170,7 @@ onMounted(async () => {
 
             <template v-if="column.key === 'action'">
               <NcDropdown>
-                <NcButton type="secondary" class="!hidden !group-hover:block" size="small" @click.stop>
+                <NcButton type="secondary" class="!hidden group-hover:!block" size="small" @click.stop>
                   <GeneralIcon icon="threeDotVertical" />
                 </NcButton>
 

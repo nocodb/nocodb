@@ -12,7 +12,7 @@ const { pageMode, IntegrationsPageMode, activeIntegration, activeIntegrationItem
           {{ $t('general.back') }}
         </div>
         <WorkspaceIntegrationsIcon :integration-item="activeIntegrationItem" size="sm" />
-        <div class="text-md font-bold">New {{ activeIntegration.title }}</div>
+        <div class="text-base font-bold">New {{ activeIntegration.title }}</div>
       </div>
       <div class="border-b-1 border-nc-border-gray-medium mx-4"></div>
     </div>

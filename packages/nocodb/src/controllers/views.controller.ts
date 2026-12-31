@@ -160,10 +160,12 @@ export class ViewsController {
   async shareViewList(
     @TenantContext() context: NcContext,
     @Param('tableId') tableId: string,
+    @Req() req: NcRequest,
   ) {
     return new PagedResponseImpl(
       await this.viewsService.shareViewList(context, {
         tableId,
+        req,
       }),
     );
   }

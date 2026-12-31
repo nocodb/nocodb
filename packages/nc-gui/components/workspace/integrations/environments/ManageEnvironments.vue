@@ -91,7 +91,9 @@ onMounted(() => loadEnvironments())
       <h2 class="text-lg font-semibold text-nc-content-gray mb-0">{{ $t('title.environments') }}</h2>
       <div class="flex items-center gap-2">
         <NcButton size="small" data-testid="nc-new-environment-btn" @click="openCreate">
-          <GeneralIcon icon="plus" class="h-4 w-4" />
+          <template #icon>
+            <GeneralIcon icon="plus" class="h-4 w-4" />
+          </template>
           {{ $t('title.newEnvironment') }}
         </NcButton>
       </div>
@@ -103,7 +105,7 @@ onMounted(() => loadEnvironments())
       <GeneralLoader size="large" />
     </div>
 
-    <div v-else class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+    <div v-else class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
       <div
         v-for="environment in environments"
         :key="environment.id"
@@ -115,7 +117,7 @@ onMounted(() => loadEnvironments())
         <div class="flex items-center justify-between gap-2">
           <div class="flex items-center gap-2 min-w-0">
             <span class="w-3 h-3 rounded-full flex-none" :style="{ backgroundColor: environment.color || '#6a7184' }" />
-            <NcTooltip class="truncate text-nc-content-gray-emphasis font-weight-600" show-on-truncate-only>
+            <NcTooltip class="truncate text-nc-content-gray-emphasis font-medium" show-on-truncate-only>
               {{ environment.title }}
             </NcTooltip>
             <NcBadge v-if="environment.is_default" :border="false" color="gray" class="!text-captionSm">
@@ -172,7 +174,7 @@ onMounted(() => loadEnvironments())
       <template #entity-preview>
         <div class="flex items-center gap-2 py-2 px-3 bg-nc-bg-gray-extralight rounded-lg">
           <span class="w-3 h-3 rounded-full flex-none" :style="{ backgroundColor: environmentToDelete?.color || '#6a7184' }" />
-          <span class="truncate text-nc-content-gray font-weight-500">{{ environmentToDelete?.title }}</span>
+          <span class="truncate text-nc-content-gray font-normal">{{ environmentToDelete?.title }}</span>
         </div>
       </template>
     </GeneralDeleteModal>

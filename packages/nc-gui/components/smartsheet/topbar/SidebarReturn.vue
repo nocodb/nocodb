@@ -22,7 +22,7 @@ const { returnTo, isReturnVisible, goBack } = useSidebarReturn()
 
 <style lang="scss" scoped>
 .nc-topbar-back-btn {
-  @apply h-[30px] pl-2 pr-2.5 flex items-center gap-1.5 rounded-lg text-[13px] font-600 text-nc-content-brand bg-nc-bg-brand transition-colors duration-150;
+  @apply h-[30px] pl-2 pr-2.5 flex items-center gap-1.5 rounded-lg text-[13px] font-medium text-nc-content-brand bg-nc-bg-brand transition-colors duration-150;
   border: 1px solid var(--color-brand-200);
 
   &:hover {

@@ -58,8 +58,8 @@ const handleValueUpdate = (value: any) => {
 
 <template>
   <NcListDropdown v-model:is-open="isOpenColumnSelectDropdown" :disabled="disabled" :has-error="!!selectedColumn?.ncItemDisabled">
-    <div class="flex-1 flex items-center gap-2 min-w-0">
-      <div v-if="selectedColumn && !Array.isArray(selectedColumn)" class="min-w-5 flex items-center justify-center">
+    <div class="flex-1 flex items-center group gap-2 min-w-0">
+      <div v-if="selectedColumn && !Array.isArray(selectedColumn)" class="min-w-3.5 flex items-center justify-center">
         <SmartsheetHeaderIcon :column="selectedColumn.column as ColumnType" color="text-nc-content-gray-muted" />
       </div>
       <NcTooltip hide-on-click class="flex-1 truncate" show-on-truncate-only>
@@ -85,8 +85,8 @@ const handleValueUpdate = (value: any) => {
       />
 
       <GeneralIcon
-        icon="ncChevronDown"
-        class="flex-none h-4 w-4 transition-transform opacity-70"
+        icon="arrowDown"
+        class="nc-select-arrow transition-transform"
         :class="{ 'transform rotate-180': isOpenColumnSelectDropdown }"
       />
     </div>
@@ -104,8 +104,8 @@ const handleValueUpdate = (value: any) => {
         @escape="onEsc"
       >
         <template #listItemExtraLeft="{ option }">
-          <div class="min-w-5 flex items-center justify-center">
-            <SmartsheetHeaderIcon :column="option.column as ColumnType" color="text-nc-content-gray-muted" />
+          <div class="min-w-3.5 flex items-center justify-center">
+            <SmartsheetHeaderIcon :column="option.column as ColumnType" />
           </div>
         </template>
       </NcList>

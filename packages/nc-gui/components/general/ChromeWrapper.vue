@@ -27,11 +27,19 @@ const picked = computed({
 </template>
 
 <style lang="scss">
+.vc-chrome {
+  @apply !bg-nc-bg-default;
+}
+
+.vc-chrome-toggle-icon svg path {
+  fill: var(--nc-content-gray-subtle) !important;
+}
+
 .vc-chrome-body {
   @apply !bg-nc-bg-default;
 
   .vc-input__input {
-    @apply rounded-lg border-1 !border-nc-border-gray-extralight shadow-none;
+    @apply !rounded-lg !border-1 !border-nc-border-gray-extralight !shadow-none;
   }
 
   .vc-chrome-toggle-icon-highlight {

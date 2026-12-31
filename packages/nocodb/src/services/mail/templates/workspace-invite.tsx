@@ -1,19 +1,19 @@
-import {
-  Body,
-  Button,
-  Head,
-  Heading,
-  Html,
-  Preview,
-  Section,
-  Text,
-} from '@react-email/components';
 import * as React from 'react';
 import type { WhiteLabelConfig } from 'nocodb-sdk';
 import {
+  Button,
+  ButtonRow,
   ContentWrapper,
   Footer,
+  Heading,
+  Kicker,
+  Muted,
+  resolveProductName,
   RootWrapper,
+  Section,
+  Strong,
+  Text,
+  WorkspaceCard,
 } from '~/services/mail/templates/components';
 
 interface WorkspaceInviteTemplateProps {
@@ -21,6 +21,9 @@ interface WorkspaceInviteTemplateProps {
   name: string;
   email: string;
   link: string;
+  /** Workspace tile colour and emoji, from workspaceAvatar(). */
+  color?: string;
+  emoji?: string;
   branding?: WhiteLabelConfig | null;
 }
 
@@ -29,41 +32,50 @@ export const WorkspaceInvite = ({
   name,
   email,
   link,
+  color,
+  emoji,
   branding,
-}: WorkspaceInviteTemplateProps) => (
-  <Html>
-    <RootWrapper branding={branding}>
-      <Head />
-      <Preview>You’ve been invited to a Workspace</Preview>
-      <Body className="bg-white">
-        <ContentWrapper branding={branding}>
-          <Heading className="text-gray-900 text-center font-bold m-auto text-xl md:text-2xl">
-            You’ve been invited to a Workspace
+}: WorkspaceInviteTemplateProps) => {
+  const product = resolveProductName(branding);
+  return (
+    <RootWrapper
+      branding={branding}
+      preview={`${name} invited you to collaborate on ${product}.`}
+    >
+      <ContentWrapper branding={branding}>
+        <Section>
+          <Kicker>Invitation</Kicker>
+          <Heading>
+            Join {workspaceTitle} on {product}
           </Heading>
-          <Section className="py-6 mx-auto font-bold text-center text-gray-900 text-base">
-            {workspaceTitle}
-          </Section>
-          <Text className="text-gray-600 text-center text-sm !mt-0 !mb-6">
-            <span className="font-bold text-gray-800">{name}</span> ({email})
-            has invited you to join workspace
-            <span className="font-bold text-gray-800"> {workspaceTitle} </span>.
+          <Text>
+            <Strong>{name}</Strong> ({email}) invited you to collaborate in this
+            workspace.
           </Text>
-          <Button
-            className="text-center w-full text-base font-bold bg-brand-500 text-white rounded-lg h-10"
-            href={link}
-          >
-            <Text className="!my-[8px]"> Accept Workspace Invite</Text>
-          </Button>
-        </ContentWrapper>
-        <Footer branding={branding} />
-      </Body>
+          <WorkspaceCard
+            title={workspaceTitle}
+            subtitle="Workspace"
+            color={color}
+            emoji={emoji}
+          />
+          <ButtonRow>
+            <Button href={link}>Accept invite</Button>
+          </ButtonRow>
+          <Muted>
+            If you weren't expecting this invite, you can ignore this email.
+          </Muted>
+        </Section>
+        <Footer variant="transactional" branding={branding} />
+      </ContentWrapper>
     </RootWrapper>
-  </Html>
-);
+  );
+};
 
 WorkspaceInvite.PreviewProps = {
-  workspaceTitle: 'Workspace Title',
+  workspaceTitle: 'Acme Corp',
   name: 'Jane Doe',
-  email: 'jane@nocodb.com',
+  email: 'jane@example.com',
+  link: 'https://app.nocodb.com',
+  color: '#2952CC',
 };
 export default WorkspaceInvite;

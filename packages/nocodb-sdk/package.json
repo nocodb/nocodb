@@ -39,6 +39,7 @@
     "preinstall": "npx only-allow pnpm"
   },
   "dependencies": {
+    "@dagrejs/dagre": "^1.1.8",
     "@vue-flow/core": "^1.47.0",
     "acorn-loose": "^8.4.0",
     "acorn-walk": "^8.3.4",

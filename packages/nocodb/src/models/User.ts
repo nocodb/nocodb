@@ -9,7 +9,7 @@ import {
   WorkspaceUserRoles,
 } from 'nocodb-sdk';
 import { v4 as uuidv4 } from 'uuid';
-import type { MetaType } from 'nocodb-sdk';
+import type { MetaType, SignupSource, UserOnboardingReqType } from 'nocodb-sdk';
 import type { NcContext } from '~/interface/config';
 import type { UserTokenColumn } from '~/helpers/storedTokenHash';
 import { isTokenExpired } from '~/helpers/isTokenExpired';
@@ -40,9 +40,49 @@ import {
   normalizeEmail,
   sanitizeEmail,
 } from '~/utils/emailUtils';
-import { parseMetaProp, prepareForDb } from '~/utils/modelUtils';
+import {
+  parseMetaProp,
+  prepareForDb,
+  stringifyMetaProp,
+} from '~/utils/modelUtils';
 
 const INVITE_TOKEN_TTL_MS = 24 * 60 * 60 * 1000;
+
+/** How an account came about. Not analytics: kept even without a cookie. */
+export interface UserSignupInfo {
+  method?:
+    | 'password'
+    | 'google'
+    | 'apple'
+    | 'cognito'
+    | 'saml'
+    | 'oidc'
+    | 'ai_account'
+    | 'scim';
+  client?: 'web' | 'mobile';
+  channel?:
+    | 'paid'
+    | 'email'
+    | 'social'
+    | 'ai'
+    | 'search'
+    | 'referral'
+    | 'product'
+    | 'marketplace'
+    | 'invite'
+    | 'direct'
+    | 'unknown';
+  /** User id. Saved with `invite_type` at the invite, the rest at acceptance. */
+  invited_by?: string;
+  invite_type?: 'workspace' | 'base' | 'interface' | 'app';
+}
+
+/** What we keep about a user for ourselves, in `nc_users.internal_meta`. */
+export interface UserInternalMeta {
+  onboarding?: UserOnboardingReqType;
+  signup_source?: SignupSource;
+  signup?: UserSignupInfo;
+}
 
 export default class User implements UserType {
   id: string;
@@ -84,8 +124,10 @@ export default class User implements UserType {
   is_deleted?: boolean;
   meta?: MetaType;
 
-  constructor(data: User) {
+  constructor(data: User & { internal_meta?: unknown }) {
     Object.assign(this, data);
+    // Users are returned from APIs; only getInternalMeta reads this column.
+    delete (this as { internal_meta?: unknown }).internal_meta;
   }
 
   protected static castType(user: User): User {
@@ -689,6 +731,51 @@ export default class User implements UserType {
     return queryBuilder;
   }
 
+  /** Never return it from an API. */
+  static async getInternalMeta(
+    userId: string,
+    ncMeta = Noco.ncMeta,
+  ): Promise<UserInternalMeta> {
+    const row = await ncMeta
+      .knexConnection(MetaTable.USERS)
+      .where({ id: userId })
+      .first('internal_meta');
+
+    return parseMetaProp(row, 'internal_meta') ?? {};
+  }
+
+  /**
+   * Adds the given keys. One that is already saved keeps its value, also inside
+   * `signup`: an invite writes part of it, its acceptance the rest. Returns what was saved before.
+   */
+  static async addInternalMeta(
+    userId: string,
+    added: UserInternalMeta,
+    ncMeta = Noco.ncMeta,
+  ): Promise<UserInternalMeta> {
+    return ncMeta.knexConnection.transaction(async (trx) => {
+      // Locked, so concurrent writers can't replace or drop each other's keys.
+      const row = await trx(MetaTable.USERS)
+        .where({ id: userId })
+        .forUpdate()
+        .first('internal_meta');
+
+      const saved: UserInternalMeta = parseMetaProp(row, 'internal_meta') ?? {};
+      const internal_meta: UserInternalMeta = { ...added, ...saved };
+      if (added.signup) {
+        internal_meta.signup = { ...added.signup, ...saved.signup };
+      }
+
+      await trx(MetaTable.USERS)
+        .where({ id: userId })
+        .update({
+          internal_meta: stringifyMetaProp({ internal_meta }, 'internal_meta'),
+        });
+
+      return saved;
+    });
+  }
+
   static async delete(userId: string, ncMeta = Noco.ncMeta) {
     if (!userId) NcError.badRequest('userId is required');
 
@@ -703,6 +790,23 @@ export default class User implements UserType {
       RootScopes.ROOT,
       RootScopes.ROOT,
       MetaTable.PUSH_DEVICES,
+      { fk_user_id: userId },
+    );
+
+    await ncMeta.metaDelete(
+      RootScopes.ROOT,
+      RootScopes.ROOT,
+      MetaTable.USER_RECENT_VIEWS,
+      { fk_user_id: userId },
+    );
+
+    // Expired rather than deleted: the clean-up also deletes the saved token.
+    // Without its attempt, a running job stops.
+    await ncMeta.metaUpdate(
+      RootScopes.ROOT,
+      RootScopes.ROOT,
+      MetaTable.NOTION_IMPORTS,
+      { expires_at: ncMeta.now(), attempt: null },
       { fk_user_id: userId },
     );
 
@@ -737,6 +841,7 @@ export default class User implements UserType {
         totp_secret: null,
         totp_enabled: false,
         totp_backup_codes: null,
+        internal_meta: null,
         deleted_at: ncMeta.knex.fn.now(),
         is_deleted: true,
       },
@@ -747,6 +852,23 @@ export default class User implements UserType {
       RootScopes.ROOT,
       RootScopes.ROOT,
       MetaTable.PUSH_DEVICES,
+      { fk_user_id: userId },
+    );
+
+    await ncMeta.metaDelete(
+      RootScopes.ROOT,
+      RootScopes.ROOT,
+      MetaTable.USER_RECENT_VIEWS,
+      { fk_user_id: userId },
+    );
+
+    // Expired rather than deleted: the clean-up also deletes the saved token.
+    // Without its attempt, a running job stops.
+    await ncMeta.metaUpdate(
+      RootScopes.ROOT,
+      RootScopes.ROOT,
+      MetaTable.NOTION_IMPORTS,
+      { expires_at: ncMeta.now(), attempt: null },
       { fk_user_id: userId },
     );
 

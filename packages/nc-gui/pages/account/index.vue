@@ -9,8 +9,6 @@ const { signedIn, signOut, isMobileMode } = useGlobal()
 
 const selectedKeys = computed(() => [$route.params.nestedPage ?? $route.params.page])
 
-const openKeys = ref([])
-
 // Phones show either the menu or the page, never both side by side
 const isMobileMenuOpen = ref(false)
 
@@ -39,17 +37,16 @@ watch(
 
           <div
             v-show="!isMobileMode || isMobileMenuOpen"
-            class="h-full bg-nc-bg-gray-sidebar nc-user-sidebar overflow-y-auto nc-scrollbar-thin min-w-[312px] xs:(min-w-0 w-full)"
+            class="h-full bg-nc-bg-gray-sidebar nc-user-sidebar overflow-y-auto nc-scrollbar-thin min-w-[312px] border-r-1 border-nc-border-gray-medium xs:min-w-0 xs:w-full xs:border-r-0"
           >
             <NcMenu
-              v-model:open-keys="openKeys"
               v-model:selected-keys="selectedKeys"
               :inline-indent="16"
               class="tabs-menu h-full"
               mode="inline"
               @click="isMobileMenuOpen = false"
             >
-              <div class="h-[var(--topbar-height)] flex items-center children:flex-none">
+              <div class="h-[var(--topbar-height)] flex items-center *:flex-none">
                 <NcButton
                   v-if="!$route.params.baseType"
                   v-e="['c:navbar:home']"
@@ -60,14 +57,14 @@ watch(
                   @click="navigateTo(backRoute)"
                 >
                   <div class="flex flex-row gap-x-2 items-center">
-                    <GeneralIcon icon="ncArrowLeft" />
+                    <GeneralIcon icon="ncArrowLeft" class="rtl:rotate-180" />
                     <div class="flex text-small leading-[18px] font-semibold">{{ $t('labels.back') }}</div>
                   </div>
                 </NcButton>
               </div>
               <NcDivider class="!mt-0" />
 
-              <div class="text-sm text-nc-content-gray-muted font-semibold ml-4 py-1.5 mt-2">{{ $t('labels.account') }}</div>
+              <div class="text-sm text-nc-content-gray-muted font-semibold ms-4 py-1.5 mt-2">{{ $t('labels.account') }}</div>
 
               <NcMenuItem
                 key="profile"
@@ -123,7 +120,7 @@ watch(
                 <div class="flex items-center space-x-2">
                   <GeneralIcon icon="mcp" class="h-4 w-4 flex-none" />
 
-                  <div class="select-none">{{ $t('title.mcpServer') }}</div>
+                  <div class="select-none">{{ $t('labels.baseNav.nocodbMcp') }}</div>
                 </div>
               </NcMenuItem>
               <NcMenuItem
@@ -151,12 +148,12 @@ watch(
             <div class="flex flex-row pt-2 px-2 items-center">
               <NcButton
                 v-if="isMobileMode"
-                class="nc-account-mobile-menu-btn mr-1"
-                type="text"
-                size="small"
+                class="nc-account-mobile-menu-btn w-8 mr-1 !text-nc-content-gray-subtle2 hover:!text-nc-content-gray"
+                type="secondary"
+                size="medium"
                 @click="isMobileMenuOpen = true"
               >
-                <GeneralIcon icon="menu" />
+                <GeneralIcon icon="menu" class="!w-4.5 !h-4.5" />
               </NcButton>
               <div class="nc-account-breadcrumb flex-1 min-w-0 overflow-hidden">
                 <AccountBreadcrumb />
@@ -170,7 +167,7 @@ watch(
                     <component
                       :is="iconMap.threeDotVertical"
                       data-testid="nc-menu-accounts"
-                      class="md:text-lg cursor-pointer hover:text-nc-content-gray nc-menu-accounts"
+                      class="md:text-[18px] cursor-pointer hover:text-nc-content-gray nc-menu-accounts"
                       @click.prevent
                     />
                   </NcButton>
@@ -226,19 +223,19 @@ watch(
   @apply bg-nc-bg-gray-sidebar;
 
   :deep(.item) {
-    @apply select-none mx-2 !px-3 !text-bodyDefaultSm font-medium !rounded-md !mb-0.5 text-nc-content-gray-subtle !hover:(bg-nc-bg-gray-medium text-nc-content-gray-subtle) font-medium;
+    @apply !select-none !mx-2 !px-3 !text-bodyDefaultSm !font-medium !rounded-md !mb-0.5 !text-nc-content-gray-subtle hover:!bg-nc-bg-gray-medium hover:!text-nc-content-gray-subtle;
 
     width: calc(100% - 1rem);
   }
 
   :deep(.nc-menu-item-inner),
   :deep(.nc-submenu-title) {
-    @apply !text-bodyDefaultSm font-medium;
+    @apply !text-bodyDefaultSm !font-medium;
   }
 }
 
 :deep(.ant-menu-submenu-title) {
-  @apply select-none mx-2 !pl-3 !pr-1 !text-bodyDefaultSm font-medium !rounded-md !mb-0.5 !hover:(bg-nc-bg-gray-medium text-nc-content-gray-subtle);
+  @apply !select-none !mx-2 !pl-3 !pr-1 !text-bodyDefaultSm !font-medium !rounded-md !mb-0.5 hover:!bg-nc-bg-gray-medium hover:!text-nc-content-gray-subtle;
   width: calc(100% - 1rem);
 
   & + ul {
@@ -264,13 +261,13 @@ watch(
   }
 
   .nc-breadcrumb-item {
-    @apply !block truncate leading-8;
+    @apply !block !truncate !leading-8;
   }
 }
 
 .nc-user-sidebar {
   .tabs-menu .active {
-    @apply !bg-nc-bg-brand !text-nc-content-brand-disabled !hover:(bg-nc-bg-brand text-nc-content-brand-disabled) dark:(!bg-nc-bg-gray-medium !hover:bg-nc-bg-gray-medium) font-semibold;
+    @apply !bg-nc-bg-brand !text-nc-content-brand-disabled hover:!bg-nc-bg-brand hover:!text-nc-content-brand-disabled dark:!bg-nc-bg-gray-medium dark:hover:!bg-nc-bg-gray-medium !font-semibold;
   }
 }
 </style>

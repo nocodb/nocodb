@@ -43,8 +43,11 @@ watch(
     </template>
 
     <div
-      class="relative h-full max-w-76 flex flex-col justify-center bg-nc-bg-default min-w-16 min-h-8 rounded-lg nc-erd-table-node"
-      :class="[`nc-erd-table-node-${data.table}`, showSkeleton ? 'cursor-pointer items-center min-h-200px min-w-300px' : '']"
+      class="relative h-full max-w-76 flex flex-col justify-center bg-nc-bg-default min-h-8 rounded-lg nc-erd-table-node"
+      :class="[
+        `nc-erd-table-node-${toSafeClassName(data.table)}`,
+        showSkeleton ? 'cursor-pointer items-center min-w-[300px]' : 'min-w-16',
+      ]"
       @click="$e('c:erd:node-click')"
     >
       <div
@@ -71,7 +74,9 @@ watch(
             <div
               v-if="col.relationType"
               class="flex w-full"
-              :class="`nc-erd-table-node-${data.table}-column-${col.title?.toLowerCase().replace(' ', '_')}`"
+              :class="`nc-erd-table-node-${toSafeClassName(data.table)}-column-${toSafeClassName(
+                col.title?.toLowerCase().replace(' ', '_'),
+              )}`"
             >
               <Handle
                 :id="`s-${relatedColumnId(col.colOptions)}-${data.table}`"
@@ -110,7 +115,7 @@ watch(
             <div
               v-else-if="isVirtualCol(col.type)"
               class="nc-erd-table-node-column flex items-center gap-2"
-              :class="`nc-erd-table-node-${data.table}-column-${col.title}`"
+              :class="`nc-erd-table-node-${toSafeClassName(data.table)}-column-${toSafeClassName(col.title)}`"
             >
               <SmartsheetHeaderVirtualCellIcon
                 :column-meta="{
@@ -128,7 +133,7 @@ watch(
             <div
               v-else
               class="nc-erd-table-node-column flex items-center gap-2"
-              :class="`nc-erd-table-node-${data.table}-column-${col.title}`"
+              :class="`nc-erd-table-node-${toSafeClassName(data.table)}-column-${toSafeClassName(col.title)}`"
             >
               <SmartsheetHeaderIcon
                 :column="{

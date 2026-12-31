@@ -126,7 +126,7 @@ defineExpose({
 </script>
 
 <template>
-  <a-form-item
+  <NcFormItem
     name="columnId"
     class="!mb-0 nc-column-selector"
     :class="`nc-force-layout-${forceLayout}`"
@@ -146,11 +146,11 @@ defineExpose({
       :has-error="!!selectedColumn?.ncItemDisabled"
     >
       <div class="flex-1 flex group items-center gap-2 min-w-0">
-        <div v-if="selectedColumn" class="min-w-5 flex items-center justify-center">
+        <div v-if="selectedColumn" class="min-w-3.5 flex items-center justify-center">
           <SmartsheetHeaderIcon :column="selectedColumn" color="text-nc-content-gray-muted" />
         </div>
         <NcTooltip hide-on-click class="flex-1 truncate" show-on-truncate-only>
-          <span v-if="selectedColumn" class="text-sm flex-1 truncate text-nc-content-gray-default">
+          <span v-if="selectedColumn" class="text-sm flex-1 truncate text-nc-content-gray">
             {{ selectedColumn?.label }}
           </span>
           <span v-else class="text-sm flex-1 truncate text-nc-content-gray-muted">{{ $t('placeholder.selectFieldDashed') }}</span>
@@ -168,8 +168,8 @@ defineExpose({
         />
 
         <GeneralIcon
-          icon="ncChevronDown"
-          class="flex-none h-4 w-4 transition-transform opacity-70"
+          icon="arrowDown"
+          class="nc-select-arrow transition-transform"
           :class="{ 'transform rotate-180': isOpenColumnSelectDropdown }"
         />
       </div>
@@ -185,12 +185,12 @@ defineExpose({
           @escape="onEsc"
         >
           <template #listItemExtraLeft="{ option }">
-            <div class="min-w-5 flex items-center justify-center">
-              <SmartsheetHeaderIcon :column="option as ColumnType" color="text-nc-content-gray-muted" />
+            <div class="min-w-3.5 flex items-center justify-center">
+              <SmartsheetHeaderIcon :column="option as ColumnType" />
             </div>
           </template>
         </NcList>
       </template>
     </NcListDropdown>
-  </a-form-item>
+  </NcFormItem>
 </template>

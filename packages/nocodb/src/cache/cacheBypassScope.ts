@@ -22,3 +22,11 @@ export const runWithoutCache = <T>(fn: () => Promise<T>): Promise<T> =>
   scope.run(true, fn);
 
 export const isCacheBypassed = (): boolean => scope.getStore() === true;
+
+/**
+ * Run `fn` with the cache on, even inside `runWithoutCache`: for shared state
+ * that is not transaction-local, such as distributed locks and cached
+ * credentials.
+ */
+export const runWithCache = <T>(fn: () => Promise<T>): Promise<T> =>
+  scope.exit(fn);

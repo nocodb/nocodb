@@ -1,9 +1,8 @@
 import { Injectable, Logger } from '@nestjs/common';
 import {
-  dataSourceClientOf,
+  dataSourceKnexConfigOf,
   IntegrationsType as IntegrationsTypeEnum,
   isCombinedDataSourceIntegration,
-  knexConfigFromSqlAuthConfig,
 } from 'nocodb-sdk';
 import type { IntegrationReqType, IntegrationsType } from 'nocodb-sdk';
 import type { NcContext, NcRequest } from '~/interface/config';
@@ -17,7 +16,7 @@ import { maskKnexConfig } from '~/helpers/responseHelpers';
 import { isPrivateIntegrationForbidden } from '~/helpers/integrationAccess';
 import { resolveAccessBaseId } from '~/helpers/environmentGuards';
 import { partialExtract } from '~/utils/dataUtils';
-import { decryptPropIfRequired } from '~/utils/encryptDecrypt';
+import { CredentialCipher } from '~/utils/credentialCipher';
 
 @Injectable()
 export class BaseIntegrationsService {
@@ -117,10 +116,10 @@ export class BaseIntegrationsService {
       ) {
         return false;
       }
+      // No user id (an ownerless legacy token) is not the creator.
       if (
         integration.is_private &&
-        param.userId &&
-        integration.created_by !== param.userId
+        (!param.userId || integration.created_by !== param.userId)
       ) {
         return false;
       }
@@ -136,13 +135,12 @@ export class BaseIntegrationsService {
     for (const integration of available) {
       const combined = isCombinedDataSourceIntegration(integration);
       if (integration.type === IntegrationsTypeEnum.Database || combined) {
-        const config = decryptPropIfRequired({ data: integration });
+        const config = CredentialCipher.configured().decryptConfig(
+          integration.config,
+        );
         integration.config = partialExtract(
           combined
-            ? knexConfigFromSqlAuthConfig(
-                dataSourceClientOf(integration),
-                config,
-              )
+            ? dataSourceKnexConfigOf(integration.sub_type, config)
             : config,
           [
             'client',
@@ -211,16 +209,20 @@ export class BaseIntegrationsService {
     ) {
       integration.config = undefined;
     } else {
-      integration.config = await integration.getConnectionConfig();
-    }
-
-    // Runs only on the decrypted config object (or `undefined`) — never on the
-    // raw stored string, so the DB password mask actually takes effect.
-    if (integration.type === IntegrationsTypeEnum.Database) {
-      maskKnexConfig(integration);
+      integration.config = await this.responseConfig(integration);
     }
 
     return integration;
+  }
+
+  /**
+   * The config a read may return. Only a Database config has a mask here
+   * (`maskKnexConfig`); any other type's config is withheld.
+   */
+  protected async responseConfig(integration: Integration): Promise<any> {
+    if (integration.type !== IntegrationsTypeEnum.Database) return undefined;
+    const payload = { config: await integration.getConnectionConfig() };
+    return maskKnexConfig(payload).config;
   }
 
   /**

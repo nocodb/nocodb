@@ -9,6 +9,8 @@ interface Props {
   hideOnSelectAllSortcut?: boolean
   isFormField?: boolean
   hiddenOptions?: RichTextBubbleMenuOptions[]
+  /** Open below the selection when the bar would cover what is above the editor */
+  keepInEditor?: boolean
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -17,6 +19,14 @@ const props = withDefaults(defineProps<Props>(), {
 })
 
 const editor = computed(() => props.editor)
+
+const tippyOptions = computed(() => ({
+  duration: 100,
+  maxWidth: 600,
+  ...(props.keepInEditor && {
+    popperOptions: { modifiers: [{ name: 'flip', options: { boundary: props.editor.view.dom } }] },
+  }),
+}))
 
 const isSelectAllShortcut = ref(false)
 
@@ -91,7 +101,7 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <BubbleMenu :editor="editor" :update-delay="300" :tippy-options="{ duration: 100, maxWidth: 600 }">
+  <BubbleMenu :editor="editor" :update-delay="300" :tippy-options="tippyOptions">
     <CellRichTextSelectedBubbleMenu
       v-if="showMenuDebounced"
       :editor="editor"

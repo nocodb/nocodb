@@ -248,7 +248,7 @@ const contextMenu = computed({
 
 /**
  * Capture-phase reset for every right-click on the gallery: a card's own
- * @contextmenu (bubble phase) re-sets the target BEFORE ant's dropdown
+ * @contextmenu (bubble phase) re-sets the target BEFORE the dropdown
  * trigger opens the menu, so only card clicks ever have one.
  */
 function resetContextMenuTarget() {
@@ -1335,7 +1335,7 @@ watch(isGroupedGallery, (grouped, wasGrouped) => {
 <template>
   <DefineCard v-slot="{ record }">
     <LazySmartsheetRow :row="record">
-      <a-card
+      <NcCard
         class="relative !rounded-xl h-full !border-nc-border-gray-medium !bg-nc-bg-default border-1 group overflow-hidden break-all cursor-pointer flex flex-col"
         :class="[
           fixedColumnsPerRow ? '!max-w-none' : 'max-w-[450px]',
@@ -1355,7 +1355,7 @@ watch(isGroupedGallery, (grouped, wasGrouped) => {
       >
         <SmartsheetRecordPresenceBadge v-if="isEeUI" :row="record" class="absolute top-2 right-2 z-10" />
         <template v-if="showCover" #cover>
-          <a-carousel
+          <NcSlideshow
             v-if="isMounted && !reloadAttachments && attachments(record).length"
             :key="attachments(record).reduce((acc, curr) => acc + (curr?.path ?? curr?.url), '')"
             class="gallery-carousel !border-b-1 !border-nc-border-gray-medium !bg-nc-bg-default"
@@ -1379,7 +1379,7 @@ watch(isGroupedGallery, (grouped, wasGrouped) => {
                 <NcButton
                   type="secondary"
                   size="xsmall"
-                  class="!absolute !left-1.5 !bottom-0 !opacity-0 !group-hover:opacity-100 !rounded-lg cursor-pointer"
+                  class="!absolute !left-1.5 !bottom-0 !opacity-0 group-hover:!opacity-100 !rounded-lg cursor-pointer"
                 >
                   <GeneralIcon icon="arrowLeft" class="text-nc-content-inverted-secondary w-4 h-4" />
                 </NcButton>
@@ -1390,7 +1390,7 @@ watch(isGroupedGallery, (grouped, wasGrouped) => {
                 <NcButton
                   type="secondary"
                   size="xsmall"
-                  class="!absolute !right-1.5 !bottom-0 !opacity-0 !group-hover:opacity-100 !rounded-lg cursor-pointer"
+                  class="!absolute !right-1.5 !bottom-0 !opacity-0 group-hover:!opacity-100 !rounded-lg cursor-pointer"
                 >
                   <GeneralIcon icon="arrowRight" class="text-nc-content-inverted-secondary w-4 h-4" />
                 </NcButton>
@@ -1409,7 +1409,7 @@ watch(isGroupedGallery, (grouped, wasGrouped) => {
                 @click="expandFormClick($event, record)"
               />
             </template>
-          </a-carousel>
+          </NcSlideshow>
           <div
             v-else
             class="w-full !flex flex-row !border-b-1 !border-nc-border-gray-medium items-center justify-center !bg-nc-bg-default"
@@ -1501,7 +1501,7 @@ watch(isGroupedGallery, (grouped, wasGrouped) => {
 
             <div
               v-if="secondaryField"
-              class="nc-gallery-tile-secondary !children:pointer-events-none"
+              class="nc-gallery-tile-secondary *:!pointer-events-none"
               :class="{ 'nc-gallery-tile-on-cover': hasPosterCover(record) }"
             >
               <LazySmartsheetCellDisplay v-model="record.row[secondaryField.title]" :column="secondaryField" :row="record" />
@@ -1516,7 +1516,7 @@ watch(isGroupedGallery, (grouped, wasGrouped) => {
             :style="extractRowBackgroundColorStyle(record).rowLeftBorderColor"
           ></div>
           <div
-            class="flex-1 flex flex-col !children:pointer-events-none"
+            class="flex-1 flex flex-col *:!pointer-events-none"
             :class="{
               'w-[calc(100%_-_16px)]': isRowColouringEnabled,
               'w-full': !isRowColouringEnabled,
@@ -1535,7 +1535,7 @@ watch(isGroupedGallery, (grouped, wasGrouped) => {
                 :style="getCellLeftBorderStyle(record, displayField.id)"
               ></div>
               <h2
-                class="nc-card-display-value-wrapper flex-1 min-w-0 !children:pointer-events-auto"
+                class="nc-card-display-value-wrapper flex-1 min-w-0 *:!pointer-events-auto"
                 :class="{
                   'nc-card-title-large': cardTitleSize === 'large',
                   'nc-card-title-interface': !!interfacePageDataApi,
@@ -1577,7 +1577,7 @@ watch(isGroupedGallery, (grouped, wasGrouped) => {
               :key="`record-${record.rowMeta.rowIndex}-${col.id}`"
               class="nc-card-col-wrapper"
               :class="{
-                '!children:pointer-events-auto': resetPointerEvent(record, col),
+                '*:!pointer-events-auto': resetPointerEvent(record, col),
               }"
               @click="handleClick(col, $event)"
             >
@@ -1622,7 +1622,7 @@ watch(isGroupedGallery, (grouped, wasGrouped) => {
                     <div class="flex flex-row w-full justify-start">
                       <div
                         v-if="isActiveViewFieldHeaderVisible"
-                        class="nc-card-col-header w-full !children:text-nc-content-gray-muted"
+                        class="nc-card-col-header w-full *:!text-nc-content-gray-muted"
                         :class="{ 'nc-card-col-header-no-icon': !!interfacePageDataApi }"
                       >
                         <!-- Interface cards label with the field NAME only — no type icon -->
@@ -1653,7 +1653,7 @@ watch(isGroupedGallery, (grouped, wasGrouped) => {
             </div>
           </div>
         </div>
-      </a-card>
+      </NcCard>
     </LazySmartsheetRow>
   </DefineCard>
 
@@ -1840,12 +1840,12 @@ watch(isGroupedGallery, (grouped, wasGrouped) => {
           <NcButton
             size="xs"
             type="secondary"
-            class="ml-4 rtl:(mr-4 ml-0)"
+            class="ml-4 rtl:mr-4 rtl:ml-0"
             :disabled="!isAllowed"
             @click="handleOpenNewRecordForm"
           >
             <div class="flex items-center gap-2">
-              <component :is="iconMap.plus" class="" />
+              <component :is="iconMap.plus" />
               {{ $t('activity.newRecord') }}
             </div>
           </NcButton>
@@ -1983,7 +1983,7 @@ watch(isGroupedGallery, (grouped, wasGrouped) => {
 }
 
 :deep(.ant-card) {
-  @apply transition-all duration-0.3s;
+  @apply transition-all duration-300;
 
   box-shadow: 0px 2px 4px -2px rgba(0, 0, 0, 0.06), 0px 4px 4px -2px rgba(0, 0, 0, 0.02);
 
@@ -2075,10 +2075,10 @@ watch(isGroupedGallery, (grouped, wasGrouped) => {
     input,
     textarea,
     .nc-cell-field-link {
-      @apply !text-subHeading2 text-nc-content-gray-subtle2;
+      @apply !text-subHeading2 !text-nc-content-gray-subtle2;
 
       &:not(.ant-select-selection-search-input) {
-        @apply !text-subHeading2 text-nc-content-gray-subtle2;
+        @apply !text-subHeading2 !text-nc-content-gray-subtle2;
       }
     }
   }
@@ -2104,10 +2104,10 @@ watch(isGroupedGallery, (grouped, wasGrouped) => {
     :deep(input),
     :deep(textarea),
     :deep(.nc-cell-field-link) {
-      @apply !text-small leading-[18px];
+      @apply !text-small !leading-[18px];
 
       &:not(.ant-select-selection-search-input) {
-        @apply !text-small leading-[18px];
+        @apply !text-small !leading-[18px];
       }
     }
   }
@@ -2116,7 +2116,7 @@ watch(isGroupedGallery, (grouped, wasGrouped) => {
 .nc-card-col-header {
   :deep(.nc-cell-icon),
   :deep(.nc-virtual-cell-icon) {
-    @apply ml-0 !w-3.5 !h-3.5;
+    @apply !ml-0 !w-3.5 !h-3.5;
   }
 }
 
@@ -2145,7 +2145,7 @@ watch(isGroupedGallery, (grouped, wasGrouped) => {
     }
   }
   &.nc-cell-checkbox {
-    @apply children:pl-0;
+    @apply *:pl-0;
   }
   &.nc-cell-singleselect .nc-cell-field > div {
     @apply flex items-center;
@@ -2188,11 +2188,11 @@ watch(isGroupedGallery, (grouped, wasGrouped) => {
 
 :deep(.nc-virtual-cell) {
   .nc-links-wrapper {
-    @apply py-0 children:min-h-4;
+    @apply py-0 *:min-h-4;
   }
   &.nc-virtual-cell-linktoanotherrecord {
     .chips-wrapper {
-      @apply min-h-4 !children:min-h-4;
+      @apply min-h-4 *:!min-h-4;
       .chip.group {
         @apply my-0;
       }
@@ -2217,6 +2217,10 @@ watch(isGroupedGallery, (grouped, wasGrouped) => {
       .nc-cell-lookup-scroll {
         @apply py-0 h-auto;
       }
+      // The first tag starts where the tags of other fields do
+      .nc-cell-lookup-scroll :not(.nc-lookup-chip):first-child > .nc-cell {
+        @apply ps-0;
+      }
     }
   }
   &.nc-virtual-cell-formula {
@@ -2227,7 +2231,7 @@ watch(isGroupedGallery, (grouped, wasGrouped) => {
 
   &.nc-virtual-cell-qrcode,
   &.nc-virtual-cell-barcode {
-    @apply children:justify-start;
+    @apply *:justify-start;
   }
 
   .nc-date-picker > div > div {
@@ -2242,7 +2246,7 @@ watch(isGroupedGallery, (grouped, wasGrouped) => {
 }
 
 .nc-record-cell-tooltip {
-  @apply !bg-transparent !hover:bg-transparent;
+  @apply !bg-transparent hover:!bg-transparent;
 
   :deep(.nc-cell-icon) {
     @apply !ml-0 h-3.5 w-3.5;

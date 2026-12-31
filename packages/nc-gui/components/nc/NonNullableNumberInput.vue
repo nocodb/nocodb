@@ -61,7 +61,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <a-input
+  <NcInput
     ref="inputRef"
     v-model:value="vModel"
     class="nc-input-sm nc-input-shadow"

@@ -90,14 +90,14 @@ onBeforeMount(async () => {
     }"
   >
     <template v-if="showLogs">
-      <a-empty v-if="!hookLogs.length && !isLoading" />
+      <NcEmpty v-if="!hookLogs.length && !isLoading" />
       <div v-else class="flex h-full">
         <div class="min-w-80 border-r-1 h-full">
           <div
             v-if="isLoading"
-            class="p-3 h-full flex flex-col gap-3 children:(border-b-1 border-nc-border-medium) overflow-auto nc-scrollbar-thin"
+            class="p-3 h-full flex flex-col gap-3 *:border-b-1 *:border-nc-border-gray-medium overflow-auto nc-scrollbar-thin"
           >
-            <a-skeleton
+            <NcSkeleton
               v-for="idx in 7"
               :key="idx"
               :loading="isLoading"
@@ -120,10 +120,10 @@ onBeforeMount(async () => {
         </div>
         <div class="flex-grow min-w-100">
           <div v-if="isLoading" class="h-full p-3 overflow-auto nc-scrollbar-thin flex flex-col gap-6">
-            <a-skeleton
+            <NcSkeleton
               active
               :paragraph="false"
-              class="!children:children:mt-0"
+              class="*:*:!mt-0"
               :title="{
                 width: '50%',
               }"
@@ -131,7 +131,7 @@ onBeforeMount(async () => {
 
             <div class="flex gap-x-5">
               <div class="min-w-80 flex-1">
-                <a-skeleton
+                <NcSkeleton
                   v-for="idx in 3"
                   :key="idx"
                   :loading="isLoading"
@@ -145,7 +145,7 @@ onBeforeMount(async () => {
                 />
               </div>
               <div class="min-w-80 flex-1">
-                <a-skeleton
+                <NcSkeleton
                   v-for="idx in 2"
                   :key="idx"
                   :loading="isLoading"

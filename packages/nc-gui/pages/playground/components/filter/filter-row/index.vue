@@ -80,14 +80,14 @@ function onDelete(event: { filter: ColumnFilterType; index: number }) {
               <div class="flex flex-col gap-1">
                 <span class="text-captionXs text-nc-content-gray-muted font-mono">dbClientType</span>
                 <NcSelect v-model:value="options.dbClientType">
-                  <a-select-option v-for="client in Object.values(ClientType)" :key="client" :value="client">
+                  <NcSelectOption v-for="client in Object.values(ClientType)" :key="client" :value="client">
                     {{ client }}
-                  </a-select-option>
+                  </NcSelectOption>
                 </NcSelect>
               </div>
               <div class="flex flex-col gap-1">
                 <span class="text-captionXs text-nc-content-gray-muted font-mono">index</span>
-                <a-input-number v-model:value="options.index" :min="0" class="!w-full !rounded-lg" />
+                <NcInputNumber v-model:value="options.index" :min="0" class="!w-full !rounded-lg" />
               </div>
             </div>
           </div>

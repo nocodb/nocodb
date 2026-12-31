@@ -115,7 +115,7 @@ export default {
             ...item,
             display_name: item.name,
           }"
-          class="mr-2 flex-none !text-[0.65rem] !h-[16.8px]"
+          class="mr-2 flex-none !text-[11px] !h-[16.8px]"
           size="auto"
         />
         <div class="flex flex-col min-w-0 flex-1">

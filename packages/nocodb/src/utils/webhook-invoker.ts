@@ -1005,9 +1005,12 @@ export class WebhookInvoker {
     } catch (e) {
       if (e.response) {
         this.logger.debug({
-          data: e.response.data,
+          // a plugin's webhook URL is a credential, and its target can echo it back
+          ...(notification?.type === 'URL' && {
+            data: e.response.data,
+            url: e.response.config?.url,
+          }),
           status: e.response.status,
-          url: e.response.config?.url,
           message: e.message,
         });
       } else {

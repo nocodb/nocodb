@@ -74,7 +74,7 @@ watch(
 
 <template>
   <div
-    class="nc-annotation-comment-view w-80 rounded-xl bg-nc-bg-default shadow-lg border-1 border-nc-border-gray-medium text-left flex flex-col max-h-[360px]"
+    class="nc-annotation-comment-view w-80 rounded-xl bg-nc-bg-default shadow-overlay border-1 border-nc-border-gray-medium text-left flex flex-col max-h-[360px]"
     data-testid="nc-annotation-comment-view"
     @mousedown.stop
     @click.stop
@@ -95,7 +95,7 @@ watch(
         </div>
         <div
           v-dompurify-html="parsedHtmlComments[comment.id!]"
-          class="nc-rich-text-content !text-small !leading-18px !text-nc-content-gray pl-7"
+          class="nc-rich-text-content !text-small !leading-[18px] !text-nc-content-gray pl-7"
         ></div>
       </div>
     </div>
@@ -106,7 +106,7 @@ watch(
         v-model:value="reply"
         :hide-options="false"
         :placeholder="t('general.leaveComment')"
-        class="nc-annotation-reply-input !py-2 !px-2 cursor-text border-1 rounded-lg w-full bg-transparent !text-nc-content-gray !text-small !leading-18px !max-h-[160px]"
+        class="nc-annotation-reply-input !py-2 !px-2 cursor-text border-1 rounded-lg w-full bg-transparent !text-nc-content-gray !text-small !leading-[18px] !max-h-[160px]"
         @save="onReply"
         @keydown.enter.exact.prevent="onReply"
         @keydown.esc.stop.prevent="onClose"
@@ -120,7 +120,7 @@ watch(
   @apply min-h-8 text-left;
   box-shadow: none;
   &::placeholder {
-    @apply !text-gray-400;
+    @apply !text-nc-content-gray-muted;
   }
 
   .ProseMirror,
@@ -138,7 +138,7 @@ watch(
 // Smaller, lighter initials inside the comment avatars (scoped to this popup).
 :deep(.nc-user-avatar .font-semibold) {
   font-size: 9px;
-  font-weight: 500 !important;
+  font-weight: 400 !important;
   line-height: 1;
 }
 </style>

@@ -365,7 +365,7 @@ export const getFontForToken = (
 ): string => {
   const { baseFontSize, fontFamily } = props
 
-  // Callers may pass a full font shorthand (e.g. '500 13px Inter') instead of
+  // Callers may pass a full font shorthand (e.g. '400 13px Inter') instead of
   // just a family name. Strip any leading weight + size so the recombined
   // string below stays a valid CSS font shorthand — otherwise canvas silently
   // rejects the assignment and bold/italic never apply.
@@ -379,7 +379,7 @@ export const getFontForToken = (
   }
 
   if (token.styles.includes('bold') || blockType === 'heading') {
-    fontParts.push('bold')
+    fontParts.push('600')
   }
 
   fontParts.push(`${fontSize}px`)

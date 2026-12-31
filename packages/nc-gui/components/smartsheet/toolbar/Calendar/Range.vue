@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import { type CalendarRangeType, FormulaDataTypes, MAX_CALENDAR_RANGES, PlanFeatureTypes, UITypes, ViewTypes } from 'nocodb-sdk'
-import type { SelectProps } from 'ant-design-vue'
+import type { NcSelectOptionType } from '~/utils/selectOptions'
 
 // Option value of "No end date" in the end-date picker
 const NO_END_DATE = '__nc_no_end_date__'
@@ -35,7 +35,7 @@ const calendarRangeDropdown = ref(false)
 // Index of the range whose end-date picker should open as soon as "+ End date" reveals it
 const autoOpenEndIndex = ref<number | null>(null)
 
-const dateFieldOptions = computed<SelectProps['options']>(() => {
+const dateFieldOptions = computed<NcSelectOptionType[]>(() => {
   return (
     meta.value?.columns
       ?.filter(
@@ -264,7 +264,7 @@ function onEndDateChange(index: number, value?: string) {
         >
           <div class="flex items-center gap-2">
             <component :is="iconMap.calendar" class="h-4 w-4" />
-            <span v-if="!isToolbarIconMode" class="text-capitalize !text-[13px] font-medium">
+            <span v-if="!isToolbarIconMode" class="!text-[13px] font-medium">
               {{ $t('activity.settings') }}
             </span>
           </div>
@@ -275,7 +275,7 @@ function onEndDateChange(index: number, value?: string) {
     <template #overlay>
       <div
         v-if="calendarRangeDropdown"
-        class="nc-calendar-range-menu w-full sm:w-130 space-y-3 sm:rounded-2xl px-0 py-1 sm:p-4 max-h-[70vh] overflow-auto"
+        class="nc-calendar-range-menu w-full sm:w-130 space-y-3 px-0 py-1 sm:p-4 max-h-[70vh] overflow-auto"
         data-testid="nc-calendar-range-menu"
         @click.stop
       >
@@ -290,7 +290,7 @@ function onEndDateChange(index: number, value?: string) {
             :class="{ 'nc-calendar-range-row-removable': _calendar_ranges.length > 1 && !isLocked }"
             data-testid="nc-calendar-range-option"
           >
-            <a-select
+            <NcSelectBase
               v-model:value="range.fk_from_column_id"
               class="nc-select-shadow w-full !rounded-lg"
               dropdown-class-name="!rounded-lg nc-calendar-range-dropdown"
@@ -306,12 +306,12 @@ function onEndDateChange(index: number, value?: string) {
               @click.stop
             >
               <template #suffixIcon><GeneralIcon icon="arrowDown" class="text-nc-content-gray-subtle" /></template>
-              <a-select-option v-for="(option, opId) in getFromOptions(id)" :key="opId" :value="option.value">
+              <NcSelectOption v-for="(option, opId) in getFromOptions(id)" :key="opId" :value="option.value">
                 <div class="w-full flex gap-2 items-center justify-between" :title="option.label">
-                  <div class="flex items-center gap-1 max-w-[calc(100%_-_20px)]">
+                  <div class="flex items-center gap-2 max-w-[calc(100%_-_20px)]">
                     <SmartsheetHeaderIcon :column="option.col" class="nc-calendar-range-field-icon" />
 
-                    <NcTooltip class="flex-1 max-w-[calc(100%_-_20px)] truncate" show-on-truncate-only>
+                    <NcTooltip class="flex-1 truncate" show-on-truncate-only>
                       <template #title>
                         {{ option.label }}
                       </template>
@@ -325,8 +325,8 @@ function onEndDateChange(index: number, value?: string) {
                     class="flex-none text-primary w-4 h-4"
                   />
                 </div>
-              </a-select-option>
-            </a-select>
+              </NcSelectOption>
+            </NcSelectBase>
 
             <PaymentUpgradeBadgeProvider v-if="showEEFeatures" :feature="PlanFeatureTypes.FEATURE_CALENDAR_RANGE">
               <template #default="{ click }">
@@ -356,7 +356,7 @@ function onEndDateChange(index: number, value?: string) {
                   </NcButton>
                 </div>
 
-                <a-select
+                <NcSelectBase
                   v-else
                   :value="range.fk_to_column_id"
                   class="nc-select-shadow w-full !rounded-lg"
@@ -372,19 +372,19 @@ function onEndDateChange(index: number, value?: string) {
                 >
                   <template #suffixIcon><GeneralIcon icon="arrowDown" class="text-nc-content-gray-subtle" /></template>
 
-                  <a-select-option :value="NO_END_DATE" data-testid="nc-calendar-range-no-end-date">
+                  <NcSelectOption :value="NO_END_DATE" data-testid="nc-calendar-range-no-end-date">
                     <span class="text-nc-content-gray-subtle">{{ $t('labels.noEndDate') }}</span>
-                  </a-select-option>
-                  <a-select-option
+                  </NcSelectOption>
+                  <NcSelectOption
                     v-for="(option, opId) in filterEndDateOptions(dateFieldOptions, range.fk_from_column_id, id)"
                     :key="opId"
                     :value="option.value"
                   >
                     <div class="w-full flex gap-2 items-center justify-between" :title="option.label">
-                      <div class="flex items-center gap-1 max-w-[calc(100%_-_20px)]">
+                      <div class="flex items-center gap-2 max-w-[calc(100%_-_20px)]">
                         <SmartsheetHeaderIcon :column="option.col" class="nc-calendar-range-field-icon" />
 
-                        <NcTooltip class="flex-1 max-w-[calc(100%_-_20px)] truncate" show-on-truncate-only>
+                        <NcTooltip class="flex-1 truncate" show-on-truncate-only>
                           <template #title>
                             {{ option.label }}
                           </template>
@@ -398,13 +398,13 @@ function onEndDateChange(index: number, value?: string) {
                         class="flex-none text-primary w-4 h-4"
                       />
                     </div>
-                  </a-select-option>
-                </a-select>
+                  </NcSelectOption>
+                </NcSelectBase>
               </template>
             </PaymentUpgradeBadgeProvider>
             <span v-else />
 
-            <a-input
+            <NcInput
               v-if="_calendar_ranges.length > 1"
               v-model:value="range.label"
               class="nc-calendar-range-label-input !rounded-lg"
@@ -453,7 +453,7 @@ function onEndDateChange(index: number, value?: string) {
                 v-e="['c:calendar:range:add']"
                 size="small"
                 type="text"
-                class="nc-calendar-range-text-btn"
+                class="nc-calendar-range-text-btn -ml-1.75"
                 :shadow="false"
                 :disabled="
                   isRangeLimitReached ||
@@ -482,8 +482,8 @@ function onEndDateChange(index: number, value?: string) {
           </template>
         </PaymentUpgradeBadgeProvider>
 
-        <div v-if="!isSetup" class="flex items-center gap-2 !mt-2">
-          <GeneralIcon icon="warning" class="text-sm mt-0.5 text-nc-content-orange-medium" />
+        <div v-if="!isSetup" class="flex items-center gap-2 -mt-1">
+          <GeneralIcon icon="warning" class="text-[14px] mt-0.5 text-nc-content-orange-medium" />
           <span class="text-sm text-nc-content-gray-muted"> {{ $t('msg.dateFieldRequired') }} </span>
         </div>
 
@@ -506,13 +506,13 @@ function onEndDateChange(index: number, value?: string) {
   font-size: 13px;
 }
 
-// Field-type icons at the menu's 13px scale: lighter stroke and colour than the 16px default
+// Field-type icons at the menu's 13px scale: lighter stroke than the 16px default
 .nc-calendar-range-menu,
 .nc-calendar-range-dropdown {
   .nc-calendar-range-field-icon {
     width: 14px !important;
     height: 14px !important;
-    color: var(--nc-content-gray-subtle);
+    color: var(--nc-content-gray-muted);
 
     path {
       stroke-width: 1.33;

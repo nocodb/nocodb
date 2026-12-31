@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://www.nocodb.com">
+  <a href="https://www.nocodb.com/?utm_source=github&utm_medium=referral&utm_campaign=readme">
     <img src="../assets/banner.png" alt="NocoDB: işinizi yürüten yazılımı kendiniz geliştirin. Veritabanları, kurum içi uygulamalar, otomasyonlar ve yapay zekâ ajanları.">
   </a>
 </p>
@@ -12,12 +12,12 @@ Bizim bulutumuzda ya da kendi sunucularınızda çalıştırın.
 </p>
 
 <p align="center">
-    <a href="https://www.nocodb.com"><b>Web Sitesi</b></a> •
+    <a href="https://www.nocodb.com/?utm_source=github&utm_medium=referral&utm_campaign=readme"><b>Web Sitesi</b></a> •
     <a href="https://discord.gg/c7GEYrvFtT"><b>Discord</b></a> •
-    <a href="https://community.nocodb.com/"><b>Topluluk</b></a> •
+    <a href="https://community.nocodb.com/?utm_source=github&utm_medium=referral&utm_campaign=readme"><b>Topluluk</b></a> •
     <a href="https://twitter.com/nocodb"><b>Twitter</b></a> •
     <a href="https://www.reddit.com/r/NocoDB/"><b>Reddit</b></a> •
-    <a href="https://nocodb.com/docs"><b>Dokümantasyon</b></a>
+    <a href="https://nocodb.com/docs/product?utm_source=github&utm_medium=referral&utm_campaign=readme"><b>Dokümantasyon</b></a>
 </p>
 
 <p align="center"><a href="../../../README.md"><b>English</b></a> • <a href="README.md"><b>Diğer diller »</b></a></p>
@@ -48,7 +48,7 @@ GitHub'da 65k yıldız. 40,000+ şirketin güvendiği platform.
 
 # Kurulum
 
-NocoDB'yi hiçbir şey kurmadan denemek için [NocoDB Cloud'da ücretsiz başlayın](https://www.nocodb.com).
+NocoDB'yi hiçbir şey kurmadan denemek için [NocoDB Cloud'da ücretsiz başlayın](https://www.nocodb.com/?utm_source=github&utm_medium=referral&utm_campaign=readme).
 
 ## Tek komut, kendi sunucularınız
 
@@ -85,13 +85,12 @@ docker run -d \
   -v "$(pwd)"/nocodb:/usr/app/data/ \
   -p 8080:8080 \
   -e NC_DB="pg://host.docker.internal:5432?u=root&p=password&d=d1" \
-  -e NC_AUTH_JWT_SECRET="569a1821-0a93-45e8-87ab-eb857f20a010" \
   nocodb/nocodb:latest
 ```
 
 ## Diğer Yöntemler
 
-Diğer kurulum yöntemleri için lütfen [dokümantasyonumuza](https://nocodb.com/docs/self-hosting) göz atın.
+Diğer kurulum yöntemleri için lütfen [dokümantasyonumuza](https://nocodb.com/docs/self-hosting?utm_source=github&utm_medium=referral&utm_campaign=readme) göz atın.
 
 > Yerelde çalıştırırken nocodb'ye şu adresten erişebilirsiniz: [http://localhost:8080/dashboard](http://localhost:8080/dashboard)
 

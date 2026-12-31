@@ -56,38 +56,38 @@ const suggestGroups = [
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
       <PgDemo label="a-input" hint="nc-input-sm · nc-input-md · nc-input-shadow">
         <div class="flex flex-col gap-3">
-          <a-input v-model:value="workspaceName" class="nc-input-sm nc-input-shadow" placeholder="Workspace name" />
-          <a-input v-model:value="workspaceName" class="nc-input-md nc-input-shadow" placeholder="Workspace name" />
-          <a-input v-model:value="email" class="nc-input-sm nc-input-shadow" placeholder="name@company.com" allow-clear>
+          <NcInput v-model:value="workspaceName" class="nc-input-sm nc-input-shadow" placeholder="Workspace name" />
+          <NcInput v-model:value="workspaceName" class="nc-input-md nc-input-shadow" placeholder="Workspace name" />
+          <NcInput v-model:value="email" class="nc-input-sm nc-input-shadow" placeholder="name@company.com" allow-clear>
             <template #prefix>
               <GeneralIcon icon="ncMail" class="w-4 h-4 text-nc-content-gray-muted" />
             </template>
-          </a-input>
-          <a-input class="nc-input-sm nc-input-shadow" :placeholder="$t('placeholder.searchProjectTree')">
+          </NcInput>
+          <NcInput class="nc-input-sm nc-input-shadow" :placeholder="$t('placeholder.searchProjectTree')">
             <template #prefix>
               <GeneralIcon icon="search" class="w-4 h-4 text-nc-content-gray-muted" />
             </template>
             <template #suffix>
               <span class="text-captionXs text-nc-content-gray-muted">⌘K</span>
             </template>
-          </a-input>
-          <a-input class="nc-input-sm nc-input-shadow" value="Read only workspace" disabled />
-          <a-form-item class="!mb-0" validate-status="error" help="Name must be unique in this base">
-            <a-input class="nc-input-sm nc-input-shadow" value="Campaigns" />
-          </a-form-item>
-          <a-input-password class="nc-input-sm nc-input-shadow" value="hunter2-but-longer" />
+          </NcInput>
+          <NcInput class="nc-input-sm nc-input-shadow" value="Read only workspace" disabled />
+          <NcFormItem class="!mb-0" validate-status="error" help="Name must be unique in this base">
+            <NcInput class="nc-input-sm nc-input-shadow" value="Campaigns" />
+          </NcFormItem>
+          <NcInputPassword class="nc-input-sm nc-input-shadow" value="hunter2-but-longer" />
         </div>
       </PgDemo>
 
       <PgDemo label="Textareas">
         <div class="flex flex-col gap-3">
-          <a-textarea
+          <NcTextarea
             v-model:value="description"
             class="nc-input-sm nc-input-shadow"
             :rows="3"
             :placeholder="$t('general.description')"
           />
-          <a-textarea class="nc-input-sm nc-input-shadow" :rows="2" value="Disabled textarea" disabled />
+          <NcTextarea class="nc-input-sm nc-input-shadow" :rows="2" value="Disabled textarea" disabled />
           <NcAutoSizeTextarea v-model="notes" placeholder="Add notes" class="!rounded-lg px-3 py-1 text-sm" />
           <NcAutoSizeTextarea v-model="borderlessNotes" placeholder="Borderless — type here" :bordered="false" />
         </div>
@@ -97,7 +97,7 @@ const suggestGroups = [
         <div class="flex flex-col gap-4">
           <div class="flex items-center gap-3">
             <span class="w-36 text-caption">a-input-number</span>
-            <a-input-number v-model:value="seats" :min="1" :max="500" class="!w-32 !rounded-lg" />
+            <NcInputNumber v-model:value="seats" :min="1" :max="500" class="!w-32 !rounded-lg" />
           </div>
           <div class="flex items-center gap-3">
             <span class="w-36 text-caption">NonNullableNumber</span>
@@ -105,15 +105,15 @@ const suggestGroups = [
           </div>
           <div class="flex items-center gap-3">
             <span class="w-36 text-caption">Slider {{ opacity }}%</span>
-            <a-slider v-model:value="opacity" class="flex-1" />
+            <NcSlider v-model:value="opacity" class="flex-1" />
           </div>
           <div class="flex items-center gap-3">
             <span class="w-36 text-caption">Range</span>
-            <a-slider v-model:value="range" range class="flex-1" />
+            <NcSlider v-model:value="range" range class="flex-1" />
           </div>
           <div class="flex items-center gap-3">
             <span class="w-36 text-caption">{{ $t('general.disabled') }}</span>
-            <a-slider :value="40" disabled class="flex-1" />
+            <NcSlider :value="40" disabled class="flex-1" />
           </div>
         </div>
       </PgDemo>

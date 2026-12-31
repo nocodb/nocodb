@@ -55,7 +55,7 @@ watch(
 </script>
 
 <template>
-  <a-rate
+  <NcRate
     ref="rateDomRef"
     :key="ratingMeta.icon.full"
     :value="modelValue"
@@ -74,13 +74,13 @@ watch(
     }"
   >
     <template #character>
-      <MdiStar v-if="ratingMeta.icon.full === 'mdi-star'" class="text-sm" />
-      <MdiHeart v-if="ratingMeta.icon.full === 'mdi-heart'" class="text-sm" />
-      <MdiMoonFull v-if="ratingMeta.icon.full === 'mdi-moon-full'" class="text-sm" />
-      <MdiThumbUp v-if="ratingMeta.icon.full === 'mdi-thumb-up'" class="text-sm" />
-      <MdiFlag v-if="ratingMeta.icon.full === 'mdi-flag'" class="text-sm" />
+      <MdiStar v-if="ratingMeta.icon.full === 'mdi-star'" class="text-[14px]" />
+      <MdiHeart v-if="ratingMeta.icon.full === 'mdi-heart'" class="text-[14px]" />
+      <MdiMoonFull v-if="ratingMeta.icon.full === 'mdi-moon-full'" class="text-[14px]" />
+      <MdiThumbUp v-if="ratingMeta.icon.full === 'mdi-thumb-up'" class="text-[14px]" />
+      <MdiFlag v-if="ratingMeta.icon.full === 'mdi-flag'" class="text-[14px]" />
     </template>
-  </a-rate>
+  </NcRate>
 </template>
 
 <style scoped lang="scss">

@@ -100,9 +100,11 @@ watch(
     <div v-if="isSuperAdmin" class="mx-auto h-full">
       <div class="h-full flex">
         <!-- Side tabs -->
-        <div class="h-full bg-nc-bg-gray-sidebar nc-user-sidebar overflow-y-auto nc-scrollbar-thin min-w-[312px]">
+        <div
+          class="h-full bg-nc-bg-gray-sidebar nc-user-sidebar overflow-y-auto nc-scrollbar-thin min-w-[312px] border-r-1 border-nc-border-gray-medium"
+        >
           <NcMenu :selected-keys="[activeTab]" :inline-indent="16" class="tabs-menu h-full" mode="inline">
-            <div class="h-[var(--topbar-height)] flex items-center children:flex-none">
+            <div class="h-[var(--topbar-height)] flex items-center *:flex-none">
               <NcButton
                 v-e="['c:navbar:home']"
                 type="text"
@@ -305,7 +307,7 @@ watch(
 }
 
 :deep(.ant-menu-submenu-arrow) {
-  @apply !text-gray-400;
+  @apply !text-nc-content-gray-disabled;
 }
 
 :deep(.ant-menu-submenu-selected .ant-menu-submenu-arrow) {
@@ -316,17 +318,17 @@ watch(
   @apply bg-nc-bg-gray-sidebar;
 
   :deep(.item) {
-    @apply select-none mx-2 !px-3 !text-sm !rounded-md !mb-1 text-nc-content-gray-subtle !hover:(bg-nc-bg-gray-medium text-nc-content-gray-subtle) font-medium;
+    @apply !select-none !mx-2 !px-3 !text-sm !rounded-md !mb-1 !text-nc-content-gray-subtle hover:!bg-nc-bg-gray-medium hover:!text-nc-content-gray-subtle !font-medium;
     width: calc(100% - 1rem);
   }
 
   :deep(.active) {
-    @apply !bg-nc-bg-brand !text-nc-content-brand !hover:(bg-nc-bg-brand text-nc-content-brand) font-semibold;
+    @apply !bg-nc-bg-brand !text-nc-content-brand hover:!bg-nc-bg-brand hover:!text-nc-content-brand !font-semibold;
   }
 }
 
 :deep(.ant-menu-submenu-title) {
-  @apply select-none mx-2 !px-3 !text-sm !rounded-md !mb-1 !hover:(bg-nc-bg-brand text-nc-content-brand);
+  @apply !select-none !mx-2 !px-3 !text-sm !rounded-md !mb-1 hover:!bg-nc-bg-brand hover:!text-nc-content-brand;
   width: calc(100% - 1rem);
 }
 

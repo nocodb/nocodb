@@ -184,9 +184,12 @@ function onDeleteClick(commentItem: CommentTypeExtended) {
                 email: commentItem?.created_by_email,
                 meta: commentItem?.created_by_meta,
               }"
-              :show-placeholder-icon="!commentItem?.created_display_name && !commentItem?.created_by_email && !commentItem?.created_by"
+              :show-placeholder-icon="
+                !commentItem?.created_display_name && !commentItem?.created_by_email && !commentItem?.created_by
+              "
               :anonymous-seed="commentItem?.created_by"
-              class="mt-0.5 flex-none"
+              class="flex-none"
+              :class="{ 'mt-1': commentItem !== thread.root }"
               :size="commentItem === thread.root ? 'medium' : 'small'"
             />
             <div class="flex min-h-[24px] min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-0.5">
@@ -213,7 +216,9 @@ function onDeleteClick(commentItem: CommentTypeExtended) {
                           email: commentItem?.created_by_email,
                           meta: commentItem?.created_by_meta,
                         }"
-                        :show-placeholder-icon="!commentItem?.created_display_name && !commentItem?.created_by_email && !commentItem?.created_by"
+                        :show-placeholder-icon="
+                          !commentItem?.created_display_name && !commentItem?.created_by_email && !commentItem?.created_by
+                        "
                         :anonymous-seed="commentItem?.created_by"
                         size="base"
                       />
@@ -306,7 +311,7 @@ function onDeleteClick(commentItem: CommentTypeExtended) {
           <!-- Hover action bar -->
           <div
             v-if="!editCommentValue && !commentItem.id?.startsWith('temp-')"
-            class="nc-comment-actions !hidden !group-hover:flex !group-focus-within:flex absolute right-2 -top-3.5 z-10 items-center gap-0.5 rounded-lg border-1 border-nc-border-gray-medium bg-nc-bg-elevated p-0.5 shadow-sm"
+            class="nc-comment-actions !hidden group-hover:!flex group-focus-within:!flex absolute right-2 -top-3.5 z-10 items-center gap-0.5 rounded-lg border-1 border-nc-border-gray-medium bg-nc-bg-elevated p-0.5 shadow-sm"
             data-testid="nc-comment-actions"
           >
             <SmartsheetExpandedFormSidebarCommentReactionPicker
@@ -394,10 +399,7 @@ function onDeleteClick(commentItem: CommentTypeExtended) {
                       @click="pinComment(commentItem.id!, !getCommentMeta(commentItem).pinned)"
                     >
                       <div class="flex gap-2 items-center">
-                        <GeneralIcon
-                          :icon="getCommentMeta(commentItem).pinned ? 'ncPinOff' : 'ncPin'"
-                          class="flex-none w-4 h-4"
-                        />
+                        <GeneralIcon :icon="getCommentMeta(commentItem).pinned ? 'ncPinOff' : 'ncPin'" class="flex-none" />
                         {{
                           getCommentMeta(commentItem).pinned
                             ? $t('activity.commentThread.unpin')
@@ -453,7 +455,7 @@ function onDeleteClick(commentItem: CommentTypeExtended) {
                 autofocus-to-end
                 :hide-options="false"
                 :extra-save-enabled="editAttachments.length > 0"
-                class="expanded-form-comment-edit-input cursor-text expanded-form-comment-input !py-2 !px-2 !m-0 w-full !border-1 !border-nc-border-gray-medium !rounded-lg !bg-nc-bg-elevated !text-nc-content-gray !text-small !leading-18px !max-h-[240px]"
+                class="expanded-form-comment-edit-input cursor-text expanded-form-comment-input !py-2 !px-2 !m-0 w-full !border-1 !border-nc-border-gray-medium !rounded-lg !bg-nc-bg-elevated !text-nc-content-gray !text-small !leading-[18px] !max-h-[240px]"
                 data-testid="expanded-form-comment-input"
                 @save="onEditComment"
                 @keydown.esc="onEditCancel"
@@ -522,12 +524,11 @@ function onDeleteClick(commentItem: CommentTypeExtended) {
                 v-if="commentItem.attachments?.length"
                 :attachments="commentItem.attachments"
                 :comment-id="commentItem.id"
-                class="mt-1"
               />
 
               <div
                 v-if="annotationLabels[commentItem.id] || (annotationRefByCommentId[commentItem.id!]?.matched && commentItem.id === annotationRefByCommentId[commentItem.id!].rootId)"
-                class="nc-annotation-ref mt-1 inline-flex items-center gap-1.5 rounded-lg border-1 border-nc-border-gray-medium bg-nc-bg-elevated px-1.5 py-0.5 cursor-pointer hover:bg-nc-bg-gray-light"
+                class="nc-annotation-ref inline-flex items-center gap-1.5 rounded-lg border-1 border-nc-border-gray-medium bg-nc-bg-elevated px-1.5 py-0.5 cursor-pointer hover:bg-nc-bg-gray-light"
                 :data-testid="`nc-annotation-ref-${annotationLabels[commentItem.id] ?? commentItem.id}`"
                 @click="viewAnnotationComment(commentItem)"
               >
@@ -653,7 +654,7 @@ function onDeleteClick(commentItem: CommentTypeExtended) {
             autofocus
             hide-options
             :placeholder="$t('activity.commentThread.replyPlaceholder')"
-            class="expanded-form-comment-input nc-comment-reply-input !py-1 !px-1.5 cursor-text border-1 rounded-lg min-w-0 flex-1 bg-transparent !text-nc-content-gray !text-small !leading-18px !max-h-[200px]"
+            class="expanded-form-comment-input nc-comment-reply-input !py-1 !px-1.5 cursor-text border-1 rounded-lg min-w-0 flex-1 bg-transparent !text-nc-content-gray !text-small !leading-[18px] !max-h-[200px]"
             data-testid="nc-comment-reply-input"
             @keydown="handleKeyPress"
             @blur="onReplyBlur"
@@ -705,13 +706,17 @@ function onDeleteClick(commentItem: CommentTypeExtended) {
 :deep(.expanded-form-comment-input) {
   @apply transition-all duration-150 min-h-8;
   box-shadow: none;
+
+  &:hover:not(:focus-within) {
+    @apply border-nc-border-gray-dark;
+  }
   &:focus,
   &:focus-within {
-    @apply min-h-16 !bg-nc-bg-elevated border-nc-border-brand;
+    @apply !min-h-16 !bg-nc-bg-elevated !border-nc-border-brand;
     box-shadow: 0px 0px 0px 2px rgba(var(--nc-brand-accent-rgb), 0.24);
   }
   &::placeholder {
-    @apply !text-gray-400;
+    @apply !text-nc-content-gray-muted;
   }
 }
 

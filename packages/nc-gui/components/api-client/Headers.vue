@@ -69,32 +69,33 @@ const filterOption = (input: string, option: Option) => option.value.toUpperCase
 <template>
   <div class="flex flex-col py-3 gap-1.5 w-full">
     <div v-for="(headerRow, idx) in vModel" :key="idx" class="flex relative items-center w-full">
-      <a-form-item class="form-item w-8">
+      <NcFormItem class="form-item w-8">
         <NcCheckbox v-model:checked="headerRow.enabled" :disabled="disabled" size="large" class="nc-hook-header-checkbox" />
-      </a-form-item>
-      <a-form-item class="form-item w-3/6">
-        <a-auto-complete
+      </NcFormItem>
+      <NcFormItem class="form-item w-3/6">
+        <NcSelectBase
           v-model:value="headerRow.name"
-          class="!rounded-l-lg !rounded-r-0 nc-input-hook-header-key hover:!border-x-0 !border-nc-border-gray-medium"
+          mode="combobox"
+          class="!rounded-l-lg !rounded-r-none nc-input-hook-header-key"
           :options="headerList"
           :disabled="disabled"
           :placeholder="$t('placeholder.key')"
           :filter-option="filterOption"
           dropdown-class-name="border-1 border-nc-border-gray-medium"
         />
-      </a-form-item>
-      <a-form-item class="form-item w-3/6">
-        <a-input
+      </NcFormItem>
+      <NcFormItem class="form-item w-3/6">
+        <NcInput
           v-model:value="headerRow.value"
           data-openreplay-hidden
           :disabled="disabled"
           :placeholder="$t('placeholder.value')"
-          class="nc-webhook-header-value-input !border-x-0 hover:!border-x-0 !border-nc-border-gray-medium !rounded-none"
+          class="nc-webhook-header-value-input !border-x-0 focus:z-1 !rounded-none"
         />
-      </a-form-item>
+      </NcFormItem>
 
       <NcButton
-        class="!rounded-l-none delete-btn !border-nc-border-gray-medium !shadow-none"
+        class="nc-row-action !rounded-l-none delete-btn !border-nc-border-gray-medium !shadow-none"
         type="secondary"
         size="small"
         :disabled="vModel.length === 1 || disabled"
@@ -117,10 +118,16 @@ const filterOption = (input: string, option: Option) => option.value.toUpperCase
 
 <style scoped lang="scss">
 .ant-input {
-  box-shadow: none !important;
+  &:not(:focus) {
+    box-shadow: none !important;
+  }
+
+  &:focus {
+    @apply relative z-1;
+  }
 
   &:hover:not(:disabled) {
-    @apply !hover:bg-nc-bg-gray-extralight;
+    @apply hover:!bg-nc-bg-gray-extralight;
   }
 }
 
@@ -134,6 +141,12 @@ const filterOption = (input: string, option: Option) => option.value.toUpperCase
 
 :deep(.ant-input.nc-webhook-header-value-input) {
   @apply !border-x-0;
+
+  // Side borders belong to the neighbours, so draw them inside while focused
+  &:focus {
+    box-shadow: inset 1px 0 var(--nc-border-brand), inset -1px 0 var(--nc-border-brand),
+      0 0 0 2px rgba(var(--rgb-color-brand-500), 0.24) !important;
+  }
 }
 
 .ant-input-affix-wrapper {
@@ -148,18 +161,16 @@ const filterOption = (input: string, option: Option) => option.value.toUpperCase
   @apply !text-sm;
 
   &.ant-select-focused {
-    .ant-select-selector {
-      @apply !shadow-none !border-nc-border-gray-medium;
-    }
+    @apply z-1;
   }
   :deep(.ant-select-selector) {
-    @apply !rounded-l-lg !rounded-r-none !border-nc-border-gray-medium;
+    @apply !rounded-l-lg !rounded-r-none;
     .ant-select-selection-search .ant-select-selection-search-input::placeholder {
       @apply !text-nc-content-gray-muted !text-sm;
     }
   }
   .ant-select-selector {
-    @apply !rounded-l-lg !rounded-r-none !border-nc-border-gray-medium;
+    @apply !rounded-l-lg !rounded-r-none;
     .ant-select-selection-search-input {
       @apply !text-sm;
     }

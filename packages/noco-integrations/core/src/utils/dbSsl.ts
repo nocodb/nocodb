@@ -24,3 +24,34 @@ export { knexConfigFromSqlAuthConfig };
 
 /** @deprecated use `SqlSslConfig` from `nocodb-sdk`. */
 export type SqlAuthSslConfig = SqlSslConfig;
+
+// Databricks Lakebase: the same knex config for the app connection and a base
+// data source; `dataSourceKnexConfigOf` routes a combined row by sub_type.
+export {
+  dataSourceKnexConfigOf,
+  isDatabricksWorkspaceHost,
+  isLakebaseHost,
+  isUsableLakebaseToken,
+  knexConfigFromLakebaseConfig,
+  lakebaseAuthMethodMints,
+  lakebaseBasicAuthorization,
+  LAKEBASE_DEFAULT_DATABASE,
+  LAKEBASE_DEFAULT_PORT,
+  LAKEBASE_FALLBACK_TOKEN_LIFETIME_MS,
+  LAKEBASE_MAX_TOKEN_LENGTH,
+  LAKEBASE_MAX_TOKEN_LIFETIME_MS,
+  LAKEBASE_OAUTH_HOST_MESSAGE,
+  LAKEBASE_OAUTH_SCOPE,
+  LAKEBASE_OIDC_TOKEN_PATH,
+  LAKEBASE_POSTGRES_CREDENTIALS_PATH,
+  LAKEBASE_SUB_TYPE,
+  LAKEBASE_TOKEN_REFRESH_MARGIN_MS,
+  LAKEBASE_TOKEN_REQUEST_TIMEOUT_MS,
+  normalizeLakebaseHost,
+  scrubLakebaseText,
+} from 'nocodb-sdk';
+export type {
+  LakebaseAuthConfig,
+  LakebaseAuthMethod,
+  LakebaseKnexMarker,
+} from 'nocodb-sdk';

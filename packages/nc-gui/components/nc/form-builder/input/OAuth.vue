@@ -37,7 +37,7 @@ const handleOAuth = async () => {
     <WorkspaceIntegrationsFormsEditOrAddPerUserToggle v-if="isEeUI" />
     <NcButton type="primary" class="self-start" :disabled="disabled" @click="handleOAuth">
       <div class="flex items-center gap-2">
-        <div class="font-bold">Authenticate With {{ OAuthConfig.provider }}</div>
+        <div class="font-bold">Authenticate with {{ OAuthConfig.provider }}</div>
         <template v-if="haveValue">
           <GeneralIcon icon="circleCheckSolid" class="text-success w-6 h-6" />
         </template>

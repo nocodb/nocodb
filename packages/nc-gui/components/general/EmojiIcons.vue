@@ -56,20 +56,20 @@ const selectIcon = (icon?: string) => {
       </div>
     </div>
     <div v-if="props.showReset" class="m-1">
-      <a-divider class="!my-2 w-full" />
+      <NcDivider class="!my-2 w-full" />
       <div
         class="p-1 mt-1 cursor-pointer text-xs inline-block border-nc-border-gray-medium border-1 rounded"
         @click="selectIcon()"
       >
-        <PhXCircleLight class="text-sm" />
+        <PhXCircleLight class="text-[14px]" />
         {{ $t('labels.resetIcon') }}
       </div>
     </div>
   </div>
 </template>
 
-<style scoped>
+<style lang="scss" scoped>
 .nc-emoji-item {
-  @apply hover:(bg-primary bg-opacity-10) active:(bg-primary !bg-opacity-20) rounded-md w-[38px] h-[38px] block flex items-center justify-center;
+  @apply hover:bg-primary/10 active:bg-primary/20 rounded-md w-[38px] h-[38px] block flex items-center justify-center;
 }
 </style>

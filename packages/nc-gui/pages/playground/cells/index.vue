@@ -123,11 +123,11 @@ onBeforeUnmount(() => {
     <div
       class="sticky top-0 z-10 -mx-2 px-2 py-2 mb-4 flex flex-wrap items-center gap-3 bg-nc-bg-default border-b-1 border-nc-border-gray-light"
     >
-      <a-input v-model:value="search" placeholder="Filter by field name or type" allow-clear class="nc-input-sm !w-64">
+      <NcInput v-model:value="search" placeholder="Filter by field name or type" allow-clear class="nc-input-sm !w-64">
         <template #prefix>
           <GeneralIcon icon="ncSearch" class="w-3.5 h-3.5 text-nc-content-gray-muted" />
         </template>
-      </a-input>
+      </NcInput>
       <NcSwitch v-model:checked="isReadOnly" size="small">
         <span class="text-captionSm">Read-only</span>
       </NcSwitch>

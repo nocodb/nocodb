@@ -55,16 +55,20 @@ vModel.value.meta = {
 
 <template>
   <div class="grid grid-cols-2 gap-3">
-    <a-form-item v-bind="validateInfos['meta.singular']" :label="$t('labels.singularLabel')">
-      <a-input
+    <NcFormItem v-bind="validateInfos['meta.singular']" :label="$t('labels.singularLabel')">
+      <NcInput
         v-model:value="vModel.meta.singular"
         :placeholder="$t('general.link')"
-        class="!w-full nc-link-singular !rounded-lg"
+        class="!w-full nc-link-singular !rounded-lg nc-input-shadow"
       />
-    </a-form-item>
+    </NcFormItem>
 
-    <a-form-item v-bind="validateInfos['meta.plural']" :label="$t('labels.pluralLabel')">
-      <a-input v-model:value="vModel.meta.plural" :placeholder="$t('general.links')" class="!w-full nc-link-plural !rounded-lg" />
-    </a-form-item>
+    <NcFormItem v-bind="validateInfos['meta.plural']" :label="$t('labels.pluralLabel')">
+      <NcInput
+        v-model:value="vModel.meta.plural"
+        :placeholder="$t('general.links')"
+        class="!w-full nc-link-plural !rounded-lg nc-input-shadow"
+      />
+    </NcFormItem>
   </div>
 </template>

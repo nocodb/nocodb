@@ -1,3 +1,6 @@
+/* Cascade order for the whole app: reset, component defaults, then everything unlayered */
+@layer nc-base, nc-components;
+
 @import url('./inter-new/inter.css');
 
 /* Manrope */

@@ -64,7 +64,7 @@ const showHex = computed(() => {
       v-if="showSwatch && displayValue"
       :class="[sizeClass, shapeClass]"
       :style="{ backgroundColor: displayValue }"
-      class="flex-shrink-0 border-1 border-gray-300"
+      class="flex-shrink-0 border-1 border-nc-border-gray-dark"
     />
 
     <span

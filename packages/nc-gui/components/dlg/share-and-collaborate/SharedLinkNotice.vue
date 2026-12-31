@@ -134,7 +134,7 @@ async function showFields() {
         data-testid="nc-share-link-show-fields"
         @click="showFields"
       >
-        <span class="text-xs" :style="{ fontWeight: 500 }">{{ $t('labels.showTheseFields') }}</span>
+        <span class="text-xs" :style="{ fontWeight: 400 }">{{ $t('labels.showTheseFields') }}</span>
       </NcButton>
     </template>
   </NcAlert>

@@ -122,7 +122,7 @@ function onMouseMove(e: MouseEvent) {
         <div
           v-if="status"
           :key="status.kind"
-          class="flex items-center gap-1.5 ml-auto pl-2 min-w-0 text-bodySm"
+          class="flex items-center gap-1.5 ms-auto ps-2 min-w-0 text-bodySm"
           :class="status.kind === 'error' ? 'text-nc-content-red-medium' : 'text-nc-content-brand'"
           data-testid="nc-cmdk-row-status"
         >
@@ -134,7 +134,7 @@ function onMouseMove(e: MouseEvent) {
           </NcTooltip>
         </div>
         <!-- Short of room, the value truncates well before the title does (it shrinks 4x as fast). -->
-        <div v-else key="hints" class="flex items-center gap-2 ml-auto pl-2 min-w-0 flex-shrink-[4] children:flex-none">
+        <div v-else key="hints" class="flex items-center gap-2 ms-auto ps-2 min-w-0 flex-shrink-[4] *:flex-none">
           <NcTooltip v-if="descriptionSnippet" placement="top" :tooltip-style="{ zIndex: 1100 }" class="flex">
             <template #title>
               <span class="font-semibold mr-1">{{ $t('general.description') }}:</span>
@@ -182,10 +182,14 @@ function onMouseMove(e: MouseEvent) {
               data-testid="nc-cmdk-row-open"
               @click.stop="!command.disabled && emits('open')"
             >
-              <GeneralIcon icon="ncChevronRight" class="h-4 w-4 text-nc-content-gray-muted" />
+              <GeneralIcon icon="ncChevronRight" class="rtl:rotate-180 h-4 w-4 text-nc-content-gray-muted" />
             </NcButton>
           </template>
-          <GeneralIcon v-else-if="command.children" icon="ncChevronRight" class="h-4 w-4 text-nc-content-gray-muted" />
+          <GeneralIcon
+            v-else-if="command.children"
+            icon="ncChevronRight"
+            class="rtl:rotate-180 h-4 w-4 text-nc-content-gray-muted"
+          />
           <GeneralIcon
             v-else-if="command.edit"
             icon="ncEdit"

@@ -26,7 +26,7 @@ useSidebar('nc-left-sidebar')
 
 :deep(.nc-root-tabs) {
   & > .ant-tabs-nav {
-    @apply !mb-0 before:(!border-b-0);
+    @apply !mb-0 before:!border-b-0;
 
     .ant-tabs-extra-content {
       @apply !bg-nc-bg-default/0;
@@ -42,7 +42,7 @@ useSidebar('nc-left-sidebar')
 
     & > .ant-tabs-nav-wrap > .ant-tabs-nav-list {
       & > .ant-tabs-tab {
-        @apply border-0 !text-sm py-2 font-weight-medium  z-2;
+        @apply border-0 !text-sm py-2 font-medium  z-2;
 
         border-top-right-radius: 8px;
         border-top-left-radius: 8px;
@@ -73,7 +73,7 @@ useSidebar('nc-left-sidebar')
 }
 
 :deep(.ant-menu-item-selected) {
-  @apply text-inherit !bg-inherit;
+  @apply !text-inherit !bg-inherit;
 }
 
 :deep(.ant-menu-horizontal),
@@ -83,7 +83,7 @@ useSidebar('nc-left-sidebar')
 }
 
 .nc-tab-bar {
-  @apply border-nc-border-gray-medium !bg-nc-bg-gray-extralight relative z-1;
+  @apply !border-nc-border-gray-medium !bg-nc-bg-gray-extralight !relative !z-1;
 
   :deep(.ant-tabs-tab-remove) {
     @apply flex mt-[2px];

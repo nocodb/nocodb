@@ -69,8 +69,8 @@ watch(isOpen, (val) => {
       class="flex-none flex flex-row justify-center items-center select-none rounded-md nc-emoji"
       :class="[
         {
-          'hover:bg-gray-500 hover:bg-opacity-15 cursor-pointer': !readonly,
-          'bg-gray-500 bg-opacity-15': isOpen,
+          'hover:bg-gray-500/15 cursor-pointer': !readonly,
+          'bg-gray-500/15': isOpen,
           'h-4 w-4 text-[16px] leading-4': size === 'xsmall',
           'h-6 w-6 text-lg': size === 'small',
           'h-8 w-8 text-xl': size === 'medium',
@@ -88,7 +88,7 @@ watch(isOpen, (val) => {
         {{ emojiRef }}
       </template>
       <template v-else>
-        <Icon :data-testid="`nc-icon-${emojiRef}`" class="text-lg" :icon="emojiRef"></Icon>
+        <Icon :data-testid="`nc-icon-${emojiRef}`" class="text-[16px]" :icon="emojiRef"></Icon>
       </template>
     </div>
     <template #overlay>
@@ -157,13 +157,13 @@ watch(isOpen, (val) => {
     }
 
     svg {
-      @apply h-3.5 !important;
+      @apply !h-3.5;
     }
   }
 
   .emoji-mart-search {
     input {
-      @apply text-sm pl-[11px] rounded-lg !py-5px transition-all duration-300 !outline-none ring-0;
+      @apply text-sm pl-[11px] rounded-lg !py-[5px] transition-all duration-300 !outline-none ring-0;
 
       &:focus {
         @apply !outline-none ring-0 shadow-selected border-primary;

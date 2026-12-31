@@ -35,7 +35,7 @@ const tags = computed(() => [
   ...(props.index === 0
     ? [
         {
-          text: 'Latest Release',
+          text: 'Latest release',
           color: 'purple',
         },
       ]
@@ -88,7 +88,7 @@ const handleOpenUrl = (url: string) => {
 <template>
   <div class="relative rounded-xl flex flex-col mt-6.25 bg-nc-bg-default changelog-card">
     <div
-      class="w-full relative border cursor-pointer border-base-black h-[334px] xl:h-[394px] w-[540px] xl:w-[638px] xs:(w-full h-auto aspect-[540/334]) border-opacity-10 rounded-t-xl overflow-hidden"
+      class="relative border cursor-pointer border-base-black/10 h-[334px] xl:h-[394px] w-[540px] xl:w-[638px] xs:w-full xs:h-auto xs:aspect-[540/334] rounded-t-xl overflow-hidden"
       @click="handleOpenUrl(item.Url)"
     >
       <img
@@ -164,14 +164,14 @@ a {
 }
 
 :deep(.prose) {
-  @apply !max-w-auto;
+  @apply !max-w-none;
   a {
     @apply text-nc-content-gray-extreme;
   }
 
   h1 {
     @apply text-3xl text-nc-content-gray-emphasis  leading-9 mb-0;
-    font-weight: 700;
+    font-weight: 600;
   }
 
   h2 {
@@ -179,12 +179,12 @@ a {
   }
   p {
     @apply text-nc-content-gray-emphasis leading-6;
-    font-size: 14px !important;
+    font-size: 13px !important;
   }
 
   li {
     @apply text-nc-content-gray-emphasis leading-6;
-    font-size: 14px !important;
+    font-size: 13px !important;
   }
 
   h3 {

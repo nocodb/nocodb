@@ -98,7 +98,7 @@ useMenuCloseOnEsc(open)
         @click="onClick"
       >
         <div class="flex items-center gap-0.5">
-          <component :is="iconMap.rowHeight" class="!h-3.75 !w-3.75" />
+          <component :is="iconMap.rowHeight" class="!h-4 !w-4" />
         </div>
       </NcButton>
     </template>
@@ -116,10 +116,10 @@ useMenuCloseOnEsc(open)
             :data-testid="`nc-calendar-record-height-${opt.value}`"
             @click="setRecordHeightMode(opt.value)"
           >
-            <div class="flex items-center gap-2.5">
+            <div class="flex items-center gap-2">
               <GeneralIcon :icon="opt.icon" class="nc-calendar-record-height-icon flex-none" />
               <div class="flex flex-col gap-0.5">
-                <div class="text-bodyDefaultSm text-nc-content-gray">{{ opt.label }}</div>
+                <div class="text-small leading-5 font-row text-nc-content-gray">{{ opt.label }}</div>
                 <div class="text-bodySm text-nc-content-gray-muted">{{ opt.subtext }}</div>
               </div>
             </div>
@@ -131,12 +131,12 @@ useMenuCloseOnEsc(open)
   </NcDropDrawer>
 </template>
 
-<style scoped>
+<style lang="scss" scoped>
 .nc-calendar-record-height-option {
   @apply flex items-center gap-2 p-2 justify-between rounded-md;
 }
 
 .nc-calendar-record-height-icon {
-  @apply text-base text-nc-content-gray-subtle2;
+  @apply w-3.5 h-3.5 text-nc-content-gray-muted;
 }
 </style>

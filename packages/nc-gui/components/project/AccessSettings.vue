@@ -788,25 +788,25 @@ const columns = computed(
       {
         key: 'email',
         title: t('labels.members'),
-        minWidth: 220,
+        minWidth: 300,
         dataIndex: 'email',
         showOrderBy: true,
       },
       {
         key: 'role',
         title: t('general.role'),
-        basis: '30%',
+        basis: '20%',
         minWidth: 272,
         dataIndex: 'roles',
         showOrderBy: true,
       },
       ...(hasSeatData.value ? [{ key: 'seat', title: t('payment.appSeat.seatColumn'), width: 130, minWidth: 130 }] : []),
-      ...(app.value ? [{ key: 'app_teams', title: t('labels.appAccess.appTeamsGroup'), basis: '25%', minWidth: 260 }] : []),
+      ...(app.value ? [{ key: 'app_teams', title: t('labels.appAccess.appTeamsGroup'), basis: '20%', minWidth: 260 }] : []),
       {
         key: 'created_at',
         title: t('title.dateJoined'),
-        basis: '20%',
-        minWidth: 200,
+        basis: '15%',
+        minWidth: 160,
       },
       {
         key: 'action',
@@ -880,7 +880,7 @@ onBeforeUnmount(() => {
           <GeneralIcon icon="ncSlash1" class="nc-breadcrumb-divider" />
           <NuxtLink
             :href="`/admin/${orgId}/bases`"
-            class="!hover:(text-nc-content-gray underline-nc-gray-600) flex items-center !text-nc-content-gray-subtle !underline-transparent max-w-1/4"
+            class="hover:!text-nc-content-gray hover:!decoration-nc-gray-600 flex items-center !text-nc-content-gray-subtle !decoration-transparent max-w-1/4"
           >
             <div class="nc-breadcrumb-item">
               {{ $t('objects.projects') }}
@@ -944,7 +944,7 @@ onBeforeUnmount(() => {
         </NcAlert>
         <!-- Wraps rather than squeezes — a search box below its placeholder width is just an icon. -->
         <div v-if="!isAdminPanel" class="mb-6 flex flex-wrap items-center justify-between gap-3">
-          <a-input
+          <NcInput
             v-model:value="userSearchText"
             :placeholder="isTeamsEnabled && showEEFeatures ? $t('title.searchForMembersOrTeams') : $t('title.searchMembers')"
             :disabled="isLoading"
@@ -954,33 +954,33 @@ onBeforeUnmount(() => {
             <template #prefix>
               <GeneralIcon icon="search" class="mr-2 h-4 w-4 text-nc-content-gray-muted" />
             </template>
-          </a-input>
+          </NcInput>
 
           <!-- Narrowing controls: which role, and where the role came from. -->
           <div class="flex flex-wrap items-center gap-2">
             <NcSelect
               v-model:value="roleFilter"
-              class="nc-base-members-filter flex-none !w-36"
+              class="nc-base-members-filter flex-none !w-36 nc-select-shadow"
               :disabled="isLoading"
               data-testid="nc-base-members-role-filter"
               dropdown-class-name="nc-base-members-role-filter-dropdown"
             >
-              <a-select-option v-for="option in roleFilterOptions" :key="option.value" :value="option.value">
+              <NcSelectOption v-for="option in roleFilterOptions" :key="option.value" :value="option.value">
                 <div class="flex items-center gap-2">
                   <GeneralIcon
                     v-if="'icon' in option"
                     :icon="option.icon"
-                    class="flex-none h-4 w-4"
+                    class="flex-none"
                     :class="roleColorsMapping[option.color]?.content"
                   />
                   <span :class="'color' in option ? roleColorsMapping[option.color]?.content : ''">{{ option.label }}</span>
                 </div>
-              </a-select-option>
+              </NcSelectOption>
             </NcSelect>
 
             <NcSelect
               v-model:value="memberFilter"
-              class="nc-base-members-filter flex-none !w-36"
+              class="nc-base-members-filter flex-none !w-36 nc-select-shadow"
               option-label-prop="label"
               :dropdown-match-select-width="false"
               :disabled="isLoading"
@@ -988,28 +988,28 @@ onBeforeUnmount(() => {
               dropdown-class-name="nc-base-members-source-filter-dropdown"
             >
               <template v-for="option in memberFilterOptions" :key="option.value">
-                <a-select-option v-if="option.divider" :value="option.value" disabled class="nc-source-filter-divider">
-                  <div class="border-t-1 border-nc-border-gray-medium"></div>
-                </a-select-option>
-                <a-select-option v-else :value="option.value" :label="option.label">
+                <NcSelectOption v-if="option.divider" :value="option.value" disabled class="nc-source-filter-divider">
+                  <div class="border-t-1 border-nc-border-gray-light"></div>
+                </NcSelectOption>
+                <NcSelectOption v-else :value="option.value" :label="option.label">
                   <div class="flex flex-col gap-0.5 py-0.5">
                     <span>{{ option.label }}</span>
                     <span class="text-bodySm text-nc-content-gray-subtle2">{{ option.description }}</span>
                   </div>
-                </a-select-option>
+                </NcSelectOption>
               </template>
             </NcSelect>
 
             <NcSelect
               v-if="app"
               v-model:value="teamFilter"
-              class="nc-base-members-filter flex-none !w-36"
+              class="nc-base-members-filter flex-none !w-36 nc-select-shadow"
               :disabled="isLoading"
               data-testid="nc-base-members-app-team-filter"
             >
-              <a-select-option v-for="option in teamFilterOptions" :key="option.value" :value="option.value">
+              <NcSelectOption v-for="option in teamFilterOptions" :key="option.value" :value="option.value">
                 {{ option.label }}
-              </a-select-option>
+              </NcSelectOption>
             </NcSelect>
           </div>
 
@@ -1059,7 +1059,7 @@ onBeforeUnmount(() => {
             :data="sortedCollaborators"
             :custom-row="customRow"
             class="nc-collaborators-list max-h-full min-h-0 max-w-full"
-            body-row-class-name="!cursor-default"
+            body-row-class-name="!cursor-default no-border-last"
             :pagination="true"
             :pagination-offset="25"
           >
@@ -1076,7 +1076,7 @@ onBeforeUnmount(() => {
               </template>
 
               <div v-else-if="column.key === 'email' && record.isAgent" class="w-full flex gap-3 items-center users-email-grid">
-                <div class="nc-agent-member-icon flex-none">
+                <div class="nc-agent-member-icon flex-none flex items-center justify-center w-8 h-8">
                   <LazyGeneralEmojiPicker :key="record.meta?.icon" :emoji="record.meta?.icon" size="small" readonly>
                     <template #default>
                       <GeneralIcon icon="ncAgent" class="nc-agent-icon w-4 text-nc-content-gray-subtle !text-[16px]" />
@@ -1097,7 +1097,7 @@ onBeforeUnmount(() => {
                   </div>
                   <NcTooltip
                     v-if="record.email"
-                    class="truncate max-w-full text-bodySm text-nc-content-gray-subtle2"
+                    class="truncate max-w-full text-bodySm text-nc-content-gray-subtle2 text-start"
                     show-on-truncate-only
                   >
                     <template #title>
@@ -1119,7 +1119,10 @@ onBeforeUnmount(() => {
                       {{ extractUserDisplayNameOrEmail(record) }}
                     </NcTooltip>
                   </div>
-                  <NcTooltip class="truncate max-w-full text-bodySm text-nc-content-gray-subtle2" show-on-truncate-only>
+                  <NcTooltip
+                    class="truncate max-w-full text-bodySm text-nc-content-gray-subtle2 text-start"
+                    show-on-truncate-only
+                  >
                     <template #title>
                       {{ record.email }}
                     </template>
@@ -1154,8 +1157,8 @@ onBeforeUnmount(() => {
                     :role="getInheritanceInfo(record) ? getInheritanceInfo(record)?.effectiveRole : record.roles"
                   />
                   <div v-if="getInheritanceInfo(record)" class="flex items-center gap-1 text-xs text-nc-content-gray-muted">
-                    <GeneralIcon icon="role_inherit" class="h-3 w-3" />
-                    <span>{{
+                    <GeneralIcon icon="role_inherit" class="h-3 w-3 flex-none" />
+                    <span class="truncate">{{
                       getInheritanceInfo(record)?.source === 'team'
                         ? $t('tooltip.roleInheritedFromTeam')
                         : $t('tooltip.roleInheritedFromWorkspace')
@@ -1221,7 +1224,7 @@ onBeforeUnmount(() => {
                         data-testid="nc-base-member-apps-and-seat"
                         @click="openSeatDetail(record)"
                       >
-                        <GeneralIcon icon="ncApp" class="h-4 w-4" />
+                        <GeneralIcon icon="ncApp" />
                         {{ $t('labels.appAccess.appsAndSeat') }}
                       </NcMenuItem>
                       <NcMenuItemCopyId
@@ -1312,7 +1315,7 @@ onBeforeUnmount(() => {
 }
 
 .color-band {
-  @apply w-6 h-6 left-0 top-2.5 rounded-full flex justify-center uppercase text-base-white font-weight-bold text-xs items-center;
+  @apply w-6 h-6 left-0 top-2.5 rounded-full flex justify-center uppercase text-base-white font-bold text-xs items-center;
 }
 
 :deep(.nc-collaborator-role-select .ant-select-selector) {
@@ -1339,16 +1342,6 @@ onBeforeUnmount(() => {
 .nc-base-members-source-filter-dropdown {
   .ant-select-item-option-content {
     @apply text-bodyDefaultSm;
-  }
-}
-
-.nc-base-members-source-filter-dropdown {
-  .nc-source-filter-divider {
-    @apply !min-h-0 !py-1 !px-3 !cursor-default;
-
-    &.ant-select-item-option-disabled {
-      @apply !bg-transparent;
-    }
   }
 }
 </style>

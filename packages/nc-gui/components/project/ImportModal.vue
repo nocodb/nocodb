@@ -117,65 +117,66 @@ const onClick = (type: 'airtable' | 'csv' | 'excel' | 'json' | 'nocodb') => {
 
 <template>
   <GeneralModal v-model:visible="visible" width="448px" class="!top-[25vh]">
-    <div class="flex flex-col p-4 md:(px-6 pt-6 pb-9)">
+    <div class="flex flex-col p-4 md:px-6 md:pt-6 md:pb-9">
       <div class="flex items-center gap-3 mb-4 md:mb-6">
-        <div class="text-base font-weight-700">{{ $t('labels.importDataFrom') }}</div>
+        <div class="text-subHeading2 text-nc-content-gray-emphasis">{{ $t('labels.importDataFrom') }}</div>
       </div>
       <NcMenu class="border-1 divide-y-1 nc-import-items-menu overflow-clip">
         <NcMenuItem @click="onClick('airtable')">
           <GeneralIcon icon="importAirtable" class="w-5 h-5" />
-          <span class="ml-1 text-[13px] font-weight-700"> {{ $t('labels.airtable') }} </span>
-          <GeneralIcon icon="chevronRight" class="ml-auto text-lg" />
+          <span class="ml-1 text-[13px] font-bold"> {{ $t('labels.airtable') }} </span>
+          <GeneralIcon icon="chevronRight" class="ml-auto text-[18px]" />
         </NcMenuItem>
+        <ProjectImportNotion @select="visible = false" />
         <NcMenuItem @click="onClick('csv')">
           <GeneralIcon icon="importCsv" class="w-5 h-5" />
-          <span class="ml-1 text-[13px] font-weight-700"> {{ $t('labels.csv') }} </span>
-          <GeneralIcon icon="chevronRight" class="ml-auto text-lg" />
+          <span class="ml-1 text-[13px] font-bold"> {{ $t('labels.csv') }} </span>
+          <GeneralIcon icon="chevronRight" class="ml-auto text-[18px]" />
         </NcMenuItem>
         <NcMenuItem @click="onClick('json')">
           <GeneralIcon icon="importJson" class="w-5 h-5" />
-          <span class="ml-1 text-[13px] font-weight-700"> {{ $t('labels.jsonCapitalized') }} </span>
-          <GeneralIcon icon="chevronRight" class="ml-auto text-lg" />
+          <span class="ml-1 text-[13px] font-bold"> {{ $t('labels.jsonCapitalized') }} </span>
+          <GeneralIcon icon="chevronRight" class="ml-auto text-[18px]" />
         </NcMenuItem>
         <NcMenuItem @click="onClick('excel')">
           <GeneralIcon icon="importExcel" class="w-5 h-5" />
-          <span class="ml-1 text-[13px] font-weight-700"> {{ $t('labels.excel') }} </span>
-          <GeneralIcon icon="chevronRight" class="ml-auto text-lg" />
+          <span class="ml-1 text-[13px] font-bold"> {{ $t('labels.excel') }} </span>
+          <GeneralIcon icon="chevronRight" class="ml-auto text-[18px]" />
         </NcMenuItem>
         <NcMenuItem v-if="isEeUI && !isEEFeatureBlocked && !isMobileMode" @click="onClick('nocodb')">
           <GeneralIcon icon="nocodb1" class="w-5 h-5" />
-          <span class="ml-1 text-[13px] font-weight-700"> {{ $t('objects.syncData.nocodb') }} </span>
-          <GeneralIcon icon="chevronRight" class="ml-auto text-lg" />
+          <span class="ml-1 text-[13px] font-bold"> {{ $t('objects.syncData.nocodb') }} </span>
+          <GeneralIcon icon="chevronRight" class="ml-auto text-[18px]" />
         </NcMenuItem>
         <!-- <NcMenuItem disabled>
           <GeneralIcon icon="importSheets" class="w-5 h-5 opacity-50" />
-          <span class="ml-1 text-[13px] font-weight-700 text-[#6A7184]">
+          <span class="ml-1 text-[13px] font-bold text-nc-content-gray-muted">
             Sheet
           </span>
-          <span class="ml-auto text-primary bg-[#F0F3FF] px-1 rounded-md mr-2 font-weight-500 text-[13px]">
+          <span class="ml-auto text-primary bg-nc-bg-brand px-1 rounded-md mr-2 font-normal text-[13px]">
             {{ $t('title.comingSoon') }}
           </span>
-          <GeneralIcon icon="chevronRight" class="text-lg" />
+          <GeneralIcon icon="chevronRight" class="text-[18px]" />
         </NcMenuItem> -->
         <!-- <NcMenuItem disabled>
           <GeneralIcon icon="importSalesforce" class="w-5 h-5 text-white" />
-          <span class="ml-1 text-[13px] font-weight-700 text-[#6A7184]">
+          <span class="ml-1 text-[13px] font-bold text-nc-content-gray-muted">
             Salesforce
           </span>
-          <span class="ml-auto text-primary bg-[#F0F3FF] px-1 rounded-md mr-2 font-weight-500 text-[13px]">
+          <span class="ml-auto text-primary bg-nc-bg-brand px-1 rounded-md mr-2 font-normal text-[13px]">
             {{ $t('title.comingSoon') }}
           </span>
-          <GeneralIcon icon="chevronRight" class="text-lg" />
+          <GeneralIcon icon="chevronRight" class="text-[18px]" />
         </NcMenuItem> -->
         <!-- <NcMenuItem disabled>
           <GeneralIcon icon="importMonday" class="w-5 h-5" />
-          <span class="ml-1 text-[13px] font-weight-700 text-[#6A7184]">
+          <span class="ml-1 text-[13px] font-bold text-nc-content-gray-muted">
             Monday.com
           </span>
-          <span class="ml-auto text-primary bg-[#F0F3FF] px-1 rounded-md mr-2 font-weight-500 text-[13px]">
+          <span class="ml-auto text-primary bg-nc-bg-brand px-1 rounded-md mr-2 font-normal text-[13px]">
             {{ $t('title.comingSoon') }}
           </span>
-          <GeneralIcon icon="chevronRight" class="text-lg" />
+          <GeneralIcon icon="chevronRight" class="text-[18px]" />
         </NcMenuItem> -->
       </NcMenu>
     </div>

@@ -788,7 +788,8 @@
     "uploading": "Nalaganje",
     "countAll": "Preštej vse",
     "config": "Konfiguracija",
-    "dismiss": "Opusti"
+    "dismiss": "Opusti",
+    "reconnect": "Ponovno poveži"
   },
   "objects": {
     "script": "Skripta",
@@ -1471,7 +1472,7 @@
     "quickImportNocoDB": "Uvozi iz NocoDB",
     "quickImportCSV": "Import CSV",
     "quickImportExcel": "Import Excel",
-    "quickImportJSON": "Import Json",
+    "quickImportJSON": "Import JSON",
     "comingSoon": "Prihaja kmalu",
     "advancedSettings": "Napredne nastavitve",
     "keyboardShortcut": "Bližnjice na tipkovnici",
@@ -2108,7 +2109,7 @@
     "editFieldDescription": "Uredi opis polja",
     "convertToNewLink": "Upgrade field",
     "urlFormula": "URL Formula",
-    "visibilityCondition": "Visibility condition",
+    "visibilityCondition": "Prikaži samo, ko so pogoji izpolnjeni",
     "selectIcon": "brez",
     "selectAWebhook": "--izberite webhook--",
     "selectAScript": "-- izberite skripto --",
@@ -2349,8 +2350,8 @@
     "defaultNumberPercent": "Privzeta številka (%)",
     "dateFormat": "Oblika datuma",
     "timeFormat": "Oblika časa",
-    "singularLabel": "Edninska oznaka",
-    "pluralLabel": "Množinska oznaka",
+    "singularLabel": "Oznaka v ednini",
+    "pluralLabel": "Oznaka v množini",
     "selectDateField": "Izberite polje datuma",
     "endDateField": "Končno polje datuma",
     "optional": "(Neobvezno)",
@@ -2510,7 +2511,7 @@
     "created": "Ustvarjeno",
     "addOption": "Dodaj možnost",
     "colorCodeOptions": "Color-code options",
-    "alphabetize": "Alphabetize",
+    "alphabetize": "Razvrsti od A do Ž",
     "interfaceColor": "Barva vmesnika",
     "qrCodeValueTooLong": "Preveč znakov za kodo QR",
     "barcodeValueTooLong": "Preveč znakov za črtno kodo",
@@ -2612,9 +2613,9 @@
     "limitOptions": "Omeji možnosti",
     "limitOptionsSubtext": "Omejite možnosti, vidne uporabnikom, z izbiro razpoložljivih možnosti",
     "clearSelection": "Počisti izbiru",
-    "displayAsProgress": "Prikaži kot napredek",
+    "displayAsProgress": "Prikaži kot vrstico napredka",
     "relationType": "Vrsta odnosa",
-    "separator": "Thousands and decimal separators",
+    "separator": "Ločila",
     "separatorLocale": "Locale",
     "separatorNonePeriod": "None and period",
     "separatorNoneComma": "None and comma",
@@ -2675,7 +2676,7 @@
     "enterJson": "Vnesi JSON",
     "airtableBase": "Airtable baza",
     "useSameTimezoneForAllMembers": "Uporabi isti časovni pas za vse člane",
-    "displayTimezone": "Prikaži časovni pas",
+    "displayTimezone": "Prikaži okrajšavo časovnega pasu",
     "upgradePlan": "Nadgradi paket",
     "contactSales": "Kontaktiraj prodajo",
     "requestToContactSales": "Request to Contact Sales",
@@ -2793,7 +2794,7 @@
     "andCountMore": "in še {count}",
     "addIntegration": "Dodaj integracijo",
     "advancedLink": "Napredna povezava",
-    "allowAddingMultipleUsers": "Dovoli dodajanje več uporabnikov",
+    "allowAddingMultipleUsers": "Dovoli več uporabnikov",
     "addAiIntegration": "Dodaj integracijo UI",
     "addValidation": "Dodaj preverjanje",
     "allActivity": "Vsa dejavnost",
@@ -3010,7 +3011,10 @@
       "noChangesToField": "Ni sprememb v {field}",
       "noRecentChangesToField": "Ni nedavnih sprememb v {field}",
       "mayHaveOlderChanges": "Morda obstajajo starejše. {link}",
-      "showingRecentChanges": "Prikazane so samo nedavne spremembe. {link}"
+      "showingRecentChanges": "Prikazane so samo nedavne spremembe. {link}",
+      "viaMcpClient": "prek {client}",
+      "viaMcpClientSelfReported": "prek MCP, odjemalec se javlja kot {client}",
+      "viaMcp": "prek MCP"
     },
     "appIsReady": "{app} je pripravljena",
     "appBuilding": "Gradnja…",
@@ -3019,7 +3023,6 @@
     "appBuildFailed": "Gradnja ni uspela",
     "appOpening": "Odpiranje aplikacije…",
     "appNotPublishedYet": "Ta aplikacija še ni na voljo. Vrnite se, ko bo objavljena.",
-    "appTheme": "Tema",
     "appAssistant": "Klepet v aplikaciji",
     "appAssistantHint": "Klepet z UI znotraj vaše objavljene aplikacije, za ljudi, ki jo uporabljajo.",
     "appAssistantEnable": "Omogoči klepet",
@@ -3046,7 +3049,6 @@
     "appCustomDomain": "Lastna domena",
     "appCustomDomainHint": "To aplikacijo strezite na domeni, ki je vaša, na primer app.example.com. Privzeti naslov še naprej deluje.",
     "appLiveAt": "Teče na",
-    "appliesInstantly": "Učinkuje v hipu",
     "appViewingAs": "Ogled kot",
     "appVersionsEmptyHint": "Objavite to aplikacijo, da ustvarite njeno prvo različico.",
     "appVersionsHint": "Vsaka objavljena različica te aplikacije. Obnovite kadarkoli.",
@@ -3711,7 +3713,7 @@
     "interfacePrintPage": "Natisni to stran",
     "linkValueDelimiter": "Ločilo",
     "jumpToSelected": "Skoči na izbrano",
-    "largeNumberAbbreviation": "Krajšanje velikih števil",
+    "largeNumberAbbreviation": "Okrajšava",
     "licenseLoadFailed": "Te licence nismo mogli naložiti. Preverite povezavo in poskusite znova.",
     "inviteAs": "Pridružijo se kot",
     "invoiceUpdate": "Sprememba računa",
@@ -3842,7 +3844,7 @@
     "newInterface": "Nov Interface",
     "newPage": "Nova stran",
     "nLevels": "Ravni: {n}",
-    "nameYourInterface": "Poimenujte svojo aplikacijo",
+    "nameYourInterface": "Svoji aplikaciji dajte ime in videz",
     "nMore": "+{count} več",
     "notifyMeOnlyForMentions": "Obveščaj me samo o omembah z {'@'}",
     "notifyMeAboutAllComments": "Obveščaj me o vseh komentarjih",
@@ -3912,26 +3914,19 @@
     "onboarding": {
       "placeholder": "npr. CRM za sledenje priložnostim, poslom in stikom moje agencije",
       "creating": "Ustvarjamo…",
-      "buildingTitle": "Gradnja vašega projekta…",
-      "readySubtitle": "Tabele, pogledi in delujoča aplikacija.",
       "readyOpen": "Odpri svoj projekt",
       "readyOpenApp": "Odpri svojo aplikacijo",
       "buildFailed": "Gradnje vašega projekta ni bilo mogoče dokončati.",
       "openBaseToChat": "Odprite svoj projekt za nadaljevanje klepeta",
       "placeholderWebsite": "npr. Pristajalna stran za mojo pekarno z jedilnikom in obrazcem za naročilo",
-      "readySubtitleWebsite": "Strani, vsebina in spletno mesto, pripravljeno za deljenje.",
       "readyOpenWebsite": "Odpri svojo spletno stran",
       "placeholderTable": "npr. Zaloga v treh skladiščih, z dobavitelji in mejami za ponovno naročilo",
-      "readySubtitleTable": "Tabele, polja in pogledi, pripravljeni za uporabo.",
       "readyOpenTable": "Odpri svoje podatke",
       "placeholderForm": "npr. Prijavnica za mojo delavnico: ime, e-pošta, termin, prehranske potrebe",
-      "readySubtitleForm": "Obrazec, pripravljen za deljenje, in tabela za odgovore.",
       "readyOpenForm": "Odpri svoj obrazec",
       "placeholderInterfaces": "npr. Zaposlitveni proces z nadzorno ploščo odprtih delovnih mest in stranjo za vsakega kandidata",
-      "readySubtitleInterfaces": "Tabele, pogledi in vmesniki, pripravljeni za uporabo.",
-      "readyOpenInterfaces": "Odpri svoje vmesnike",
+      "readyOpenInterfaces": "Odpri svojo nadzorno ploščo",
       "placeholderWorkflow": "npr. Ko posel 14 dni miruje, opomni lastnika prek Slack-a",
-      "readySubtitleWorkflow": "Delujoča avtomatizacija in tabele, na katerih teče.",
       "readyOpenWorkflow": "Odpri svoj potek dela",
       "homeHeadline": "Kaj želiš",
       "homeHeadlineAccent": "zgraditi danes?",
@@ -3949,8 +3944,7 @@
       "starterEvents": "Načrtovalnik dogodkov",
       "starterEventsPrompt": "Zgradi zbirko podatkov za načrtovanje dogodkov z dogodki, udeleženci, prizorišči in koledarskim pogledom.",
       "starterEventsDesc": "Dogodki, udeleženci in prizorišča s koledarskim pogledom",
-      "readyTitle": "{name} je pripravljen",
-      "skip": "Pojdi naravnost na projekt",
+      "readyTitle": "{name} je pripravljen.",
       "subtitleWebsite": "Opišite svoje spletno mesto in zgradili bomo strani ter vsebino za njimi.",
       "subtitleTable": "Opišite svoje podatke in pripravili bomo tabele, polja in poglede.",
       "subtitleForm": "Opišite svoj obrazec in zgradili bomo polja ter tabelo za njim.",
@@ -3989,28 +3983,13 @@
       "tabDatabase": "Zbirka podatkov",
       "tabWebsite": "Spletno mesto",
       "tabWorkflow": "Delovni tokovi",
-      "stepTemplate": "Začni s predlogo {name}",
-      "stepTailor": "Prilagodi svoji zahtevi",
-      "stepSchema": "Zasnuj podatkovni model",
-      "stepTables": "Ustvari tabele",
-      "stepFields": "Dodaj polja",
-      "stepViews": "Nastavi poglede",
-      "stepInterfaces": "Razporedi vmesnike",
-      "stepApp": "Sestavi aplikacijo",
-      "countTables": "{count} tabela | {count} tabel",
-      "countFields": "{count} polje | {count} polj",
-      "countViews": "{count} pogled | {count} pogledov",
       "groupBuildSuite": "Komplet za gradnjo",
       "groupAgents": "Agenti",
-      "stepRecords": "Dodaj vzorčne zapise",
       "countRecords": "{count} zapis | {count} zapisov",
       "titleAgent": "Kaj naj počne vaš agent?",
       "subtitleAgent": "Opišite nalogo in nastavili bomo agenta, njegove sprožilce in tabele, s katerimi dela.",
       "placeholderAgent": "npr. agent, ki kvalificira prejeta povpraševanja in dogovarja prve sestanke",
-      "readySubtitleAgent": "Njegova navodila, dostopi in začetni pozivi so pripravljeni. Odprite ga in preizkusite.",
       "readyOpenAgent": "Odprite svojega agenta",
-      "stepAgent": "Nastavi agenta",
-      "stepPlanAgent": "Načrtuj agenta",
       "starterAgentDigest": "Tedenski pregled poslov",
       "starterAgentDigestDesc": "Vsak ponedeljek povzame teden",
       "starterAgentDigestPrompt": "Vsak ponedeljek povzemi nove posle prejšnjega tedna in označi tiste, pri katerih je utihnilo",
@@ -4070,7 +4049,7 @@
     "people": "Ljudje",
     "planAndUsage": "Paket in poraba",
     "pickDateFormat": "Izberite obliko. Primer uporablja današnji datum",
-    "progressBarShape": "Oblika vrstice napredka",
+    "progressBarShape": "Oblika",
     "progressShapeBar": "Vrstica",
     "progressShapeCircle": "Krog",
     "planChange": "Zamenjava paketa",
@@ -4682,7 +4661,9 @@
         "cancelled": "Ustavljeno",
         "stoppedAppSuspended": "Ustavljeno — aplikacija začasno ustavljena",
         "stoppedWorkspaceSuspended": "Ustavljeno — delovni prostor začasno ustavljen",
-        "skipped": "Preskočeno"
+        "skipped": "Preskočeno",
+        "notRun": "Ni izvedeno",
+        "notRunRecords": "Ni izvedeno ({count} zapisov)"
       },
       "reason": "Razlog",
       "stepResult": {
@@ -4744,7 +4725,24 @@
         "loopExit": "Ko je končano",
         "loopBodyHint": "Izvede se enkrat za vsak element",
         "loopExitHint": "Izvede se enkrat, ko je vsak element končan",
-        "itemOf": "Element {current} od {total}"
+        "itemOf": "Element {current} od {total}",
+        "workflowCompleted": {
+          "completed": "Ko {workflow} uspe",
+          "error": "Ko {workflow} spodleti",
+          "cancelled": "Ko je {workflow} preklican",
+          "several": "Ko se {workflow} konča"
+        },
+        "replyWith": "Odgovori {status}",
+        "waitsForReply": "Čaka na odgovor do {seconds} s",
+        "repeatTimes": "Ponovi {count} krat | Ponovi {count} krat",
+        "repeatFrom": "Ponovi {source} krat",
+        "loopBodyCount": "Vsakič",
+        "loopBodyCountHint": "Izvede se enkrat ob vsakem prehodu zanke",
+        "loopExitCountHint": "Izvede se enkrat, po zadnjem prehodu",
+        "routerBranches": "{n} veja | {n} vej",
+        "routerBranchWhen": "Izvede se, ko {condition}, razen če se je ujemala prejšnja veja",
+        "routerBranchWhenConditions": "Izvede se, ko so njeni pogoji izpolnjeni, razen če se je ujemala prejšnja veja",
+        "routerOtherwiseWhen": "Izvede se, ko se nobena veja ne ujema"
       },
       "stepStatus": {
         "testedSuccessfully": "Uspešno preizkušeno",
@@ -4899,7 +4897,51 @@
         "noRating": "Brez ocene",
         "stars": "{count} zvezdica | {count} zvezdic"
       },
-      "respondNeedsWaitingWebhook": "Odgovori samo, kadar je sprožilec »Ko ga pokliče drug potek dela« ali »Ko je prejet webhook« z vklopljeno možnostjo »Počakaj na odgovor«."
+      "respondNeedsWaitingWebhook": "Odgovori samo, kadar je sprožilec »Ko ga pokliče drug potek dela« ali »Ko je prejet webhook« z vklopljeno možnostjo »Počakaj na odgovor«.",
+      "skipReason": {
+        "selfTriggered": "Sproženo z lastno spremembo tega delovnega toka, zato se ni znova izvedel.",
+        "chainDepthExceeded": "Dosežena omejitev verige {limit}: delovni tokovi in agenti, ki prožijo drug drugega, se ustavijo po {limit} korakih."
+      },
+      "runByUser": "Zagnal {user}",
+      "workflowCompleted": {
+        "workflow": "Delovni tok",
+        "selectWorkflow": "Izberite delovni tok",
+        "turnedOff": "Izklopljeno",
+        "whenItsRun": "Ko se izvede",
+        "succeeds": "Uspe",
+        "fails": "Spodleti",
+        "cancelled": "Je preklican",
+        "inputsHint": "Izberite vrednosti iz korakov {workflow} za uporabo v tem delovnem toku. Koraki znotraj zanke niso navedeni: imajo rezultat za vsak element.",
+        "noTestedSteps": "Preizkusite korake {workflow}, da tu izberete njihove vrednosti.",
+        "inputPlaceholder": "Izberite vrednost iz drugega delovnega toka",
+        "stepMissing": "{workflow} nima več koraka z imenom »{step}«, zato bo ta vhod prazen. Znova izberite vrednost.",
+        "stepInLoop": "»{step}« se izvaja znotraj zanke v {workflow}, zato nima ene same vrednosti za predajo. Izberite korak zunaj zanke.",
+        "issuesOnCard": "Vhod bere korak, ki ga ni",
+        "inLoopOnCard": "Vhod bere korak znotraj zanke",
+        "watchedMissing": "Delovnega toka, ki ga spremlja, ni več v tej bazi. Izberite drugega.",
+        "watchedMissingOnCard": "Delovni tok, ki ga spremlja, je izginil",
+        "duplicateName": "Drug vhod že ima to ime",
+        "nameRequired": "Poimenujte ta vhod",
+        "publishInLoop": "Bere {steps}, ki se v tej različici izvaja znotraj zanke, zato bo ta vhod prazen.",
+        "publishTitle": "Drugi delovni tokovi se izvedejo po tem",
+        "publishNote": "Delovni tok spodaj se zažene, ko se ta konča. Objava spremeni to, kar prejme. | Delovni tokovi spodaj se zaženejo, ko se ta konča. Objava spremeni to, kar prejmejo.",
+        "publishBreaks": "Bere {steps}, ki ga ta različica nima, zato bo ta vhod prazen."
+      },
+      "router": {
+        "branches": "Veje",
+        "firstMatchHint": "Veje se preverjajo od zgoraj navzdol. Izvede se prva, katere pogoji se ujemajo.",
+        "untitledBranch": "Veja {n}",
+        "branchName": "Ime veje",
+        "branchActions": "Dejanja veje",
+        "addBranch": "Dodaj vejo",
+        "moveUp": "Premakni navzgor",
+        "moveDown": "Premakni navzdol",
+        "deleteBranch": "Izbriši vejo",
+        "deleteBranchTitle": "Izbrisati {title}?",
+        "deleteBranchBody": "{n} korak v tej veji se prav tako izbriše. | {n} korakov v tej veji se prav tako izbriše.",
+        "otherwise": "Sicer",
+        "otherwiseHint": "Izvede se, ko se nobena veja ne ujema. Pustite prazno, da se tu ustavi."
+      }
     },
     "xAxis": "Os X",
     "yAxisLeft": "Os Y (levo)",
@@ -5224,6 +5266,10 @@
           "headline": "Kaj naj počne vaš naslednji agent?",
           "subtitle": "Opišite novega agenta ali prosite za spremembo obstoječega.",
           "placeholder": "npr. Agent podpore, ki poišče naročilo po njegovi številki in pojasni njegovo stanje"
+        },
+        "apps": {
+          "headline": "Kaj želite zgraditi?",
+          "subtitle": "Opišite svojo aplikacijo. NocoAI jo zgradi na podatkih tega projekta."
         }
       },
       "addFile": "Dodaj datoteko",
@@ -5257,7 +5303,33 @@
       "noChats": "Še ni klepetov",
       "noChatsMatch": "Noben klepet se ne ujema z vašim iskanjem",
       "agentsPickToChat": "Na levi izberite agenta za klepet z njim.",
-      "noWorkflowsOrScripts": "Še ni delovnih tokov ali skript."
+      "noWorkflowsOrScripts": "Še ni delovnih tokov ali skript.",
+      "appExamples": {
+        "portal": "Portal za stranke, kjer vsaka stranka vidi svoja naročila",
+        "dashboard": "Nadzorna plošča prodaje s posli tega meseca po fazah",
+        "intake": "Obrazec za zahteve s tablo, na kateri ekipa razvršča prispelo",
+        "tracker": "Sledilnik zalog, ki označi izdelke, ki se iztekajo",
+        "approvals": "Postopek odobritve stroškov s pregledovalcem in komentarjem"
+      },
+      "appIdeasTitle": "Začnite z idejo",
+      "appIdeas": {
+        "portal": {
+          "title": "Portal za stranke",
+          "desc": "Stranke vidijo samo svoje zapise"
+        },
+        "dashboard": {
+          "title": "Nadzorna plošča prodaje",
+          "desc": "Posli in ključne številke na enem mestu"
+        },
+        "intake": {
+          "title": "Tabla zahtev",
+          "desc": "Zbirajte zahteve in jih razvrščajte"
+        },
+        "tracker": {
+          "title": "Sledilnik zalog",
+          "desc": "Stanje zalog, nizke zaloge označene"
+        }
+      }
     },
     "showMoreConnections": "Pokaži še {count} povezav",
     "chooseSignInProvider": "Za nadaljevanje izberite ponudnika",
@@ -5467,7 +5539,8 @@
       "mobileHandoffUnverifiedReturn": "Vsaka aplikacija v tej napravi lahko registrira povezave nocodb://. Odobrite samo, če ste to prijavo sami začeli v aplikaciji {product}.",
       "continuingWithGoogle": "Nadaljevanje z Googlom…",
       "continuingWithApple": "Nadaljevanje z Applom…",
-      "useAnotherMethod": "Uporabi drug način"
+      "useAnotherMethod": "Uporabi drug način",
+      "signingOut": "Odjavljanje …"
     },
     "useAVault": "Uporabi trezor",
     "useAPlainValue": "Vnesi vrednost neposredno",
@@ -5654,17 +5727,42 @@
       "unpublishedChanges": "Neobjavljene spremembe",
       "recordCount": "{count} zapis | {count} zapisov",
       "appName": "Ime aplikacije",
-      "movedTitle": "Aplikacije so zdaj tukaj",
-      "movedBody": "Aplikacije AI in klasične aplikacije (prej Interfaces) imajo zdaj skupen dom. Vaši obstoječi vmesniki so se preselili z njimi.",
-      "movedBodyClassicOnly": "Interfaces so zdaj klasične aplikacije in so pod Apps. Vaši obstoječi vmesniki so se preselili z njimi.",
-      "openApps": "Odpri Apps",
+      "movedTitle": "Vmesniki so zdaj Classic Apps",
+      "movedBody": "Vaši obstoječi vmesniki so tukaj, pod Classic Apps. V Apps NocoAI ustvari aplikacijo iz prompta.",
+      "movedBodyClassicOnly": "Vaši obstoječi vmesniki so tukaj, pod Classic Apps.",
+      "openApps": "Odpri Classic Apps",
       "wizardConnectSubtitle": "Izberite tabelo, iz katere bo ta aplikacija brala in v katero bo pisala.",
       "dismiss": "Opusti",
-      "viewAllApps": "Prikaži {count} aplikacijo | Prikaži vseh {count} aplikacij",
       "noAppsYet": "Še ni aplikacij",
       "noAppsYetSubtitle": "Zgradite aplikacijo na enem od svojih projektov, za svoj team, stranke ali partnerje.",
-      "noAppsShared": "Z vami še ni deljena nobena aplikacija",
-      "noAppsSharedSubtitle": "Aplikacije, do katerih dobite dostop, se pojavijo tukaj."
+      "classicHomeEmptyTitle": "Zgradite svojo prvo klasično aplikacijo v {base}",
+      "classicHomeEmptySubtitle": "Svoje obstoječe poglede spremenite v sledilnik, sprejemni obrazec ali nadzorno ploščo, ki jo bo vaša ekipa uporabljala.",
+      "classicHomeAiTitle": "Kaj potrebuje vaša ekipa?",
+      "classicHomeAiSubtitle": "Opišite sledilnik, obrazec ali nadzorno ploščo. NocoAI sestavi strani iz pogledov baze {base}, vsako pa lahko uredite.",
+      "classicExamples": {
+        "deals": "Nadzorna plošča odprtih poslov po fazah z obrazcem za vnos novih",
+        "requests": "Sledilnik zahtev s sprejemnim obrazcem in tablo po stanju",
+        "expenses": "Stran za pregled in odobritev stroškov enega za drugim",
+        "tasks": "Pregled nalog tega tedna in tega, kdo je odgovoren za vsako",
+        "hiring": "Prijavni obrazec za kandidate in tabela s fazo vsakega od njih"
+      },
+      "classicHomeOrBuild": "Jo raje nastavite sami?",
+      "layoutNoDateField": "{table} nima polja z datumom, ki bi ga lahko izbrali, zato so zapisi razporejeni po času nastanka. Dodajte polje Datum, da izberete začetni in končni datum.",
+      "layoutNoDateFieldAtAll": "{table} nima polja z datumom, zato ta stran zapisov še ne more razporediti. Dodajte polje Datum in ga nato izberite na strani.",
+      "layoutNoStackField": "{table} nima polja z enojno izbiro za zlaganje. Dodajte ga, da zapise združite v stolpce.",
+      "layoutNeedsTable": "Ta postavitev prikazuje zapise, ta baza pa še nima tabel. Dodajte tabelo ali izberite postavitev, ki ne potrebuje podatkov.",
+      "noTablesHint": "Ta baza še nima tabel. Postavitve, ki prikazujejo zapise, jo potrebujejo, zato najprej dodajte tabelo ali nadaljujte s postavitvijo, ki ne potrebuje podatkov.",
+      "previewByWeek": "{page} po tednih",
+      "previewFileCount": "{count} datoteka | {count} datotek",
+      "previewSample": "Prvi {count} zapis | Prvih {count} zapisov",
+      "classicHomeSampleApp": "Zahteve ekipe",
+      "sidebarStyle": "Slog stranske vrstice",
+      "allIcons": "Vse ikone",
+      "layoutSubtitle": "Izberite, kako prva stran prikazuje vaše zapise. Dodatne strani lahko dodate pozneje.",
+      "nextStep": "Naprej: {step}",
+      "noIconsMatch": "Nobena ikona se ne ujema z »{query}«",
+      "pageConnectSubtitle": "Izberite tabelo, iz katere bo ta stran brala in v katero bo pisala.",
+      "pageLayoutSubtitle": "Izberite, kako ta stran prikazuje vaše zapise."
     },
     "createANewTeam": "Ustvari nov team",
     "factoryMachineApt": "Sistem (apt)",
@@ -5961,8 +6059,6 @@
     "workflowChangeRunAs": "Spremeni zaženi kot",
     "workflowServiceAccount": "Storitveni račun",
     "wsEmpty": {
-      "title": "Začnite svoj prvi projekt",
-      "subtitle": "Projekt vsebuje vaše podatke in aplikacije, zgrajene na njih.",
       "sharedTitle": "Z vami še ni nič deljenega",
       "sharedSubtitle": "Projekti in aplikacije, v katere vas povabijo, se prikažejo tukaj."
     },
@@ -7236,7 +7332,11 @@
       "localDev": "Lokalni razvoj",
       "localDevHint": "Zaženite aplikacijo na svojem računalniku z njenimi podatki, dejanji in integracijami v storitvi NocoDB.",
       "createDevToken": "Ustvari razvojni žeton",
-      "devTokenHint": "To dajte v datoteko .env.local v repozitoriju (git jo prezre), nato pa zaženite pnpm install in pnpm dev:nocodb. Claude Code in Cursor preberejo isti žeton prek .mcp.json, tako da lahko vaš agent za kodo pri storitvi NocoDB zahteva dejanja, povezave in ekipe. Žeton je prikazan samo enkrat in poteče čez 30 dni."
+      "devTokenHint": "To dajte v datoteko .env.local v repozitoriju (git jo prezre), nato pa zaženite pnpm install in pnpm dev:nocodb. Claude Code in Cursor preberejo isti žeton prek .mcp.json, tako da lahko vaš agent za kodo pri storitvi NocoDB zahteva dejanja, povezave in ekipe. Žeton je prikazan samo enkrat in poteče čez 30 dni.",
+      "topbarSynced": "Sinhronizirano z {repo}",
+      "topbarPending": "{repo} ima commite, ki čakajo na uveljavitev",
+      "startConnect": "Poveži repozitorij GitHub",
+      "startHint": "Imate raje svoj urejevalnik?"
     },
     "richTextEditorMode": "Način urejevalnika",
     "saveMine": "Shrani mojo",
@@ -7378,6 +7478,250 @@
       "noStartDate": "Ni datuma začetka",
       "noEndDate": "Ni datuma konca",
       "noDates": "Ni datumov"
+    },
+    "fieldEditor": {
+      "saveField": "Shrani polje",
+      "savingField": "Shranjevanje polja",
+      "emptyValuesAllowed": "Prazne vrednosti so dovoljene",
+      "selectAField": "Izberite polje",
+      "selectAFormat": "Izberite obliko",
+      "locale": "Področne nastavitve",
+      "currency": "Valuta",
+      "notifyWhenAdded": "Obvesti uporabnike ob dodajanju",
+      "notifyWhenAddedHelper": "Pošlje e-pošto uporabnikom z dostopom do baze",
+      "editor": "Urejevalnik",
+      "plainTextHelper": "Večvrstično besedilo brez oblikovanja",
+      "richTextHelper": "Krepko, seznami, povezave in naslovi, shranjeno kot Markdown",
+      "generateWithAi": "Ustvari z umetno inteligenco",
+      "aiNeedsPlainText": "Preklopite urejevalnik na Navadno besedilo za generiranje z umetno inteligenco",
+      "noIcon": "Brez ikone",
+      "buttonStyleSolid": "Polno",
+      "buttonStyleLight": "Svetlo",
+      "buttonStyleText": "Besedilo",
+      "rollupField": "Polje rollup",
+      "lookupField": "Polje za iskanje",
+      "filterRecords": "Filtriraj zapise",
+      "limitRecords": "Omeji zapise",
+      "evaluateRecursivelyHelper": "Za samonanašajoče povezave »ima več«",
+      "selectAFunction": "Izberite funkcijo",
+      "manyToMany": "Več k več",
+      "oneToMany": "Eden k več",
+      "manyToOne": "Več k enemu",
+      "oneToOne": "Eden k enemu",
+      "hasMany": "Ima več",
+      "linkedTable": "Povezana tabela",
+      "selectATable": "Izberite tabelo",
+      "selectAView": "Izberite pogled",
+      "limitChoicesToView": "Omeji izbire na en pogled",
+      "limitChoicesByFilter": "Omeji izbire s filtrom",
+      "fieldTypeLocked": "Polja {type} po ustvarjanju ne morejo spremeniti vrste. Namesto tega dodajte novo polje.",
+      "kanbanFieldTypeLocked": "To polje združuje pogled Kanban in ga tukaj ni mogoče spremeniti.",
+      "logicalOpSetOnSecondRule": "Nastavite in/ali pri drugem pravilu. Velja za vsa pravila.",
+      "completeRuleFirst": "Najprej dokončajte trenutno pravilo.",
+      "linkSetupLocked": "Po ustvarjanju povezave tega ni več mogoče spremeniti. Namesto tega dodajte novo polje povezave.",
+      "updateField": "Posodobi polje",
+      "updatingField": "Posodabljanje polja",
+      "timeZone": "Časovni pas",
+      "viewersLocalTime": "Krajevni čas vsakega gledalca",
+      "smartTextHelper": "Urejevalnik blokov s slikami in tabelami, z iskanjem in filtriranjem",
+      "smartText": "Pametno besedilo",
+      "trackedFields": "Sledena polja",
+      "trackedFieldsHelper": "Pustite prazno, da sledite vsakemu uredljivemu polju",
+      "sortRecords": "Razvrsti zapise",
+      "useDifferentDisplayField": "Uporabi drugo prikazno polje",
+      "urlFormula": "Formula URL",
+      "systemFieldTypeLocked": "Sistemska polja ne morejo spremeniti vrste.",
+      "systemFieldLocked": "Sistemskih polj ni mogoče spremeniti.",
+      "validEmailHelp": "Naslov, kot je ime{'@'}primer.com: en {'@'}, nato domena s piko. Preveri se ob vsakem dodajanju ali urejanju vrednosti; že shranjene vrednosti se ne preverjajo znova.",
+      "validUrlHelp": "Spletni naslov, kot je example.com ali https://example.com. Sprejete so povezave http, https, ftp, file, tel in mailto. Preveri se ob vsakem dodajanju ali urejanju vrednosti; že shranjene vrednosti se ne preverjajo znova.",
+      "validPhoneHelp": "Mobilna številka iz katere koli države. Presledki, pomišljaji, pike in oklepaji se prezrejo. Preveri se ob vsakem dodajanju ali urejanju vrednosti; že shranjene vrednosti se ne preverjajo znova."
+    },
+    "appNoAiTitle": "Aplikacije gradi NocoAI",
+    "appNoAiBody": "NocoAI tukaj ni nastavljen, zato te aplikacije še ni mogoče zgraditi. Kljub temu lahko iz svojih pogledov ustvarite klasično aplikacijo.",
+    "appNoAiPlanBody": "Klepet NocoAI ni vključen v vaš trenutni paket. Nadgradite paket, da zgradite to aplikacijo, ali iz svojih pogledov ustvarite klasično aplikacijo.",
+    "appNoAiClassic": "Zgradi klasično aplikacijo",
+    "allAppSettings": "Vse nastavitve aplikacije",
+    "editAppUrl": "Uredi URL aplikacije",
+    "buildStepsLookedAt": "Pregledan {count} zaslon na računalniku in telefonu | Pregledanih {count} zaslonov na računalniku in telefonu",
+    "appFirstLook": "Prvi vtis iz lastnega preverjanja graditelja. Predogled v živo se odpre, ko se gradnja konča.",
+    "appFirstBuildHint": "Prva gradnja običajno traja od 10 do 15 minut.",
+    "railClassicApps": "Klasične aplikacije",
+    "holidayDecorations": "Praznično okrasje",
+    "hideHolidayDecorations": "Skrij praznično okrasje",
+    "showHolidayDecorations": "Pokaži praznično okrasje",
+    "firstRun": {
+      "start": "Gremo",
+      "askAi": "S katero umetno inteligenco delaš?",
+      "noAi": "Še nobenega",
+      "askRole": "Razumem. Kakšno delo opravljaš?",
+      "askRoleNoAi": "Ni problema. Kakšno delo opravljaš?",
+      "askGoal": "Kaj naredimo najprej?",
+      "listening": "Poslušam.",
+      "confirmGoal": "Naj ga zgradim?",
+      "building": "Takoj.",
+      "goHome": "Pojdi na domačo stran",
+      "copyFailed": "To ni uspelo.",
+      "copyFailedHint": "Nismo uspeli nastaviti {name}. Poskusi znova ali začni s praznim projektom in dodaj svoje tabele.",
+      "ready": "Tvoj projekt je pripravljen.",
+      "speak": "Govori",
+      "build": "Zgradi moj projekt",
+      "orStartWith": "Ali začni z enim od teh",
+      "goalPlaceholder": "Povej ali vpiši sem",
+      "goalPlaceholderNoMic": "Vpiši sem",
+      "connect": "Poveži {name}",
+      "roles": {
+        "sales": "Prodaja",
+        "marketing": "Marketing",
+        "ops": "Operacije",
+        "eng": "Inženiring",
+        "exec": "Vodstvo",
+        "support": "Podpora strankam",
+        "people": "Ljudje in HR",
+        "other": "Nekaj drugega"
+      },
+      "starters": {
+        "crm": {
+          "name": "CRM",
+          "goal": "Spremljati vsak posel od prvega klica do podpisa"
+        },
+        "orders": {
+          "name": "Naročila in računi",
+          "goal": "Spremljati vsako naročilo do dostave in plačila"
+        },
+        "competitors": {
+          "name": "Spremljanje konkurence",
+          "goal": "Primerjati konkurente po ceni in funkcijah"
+        },
+        "content": {
+          "name": "Koledar vsebin",
+          "goal": "Načrtovati, kaj objavljamo, kje in kdaj"
+        },
+        "events": {
+          "name": "Načrt dogodka",
+          "goal": "Izpeljati dogodek pravočasno in v okviru proračuna"
+        },
+        "inventory": {
+          "name": "Zaloga",
+          "goal": "Vedeti, kaj je na zalogi in kaj naročiti"
+        },
+        "assets": {
+          "name": "Register sredstev",
+          "goal": "Vedeti, kdo ima katero opremo"
+        },
+        "bugs": {
+          "name": "Sledenje napakam",
+          "goal": "Beležiti napake in videti, kdo kaj popravlja"
+        },
+        "feedback": {
+          "name": "Povratne informacije strank",
+          "goal": "Zbirati povratne informacije in opaziti, kaj se najpogosteje pojavlja"
+        },
+        "projects": {
+          "name": "Sledenje projektom",
+          "goal": "Videti vsak projekt, lastnika in rok"
+        },
+        "goals": {
+          "name": "Cilji podjetja",
+          "goal": "Postaviti cilje in vsak teden preveriti napredek"
+        },
+        "resources": {
+          "name": "Načrt virov",
+          "goal": "Videti, kdo je prost in kdo preobremenjen"
+        },
+        "expenses": {
+          "name": "Stroški",
+          "goal": "Spremljati, koliko porabimo in kdo je to odobril"
+        },
+        "compliance": {
+          "name": "Skladnost",
+          "goal": "Imeti vse revizije in roke na enem mestu"
+        },
+        "hiring": {
+          "name": "Zaposlovanje",
+          "goal": "Voditi kandidate od prijave do zaposlitve"
+        },
+        "newhires": {
+          "name": "Seznam za nove zaposlene",
+          "goal": "Pomagati novim ljudem, da se v prvem mesecu vživijo"
+        },
+        "directory": {
+          "name": "Imenik zaposlenih",
+          "goal": "Najti ekipo, vlogo in kontaktne podatke kogarkoli"
+        }
+      },
+      "cards": {
+        "month": "jan",
+        "sales": {
+          "status": "Ponudba poslana",
+          "event": "Demo z Acme",
+          "metric": "Odprti posli",
+          "value": "$48,200",
+          "chart": "Prodajni lijak"
+        },
+        "marketing": {
+          "record": "Spomladanska izdaja",
+          "status": "V pregledu",
+          "event": "Novičnik odhaja",
+          "metric": "Nove prijave",
+          "value": "1,284",
+          "chart": "Kampanje"
+        },
+        "ops": {
+          "record": "Namizna svetilka, črna",
+          "status": "Nizka zaloga",
+          "event": "Dostava prispe",
+          "metric": "Kosov na zalogi",
+          "value": "3,410",
+          "chart": "Zaloga"
+        },
+        "eng": {
+          "record": "Prijava v Safariju ne deluje",
+          "status": "V teku",
+          "event": "Izide različica 2.4",
+          "metric": "Odprte napake",
+          "value": "17",
+          "chart": "Napake"
+        },
+        "exec": {
+          "record": "Odpreti pisarno v Berlinu",
+          "status": "Po načrtu",
+          "event": "Seja uprave",
+          "metric": "Prihodki",
+          "value": "1,2 mio. $",
+          "chart": "Cilji"
+        },
+        "support": {
+          "record": "Gesla ni mogoče ponastaviti",
+          "status": "Čaka na nas",
+          "event": "Klic s Priyo",
+          "metric": "Odprti zahtevki",
+          "value": "23",
+          "chart": "Zahtevki"
+        },
+        "finance": {
+          "record": "Leti v Lizbono",
+          "status": "Odobreno",
+          "event": "Obračun plač",
+          "metric": "Porabljeno ta mesec",
+          "value": "$9,640",
+          "chart": "Stroški"
+        },
+        "people": {
+          "status": "Razgovor",
+          "event": "Tomov prvi dan",
+          "metric": "Prosta delovna mesta",
+          "value": "6",
+          "chart": "Zaposlovanje"
+        },
+        "other": {
+          "record": "Prenova kuhinje",
+          "status": "Po načrtu",
+          "event": "Obisk na lokaciji",
+          "metric": "Preostale naloge",
+          "value": "12",
+          "chart": "Projekti"
+        }
+      }
     }
   },
   "activity": {
@@ -7486,7 +7830,7 @@
       "projInfo": "Kopiraj podatke o projektu"
     },
     "sort": "Razvrsti",
-    "addSort": "Dodaj možnost Razvrsti",
+    "addSort": "Dodaj razvrščanje",
     "filter": "Filter.",
     "filters": "Filters",
     "addFilter": "Dodaj filter",
@@ -8263,9 +8607,57 @@
       "hideThinking": "Hide thinking",
       "approveAllTools": "Approve All",
       "denyAllTools": "Deny All",
-      "pendingApprovalCount": "{count} action requires approval | {count} actions require approval"
+      "pendingApprovalCount": "{count} action requires approval | {count} actions require approval",
+      "allowTool": "Dovoli",
+      "approval": {
+        "approveAll": "Odobri vseh {count}",
+        "goesLive": "Gre v živo",
+        "agentLive": "Odslej velja za vsak klepet in vsak zagon",
+        "agentNew": "Po ustvarjanju teče sam",
+        "gone": "Izbrisano za vedno. Iz koša ga ni mogoče obnoviti.",
+        "access": "Dostop",
+        "codingMode": "Dela na repozitorijih GitHub na svojem stroju in odpira pull requeste",
+        "counts": {
+          "records": "zapis | zapisi",
+          "views": "pogled | pogledi",
+          "fields": "polje | polja",
+          "widgets": "gradnik | gradniki",
+          "pages": "stran | strani"
+        },
+        "accessKey": {
+          "write_records": "Spreminjanje zapisov",
+          "documents": "Branje dokumentov",
+          "web": "Iskanje po spletu"
+        },
+        "delivery": {
+          "email": "Pošlje vam po e-pošti, kar najde",
+          "slack": "Objavi na Slack {channel}, kar najde"
+        },
+        "action": {
+          "deleteTable": "Izbriši tabelo",
+          "deleteField": "Izbriši polje",
+          "deleteView": "Izbriši pogled",
+          "deleteRecords": "Izbriši zapis | Izbriši {count} zapisov",
+          "deleteDashboard": "Izbriši nadzorno ploščo",
+          "deleteWidget": "Izbriši gradnik",
+          "deleteDocument": "Izbriši dokument",
+          "deleteInterface": "Izbriši vmesnik",
+          "deleteInterfacePage": "Izbriši stran",
+          "publishWorkflow": "Objavi",
+          "editAgent": "Uporabi spremembe",
+          "buildAgent": "Ustvari agenta"
+        },
+        "heading": {
+          "deleteField": "Izbriši polje",
+          "deleteDashboard": "Izbriši nadzorno ploščo",
+          "deleteDocument": "Izbriši dokument",
+          "deleteInterface": "Izbriši vmesnik",
+          "deleteInterfacePage": "Izbriši stran vmesnika",
+          "buildAgent": "Ustvari {title}"
+        }
+      }
     },
-    "autoNumberFieldInfo": "Automatically generates a unique incremented number for each record. Values are read-only and cannot be edited.",
+    "autoNumberFieldInfo": "Nove zapise oštevilči po vrsti. Samo za branje.",
     "selectAttachmentFieldDescription": "Which field would you like to upload these files to?",
     "noMatchingComments": "No comments match the current filters",
     "documentUpdated": "This document has been updated. Reload to see the latest changes.",
@@ -8406,7 +8798,7 @@
     "noRecordsLinked": "Ni povezanih zapisov",
     "noLinkedRecords": "Ni povezanih zapisov",
     "recordsLinked": "povezani zapisi",
-    "acceptOnlyValid": "Sprejmi samo veljavne {type}",
+    "acceptOnlyValid": "Samo veljavni {type}",
     "apiTokenCreate": "Ustvarite osebne API žetone za uporabo v avtomatizaciji ali zunanjih aplikacijah.",
     "selectFieldToSort": "Izberite polje za razvrščanje",
     "selectFieldToGroup": "Izberite polje za združevanje",
@@ -8495,7 +8887,7 @@
       "convertLinkV1Description": "Your data will not be affected. The field will continue to display linked records after the upgrade.",
       "convertLinkV2Warning": "This change cannot be undone. {learnMore}",
       "convertLinkV2Success": "Link field upgraded successfully",
-      "upgradeLinkFieldAvailable": "A newer version of this link field is available.",
+      "upgradeLinkFieldAvailable": "Na voljo je novejša različica.",
       "noTemplates": "No templates yet",
       "noTemplatesDesc": "Create a template to quickly add records with pre-filled values",
       "uploadingFiles": "Uploading {count} file... | Uploading {count} files...",
@@ -8808,10 +9200,9 @@
       "interfacePageNotShareableShort": "Javno je mogoče deliti samo strani s tabelo in nadzorno ploščo",
       "interfaceHeroTitle": "Vizualizirajte svoje podatke in ukrepajte na njihovi podlagi",
       "interfaceHeroSubtitle": "Gradite preproste vmesnike, ki poenostavijo tudi zapletene delovne tokove. Za vse v vaši ekipi.",
-      "interfaceNameSubtitle": "Aplikacije so namenjene deljenju, zato izberite ime, na katero se lahko vaš team sklicuje.",
+      "interfaceNameSubtitle": "Vaša ekipa to vidi v stranski vrstici aplikacije in v deljenih povezavah. Pozneje lahko to spremenite.",
       "interfaceLayoutSubtitle": "Postavitve so preprost način za začetek, saj vodijo vaše oblikovanje in delovni tok. Izberejo se enkrat, na začetku delovnega toka.",
       "interfaceConnectTableSubtitle": "Izberite tabelo, iz katere bo ta aplikacija brala in v katero bo pisala.",
-      "interfaceIdentityPreviewHint": "Posodablja se v živo, medtem ko tipkate in izbirate",
       "interfaceConnectMoreTablesLater": "Pozneje lahko tej aplikaciji dodate še več tabel.",
       "interfaceCreateDiscard": "Z zaprtjem boste zavrgli aplikacijo, ki ste jo nastavljali.",
       "interfaceChangeSourceWarning": "Filtri, razvrstitve, izbire polj in druge nastavitve, vezane na polja na tej strani, se sklicujejo na trenutno tabelo in bodo počiščene.",
@@ -9783,7 +10174,18 @@
     "skillPreviewUnavailable": "Datoteke SKILL.md te veščine ni bilo mogoče naložiti.",
     "skillWebsiteInstallSoon": "Ta veščina je objavljena na svojem spletnem mestu. Nameščanje s spletnih mest prihaja kmalu; veščine na GitHub je mogoče namestiti že danes.",
     "invalidColumnSourceRemoved": "Polje, od katerega je to odvisno, je bilo odstranjeno ali spremenjeno. Uredite to polje, da ga popravite, ali ga izbrišite.",
-    "workspaceSkillsEmpty": "Za ta delovni prostor še ni nameščenih veščin."
+    "workspaceSkillsEmpty": "Za ta delovni prostor še ni nameščenih veščin.",
+    "acceptOnlyValidEmail": "Samo veljavni e-poštni naslovi",
+    "acceptOnlyValidURL": "Samo veljavni naslovi URL",
+    "acceptOnlyValidPhoneNumber": "Samo veljavne telefonske številke",
+    "agentFiles": {
+      "typeNotAllowed": "{names}: pripnite datoteke PDF, Word, Excel, CSV, besedilne ali slikovne.",
+      "tooLarge": "{names}: vsaka datoteka je lahko velika do {size} MB.",
+      "tooMany": "Agent ima lahko do {max} datotek."
+    },
+    "appGithubInstallUnavailable": "Sinhronizacija {provider} na tem strežniku ni nastavljena. Potrebuje namestitev aplikacije {provider}, tu pa nobena ni nastavljena.",
+    "agentCodeSubtitle": "Kje ta agent dela in kako vam delo preda nazaj.",
+    "agentMachinesSubtitle": "Vsak zagon se začne na sveži kopiji stroja, tako da si zagoni nikoli ne stopijo na prste. Novi zagoni uporabljajo privzetega."
   },
   "trash": {
     "restore": "Restore",

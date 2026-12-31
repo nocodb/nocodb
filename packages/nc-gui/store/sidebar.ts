@@ -165,11 +165,7 @@ export const useSidebarStore = defineStore('sidebarStore', () => {
       // App routes own their highlight via the rail App tiles — keep the main tabs (Data/Workflows/Settings) inactive.
       if (name.startsWith('index-typeOrId-baseId-index-apps')) return 'app'
 
-      // Apps home is served by the interfaces route, flagged with `?overview=1`. With AI apps off
-      // there is no Apps tile, so it lights Classic Apps.
-      if (name.startsWith('index-typeOrId-baseId-index-interfaces')) {
-        return route.value.query.overview === '1' && useAppStore().isAppsEnabled ? 'app' : 'interfaces'
-      }
+      if (name.startsWith('index-typeOrId-baseId-index-interfaces')) return 'interfaces'
 
       if (name.startsWith('index-typeOrId-baseId-index-store')) return 'store'
       if (name.startsWith('index-typeOrId-baseId-index-agents')) {
@@ -227,8 +223,11 @@ export const useSidebarStore = defineStore('sidebarStore', () => {
     onMounted(() => {
       if (!isViewPortMobile() || tablesStore.activeTableId) return
 
-      _isLeftSidebarOpen.value = true
-      leftSidebarState.value = 'openEnd'
+      // In a project without a table the sidebar is all there is to see; Home and sign-up are pages of their own.
+      const isInProject = !!route.value.params.baseId
+
+      _isLeftSidebarOpen.value = isInProject
+      leftSidebarState.value = isInProject ? 'openEnd' : 'hiddenEnd'
     })
 
   return {

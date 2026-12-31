@@ -14,7 +14,7 @@ defineProps<{
   <div class="nc-discussion-thread-entry relative py-2" :data-testid="`nc-discussion-thread-${thread.root.id}`">
     <div
       v-if="showNewDivider"
-      class="nc-comment-new-divider absolute top-0 left-11.5 right-0 rtl:(left-0 right-11.5) -translate-y-1/2 flex items-center gap-2 text-[11px] font-semibold uppercase text-nc-content-red-medium z-1"
+      class="nc-comment-new-divider absolute top-0 left-11.5 right-0 rtl:left-0 rtl:right-11.5 -translate-y-1/2 flex items-center gap-2 text-[11px] font-semibold uppercase text-nc-content-red-medium z-1"
       data-testid="nc-comment-new-divider"
     >
       <span class="h-px flex-1 bg-nc-border-red" />
@@ -22,7 +22,7 @@ defineProps<{
       <span class="h-px flex-1 bg-nc-border-red" />
     </div>
     <!-- Root author, centred on the card's first row -->
-    <div class="absolute left-0 rtl:(left-auto right-0)" :class="compact ? 'top-[9px]' : 'top-[15px]'">
+    <div class="absolute left-0 rtl:left-auto rtl:right-0" :class="compact ? 'top-[9px]' : 'top-[15px]'">
       <GeneralUserIcon
         :user="{
           display_name: thread.root.created_display_name,
@@ -34,7 +34,7 @@ defineProps<{
       />
     </div>
     <div
-      class="nc-discussion-thread-card ml-11.5 rtl:(mr-11.5 ml-0) min-w-0"
+      class="nc-discussion-thread-card ml-11.5 rtl:mr-11.5 rtl:ml-0 min-w-0"
       :class="compact ? 'nc-discussion-thread-compact' : 'rounded-lg border-1 border-nc-border-gray-medium bg-nc-bg-elevated'"
     >
       <SmartsheetExpandedFormSidebarCommentThread :thread="thread" avatar-outside />
@@ -46,11 +46,11 @@ defineProps<{
 .nc-discussion-thread-entry {
   &::before {
     content: '';
-    @apply absolute top-0 left-15.8 h-2 border-l-1 border-nc-border-gray-dark;
+    @apply absolute top-0 left-[63.2px] h-2 border-l-1 border-nc-border-gray-dark;
   }
   &::after {
     content: '';
-    @apply absolute bottom-0 left-15.8 h-2 border-l-1 border-nc-border-gray-dark;
+    @apply absolute bottom-0 left-[63.2px] h-2 border-l-1 border-nc-border-gray-dark;
   }
 }
 

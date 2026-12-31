@@ -71,7 +71,7 @@ const onRowClick = (event: MouseEvent) => {
     <div class="flex items-start gap-3">
       <GeneralIcon v-if="icon" :icon="icon" class="flex-none !w-4 !h-4 mt-0.5 text-nc-content-gray-subtle2" />
       <div class="flex flex-col flex-1 min-w-0">
-        <div class="flex items-center gap-2 text-nc-content-gray-extreme text-bodyDefaultSm font-weight-600">
+        <div class="flex items-center gap-2 text-nc-content-gray-extreme text-bodyDefaultSm font-medium">
           <span>{{ label }}</span>
           <slot name="statusChip" />
           <NcTooltip v-if="tooltip" class="flex items-center">
@@ -90,7 +90,6 @@ const onRowClick = (event: MouseEvent) => {
         :disabled="disabled"
         :data-testid="testid"
         size="small"
-        class="mt-0.5"
       />
     </div>
     <div v-if="checked && $slots.default" class="mt-2">

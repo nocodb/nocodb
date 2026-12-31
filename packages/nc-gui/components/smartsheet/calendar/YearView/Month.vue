@@ -236,7 +236,7 @@ watch(activeDates, (newActiveDates) => {
     <div
       :class="{
         'rounded-lg': size === 'small',
-        'rounded-y-xl': size !== 'small',
+        'rounded-xl': size !== 'small',
       }"
       class="max-w-[320px]"
     >
@@ -266,14 +266,14 @@ watch(activeDates, (newActiveDates) => {
           :key="index"
           :class="{
             'bg-nc-bg-gray-dark border-1 !font-semibold': date.isSelectedAndIsInCurrentMonth,
-            'hover:(border-1 border-nc-border-gray-medium bg-nc-bg-gray-light)': !date.isSelected,
+            'hover:border-1 hover:border-nc-border-gray-medium hover:bg-nc-bg-gray-light': !date.isSelected,
             'text-nc-content-gray-disabled': !date.isDayInCurrentMonth,
+            'text-nc-content-gray-subtle': date.isDayInCurrentMonth && !date.isTodayInCurrentMonth,
             'text-nc-content-brand !font-semibold nc-calendar-today': date.isTodayInCurrentMonth,
-            'text-nc-content-gray-muted': date.isWeekend,
             'h-8 w-8 text-sm': size === 'medium',
             'h-6 w-6 text-xs': size === 'small',
           }"
-          class="px-1 py-1.5 relative rounded border-transparent transition border-1 font-medium flex text-nc-content-gray-subtle items-center cursor-pointer justify-center"
+          class="px-1 py-1.5 relative rounded border-transparent transition border-1 font-medium flex items-center cursor-pointer justify-center"
           data-testid="nc-calendar-date"
           :data-date="date.date.format('DD MMM YYYY')"
           @click="handleSelectDate(date.date)"

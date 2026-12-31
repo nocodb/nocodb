@@ -322,7 +322,7 @@ watch(isDropdownOpen, async () => {
 
 <template>
   <div
-    class="nc-sidebar-node !min-h-7 !max-h-7 !my-0.5 select-none group text-nc-content-gray-subtle text-bodyDefaultSm !flex !items-center hover:(!bg-nc-bg-gray-medium !text-nc-content-gray) cursor-pointer"
+    class="nc-sidebar-node !min-h-7 !max-h-7 !my-0.5 select-none group text-nc-content-gray-subtle text-bodyDefaultSm !flex !items-center hover:!bg-nc-bg-gray-medium hover:!text-nc-content-gray cursor-pointer"
     :style="indentStyle"
     :data-testid="`view-sidebar-view-${vModel.alias || vModel.title}`"
     @click.prevent="handleOnClick"
@@ -340,7 +340,7 @@ watch(isDropdownOpen, async () => {
       <template #title>
         <div class="flex flex-col gap-3">
           <div>
-            <div class="text-[10px] leading-[14px] text-nc-content-brand-hover dark:text-nc-content-gray-muted uppercase mb-1">
+            <div class="text-[11px] leading-[14px] text-nc-content-brand-hover dark:text-nc-content-gray-muted uppercase mb-1">
               {{ $t('labels.viewName') }}
             </div>
             <div class="text-small leading-[18px]">{{ vModel.alias || vModel.title }}</div>
@@ -348,7 +348,7 @@ watch(isDropdownOpen, async () => {
           </div>
 
           <div v-if="vModel?.created_by && idUserMap[vModel?.created_by]">
-            <div class="text-[10px] leading-[14px] text-nc-content-brand-hover dark:text-nc-content-gray-muted uppercase mb-1">
+            <div class="text-[11px] leading-[14px] text-nc-content-brand-hover dark:text-nc-content-gray-muted uppercase mb-1">
               {{ $t('labels.createdBy') }}
             </div>
             <div class="text-xs">
@@ -360,7 +360,7 @@ watch(isDropdownOpen, async () => {
             </div>
           </div>
           <div>
-            <div class="text-[10px] leading-[14px] text-nc-content-brand-hover dark:text-nc-content-gray-muted uppercase mb-1">
+            <div class="text-[11px] leading-[14px] text-nc-content-brand-hover dark:text-nc-content-gray-muted uppercase mb-1">
               {{ $t('labels.viewMode') }}
             </div>
             <div class="text-xs flex items-start gap-2">
@@ -398,12 +398,12 @@ watch(isDropdownOpen, async () => {
           </LazyGeneralEmojiPicker>
         </div>
 
-        <a-input
+        <NcInput
           v-if="isEditing"
           ref="input"
           v-model:value="_title"
           :maxlength="255"
-          class="!bg-transparent !pr-1.5 !flex-1 mr-4 !rounded-md !h-6 animate-sidebar-node-input-padding"
+          class="!bg-transparent !pr-1.5 !flex-1 !h-6 animate-sidebar-node-input-padding"
           :class="{
             '!font-medium !text-nc-content-brand-disabled': activeView?.id === vModel.id,
           }"
@@ -473,7 +473,7 @@ watch(isDropdownOpen, async () => {
             <template #title>
               <div class="whitespace-pre-wrap break-words">{{ vModel.description }}</div>
             </template>
-            <NcButton type="text" class="!hover:bg-transparent" size="xsmall">
+            <NcButton type="text" class="hover:!bg-transparent" size="xsmall">
               <GeneralIcon
                 icon="info"
                 class="!w-3.5 !h-3.5 nc-info-icon group-hover:opacity-100 text-nc-content-gray-subtle2 opacity-0"
@@ -485,7 +485,7 @@ watch(isDropdownOpen, async () => {
               v-e="['c:view:option']"
               type="text"
               size="xxsmall"
-              class="nc-sidebar-node-btn invisible !group-hover:(visible opacity-100) nc-sidebar-view-node-context-btn"
+              class="nc-sidebar-node-btn invisible group-hover:!visible group-hover:!opacity-100 nc-sidebar-view-node-context-btn"
               :class="{
                 '!visible !opacity-100': isDropdownOpen,
               }"

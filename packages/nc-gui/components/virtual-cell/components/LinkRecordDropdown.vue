@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import type { ComponentPublicInstance } from 'vue'
 
 interface Props {
   isOpen: boolean
@@ -20,18 +20,7 @@ const { isMobileMode } = useGlobal()
 
 const ncLinksDropdownRef = ref<HTMLDivElement>()
 
-const randomClass = `link-records_${Math.floor(Math.random() * 99999)}`
-
-const addOrRemoveClass = (add = false) => {
-  const dropdownRoot = ncLinksDropdownRef.value?.parentElement?.parentElement?.parentElement?.parentElement as HTMLElement
-  if (dropdownRoot) {
-    if (add) {
-      dropdownRoot.classList.add('inset-0', 'nc-link-dropdown-root', `nc-root-${randomClass}`)
-    } else {
-      dropdownRoot.classList.remove('inset-0', 'nc-link-dropdown-root', `nc-root-${randomClass}`)
-    }
-  }
-}
+const dropdownRef = ref<ComponentPublicInstance>()
 
 // Custom resize handle — CSS resize doesn't work inside Ant dropdown (drag events are intercepted)
 const isResizing = ref(false)
@@ -95,52 +84,56 @@ const wrapperStyle = computed(() => {
   return style
 })
 
+/** The part of the page an element is drawn in: the app itself, or a dialog or popup moved to the body */
+const layerOf = (el?: Node | null) => {
+  let layer = el
+  while (layer?.parentNode && layer.parentNode !== document.body) layer = layer.parentNode
+  return layer
+}
+
+// Only a press beside the field closes the picker. A record, image viewer or menu opened from it is its own
+// layer: closing under it would drop unsaved edits.
+useEventListener(
+  () => (isOpen.value ? document : undefined),
+  'mousedown',
+  (e: MouseEvent) => {
+    const target = e.target as HTMLElement | null
+    const triggerEl = (dropdownRef.value?.$el as Node | undefined)?.parentElement
+    if (!target || triggerEl?.contains(target) || layerOf(target) !== layerOf(triggerEl)) return
+
+    isOpen.value = false
+  },
+  { capture: true },
+)
+
+// The popup holds the focus, so the field box needs its own marker to show its focus border
 watch(
   isOpen,
-  (next) => {
-    if (next) {
-      onClickOutside(document.querySelector(`.${randomClass}`)! as HTMLDivElement, (e) => {
-        const targetEl = e?.target as HTMLElement
-        if (!targetEl?.classList.contains(`nc-root-${randomClass}`) || targetEl?.closest(`.nc-${randomClass}`)) {
-          return
-        }
-        isOpen.value = false
-
-        addOrRemoveClass(false)
-      })
-    } else {
-      addOrRemoveClass(false)
+  (open) => {
+    const triggerEl = (dropdownRef.value?.$el as Node | undefined)?.parentElement
+    for (const box of ['.nc-data-cell', '.nc-input']) {
+      triggerEl?.closest(box)?.toggleAttribute('data-popup-open', open)
     }
   },
   { flush: 'post' },
 )
-
-watch([ncLinksDropdownRef, isOpen], () => {
-  if (!ncLinksDropdownRef.value) return
-
-  if (isOpen.value) {
-    addOrRemoveClass(true)
-  } else {
-    addOrRemoveClass(false)
-  }
-})
 </script>
 
 <template>
   <NcDropdown
+    ref="dropdownRef"
     :visible="isOpen"
     placement="bottom"
-    :overlay-class-name="`nc-links-dropdown ${isSimple ? '!min-w-[320px]' : '!min-w-[540px]'} xs:(!min-w-[90vw]) ${
+    :overlay-class-name="`nc-links-dropdown ${isSimple ? '!min-w-[320px]' : '!min-w-[540px]'} xs:!min-w-[90vw] ${
       isOpen ? 'active' : ''
     }`"
-    :class="`.nc-${randomClass}`"
   >
     <slot />
     <template #overlay>
       <div
         ref="ncLinksDropdownRef"
         class="nc-links-dropdown-wrapper"
-        :class="[randomClass, { 'select-none': isResizing, 'nc-links-dropdown-wrapper-simple': isSimple }]"
+        :class="{ 'select-none': isResizing, 'nc-links-dropdown-wrapper-simple': isSimple }"
         :style="wrapperStyle"
       >
         <slot name="overlay" />
@@ -154,15 +147,12 @@ watch([ncLinksDropdownRef, isOpen], () => {
 
 <style lang="scss">
 .nc-links-dropdown {
-  @apply rounded-xl !border-nc-border-gray-medium overflow-hidden;
+  @apply !rounded-xl !border-nc-border-gray-medium !overflow-hidden;
   z-index: 1000 !important;
-}
-.nc-link-dropdown-root {
-  z-index: 1000;
 }
 
 .nc-links-dropdown-wrapper {
-  @apply h-[412px] w-[540px] xs:(w-[90vw] min-h-[312px] h-[312px]) relative;
+  @apply h-[412px] w-[540px] xs:w-[90vw] xs:min-h-[312px] xs:h-[312px] relative;
   overflow-y: auto;
   overflow-x: hidden;
   min-height: 412px;
@@ -173,7 +163,7 @@ watch([ncLinksDropdownRef, isOpen], () => {
 /* Auto-fits its content (no dead space with few records), capped at 360px —
    the list inside scrolls beyond that. Manual resize overrides via inline style. */
 .nc-links-dropdown-wrapper-simple {
-  @apply w-[320px] xs:(w-[90vw] min-h-[312px] h-[312px]) flex flex-col;
+  @apply w-[320px] xs:w-[90vw] xs:min-h-[312px] xs:h-[312px] flex flex-col;
   height: auto;
   min-height: 0;
   max-height: 360px;

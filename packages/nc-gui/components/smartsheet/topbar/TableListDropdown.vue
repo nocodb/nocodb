@@ -75,11 +75,7 @@ function openTableCreateDialog() {
           <div>
             <LazyGeneralEmojiPicker :emoji="option?.meta?.icon" readonly size="xsmall">
               <template #default>
-                <GeneralTableIcon
-                  size="xsmall"
-                  :meta="{ meta: {}, synced: option?.synced }"
-                  class="!mx-0 min-w-4 !text-gray-500"
-                />
+                <GeneralTableIcon size="xsmall" :meta="{ meta: {}, synced: option?.synced }" />
               </template>
             </LazyGeneralEmojiPicker>
           </div>
@@ -108,15 +104,15 @@ function openTableCreateDialog() {
           "
           #listFooter
         >
-          <NcDivider class="!mt-0 !mb-2" />
+          <NcDivider class="!mt-0 !mb-1" />
           <NcTooltip :title="tableCreateReason ? $t(tableCreateReason) : ''" :disabled="!tableCreateReason">
             <div
-              class="px-2 mb-2"
+              class="px-2 mb-1"
               :class="tableCreateReason ? 'cursor-not-allowed' : ''"
               @click="tableCreateReason ? undefined : openTableCreateDialog()"
             >
               <div
-                class="px-2 py-1.5 flex items-center justify-between gap-2 text-sm font-weight-500 rounded-md"
+                class="px-2 min-h-8 flex items-center justify-between gap-2 text-small font-row rounded-md"
                 :class="
                   tableCreateReason
                     ? '!text-nc-content-gray-disabled cursor-not-allowed'
@@ -124,7 +120,7 @@ function openTableCreateDialog() {
                 "
               >
                 <div class="flex items-center gap-2">
-                  <GeneralIcon icon="plus" />
+                  <GeneralIcon icon="plus" class="w-3.5 h-3.5" />
                   <div>
                     {{
                       $t('general.createEntity', {

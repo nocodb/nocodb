@@ -320,7 +320,8 @@ const getDefaultChartConfig = (
             fields: [
               {
                 column_id: getDefaultYAxisColumn(columns),
-                aggregation: AllAggregations.CountUnique,
+                // Y usually lands on the X column; a unique count of it is 1 per bar.
+                aggregation: AllAggregations.Count,
               },
             ],
             groupBy: null,

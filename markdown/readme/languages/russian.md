@@ -162,7 +162,7 @@ docker run -d \
 
 NocoDB доступен на [iOS](https://apps.apple.com/app/nocodb/id6845404260) и [Android](https://play.google.com/store/apps/details?id=com.nocodb.app): все представления и все записи у вас в кармане, в NocoDB Cloud или на вашем собственном сервере.
 
-<img src="../assets/mobile.png" alt="NocoDB на пяти телефонах: календарь, канбан-доска, дашборд, запись и галерея. Доступно на iOS и Android." width="720">
+<img src="../assets/mobile.png" alt="NocoDB на пяти телефонах: календарь, канбан-доска, таблица, дашборд и галерея. Доступно на iOS и Android." width="720">
 
 # Участие в разработке
 

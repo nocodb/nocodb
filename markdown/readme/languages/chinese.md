@@ -162,7 +162,7 @@ docker run -d \
 
 NocoDB 现已登陆 [iOS](https://apps.apple.com/app/nocodb/id6845404260) 和 [Android](https://play.google.com/store/apps/details?id=com.nocodb.app)：所有视图和所有记录尽在掌中，NocoDB Cloud 和自有服务器均可使用。
 
-<img src="../assets/mobile.png" alt="五部手机上的 NocoDB，分别显示日历、看板、仪表盘、记录和画廊。现已登陆 iOS 和 Android。" width="720">
+<img src="../assets/mobile.png" alt="五部手机上的 NocoDB，分别显示日历、看板、表格、仪表盘和画廊。现已登陆 iOS 和 Android。" width="720">
 
 # 参与贡献
 

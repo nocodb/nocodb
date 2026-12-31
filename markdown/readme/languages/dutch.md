@@ -162,7 +162,7 @@ Meer installatiemethoden vind je in [onze documentatie](https://nocodb.com/docs/
 
 NocoDB is beschikbaar voor [iOS](https://apps.apple.com/app/nocodb/id6845404260) en [Android](https://play.google.com/store/apps/details?id=com.nocodb.app): elke weergave en elk record op zak, op NocoDB Cloud of op je eigen server.
 
-<img src="../assets/mobile.png" alt="NocoDB op vijf telefoons, met een kalender, een kanbanbord, een dashboard, een record en een galerij. Beschikbaar voor iOS en Android." width="720">
+<img src="../assets/mobile.png" alt="NocoDB op vijf telefoons, met een kalender, een kanbanbord, een raster, een dashboard en een galerij. Beschikbaar voor iOS en Android." width="720">
 
 # Bijdragen
 

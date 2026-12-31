@@ -162,7 +162,7 @@ docker run -d \
 
 이제 [iOS](https://apps.apple.com/app/nocodb/id6845404260)와 [Android](https://play.google.com/store/apps/details?id=com.nocodb.app)에서 NocoDB를 만나보세요. 모든 뷰와 모든 레코드를 내 손안에서. NocoDB Cloud에서도, 자체 서버에서도 사용할 수 있습니다.
 
-<img src="../assets/mobile.png" alt="휴대폰 다섯 대에 표시된 NocoDB. 캘린더, 칸반 보드, 대시보드, 레코드, 갤러리가 보입니다. iOS와 Android에서 사용 가능." width="720">
+<img src="../assets/mobile.png" alt="휴대폰 다섯 대에 표시된 NocoDB. 캘린더, 칸반 보드, 그리드, 대시보드, 갤러리가 보입니다. iOS와 Android에서 사용 가능." width="720">
 
 # 기여하기
 

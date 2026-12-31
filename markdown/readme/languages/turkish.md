@@ -162,7 +162,7 @@ Diğer kurulum yöntemleri için lütfen [dokümantasyonumuza](https://nocodb.co
 
 NocoDB artık [iOS](https://apps.apple.com/app/nocodb/id6845404260) ve [Android](https://play.google.com/store/apps/details?id=com.nocodb.app)'de: her görünüm ve her kayıt cebinizde; ister NocoDB Cloud'da ister kendi sunucunuzda.
 
-<img src="../assets/mobile.png" alt="Beş telefonda NocoDB: takvim, kanban panosu, gösterge paneli, kayıt ve galeri. Artık iOS ve Android'de." width="720">
+<img src="../assets/mobile.png" alt="Beş telefonda NocoDB: takvim, kanban panosu, tablo, gösterge paneli ve galeri. Artık iOS ve Android'de." width="720">
 
 # Katkıda Bulunma
 

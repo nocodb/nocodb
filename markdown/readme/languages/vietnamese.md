@@ -162,7 +162,7 @@ docker run -d \
 
 NocoDB đã có mặt trên [iOS](https://apps.apple.com/app/nocodb/id6845404260) và [Android](https://play.google.com/store/apps/details?id=com.nocodb.app): mọi chế độ xem và mọi bản ghi nằm gọn trong túi bạn, trên NocoDB Cloud hoặc máy chủ của riêng bạn.
 
-<img src="../assets/mobile.png" alt="NocoDB trên năm chiếc điện thoại, hiển thị lịch, bảng kanban, dashboard, bản ghi và thư viện ảnh. Đã có trên iOS và Android." width="720">
+<img src="../assets/mobile.png" alt="NocoDB trên năm chiếc điện thoại, hiển thị lịch, bảng kanban, dạng lưới, dashboard và thư viện ảnh. Đã có trên iOS và Android." width="720">
 
 # Đóng góp
 

@@ -162,7 +162,7 @@ docker run -d \
 
 NocoDB अब [iOS](https://apps.apple.com/app/nocodb/id6845404260) और [Android](https://play.google.com/store/apps/details?id=com.nocodb.app) पर उपलब्ध है: हर व्यू और हर रिकॉर्ड आपकी जेब में, NocoDB Cloud पर या आपके अपने सर्वर पर।
 
-<img src="../assets/mobile.png" alt="पाँच फ़ोन पर NocoDB, जिनमें कैलेंडर, kanban बोर्ड, डैशबोर्ड, रिकॉर्ड और गैलरी दिख रहे हैं। iOS और Android पर उपलब्ध।" width="720">
+<img src="../assets/mobile.png" alt="पाँच फ़ोन पर NocoDB, जिनमें कैलेंडर, kanban बोर्ड, ग्रिड, डैशबोर्ड और गैलरी दिख रहे हैं। iOS और Android पर उपलब्ध।" width="720">
 
 # योगदान
 

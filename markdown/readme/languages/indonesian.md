@@ -162,7 +162,7 @@ Untuk metode instalasi lainnya, silakan lihat [dokumentasi kami](https://nocodb.
 
 NocoDB tersedia di [iOS](https://apps.apple.com/app/nocodb/id6845404260) dan [Android](https://play.google.com/store/apps/details?id=com.nocodb.app): setiap tampilan dan setiap record dalam genggaman Anda, di NocoDB Cloud maupun di server Anda sendiri.
 
-<img src="../assets/mobile.png" alt="NocoDB di lima ponsel, menampilkan kalender, papan kanban, dashboard, record, dan galeri. Tersedia di iOS dan Android." width="720">
+<img src="../assets/mobile.png" alt="NocoDB di lima ponsel, menampilkan kalender, papan kanban, grid, dashboard, dan galeri. Tersedia di iOS dan Android." width="720">
 
 # Berkontribusi
 

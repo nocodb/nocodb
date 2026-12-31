@@ -162,7 +162,7 @@ Para conhecer outros métodos de instalação, consulte a [nossa documentação]
 
 O NocoDB está disponível para [iOS](https://apps.apple.com/app/nocodb/id6845404260) e [Android](https://play.google.com/store/apps/details?id=com.nocodb.app): todas as visualizações e todos os registros no seu bolso, no NocoDB Cloud ou no seu próprio servidor.
 
-<img src="../assets/mobile.png" alt="NocoDB em cinco celulares, mostrando um calendário, um quadro kanban, um dashboard, um registro e uma galeria. Disponível para iOS e Android." width="720">
+<img src="../assets/mobile.png" alt="NocoDB em cinco celulares, mostrando um calendário, um quadro kanban, uma grade, um dashboard e uma galeria. Disponível para iOS e Android." width="720">
 
 # Como contribuir
 

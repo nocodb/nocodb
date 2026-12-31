@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://www.nocodb.com/?utm_source=github&utm_medium=referral&utm_campaign=readme">
+  <a href="https://www.nocodb.com/?utm_source=github&utm_medium=referral&utm_campaign=readme&utm_content=russian">
     <img src="../assets/banner.png" alt="NocoDB: создавайте софт, на котором работает ваш бизнес. Базы данных, внутренние приложения, автоматизации и ИИ-агенты.">
   </a>
 </p>
@@ -12,12 +12,12 @@ No-code-платформа для баз данных, внутренних пр
 </p>
 
 <p align="center">
-    <a href="https://www.nocodb.com/?utm_source=github&utm_medium=referral&utm_campaign=readme"><b>Сайт</b></a> •
+    <a href="https://www.nocodb.com/?utm_source=github&utm_medium=referral&utm_campaign=readme&utm_content=russian"><b>Сайт</b></a> •
     <a href="https://discord.gg/c7GEYrvFtT"><b>Discord</b></a> •
-    <a href="https://community.nocodb.com/?utm_source=github&utm_medium=referral&utm_campaign=readme"><b>Сообщество</b></a> •
+    <a href="https://community.nocodb.com/?utm_source=github&utm_medium=referral&utm_campaign=readme&utm_content=russian"><b>Сообщество</b></a> •
     <a href="https://twitter.com/nocodb"><b>Twitter</b></a> •
     <a href="https://www.reddit.com/r/NocoDB/"><b>Reddit</b></a> •
-    <a href="https://nocodb.com/docs/product?utm_source=github&utm_medium=referral&utm_campaign=readme"><b>Документация</b></a>
+    <a href="https://nocodb.com/docs/product?utm_source=github&utm_medium=referral&utm_campaign=readme&utm_content=russian"><b>Документация</b></a>
 </p>
 
 <p align="center"><a href="../../../README.md"><b>English</b></a> • <a href="README.md"><b>Другие языки »</b></a></p>
@@ -48,7 +48,7 @@ No-code-платформа для баз данных, внутренних пр
 
 # Установка
 
-Чтобы попробовать NocoDB, ничего не устанавливая, [начните бесплатно в NocoDB Cloud](https://www.nocodb.com/?utm_source=github&utm_medium=referral&utm_campaign=readme).
+Чтобы попробовать NocoDB, ничего не устанавливая, [начните бесплатно в NocoDB Cloud](https://www.nocodb.com/?utm_source=github&utm_medium=referral&utm_campaign=readme&utm_content=russian).
 
 ## Одна команда, ваши серверы
 
@@ -90,7 +90,7 @@ docker run -d \
 
 ## Другие способы
 
-Другие способы установки описаны в [нашей документации](https://nocodb.com/docs/self-hosting?utm_source=github&utm_medium=referral&utm_campaign=readme)
+Другие способы установки описаны в [нашей документации](https://nocodb.com/docs/self-hosting?utm_source=github&utm_medium=referral&utm_campaign=readme&utm_content=russian)
 
 > При локальном запуске NocoDB доступен по адресу: [http://localhost:8080/dashboard](http://localhost:8080/dashboard)
 
@@ -158,11 +158,11 @@ docker run -d \
 - **Права доступа.** Права доступа на уровне таблиц, полей и строк в дополнение к ролям.
 - **SSO и журналы аудита.** Единый вход и журнал того, кто что сделал.
 
-### Мобильные приложения (скоро)
+### Мобильные приложения
 
-Скоро NocoDB появится на iOS и Android: все представления, все записи и NocoAI у вас в кармане, в NocoDB Cloud или на вашем собственном сервере.
+NocoDB доступен на [iOS](https://apps.apple.com/app/nocodb/id6845404260) и [Android](https://play.google.com/store/apps/details?id=com.nocodb.app): все представления и все записи у вас в кармане, в NocoDB Cloud или на вашем собственном сервере.
 
-<img src="../assets/mobile.png" alt="NocoDB на двух телефонах: канбан-доска и таблица. Скоро на iOS и Android." width="720">
+<img src="../assets/mobile.png" alt="NocoDB на пяти телефонах: календарь, канбан-доска, таблица, дашборд и галерея. Доступно на iOS и Android." width="720">
 
 # Участие в разработке
 

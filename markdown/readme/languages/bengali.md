@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://www.nocodb.com/?utm_source=github&utm_medium=referral&utm_campaign=readme">
+  <a href="https://www.nocodb.com/?utm_source=github&utm_medium=referral&utm_campaign=readme&utm_content=bengali">
     <img src="../assets/banner.png" alt="NocoDB: যে সফটওয়্যারে আপনার ব্যবসা চলে, সেটি তৈরি করুন। ডেটাবেস, ইন্টারনাল অ্যাপ, অটোমেশন ও AI এজেন্ট।">
   </a>
 </p>
@@ -12,12 +12,12 @@
 </p>
 
 <p align="center">
-    <a href="https://www.nocodb.com/?utm_source=github&utm_medium=referral&utm_campaign=readme"><b>ওয়েবসাইট</b></a> •
+    <a href="https://www.nocodb.com/?utm_source=github&utm_medium=referral&utm_campaign=readme&utm_content=bengali"><b>ওয়েবসাইট</b></a> •
     <a href="https://discord.gg/c7GEYrvFtT"><b>Discord</b></a> •
-    <a href="https://community.nocodb.com/?utm_source=github&utm_medium=referral&utm_campaign=readme"><b>কমিউনিটি</b></a> •
+    <a href="https://community.nocodb.com/?utm_source=github&utm_medium=referral&utm_campaign=readme&utm_content=bengali"><b>কমিউনিটি</b></a> •
     <a href="https://twitter.com/nocodb"><b>Twitter</b></a> •
     <a href="https://www.reddit.com/r/NocoDB/"><b>Reddit</b></a> •
-    <a href="https://nocodb.com/docs/product?utm_source=github&utm_medium=referral&utm_campaign=readme"><b>ডকুমেন্টেশন</b></a>
+    <a href="https://nocodb.com/docs/product?utm_source=github&utm_medium=referral&utm_campaign=readme&utm_content=bengali"><b>ডকুমেন্টেশন</b></a>
 </p>
 
 <p align="center"><a href="../../../README.md"><b>English</b></a> • <a href="README.md"><b>অন্যান্য ভাষা »</b></a></p>
@@ -48,7 +48,7 @@ GitHub-এ 65k স্টার। 40,000+ কোম্পানির আস্�
 
 # ইনস্টলেশন
 
-কিছু ইনস্টল না করেই NocoDB ব্যবহার করে দেখতে [NocoDB Cloud-এ বিনামূল্যে শুরু করুন](https://www.nocodb.com/?utm_source=github&utm_medium=referral&utm_campaign=readme)।
+কিছু ইনস্টল না করেই NocoDB ব্যবহার করে দেখতে [NocoDB Cloud-এ বিনামূল্যে শুরু করুন](https://www.nocodb.com/?utm_source=github&utm_medium=referral&utm_campaign=readme&utm_content=bengali)।
 
 ## এক কমান্ডে, আপনার নিজের সার্ভারে
 
@@ -90,7 +90,7 @@ docker run -d \
 
 ## অন্যান্য পদ্ধতি
 
-ইনস্টলেশনের আরও পদ্ধতির জন্য [আমাদের ডকুমেন্টেশন](https://nocodb.com/docs/self-hosting?utm_source=github&utm_medium=referral&utm_campaign=readme) দেখুন।
+ইনস্টলেশনের আরও পদ্ধতির জন্য [আমাদের ডকুমেন্টেশন](https://nocodb.com/docs/self-hosting?utm_source=github&utm_medium=referral&utm_campaign=readme&utm_content=bengali) দেখুন।
 
 > লোকাল মেশিনে চালালে nocodb ব্যবহার করতে এখানে যান: [http://localhost:8080/dashboard](http://localhost:8080/dashboard)
 
@@ -158,11 +158,11 @@ docker run -d \
 - **পারমিশন।** রোলের ওপর টেবিল, ফিল্ড ও রো-লেভেল পারমিশন।
 - **SSO ও অডিট লগ।** সিঙ্গেল সাইন-অন, আর কে কী করেছে তার লগ।
 
-### মোবাইল অ্যাপ (শিগগিরই আসছে)
+### মোবাইল অ্যাপ
 
-NocoDB শিগগিরই আসছে iOS ও Android-এ: প্রতিটি ভিউ, প্রতিটি রেকর্ড আর NocoAI আপনার পকেটে, NocoDB Cloud-এ কিংবা আপনার নিজের সার্ভারে।
+NocoDB এখন [iOS](https://apps.apple.com/app/nocodb/id6845404260) ও [Android](https://play.google.com/store/apps/details?id=com.nocodb.app)-এ পাওয়া যাচ্ছে: প্রতিটি ভিউ আর প্রতিটি রেকর্ড আপনার পকেটে, NocoDB Cloud-এ কিংবা আপনার নিজের সার্ভারে।
 
-<img src="../assets/mobile.png" alt="দুটি ফোনে NocoDB, একটিতে kanban বোর্ড আর অন্যটিতে গ্রিড ভিউ। শিগগিরই আসছে iOS ও Android-এ।" width="720">
+<img src="../assets/mobile.png" alt="পাঁচটি ফোনে NocoDB: ক্যালেন্ডার, kanban বোর্ড, গ্রিড, ড্যাশবোর্ড ও গ্যালারি। iOS ও Android-এ পাওয়া যাচ্ছে।" width="720">
 
 # কন্ট্রিবিউট করুন
 

@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://www.nocodb.com/?utm_source=github&utm_medium=referral&utm_campaign=readme">
+  <a href="https://www.nocodb.com/?utm_source=github&utm_medium=referral&utm_campaign=readme&utm_content=japanese">
     <img src="../assets/banner.png" alt="NocoDB：ビジネスを支えるソフトウェアを自分たちの手で。データベース、社内アプリ、自動化、AI エージェント。">
   </a>
 </p>
@@ -12,12 +12,12 @@
 </p>
 
 <p align="center">
-    <a href="https://www.nocodb.com/?utm_source=github&utm_medium=referral&utm_campaign=readme"><b>ウェブサイト</b></a> •
+    <a href="https://www.nocodb.com/?utm_source=github&utm_medium=referral&utm_campaign=readme&utm_content=japanese"><b>ウェブサイト</b></a> •
     <a href="https://discord.gg/c7GEYrvFtT"><b>Discord</b></a> •
-    <a href="https://community.nocodb.com/?utm_source=github&utm_medium=referral&utm_campaign=readme"><b>コミュニティ</b></a> •
+    <a href="https://community.nocodb.com/?utm_source=github&utm_medium=referral&utm_campaign=readme&utm_content=japanese"><b>コミュニティ</b></a> •
     <a href="https://twitter.com/nocodb"><b>Twitter</b></a> •
     <a href="https://www.reddit.com/r/NocoDB/"><b>Reddit</b></a> •
-    <a href="https://nocodb.com/docs/product?utm_source=github&utm_medium=referral&utm_campaign=readme"><b>ドキュメント</b></a>
+    <a href="https://nocodb.com/docs/product?utm_source=github&utm_medium=referral&utm_campaign=readme&utm_content=japanese"><b>ドキュメント</b></a>
 </p>
 
 <p align="center"><a href="../../../README.md"><b>English</b></a> • <a href="README.md"><b>他の言語 »</b></a></p>
@@ -48,7 +48,7 @@ GitHub で 65k スター。40,000+ 社に信頼されています。
 
 # インストール
 
-何もインストールせずに NocoDB を試すなら、[NocoDB Cloud で無料で始められます](https://www.nocodb.com/?utm_source=github&utm_medium=referral&utm_campaign=readme)。
+何もインストールせずに NocoDB を試すなら、[NocoDB Cloud で無料で始められます](https://www.nocodb.com/?utm_source=github&utm_medium=referral&utm_campaign=readme&utm_content=japanese)。
 
 ## コマンド 1 つで、自社サーバーに
 
@@ -90,7 +90,7 @@ docker run -d \
 
 ## その他の方法
 
-その他のインストール方法については、[ドキュメント](https://nocodb.com/docs/self-hosting?utm_source=github&utm_medium=referral&utm_campaign=readme)をご覧ください
+その他のインストール方法については、[ドキュメント](https://nocodb.com/docs/self-hosting?utm_source=github&utm_medium=referral&utm_campaign=readme&utm_content=japanese)をご覧ください
 
 > ローカルで実行している場合は、次の URL から NocoDB にアクセスできます：[http://localhost:8080/dashboard](http://localhost:8080/dashboard)
 
@@ -158,11 +158,11 @@ docker run -d \
 - **権限。** ロールに加えて、テーブル・フィールド・行レベルの権限を設定できます。
 - **SSO と監査ログ。** シングルサインオンと、誰が何をしたかの記録。
 
-### モバイルアプリ（近日公開）
+### モバイルアプリ
 
-NocoDB が間もなく iOS と Android に登場します。すべてのビュー、すべてのレコード、そして NocoAI をポケットの中に。NocoDB Cloud でも自社サーバーでも使えます。
+NocoDB は [iOS](https://apps.apple.com/app/nocodb/id6845404260) と [Android](https://play.google.com/store/apps/details?id=com.nocodb.app) で利用できます。すべてのビューとすべてのレコードをポケットの中に。NocoDB Cloud でも自社サーバーでも使えます。
 
-<img src="../assets/mobile.png" alt="2 台のスマートフォンに表示された NocoDB。カンバンボードとグリッドビューが映っている。iOS と Android で近日公開。" width="720">
+<img src="../assets/mobile.png" alt="5 台のスマートフォンに表示された NocoDB。カレンダー、カンバンボード、グリッド、ダッシュボード、ギャラリーが映っている。iOS と Android で利用可能。" width="720">
 
 # コントリビュート
 

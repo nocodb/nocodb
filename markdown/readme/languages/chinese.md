@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://www.nocodb.com/?utm_source=github&utm_medium=referral&utm_campaign=readme">
+  <a href="https://www.nocodb.com/?utm_source=github&utm_medium=referral&utm_campaign=readme&utm_content=chinese">
     <img src="../assets/banner.png" alt="NocoDB：构建支撑业务运转的软件。数据库、内部应用、自动化与 AI 智能体。">
   </a>
 </p>
@@ -12,12 +12,12 @@
 </p>
 
 <p align="center">
-    <a href="https://www.nocodb.com/?utm_source=github&utm_medium=referral&utm_campaign=readme"><b>官网</b></a> •
+    <a href="https://www.nocodb.com/?utm_source=github&utm_medium=referral&utm_campaign=readme&utm_content=chinese"><b>官网</b></a> •
     <a href="https://discord.gg/c7GEYrvFtT"><b>Discord</b></a> •
-    <a href="https://community.nocodb.com/?utm_source=github&utm_medium=referral&utm_campaign=readme"><b>社区</b></a> •
+    <a href="https://community.nocodb.com/?utm_source=github&utm_medium=referral&utm_campaign=readme&utm_content=chinese"><b>社区</b></a> •
     <a href="https://twitter.com/nocodb"><b>Twitter</b></a> •
     <a href="https://www.reddit.com/r/NocoDB/"><b>Reddit</b></a> •
-    <a href="https://nocodb.com/docs/product?utm_source=github&utm_medium=referral&utm_campaign=readme"><b>文档</b></a>
+    <a href="https://nocodb.com/docs/product?utm_source=github&utm_medium=referral&utm_campaign=readme&utm_content=chinese"><b>文档</b></a>
 </p>
 
 <p align="center"><a href="../../../README.md"><b>English</b></a> • <a href="README.md"><b>其他语言 »</b></a></p>
@@ -48,7 +48,7 @@ GitHub 上 65k Star，深受 40,000+ 家企业信赖。
 
 # 安装
 
-想免安装体验 NocoDB，可以[在 NocoDB Cloud 上免费开始使用](https://www.nocodb.com/?utm_source=github&utm_medium=referral&utm_campaign=readme)。
+想免安装体验 NocoDB，可以[在 NocoDB Cloud 上免费开始使用](https://www.nocodb.com/?utm_source=github&utm_medium=referral&utm_campaign=readme&utm_content=chinese)。
 
 ## 一条命令，部署到你的服务器
 
@@ -90,7 +90,7 @@ docker run -d \
 
 ## 其他方式
 
-更多安装方式请参阅[我们的文档](https://nocodb.com/docs/self-hosting?utm_source=github&utm_medium=referral&utm_campaign=readme)
+更多安装方式请参阅[我们的文档](https://nocodb.com/docs/self-hosting?utm_source=github&utm_medium=referral&utm_campaign=readme&utm_content=chinese)
 
 > 在本地运行时，可通过以下地址访问 NocoDB：[http://localhost:8080/dashboard](http://localhost:8080/dashboard)
 
@@ -158,11 +158,11 @@ docker run -d \
 - **权限。** 在角色之上提供表级、字段级和行级权限。
 - **SSO 和审计日志。** 单点登录，以及记录谁做了什么的日志。
 
-### 移动应用（即将推出）
+### 移动应用
 
-NocoDB 即将登陆 iOS 和 Android：所有视图、所有记录和 NocoAI 尽在掌中，NocoDB Cloud 和自有服务器均可使用。
+NocoDB 现已登陆 [iOS](https://apps.apple.com/app/nocodb/id6845404260) 和 [Android](https://play.google.com/store/apps/details?id=com.nocodb.app)：所有视图和所有记录尽在掌中，NocoDB Cloud 和自有服务器均可使用。
 
-<img src="../assets/mobile.png" alt="两部手机上的 NocoDB，分别显示看板和表格视图。即将登陆 iOS 和 Android。" width="720">
+<img src="../assets/mobile.png" alt="五部手机上的 NocoDB，分别显示日历、看板、表格、仪表盘和画廊。现已登陆 iOS 和 Android。" width="720">
 
 # 参与贡献
 

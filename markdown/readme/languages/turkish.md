@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://www.nocodb.com/?utm_source=github&utm_medium=referral&utm_campaign=readme">
+  <a href="https://www.nocodb.com/?utm_source=github&utm_medium=referral&utm_campaign=readme&utm_content=turkish">
     <img src="../assets/banner.png" alt="NocoDB: işinizi yürüten yazılımı kendiniz geliştirin. Veritabanları, kurum içi uygulamalar, otomasyonlar ve yapay zekâ ajanları.">
   </a>
 </p>
@@ -12,12 +12,12 @@ Bizim bulutumuzda ya da kendi sunucularınızda çalıştırın.
 </p>
 
 <p align="center">
-    <a href="https://www.nocodb.com/?utm_source=github&utm_medium=referral&utm_campaign=readme"><b>Web Sitesi</b></a> •
+    <a href="https://www.nocodb.com/?utm_source=github&utm_medium=referral&utm_campaign=readme&utm_content=turkish"><b>Web Sitesi</b></a> •
     <a href="https://discord.gg/c7GEYrvFtT"><b>Discord</b></a> •
-    <a href="https://community.nocodb.com/?utm_source=github&utm_medium=referral&utm_campaign=readme"><b>Topluluk</b></a> •
+    <a href="https://community.nocodb.com/?utm_source=github&utm_medium=referral&utm_campaign=readme&utm_content=turkish"><b>Topluluk</b></a> •
     <a href="https://twitter.com/nocodb"><b>Twitter</b></a> •
     <a href="https://www.reddit.com/r/NocoDB/"><b>Reddit</b></a> •
-    <a href="https://nocodb.com/docs/product?utm_source=github&utm_medium=referral&utm_campaign=readme"><b>Dokümantasyon</b></a>
+    <a href="https://nocodb.com/docs/product?utm_source=github&utm_medium=referral&utm_campaign=readme&utm_content=turkish"><b>Dokümantasyon</b></a>
 </p>
 
 <p align="center"><a href="../../../README.md"><b>English</b></a> • <a href="README.md"><b>Diğer diller »</b></a></p>
@@ -48,7 +48,7 @@ GitHub'da 65k yıldız. 40,000+ şirketin güvendiği platform.
 
 # Kurulum
 
-NocoDB'yi hiçbir şey kurmadan denemek için [NocoDB Cloud'da ücretsiz başlayın](https://www.nocodb.com/?utm_source=github&utm_medium=referral&utm_campaign=readme).
+NocoDB'yi hiçbir şey kurmadan denemek için [NocoDB Cloud'da ücretsiz başlayın](https://www.nocodb.com/?utm_source=github&utm_medium=referral&utm_campaign=readme&utm_content=turkish).
 
 ## Tek komut, kendi sunucularınız
 
@@ -90,7 +90,7 @@ docker run -d \
 
 ## Diğer Yöntemler
 
-Diğer kurulum yöntemleri için lütfen [dokümantasyonumuza](https://nocodb.com/docs/self-hosting?utm_source=github&utm_medium=referral&utm_campaign=readme) göz atın.
+Diğer kurulum yöntemleri için lütfen [dokümantasyonumuza](https://nocodb.com/docs/self-hosting?utm_source=github&utm_medium=referral&utm_campaign=readme&utm_content=turkish) göz atın.
 
 > Yerelde çalıştırırken nocodb'ye şu adresten erişebilirsiniz: [http://localhost:8080/dashboard](http://localhost:8080/dashboard)
 
@@ -158,11 +158,11 @@ Diğer kurulum yöntemleri için lütfen [dokümantasyonumuza](https://nocodb.co
 - **İzinler.** Rollere ek olarak tablo, alan ve satır düzeyinde izinler.
 - **SSO ve denetim kayıtları.** Tek oturum açma ve kimin ne yaptığını gösteren bir kayıt.
 
-### Mobil uygulamalar (çok yakında)
+### Mobil uygulamalar
 
-NocoDB çok yakında iOS ve Android'de: her görünüm, her kayıt ve NocoAI cebinizde; ister NocoDB Cloud'da ister kendi sunucunuzda.
+NocoDB artık [iOS](https://apps.apple.com/app/nocodb/id6845404260) ve [Android](https://play.google.com/store/apps/details?id=com.nocodb.app)'de: her görünüm ve her kayıt cebinizde; ister NocoDB Cloud'da ister kendi sunucunuzda.
 
-<img src="../assets/mobile.png" alt="İki telefonda NocoDB; birinde kanban panosu, diğerinde tablo görünümü yer alıyor. Çok yakında iOS ve Android'de." width="720">
+<img src="../assets/mobile.png" alt="Beş telefonda NocoDB: takvim, kanban panosu, tablo, gösterge paneli ve galeri. Artık iOS ve Android'de." width="720">
 
 # Katkıda Bulunma
 

@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://www.nocodb.com/?utm_source=github&utm_medium=referral&utm_campaign=readme">
+  <a href="https://www.nocodb.com/?utm_source=github&utm_medium=referral&utm_campaign=readme&utm_content=french">
     <img src="../assets/banner.png" alt="NocoDB : créez les logiciels qui font tourner votre entreprise. Bases de données, applications internes, automatisations et agents IA.">
   </a>
 </p>
@@ -12,12 +12,12 @@ Dans notre cloud ou sur vos propres serveurs.
 </p>
 
 <p align="center">
-    <a href="https://www.nocodb.com/?utm_source=github&utm_medium=referral&utm_campaign=readme"><b>Site web</b></a> •
+    <a href="https://www.nocodb.com/?utm_source=github&utm_medium=referral&utm_campaign=readme&utm_content=french"><b>Site web</b></a> •
     <a href="https://discord.gg/c7GEYrvFtT"><b>Discord</b></a> •
-    <a href="https://community.nocodb.com/?utm_source=github&utm_medium=referral&utm_campaign=readme"><b>Communauté</b></a> •
+    <a href="https://community.nocodb.com/?utm_source=github&utm_medium=referral&utm_campaign=readme&utm_content=french"><b>Communauté</b></a> •
     <a href="https://twitter.com/nocodb"><b>Twitter</b></a> •
     <a href="https://www.reddit.com/r/NocoDB/"><b>Reddit</b></a> •
-    <a href="https://nocodb.com/docs/product?utm_source=github&utm_medium=referral&utm_campaign=readme"><b>Documentation</b></a>
+    <a href="https://nocodb.com/docs/product?utm_source=github&utm_medium=referral&utm_campaign=readme&utm_content=french"><b>Documentation</b></a>
 </p>
 
 <p align="center"><a href="../../../README.md"><b>English</b></a> • <a href="README.md"><b>Autres langues »</b></a></p>
@@ -48,7 +48,7 @@ Vous utilisez déjà PostgreSQL ou MySQL ? Inutile d'importer quoi que ce soit :
 
 # Installation
 
-Pour essayer NocoDB sans rien installer, [commencez gratuitement sur NocoDB Cloud](https://www.nocodb.com/?utm_source=github&utm_medium=referral&utm_campaign=readme).
+Pour essayer NocoDB sans rien installer, [commencez gratuitement sur NocoDB Cloud](https://www.nocodb.com/?utm_source=github&utm_medium=referral&utm_campaign=readme&utm_content=french).
 
 ## Une commande, vos serveurs
 
@@ -90,7 +90,7 @@ docker run -d \
 
 ## Autres méthodes
 
-Pour découvrir d'autres méthodes d'installation, consultez [notre documentation](https://nocodb.com/docs/self-hosting?utm_source=github&utm_medium=referral&utm_campaign=readme)
+Pour découvrir d'autres méthodes d'installation, consultez [notre documentation](https://nocodb.com/docs/self-hosting?utm_source=github&utm_medium=referral&utm_campaign=readme&utm_content=french)
 
 > En local, accédez à NocoDB à l'adresse : [http://localhost:8080/dashboard](http://localhost:8080/dashboard)
 
@@ -158,11 +158,11 @@ Pour découvrir d'autres méthodes d'installation, consultez [notre documentatio
 - **Permissions.** Des permissions au niveau des tables, des champs et des lignes, en complément des rôles.
 - **SSO et journaux d'audit.** L'authentification unique, et un journal de qui a fait quoi.
 
-### Applications mobiles (bientôt disponibles)
+### Applications mobiles
 
-NocoDB arrive bientôt sur iOS et Android : toutes vos vues, tous vos enregistrements et NocoAI dans votre poche, sur NocoDB Cloud ou sur votre propre serveur.
+NocoDB est disponible sur [iOS](https://apps.apple.com/app/nocodb/id6845404260) et [Android](https://play.google.com/store/apps/details?id=com.nocodb.app) : toutes vos vues et tous vos enregistrements dans votre poche, sur NocoDB Cloud ou sur votre propre serveur.
 
-<img src="../assets/mobile.png" alt="NocoDB sur deux téléphones, affichant un tableau kanban et une vue grille. Bientôt sur iOS et Android." width="720">
+<img src="../assets/mobile.png" alt="NocoDB sur cinq téléphones, affichant un calendrier, un tableau kanban, une grille, un tableau de bord et une galerie. Disponible sur iOS et Android." width="720">
 
 # Contribuer
 

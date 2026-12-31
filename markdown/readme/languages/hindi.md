@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://www.nocodb.com/?utm_source=github&utm_medium=referral&utm_campaign=readme">
+  <a href="https://www.nocodb.com/?utm_source=github&utm_medium=referral&utm_campaign=readme&utm_content=hindi">
     <img src="../assets/banner.png" alt="NocoDB: वह सॉफ़्टवेयर बनाएँ जिस पर आपका बिज़नेस चलता है। डेटाबेस, इंटरनल ऐप्स, ऑटोमेशन और AI एजेंट।">
   </a>
 </p>
@@ -12,12 +12,12 @@
 </p>
 
 <p align="center">
-    <a href="https://www.nocodb.com/?utm_source=github&utm_medium=referral&utm_campaign=readme"><b>वेबसाइट</b></a> •
+    <a href="https://www.nocodb.com/?utm_source=github&utm_medium=referral&utm_campaign=readme&utm_content=hindi"><b>वेबसाइट</b></a> •
     <a href="https://discord.gg/c7GEYrvFtT"><b>Discord</b></a> •
-    <a href="https://community.nocodb.com/?utm_source=github&utm_medium=referral&utm_campaign=readme"><b>कम्युनिटी</b></a> •
+    <a href="https://community.nocodb.com/?utm_source=github&utm_medium=referral&utm_campaign=readme&utm_content=hindi"><b>कम्युनिटी</b></a> •
     <a href="https://twitter.com/nocodb"><b>Twitter</b></a> •
     <a href="https://www.reddit.com/r/NocoDB/"><b>Reddit</b></a> •
-    <a href="https://nocodb.com/docs/product?utm_source=github&utm_medium=referral&utm_campaign=readme"><b>डॉक्यूमेंटेशन</b></a>
+    <a href="https://nocodb.com/docs/product?utm_source=github&utm_medium=referral&utm_campaign=readme&utm_content=hindi"><b>डॉक्यूमेंटेशन</b></a>
 </p>
 
 <p align="center"><a href="../../../README.md"><b>English</b></a> • <a href="README.md"><b>अन्य भाषाएँ »</b></a></p>
@@ -48,7 +48,7 @@ GitHub पर 65k स्टार। 40,000+ कंपनियों का भ
 
 # इंस्टॉलेशन
 
-कुछ भी इंस्टॉल किए बिना NocoDB आज़माने के लिए [NocoDB Cloud पर मुफ़्त में शुरू करें](https://www.nocodb.com/?utm_source=github&utm_medium=referral&utm_campaign=readme)।
+कुछ भी इंस्टॉल किए बिना NocoDB आज़माने के लिए [NocoDB Cloud पर मुफ़्त में शुरू करें](https://www.nocodb.com/?utm_source=github&utm_medium=referral&utm_campaign=readme&utm_content=hindi)।
 
 ## एक कमांड, आपके अपने सर्वर
 
@@ -90,7 +90,7 @@ docker run -d \
 
 ## अन्य तरीक़े
 
-इंस्टॉलेशन के और तरीक़ों के लिए [हमारा डॉक्यूमेंटेशन](https://nocodb.com/docs/self-hosting?utm_source=github&utm_medium=referral&utm_campaign=readme) देखें।
+इंस्टॉलेशन के और तरीक़ों के लिए [हमारा डॉक्यूमेंटेशन](https://nocodb.com/docs/self-hosting?utm_source=github&utm_medium=referral&utm_campaign=readme&utm_content=hindi) देखें।
 
 > लोकल मशीन पर चलाते समय nocodb खोलने के लिए यहाँ जाएँ: [http://localhost:8080/dashboard](http://localhost:8080/dashboard)
 
@@ -158,11 +158,11 @@ docker run -d \
 - **परमिशन।** रोल के ऊपर टेबल, फ़ील्ड और रो-लेवल परमिशन।
 - **SSO और ऑडिट लॉग।** सिंगल साइन-ऑन, और किसने क्या किया इसका लॉग।
 
-### मोबाइल ऐप्स (जल्द आ रहे हैं)
+### मोबाइल ऐप्स
 
-NocoDB जल्द ही iOS और Android पर आ रहा है: हर व्यू, हर रिकॉर्ड और NocoAI आपकी जेब में, NocoDB Cloud पर या आपके अपने सर्वर पर।
+NocoDB अब [iOS](https://apps.apple.com/app/nocodb/id6845404260) और [Android](https://play.google.com/store/apps/details?id=com.nocodb.app) पर उपलब्ध है: हर व्यू और हर रिकॉर्ड आपकी जेब में, NocoDB Cloud पर या आपके अपने सर्वर पर।
 
-<img src="../assets/mobile.png" alt="दो फ़ोन पर NocoDB, जिनमें एक kanban बोर्ड और एक ग्रिड व्यू दिख रहा है। जल्द ही iOS और Android पर।" width="720">
+<img src="../assets/mobile.png" alt="पाँच फ़ोन पर NocoDB, जिनमें कैलेंडर, kanban बोर्ड, ग्रिड, डैशबोर्ड और गैलरी दिख रहे हैं। iOS और Android पर उपलब्ध।" width="720">
 
 # योगदान
 

@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://www.nocodb.com/?utm_source=github&utm_medium=referral&utm_campaign=readme">
+  <a href="https://www.nocodb.com/?utm_source=github&utm_medium=referral&utm_campaign=readme&utm_content=vietnamese">
     <img src="../assets/banner.png" alt="NocoDB: xây dựng phần mềm vận hành doanh nghiệp của bạn. Cơ sở dữ liệu, ứng dụng nội bộ, tự động hóa và AI agent.">
   </a>
 </p>
@@ -12,12 +12,12 @@ Chạy trên đám mây của chúng tôi hoặc trên máy chủ của riêng b
 </p>
 
 <p align="center">
-    <a href="https://www.nocodb.com/?utm_source=github&utm_medium=referral&utm_campaign=readme"><b>Trang web</b></a> •
+    <a href="https://www.nocodb.com/?utm_source=github&utm_medium=referral&utm_campaign=readme&utm_content=vietnamese"><b>Trang web</b></a> •
     <a href="https://discord.gg/c7GEYrvFtT"><b>Discord</b></a> •
-    <a href="https://community.nocodb.com/?utm_source=github&utm_medium=referral&utm_campaign=readme"><b>Cộng đồng</b></a> •
+    <a href="https://community.nocodb.com/?utm_source=github&utm_medium=referral&utm_campaign=readme&utm_content=vietnamese"><b>Cộng đồng</b></a> •
     <a href="https://twitter.com/nocodb"><b>Twitter</b></a> •
     <a href="https://www.reddit.com/r/NocoDB/"><b>Reddit</b></a> •
-    <a href="https://nocodb.com/docs/product?utm_source=github&utm_medium=referral&utm_campaign=readme"><b>Tài liệu</b></a>
+    <a href="https://nocodb.com/docs/product?utm_source=github&utm_medium=referral&utm_campaign=readme&utm_content=vietnamese"><b>Tài liệu</b></a>
 </p>
 
 <p align="center"><a href="../../../README.md"><b>English</b></a> • <a href="README.md"><b>Ngôn ngữ khác »</b></a></p>
@@ -48,7 +48,7 @@ Bạn đang chạy PostgreSQL hoặc MySQL? Không cần nhập dữ liệu: ch�
 
 # Cài đặt
 
-Để dùng thử NocoDB mà không cần cài đặt gì, hãy [bắt đầu miễn phí trên NocoDB Cloud](https://www.nocodb.com/?utm_source=github&utm_medium=referral&utm_campaign=readme).
+Để dùng thử NocoDB mà không cần cài đặt gì, hãy [bắt đầu miễn phí trên NocoDB Cloud](https://www.nocodb.com/?utm_source=github&utm_medium=referral&utm_campaign=readme&utm_content=vietnamese).
 
 ## Một câu lệnh, trên máy chủ của bạn
 
@@ -90,7 +90,7 @@ docker run -d \
 
 ## Các cách khác
 
-Để biết thêm các cách cài đặt khác, vui lòng xem [tài liệu của chúng tôi](https://nocodb.com/docs/self-hosting?utm_source=github&utm_medium=referral&utm_campaign=readme)
+Để biết thêm các cách cài đặt khác, vui lòng xem [tài liệu của chúng tôi](https://nocodb.com/docs/self-hosting?utm_source=github&utm_medium=referral&utm_campaign=readme&utm_content=vietnamese)
 
 > Khi chạy trên máy cục bộ, truy cập NocoDB tại: [http://localhost:8080/dashboard](http://localhost:8080/dashboard)
 
@@ -158,11 +158,11 @@ docker run -d \
 - **Phân quyền.** Phân quyền ở cấp bảng, trường và hàng, bổ sung cho các vai trò.
 - **SSO và nhật ký kiểm toán.** Đăng nhập một lần, cùng nhật ký ghi lại ai đã làm gì.
 
-### Ứng dụng di động (sắp ra mắt)
+### Ứng dụng di động
 
-NocoDB sắp có mặt trên iOS và Android: mọi chế độ xem, mọi bản ghi và NocoAI nằm gọn trong túi bạn, trên NocoDB Cloud hoặc máy chủ của riêng bạn.
+NocoDB đã có mặt trên [iOS](https://apps.apple.com/app/nocodb/id6845404260) và [Android](https://play.google.com/store/apps/details?id=com.nocodb.app): mọi chế độ xem và mọi bản ghi nằm gọn trong túi bạn, trên NocoDB Cloud hoặc máy chủ của riêng bạn.
 
-<img src="../assets/mobile.png" alt="NocoDB trên hai chiếc điện thoại, hiển thị một bảng kanban và một chế độ xem dạng lưới. Sắp ra mắt trên iOS và Android." width="720">
+<img src="../assets/mobile.png" alt="NocoDB trên năm chiếc điện thoại, hiển thị lịch, bảng kanban, dạng lưới, dashboard và thư viện ảnh. Đã có trên iOS và Android." width="720">
 
 # Đóng góp
 

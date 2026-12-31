@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://www.nocodb.com/?utm_source=github&utm_medium=referral&utm_campaign=readme">
+  <a href="https://www.nocodb.com/?utm_source=github&utm_medium=referral&utm_campaign=readme&utm_content=korean">
     <img src="../assets/banner.png" alt="NocoDB: 비즈니스를 움직이는 소프트웨어를 직접 만드세요. 데이터베이스, 사내 앱, 자동화, AI 에이전트.">
   </a>
 </p>
@@ -12,12 +12,12 @@
 </p>
 
 <p align="center">
-    <a href="https://www.nocodb.com/?utm_source=github&utm_medium=referral&utm_campaign=readme"><b>웹사이트</b></a> •
+    <a href="https://www.nocodb.com/?utm_source=github&utm_medium=referral&utm_campaign=readme&utm_content=korean"><b>웹사이트</b></a> •
     <a href="https://discord.gg/c7GEYrvFtT"><b>Discord</b></a> •
-    <a href="https://community.nocodb.com/?utm_source=github&utm_medium=referral&utm_campaign=readme"><b>커뮤니티</b></a> •
+    <a href="https://community.nocodb.com/?utm_source=github&utm_medium=referral&utm_campaign=readme&utm_content=korean"><b>커뮤니티</b></a> •
     <a href="https://twitter.com/nocodb"><b>Twitter</b></a> •
     <a href="https://www.reddit.com/r/NocoDB/"><b>Reddit</b></a> •
-    <a href="https://nocodb.com/docs/product?utm_source=github&utm_medium=referral&utm_campaign=readme"><b>문서</b></a>
+    <a href="https://nocodb.com/docs/product?utm_source=github&utm_medium=referral&utm_campaign=readme&utm_content=korean"><b>문서</b></a>
 </p>
 
 <p align="center"><a href="../../../README.md"><b>English</b></a> • <a href="README.md"><b>다른 언어 »</b></a></p>
@@ -48,7 +48,7 @@ GitHub 스타 65k. 40,000+ 기업이 신뢰합니다.
 
 # 설치
 
-아무것도 설치하지 않고 NocoDB를 써 보려면 [NocoDB Cloud에서 무료로 시작하세요](https://www.nocodb.com/?utm_source=github&utm_medium=referral&utm_campaign=readme).
+아무것도 설치하지 않고 NocoDB를 써 보려면 [NocoDB Cloud에서 무료로 시작하세요](https://www.nocodb.com/?utm_source=github&utm_medium=referral&utm_campaign=readme&utm_content=korean).
 
 ## 명령어 한 줄로, 내 서버에
 
@@ -90,7 +90,7 @@ docker run -d \
 
 ## 기타 방법
 
-더 많은 설치 방법은 [문서](https://nocodb.com/docs/self-hosting?utm_source=github&utm_medium=referral&utm_campaign=readme)를 참고하세요
+더 많은 설치 방법은 [문서](https://nocodb.com/docs/self-hosting?utm_source=github&utm_medium=referral&utm_campaign=readme&utm_content=korean)를 참고하세요
 
 > 로컬에서 실행 중이라면 다음 주소로 NocoDB에 접속하세요: [http://localhost:8080/dashboard](http://localhost:8080/dashboard)
 
@@ -158,11 +158,11 @@ docker run -d \
 - **권한.** 역할에 더해 테이블·필드·행 수준 권한을 설정할 수 있습니다.
 - **SSO와 감사 로그.** 싱글 사인온, 그리고 누가 무엇을 했는지 남는 로그.
 
-### 모바일 앱 (출시 예정)
+### 모바일 앱
 
-NocoDB가 곧 iOS와 Android로 찾아옵니다. 모든 뷰, 모든 레코드, 그리고 NocoAI를 내 손안에서. NocoDB Cloud에서도, 자체 서버에서도 사용할 수 있습니다.
+이제 [iOS](https://apps.apple.com/app/nocodb/id6845404260)와 [Android](https://play.google.com/store/apps/details?id=com.nocodb.app)에서 NocoDB를 만나보세요. 모든 뷰와 모든 레코드를 내 손안에서. NocoDB Cloud에서도, 자체 서버에서도 사용할 수 있습니다.
 
-<img src="../assets/mobile.png" alt="휴대폰 두 대에 표시된 NocoDB. 칸반 보드와 그리드 뷰가 보입니다. iOS와 Android 출시 예정." width="720">
+<img src="../assets/mobile.png" alt="휴대폰 다섯 대에 표시된 NocoDB. 캘린더, 칸반 보드, 그리드, 대시보드, 갤러리가 보입니다. iOS와 Android에서 사용 가능." width="720">
 
 # 기여하기
 

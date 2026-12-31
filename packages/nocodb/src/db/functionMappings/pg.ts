@@ -264,7 +264,16 @@ const pgCountFn =
     const { fn, knex, pt } = args;
     const source = (await fn(pt.arguments[0])).builder;
     const count = (await pgIntArg(args, pt.arguments[1])).builder;
-    return { builder: knex.raw(`${name}(?, ?)`, [source, count]) };
+    // pg's left/right read a negative count as "drop that many characters
+    // from the other end" (left('abcdef', -2) is 'abcd'), where mysql and
+    // sqlite return ''; clamp LEFT/RIGHT counts at 0 so a computed count
+    // behaves the same on every dialect. REPEAT already returns '' for a
+    // negative count. A NULL count falls through and stays NULL.
+    const clamped =
+      name === 'REPEAT'
+        ? count
+        : knex.raw(`CASE WHEN (?) < 0 THEN 0 ELSE (?) END`, [count, count]);
+    return { builder: knex.raw(`${name}(?, ?)`, [source, clamped]) };
   };
 
 const pg = {

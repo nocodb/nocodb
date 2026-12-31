@@ -1,6 +1,6 @@
 # NocoDB Helm Chart
 
-Production-ready Helm chart for [NocoDB](https://nocodb.com) on Kubernetes, designed for
+Production-ready Helm chart for [NocoDB](https://nocodb.com/?utm_source=github&utm_medium=referral&utm_campaign=readme&utm_content=helm) on Kubernetes, designed for
 externally-managed Postgres and Redis. Object storage for attachments is configured from the
 NocoDB admin panel after install.
 

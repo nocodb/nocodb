@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://www.nocodb.com/?utm_source=github&utm_medium=referral&utm_campaign=readme">
+  <a href="https://www.nocodb.com/?utm_source=github&utm_medium=referral&utm_campaign=readme&utm_content=vietnamese">
     <img src="../assets/banner.png" alt="NocoDB: xây dựng phần mềm vận hành doanh nghiệp của bạn. Cơ sở dữ liệu, ứng dụng nội bộ, tự động hóa và AI agent.">
   </a>
 </p>
@@ -12,12 +12,12 @@ Chạy trên đám mây của chúng tôi hoặc trên máy chủ của riêng b
 </p>
 
 <p align="center">
-    <a href="https://www.nocodb.com/?utm_source=github&utm_medium=referral&utm_campaign=readme"><b>Trang web</b></a> •
+    <a href="https://www.nocodb.com/?utm_source=github&utm_medium=referral&utm_campaign=readme&utm_content=vietnamese"><b>Trang web</b></a> •
     <a href="https://discord.gg/c7GEYrvFtT"><b>Discord</b></a> •
-    <a href="https://community.nocodb.com/?utm_source=github&utm_medium=referral&utm_campaign=readme"><b>Cộng đồng</b></a> •
+    <a href="https://community.nocodb.com/?utm_source=github&utm_medium=referral&utm_campaign=readme&utm_content=vietnamese"><b>Cộng đồng</b></a> •
     <a href="https://twitter.com/nocodb"><b>Twitter</b></a> •
     <a href="https://www.reddit.com/r/NocoDB/"><b>Reddit</b></a> •
-    <a href="https://nocodb.com/docs/product?utm_source=github&utm_medium=referral&utm_campaign=readme"><b>Tài liệu</b></a>
+    <a href="https://nocodb.com/docs/product?utm_source=github&utm_medium=referral&utm_campaign=readme&utm_content=vietnamese"><b>Tài liệu</b></a>
 </p>
 
 <p align="center"><a href="../../../README.md"><b>English</b></a> • <a href="README.md"><b>Ngôn ngữ khác »</b></a></p>
@@ -48,7 +48,7 @@ Bạn đang chạy PostgreSQL hoặc MySQL? Không cần nhập dữ liệu: ch�
 
 # Cài đặt
 
-Để dùng thử NocoDB mà không cần cài đặt gì, hãy [bắt đầu miễn phí trên NocoDB Cloud](https://www.nocodb.com/?utm_source=github&utm_medium=referral&utm_campaign=readme).
+Để dùng thử NocoDB mà không cần cài đặt gì, hãy [bắt đầu miễn phí trên NocoDB Cloud](https://www.nocodb.com/?utm_source=github&utm_medium=referral&utm_campaign=readme&utm_content=vietnamese).
 
 ## Một câu lệnh, trên máy chủ của bạn
 
@@ -90,7 +90,7 @@ docker run -d \
 
 ## Các cách khác
 
-Để biết thêm các cách cài đặt khác, vui lòng xem [tài liệu của chúng tôi](https://nocodb.com/docs/self-hosting?utm_source=github&utm_medium=referral&utm_campaign=readme)
+Để biết thêm các cách cài đặt khác, vui lòng xem [tài liệu của chúng tôi](https://nocodb.com/docs/self-hosting?utm_source=github&utm_medium=referral&utm_campaign=readme&utm_content=vietnamese)
 
 > Khi chạy trên máy cục bộ, truy cập NocoDB tại: [http://localhost:8080/dashboard](http://localhost:8080/dashboard)
 

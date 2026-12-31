@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://www.nocodb.com/?utm_source=github&utm_medium=referral&utm_campaign=readme">
+  <a href="https://www.nocodb.com/?utm_source=github&utm_medium=referral&utm_campaign=readme&utm_content=chinese">
     <img src="../assets/banner.png" alt="NocoDB：构建支撑业务运转的软件。数据库、内部应用、自动化与 AI 智能体。">
   </a>
 </p>
@@ -12,12 +12,12 @@
 </p>
 
 <p align="center">
-    <a href="https://www.nocodb.com/?utm_source=github&utm_medium=referral&utm_campaign=readme"><b>官网</b></a> •
+    <a href="https://www.nocodb.com/?utm_source=github&utm_medium=referral&utm_campaign=readme&utm_content=chinese"><b>官网</b></a> •
     <a href="https://discord.gg/c7GEYrvFtT"><b>Discord</b></a> •
-    <a href="https://community.nocodb.com/?utm_source=github&utm_medium=referral&utm_campaign=readme"><b>社区</b></a> •
+    <a href="https://community.nocodb.com/?utm_source=github&utm_medium=referral&utm_campaign=readme&utm_content=chinese"><b>社区</b></a> •
     <a href="https://twitter.com/nocodb"><b>Twitter</b></a> •
     <a href="https://www.reddit.com/r/NocoDB/"><b>Reddit</b></a> •
-    <a href="https://nocodb.com/docs/product?utm_source=github&utm_medium=referral&utm_campaign=readme"><b>文档</b></a>
+    <a href="https://nocodb.com/docs/product?utm_source=github&utm_medium=referral&utm_campaign=readme&utm_content=chinese"><b>文档</b></a>
 </p>
 
 <p align="center"><a href="../../../README.md"><b>English</b></a> • <a href="README.md"><b>其他语言 »</b></a></p>
@@ -48,7 +48,7 @@ GitHub 上 65k Star，深受 40,000+ 家企业信赖。
 
 # 安装
 
-想免安装体验 NocoDB，可以[在 NocoDB Cloud 上免费开始使用](https://www.nocodb.com/?utm_source=github&utm_medium=referral&utm_campaign=readme)。
+想免安装体验 NocoDB，可以[在 NocoDB Cloud 上免费开始使用](https://www.nocodb.com/?utm_source=github&utm_medium=referral&utm_campaign=readme&utm_content=chinese)。
 
 ## 一条命令，部署到你的服务器
 
@@ -90,7 +90,7 @@ docker run -d \
 
 ## 其他方式
 
-更多安装方式请参阅[我们的文档](https://nocodb.com/docs/self-hosting?utm_source=github&utm_medium=referral&utm_campaign=readme)
+更多安装方式请参阅[我们的文档](https://nocodb.com/docs/self-hosting?utm_source=github&utm_medium=referral&utm_campaign=readme&utm_content=chinese)
 
 > 在本地运行时，可通过以下地址访问 NocoDB：[http://localhost:8080/dashboard](http://localhost:8080/dashboard)
 

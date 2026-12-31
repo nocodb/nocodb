@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://www.nocodb.com/?utm_source=github&utm_medium=referral&utm_campaign=readme">
+  <a href="https://www.nocodb.com/?utm_source=github&utm_medium=referral&utm_campaign=readme&utm_content=dutch">
     <img src="../assets/banner.png" alt="NocoDB: bouw de software waar je bedrijf op draait. Databases, interne apps, automatiseringen en AI-agents.">
   </a>
 </p>
@@ -12,12 +12,12 @@ Gebruik het in onze cloud of op je eigen servers.
 </p>
 
 <p align="center">
-    <a href="https://www.nocodb.com/?utm_source=github&utm_medium=referral&utm_campaign=readme"><b>Website</b></a> •
+    <a href="https://www.nocodb.com/?utm_source=github&utm_medium=referral&utm_campaign=readme&utm_content=dutch"><b>Website</b></a> •
     <a href="https://discord.gg/c7GEYrvFtT"><b>Discord</b></a> •
-    <a href="https://community.nocodb.com/?utm_source=github&utm_medium=referral&utm_campaign=readme"><b>Community</b></a> •
+    <a href="https://community.nocodb.com/?utm_source=github&utm_medium=referral&utm_campaign=readme&utm_content=dutch"><b>Community</b></a> •
     <a href="https://twitter.com/nocodb"><b>Twitter</b></a> •
     <a href="https://www.reddit.com/r/NocoDB/"><b>Reddit</b></a> •
-    <a href="https://nocodb.com/docs/product?utm_source=github&utm_medium=referral&utm_campaign=readme"><b>Documentatie</b></a>
+    <a href="https://nocodb.com/docs/product?utm_source=github&utm_medium=referral&utm_campaign=readme&utm_content=dutch"><b>Documentatie</b></a>
 </p>
 
 <p align="center"><a href="../../../README.md"><b>English</b></a> • <a href="README.md"><b>Andere talen »</b></a></p>
@@ -48,7 +48,7 @@ Draai je al PostgreSQL of MySQL? Sla de import over: verbind de database en bouw
 
 # Installatie
 
-Wil je NocoDB proberen zonder iets te installeren? [Begin gratis op NocoDB Cloud](https://www.nocodb.com/?utm_source=github&utm_medium=referral&utm_campaign=readme).
+Wil je NocoDB proberen zonder iets te installeren? [Begin gratis op NocoDB Cloud](https://www.nocodb.com/?utm_source=github&utm_medium=referral&utm_campaign=readme&utm_content=dutch).
 
 ## Eén commando, je eigen servers
 
@@ -90,7 +90,7 @@ docker run -d \
 
 ## Andere methoden
 
-Meer installatiemethoden vind je in [onze documentatie](https://nocodb.com/docs/self-hosting?utm_source=github&utm_medium=referral&utm_campaign=readme)
+Meer installatiemethoden vind je in [onze documentatie](https://nocodb.com/docs/self-hosting?utm_source=github&utm_medium=referral&utm_campaign=readme&utm_content=dutch)
 
 > Draai je NocoDB lokaal, dan open je het via: [http://localhost:8080/dashboard](http://localhost:8080/dashboard)
 

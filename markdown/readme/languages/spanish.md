@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://www.nocodb.com/?utm_source=github&utm_medium=referral&utm_campaign=readme">
+  <a href="https://www.nocodb.com/?utm_source=github&utm_medium=referral&utm_campaign=readme&utm_content=spanish">
     <img src="../assets/banner.png" alt="NocoDB: crea el software con el que funciona tu empresa. Bases de datos, aplicaciones internas, automatizaciones y agentes de IA.">
   </a>
 </p>
@@ -12,12 +12,12 @@ En nuestra nube o en tus propios servidores.
 </p>
 
 <p align="center">
-    <a href="https://www.nocodb.com/?utm_source=github&utm_medium=referral&utm_campaign=readme"><b>Sitio web</b></a> •
+    <a href="https://www.nocodb.com/?utm_source=github&utm_medium=referral&utm_campaign=readme&utm_content=spanish"><b>Sitio web</b></a> •
     <a href="https://discord.gg/c7GEYrvFtT"><b>Discord</b></a> •
-    <a href="https://community.nocodb.com/?utm_source=github&utm_medium=referral&utm_campaign=readme"><b>Comunidad</b></a> •
+    <a href="https://community.nocodb.com/?utm_source=github&utm_medium=referral&utm_campaign=readme&utm_content=spanish"><b>Comunidad</b></a> •
     <a href="https://twitter.com/nocodb"><b>Twitter</b></a> •
     <a href="https://www.reddit.com/r/NocoDB/"><b>Reddit</b></a> •
-    <a href="https://nocodb.com/docs/product?utm_source=github&utm_medium=referral&utm_campaign=readme"><b>Documentación</b></a>
+    <a href="https://nocodb.com/docs/product?utm_source=github&utm_medium=referral&utm_campaign=readme&utm_content=spanish"><b>Documentación</b></a>
 </p>
 
 <p align="center"><a href="../../../README.md"><b>English</b></a> • <a href="README.md"><b>Otros idiomas »</b></a></p>
@@ -48,7 +48,7 @@ La mayoría de las herramientas internas nacen como una hoja de cálculo que a a
 
 # Instalación
 
-Para probar NocoDB sin instalar nada, [empieza gratis en NocoDB Cloud](https://www.nocodb.com/?utm_source=github&utm_medium=referral&utm_campaign=readme).
+Para probar NocoDB sin instalar nada, [empieza gratis en NocoDB Cloud](https://www.nocodb.com/?utm_source=github&utm_medium=referral&utm_campaign=readme&utm_content=spanish).
 
 ## Un comando, tus servidores
 
@@ -90,7 +90,7 @@ docker run -d \
 
 ## Otros métodos
 
-Para conocer más métodos de instalación, consulta [nuestra documentación](https://nocodb.com/docs/self-hosting?utm_source=github&utm_medium=referral&utm_campaign=readme)
+Para conocer más métodos de instalación, consulta [nuestra documentación](https://nocodb.com/docs/self-hosting?utm_source=github&utm_medium=referral&utm_campaign=readme&utm_content=spanish)
 
 > Si lo ejecutas en local, accede a NocoDB en: [http://localhost:8080/dashboard](http://localhost:8080/dashboard)
 

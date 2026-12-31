@@ -232,7 +232,23 @@ const sqlite3 = {
       builder: args.knex.raw(`SUBSTR(?,-(?))`, [source, length]),
     };
   },
-  MID: 'SUBSTR',
+  async MID(args: MapFnArgs) {
+    const source = (await args.fn(args.pt.arguments[0])).builder;
+    const start = (await args.fn(args.pt.arguments[1])).builder;
+    if (!args.pt.arguments[2]) {
+      return { builder: args.knex.raw(`SUBSTR(?,?)`, [source, start]) };
+    }
+    const length = (await args.fn(args.pt.arguments[2])).builder;
+    // SQLite reads a negative length as "characters before the start", so
+    // MID('abcdef', 3, -2) is 'ab'; pg/mysql return '' there (a typed
+    // negative length is rejected, one read from a field is empty). NULL
+    // falls through to SUBSTR and stays NULL.
+    return {
+      builder: args.knex.raw(
+        `CASE WHEN ${length} < 0 THEN '' ELSE SUBSTR(${source},${start},${length}) END`,
+      ),
+    };
+  },
   FLOAT: async (args: MapFnArgs) => {
     return {
       builder: args.knex

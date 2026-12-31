@@ -228,8 +228,13 @@ const sqlite3 = {
   RIGHT: async (args: MapFnArgs) => {
     const source = (await args.fn(args.pt.arguments[0])).builder;
     const length = (await args.fn(args.pt.arguments[1])).builder;
+    // SUBSTR(x, -0) is the whole string in SQLite, so a count below 1
+    // (0, negative, or a fraction truncating to 0) needs its own case,
+    // as REPEAT above; pg/mysql return '' there. NULL falls through.
     return {
-      builder: args.knex.raw(`SUBSTR(?,-(?))`, [source, length]),
+      builder: args.knex.raw(
+        `CASE WHEN ${length} < 1 THEN '' ELSE SUBSTR(${source},-(${length})) END`,
+      ),
     };
   },
   MID: 'SUBSTR',

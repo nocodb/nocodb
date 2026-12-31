@@ -49,7 +49,7 @@ const onDeleteAll = () => {
     :keyboard="!isDeleting"
     @keydown.esc="isDeleting || (dialogShow = false)"
   >
-    <div class="flex justify-between w-full text-base font-semibold mb-2 text-nc-content-gray-emphasis items-center">
+    <div class="text-subHeading2 flex justify-between w-full mb-2 text-nc-content-gray-emphasis items-center">
       {{ isSelectedAll ? $t('activity.deleteAllRecords') : $t('activity.deleteAllSelectedRecords') }}
     </div>
     <div data-testid="nc-expand-table-modal" class="flex flex-col">

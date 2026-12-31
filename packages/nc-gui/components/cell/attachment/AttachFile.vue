@@ -60,7 +60,7 @@ watch(activeMenu, (newVal, oldValue) => {
         <NcMenu class="!h-full !bg-nc-bg-gray-extralight flex flex-col" :class="{ '!flex-row overflow-x-scroll': isMobileMode }">
           <NcMenuItem
             key="local"
-            class="!hover:bg-nc-bg-gray-medium !hover:text-nc-content-gray rounded-md"
+            class="hover:!bg-nc-bg-gray-medium hover:!text-nc-content-gray rounded-md"
             :class="{
               'active-menu': activeMenu === 'local',
             }"
@@ -74,7 +74,7 @@ watch(activeMenu, (newVal, oldValue) => {
           <NcMenuItem
             v-if="!isPublic"
             key="url"
-            class="!hover:bg-nc-bg-gray-medium !hover:text-nc-content-gray rounded-md"
+            class="hover:!bg-nc-bg-gray-medium hover:!text-nc-content-gray rounded-md"
             :class="{
               'active-menu': activeMenu === 'url',
             }"
@@ -87,7 +87,7 @@ watch(activeMenu, (newVal, oldValue) => {
           </NcMenuItem>
           <NcMenuItem
             key="webcam"
-            class="!hover:bg-nc-bg-gray-medium !hover:text-nc-content-gray rounded-md"
+            class="hover:!bg-nc-bg-gray-medium hover:!text-nc-content-gray rounded-md"
             :class="{
               'active-menu': activeMenu === 'webcam',
             }"

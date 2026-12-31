@@ -70,19 +70,19 @@ const onMouseover = async () => {
 
 <template>
   <div
-    class="flex flex-row items-center w-full bg-bg-nc-bg-default rounded-lg border-1 border-nc-border-brand shadow-sm mb-0.5 overflow-hidden"
+    class="flex flex-row items-center w-full bg-nc-bg-default rounded-lg border-1 border-nc-border-brand shadow-sm mb-0.5 overflow-hidden"
   >
     <a
       v-e="['c:navbar:join-cloud']"
       class="flex flex-grow !no-underline items-center justify-center border-r-1 h-full hover:bg-nc-bg-gray-light"
-      href="https://app.nocodb.com/signin?utm_source=OSS&utm_medium=OSS&utm_campaign=OSS&utm_content=OSS"
+      :href="selfHostedLink('https://app.nocodb.com/signin', 'join_cloud', 'sidebar')"
     >
-      <div class="px-1 text-nc-content-gray-muted prose-sm" style="line-height: 1.3125rem">{{ $t('labels.tryNocodbCloud') }}</div>
+      <div class="px-1 text-nc-content-gray-muted text-sm" style="line-height: 1.3125rem">{{ $t('labels.tryNocodbCloud') }}</div>
     </a>
 
-    <a-tooltip arrow-point-at-center overlay-class-name="nc-join-cloud-tooltip">
+    <NcTooltip overlay-class-name="nc-join-cloud-tooltip">
       <NcButton type="text" size="small" class="!rounded-l-none !rounded-r-lg" @mouseover="onMouseover">
-        <GeneralIcon icon="help" class="!text-lg -mt-0.5 text-nc-content-gray-subtle" />
+        <GeneralIcon icon="help" class="!text-[18px] -mt-0.5 text-nc-content-gray-subtle" />
       </NcButton>
       <template #title>
         <div class="w-70.5 bg-transparent overflow-hidden rounded-2xl shadow border-1 border-nc-border-gray-medium">
@@ -98,7 +98,7 @@ const onMouseover = async () => {
               <div
                 v-for="(feature, idx) of cloudFeatures"
                 :key="idx"
-                class="flex items-start text-nc-content-gray text-sm font-weight-500"
+                class="flex items-start text-nc-content-gray text-sm font-normal"
               >
                 <span class="mr-2 h-5 inline-flex items-center">
                   <span class="rounded text-nc-content-brand bg-nc-bg-brand inline-flex items-center justify-center h-4 w-4">
@@ -125,14 +125,20 @@ const onMouseover = async () => {
               <div class="text-xs leading-[18px] font-normal text-nc-content-gray-muted text-center">
                 {{ $t('labels.noCreditCardRequired') }}
               </div>
-              <a href="https://app.nocodb.com/signin" target="_blank" class="!no-underline" rel="noopener">
+              <a
+                v-e="['c:navbar:join-cloud:start']"
+                :href="selfHostedLink('https://app.nocodb.com/signin', 'join_cloud', 'sidebar_tooltip')"
+                target="_blank"
+                class="!no-underline"
+                rel="noopener"
+              >
                 <NcButton type="secondary" class="w-full">{{ $t('labels.startForFree') }}</NcButton>
               </a>
             </div>
           </div>
         </div>
       </template>
-    </a-tooltip>
+    </NcTooltip>
   </div>
 </template>
 
@@ -156,13 +162,12 @@ const onMouseover = async () => {
 
 <style lang="scss">
 .nc-join-cloud-tooltip {
+  --nc-tooltip-bg: var(--nc-bg-default);
+
   @apply max-w-none;
 
   .ant-tooltip-inner {
-    @apply !bg-transparent !p-0 rounded-2xl;
-  }
-  .ant-tooltip-arrow-content {
-    @apply !bg-nc-bg-default;
+    @apply !bg-transparent !p-0 !rounded-2xl;
   }
 }
 </style>

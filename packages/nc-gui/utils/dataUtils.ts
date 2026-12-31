@@ -7,6 +7,7 @@ import {
   encodeQueryFilterClause,
   getEffectiveDisplayColumn,
   getLinkRecordDisplayValue,
+  getNumberFormat,
   getRenderAsTextFunForUiType,
   getRollupColumnMeta,
   getRollupFormulaDisplayColumn,
@@ -50,6 +51,7 @@ import dayjs from 'dayjs'
 import { decode as decodeHtmlEntities } from 'html-entities'
 import { isColumnRequiredAndNull, isReadonlyDataCol } from './columnUtils'
 import { getFormulaListItems, isFormulaListResult, resolveFormulaReferencedColumn } from './formulaDotPathUtils'
+import { cachedDateText, localOffsetKey } from '~/utils/dateTextCache'
 import { parseFlexibleDate } from '~/utils/datetimeUtils'
 import { LINKED_RECORD_MAX_DEPTH } from '~/utils/linkedRecordDisplay'
 import type { GetMetaParams } from '~/composables/useMetas'
@@ -556,7 +558,10 @@ export async function populateInsertObject({
     }
 
     if (!col.ai && (row?.[title] !== null || allowNullFieldIds.includes(col.id as string))) {
-      insertObj[title] = row?.[title]
+      const value = row?.[title]
+      // Seconds as text (from a default, filter or group) would be read as h:mm by the server
+      const isSecondsText = col.uidt === UITypes.Duration && typeof value === 'string' && /^\d+(\.\d+)?$/.test(value)
+      insertObj[title] = isSecondsText ? Number(value) : value
     }
   }
 
@@ -756,20 +761,16 @@ export const getMultiSelectValue = (modelValue: any, params: ParsePlainCellValue
 export const getDateValue = (modelValue: string | null | number, col: ColumnType) => {
   const dateFormat = parseProp(col.meta)?.date_format ?? 'YYYY-MM-DD'
 
-  if (!modelValue) {
-    return ''
-  } else if (!dayjs(modelValue).isValid()) {
-    const parsedDate = parseFlexibleDate(modelValue)
-    if (parsedDate) {
-      return parsedDate.format(dateFormat) as string
+  if (!modelValue) return ''
+
+  return cachedDateText(`pd|${typeof modelValue}|${modelValue}|${dateFormat}|${localOffsetKey()}`, () => {
+    if (!dayjs(modelValue).isValid()) {
+      return (parseFlexibleDate(modelValue)?.format(dateFormat) as string) ?? ''
     }
-  } else {
     return restoreEarlyYear(dayjs(/^\d+$/.test(String(modelValue)) ? +modelValue : modelValue), String(modelValue)).format(
       dateFormat,
     )
-  }
-
-  return ''
+  })
 }
 
 export const getYearValue = (modelValue: string | null) => {
@@ -782,10 +783,10 @@ export const getYearValue = (modelValue: string | null) => {
   }
 }
 
-export const getDateTimeValue = (modelValue: string | null, params: ParsePlainCellValueProps['params']) => {
+const formatDateTimeValue = (modelValue: string | null, params: ParsePlainCellValueProps['params']) => {
   const { col, isXcdbBase } = params
 
-  if (!modelValue || !dayjs(modelValue).isValid()) {
+  if (!dayjs(modelValue).isValid()) {
     return ''
   }
 
@@ -809,25 +810,37 @@ export const getDateTimeValue = (modelValue: string | null, params: ParsePlainCe
   return timezonize(dayjs(modelValue))?.format(dateTimeFormat) + displayTimezone
 }
 
+export const getDateTimeValue = (modelValue: string | null, params: ParsePlainCellValueProps['params']) => {
+  if (!modelValue) return ''
+
+  const { col, isXcdbBase } = params
+  const metaKey = ncIsString(col.meta) ? col.meta : JSON.stringify(col.meta ?? '')
+
+  return cachedDateText(
+    `pdt|${typeof modelValue}|${modelValue}|${metaKey}|${isXcdbBase(col.source_id)}|${localOffsetKey()}`,
+    () => formatDateTimeValue(modelValue, params),
+  )
+}
+
 export const getTimeValue = (modelValue: string | null, col: ColumnType) => {
   const timeFormat = parseProp(col?.meta)?.is12hrFormat ? 'hh:mm A' : 'HH:mm'
 
   if (!modelValue) {
     return ''
   }
-  let time = dayjs(modelValue)
 
-  if (!time.isValid()) {
-    time = dayjs(modelValue, 'HH:mm:ss')
-  }
-  if (!time.isValid()) {
-    time = dayjs(`1999-01-01 ${modelValue}`)
-  }
-  if (!time.isValid()) {
-    return ''
-  }
+  return cachedDateText(`pt|${modelValue}|${timeFormat}|${localOffsetKey()}`, () => {
+    let time = dayjs(modelValue)
 
-  return time.format(timeFormat)
+    if (!time.isValid()) {
+      time = dayjs(modelValue, 'HH:mm:ss')
+    }
+    if (!time.isValid()) {
+      time = dayjs(`1999-01-01 ${modelValue}`)
+    }
+
+    return time.isValid() ? time.format(timeFormat) : ''
+  })
 }
 
 export const getDurationValue = (modelValue: string | null, col: ColumnType) => {
@@ -850,7 +863,7 @@ export const getCurrencyValue = (modelValue: string | number | null | undefined,
     if (modelValue === null || modelValue === undefined || isNaN(modelValue)) {
       return modelValue === null || modelValue === undefined ? '' : (modelValue as string)
     }
-    return new Intl.NumberFormat(currencyMeta.currency_locale || 'en-US', {
+    return getNumberFormat(currencyMeta.currency_locale || 'en-US', {
       style: 'currency',
       currency: currencyMeta.currency_code || 'USD',
     }).format(+modelValue)
@@ -1231,8 +1244,9 @@ export const parsePlainCellValue = (
   }
 
   if (isButton(col)) {
-    if ((col.colOptions as ButtonType).type === 'url') return value
-    else return col.colOptions?.label
+    // A URL button's value is `{ type, label, url }`
+    const button = (col.colOptions as ButtonType).type === 'url' ? parseProp(value) : col.colOptions
+    return button?.label ?? ''
   }
 
   // a numeric 0 (e.g. a formula group header) is falsy and rendered blank

@@ -10,5 +10,14 @@
  * initialization"). Re-exported from dbHelpers for existing callers.
  */
 export function isCollabRealtimeEnabled() {
-  return process.env.NC_COLLAB_REALTIME === 'true';
+  return isRealtimeEnabled() && process.env.NC_COLLAB_REALTIME === 'true';
+}
+
+/**
+ * NC_DISABLE_REALTIME=true turns the socket.io layer off for the whole
+ * instance: nothing connects and nothing is broadcast. Set it on every
+ * container of a deployment.
+ */
+export function isRealtimeEnabled() {
+  return process.env.NC_DISABLE_REALTIME !== 'true';
 }

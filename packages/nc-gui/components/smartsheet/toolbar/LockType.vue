@@ -33,14 +33,14 @@ const { getMinPlanTitleForFeature } = useEeConfig()
             class="flex-none w-6"
             :class="{
               '!w-3 h-3': hideTick,
-              '!w-4 h-4': !hideTick,
+              '!w-3.5 h-3.5': !hideTick,
               'text-nc-content-gray-disabled': disabled,
             }"
           />
           <div
             class="flex"
             :class="{
-              '!text-xs py-0.7': hideTick,
+              '!text-xs py-[2.8px]': hideTick,
               'text-nc-content-gray-disabled': disabled,
             }"
           >
@@ -50,11 +50,11 @@ const { getMinPlanTitleForFeature } = useEeConfig()
             <div class="flex flex-grow"></div>
             <GeneralIcon
               v-if="selectedView?.lock_type === type"
-              icon="circleCheckSolid"
+              icon="check"
               class="h-4 w-4 flex-none"
               :class="{ '!text-nc-content-brand': !disabled }"
             />
-            <LazyPaymentUpgradeBadge
+            <PaymentUpgradeBadge
               v-else-if="type === LockType.Personal"
               :feature="PlanFeatureTypes.FEATURE_PERSONAL_VIEWS"
               :content="
@@ -70,7 +70,7 @@ const { getMinPlanTitleForFeature } = useEeConfig()
         </div>
         <div
           v-if="!hideTick"
-          class="nc-subtitle font-weight-400 max-w-120 !text-xs whitespace-normal ml-6 pr-6"
+          class="nc-subtitle font-normal max-w-120 !text-xs whitespace-normal ml-5.5 pr-6"
           :class="{
             'text-nc-content-gray-disabled': disabled,
             'text-nc-content-gray-subtle2': !disabled,

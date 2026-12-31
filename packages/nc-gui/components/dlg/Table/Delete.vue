@@ -166,23 +166,22 @@ const onDelete = async () => {
         v-if="table"
         class="flex flex-row items-center py-2.25 px-2.5 bg-nc-bg-gray-extralight rounded-lg text-nc-content-gray-subtle"
       >
-        <GeneralTableIcon :meta="table" class="nc-view-icon text-nc-content-gray-subtle" />
+        <GeneralTableIcon :meta="table" class="nc-view-icon !mx-0 text-nc-content-gray-subtle" />
         <div
-          class="capitalize text-ellipsis overflow-hidden select-none w-full pl-1.75"
+          class="text-ellipsis overflow-hidden select-none w-full pl-1.75"
           :style="{ wordBreak: 'keep-all', whiteSpace: 'nowrap', display: 'inline' }"
         >
           {{ table.title }}
         </div>
       </div>
-      <div class="mt-4">
-        <NcDependencyList
-          :status="status"
-          :has-breaking-changes="dependency.hasBreakingChanges"
-          :entities="dependency.entities"
-          action="delete"
-          entity-type="table"
-        />
-      </div>
+      <NcDependencyList
+        class="mt-4 empty:mt-0"
+        :status="status"
+        :has-breaking-changes="dependency.hasBreakingChanges"
+        :entities="dependency.entities"
+        action="delete"
+        entity-type="table"
+      />
     </template>
   </GeneralDeleteModal>
 </template>

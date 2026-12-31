@@ -45,7 +45,7 @@ const toggleCollapse = () => {
   @apply border-1 border-nc-border-gray-medium px-6 py-4 rounded-lg mb-4;
 
   .panel-label {
-    @apply text-md font-weight-bold flex-1;
+    @apply text-base font-bold flex-1;
   }
 
   .panel-body {

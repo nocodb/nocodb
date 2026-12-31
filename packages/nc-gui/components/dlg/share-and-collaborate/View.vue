@@ -158,6 +158,12 @@ const objectTab = computed<'view' | 'doc' | 'dashboard' | 'interface' | 'app' | 
   return null
 })
 
+const inviteInsteadNote = computed(() => {
+  if (isAppContext.value) return t('msg.info.appPublicInviteInstead')
+  if (objectTab.value === 'view' && view?.value?.type === ViewTypes.FORM) return t('msg.info.formPublicInviteInstead')
+  return t('msg.info.readOnlyInviteInstead')
+})
+
 const objectTitle = computed(() => {
   switch (objectTab.value) {
     case 'doc':
@@ -394,7 +400,8 @@ function onInviteSent(emails: string[]) {
  * is documented to be, wherever focus ended up.
  */
 onKeyStroke('Escape', (e) => {
-  if (!showShareModal.value || e.defaultPrevented) return
+  // A confirm dialog layered over this one takes the press.
+  if (!showShareModal.value || e.defaultPrevented || isEscapeHandledByModal(e)) return
 
   // A dropdown or picker layered over the modal owns Escape first.
   if (
@@ -462,7 +469,7 @@ watch(showShareModal, (val) => {
 </script>
 
 <template>
-  <a-modal
+  <NcDialog
     v-model:visible="showShareModal"
     class="!top-[1%]"
     :class="{ active: showShareModal }"
@@ -479,10 +486,7 @@ watch(showShareModal, (val) => {
       <!-- Hub. Two tabs, and the screens push off it. -->
       <template v-if="screen === 'main'">
         <div class="flex items-center gap-2 px-7 pt-6">
-          <NcTooltip
-            show-on-truncate-only
-            class="min-w-0 truncate text-heading3 !text-[18px] font-bold tracking-tight text-nc-content-gray-emphasis"
-          >
+          <NcTooltip show-on-truncate-only class="text-subHeading2 min-w-0 truncate text-nc-content-gray-emphasis">
             {{ $t('labels.shareNamed', { name: shareTitle }) }}
           </NcTooltip>
           <NcTooltip :title="shareHubTooltip" placement="top">
@@ -504,7 +508,7 @@ watch(showShareModal, (val) => {
         </div>
 
         <NcTabs v-else :active-key="activeTab" class="nc-share-tabs" @update:active-key="onTabChange">
-          <a-tab-pane v-if="canInvite" key="invite">
+          <NcTabPane v-if="canInvite" key="invite">
             <template #tab>
               <span data-testid="nc-share-tab-invite">{{ $t('activity.inviteTeam') }}</span>
             </template>
@@ -534,9 +538,9 @@ watch(showShareModal, (val) => {
               @page-access="openManageAccess({ pages: true })"
               @blocked="interfaceShare.showUpgrade"
             />
-          </a-tab-pane>
+          </NcTabPane>
 
-          <a-tab-pane v-if="canShareObject" key="object">
+          <NcTabPane v-if="canShareObject" key="object">
             <template #tab>
               <span data-testid="nc-share-tab-object">{{ $t('activity.shareToWeb') }}</span>
             </template>
@@ -595,7 +599,7 @@ watch(showShareModal, (val) => {
               <DlgShareAndCollaborateShareInterface v-else />
 
               <div v-if="canInvite" class="text-bodySm text-nc-content-gray-muted">
-                {{ isAppContext ? $t('msg.info.appPublicInviteInstead') : $t('msg.info.readOnlyInviteInstead') }}
+                {{ inviteInsteadNote }}
                 <button
                   class="nc-share-invite-instead font-semibold text-nc-content-brand hover:underline"
                   data-testid="nc-share-invite-instead"
@@ -605,7 +609,7 @@ watch(showShareModal, (val) => {
                 </button>
               </div>
             </div>
-          </a-tab-pane>
+          </NcTabPane>
         </NcTabs>
       </template>
 
@@ -615,7 +619,7 @@ watch(showShareModal, (val) => {
           <NcButton type="text" size="xsmall" class="!px-1" data-testid="nc-hub-back" @click="goMain">
             <GeneralIcon icon="ncArrowLeft" class="w-5 h-5" />
           </NcButton>
-          <div class="flex-1 text-heading3 !text-[18px] font-bold tracking-tight text-nc-content-gray-emphasis">
+          <div class="text-subHeading2 flex-1 text-nc-content-gray-emphasis">
             {{ screenTitle }}
           </div>
         </div>
@@ -654,7 +658,7 @@ watch(showShareModal, (val) => {
         />
       </template>
     </div>
-  </a-modal>
+  </NcDialog>
 </template>
 
 <style lang="scss" scoped>
@@ -680,7 +684,7 @@ watch(showShareModal, (val) => {
 <style lang="scss">
 .nc-modal-share-collaborate {
   // Anchored under the Share button when we know where it is; the fallbacks
-  // reproduce ant's centred placement.
+  // reproduce the centred placement.
   .ant-modal {
     position: absolute;
     top: var(--nc-share-anchor-top, 10vh) !important;
@@ -695,7 +699,7 @@ watch(showShareModal, (val) => {
   .nc-share-send-invites[disabled],
   .nc-share-send-invites.nc-disabled,
   .nc-share-send-invites:disabled {
-    @apply !bg-nc-bg-brand !text-nc-content-brand-disabled !border-transparent opacity-100;
+    @apply !bg-nc-bg-brand !text-nc-content-brand-disabled !border-transparent !opacity-100;
   }
 
   // a-tabs clips its content by default, which would cut off the invite form's
@@ -730,7 +734,7 @@ watch(showShareModal, (val) => {
   }
 
   .ant-modal-content {
-    @apply !rounded-lg !p-0;
+    @apply !rounded-xl !p-0;
   }
 
   .ant-modal-body {
@@ -738,7 +742,7 @@ watch(showShareModal, (val) => {
   }
 
   .ant-select-selector {
-    @apply !rounded-md !border-nc-border-gray-medium !border-1;
+    @apply !rounded-lg !border-1;
   }
 
   .ant-form-item {

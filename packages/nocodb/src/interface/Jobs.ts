@@ -47,6 +47,7 @@ export enum MigrationJobTypes {
   AppMembersPass = 'app-members-pass',
   SelfLinkReverseRegularField = 'self-link-reverse-regular-field',
   BearerTokenPlaintextCleanup = 'bearer-token-plaintext-cleanup',
+  DateFilterSubOp = 'date-filter-sub-op',
 }
 
 export enum JobTypes {
@@ -76,6 +77,7 @@ export enum JobTypes {
   RestoreSnapshot = 'restore-snapshot',
   SnapshotSchedule = 'snapshot-schedule',
   ListenImport = 'listen-import',
+  RemoteBasePull = 'remote-base-pull',
   SyncModuleSyncData = 'sync-module-sync-data',
   SyncModuleMigrateSync = 'sync-module-migrate-sync',
   SyncModuleRefreshData = 'sync-module-refresh-data',
@@ -108,6 +110,8 @@ export enum JobTypes {
   AgentCronSchedule = 'agent-cron-schedule',
   ChatApproval = 'chat-approval',
   AppBuildTurn = 'app-build-turn',
+  NotionScan = 'notion-scan',
+  NotionImport = 'notion-import',
   BaseTrashCleanUp = 'base-trash-clean-up',
   DataImport = 'data-import',
   EnvironmentPromote = 'environment-promote',
@@ -131,6 +135,7 @@ export enum JobTypes {
   SearchIndexFieldSync = 'search-index-field-sync',
   SearchIndexReconcile = 'search-index-reconcile',
   SamlMetadataRefresh = 'saml-metadata-refresh',
+  NotionImportCleanUp = 'notion-import-clean-up',
 }
 
 // hourly; the processor deletes exports once their signed links (3h) have expired
@@ -138,6 +143,9 @@ export const DATA_EXPORT_CLEAN_UP_CRON = '25 * * * *';
 
 // daily, off the hour (EE)
 export const SAML_METADATA_REFRESH_CRON = '23 3 * * *';
+
+// hourly, without Redis only (EE)
+export const NOTION_IMPORT_CLEAN_UP_CRON = '37 * * * *';
 
 export const SKIP_STORING_JOB_META = [
   JobTypes.HealthCheck,
@@ -165,6 +173,7 @@ export const SKIP_STORING_JOB_META = [
   JobTypes.OperationCleanup,
   JobTypes.CreditReaper,
   JobTypes.SamlMetadataRefresh,
+  JobTypes.NotionImportCleanUp,
   JobTypes.AppRuntimePoolRefill,
   JobTypes.ResumeWorkflow,
   JobTypes.HeartbeatWorkflow,
@@ -246,14 +255,31 @@ export const JOB_REQUEUE_LIMIT = 60;
 export const JOB_REQUEUE_BASE_DELAY_MS = 5_000;
 export const JOB_REQUEUE_MAX_DELAY_MS = 60_000;
 
+/** What a job's processor can implement to hear that its job is not running. */
+export interface JobRequeueListener {
+  /** It waits for a free place. False when nobody needs it any more. */
+  onJobRequeued?(data: JobData): Promise<boolean | void>;
+  /** It ran out of tries, and never starts. */
+  onJobDropped?(data: JobData): Promise<void>;
+}
+
+/** Hold their place for minutes, mostly waiting for another service. */
+export const LONG_WAITING_JOBS: string[] = [
+  JobTypes.NotionScan,
+  JobTypes.NotionImport,
+];
+
 export function jobRequeueDelay(attempt: number): number {
   const exp = JOB_REQUEUE_BASE_DELAY_MS * 2 ** Math.max(0, attempt - 1);
   return Math.min(exp, JOB_REQUEUE_MAX_DELAY_MS);
 }
 
-export function parseWorkerConcurrency(value: string | undefined): number {
-  const parsed = parseInt(value ?? '10', 10);
-  return Math.max(1, Number.isFinite(parsed) ? parsed : 10);
+export function parseWorkerConcurrency(
+  value: string | undefined,
+  fallback = 10,
+): number {
+  const parsed = parseInt(value ?? '', 10);
+  return Math.max(1, Number.isFinite(parsed) ? parsed : fallback);
 }
 
 export const InstanceTypes = {
@@ -275,6 +301,8 @@ export interface JobData {
   // meta info
   jobName: string;
   _jobAttempt?: number;
+  /** Times it found no free place. Those are not held against it. */
+  _jobWaits?: number;
   _jobVersion?: number;
   // context
   context: NcContext;
@@ -370,6 +398,8 @@ export interface DuplicateSharedBaseRemoteJobData extends JobData {
   sourceUrl: string;
   // the public shared-base uuid on the host
   sharedBaseUuid: string;
+  // the caller named the base, so the template's own title must not replace it
+  keepTitle?: boolean;
   // request the richer template payload (documents/dashboards/workflows/interfaces)
   full?: boolean;
   req: NcRequest;
@@ -377,6 +407,16 @@ export interface DuplicateSharedBaseRemoteJobData extends JobData {
     excludeData?: boolean;
     excludeViews?: boolean;
   };
+}
+
+export interface RemoteBasePullJobData extends JobData {
+  // the base to import into; with `newBase`, one is created instead
+  baseId: string;
+  newBase?: boolean;
+  // the source instance, and the secret of its one-time migration link
+  sourceUrl: string;
+  secret: string;
+  req: NcRequest;
 }
 
 export interface DuplicateModelJobData extends JobData {
@@ -748,3 +788,10 @@ export interface DataImportJobData extends JobData {
   /** Set by an interface page import: only these columns are written (no links, no new fields). */
   scope?: { allowedColumnIds: string[] };
 }
+
+export interface NotionScanJobData extends JobData {
+  importId: string;
+  attempt: string;
+}
+
+export type NotionImportJobData = NotionScanJobData;

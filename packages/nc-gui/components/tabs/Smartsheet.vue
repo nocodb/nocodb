@@ -366,7 +366,7 @@ watch(isViewsLoading, async () => {
 <template>
   <div
     class="nc-container relative flex flex-col h-full"
-    :class="{ 'children:pointer-events-none': isEeUI && showBaseAccessRequestOverlay }"
+    :class="{ '*:pointer-events-none': isEeUI && showBaseAccessRequestOverlay }"
     @drop="onDrop"
     @dragover.prevent
   >
@@ -434,7 +434,7 @@ watch(isViewsLoading, async () => {
           <LazyActionsPane v-if="isActionPanelExpanded" ref="actionPaneRef" />
         </Splitpanes>
         <div v-else class="flex items-center justify-center h-full w-full">
-          <a-spin size="large" />
+          <GeneralLoader size="xlarge" />
         </div>
       </NcFullScreen>
 
@@ -450,7 +450,7 @@ watch(isViewsLoading, async () => {
 
 <style lang="scss">
 :deep(.nc-right-sidebar.ant-layout-sider-collapsed) {
-  @apply !w-0 !max-w-0 !min-w-0 overflow-x-hidden;
+  @apply !w-0 !max-w-0 !min-w-0 !overflow-x-hidden;
 }
 
 .nc-extensions-content-resizable-wrapper {
@@ -459,7 +459,7 @@ watch(isViewsLoading, async () => {
   }
 
   > .splitpanes__splitter {
-    @apply !w-0 relative overflow-visible z-40 -ml-1px;
+    @apply !w-0 relative overflow-visible z-40 -ml-[1px];
   }
 
   > .splitpanes__splitter:before {
@@ -494,7 +494,7 @@ watch(isViewsLoading, async () => {
 
 .rtl .nc-extensions-content-resizable-wrapper {
   > .splitpanes__splitter {
-    @apply -ml-0 -mr-1px;
+    @apply -ml-0 -mr-[1px];
   }
 
   > .splitpanes__splitter:before {

@@ -129,7 +129,7 @@ function usd(value: number) {
           <span
             v-for="(peer, i) of [lena, arjun]"
             :key="peer.name"
-            class="w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-semibold text-white ring-2 ring-[var(--nc-bg-default)]"
+            class="w-6 h-6 rounded-full flex items-center justify-center text-[11px] font-semibold text-white ring-2 ring-[var(--nc-bg-default)]"
             :style="{ backgroundColor: peer.color, zIndex: 2 - i }"
           >
             {{ initials(peer.name) }}

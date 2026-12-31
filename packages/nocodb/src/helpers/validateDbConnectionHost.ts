@@ -2,7 +2,7 @@ import dns from 'dns/promises';
 import { isIP } from 'net';
 import { URL } from 'url';
 import parseKnexConnection from 'knex/lib/knex-builder/internal/parse-connection';
-import { OperationSource } from 'nocodb-sdk';
+import { isLakebaseHost, OperationSource } from 'nocodb-sdk';
 import { NcError } from '~/helpers/catchError';
 import {
   internalDbHostBlockedMessage,
@@ -590,7 +590,13 @@ export async function validateNotOwnDb(config: unknown): Promise<void> {
   }
 }
 
-/** True when any host is one of NocoDB's own databases, by name or Neon endpoint id. */
+/** `ep-x-pooler.…`, `ep-x-ro.…` and `ep-x-ro-pooler.…` reach the same Lakebase endpoint as `ep-x.…`. */
+const lakebaseEndpointKey = (host: string) =>
+  isLakebaseHost(host)
+    ? host.replace(/^(ep-[a-z0-9-]+?)(?:-ro)?(?:-pooler)?\./, '$1.')
+    : undefined;
+
+/** True when any host is one of NocoDB's own databases, by name, Neon endpoint id or Lakebase endpoint. */
 export async function isOwnDbHost(hosts: unknown[]): Promise<boolean> {
   const userHosts = hosts
     .flatMap((h) => (typeof h === 'string' ? h.split(',') : []))
@@ -600,6 +606,7 @@ export async function isOwnDbHost(hosts: unknown[]): Promise<boolean> {
 
   const ownHosts = new Set<string>();
   const ownEndpoints = new Set<string>();
+  const ownLakebaseEndpoints = new Set<string>();
   for (const own of await getOwnDbConfigs()) {
     if (!own) continue;
     for (const entry of extractDbConnectionHosts(own).flatMap((h) =>
@@ -610,12 +617,19 @@ export async function isOwnDbHost(hosts: unknown[]): Promise<boolean> {
       ownHosts.add(host);
       const endpoint = neonEndpointId(host);
       if (endpoint) ownEndpoints.add(endpoint);
+      const lakebase = lakebaseEndpointKey(host);
+      if (lakebase) ownLakebaseEndpoints.add(lakebase);
     }
   }
 
   return userHosts.some((host) => {
     const endpoint = neonEndpointId(host);
-    return ownHosts.has(host) || (!!endpoint && ownEndpoints.has(endpoint));
+    const lakebase = lakebaseEndpointKey(host);
+    return (
+      ownHosts.has(host) ||
+      (!!endpoint && ownEndpoints.has(endpoint)) ||
+      (!!lakebase && ownLakebaseEndpoints.has(lakebase))
+    );
   });
 }
 
@@ -643,7 +657,7 @@ const SHARED_IP_HOST = /\.clickhouse\.cloud$/i;
 
 /**
  * Addresses NocoDB's own database hosts resolve to, for the connect-time check.
- * Neon and ClickHouse Cloud addresses are shared with other customers, so they
+ * Neon, ClickHouse Cloud and Lakebase addresses are shared with other customers, so they
  * are left out; the host name, endpoint and TLS server name checks cover those.
  * Throws when no host resolves and none has a known address, so the caller
  * keeps its last set.
@@ -660,7 +674,8 @@ export async function resolveOwnDbAddresses(): Promise<string[]> {
         !host ||
         host === 'localhost' ||
         neonEndpointId(host) ||
-        SHARED_IP_HOST.test(host)
+        SHARED_IP_HOST.test(host) ||
+        isLakebaseHost(host)
       ) {
         continue;
       }

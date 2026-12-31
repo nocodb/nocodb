@@ -149,6 +149,7 @@ export function useGlobalState(storageKey = 'nocodb-gui-v2'): State {
     errorReportingEnabled: false,
     auditEnabled: true,
     undoRedoEnabled: true,
+    realtimeEnabled: true,
     docsRealtimeEnabled: true,
     // Opt-in, so the default must be false — an older backend that doesn't send
     // the flag must not switch co-editing on.

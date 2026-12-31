@@ -45,7 +45,7 @@ const crumb = computed(() => {
         <template v-if="crumb">
           <button
             type="button"
-            class="nc-shell-crumb-parent flex-none bg-transparent border-0 p-0 font-inherit text-nc-content-gray-muted hover:text-nc-content-gray cursor-pointer truncate"
+            class="nc-shell-crumb-parent flex-none bg-transparent border-0 p-0 [font:inherit] text-nc-content-gray-muted hover:text-nc-content-gray cursor-pointer truncate"
             data-testid="nc-shell-crumb-parent"
             @click="shell?.goBack()"
           >
@@ -57,13 +57,13 @@ const crumb = computed(() => {
         <span v-else class="text-nc-content-gray-extreme truncate">{{ title }}</span>
       </div>
       <div v-if="!crumb && (description || docsHref)" class="mt-0.5 text-sm leading-5 text-nc-content-gray-muted">
-        <span v-if="description">{{ description }}</span>
+        <span v-if="description" class="me-1.5">{{ description }}</span>
         <a
           v-if="docsHref"
           :href="docsHref"
           target="_blank"
           rel="noopener noreferrer"
-          class="nc-shell-docs inline-flex items-center gap-1 ml-1.5 !no-underline hover:underline"
+          class="nc-shell-docs inline-flex items-center gap-1 !no-underline hover:underline"
         >
           {{ $t('title.docs') }}
           <GeneralIcon icon="ncExternalLink" class="!h-3.5 !w-3.5" />

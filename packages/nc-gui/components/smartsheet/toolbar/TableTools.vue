@@ -75,7 +75,7 @@ function openExtensions() {
       <NcMenu variant="small" class="!min-w-56" data-testid="nc-table-tools-menu">
         <template v-for="(group, index) in visibleGroups" :key="group.label">
           <NcDivider v-if="index > 0" />
-          <NcMenuItemLabel class="!text-[10px] tracking-wide">{{ group.label }}</NcMenuItemLabel>
+          <NcMenuItemLabel>{{ group.label }}</NcMenuItemLabel>
           <NcMenuItem
             v-for="item in group.items"
             :key="item.slug"
@@ -83,7 +83,7 @@ function openExtensions() {
             :data-testid="`nc-table-tools-menu-${item.slug}`"
             @click="openTool(item.slug)"
           >
-            <GeneralIcon :icon="item.icon" class="!h-4 !w-4" />
+            <GeneralIcon :icon="item.icon" />
             {{ item.title }}
           </NcMenuItem>
           <!-- Extensions closes the last (Developer) section. -->
@@ -93,7 +93,7 @@ function openExtensions() {
             data-testid="nc-table-tools-menu-extensions"
             @click="openExtensions"
           >
-            <GeneralIcon icon="ncPuzzleOutline" class="!h-4 !w-4 !stroke-transparent" />
+            <GeneralIcon icon="ncPuzzleOutline" class="!stroke-transparent" />
             {{ $t('general.extensions') }}
           </NcMenuItem>
         </template>

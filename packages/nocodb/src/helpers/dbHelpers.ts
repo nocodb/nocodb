@@ -35,6 +35,7 @@ import type { Filter, GridViewColumn } from '~/models';
 import { swaggerSanitizeSchemaName } from '~/helpers/stringHelpers';
 import { NcError } from '~/helpers/catchError';
 import { defaultLimitConfig } from '~/helpers/extractLimitAndOffset';
+import { isRealtimeEnabled } from '~/helpers/collabFlags';
 import {
   LIST_ARG_ALIASES,
   resolveListArgAlias,
@@ -365,7 +366,7 @@ export function isDataAuditEnabled() {
 // Collaborative (Yjs) realtime editing of docs is enabled by default; set
 // NC_DOCS_REALTIME=false to disable and fall back to debounced REST saves.
 export function isDocsRealtimeEnabled() {
-  return process.env.NC_DOCS_REALTIME !== 'false';
+  return isRealtimeEnabled() && process.env.NC_DOCS_REALTIME !== 'false';
 }
 
 // Re-exported so existing callers keep their import path; the definition lives

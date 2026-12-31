@@ -788,7 +788,8 @@
     "uploading": "Igotzen",
     "countAll": "Zenbatu guztiak",
     "config": "Konfigurazioa",
-    "dismiss": "Baztertu"
+    "dismiss": "Baztertu",
+    "reconnect": "Birkonektatu"
   },
   "objects": {
     "script": "Script",
@@ -1471,7 +1472,7 @@
     "quickImportNocoDB": "Inportatu NocoDB-tik",
     "quickImportCSV": "Import CSV",
     "quickImportExcel": "Import Excel",
-    "quickImportJSON": "Import Json",
+    "quickImportJSON": "Import JSON",
     "comingSoon": "Laster",
     "advancedSettings": "Ezarpen aurreratuak",
     "keyboardShortcut": "Teklatuko laster-markak",
@@ -2109,7 +2110,7 @@
     "editFieldDescription": "Editatu eremuaren deskribapena",
     "convertToNewLink": "Eguneratu eremua",
     "urlFormula": "URLa Ekuazioa",
-    "visibilityCondition": "Ikusgarritasun-baldintza",
+    "visibilityCondition": "Erakutsi baldintzak betetzen direnean soilik",
     "selectIcon": "bat ere ez",
     "selectAWebhook": "--webhook bat hautatu--",
     "selectAScript": "-- script bat hautatu --",
@@ -2350,8 +2351,8 @@
     "defaultNumberPercent": "Zenbaki lehenetsia (%)",
     "dateFormat": "Data-formatua",
     "timeFormat": "Ordu-formatua",
-    "singularLabel": "Etiketa singularra",
-    "pluralLabel": "Etiketa plurala",
+    "singularLabel": "Singularreko etiketa",
+    "pluralLabel": "Pluraleko etiketa",
     "selectDateField": "Aukeratu data eremua",
     "endDateField": "Amaiera data eremua",
     "optional": "(Hautazkoa)",
@@ -2511,7 +2512,7 @@
     "created": "Sortua",
     "addOption": "Gehitu aukera",
     "colorCodeOptions": "Kolore-kodeko aukerak",
-    "alphabetize": "Hurrenkatu alfabetikoki",
+    "alphabetize": "Ordenatu A-tik Z-ra",
     "interfaceColor": "Interfazearen Kolorea",
     "qrCodeValueTooLong": "Karaktere gehiegi QR kode batentzat",
     "barcodeValueTooLong": "Karaktere gehiegi barra-kode baterako",
@@ -2613,9 +2614,9 @@
     "limitOptions": "Aukerak mugatu",
     "limitOptionsSubtext": "Erabiltzaileek ikus ditzaketen aukerak mugatu aukeren bidez",
     "clearSelection": "Garbitu aukeraketa",
-    "displayAsProgress": "Erakutsi aurrerapen bezala",
+    "displayAsProgress": "Erakutsi progresio-barra gisa",
     "relationType": "Harremanetarako mota",
-    "separator": "Milaka eta hamartar bereizleak",
+    "separator": "Bereizleak",
     "separatorLocale": "Tokia",
     "separatorNonePeriod": "Ez eta puntua",
     "separatorNoneComma": "Ez eta koma",
@@ -2676,7 +2677,7 @@
     "enterJson": "Sartu JSON",
     "airtableBase": "Airtable basea",
     "useSameTimezoneForAllMembers": "Erabili ordu-zona bera kide guztientzat",
-    "displayTimezone": "Erakutsi ordu-zona",
+    "displayTimezone": "Erakutsi ordu-zonaren laburdura",
     "upgradePlan": "Eguneratu plana",
     "contactSales": "Jarri harremanetan salmentekin",
     "requestToContactSales": "Salmentekin harremanetan jartzeko eskaera",
@@ -2794,7 +2795,7 @@
     "andCountMore": "eta beste {count}",
     "addIntegration": "Gehitu integrazioa",
     "advancedLink": "Esteka aurreratua",
-    "allowAddingMultipleUsers": "Baimendu erabiltzaile bat baino gehiago gehitzea",
+    "allowAddingMultipleUsers": "Baimendu hainbat erabiltzaile",
     "addAiIntegration": "Gehitu AA integrazioa",
     "addValidation": "Gehitu balidazioa",
     "allActivity": "Jarduera guztia",
@@ -3011,7 +3012,10 @@
       "noChangesToField": "Ez dago aldaketarik {field} eremuan",
       "noRecentChangesToField": "Ez dago azkenaldiko aldaketarik {field} eremuan",
       "mayHaveOlderChanges": "Zaharragoak egon daitezke. {link}",
-      "showingRecentChanges": "Azkenaldiko aldaketak soilik erakusten dira. {link}"
+      "showingRecentChanges": "Azkenaldiko aldaketak soilik erakusten dira. {link}",
+      "viaMcpClient": "{client} bidez",
+      "viaMcpClientSelfReported": "MCP bidez; bezeroak {client} dela adierazi du",
+      "viaMcp": "MCP bidez"
     },
     "appIsReady": "{app} prest dago",
     "appBuilding": "Eraikitzen…",
@@ -3020,7 +3024,6 @@
     "appBuildFailed": "Eraikitzeak huts egin du",
     "appOpening": "Aplikazioa irekitzen…",
     "appNotPublishedYet": "Aplikazio hau ez dago oraindik erabilgarri. Itzuli argitaratzen denean.",
-    "appTheme": "Gaia",
     "appAssistant": "Aplikazio barruko txata",
     "appAssistantHint": "AA txat bat zure argitaratutako aplikazioaren barruan, erabiltzen dutenentzat.",
     "appAssistantEnable": "Gaitu txata",
@@ -3047,7 +3050,6 @@
     "appCustomDomain": "Domeinu pertsonalizatua",
     "appCustomDomainHint": "Zerbitzatu aplikazio hau zure domeinuan, adibidez app.example.com. Lehenetsitako helbideak funtzionatzen jarraitzen du.",
     "appLiveAt": "Martxan hemen",
-    "appliesInstantly": "Une berean aplikatzen da",
     "appViewingAs": "Honela ikusten",
     "appVersionsEmptyHint": "Argitaratu aplikazio hau bere lehen bertsioa sortzeko.",
     "appVersionsHint": "Aplikazio honen argitaratutako bertsio bakoitza. Berrezarri nahi duzunean.",
@@ -3712,7 +3714,7 @@
     "interfacePrintPage": "Inprimatu orri hau",
     "linkValueDelimiter": "Bereizlea",
     "jumpToSelected": "Salto egin hautatutakora",
-    "largeNumberAbbreviation": "Zenbaki handien laburdura",
+    "largeNumberAbbreviation": "Laburdura",
     "licenseLoadFailed": "Ezin izan dugu lizentzia hau kargatu. Egiaztatu konexioa eta saiatu berriro.",
     "inviteAs": "Honela batzen dira",
     "invoiceUpdate": "Fakturaren aldaketa",
@@ -3843,7 +3845,7 @@
     "newInterface": "Interface berria",
     "newPage": "Orri berria",
     "nLevels": "{n} maila",
-    "nameYourInterface": "Jarri izena zure aplikazioari",
+    "nameYourInterface": "Eman izena eta itxura zure aplikazioari",
     "nMore": "+{count} gehiago",
     "notifyMeOnlyForMentions": "Jakinarazi {'@'} aipamenak soilik",
     "notifyMeAboutAllComments": "Jakinarazi iruzkin guztiak",
@@ -3913,26 +3915,19 @@
     "onboarding": {
       "placeholder": "adib. CRM bat nire agentziaren aukerak, negozioak eta kontaktuak jarraitzeko",
       "creating": "Sortzen…",
-      "buildingTitle": "Zure proiektua eraikitzen…",
-      "readySubtitle": "Taulak, ikuspegiak eta funtzionatzen duen aplikazio bat.",
       "readyOpen": "Ireki zure proiektua",
       "readyOpenApp": "Ireki zure aplikazioa",
       "buildFailed": "Ezin izan da zure proiektua eraikitzen amaitu.",
       "openBaseToChat": "Ireki zure proiektua hizketan jarraitzeko",
       "placeholderWebsite": "adib. Nire okindegirako orri bat, menuarekin eta eskaera-inprimakiarekin",
-      "readySubtitleWebsite": "Orriak, edukia eta partekatzeko prest dagoen gune bat.",
       "readyOpenWebsite": "Ireki zure webgunea",
       "placeholderTable": "adib. Hiru biltegitako izakinak, hornitzaileekin eta berriz eskatzeko mailekin",
-      "readySubtitleTable": "Taulak, eremuak eta ikuspegiak, erabiltzeko prest.",
       "readyOpenTable": "Ireki zure datuak",
       "placeholderForm": "adib. Nire tailerrerako izena emateko inprimakia: izena, e-posta, saioa, elikadura-beharrak",
-      "readySubtitleForm": "Partekatzeko prest dagoen inprimaki bat eta erantzunetarako taula bat.",
       "readyOpenForm": "Ireki zure inprimakia",
       "placeholderInterfaces": "adib. Kontratazio-prozesu bat, lanpostu irekien aginte-panelarekin eta hautagai bakoitzarentzat orri batekin",
-      "readySubtitleInterfaces": "Taulak, ikuspegiak eta interfazeak, erabiltzeko prest.",
-      "readyOpenInterfaces": "Ireki zure interfazeak",
+      "readyOpenInterfaces": "Ireki zure aginte-panela",
       "placeholderWorkflow": "adib. Negozio bat 14 egunez geldi dagoenean, abisatu arduradunari Slack bidez",
-      "readySubtitleWorkflow": "Martxan dagoen automatizazio bat eta darabiltzan taulak.",
       "readyOpenWorkflow": "Ireki zure lan-fluxua",
       "homeHeadline": "Zer eraiki nahi duzu",
       "homeHeadlineAccent": "gaur?",
@@ -3950,8 +3945,7 @@
       "starterEvents": "Ekitaldien antolatzailea",
       "starterEventsPrompt": "Sortu ekitaldiak antolatzeko datu-base bat ekitaldiekin, partaideekin, lekuekin eta egutegi-bista batekin.",
       "starterEventsDesc": "Ekitaldiak, partaideak eta lekuak egutegi-bista batekin",
-      "readyTitle": "Zure {name} prest dago",
-      "skip": "Joan zuzenean zure proiektura",
+      "readyTitle": "{name} prest dago.",
       "subtitleWebsite": "Azaldu zure gunea eta guk orriak eta atzean duten edukia sortuko ditugu.",
       "subtitleTable": "Azaldu zure datuak eta guk taulak, eremuak eta bistak prestatuko ditugu.",
       "subtitleForm": "Azaldu zure inprimakia eta guk eremuak eta atzean duen taula sortuko ditugu.",
@@ -3990,28 +3984,13 @@
       "tabDatabase": "Datu-basea",
       "tabWebsite": "Webgunea",
       "tabWorkflow": "Lan-fluxuak",
-      "stepTemplate": "Hasi {name} txantiloitik",
-      "stepTailor": "Egokitu zure eskaerara",
-      "stepSchema": "Diseinatu datu-eredua",
-      "stepTables": "Sortu taulak",
-      "stepFields": "Gehitu eremuak",
-      "stepViews": "Konfiguratu bistak",
-      "stepInterfaces": "Antolatu interfazeak",
-      "stepApp": "Muntatu aplikazioa",
-      "countTables": "Taula {count} | {count} taula",
-      "countFields": "Eremu {count} | {count} eremu",
-      "countViews": "Bista {count} | {count} bista",
       "groupBuildSuite": "Eraikuntza-multzoa",
       "groupAgents": "Agenteak",
-      "stepRecords": "Gehitu adibide-erregistroak",
       "countRecords": "Erregistro {count} | {count} erregistro",
       "titleAgent": "Zer egin behar du zure agenteak?",
       "subtitleAgent": "Deskribatu lana eta guk konfiguratuko ditugu agentea, haren abiarazleak eta lantzen dituen taulak.",
       "placeholderAgent": "adib. sarrerako aukerak sailkatzen eta lehen bilerak antolatzen dituen agente bat",
-      "readySubtitleAgent": "Haren argibideak, sarbideak eta hasierako prompt-ak prest daude. Ireki ezazu probatzeko.",
       "readyOpenAgent": "Ireki zure agentea",
-      "stepAgent": "Konfiguratu agentea",
-      "stepPlanAgent": "Planifikatu agentea",
       "starterAgentDigest": "Asteko akordioen laburpena",
       "starterAgentDigestDesc": "Astelehenero laburbiltzen du astea",
       "starterAgentDigestPrompt": "Astelehenero, laburbildu aurreko asteko akordio berriak eta markatu isildu direnak",
@@ -4071,7 +4050,7 @@
     "people": "Jendea",
     "planAndUsage": "Plana eta erabilera",
     "pickDateFormat": "Aukeratu formatu bat. Adibideak gaurko data erabiltzen du",
-    "progressBarShape": "Aurrerapen-barraren forma",
+    "progressBarShape": "Forma",
     "progressShapeBar": "Barra",
     "progressShapeCircle": "Zirkulua",
     "planChange": "Plan-aldaketa",
@@ -4683,7 +4662,9 @@
         "cancelled": "Gelditua",
         "stoppedAppSuspended": "Gelditua — aplikazioa etenda",
         "stoppedWorkspaceSuspended": "Gelditua — lan-eremua etenda",
-        "skipped": "Saltatuta"
+        "skipped": "Saltatuta",
+        "notRun": "Ez da exekutatu",
+        "notRunRecords": "Ez da exekutatu ({count} erregistro)"
       },
       "reason": "Arrazoia",
       "stepResult": {
@@ -4745,7 +4726,24 @@
         "loopExit": "Amaitutakoan",
         "loopBodyHint": "Behin exekutatzen da elementu bakoitzeko",
         "loopExitHint": "Behin exekutatzen da, elementu guztiak amaitu ondoren",
-        "itemOf": "{total} elementutik {current}.a"
+        "itemOf": "{total} elementutik {current}.a",
+        "workflowCompleted": {
+          "completed": "{workflow} ondo ateratzen denean",
+          "error": "{workflow} huts egiten duenean",
+          "cancelled": "{workflow} bertan behera uzten denean",
+          "several": "{workflow} amaitzen denean"
+        },
+        "replyWith": "Erantzun {status}",
+        "waitsForReply": "Gehienez {seconds} segundo itxaroten du erantzuna jasotzeko",
+        "repeatTimes": "Errepikatu {count} aldiz | Errepikatu {count} aldiz",
+        "repeatFrom": "Errepikatu {source} aldiz",
+        "loopBodyCount": "Aldi bakoitzean",
+        "loopBodyCountHint": "Begiztaren itzuli bakoitzean behin exekutatzen da",
+        "loopExitCountHint": "Behin exekutatzen da, azken itzuliaren ondoren",
+        "routerBranches": "{n} adar | {n} adar",
+        "routerBranchWhen": "{condition} denean exekutatzen da, aurreko adarren bat bat etorri ez bada",
+        "routerBranchWhenConditions": "Bere baldintzak betetzen direnean exekutatzen da, aurreko adarren bat bat etorri ez bada",
+        "routerOtherwiseWhen": "Adarrik bat ez datorrenean exekutatzen da"
       },
       "stepStatus": {
         "testedSuccessfully": "Ondo probatu da",
@@ -4900,7 +4898,51 @@
         "noRating": "Baloraziorik ez",
         "stars": "izar {count} | {count} izar"
       },
-      "respondNeedsWaitingWebhook": "Abiarazlea «Beste lan-fluxu batek deitzean» edo «Webhook bat jasotzean» denean soilik erantzuten du, «Itxaron erantzuna» aktibatuta dagoela."
+      "respondNeedsWaitingWebhook": "Abiarazlea «Beste lan-fluxu batek deitzean» edo «Webhook bat jasotzean» denean soilik erantzuten du, «Itxaron erantzuna» aktibatuta dagoela.",
+      "skipReason": {
+        "selfTriggered": "Lan-fluxu honen beraren aldaketak abiarazi du, beraz ez da berriro exekutatu.",
+        "chainDepthExceeded": "{limit} kate-mugara iritsi da: elkar abiarazten duten lan-fluxuak eta agenteak {limit} urratsen ondoren gelditzen dira."
+      },
+      "runByUser": "Exekutatzailea: {user}",
+      "workflowCompleted": {
+        "workflow": "Lan-fluxua",
+        "selectWorkflow": "Hautatu lan-fluxu bat",
+        "turnedOff": "Itzalita",
+        "whenItsRun": "Exekutatzen denean",
+        "succeeds": "Ondo ateratzen da",
+        "fails": "Huts egiten du",
+        "cancelled": "Bertan behera uzten da",
+        "inputsHint": "Hautatu {workflow} lan-fluxuaren urratsetako balioak lan-fluxu honetan erabiltzeko. Begizta barruko urratsak ez dira zerrendatzen: elementu bakoitzeko emaitza bana dute.",
+        "noTestedSteps": "Probatu {workflow} lan-fluxuaren urratsak haien balioak hemen hautatzeko.",
+        "inputPlaceholder": "Hautatu balio bat beste lan-fluxutik",
+        "stepMissing": "{workflow} lan-fluxuak ez dauka jada «{step}» izeneko urratsik; beraz, sarrera hau hutsik geratuko da. Hautatu balioa berriro.",
+        "stepInLoop": "«{step}» begizta barruan exekutatzen da {workflow} lan-fluxuan; beraz, ez dauka balio bakar bat pasatzeko. Hautatu begiztatik kanpoko urrats bat.",
+        "issuesOnCard": "Sarrera batek existitzen ez den urrats bat irakurtzen du",
+        "inLoopOnCard": "Sarrera batek begizta barruko urrats bat irakurtzen du",
+        "watchedMissing": "Zaintzen duen lan-fluxua ez dago jada base honetan. Hautatu beste bat.",
+        "watchedMissingOnCard": "Zaintzen duen lan-fluxua desagertu da",
+        "duplicateName": "Beste sarrera batek izen hori du jada",
+        "nameRequired": "Eman izen bat sarrera honi",
+        "publishInLoop": "{steps} irakurtzen du, eta bertsio honetan begizta barruan exekutatzen da; beraz, sarrera hori hutsik geratuko da.",
+        "publishTitle": "Beste lan-fluxu batzuk honen ondoren exekutatzen dira",
+        "publishNote": "Beheko lan-fluxua hau amaitzean hasten da. Argitaratzeak jasotzen duena aldatzen du. | Beheko lan-fluxuak hau amaitzean hasten dira. Argitaratzeak jasotzen dutena aldatzen du.",
+        "publishBreaks": "{steps} irakurtzen du, eta bertsio honek ez dauka; beraz, sarrera hori hutsik geratuko da."
+      },
+      "router": {
+        "branches": "Adarrak",
+        "firstMatchHint": "Adarrak goitik behera egiaztatzen dira. Baldintzak betetzen dituen lehena exekutatzen da.",
+        "untitledBranch": "{n}. adarra",
+        "branchName": "Adarraren izena",
+        "branchActions": "Adarraren ekintzak",
+        "addBranch": "Gehitu adarra",
+        "moveUp": "Eraman gora",
+        "moveDown": "Eraman behera",
+        "deleteBranch": "Ezabatu adarra",
+        "deleteBranchTitle": "{title} ezabatu?",
+        "deleteBranchBody": "Adar honetako {n} urratsa ere ezabatzen da. | Adar honetako {n} urrats ere ezabatzen dira.",
+        "otherwise": "Bestela",
+        "otherwiseHint": "Adarrik bat ez datorrenean exekutatzen da. Utzi hutsik hor gelditzeko."
+      }
     },
     "xAxis": "X ardatza",
     "yAxisLeft": "Y ardatza (ezkerra)",
@@ -5226,6 +5268,10 @@
           "headline": "Zer egin behar du zure hurrengo agenteak?",
           "subtitle": "Deskribatu agente berri bat, edo eskatu dagoeneko duzun bat aldatzeko.",
           "placeholder": "adib. Eskaera bat bere zenbakiaren bidez bilatzen eta haren egoera azaltzen duen laguntza-agente bat"
+        },
+        "apps": {
+          "headline": "Zer eraiki nahi duzu?",
+          "subtitle": "Deskribatu zure aplikazioa. NocoAI-k proiektu honen datuen gainean eraikitzen du."
         }
       },
       "addFile": "Gehitu fitxategi bat",
@@ -5259,7 +5305,33 @@
       "noChats": "Oraindik ez dago txatik",
       "noChatsMatch": "Ez dago zure bilaketarekin bat datorren txatik",
       "agentsPickToChat": "Hautatu ezkerreko agente bat harekin txateatzeko.",
-      "noWorkflowsOrScripts": "Oraindik ez dago lan-fluxurik edo script-ik."
+      "noWorkflowsOrScripts": "Oraindik ez dago lan-fluxurik edo script-ik.",
+      "appExamples": {
+        "portal": "Bezeroen ataria, non bezero bakoitzak bere eskaerak ikusten dituen",
+        "dashboard": "Salmenten aginte-panela, hilabete honetako tratuak faseka",
+        "intake": "Eskaera-inprimakia, taldeak iristen dena sailkatzeko taula batekin",
+        "tracker": "Izakinen jarraipena, agortzen ari diren produktuak nabarmentzen dituena",
+        "approvals": "Gastuen onarpen-fluxua, berrikusle batekin eta iruzkin batekin"
+      },
+      "appIdeasTitle": "Hasi ideia batetik",
+      "appIdeas": {
+        "portal": {
+          "title": "Bezeroen ataria",
+          "desc": "Bezeroek beren erregistroak soilik ikusten dituzte"
+        },
+        "dashboard": {
+          "title": "Salmenten aginte-panela",
+          "desc": "Tratuak eta funtsezko zenbakiak begirada batean"
+        },
+        "intake": {
+          "title": "Eskaeren taula",
+          "desc": "Bildu eskaerak eta sailkatu"
+        },
+        "tracker": {
+          "title": "Izakinen jarraipena",
+          "desc": "Izakinen mailak, gutxi diren produktuak nabarmenduta"
+        }
+      }
     },
     "showMoreConnections": "Erakutsi beste {count} konexio",
     "chooseSignInProvider": "Aukeratu hornitzaile bat jarraitzeko",
@@ -5469,7 +5541,8 @@
       "mobileHandoffUnverifiedReturn": "Gailu honetako edozein aplikaziok erregistra ditzake nocodb:// estekak. Onartu soilik saio-hasiera hau zeuk hasi baduzu {product} aplikaziotik.",
       "continuingWithGoogle": "Google-rekin jarraitzen…",
       "continuingWithApple": "Apple-rekin jarraitzen…",
-      "useAnotherMethod": "Erabili beste metodo bat"
+      "useAnotherMethod": "Erabili beste metodo bat",
+      "signingOut": "Saioa ixten…"
     },
     "useAVault": "Erabili kutxa gotor bat",
     "useAPlainValue": "Idatzi balioa zuzenean",
@@ -5657,17 +5730,42 @@
       "unpublishedChanges": "Argitaratu gabeko aldaketak",
       "recordCount": "Erregistro {count} | {count} erregistro",
       "appName": "Aplikazioaren izena",
-      "movedTitle": "Aplikazioak hemen daude orain",
-      "movedBody": "AA aplikazioek eta aplikazio klasikoek (lehen Interfaces) toki bera partekatzen dute orain. Zure interfaze zaharrak ere hona ekarri dira.",
-      "movedBodyClassicOnly": "Interfaces orain aplikazio klasikoak dira eta Apps atalean daude. Zure interfaze zaharrak ere hona ekarri dira.",
-      "openApps": "Ireki Apps",
+      "movedTitle": "Interfazeak orain Classic Apps dira",
+      "movedBody": "Zure lehendik dauden interfazeak hemen daude, Classic Apps atalean. Apps atalean NocoAI-k aplikazio bat sortzen du prompt batetik.",
+      "movedBodyClassicOnly": "Zure lehendik dauden interfazeak hemen daude, Classic Apps atalean.",
+      "openApps": "Ireki Classic Apps",
       "wizardConnectSubtitle": "Aukeratu aplikazio honek irakurriko eta idatziko duen taula.",
       "dismiss": "Baztertu",
-      "viewAllApps": "Ikusi {count} aplikazioa | Ikusi {count} aplikazio guztiak",
       "noAppsYet": "Oraindik ez dago aplikaziorik",
       "noAppsYetSubtitle": "Eraiki aplikazio bat zure proiektuetako batean, zure taldearentzat, bezeroentzat edo bazkideentzat.",
-      "noAppsShared": "Oraindik ez dizute aplikaziorik partekatu",
-      "noAppsSharedSubtitle": "Sarbidea ematen dizuten aplikazioak hemen agertuko dira."
+      "classicHomeEmptyTitle": "Sortu zure lehen aplikazio klasikoa {base} oinarrian",
+      "classicHomeEmptySubtitle": "Bihurtu zure ikuspegiak zure taldeak erabil dezakeen jarraipen, harrera-inprimaki edo aginte-panel.",
+      "classicHomeAiTitle": "Zer behar du zure taldeak?",
+      "classicHomeAiSubtitle": "Deskribatu jarraipen bat, inprimaki bat edo aginte-panel bat. NocoAI-k orriak {base} ikuspegietatik antolatzen ditu, eta guztiak edita ditzakezu.",
+      "classicExamples": {
+        "deals": "Irekita dauden tratuen aginte-panela faseka, berriak erregistratzeko inprimaki batekin",
+        "requests": "Eskaeren jarraipena, harrera-inprimakiarekin eta egoeraren araberako taularekin",
+        "expenses": "Gastuak banan-banan berrikusi eta onartzeko orri bat",
+        "tasks": "Aste honetako zereginen eta bakoitzaren arduradunaren ikuspegi orokorra",
+        "hiring": "Hautagaientzako eskaera-inprimakia eta bakoitzaren fasea duen taula"
+      },
+      "classicHomeOrBuild": "Nahiago duzu zeuk konfiguratu?",
+      "layoutNoDateField": "{table} taulak ez du hautatzeko data-eremurik, beraz erregistroak sortu ziren unearen arabera kokatzen dira. Gehitu Data eremu bat hasiera- eta amaiera-datak hautatzeko.",
+      "layoutNoDateFieldAtAll": "{table} taulak ez du data-eremurik, beraz orri honek ezin ditu erregistroak oraindik kokatu. Gehitu Data eremu bat eta gero hautatu orrian.",
+      "layoutNoStackField": "{table} taulak ez du hautapen bakarreko eremurik pilatzeko. Gehitu bat erregistroak zutabeka taldekatzeko.",
+      "layoutNeedsTable": "Diseinu honek erregistroak erakusten ditu, eta oinarri honek ez du taularik oraindik. Gehitu taula bat, edo hautatu daturik behar ez duen diseinu bat.",
+      "noTablesHint": "Oinarri honek ez du taularik oraindik. Erregistroak erakusten dituzten diseinuek bat behar dute, beraz gehitu lehenik taula bat edo jarraitu daturik behar ez duen diseinu batekin.",
+      "previewByWeek": "{page} asteka",
+      "previewFileCount": "Fitxategi {count} | {count} fitxategi",
+      "previewSample": "Lehen erregistro {count} | Lehen {count} erregistro",
+      "classicHomeSampleApp": "Taldearen eskaerak",
+      "sidebarStyle": "Alboko barraren estiloa",
+      "allIcons": "Ikono guztiak",
+      "layoutSubtitle": "Hautatu lehen orriak zure erregistroak nola erakusten dituen. Geroago orri gehiago gehi ditzakezu.",
+      "nextStep": "Hurrengoa: {step}",
+      "noIconsMatch": "Ez dago “{query}” bilaketarekin bat datorren ikonorik",
+      "pageConnectSubtitle": "Hautatu orri honek irakurriko eta idatziko duen taula.",
+      "pageLayoutSubtitle": "Hautatu orri honek zure erregistroak nola erakusten dituen."
     },
     "createANewTeam": "Sortu talde berri bat",
     "factoryMachineApt": "Sistema (apt)",
@@ -5966,8 +6064,6 @@
     "workflowChangeRunAs": "Aldatu nor bezala exekutatu",
     "workflowServiceAccount": "Zerbitzu-kontua",
     "wsEmpty": {
-      "title": "Hasi zure lehen proiektua",
-      "subtitle": "Proiektu batek zure datuak eta haien gainean eraikitako aplikazioak gordetzen ditu.",
       "sharedTitle": "Oraindik ez dute ezer partekatu zurekin",
       "sharedSubtitle": "Gonbidatzen zaituzten proiektuak eta aplikazioak hemen agertuko dira."
     },
@@ -7240,7 +7336,11 @@
       "localDev": "Garapen lokala",
       "localDevHint": "Exekutatu aplikazioa zure makinan, NocoDB zerbitzuko bere datu, ekintza eta integrazioekin.",
       "createDevToken": "Sortu garapen-tokena",
-      "devTokenHint": "Jarri hau biltegiko .env.local fitxategian (git-ek ez dio jaramonik egiten) eta exekutatu gero pnpm install eta pnpm dev:nocodb. Claude Code eta Cursor tresnek token bera hartzen dute .mcp.json bidez, beraz zure kode-agenteak ekintzak, konexioak eta taldeak eska diezazkioke NocoDB zerbitzuari. Tokena behin bakarrik erakusten da eta 30 egunean iraungitzen da."
+      "devTokenHint": "Jarri hau biltegiko .env.local fitxategian (git-ek ez dio jaramonik egiten) eta exekutatu gero pnpm install eta pnpm dev:nocodb. Claude Code eta Cursor tresnek token bera hartzen dute .mcp.json bidez, beraz zure kode-agenteak ekintzak, konexioak eta taldeak eska diezazkioke NocoDB zerbitzuari. Tokena behin bakarrik erakusten da eta 30 egunean iraungitzen da.",
+      "topbarSynced": "{repo} biltegiarekin sinkronizatuta",
+      "topbarPending": "{repo} biltegian aplikatzeko zain dauden commit-ak daude",
+      "startConnect": "Konektatu GitHub biltegi bat",
+      "startHint": "Nahiago duzu zeure editorea?"
     },
     "richTextEditorMode": "Editore modua",
     "saveMine": "Gorde nirea",
@@ -7382,6 +7482,250 @@
       "noStartDate": "Hasiera-datarik ez",
       "noEndDate": "Amaiera-datarik ez",
       "noDates": "Datarik ez"
+    },
+    "fieldEditor": {
+      "saveField": "Gorde eremua",
+      "savingField": "Eremua gordetzen",
+      "emptyValuesAllowed": "Balio hutsak onartzen dira",
+      "selectAField": "Hautatu eremu bat",
+      "selectAFormat": "Hautatu formatu bat",
+      "locale": "Eskualdeko ezarpenak",
+      "currency": "Moneta",
+      "notifyWhenAdded": "Jakinarazi erabiltzaileei gehitzen direnean",
+      "notifyWhenAddedHelper": "Oinarrirako sarbidea duten erabiltzaileei mezua bidaltzen die",
+      "editor": "Editorea",
+      "plainTextHelper": "Lerro anitzeko testua formaturik gabe",
+      "richTextHelper": "Lodia, zerrendak, estekak eta izenburuak, Markdown gisa gordeta",
+      "generateWithAi": "Sortu adimen artifizialarekin",
+      "aiNeedsPlainText": "Aldatu editorea Testu soilera adimen artifizialarekin sortzeko",
+      "noIcon": "Ikonorik ez",
+      "buttonStyleSolid": "Betea",
+      "buttonStyleLight": "Argia",
+      "buttonStyleText": "Testua",
+      "rollupField": "Rollup eremua",
+      "lookupField": "Lookup eremua",
+      "filterRecords": "Iragazi erregistroak",
+      "limitRecords": "Mugatu erregistroak",
+      "evaluateRecursivelyHelper": "Bere buruari erreferentzia egiten dioten “asko ditu” esteketarako",
+      "selectAFunction": "Hautatu funtzio bat",
+      "manyToMany": "Askotik askora",
+      "oneToMany": "Batetik askora",
+      "manyToOne": "Askotik batera",
+      "oneToOne": "Batetik batera",
+      "hasMany": "Asko ditu",
+      "linkedTable": "Lotutako taula",
+      "selectATable": "Hautatu taula bat",
+      "selectAView": "Hautatu ikuspegi bat",
+      "limitChoicesToView": "Mugatu aukerak ikuspegi bakar batera",
+      "limitChoicesByFilter": "Mugatu aukerak iragazki batekin",
+      "fieldTypeLocked": "{type} eremuek ezin dute mota aldatu sortu ondoren. Horren ordez, gehitu eremu berri bat.",
+      "kanbanFieldTypeLocked": "Eremu honek Kanban ikuspegia taldekatzen du eta ezin da hemen aldatu.",
+      "logicalOpSetOnSecondRule": "Ezarri “eta/edo” bigarren arauan. Arau guztiei aplikatzen zaie.",
+      "completeRuleFirst": "Amaitu lehenik uneko araua.",
+      "linkSetupLocked": "Esteka sortu ondoren ezin da aldatu. Horren ordez, gehitu esteka-eremu berri bat.",
+      "updateField": "Eguneratu eremua",
+      "updatingField": "Eremua eguneratzen",
+      "timeZone": "Ordu-zona",
+      "viewersLocalTime": "Ikusle bakoitzaren tokiko ordua",
+      "smartTextHelper": "Irudi eta taulak dituen bloke-editorea, bilatzeko eta iragazteko modukoa",
+      "smartText": "Testu adimenduna",
+      "trackedFields": "Jarraipena egiten zaien eremuak",
+      "trackedFieldsHelper": "Utzi hutsik editagarria den eremu bakoitzaren jarraipena egiteko",
+      "sortRecords": "Ordenatu erregistroak",
+      "useDifferentDisplayField": "Erabili beste bistaratze-eremu bat",
+      "systemFieldTypeLocked": "Sistemaren eremuen mota ezin da aldatu.",
+      "systemFieldLocked": "Sistemaren eremuak ezin dira aldatu.",
+      "validEmailHelp": "name{'@'}example.com bezalako helbidea: {'@'} bakarra, eta ondoren puntua duen domeinua. Balio bat gehitzen edo editatzen den bakoitzean egiaztatzen da; jada gordetako balioak ez dira berriro egiaztatzen.",
+      "validUrlHelp": "example.com edo https://example.com bezalako web-helbidea. http, https, ftp, file, tel eta mailto estekak onartzen dira. Balio bat gehitzen edo editatzen den bakoitzean egiaztatzen da; jada gordetako balioak ez dira berriro egiaztatzen.",
+      "validPhoneHelp": "Edozein herrialdetako mugikor-zenbakia. Zuriuneak, marratxoak, puntuak eta parentesiak ez dira kontuan hartzen. Balio bat gehitzen edo editatzen den bakoitzean egiaztatzen da; jada gordetako balioak ez dira berriro egiaztatzen."
+    },
+    "appNoAiTitle": "Aplikazioak NocoAI-rekin eraikitzen dira",
+    "appNoAiBody": "NocoAI ez dago hemen konfiguratuta, beraz aplikazio hau ezin da oraindik eraiki. Hala ere, zure ikuspegietatik aplikazio klasiko bat sor dezakezu.",
+    "appNoAiPlanBody": "NocoAI txata ez dago zure egungo planean. Egin bertsio-berritzea aplikazio hau eraikitzeko, edo sortu aplikazio klasiko bat zure ikuspegietatik.",
+    "appNoAiClassic": "Sortu aplikazio klasikoa",
+    "allAppSettings": "Aplikazioaren ezarpen guztiak",
+    "editAppUrl": "Editatu aplikazioaren URL helbidea",
+    "buildStepsLookedAt": "Pantaila {count} aztertu da mahaigainean eta telefonoan | {count} pantaila aztertu dira mahaigainean eta telefonoan",
+    "appFirstLook": "Lehen begirada, eraikitzailearen beraren azterketatik. Zuzeneko aurrebista eraikuntza amaitzean irekitzen da.",
+    "appFirstBuildHint": "Lehen eraikuntzak 10 eta 15 minutu artean hartu ohi ditu.",
+    "railClassicApps": "Aplikazio klasikoak",
+    "holidayDecorations": "Jaietako apaingarriak",
+    "hideHolidayDecorations": "Ezkutatu jaietako apaingarriak",
+    "showHolidayDecorations": "Erakutsi jaietako apaingarriak",
+    "firstRun": {
+      "start": "Goazen",
+      "askAi": "Zein adimen artifizialekin lan egiten duzu?",
+      "noAi": "Oraindik bat ere ez",
+      "askRole": "Ulertuta. Zer-nolako lana egiten duzu?",
+      "askRoleNoAi": "Ez dago arazorik. Zer-nolako lana egiten duzu?",
+      "askGoal": "Zer egingo dugu lehenengo?",
+      "listening": "Entzuten ari naiz.",
+      "confirmGoal": "Sortu dezadan?",
+      "building": "Horretan nabil.",
+      "goHome": "Joan hasierara",
+      "copyFailed": "Horrek ez du funtzionatu.",
+      "copyFailedHint": "Ezin izan dugu {name} konfiguratu. Saiatu berriro edo hasi hutsetik eta gehitu zure taulak.",
+      "ready": "Zure proiektua prest dago.",
+      "speak": "Hitz egin",
+      "build": "Sortu nire proiektua",
+      "orStartWith": "Edo hasi hauetako batekin",
+      "goalPlaceholder": "Esan ezazu edo idatzi hemen",
+      "goalPlaceholderNoMic": "Idatzi hemen",
+      "connect": "Konektatu {name}",
+      "roles": {
+        "sales": "Salmentak",
+        "marketing": "Marketina",
+        "ops": "Eragiketak",
+        "eng": "Ingeniaritza",
+        "exec": "Zuzendaritza",
+        "support": "Bezeroarentzako arreta",
+        "finance": "Finantzak",
+        "people": "Pertsonak eta GGBB",
+        "other": "Beste zerbait"
+      },
+      "starters": {
+        "crm": {
+          "name": "CRM",
+          "goal": "Jarraitu akordio bakoitza lehen deitik sinaduraraino"
+        },
+        "orders": {
+          "name": "Eskaerak eta fakturak",
+          "goal": "Jarraitu eskaera bakoitza entregatu eta ordaindu arte"
+        },
+        "competitors": {
+          "name": "Lehiakideen jarraipena",
+          "goal": "Konparatu lehiakideak prezioaren eta ezaugarrien arabera"
+        },
+        "content": {
+          "name": "Edukien egutegia",
+          "goal": "Planifikatu zer argitaratzen dugun, non eta noiz"
+        },
+        "events": {
+          "name": "Ekitaldiaren plana",
+          "goal": "Antolatu ekitaldi bat garaiz eta aurrekontuaren barruan"
+        },
+        "inventory": {
+          "name": "Inbentarioa",
+          "goal": "Jakin zer dagoen izakinetan eta zer eskatu behar den"
+        },
+        "assets": {
+          "name": "Aktiboen erregistroa",
+          "goal": "Jakin nork duen tresna bakoitza"
+        },
+        "bugs": {
+          "name": "Akatsen jarraipena",
+          "goal": "Erregistratu akatsak eta ikusi nork zer konpontzen duen"
+        },
+        "feedback": {
+          "name": "Bezeroen iritziak",
+          "goal": "Bildu iritziak eta ikusi zer errepikatzen den gehien"
+        },
+        "projects": {
+          "name": "Proiektuen jarraipena",
+          "goal": "Ikusi proiektu, arduradun eta epe bakoitza"
+        },
+        "goals": {
+          "name": "Enpresaren helburuak",
+          "goal": "Ezarri helburuak eta berrikusi aurrerapena astero"
+        },
+        "resources": {
+          "name": "Baliabideen plana",
+          "goal": "Ikusi nor dagoen libre eta nor gainkargatuta"
+        },
+        "expenses": {
+          "name": "Gastuak",
+          "goal": "Jarraitu zenbat gastatzen dugun eta nork onartu duen"
+        },
+        "compliance": {
+          "name": "Araudia betetzea",
+          "goal": "Eduki auditoretza eta epe guztiak leku bakarrean"
+        },
+        "hiring": {
+          "name": "Kontratazioa",
+          "goal": "Eraman hautagaiak eskaeratik kontrataziora"
+        },
+        "newhires": {
+          "name": "Langile berrien kontrol-zerrenda",
+          "goal": "Lagundu langile berriei lehen hilabetean egokitzen"
+        },
+        "directory": {
+          "name": "Langileen direktorioa",
+          "goal": "Aurkitu edonoren taldea, rola eta harremanetarako datuak"
+        }
+      },
+      "cards": {
+        "month": "urt",
+        "sales": {
+          "status": "Proposamena bidalita",
+          "event": "Demoa Acme-rekin",
+          "metric": "Aukera irekiak",
+          "value": "$48,200",
+          "chart": "Salmenta-kanalizazioa"
+        },
+        "marketing": {
+          "record": "Udaberriko aurkezpena",
+          "status": "Berrikuspenean",
+          "event": "Buletina bidaltzen da",
+          "metric": "Izen-emate berriak",
+          "value": "1,284",
+          "chart": "Kanpainak"
+        },
+        "ops": {
+          "record": "Mahai-lanpara, beltza",
+          "status": "Izakin gutxi",
+          "event": "Bidalketa iristen da",
+          "metric": "Izakinetako unitateak",
+          "value": "3,410",
+          "chart": "Izakinak"
+        },
+        "eng": {
+          "record": "Saioa hastea huts egiten du Safarin",
+          "status": "Abian",
+          "event": "2.4 bertsioa kaleratuko da",
+          "metric": "Akats irekiak",
+          "value": "17",
+          "chart": "Akatsak"
+        },
+        "exec": {
+          "record": "Berlingo bulegoa irekitzea",
+          "status": "Aurreikusi bezala",
+          "event": "Administrazio-kontseilua",
+          "metric": "Diru-sarrerak",
+          "value": "1,2 M$",
+          "chart": "Helburuak"
+        },
+        "support": {
+          "record": "Ezin da pasahitza berrezarri",
+          "status": "Gure zain",
+          "event": "Deia Priyarekin",
+          "metric": "Txartel irekiak",
+          "value": "23",
+          "chart": "Txartelak"
+        },
+        "finance": {
+          "record": "Lisboarako hegaldiak",
+          "status": "Onartuta",
+          "event": "Nominak prozesatzen",
+          "metric": "Hilabete honetan gastatua",
+          "value": "$9,640",
+          "chart": "Gastuak"
+        },
+        "people": {
+          "status": "Elkarrizketa",
+          "event": "Tomen lehen eguna",
+          "metric": "Lanpostu irekiak",
+          "value": "6",
+          "chart": "Kontratazioa"
+        },
+        "other": {
+          "record": "Sukaldea berritzea",
+          "status": "Aurreikusi bezala",
+          "event": "Bisita gunera",
+          "metric": "Geratzen diren zereginak",
+          "value": "12",
+          "chart": "Proiektuak"
+        }
+      }
     }
   },
   "activity": {
@@ -7489,7 +7833,7 @@
       "projInfo": "Kopiatu proiektuaren informazioa"
     },
     "sort": "Ordenatu",
-    "addSort": "Gehitu Ordenatzeko Aukera",
+    "addSort": "Gehitu ordenazioa",
     "filter": "Iragazi",
     "filters": "Iragazkiak",
     "addFilter": "Add Filter",
@@ -8267,9 +8611,57 @@
       "hideThinking": "Gogoeta ezkutatu",
       "approveAllTools": "Denak onartu",
       "denyAllTools": "Denbaki guztiak ukatu",
-      "pendingApprovalCount": "{count} Ekintzak onespena behar du | {count} Ekintzek onespena behar dute"
+      "pendingApprovalCount": "{count} Ekintzak onespena behar du | {count} Ekintzek onespena behar dute",
+      "allowTool": "Baimendu",
+      "approval": {
+        "approveAll": "Onartu {count} guztiak",
+        "goesLive": "Martxan jartzen da",
+        "agentLive": "Hemendik aurrera txat eta exekuzio guztiei aplikatzen zaie",
+        "agentNew": "Sortu ondoren bere kabuz exekutatzen da",
+        "gone": "Betiko ezabatuta. Ezin da zakarrontzitik berreskuratu.",
+        "access": "Sarbidea",
+        "codingMode": "GitHub biltegietan lan egiten du bere makinan eta pull request-ak irekitzen ditu",
+        "counts": {
+          "records": "erregistro | erregistro",
+          "views": "bista | bista",
+          "fields": "eremu | eremu",
+          "widgets": "widget | widget",
+          "pages": "orri | orri"
+        },
+        "accessKey": {
+          "write_records": "Erregistroak aldatzea",
+          "documents": "Dokumentuak irakurtzea",
+          "web": "Webean bilatzea"
+        },
+        "delivery": {
+          "email": "Aurkitzen duena posta elektronikoz bidaltzen dizu",
+          "slack": "Aurkitzen duena Slack {channel} kanalean argitaratzen du"
+        },
+        "action": {
+          "deleteTable": "Ezabatu taula",
+          "deleteField": "Ezabatu eremua",
+          "deleteView": "Ezabatu bista",
+          "deleteRecords": "Ezabatu erregistroa | Ezabatu {count} erregistro",
+          "deleteDashboard": "Ezabatu arbela",
+          "deleteWidget": "Ezabatu widgeta",
+          "deleteDocument": "Ezabatu dokumentua",
+          "deleteInterface": "Ezabatu interfazea",
+          "deleteInterfacePage": "Ezabatu orria",
+          "publishWorkflow": "Argitaratu",
+          "editAgent": "Aplikatu aldaketak",
+          "buildAgent": "Sortu agentea"
+        },
+        "heading": {
+          "deleteField": "Ezabatu eremua",
+          "deleteDashboard": "Ezabatu arbela",
+          "deleteDocument": "Ezabatu dokumentua",
+          "deleteInterface": "Ezabatu interfazea",
+          "deleteInterfacePage": "Ezabatu interfazearen orria",
+          "buildAgent": "Sortu {title}"
+        }
+      }
     },
-    "autoNumberFieldInfo": "Erregistro bakoitzerako zenbaki bakun eta automatikoki handitutako bat sortzen du. Balioak irakurtzeko bakarrik daude eta ezin dira editatu.",
+    "autoNumberFieldInfo": "Erregistro berriak hurrenez hurren zenbakitzen ditu. Irakurtzeko soilik.",
     "selectAttachmentFieldDescription": "Zein eremura igo nahi dituzu fitxategi hauek?",
     "noMatchingComments": "Ezin da iruzkinik egungo iragazkiekin bat etorri.",
     "documentUpdated": "Dokumentu hau eguneratu da. Kargatu berriro azken aldaketak ikusteko.",
@@ -8410,7 +8802,7 @@
     "noRecordsLinked": "Ez dago erregistro loturik",
     "noLinkedRecords": "Ez dago estekatutako erregistrorik",
     "recordsLinked": "erregistroak lotuta daude",
-    "acceptOnlyValid": "Onartu bakarrik {type} baliozkoa",
+    "acceptOnlyValid": "{type} baliozkoak soilik",
     "apiTokenCreate": "Sortu API token pertsonalak automatizazioan edo kanpoko aplikazioetan erabiltzeko.",
     "selectFieldToSort": "Hautatu Eremua ordenatzeko",
     "selectFieldToGroup": "Eremua aukeratu talde gisa",
@@ -8499,7 +8891,7 @@
       "convertLinkV1Description": "Zure datuak ez dira kaltetuko. Eremuak lotutako erregistroak erakusten jarraituko du eguneraketaren ondoren.",
       "convertLinkV2Warning": "Aldaketa hau ezin da atzera bota. {learnMore}",
       "convertLinkV2Success": "Esteka-eremua arrakastaz eguneratu da",
-      "upgradeLinkFieldAvailable": "Esteka-eremu honen bertsio berriago bat eskuragarri dago.",
+      "upgradeLinkFieldAvailable": "Bertsio berriago bat dago eskuragarri.",
       "noTemplates": "Oraindik ez dago txantiloiarik",
       "noTemplatesDesc": "Aurre-betetako balioekin erregistroak azkar gehitzeko txantiloi bat sortu.",
       "uploadingFiles": "{count} fitxategia igotzen... | {count} fitxategiak igotzen...",
@@ -8812,10 +9204,9 @@
       "interfacePageNotShareableShort": "Taula- eta aginte-panel-orriak soilik parteka daitezke publikoki",
       "interfaceHeroTitle": "Bistaratu zure datuak eta jardun haien gainean",
       "interfaceHeroSubtitle": "Eraiki erabiltzeko errazak diren interfazeak, lan-fluxu konplexuak ere errazten dituztenak. Zure taldeko guztientzat.",
-      "interfaceNameSubtitle": "Aplikazioak partekatzeko dira, beraz aukeratu zure taldeak erabil dezakeen izen bat.",
+      "interfaceNameSubtitle": "Zure taldeak hau aplikazioaren alboko barran eta partekatutako esteketan ikusten du. Geroago alda dezakezu.",
       "interfaceLayoutSubtitle": "Diseinuak hasteko modu erraz bat dira, zure diseinua eta lan-fluxua gidatzen baitituzte. Behin aukeratzen dira, lan-fluxuaren hasieran.",
       "interfaceConnectTableSubtitle": "Hautatu aplikazio honek irakurriko eta idatziko duen taula.",
-      "interfaceIdentityPreviewHint": "Zuzenean eguneratzen da idatzi eta hautatu ahala",
       "interfaceConnectMoreTablesLater": "Geroago taula gehiago konekta ditzakezu aplikazio honetara.",
       "interfaceCreateDiscard": "Ixteak prestatzen ari zinen aplikazioa baztertuko du.",
       "interfaceChangeSourceWarning": "Orri honetako iragazkiek, ordenatzeek, eremu-hautaketek eta eremuei lotutako beste ezarpenek uneko taulari egiten diote erreferentzia, eta garbitu egingo dira.",
@@ -9787,7 +10178,18 @@
     "skillPreviewUnavailable": "Ezin izan da trebetasun honen SKILL.md kargatu.",
     "skillWebsiteInstallSoon": "Trebetasun hau bere webgunean argitaratzen da. Webguneetatik instalatzeko aukera laster iritsiko da; GitHub gunean dauden trebetasunak gaur bertan instala daitezke.",
     "invalidColumnSourceRemoved": "Honen mendeko eremu bat kendu edo aldatu da. Editatu eremu hau konpontzeko, edo ezabatu ezazu.",
-    "workspaceSkillsEmpty": "Oraindik ez dago trebetasunik instalatuta laneko espazio honetarako."
+    "workspaceSkillsEmpty": "Oraindik ez dago trebetasunik instalatuta laneko espazio honetarako.",
+    "acceptOnlyValidEmail": "Baliozko helbide elektronikoak soilik",
+    "acceptOnlyValidURL": "Baliozko URLak soilik",
+    "acceptOnlyValidPhoneNumber": "Baliozko telefono-zenbakiak soilik",
+    "agentFiles": {
+      "typeNotAllowed": "{names}: erantsi PDF, Word, Excel, CSV, testu edo irudi fitxategiak.",
+      "tooLarge": "{names}: fitxategi bakoitzak {size} MB arte izan ditzake.",
+      "tooMany": "Agente batek {max} fitxategi izan ditzake gehienez."
+    },
+    "appGithubInstallUnavailable": "{provider} sinkronizazioa ez dago konfiguratuta zerbitzari honetan. {provider} App instalazio bat behar du, eta hemen ez dago bat ere konfiguratuta.",
+    "agentCodeSubtitle": "Agente honek non lan egiten duen eta lana nola itzultzen dizun.",
+    "agentMachinesSubtitle": "Exekuzio bakoitza makina baten kopia berri batean hasten da, beraz exekuzioek ez dute inoiz elkar oztopatzen. Exekuzio berriek lehenetsitako makina erabiltzen dute."
   },
   "trash": {
     "restore": "Berreskuratu",

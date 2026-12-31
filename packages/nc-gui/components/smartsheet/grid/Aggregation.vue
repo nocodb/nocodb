@@ -54,7 +54,7 @@ const { visibleFieldsComputed, updateAggregate, getAggregations } = useViewAggre
       @click.stop
     >
       <div
-        class="flex items-center overflow-x-hidden justify-end group-aggregation text-nc-content-gray-muted transition-all transition-linear px-3 py-2"
+        class="flex items-center overflow-x-hidden justify-end group-aggregation text-nc-content-gray-muted transition-all px-3 py-2"
         :class="{
           'cursor-pointer': !isLocked && isViewOperationsAllowed && !isMmTable,
           'hover:bg-nc-bg-gray-light': isViewOperationsAllowed && !isMmTable,
@@ -75,12 +75,13 @@ const { visibleFieldsComputed, updateAggregate, getAggregations } = useViewAggre
             }"
           >
             <GeneralIcon class="text-nc-content-gray-muted" icon="arrowDown" />
-            <span class="text-[10px] font-semibold"> {{ $t('labels.summary') }} </span>
+            <span class="text-[11px] font-semibold"> {{ $t('labels.summary') }} </span>
           </div>
 
           <NcTooltip
             v-else-if="value !== undefined"
             show-on-truncate-only
+            truncate-selector=".truncate"
             :style="{
               maxWidth: `${field?.width}px`,
             }"
@@ -127,7 +128,7 @@ const { visibleFieldsComputed, updateAggregate, getAggregations } = useViewAggre
       </div>
 
       <template #overlay>
-        <NcMenu variant="small">
+        <NcMenu options>
           <NcMenuItem
             v-for="(agg, i) in getAggregations(column)"
             :key="i"

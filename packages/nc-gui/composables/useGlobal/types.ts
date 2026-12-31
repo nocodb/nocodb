@@ -32,6 +32,8 @@ export interface AppInfo {
   errorReportingEnabled: boolean
   auditEnabled: boolean
   undoRedoEnabled: boolean
+  /** The socket.io layer is served. False with NC_DISABLE_REALTIME=true: no socket is opened. */
+  realtimeEnabled?: boolean
   docsRealtimeEnabled?: boolean
   /** Yjs co-editing of long-form fields. Opt-in per deployment (NC_COLLAB_REALTIME). */
   collabRealtimeEnabled?: boolean
@@ -50,6 +52,8 @@ export interface AppInfo {
   baseHostName?: string
   /** Public base domain published apps are served under (`<slug>.<domain>`); null when app serving isn't configured. */
   appsBaseDomain?: string | null
+  /** Apps have compute to build and run on: their own, or on-prem the gateway's. */
+  computeAvailable?: boolean
   disableEmailAuth: boolean
   mainSubDomain?: string
   dashboardPath: string
@@ -87,6 +91,8 @@ export interface AppInfo {
   disableSupportChat: boolean
   disableOnboardingFlow: boolean
   disableTours: boolean
+  /** The server has an ElevenLabs key, so voice input can use it. */
+  voiceInputEnabled?: boolean
   iframeWhitelistDomains?: Array<string>
   disableGroupByAggregation?: boolean
   sendRecordMaxRecipients?: number

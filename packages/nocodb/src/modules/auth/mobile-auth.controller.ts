@@ -73,6 +73,9 @@ export class MobileAuthController {
       device_id?: string;
     },
   ) {
+    res.setHeader('Cache-Control', 'no-store');
+    res.setHeader('Pragma', 'no-cache');
+
     req.user = await this.usersService.redeemMobileHandoff(
       req.context,
       body?.code,
@@ -89,7 +92,6 @@ export class MobileAuthController {
       installId: isInstallId(body?.device_id) ? body.device_id : undefined,
     });
     const result = await this.usersService.login(req.user, req);
-    this.usersService.notifyMobileSignIn(req);
     res.json(result);
   }
 }

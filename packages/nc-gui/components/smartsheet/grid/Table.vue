@@ -113,6 +113,8 @@ const { $e } = useNuxtApp()
 
 const { t } = useI18n()
 
+const { confirmDeleteRecords } = useConfirmDeleteRecords()
+
 const { getMeta } = useMetas()
 
 const {
@@ -785,8 +787,16 @@ const commentRow = (rowId: number) => {
   }
 }
 
-const deleteSelectedRangeOfRows = () => {
-  deleteRangeOfRows?.(selectedRange).then(() => {
+function deleteCheckedRows() {
+  return confirmDeleteRecords(dataRef.value.filter((r) => r.rowMeta.selected).length, () => deleteSelectedRows?.())
+}
+
+function deleteSelectedRangeOfRows() {
+  // The selection can change while the dialog is open
+  const range = selectedRange.clone()
+
+  return confirmDeleteRecords(range.end.row - range.start.row + 1, async () => {
+    await deleteRangeOfRows?.(range)
     clearSelectedRange()
     activeCell.row = null
     activeCell.col = null
@@ -1816,7 +1826,7 @@ onKeyStroke('ArrowDown', onDown)
         class="flex items-center justify-center bg-nc-bg-default/80 absolute l-0 t-0 w-full h-full z-10 pb-10 pointer-events-none"
       >
         <div class="flex flex-col items-center justify-center gap-2">
-          <a-spin size="large" />
+          <GeneralLoader size="xlarge" />
           <span class="text-center" v-html="loaderText"></span>
         </div>
       </div>
@@ -1841,7 +1851,7 @@ onKeyStroke('ArrowDown', onDown)
                   class="!bg-nc-bg-gray-extralight h-full border-b-1 border-r-1"
                   :class="{ 'min-w-45': colIndex !== 0, 'min-w-16': colIndex === 0 }"
                 >
-                  <a-skeleton
+                  <NcSkeleton
                     :active="true"
                     :title="true"
                     :paragraph="false"
@@ -1971,7 +1981,7 @@ onKeyStroke('ArrowDown', onDown)
                 <th
                   v-if="isAddingColumnAllowed"
                   v-e="['c:column:add']"
-                  class="cursor-pointer !border-0 relative !xs:hidden"
+                  class="cursor-pointer !border-0 relative xs:!hidden"
                   :style="{
                     borderWidth: '0px !important',
                   }"
@@ -1980,27 +1990,33 @@ onKeyStroke('ArrowDown', onDown)
                   <div
                     class="absolute top-0 left-0 h-8 border-b-1 border-r-1 border-nc-border-gray-medium nc-grid-add-edit-column group"
                   >
-                    <a-dropdown
+                    <NcDropdown
                       v-model:visible="addColumnDropdown"
+                      bare
                       :trigger="['click']"
-                      :overlay-class-name="`nc-dropdown-add-column ${addColumnDropdown ? 'rounded-2xl' : ''}`"
+                      :overlay-class-name="`nc-dropdown-add-column ${addColumnDropdown ? 'rounded-xl' : ''}`"
                       @visible-change="onVisibilityChange"
                     >
                       <div class="h-full w-[60px] flex items-center justify-center">
                         <GeneralIcon
                           v-if="appInfo.ee && (altModifier || persistMenu)"
                           icon="magic"
-                          class="text-sm text-orange-400"
+                          class="text-[14px] text-orange-400"
                         />
                         <component
                           :is="iconMap.plus"
-                          class="text-base nc-column-add text-nc-content-gray-muted !group-hover:text-nc-content-gray-extreme"
+                          class="text-[16px] nc-column-add text-nc-content-gray-muted group-hover:!text-nc-content-gray-extreme"
                         />
                       </div>
 
                       <template v-if="appInfo.ee && persistMenu && meta?.id" #overlay>
                         <NcMenu class="predict-menu" variant="small">
-                          <NcSubMenu v-if="predictedNextColumn?.length" key="predict-column" class="py-0 px-0 w-full">
+                          <NcSubMenu
+                            v-if="predictedNextColumn?.length"
+                            key="predict-column"
+                            variant="small"
+                            class="py-0 px-0 w-full"
+                          >
                             <template #title>
                               <div class="flex flex-row items-center px-1 py-0.5 gap-1 w-full">
                                 <MdiTableColumnPlusAfter class="flex h-[1rem] text-nc-content-gray-muted" />
@@ -2032,7 +2048,12 @@ onKeyStroke('ArrowDown', onDown)
                               {{ $t('activity.predictColumns') }}
                             </div>
                           </NcMenuItem>
-                          <NcSubMenu v-if="predictedNextFormulas?.length" key="predict-formula" class="py-0 px-0 w-full">
+                          <NcSubMenu
+                            v-if="predictedNextFormulas?.length"
+                            key="predict-formula"
+                            variant="small"
+                            class="py-0 px-0 w-full"
+                          >
                             <template #title>
                               <div class="flex flex-row items-center px-1 py-0.5 gap-1 w-full">
                                 <MdiCalculatorVariant class="flex h-[1rem] text-nc-content-gray-muted" />
@@ -2089,11 +2110,11 @@ onKeyStroke('ArrowDown', onDown)
                           />
                         </div>
                       </template>
-                    </a-dropdown>
+                    </NcDropdown>
                   </div>
                 </th>
                 <th
-                  class="!border-0 relative !xs:hidden"
+                  class="!border-0 relative xs:!hidden"
                   :style="{
                     borderWidth: '0px !important',
                   }"
@@ -2113,7 +2134,6 @@ onKeyStroke('ArrowDown', onDown)
           </table>
           <div
             v-if="!showSkeleton"
-            class="table-overlay"
             :class="{ 'nc-grid-skeleton-loader': showSkeleton }"
             :style="{
               height: `${maxGridHeight}px`,
@@ -2157,7 +2177,7 @@ onKeyStroke('ArrowDown', onDown)
                   <template #default="{ state }">
                     <tr
                       v-show="!showSkeleton"
-                      class="nc-grid-row !xs:h-10"
+                      class="nc-grid-row xs:!h-10"
                       :class="{
                         'active-row': activeCell.row === rowIndex || selectedRange._start?.row === rowIndex,
                         'mouse-down': isGridCellMouseDown || isFillMode,
@@ -2172,13 +2192,13 @@ onKeyStroke('ArrowDown', onDown)
                         :data-testid="`cell-Id-${rowIndex}`"
                         @contextmenu="contextMenuTarget = null"
                       >
-                        <div class="w-[64px] pl-2 pr-1 items-center w-full flex gap-0.5">
+                        <div class="w-[64px] pl-2 pr-1 items-center flex gap-0.5">
                           <div
                             class="nc-row-no sm:min-w-4 text-nc-content-gray-muted flex items-center justify-between h-4 w-full"
                             :class="{
                               'toggle': !readOnly,
                               'hidden': row.rowMeta.selected,
-                              'text-[10px]':
+                              'text-[11px]':
                                 ((paginationDataRef?.page ?? 1) - 1) * (paginationDataRef?.pageSize ?? 25) + rowIndex + 1 >=
                                 10000,
                               'text-xs':
@@ -2209,8 +2229,9 @@ onKeyStroke('ArrowDown', onDown)
                             :data-testid="`nc-expand-${rowIndex}`"
                             :class="{ 'nc-comment': row.rowMeta?.commentCount }"
                           >
-                            <a-spin
+                            <GeneralLoader
                               v-if="row.rowMeta.saving"
+                              size="regular"
                               class="!flex items-center"
                               :data-testid="`row-save-spinner-${rowIndex}`"
                             />
@@ -2219,10 +2240,10 @@ onKeyStroke('ArrowDown', onDown)
                               <span
                                 v-if="row.rowMeta?.commentCount && expandForm"
                                 v-e="['c:expanded-form:open']"
-                                class="px-1 rounded-md rounded-bl-none transition-all border-1 border-brand-200 cursor-pointer font-sembold select-none hover:bg-brand-100 !min-h-4.5 !min-w-5 !leading-[18px] inline-block text-nc-content-brand bg-nc-bg-brand"
+                                class="rounded-md rounded-bl-none transition-all border-1 border-brand-200 cursor-pointer select-none hover:bg-brand-100 !min-h-4.5 !min-w-5 !leading-[18px] inline-block text-nc-content-brand bg-nc-bg-brand"
                                 :class="{
-                                  'text-[10px] font-600 px-0.5': row.rowMeta.commentCount > 99,
-                                  'text-small font-500 px-0.8': row.rowMeta.commentCount <= 99,
+                                  'text-[11px] font-medium px-0.5': row.rowMeta.commentCount > 99,
+                                  'text-small font-normal px-[3.2px]': row.rowMeta.commentCount <= 99,
                                 }"
                                 @click="expandAndLooseFocus(row, state)"
                               >
@@ -2230,7 +2251,7 @@ onKeyStroke('ArrowDown', onDown)
                               </span>
                               <div
                                 v-else-if="showInterfaceRowExpand"
-                                class="cursor-pointer flex items-center border-1 border-nc-border-gray-light active:ring rounded-md p-0.75 hover:(bg-nc-bg-default border-nc-border-gray-medium)"
+                                class="cursor-pointer flex items-center border-1 border-nc-border-gray-light active:ring rounded-md p-0.75 hover:bg-nc-bg-default hover:border-nc-border-gray-medium"
                               >
                                 <component
                                   :is="iconMap.maximize"
@@ -2428,7 +2449,7 @@ onKeyStroke('ArrowDown', onDown)
                     <component
                       :is="iconMap.plus"
                       v-if="!isViewColumnsLoading"
-                      class="text-pint-500 text-base ml-2 mt-0 text-nc-content-gray-subtle2 group-hover:text-nc-content-gray-extreme"
+                      class="text-[16px] ml-2 mt-0 text-nc-content-gray-subtle2 group-hover:text-nc-content-gray-extreme"
                     />
                   </td>
                   <td class="!border-nc-border-gray-light" :colspan="visibleColLength"></td>
@@ -2474,7 +2495,7 @@ onKeyStroke('ArrowDown', onDown)
               class="nc-base-menu-item"
               danger
               data-testid="nc-delete-row"
-              @click="deleteSelectedRows"
+              @click="deleteCheckedRows"
             >
               <div
                 v-if="data.filter((r) => r.rowMeta.selected).length === 1"
@@ -2520,7 +2541,7 @@ onKeyStroke('ArrowDown', onDown)
                 @click="generateAIBulk"
               >
                 <div class="flex gap-2 items-center">
-                  <GeneralIcon icon="ncAutoAwesome" class="h-4 w-4" />
+                  <GeneralIcon icon="ncAutoAwesome" />
                   {{ $t('labels.generateType', { type: selectedRange.isSingleCell() ? $t('objects.cell') : $t('general.all') }) }}
                 </div>
               </NcMenuItem>
@@ -2585,7 +2606,7 @@ onKeyStroke('ArrowDown', onDown)
               @click="clearSelectedRangeOfCells()"
             >
               <div v-e="['a:row:clear-range']" class="flex gap-2 items-center">
-                <GeneralIcon icon="closeBox" class="text-nc-content-gray-muted" />
+                <GeneralIcon icon="close" />
                 {{ $t('general.clear') }} {{ $t('objects.cell').toLowerCase() }}
               </div>
             </NcMenuItem>
@@ -2594,7 +2615,7 @@ onKeyStroke('ArrowDown', onDown)
               <NcDivider />
               <NcMenuItem class="nc-base-menu-item" @click="commentRow(contextMenuTarget.row)">
                 <div v-e="['a:row:comment']" class="flex gap-2 items-center">
-                  <MdiMessageOutline class="h-4 w-4" />
+                  <MdiMessageOutline />
                   {{ $t('general.add') }} {{ $t('general.comment').toLowerCase() }}
                 </div>
               </NcMenuItem>
@@ -2659,77 +2680,91 @@ onKeyStroke('ArrowDown', onDown)
             >
               {{ $t('activity.newRecord') }}
             </NcButton>
-            <a-dropdown-button
+            <div
               v-else
               v-e="[isAddNewRecordGridMode ? 'c:row:add:grid:toggle' : 'c:row:add:form:toggle']"
-              class="nc-grid-add-new-row"
-              placement="top"
-              :disabled="isPaginationLoading"
-              @click.stop="isAddNewRecordGridMode ? addEmptyRow() : onNewRecordToFormClick()"
+              class="nc-grid-add-new-row flex"
             >
-              <div
-                data-testid="nc-pagination-add-record"
-                class="flex items-center px-2 text-nc-content-gray-subtle2 hover:text-nc-content-gray-extreme"
+              <NcButton
+                type="secondary"
+                size="small"
+                class="!rounded-r-none !px-0"
+                :disabled="isPaginationLoading"
+                @click.stop="isAddNewRecordGridMode ? addEmptyRow() : onNewRecordToFormClick()"
               >
-                <span>
-                  <template v-if="isAddNewRecordGridMode">
-                    {{ $t('activity.newRecord') }}
+                <div
+                  data-testid="nc-pagination-add-record"
+                  class="flex items-center px-2 text-nc-content-gray-subtle2 hover:text-nc-content-gray-extreme"
+                >
+                  <span>
+                    <template v-if="isAddNewRecordGridMode">
+                      {{ $t('activity.newRecord') }}
+                    </template>
+                    <template v-else> {{ $t('activity.newRecord') }} - {{ $t('objects.viewType.form') }} </template>
+                  </span>
+                </div>
+              </NcButton>
+              <NcDropdown
+                bare
+                placement="top"
+                :trigger="['hover']"
+                :disabled="isPaginationLoading"
+                overlay-class-name="nc-dropdown-no-surface"
+              >
+                <NcButton type="secondary" size="small" class="!rounded-l-none -ml-px" icon-only>
+                  <template #icon>
+                    <component :is="iconMap.arrowUp" class="text-nc-content-gray-subtle2 h-4 w-4" />
                   </template>
-                  <template v-else> {{ $t('activity.newRecord') }} - {{ $t('objects.viewType.form') }} </template>
-                </span>
-              </div>
-
-              <template #overlay>
-                <div class="relative overflow-visible min-h-17 w-10">
-                  <div
-                    class="absolute -top-21 flex flex-col min-h-34.5 w-70 p-1.5 bg-nc-bg-default rounded-lg border-1 border-nc-border-gray-medium justify-start overflow-hidden"
-                    style="box-shadow: 0px 4px 6px -2px rgba(0, 0, 0, 0.06), 0px -12px 16px -4px rgba(0, 0, 0, 0.1)"
-                    :class="{
-                      '-left-32.5': !isAddNewRecordGridMode,
-                      '-left-21.5': isAddNewRecordGridMode,
-                    }"
-                  >
+                </NcButton>
+                <template #overlay>
+                  <div class="relative overflow-visible min-h-17 w-10">
                     <div
-                      v-e="['c:row:add:grid']"
-                      class="px-4 py-3 flex flex-col select-none gap-y-2 cursor-pointer rounded-md hover:bg-nc-bg-gray-light text-nc-content-gray-subtle2 nc-new-record-with-grid group"
-                      @click="onNewRecordToGridClick"
+                      class="absolute -top-21 flex flex-col min-h-34.5 w-70 p-1.5 bg-nc-bg-default rounded-lg border-1 border-nc-border-gray-medium justify-start overflow-hidden"
+                      style="box-shadow: 0px 4px 6px -2px rgba(0, 0, 0, 0.06), 0px -12px 16px -4px rgba(0, 0, 0, 0.1)"
+                      :class="{
+                        '-left-32.5': !isAddNewRecordGridMode,
+                        '-left-21.5': isAddNewRecordGridMode,
+                      }"
                     >
-                      <div class="flex flex-row items-center justify-between w-full">
-                        <div class="flex flex-row items-center justify-start gap-x-2.5">
-                          <component :is="viewIcons[ViewTypes.GRID]?.icon" class="nc-view-icon text-inherit" />
-                          {{ $t('activity.newRecord') }} - {{ $t('objects.viewType.grid') }}
-                        </div>
+                      <div
+                        v-e="['c:row:add:grid']"
+                        class="px-4 py-3 flex flex-col select-none gap-y-2 cursor-pointer rounded-md hover:bg-nc-bg-gray-light text-nc-content-gray-subtle2 nc-new-record-with-grid group"
+                        @click="onNewRecordToGridClick"
+                      >
+                        <div class="flex flex-row items-center justify-between w-full">
+                          <div class="flex flex-row items-center justify-start gap-x-2.5">
+                            <component :is="viewIcons[ViewTypes.GRID]?.icon" class="nc-view-icon text-inherit" />
+                            {{ $t('activity.newRecord') }} - {{ $t('objects.viewType.grid') }}
+                          </div>
 
-                        <GeneralIcon v-if="isAddNewRecordGridMode" icon="check" class="w-4 h-4 text-primary" />
-                      </div>
-                      <div class="flex flex-row text-xs text-gray-400 ml-6.5">
-                        {{ $t('labels.addRowGrid') }}
-                      </div>
-                    </div>
-                    <div
-                      v-e="['c:row:add:form']"
-                      class="px-4 py-3 flex flex-col select-none gap-y-2 cursor-pointer rounded-md hover:bg-nc-bg-gray-light text-nc-content-gray-subtle2 nc-new-record-with-form group"
-                      @click="onNewRecordToFormClick"
-                    >
-                      <div class="flex flex-row items-center justify-between w-full">
-                        <div class="flex flex-row items-center justify-start gap-x-2.5">
-                          <component :is="viewIcons[ViewTypes.FORM]?.icon" class="nc-view-icon text-inherit" />
-                          {{ $t('activity.newRecord') }} - {{ $t('objects.viewType.form') }}
+                          <GeneralIcon v-if="isAddNewRecordGridMode" icon="check" class="w-4 h-4 text-primary" />
                         </div>
-
-                        <GeneralIcon v-if="!isAddNewRecordGridMode" icon="check" class="w-4 h-4 text-primary" />
+                        <div class="flex flex-row text-xs text-nc-content-gray-disabled ml-6.5">
+                          {{ $t('labels.addRowGrid') }}
+                        </div>
                       </div>
-                      <div class="flex flex-row text-xs text-gray-400 ml-6.5">
-                        {{ $t('labels.addRowForm') }}
+                      <div
+                        v-e="['c:row:add:form']"
+                        class="px-4 py-3 flex flex-col select-none gap-y-2 cursor-pointer rounded-md hover:bg-nc-bg-gray-light text-nc-content-gray-subtle2 nc-new-record-with-form group"
+                        @click="onNewRecordToFormClick"
+                      >
+                        <div class="flex flex-row items-center justify-between w-full">
+                          <div class="flex flex-row items-center justify-start gap-x-2.5">
+                            <component :is="viewIcons[ViewTypes.FORM]?.icon" class="nc-view-icon text-inherit" />
+                            {{ $t('activity.newRecord') }} - {{ $t('objects.viewType.form') }}
+                          </div>
+
+                          <GeneralIcon v-if="!isAddNewRecordGridMode" icon="check" class="w-4 h-4 text-primary" />
+                        </div>
+                        <div class="flex flex-row text-xs text-nc-content-gray-disabled ml-6.5">
+                          {{ $t('labels.addRowForm') }}
+                        </div>
                       </div>
                     </div>
                   </div>
-                </div>
-              </template>
-              <template #icon>
-                <component :is="iconMap.arrowUp" class="text-nc-content-gray-subtle2 h-4 w-4" />
-              </template>
-            </a-dropdown-button>
+                </template>
+              </NcDropdown>
+            </div>
           </div>
         </template>
       </LazySmartsheetPagination>
@@ -2744,7 +2779,7 @@ onKeyStroke('ArrowDown', onDown)
     </div>
     <div
       v-if="headerOnly !== true && paginationDataRef && !isGroupBy"
-      class="absolute bottom-12 left-2 rtl:(right-2 left-auto)"
+      class="absolute bottom-12 left-2 rtl:right-2 rtl:left-auto"
       @click.stop
     >
       <NcDropdown v-if="isAddingEmptyRowAllowed && !showSkeleton">
@@ -2768,7 +2803,7 @@ onKeyStroke('ArrowDown', onDown)
             v-else
             v-e="[isAddNewRecordGridMode ? 'c:row:add:grid' : 'c:row:add:form']"
             :disabled="isPaginationLoading"
-            class="!rounded-r-none !border-r-0 rtl:(!rounded-r-lg !border-r-1 !rounded-l-none !border-l-0) nc-grid-add-new-row"
+            class="!rounded-r-none !border-r-0 rtl:!rounded-r-lg rtl:!border-r-1 rtl:!rounded-l-none rtl:!border-l-0 nc-grid-add-new-row"
             size="small"
             type="secondary"
             :shadow="false"
@@ -2785,7 +2820,7 @@ onKeyStroke('ArrowDown', onDown)
           <NcButton
             v-if="!isMobileMode"
             size="small"
-            class="!rounded-l-none rtl:(!rounded-l-lg !rounded-r-none) nc-add-record-more-info"
+            class="!rounded-l-none rtl:!rounded-l-lg rtl:!rounded-r-none nc-add-record-more-info"
             type="secondary"
             :shadow="false"
           >
@@ -2797,7 +2832,7 @@ onKeyStroke('ArrowDown', onDown)
           <NcMenu variant="small">
             <NcMenuItem v-e="['c:row:add:grid']" class="nc-new-record-with-grid group" @click="onNewRecordToGridClick">
               <div class="flex flex-row items-center justify-start gap-x-3">
-                <component :is="viewIcons[ViewTypes.GRID]?.icon" class="nc-view-icon text-inherit" />
+                <component :is="viewIcons[ViewTypes.GRID]?.icon" class="nc-view-icon" />
                 {{ $t('activity.newRecord') }} - {{ $t('objects.viewType.grid') }}
               </div>
 
@@ -2805,7 +2840,7 @@ onKeyStroke('ArrowDown', onDown)
             </NcMenuItem>
             <NcMenuItem v-e="['c:row:add:form']" class="nc-new-record-with-form group" @click="onNewRecordToFormClick">
               <div class="flex flex-row items-center justify-start gap-x-3">
-                <component :is="viewIcons[ViewTypes.FORM]?.icon" class="nc-view-icon text-inherit" />
+                <component :is="viewIcons[ViewTypes.FORM]?.icon" class="nc-view-icon" />
 
                 {{ $t('activity.newRecord') }} - {{ $t('objects.viewType.form') }}
               </div>
@@ -2844,13 +2879,14 @@ onKeyStroke('ArrowDown', onDown)
 <style scoped lang="scss">
 .nc-grid-wrapper {
   @apply h-full w-full;
+  --nc-cell-font-weight: 450;
 
   .nc-grid-add-edit-column {
     @apply bg-nc-bg-gray-extralight;
   }
 
   .nc-grid-add-new-cell:hover td {
-    @apply text-nc-content-gray-extreme !bg-nc-bg-gray-extralight;
+    @apply !text-nc-content-gray-extreme !bg-nc-bg-gray-extralight;
   }
 
   td:not(.nc-grid-add-new-cell-item),
@@ -2924,18 +2960,18 @@ onKeyStroke('ArrowDown', onDown)
       .nc-cell-field,
       input,
       textarea {
-        @apply !text-small !pl-0 !py-0 m-0;
+        @apply !text-small !pl-0 !py-0 !m-0;
       }
 
       &:not(.nc-display-value-cell) {
         @apply text-nc-content-gray-subtle2;
-        font-weight: 500;
+        font-weight: 450;
 
         .nc-cell-field:not(.nc-null),
         input:not(.nc-null),
         textarea:not(.nc-null) {
           @apply text-nc-content-gray-subtle2;
-          font-weight: 500;
+          font-weight: 450;
         }
       }
 
@@ -2944,6 +2980,10 @@ onKeyStroke('ArrowDown', onDown)
       input,
       textarea {
         @apply !pl-0 !py-0 m-0;
+      }
+
+      .nc-canvas-links-text {
+        font-weight: 450;
       }
 
       a.nc-cell-field-link {
@@ -2957,17 +2997,17 @@ onKeyStroke('ArrowDown', onDown)
         @apply leading-[18px];
 
         textarea {
-          @apply pr-8 !py-2;
+          @apply !pr-8 !py-2;
         }
       }
 
       .ant-picker-input {
         @apply text-small leading-4;
-        font-weight: 500;
+        font-weight: 450;
 
         input {
           @apply text-small leading-4;
-          font-weight: 500;
+          font-weight: 450;
         }
       }
 
@@ -2989,11 +3029,11 @@ onKeyStroke('ArrowDown', onDown)
 
       .ant-select:not(.ant-select-customize-input) {
         .ant-select-selector {
-          @apply !border-none flex-nowrap pr-4.5;
+          @apply !border-none !flex-nowrap !pe-4.5;
         }
         .ant-select-arrow,
         .ant-select-clear {
-          @apply right-[3px];
+          @apply end-[3px];
         }
       }
       .ant-select-selection-search-input {
@@ -3030,15 +3070,15 @@ onKeyStroke('ArrowDown', onDown)
 
   // todo: replace with css variable
   td.active::after {
-    @apply text-primary border-current bg-primary bg-opacity-5;
+    @apply text-primary border-current bg-primary/5;
   }
 
   td.active.readonly::after {
-    @apply text-primary bg-nc-bg-gray-extralight bg-opacity-5 !border-nc-border-gray-medium;
+    @apply text-primary bg-nc-bg-gray-extralight/5 !border-nc-border-gray-medium;
   }
 
   td.active-cell::after {
-    @apply border-1 border-solid text-primary border-current bg-primary bg-opacity-3;
+    @apply border-1 border-solid text-primary border-current bg-primary/3;
   }
 
   td.filling::after {
@@ -3054,7 +3094,7 @@ onKeyStroke('ArrowDown', onDown)
 
   // todo: replace with css variable
   td.filling::after {
-    @apply border-1 border-dashed text-primary border-current bg-nc-bg-gray-light bg-opacity-50;
+    @apply border-1 border-dashed text-primary border-current bg-nc-bg-gray-light/50;
   }
 
   //td.active::before {
@@ -3095,11 +3135,11 @@ onKeyStroke('ArrowDown', onDown)
 
   .nc-grid-skeleton-loader {
     thead th:nth-child(2) {
-      @apply border-r-1 !border-r-nc-border-gray-extralight;
+      @apply !border-r-1 !border-r-nc-border-gray-extralight;
     }
 
     tbody td:not(.nc-grid-add-new-cell-item):nth-child(2) {
-      @apply border-r-1 !border-r-nc-border-gray-extralight;
+      @apply !border-r-1 !border-r-nc-border-gray-extralight;
     }
   }
 }
@@ -3137,7 +3177,7 @@ onKeyStroke('ArrowDown', onDown)
   }
 
   .nc-row-expand-and-checkbox {
-    @apply !xs:hidden w-full items-center justify-between;
+    @apply xs:!hidden w-full items-center justify-between;
   }
 
   .nc-expand {
@@ -3161,13 +3201,13 @@ onKeyStroke('ArrowDown', onDown)
     }
 
     .nc-row-expand-and-checkbox {
-      @apply !xs:hidden flex;
+      @apply xs:!hidden flex;
     }
 
     &:not(.selected-row) {
       td.nc-grid-cell:not(.active),
       td:nth-child(2):not(.active) {
-        @apply !bg-nc-bg-gray-extralight border-b-nc-border-gray-medium border-r-nc-border-gray-medium;
+        @apply !bg-nc-bg-gray-extralight !border-b-nc-border-gray-medium !border-r-nc-border-gray-medium;
 
         &.column-filtered {
           @apply !bg-nc-bg-green-dark;
@@ -3182,7 +3222,7 @@ onKeyStroke('ArrowDown', onDown)
   &.selected-row {
     td.nc-grid-cell:not(.active),
     td:nth-child(2):not(.active) {
-      @apply !bg-nc-bg-brand border-b-nc-border-gray-medium border-r-nc-border-gray-medium;
+      @apply !bg-nc-bg-brand !border-b-nc-border-gray-medium !border-r-nc-border-gray-medium;
 
       &.column-filtered {
         @apply !bg-nc-bg-green-dark;
@@ -3252,13 +3292,13 @@ onKeyStroke('ArrowDown', onDown)
 }
 
 :deep(.ant-skeleton-input) {
-  @apply rounded text-nc-gray-100 !bg-nc-bg-gray-light !bg-opacity-65;
+  @apply !rounded !text-nc-gray-100 !bg-nc-bg-gray-light/65;
   animation: slow-show-1 5s ease 5s forwards;
 }
 
 .nc-grid-add-new-row {
   :deep(.ant-btn.ant-dropdown-trigger.ant-btn-icon-only) {
-    @apply !flex items-center justify-center;
+    @apply !flex !items-center !justify-center;
   }
 }
 </style>

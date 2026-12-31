@@ -64,7 +64,8 @@ watch(
 
 <template>
   <div>
-    <a-dropdown
+    <NcDropdown
+      bare
       v-model:visible="isOpen"
       :trigger="['click']"
       :disabled="readonly || isMasterManagedApp"
@@ -73,8 +74,8 @@ watch(
       <div
         class="flex flex-row justify-center items-center select-none rounded nc-base-icon-picker-trigger"
         :class="{
-          'hover:bg-gray-500 dark:hover:bg-nc-bg-gray-dark hover:bg-opacity-15 cursor-pointer': !readonly && !isMasterManagedApp,
-          'bg-gray-500 dark:bg-nc-bg-gray-dark bg-opacity-15': isOpen,
+          'hover:bg-gray-500/15 dark:hover:bg-nc-bg-gray-dark cursor-pointer': !readonly && !isMasterManagedApp,
+          'bg-gray-500/15 dark:bg-nc-bg-gray-dark': isOpen,
           'h-5 w-5 text-base': size === 'xsmall',
           'h-6 w-6 text-lg': size === 'small',
           'h-8 w-8 text-xl': size === 'medium',
@@ -106,13 +107,13 @@ watch(
           />
         </div>
       </template>
-    </a-dropdown>
+    </NcDropdown>
   </div>
 </template>
 
 <style lang="scss" scoped>
 .nc-base-icon-color-picker-dropdown {
-  box-shadow: 0px 8px 8px -4px #0000000a, 0px 20px 24px -4px #0000001a;
+  box-shadow: var(--nc-shadow-overlay);
 }
 </style>
 

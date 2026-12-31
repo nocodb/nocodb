@@ -3,7 +3,7 @@ import knex from 'knex';
 import isEmpty from 'lodash/isEmpty';
 import mapKeys from 'lodash/mapKeys';
 import find from 'lodash/find';
-import { ncIsNullOrUndefined, UITypes } from 'nocodb-sdk';
+import { isLakebaseHost, ncIsNullOrUndefined, UITypes } from 'nocodb-sdk';
 import debug from 'debug';
 import KnexClient from '~/db/sql-client/lib/KnexClient';
 import Debug from '~/db/util/Debug';
@@ -263,6 +263,11 @@ class PGClient extends KnexClient {
         result.code = -1;
         result.message = e1.message;
         result.sql_code = e1.code;
+      } else if (this.isLakebase()) {
+        // Lakebase has no `postgres` database to fall back to.
+        result.code = -1;
+        result.message = e1.message;
+        result.sql_code = e1.code;
       } else {
         const connectionParamsWithoutDb = deepClone(this.connectionConfig);
         connectionParamsWithoutDb.connection.password =
@@ -471,38 +476,42 @@ class PGClient extends KnexClient {
     let tempSqlClient;
 
     try {
-      const connectionParamsWithoutDb = deepClone(this.connectionConfig);
-      connectionParamsWithoutDb.connection.password =
-        this.connectionConfig.connection.password;
-      let rows = [];
-      try {
-        connectionParamsWithoutDb.connection.database = 'postgres';
-        tempSqlClient = knex({
-          ...connectionParamsWithoutDb,
-          pool: { min: 0, max: 1 },
-        });
+      // Lakebase databases are created in Databricks, and there is no
+      // `postgres` database to log in to.
+      if (!this.isLakebase()) {
+        const connectionParamsWithoutDb = deepClone(this.connectionConfig);
+        connectionParamsWithoutDb.connection.password =
+          this.connectionConfig.connection.password;
+        let rows = [];
+        try {
+          connectionParamsWithoutDb.connection.database = 'postgres';
+          tempSqlClient = knex({
+            ...connectionParamsWithoutDb,
+            pool: { min: 0, max: 1 },
+          });
 
-        log.debug('checking if db exists');
-        rows = (
-          await tempSqlClient.raw(
-            `SELECT datname as database FROM pg_database WHERE datistemplate = false and datname = ?`,
-            [args.database],
-          )
-        ).rows;
-      } catch (e) {
-        log.debug('checking if db exists');
-        rows = (
-          await this.sqlClient.raw(
-            `SELECT datname as database FROM pg_database WHERE datistemplate = false and datname = ?`,
-            [args.database],
-          )
-        ).rows;
-      }
-      if (rows.length === 0) {
-        log.debug('creating database:', args);
-        await tempSqlClient.raw(`CREATE DATABASE ?? ENCODING 'UTF8'`, [
-          args.database,
-        ]);
+          log.debug('checking if db exists');
+          rows = (
+            await tempSqlClient.raw(
+              `SELECT datname as database FROM pg_database WHERE datistemplate = false and datname = ?`,
+              [args.database],
+            )
+          ).rows;
+        } catch (e) {
+          log.debug('checking if db exists');
+          rows = (
+            await this.sqlClient.raw(
+              `SELECT datname as database FROM pg_database WHERE datistemplate = false and datname = ?`,
+              [args.database],
+            )
+          ).rows;
+        }
+        if (rows.length === 0) {
+          log.debug('creating database:', args);
+          await tempSqlClient.raw(`CREATE DATABASE ?? ENCODING 'UTF8'`, [
+            args.database,
+          ]);
+        }
       }
 
       const schemaName = this.getEffectiveSchema(args);
@@ -533,6 +542,11 @@ class PGClient extends KnexClient {
 
     log.api(`${_func}: result`, result);
     return result;
+  }
+
+  protected isLakebase(): boolean {
+    const host = this.connectionConfig?.connection?.host;
+    return typeof host === 'string' && isLakebaseHost(host);
   }
 
   protected getEffectiveSchema(args: { schema?: string } = {}) {

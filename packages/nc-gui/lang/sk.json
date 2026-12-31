@@ -788,7 +788,8 @@
     "uploading": "Nahráva sa",
     "countAll": "Spočítať všetko",
     "config": "Konfigurácia",
-    "dismiss": "Zavrieť"
+    "dismiss": "Zavrieť",
+    "reconnect": "Znovu pripojiť"
   },
   "objects": {
     "script": "Skript",
@@ -1472,7 +1473,7 @@
     "quickImportNocoDB": "Import z NocoDB",
     "quickImportCSV": "Import CSV",
     "quickImportExcel": "Import Excel",
-    "quickImportJSON": "Import Json",
+    "quickImportJSON": "Import JSON",
     "comingSoon": "Už čoskoro",
     "advancedSettings": "Rozšírené nastavenia",
     "keyboardShortcut": "Klávesové skratky",
@@ -2109,7 +2110,7 @@
     "editFieldDescription": "Upraviť popis poľa",
     "convertToNewLink": "Upgrade field",
     "urlFormula": "URL vzorec",
-    "visibilityCondition": "Visibility condition",
+    "visibilityCondition": "Zobraziť len pri splnení podmienok",
     "selectIcon": "žiadne",
     "selectAWebhook": "--vyberte webhook--",
     "selectAScript": "-- vyberte skript --",
@@ -2350,8 +2351,8 @@
     "defaultNumberPercent": "Predvolené číslo (%)",
     "dateFormat": "Formát dátumu",
     "timeFormat": "Formát času",
-    "singularLabel": "Titulok v jednotnom čísle",
-    "pluralLabel": "Titulok v množnom čísle",
+    "singularLabel": "Označenie v jednotnom čísle",
+    "pluralLabel": "Označenie v množnom čísle",
     "selectDateField": "Vyberte pole dátumu",
     "endDateField": "Pole dátumu konca",
     "optional": "(Voliteľné)",
@@ -2511,7 +2512,7 @@
     "created": "Vytvorené",
     "addOption": "Pridať možnosť",
     "colorCodeOptions": "Color-code options",
-    "alphabetize": "Alphabetize",
+    "alphabetize": "Zoradiť od A po Z",
     "interfaceColor": "Farba rozhrania",
     "qrCodeValueTooLong": "Príliš veľa znakov pre kód QR",
     "barcodeValueTooLong": "Príliš veľa znakov pre čiarový kód",
@@ -2613,9 +2614,9 @@
     "limitOptions": "Obmedziť možnosti",
     "limitOptionsSubtext": "Obmedzte možnosti viditeľné pre používateľov výberom dostupných možností",
     "clearSelection": "Vymazať výber",
-    "displayAsProgress": "Zobraziť ako priebeh",
+    "displayAsProgress": "Zobraziť ako ukazovateľ priebehu",
     "relationType": "Typ vzťahu",
-    "separator": "Thousands and decimal separators",
+    "separator": "Oddeľovače",
     "separatorLocale": "Locale",
     "separatorNonePeriod": "None and period",
     "separatorNoneComma": "None and comma",
@@ -2676,7 +2677,7 @@
     "enterJson": "Zadajte JSON",
     "airtableBase": "Základ Airtable",
     "useSameTimezoneForAllMembers": "Používať rovnaké časové pásmo pre všetkých členov",
-    "displayTimezone": "Zobraziť časové pásmo",
+    "displayTimezone": "Zobraziť skratku časového pásma",
     "upgradePlan": "Inovovať plán",
     "contactSales": "Kontaktovať obchodné oddelenie",
     "requestToContactSales": "Request to Contact Sales",
@@ -2793,8 +2794,8 @@
     "allDay": "Celý deň",
     "andCountMore": "a {count} ďalších",
     "addIntegration": "Pridať integráciu",
-    "advancedLink": "Pokročilé prepojenie",
-    "allowAddingMultipleUsers": "Povoliť pridanie viacerých používateľov",
+    "advancedLink": "Pokročilý odkaz",
+    "allowAddingMultipleUsers": "Povoliť viacerých používateľov",
     "addAiIntegration": "Pridať integráciu AI",
     "addValidation": "Pridať overenie",
     "allActivity": "Všetka aktivita",
@@ -3011,7 +3012,10 @@
       "noChangesToField": "Žiadne zmeny v {field}",
       "noRecentChangesToField": "Žiadne nedávne zmeny v {field}",
       "mayHaveOlderChanges": "Môžu existovať staršie. {link}",
-      "showingRecentChanges": "Zobrazujú sa iba nedávne zmeny. {link}"
+      "showingRecentChanges": "Zobrazujú sa iba nedávne zmeny. {link}",
+      "viaMcpClient": "cez {client}",
+      "viaMcpClientSelfReported": "cez MCP, klient sa hlási ako {client}",
+      "viaMcp": "cez MCP"
     },
     "appIsReady": "{app} je pripravená",
     "appBuilding": "Zostavuje sa…",
@@ -3020,7 +3024,6 @@
     "appBuildFailed": "Zostavenie zlyhalo",
     "appOpening": "Otvára sa aplikácia…",
     "appNotPublishedYet": "Táto aplikácia zatiaľ nie je dostupná. Vráťte sa, keď bude publikovaná.",
-    "appTheme": "Motív",
     "appAssistant": "Chat v aplikácii",
     "appAssistantHint": "Čet s AI vnútri vašej publikovanej aplikácie, pre ľudí, ktorí ju používajú.",
     "appAssistantEnable": "Povoliť chat",
@@ -3047,7 +3050,6 @@
     "appCustomDomain": "Vlastná doména",
     "appCustomDomainHint": "Prevádzkujte túto aplikáciu na doméne, ktorú vlastníte, napríklad app.example.com. Predvolená adresa funguje ďalej.",
     "appLiveAt": "Beží na",
-    "appliesInstantly": "Prejaví sa ihneď",
     "appViewingAs": "Zobrazené ako",
     "appVersionsEmptyHint": "Publikujte túto aplikáciu a vznikne jej prvá verzia.",
     "appVersionsHint": "Každá publikovaná verzia tejto aplikácie. Obnoviť môžete kedykoľvek.",
@@ -3712,7 +3714,7 @@
     "interfacePrintPage": "Vytlačiť túto stránku",
     "linkValueDelimiter": "Oddeľovač",
     "jumpToSelected": "Prejsť na vybrané",
-    "largeNumberAbbreviation": "Skracovanie veľkých čísel",
+    "largeNumberAbbreviation": "Skratka",
     "licenseLoadFailed": "Túto licenciu sa nepodarilo načítať. Skontrolujte pripojenie a skúste to znova.",
     "inviteAs": "Pripoja sa ako",
     "invoiceUpdate": "Zmena faktúry",
@@ -3843,7 +3845,7 @@
     "newInterface": "Nový Interface",
     "newPage": "Nová stránka",
     "nLevels": "Úrovní: {n}",
-    "nameYourInterface": "Pomenujte svoju aplikáciu",
+    "nameYourInterface": "Dajte svojej aplikácii názov a vzhľad",
     "nMore": "+{count} ďalších",
     "notifyMeOnlyForMentions": "Upozorňovať ma len na zmienky s {'@'}",
     "notifyMeAboutAllComments": "Upozorňovať ma na všetky komentáre",
@@ -3913,26 +3915,19 @@
     "onboarding": {
       "placeholder": "napr. CRM na sledovanie príležitostí, obchodov a kontaktov mojej agentúry",
       "creating": "Vytvárame…",
-      "buildingTitle": "Zostavujeme váš projekt…",
-      "readySubtitle": "Tabuľky, zobrazenia a fungujúca aplikácia.",
       "readyOpen": "Otvoriť váš projekt",
       "readyOpenApp": "Otvoriť tvoju aplikáciu",
       "buildFailed": "Zostavenie vášho projektu sa nepodarilo dokončiť.",
       "openBaseToChat": "Otvorte svoj projekt a pokračujte v konverzácii",
       "placeholderWebsite": "napr. Vstupná stránka pre moju pekáreň s ponukou a objednávkovým formulárom",
-      "readySubtitleWebsite": "Stránky, obsah a web pripravený na zdieľanie.",
       "readyOpenWebsite": "Otvoriť tvoj web",
       "placeholderTable": "napr. Sklad v troch skladoch, s dodávateľmi a hladinami pre doobjednanie",
-      "readySubtitleTable": "Tabuľky, polia a zobrazenia, pripravené na použitie.",
       "readyOpenTable": "Otvoriť tvoje dáta",
       "placeholderForm": "napr. Prihlasovací formulár na môj workshop: meno, e-mail, blok, stravovacie požiadavky",
-      "readySubtitleForm": "Formulár pripravený na zdieľanie a tabuľka na odpovede.",
       "readyOpenForm": "Otvoriť tvoj formulár",
       "placeholderInterfaces": "napr. Náborový proces s prehľadom otvorených pozícií a stránkou pre každého kandidáta",
-      "readySubtitleInterfaces": "Tabuľky, zobrazenia a rozhrania pripravené na použitie.",
-      "readyOpenInterfaces": "Otvoriť tvoje rozhrania",
+      "readyOpenInterfaces": "Otvoriť dashboard",
       "placeholderWorkflow": "napr. Keď je obchod 14 dní bez pohybu, pošli vlastníkovi pripomienku cez Slack",
-      "readySubtitleWorkflow": "Bežiaca automatizácia a tabuľky, nad ktorými pracuje.",
       "readyOpenWorkflow": "Otvoriť tvoj pracovný postup",
       "homeHeadline": "Čo chceš",
       "homeHeadlineAccent": "dnes postaviť?",
@@ -3950,8 +3945,7 @@
       "starterEvents": "Plánovač udalostí",
       "starterEventsPrompt": "Vytvorte databázu na plánovanie udalostí s udalosťami, účastníkmi, miestami a kalendárovým zobrazením.",
       "starterEventsDesc": "Udalosti, účastníci a miesta s kalendárovým zobrazením",
-      "readyTitle": "{name} je pripravený",
-      "skip": "Prejsť rovno na projekt",
+      "readyTitle": "{name} je pripravený.",
       "subtitleWebsite": "Opíšte svoj web a my vytvoríme stránky aj obsah, ktorý za nimi stojí.",
       "subtitleTable": "Opíšte svoje údaje a my pripravíme tabuľky, polia a zobrazenia.",
       "subtitleForm": "Opíšte svoj formulár a my vytvoríme polia aj tabuľku, ktorá za nimi stojí.",
@@ -3990,28 +3984,13 @@
       "tabDatabase": "Databáza",
       "tabWebsite": "Web",
       "tabWorkflow": "Pracovné postupy",
-      "stepTemplate": "Začať zo šablóny {name}",
-      "stepTailor": "Prispôsobiť vášmu zadaniu",
-      "stepSchema": "Navrhnúť dátový model",
-      "stepTables": "Vytvoriť tabuľky",
-      "stepFields": "Pridať polia",
-      "stepViews": "Nastaviť zobrazenia",
-      "stepInterfaces": "Rozvrhnúť rozhrania",
-      "stepApp": "Zostaviť aplikáciu",
-      "countTables": "{count} tabuľka | {count} tabuliek",
-      "countFields": "{count} pole | {count} polí",
-      "countViews": "{count} zobrazenie | {count} zobrazení",
       "groupBuildSuite": "Súprava na tvorbu",
       "groupAgents": "Agenti",
-      "stepRecords": "Pridať ukážkové záznamy",
       "countRecords": "{count} záznam | {count} záznamov",
       "titleAgent": "Čo má váš agent robiť?",
       "subtitleAgent": "Opíšte úlohu a my nastavíme agenta, jeho spúšťače aj tabuľky, s ktorými pracuje.",
       "placeholderAgent": "napr. agent, ktorý kvalifikuje prichádzajúce dopyty a dohaduje prvé stretnutia",
-      "readySubtitleAgent": "Jeho pokyny, prístupy a úvodné prompty sú pripravené. Otvorte ho a vyskúšajte.",
       "readyOpenAgent": "Otvorte svojho agenta",
-      "stepAgent": "Nastaviť agenta",
-      "stepPlanAgent": "Naplánovať agenta",
       "starterAgentDigest": "Týždenný prehľad obchodov",
       "starterAgentDigestDesc": "Každý pondelok zhrnie uplynulý týždeň",
       "starterAgentDigestPrompt": "Každý pondelok zhrň nové obchodné príležitosti z minulého týždňa a označ tie, ktoré stíchli",
@@ -4071,7 +4050,7 @@
     "people": "Ľudia",
     "planAndUsage": "Program a využitie",
     "pickDateFormat": "Vyberte formát. Príklad používa dnešný dátum",
-    "progressBarShape": "Tvar ukazovateľa priebehu",
+    "progressBarShape": "Tvar",
     "progressShapeBar": "Pruh",
     "progressShapeCircle": "Kruh",
     "planChange": "Zmena programu",
@@ -4683,7 +4662,9 @@
         "cancelled": "Zastavené",
         "stoppedAppSuspended": "Zastavené — aplikácia pozastavená",
         "stoppedWorkspaceSuspended": "Zastavené — pracovný priestor pozastavený",
-        "skipped": "Preskočené"
+        "skipped": "Preskočené",
+        "notRun": "Nespustené",
+        "notRunRecords": "Nespustené ({count} záznamov)"
       },
       "reason": "Dôvod",
       "stepResult": {
@@ -4745,7 +4726,24 @@
         "loopExit": "Po dokončení",
         "loopBodyHint": "Spustí sa raz pre každú položku",
         "loopExitHint": "Spustí sa raz, keď budú všetky položky hotové",
-        "itemOf": "Položka {current} z {total}"
+        "itemOf": "Položka {current} z {total}",
+        "workflowCompleted": {
+          "completed": "Keď {workflow} uspeje",
+          "error": "Keď {workflow} zlyhá",
+          "cancelled": "Keď je {workflow} zrušený",
+          "several": "Keď sa {workflow} skončí"
+        },
+        "replyWith": "Odpovedať {status}",
+        "waitsForReply": "Čaká na odpoveď až {seconds} s",
+        "repeatTimes": "Opakovať {count} krát | Opakovať {count} krát",
+        "repeatFrom": "Opakovať {source} krát",
+        "loopBodyCount": "Zakaždým",
+        "loopBodyCountHint": "Spustí sa raz pri každom prechode slučkou",
+        "loopExitCountHint": "Spustí sa raz, po poslednom prechode",
+        "routerBranches": "{n} vetva | {n} vetiev",
+        "routerBranchWhen": "Spustí sa, keď {condition}, pokiaľ sa nezhodovala skoršia vetva",
+        "routerBranchWhenConditions": "Spustí sa, keď sú splnené jej podmienky, pokiaľ sa nezhodovala skoršia vetva",
+        "routerOtherwiseWhen": "Spustí sa, keď sa nezhoduje žiadna vetva"
       },
       "stepStatus": {
         "testedSuccessfully": "Úspešne otestované",
@@ -4900,7 +4898,51 @@
         "noRating": "Bez hodnotenia",
         "stars": "{count} hviezdička | {count} hviezdičiek"
       },
-      "respondNeedsWaitingWebhook": "Odpovedá iba vtedy, keď je spúšťačom „Pri vyvolaní iným workflow“ alebo „Pri prijatí webhooku“ so zapnutou možnosťou „Čakať na odpoveď“."
+      "respondNeedsWaitingWebhook": "Odpovedá iba vtedy, keď je spúšťačom „Pri vyvolaní iným workflow“ alebo „Pri prijatí webhooku“ so zapnutou možnosťou „Čakať na odpoveď“.",
+      "skipReason": {
+        "selfTriggered": "Spustené vlastnou zmenou tohto pracovného postupu, takže sa nespustil znova.",
+        "chainDepthExceeded": "Dosiahnutý limit reťazca {limit}: pracovné postupy a agenti, ktorí sa navzájom spúšťajú, sa zastavia po {limit} krokoch."
+      },
+      "runByUser": "Spustil {user}",
+      "workflowCompleted": {
+        "workflow": "Pracovný postup",
+        "selectWorkflow": "Vyberte pracovný postup",
+        "turnedOff": "Vypnuté",
+        "whenItsRun": "Keď je spustený",
+        "succeeds": "Uspeje",
+        "fails": "Zlyhá",
+        "cancelled": "Je zrušený",
+        "inputsHint": "Vyberte hodnoty z krokov {workflow}, ktoré chcete použiť v tomto pracovnom postupe. Kroky vnútri slučky nie sú uvedené: majú výsledok pre každú položku.",
+        "noTestedSteps": "Otestujte kroky {workflow}, aby ste tu mohli vybrať ich hodnoty.",
+        "inputPlaceholder": "Vyberte hodnotu z druhého pracovného postupu",
+        "stepMissing": "{workflow} už nemá krok s názvom „{step}“, takže tento vstup bude prázdny. Vyberte hodnotu znova.",
+        "stepInLoop": "„{step}“ beží vnútri slučky v {workflow}, takže nemá jedinú hodnotu na odovzdanie. Vyberte krok mimo slučky.",
+        "issuesOnCard": "Vstup číta krok, ktorý neexistuje",
+        "inLoopOnCard": "Vstup číta krok vnútri slučky",
+        "watchedMissing": "Pracovný postup, ktorý sleduje, už v tejto báze nie je. Vyberte iný.",
+        "watchedMissingOnCard": "Pracovný postup, ktorý sleduje, zmizol",
+        "duplicateName": "Iný vstup už má tento názov",
+        "nameRequired": "Pomenujte tento vstup",
+        "publishInLoop": "Číta {steps}, ktorý v tejto verzii beží vnútri slučky, takže tento vstup bude prázdny.",
+        "publishTitle": "Po tomto sa spustia ďalšie pracovné postupy",
+        "publishNote": "Pracovný postup nižšie sa spustí, keď sa tento skončí. Publikovanie zmení to, čo dostane. | Pracovné postupy nižšie sa spustia, keď sa tento skončí. Publikovanie zmení to, čo dostanú.",
+        "publishBreaks": "Číta {steps}, ktoré táto verzia nemá, takže tento vstup bude prázdny."
+      },
+      "router": {
+        "branches": "Vetvy",
+        "firstMatchHint": "Vetvy sa kontrolujú zhora nadol. Spustí sa prvá, ktorej podmienky sa zhodujú.",
+        "untitledBranch": "Vetva {n}",
+        "branchName": "Názov vetvy",
+        "branchActions": "Akcie vetvy",
+        "addBranch": "Pridať vetvu",
+        "moveUp": "Posunúť nahor",
+        "moveDown": "Posunúť nadol",
+        "deleteBranch": "Odstrániť vetvu",
+        "deleteBranchTitle": "Odstrániť {title}?",
+        "deleteBranchBody": "{n} krok v tejto vetve sa tiež odstráni. | {n} krokov v tejto vetve sa tiež odstráni.",
+        "otherwise": "Inak",
+        "otherwiseHint": "Spustí sa, keď sa nezhoduje žiadna vetva. Nechajte prázdne, aby sa tým skončilo."
+      }
     },
     "xAxis": "Os X",
     "yAxisLeft": "Os Y (vľavo)",
@@ -5225,6 +5267,10 @@
           "headline": "Čo má robiť váš ďalší agent?",
           "subtitle": "Opíšte nového agenta alebo požiadajte o úpravu niektorého existujúceho.",
           "placeholder": "napr. Agent podpory, ktorý nájde objednávku podľa čísla a vysvetlí jej stav"
+        },
+        "apps": {
+          "headline": "Čo chcete vytvoriť?",
+          "subtitle": "Opíšte svoju aplikáciu. NocoAI ju zostaví nad údajmi tohto projektu."
         }
       },
       "addFile": "Pridať súbor",
@@ -5258,7 +5304,33 @@
       "noChats": "Zatiaľ žiadne konverzácie",
       "noChatsMatch": "Vášmu hľadaniu nezodpovedajú žiadne konverzácie",
       "agentsPickToChat": "Vyberte vľavo agenta, s ktorým chcete chatovať.",
-      "noWorkflowsOrScripts": "Zatiaľ žiadne workflow ani skripty."
+      "noWorkflowsOrScripts": "Zatiaľ žiadne workflow ani skripty.",
+      "appExamples": {
+        "portal": "Zákaznícky portál, kde každý zákazník vidí svoje vlastné objednávky",
+        "dashboard": "Prehľad predaja s obchodmi tohto mesiaca podľa fázy",
+        "intake": "Formulár požiadavky s nástenkou, na ktorej tím triedi, čo prichádza",
+        "tracker": "Evidencia zásob, ktorá označí dochádzajúce položky",
+        "approvals": "Schvaľovací postup výdavkov s posudzovateľom a komentárom"
+      },
+      "appIdeasTitle": "Začať od nápadu",
+      "appIdeas": {
+        "portal": {
+          "title": "Zákaznícky portál",
+          "desc": "Zákazníci vidia len svoje vlastné záznamy"
+        },
+        "dashboard": {
+          "title": "Prehľad predaja",
+          "desc": "Obchody a kľúčové čísla na jednom mieste"
+        },
+        "intake": {
+          "title": "Nástenka požiadaviek",
+          "desc": "Zbierať požiadavky a triediť ich"
+        },
+        "tracker": {
+          "title": "Evidencia zásob",
+          "desc": "Stavy zásob, dochádzajúce položky označené"
+        }
+      }
     },
     "showMoreConnections": "Zobraziť o {count} spojení viac",
     "chooseSignInProvider": "Vyberte poskytovateľa a pokračujte",
@@ -5468,7 +5540,8 @@
       "mobileHandoffUnverifiedReturn": "Akákoľvek aplikácia na tomto zariadení môže registrovať odkazy nocodb://. Schváľte to len vtedy, ak ste toto prihlásenie sami začali v aplikácii {product}.",
       "continuingWithGoogle": "Pokračujeme cez Google…",
       "continuingWithApple": "Pokračujeme cez Apple…",
-      "useAnotherMethod": "Použiť iný spôsob"
+      "useAnotherMethod": "Použiť iný spôsob",
+      "signingOut": "Prebieha odhlásenie…"
     },
     "useAVault": "Použiť trezor",
     "useAPlainValue": "Zadať hodnotu priamo",
@@ -5654,17 +5727,42 @@
       "unpublishedChanges": "Nepublikované zmeny",
       "recordCount": "{count} záznam | {count} záznamov",
       "appName": "Názov aplikácie",
-      "movedTitle": "Aplikácie sú teraz tu",
-      "movedBody": "AI aplikácie a klasické aplikácie (predtým Interfaces) majú teraz jeden spoločný domov. Vaše existujúce rozhrania sa presunuli s nimi.",
-      "movedBodyClassicOnly": "Interfaces sú teraz klasické aplikácie a nájdete ich pod Apps. Vaše existujúce rozhrania sa presunuli s nimi.",
-      "openApps": "Otvoriť Apps",
+      "movedTitle": "Z rozhraní sa stali Classic Apps",
+      "movedBody": "Vaše existujúce rozhrania nájdete tu, pod Classic Apps. V Apps vytvorí NocoAI aplikáciu z promptu.",
+      "movedBodyClassicOnly": "Vaše existujúce rozhrania nájdete tu, pod Classic Apps.",
+      "openApps": "Otvoriť Classic Apps",
       "wizardConnectSubtitle": "Vyberte tabuľku, z ktorej bude táto aplikácia čítať a do ktorej bude zapisovať.",
       "dismiss": "Skryť",
-      "viewAllApps": "Zobraziť {count} aplikáciu | Zobraziť všetkých {count} aplikácií",
       "noAppsYet": "Zatiaľ žiadne aplikácie",
       "noAppsYetSubtitle": "Postavte aplikáciu na niektorom zo svojich projektov pre svoj team, zákazníkov alebo partnerov.",
-      "noAppsShared": "Zatiaľ s vami nebola zdieľaná žiadna aplikácia",
-      "noAppsSharedSubtitle": "Aplikácie, ku ktorým dostanete prístup, sa objavia tu."
+      "classicHomeEmptyTitle": "Vytvorte svoju prvú klasickú aplikáciu v {base}",
+      "classicHomeEmptySubtitle": "Premeňte svoje existujúce zobrazenia na evidenciu, príjmový formulár alebo prehľad, ktorý váš tím využije.",
+      "classicHomeAiTitle": "Čo váš tím potrebuje?",
+      "classicHomeAiSubtitle": "Opíšte evidenciu, formulár alebo prehľad. NocoAI zostaví stránky zo zobrazení bázy {base} a každú z nich môžete upraviť.",
+      "classicExamples": {
+        "deals": "Prehľad otvorených obchodov podľa fázy s formulárom na zapísanie nových",
+        "requests": "Evidencia požiadaviek s príjmovým formulárom a nástenkou podľa stavu",
+        "expenses": "Stránka na kontrolu a schvaľovanie výdavkov po jednom",
+        "tasks": "Prehľad úloh na tento týždeň a toho, kto za ne zodpovedá",
+        "hiring": "Prihláška pre uchádzačov a tabuľka s fázou každého z nich"
+      },
+      "classicHomeOrBuild": "Chcete si to nastaviť sami?",
+      "layoutNoDateField": "{table} nemá žiadne pole s dátumom, ktoré by sa dalo vybrať, takže záznamy sa umiestňujú podľa času vytvorenia. Pridajte pole Dátum, aby ste mohli zvoliť počiatočný a koncový dátum.",
+      "layoutNoDateFieldAtAll": "{table} nemá žiadne pole s dátumom, takže táto stránka zatiaľ nedokáže záznamy umiestniť. Pridajte pole Dátum a potom ho vyberte na stránke.",
+      "layoutNoStackField": "{table} nemá žiadne pole s jedným výberom, podľa ktorého by sa dalo stohovať. Pridajte ho, aby ste záznamy zoskupili do stĺpcov.",
+      "layoutNeedsTable": "Toto rozloženie zobrazuje záznamy a táto báza zatiaľ nemá žiadne tabuľky. Pridajte tabuľku alebo zvoľte rozloženie, ktoré nepotrebuje údaje.",
+      "noTablesHint": "Táto báza zatiaľ nemá žiadne tabuľky. Rozloženia, ktoré zobrazujú záznamy, ju potrebujú, takže najprv pridajte tabuľku alebo pokračujte s rozložením, ktoré nepotrebuje údaje.",
+      "previewByWeek": "{page} po týždňoch",
+      "previewFileCount": "{count} súbor | {count} súborov",
+      "previewSample": "Prvý {count} záznam | Prvých {count} záznamov",
+      "classicHomeSampleApp": "Požiadavky tímu",
+      "sidebarStyle": "Štýl bočného panela",
+      "allIcons": "Všetky ikony",
+      "layoutSubtitle": "Zvoľte, ako prvá stránka zobrazuje vaše záznamy. Ďalšie stránky môžete pridať neskôr.",
+      "nextStep": "Ďalej: {step}",
+      "noIconsMatch": "Dopytu „{query}“ nezodpovedá žiadna ikona",
+      "pageConnectSubtitle": "Zvoľte tabuľku, z ktorej bude táto stránka čítať a do ktorej bude zapisovať.",
+      "pageLayoutSubtitle": "Zvoľte, ako táto stránka zobrazuje vaše záznamy."
     },
     "createANewTeam": "Vytvoriť nový team",
     "factoryMachineApt": "Systém (apt)",
@@ -5962,8 +6060,6 @@
     "workflowChangeRunAs": "Zmeniť spustiť ako",
     "workflowServiceAccount": "Servisný účet",
     "wsEmpty": {
-      "title": "Založte svoj prvý projekt",
-      "subtitle": "Projekt obsahuje vaše údaje a aplikácie postavené nad nimi.",
       "sharedTitle": "Zatiaľ s vami nikto nič nezdieľal",
       "sharedSubtitle": "Projekty a aplikácie, do ktorých vás pozvú, sa objavia tu."
     },
@@ -7236,7 +7332,11 @@
       "localDev": "Lokálny vývoj",
       "localDevHint": "Spustite aplikáciu na svojom počítači proti jej údajom, akciám a integráciám v NocoDB.",
       "createDevToken": "Vytvoriť vývojový token",
-      "devTokenHint": "Vložte to do súboru .env.local v repozitári (git ho ignoruje) a potom spustite pnpm install a pnpm dev:nocodb. Claude Code a Cursor načítajú rovnaký token cez .mcp.json, takže váš programovací agent môže od služby NocoDB získať akcie, pripojenia a tímy. Token sa zobrazí iba raz a vyprší o 30 dní."
+      "devTokenHint": "Vložte to do súboru .env.local v repozitári (git ho ignoruje) a potom spustite pnpm install a pnpm dev:nocodb. Claude Code a Cursor načítajú rovnaký token cez .mcp.json, takže váš programovací agent môže od služby NocoDB získať akcie, pripojenia a tímy. Token sa zobrazí iba raz a vyprší o 30 dní.",
+      "topbarSynced": "Synchronizované s {repo}",
+      "topbarPending": "{repo} má commity čakajúce na použitie",
+      "startConnect": "Pripojiť repozitár GitHub",
+      "startHint": "Uprednostňujete vlastný editor?"
     },
     "richTextEditorMode": "Režim editora",
     "saveMine": "Uložiť moju",
@@ -7378,6 +7478,250 @@
       "noStartDate": "Bez dátumu začiatku",
       "noEndDate": "Bez dátumu konca",
       "noDates": "Žiadne dátumy"
+    },
+    "fieldEditor": {
+      "saveField": "Uložiť pole",
+      "savingField": "Ukladanie poľa",
+      "emptyValuesAllowed": "Prázdne hodnoty sú povolené",
+      "selectAField": "Vyberte pole",
+      "selectAFormat": "Vyberte formát",
+      "locale": "Miestne nastavenia",
+      "currency": "Mena",
+      "notifyWhenAdded": "Upozorniť používateľov pri pridaní",
+      "notifyWhenAddedHelper": "Odošle e-mail používateľom s prístupom k báze",
+      "plainTextHelper": "Viacriadkový text bez formátovania",
+      "richTextHelper": "Tučné písmo, zoznamy, odkazy a nadpisy, ukladá sa ako Markdown",
+      "generateWithAi": "Vygenerovať s AI",
+      "aiNeedsPlainText": "Prepnite editor na Obyčajný text, aby ste mohli generovať s AI",
+      "noIcon": "Bez ikony",
+      "buttonStyleSolid": "Plný",
+      "buttonStyleLight": "Svetlý",
+      "buttonStyleText": "Text",
+      "rollupField": "Pole rollup",
+      "lookupField": "Pole vyhľadávania",
+      "filterRecords": "Filtrovať záznamy",
+      "limitRecords": "Obmedziť záznamy",
+      "evaluateRecursivelyHelper": "Pre sebareferenčné väzby „má mnoho“",
+      "selectAFunction": "Vyberte funkciu",
+      "manyToMany": "Mnoho k mnohým",
+      "oneToMany": "Jeden k mnohým",
+      "manyToOne": "Mnoho k jednému",
+      "oneToOne": "Jeden k jednému",
+      "hasMany": "Má mnoho",
+      "linkedTable": "Prepojená tabuľka",
+      "selectATable": "Vyberte tabuľku",
+      "selectAView": "Vyberte zobrazenie",
+      "limitChoicesToView": "Obmedziť možnosti na jedno zobrazenie",
+      "limitChoicesByFilter": "Obmedziť možnosti filtrom",
+      "fieldTypeLocked": "Polia {type} nemôžu po vytvorení zmeniť typ. Pridajte namiesto toho nové pole.",
+      "kanbanFieldTypeLocked": "Toto pole zoskupuje zobrazenie Kanban a nedá sa tu zmeniť.",
+      "logicalOpSetOnSecondRule": "Nastavte a/alebo pri druhom pravidle. Platí pre všetky pravidlá.",
+      "completeRuleFirst": "Najprv dokončite aktuálne pravidlo.",
+      "linkSetupLocked": "Po vytvorení väzby sa to už nedá zmeniť. Pridajte namiesto toho nové pole väzby.",
+      "updateField": "Aktualizovať pole",
+      "updatingField": "Aktualizácia poľa",
+      "timeZone": "Časové pásmo",
+      "viewersLocalTime": "Miestny čas každého diváka",
+      "smartTextHelper": "Blokový editor s obrázkami a tabuľkami, s vyhľadávaním a filtrovaním",
+      "smartText": "Inteligentný text",
+      "trackedFields": "Sledované polia",
+      "trackedFieldsHelper": "Nechajte prázdne, ak chcete sledovať každé upraviteľné pole",
+      "sortRecords": "Zoradiť záznamy",
+      "useDifferentDisplayField": "Použiť iné zobrazované pole",
+      "urlFormula": "Vzorec URL",
+      "systemFieldTypeLocked": "Systémové polia nemôžu zmeniť typ.",
+      "systemFieldLocked": "Systémové polia sa nedajú zmeniť.",
+      "validEmailHelp": "Adresa ako meno{'@'}priklad.sk: jeden {'@'}, potom doména s bodkou. Kontroluje sa pri každom pridaní alebo úprave hodnoty; už uložené hodnoty sa znova nekontrolujú.",
+      "validUrlHelp": "Webová adresa ako example.com alebo https://example.com. Prijímajú sa odkazy http, https, ftp, file, tel a mailto. Kontroluje sa pri každom pridaní alebo úprave hodnoty; už uložené hodnoty sa znova nekontrolujú.",
+      "validPhoneHelp": "Mobilné číslo z ľubovoľnej krajiny. Medzery, pomlčky, bodky a zátvorky sa ignorujú. Kontroluje sa pri každom pridaní alebo úprave hodnoty; už uložené hodnoty sa znova nekontrolujú."
+    },
+    "appNoAiTitle": "Aplikácie sa zostavujú pomocou NocoAI",
+    "appNoAiBody": "NocoAI tu nie je nastavené, takže túto aplikáciu zatiaľ nemožno zostaviť. Aj tak môžete vytvoriť klasickú aplikáciu zo svojich zobrazení.",
+    "appNoAiPlanBody": "Chat NocoAI nie je súčasťou vášho aktuálneho plánu. Prejdite na vyšší plán, aby ste mohli zostaviť túto aplikáciu, alebo vytvorte klasickú aplikáciu zo svojich zobrazení.",
+    "appNoAiClassic": "Vytvoriť klasickú aplikáciu",
+    "allAppSettings": "Všetky nastavenia aplikácie",
+    "editAppUrl": "Upraviť URL aplikácie",
+    "buildStepsLookedAt": "Skontrolovaná {count} obrazovka na počítači a telefóne | Skontrolovaných {count} obrazoviek na počítači a telefóne",
+    "appFirstLook": "Prvý pohľad z vlastnej kontroly zostavovača. Živý náhľad sa otvorí, keď sa zostavenie dokončí.",
+    "appFirstBuildHint": "Prvé zostavenie zvyčajne trvá 10 až 15 minút.",
+    "railClassicApps": "Klasické aplikácie",
+    "holidayDecorations": "Sviatočná výzdoba",
+    "hideHolidayDecorations": "Skryť sviatočnú výzdobu",
+    "showHolidayDecorations": "Zobraziť sviatočnú výzdobu",
+    "firstRun": {
+      "start": "Poďme na to",
+      "askAi": "S akou AI pracujete?",
+      "noAi": "Zatiaľ žiadna",
+      "askRole": "Rozumiem. Akú prácu robíte?",
+      "askRoleNoAi": "Žiadny problém. Akú prácu robíte?",
+      "askGoal": "Čo máme urobiť ako prvé?",
+      "listening": "Počúvam.",
+      "confirmGoal": "Mám to vytvoriť?",
+      "building": "Už na tom pracujem.",
+      "goHome": "Prejsť na domovskú stránku",
+      "copyFailed": "To sa nepodarilo.",
+      "copyFailedHint": "Nepodarilo sa nám nastaviť {name}. Skúste to znova, alebo začnite s prázdnym projektom a pridajte si vlastné tabuľky.",
+      "ready": "Váš projekt je pripravený.",
+      "speak": "Hovoriť",
+      "build": "Vytvoriť môj projekt",
+      "orStartWith": "Alebo začnite s niektorou z týchto",
+      "goalPlaceholder": "Povedzte to, alebo to sem napíšte",
+      "goalPlaceholderNoMic": "Napíšte to sem",
+      "connect": "Pripojiť {name}",
+      "roles": {
+        "sales": "Obchod",
+        "marketing": "Marketing",
+        "ops": "Prevádzka",
+        "eng": "Vývoj",
+        "exec": "Vedenie",
+        "support": "Zákaznícka podpora",
+        "finance": "Financie",
+        "people": "Ľudia a HR",
+        "other": "Niečo iné"
+      },
+      "starters": {
+        "crm": {
+          "name": "CRM",
+          "goal": "Sledovať každý obchod od prvého hovoru po podpis"
+        },
+        "orders": {
+          "name": "Objednávky a faktúry",
+          "goal": "Sledovať každú objednávku až do doručenia a zaplatenia"
+        },
+        "competitors": {
+          "name": "Prehľad konkurencie",
+          "goal": "Porovnávať konkurentov podľa ceny a funkcií"
+        },
+        "content": {
+          "name": "Obsahový kalendár",
+          "goal": "Plánovať, čo kde a kedy publikujeme"
+        },
+        "events": {
+          "name": "Plán podujatia",
+          "goal": "Zorganizovať podujatie včas a v rámci rozpočtu"
+        },
+        "inventory": {
+          "name": "Sklad",
+          "goal": "Vedieť, čo je na sklade a čo doobjednať"
+        },
+        "assets": {
+          "name": "Evidencia majetku",
+          "goal": "Vedieť, kto má aké vybavenie"
+        },
+        "bugs": {
+          "name": "Sledovanie chýb",
+          "goal": "Zaznamenávať chyby a vidieť, kto čo opravuje"
+        },
+        "feedback": {
+          "name": "Spätná väzba od zákazníkov",
+          "goal": "Zbierať spätnú väzbu a zistiť, čo sa objavuje najčastejšie"
+        },
+        "projects": {
+          "name": "Sledovanie projektov",
+          "goal": "Vidieť každý projekt, vlastníka a termín"
+        },
+        "goals": {
+          "name": "Firemné ciele",
+          "goal": "Stanoviť ciele a každý týždeň kontrolovať pokrok"
+        },
+        "resources": {
+          "name": "Plán zdrojov",
+          "goal": "Vidieť, kto má voľno a kto je preťažený"
+        },
+        "expenses": {
+          "name": "Výdavky",
+          "goal": "Sledovať, čo míňame a kto to schválil"
+        },
+        "compliance": {
+          "name": "Dodržiavanie predpisov",
+          "goal": "Mať všetky audity a termíny na jednom mieste"
+        },
+        "hiring": {
+          "name": "Nábor",
+          "goal": "Posúvať kandidátov od prihlášky po nástup"
+        },
+        "newhires": {
+          "name": "Checklist pre nových zamestnancov",
+          "goal": "Pomôcť novým ľuďom zvyknúť si počas prvého mesiaca"
+        },
+        "directory": {
+          "name": "Zoznam zamestnancov",
+          "goal": "Nájsť tím, rolu a kontakt na kohokoľvek"
+        }
+      },
+      "cards": {
+        "month": "jan",
+        "sales": {
+          "status": "Ponuka odoslaná",
+          "event": "Demo s Acme",
+          "metric": "Otvorené obchody",
+          "value": "$48,200",
+          "chart": "Obchodné prípady"
+        },
+        "marketing": {
+          "record": "Jarné uvedenie",
+          "status": "Na kontrolu",
+          "event": "Odchádza newsletter",
+          "metric": "Nové registrácie",
+          "value": "1,284",
+          "chart": "Kampane"
+        },
+        "ops": {
+          "record": "Stolná lampa, čierna",
+          "status": "Nízke zásoby",
+          "event": "Prichádza dodávka",
+          "metric": "Kusov na sklade",
+          "value": "3,410",
+          "chart": "Zásoby"
+        },
+        "eng": {
+          "record": "Prihlásenie v Safari zlyháva",
+          "status": "Prebieha",
+          "event": "Vychádza verzia 2.4",
+          "metric": "Otvorené chyby",
+          "value": "17",
+          "chart": "Chyby"
+        },
+        "exec": {
+          "record": "Otvoriť pobočku v Berlíne",
+          "status": "Podľa plánu",
+          "event": "Zasadnutie predstavenstva",
+          "metric": "Tržby",
+          "value": "1,2 mil. $",
+          "chart": "Ciele"
+        },
+        "support": {
+          "record": "Nedá sa obnoviť heslo",
+          "status": "Čaká na nás",
+          "event": "Hovor s Priyou",
+          "metric": "Otvorené tikety",
+          "value": "23",
+          "chart": "Tikety"
+        },
+        "finance": {
+          "record": "Lety do Lisabonu",
+          "status": "Schválené",
+          "event": "Spracovanie miezd",
+          "metric": "Minuté tento mesiac",
+          "value": "$9,640",
+          "chart": "Výdavky"
+        },
+        "people": {
+          "status": "Pohovor",
+          "event": "Tomov prvý deň",
+          "metric": "Voľné miesta",
+          "value": "6",
+          "chart": "Nábor"
+        },
+        "other": {
+          "record": "Rekonštrukcia kuchyne",
+          "status": "Podľa plánu",
+          "event": "Návšteva na mieste",
+          "metric": "Zostávajúce úlohy",
+          "value": "12",
+          "chart": "Projekty"
+        }
+      }
     }
   },
   "activity": {
@@ -7486,7 +7830,7 @@
       "projInfo": "Kopírovať informácie o projekte"
     },
     "sort": "Triediť",
-    "addSort": "Pridať možnosť triedenia",
+    "addSort": "Pridať zoradenie",
     "filter": "Filter",
     "filters": "Filters",
     "addFilter": "Pridať filter",
@@ -8263,9 +8607,57 @@
       "hideThinking": "Hide thinking",
       "approveAllTools": "Approve All",
       "denyAllTools": "Deny All",
-      "pendingApprovalCount": "{count} action requires approval | {count} actions require approval"
+      "pendingApprovalCount": "{count} action requires approval | {count} actions require approval",
+      "allowTool": "Povoliť",
+      "approval": {
+        "approveAll": "Schváliť všetkých {count}",
+        "goesLive": "Ide do prevádzky",
+        "agentLive": "Odteraz platí pre každý chat aj každé spustenie",
+        "agentNew": "Po vytvorení beží sám",
+        "gone": "Odstránené navždy. Nedá sa to obnoviť z koša.",
+        "access": "Prístup",
+        "codingMode": "Pracuje na repozitároch GitHub na vlastnom stroji a otvára pull requesty",
+        "counts": {
+          "records": "záznam | záznamy",
+          "views": "zobrazenie | zobrazenia",
+          "fields": "pole | polia",
+          "widgets": "widget | widgety",
+          "pages": "stránka | stránky"
+        },
+        "accessKey": {
+          "write_records": "Meniť záznamy",
+          "documents": "Čítať dokumenty",
+          "web": "Hľadať na webe"
+        },
+        "delivery": {
+          "email": "Pošle vám e-mailom, čo nájde",
+          "slack": "Zverejní na Slack {channel}, čo nájde"
+        },
+        "action": {
+          "deleteTable": "Odstrániť tabuľku",
+          "deleteField": "Odstrániť pole",
+          "deleteView": "Odstrániť zobrazenie",
+          "deleteRecords": "Odstrániť záznam | Odstrániť {count} záznamov",
+          "deleteDashboard": "Odstrániť prehľad",
+          "deleteWidget": "Odstrániť widget",
+          "deleteDocument": "Odstrániť dokument",
+          "deleteInterface": "Odstrániť rozhranie",
+          "deleteInterfacePage": "Odstrániť stránku",
+          "publishWorkflow": "Publikovať",
+          "editAgent": "Použiť zmeny",
+          "buildAgent": "Vytvoriť agenta"
+        },
+        "heading": {
+          "deleteField": "Odstrániť pole",
+          "deleteDashboard": "Odstrániť prehľad",
+          "deleteDocument": "Odstrániť dokument",
+          "deleteInterface": "Odstrániť rozhranie",
+          "deleteInterfacePage": "Odstrániť stránku rozhrania",
+          "buildAgent": "Vytvoriť {title}"
+        }
+      }
     },
-    "autoNumberFieldInfo": "Automatically generates a unique incremented number for each record. Values are read-only and cannot be edited.",
+    "autoNumberFieldInfo": "Čísluje nové záznamy po poradí. Len na čítanie.",
     "selectAttachmentFieldDescription": "Which field would you like to upload these files to?",
     "noMatchingComments": "No comments match the current filters",
     "documentUpdated": "This document has been updated. Reload to see the latest changes.",
@@ -8406,7 +8798,7 @@
     "noRecordsLinked": "Žiadne záznamy nie sú prepojené",
     "noLinkedRecords": "Žiadne prepojené záznamy",
     "recordsLinked": "záznamy prepojené",
-    "acceptOnlyValid": "Akceptovať iba platné {type}",
+    "acceptOnlyValid": "Iba platné {type}",
     "apiTokenCreate": "Vytvorte osobné API tokeny na použitie v automatizácii alebo externých aplikáciách.",
     "selectFieldToSort": "Vyberte pole na triedenie",
     "selectFieldToGroup": "Vyberte pole na zoskupenie",
@@ -8495,7 +8887,7 @@
       "convertLinkV1Description": "Your data will not be affected. The field will continue to display linked records after the upgrade.",
       "convertLinkV2Warning": "This change cannot be undone. {learnMore}",
       "convertLinkV2Success": "Link field upgraded successfully",
-      "upgradeLinkFieldAvailable": "A newer version of this link field is available.",
+      "upgradeLinkFieldAvailable": "Je dostupná novšia verzia.",
       "noTemplates": "No templates yet",
       "noTemplatesDesc": "Create a template to quickly add records with pre-filled values",
       "uploadingFiles": "Uploading {count} file... | Uploading {count} files...",
@@ -8808,10 +9200,9 @@
       "interfacePageNotShareableShort": "Verejne možno zdieľať iba stránky s tabuľkou a dashboardom",
       "interfaceHeroTitle": "Vizualizujte svoje údaje a konajte na ich základe",
       "interfaceHeroSubtitle": "Vytvárajte ľahko použiteľné rozhrania, ktoré zjednodušia aj zložité workflow. Pre všetkých vo vašom tíme.",
-      "interfaceNameSubtitle": "Aplikácie sú určené na zdieľanie, preto zvoľte názov, na ktorý sa váš team môže odvolávať.",
+      "interfaceNameSubtitle": "Váš tím to vidí v bočnom paneli aplikácie a v zdieľaných odkazoch. Neskôr to môžete zmeniť.",
       "interfaceLayoutSubtitle": "Rozloženia sú jednoduchý spôsob, ako začať, pretože vedú váš návrh a workflow. Vyberajú sa raz, na začiatku workflow.",
       "interfaceConnectTableSubtitle": "Vyberte tabuľku, z ktorej bude táto aplikácia čítať a do ktorej bude zapisovať.",
-      "interfaceIdentityPreviewHint": "Aktualizuje sa naživo počas písania a výberu",
       "interfaceConnectMoreTablesLater": "Ďalšie tabuľky môžete k tejto aplikácii pripojiť neskôr.",
       "interfaceCreateDiscard": "Zatvorením zahodíte aplikáciu, ktorú ste práve nastavovali.",
       "interfaceChangeSourceWarning": "Filtre, zoradenia, výbery polí a ďalšie nastavenia viazané na polia na tejto stránke odkazujú na aktuálnu tabuľku a budú vymazané.",
@@ -9783,7 +10174,18 @@
     "skillPreviewUnavailable": "Súbor SKILL.md tejto zručnosti sa nepodarilo načítať.",
     "skillWebsiteInstallSoon": "Táto zručnosť je publikovaná na vlastnej webovej stránke. Inštalácia z webových stránok príde čoskoro; zručnosti na GitHub možno inštalovať už dnes.",
     "invalidColumnSourceRemoved": "Pole, od ktorého toto závisí, bolo odstránené alebo zmenené. Opravte to úpravou tohto poľa, alebo ho odstráňte.",
-    "workspaceSkillsEmpty": "Pre tento pracovný priestor zatiaľ nie sú nainštalované žiadne zručnosti."
+    "workspaceSkillsEmpty": "Pre tento pracovný priestor zatiaľ nie sú nainštalované žiadne zručnosti.",
+    "acceptOnlyValidEmail": "Iba platné e-maily",
+    "acceptOnlyValidURL": "Iba platné adresy URL",
+    "acceptOnlyValidPhoneNumber": "Iba platné telefónne čísla",
+    "agentFiles": {
+      "typeNotAllowed": "{names}: priložte súbory PDF, Word, Excel, CSV, textové alebo obrázkové.",
+      "tooLarge": "{names}: každý súbor môže mať až {size} MB.",
+      "tooMany": "Agent môže mať až {max} súborov."
+    },
+    "appGithubInstallUnavailable": "Synchronizácia {provider} nie je na tomto serveri nastavená. Vyžaduje inštaláciu aplikácie {provider} a žiadna tu nie je nakonfigurovaná.",
+    "agentCodeSubtitle": "Kde tento agent pracuje a ako vám prácu odovzdáva späť.",
+    "agentMachinesSubtitle": "Každé spustenie sa začína na čerstvej kópii stroja, takže si spustenia nikdy neprekážajú. Nové spustenia používajú predvolený stroj."
   },
   "trash": {
     "restore": "Restore",

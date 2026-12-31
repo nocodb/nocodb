@@ -217,11 +217,11 @@ export default {
       </div>
       <div class="w-[680px] max-w-full flex-grow flex flex-col pl-3 pr-6 2xl:px-0">
         <div
-          class="w-full h-0 flex-grow ml-15.8 rtl:(mr-15.8 ml-0 border-l-0 border-r-1) border-l-1 border-nc-border-gray-dark"
+          class="w-full h-0 flex-grow ml-[63.2px] rtl:mr-[63.2px] rtl:ml-0 rtl:border-l-0 rtl:border-r-1 border-l-1 border-nc-border-gray-dark"
         />
       </div>
       <div v-if="hasMoreAudits" class="w-[680px] max-w-full fflex-grow-0 flex-shrink-0 flex flex-col pl-3 pr-6 2xl:px-0">
-        <div class="w-full h-15 flex-grow-0 flex-shrink-0 ml-15.8 border-l-1 border-nc-border-gray-dark relative">
+        <div class="w-full h-15 flex-grow-0 flex-shrink-0 ml-[63.2px] border-l-1 border-nc-border-gray-dark relative">
           <NcButton
             size="small"
             type="secondary"
@@ -272,7 +272,7 @@ export default {
               :hide-options="false"
               :extra-save-enabled="pendingAttachments.length > 0"
               :placeholder="$t('placeholder.comment')"
-              class="expanded-form-comment-input !py-2 !px-2 cursor-text border-1 rounded-lg !text-nc-content-gray !text-small !leading-18px !max-h-[240px] bg-nc-bg-elevated !w-auto"
+              class="expanded-form-comment-input !py-2 !px-2 cursor-text border-1 rounded-lg !text-nc-content-gray !text-small !leading-[18px] !max-h-[240px] bg-nc-bg-elevated !w-auto"
               data-testid="expanded-form-comment-input"
               :autofocus="isExpandedFormCommentMode"
               @focus="isExpandedFormCommentMode = false"
@@ -301,7 +301,7 @@ export default {
                     data-testid="nc-comment-attach-btn"
                     @click="openFilePicker"
                   >
-                    <GeneralIcon v-if="!isAttachmentUploading" icon="lucidePaperclip" class="text-md" />
+                    <GeneralIcon v-if="!isAttachmentUploading" icon="lucidePaperclip" />
                   </NcButton>
                 </NcTooltip>
               </template>
@@ -321,7 +321,7 @@ export default {
               {{ $t('activity.commentThread.newComments', { count: unreadComments.length }, unreadComments.length) }}
             </button>
           </div>
-          <div class="w-full h-4 flex-grow ml-15.8 -mb-4 border-l-1 border-nc-border-gray-dark" />
+          <div class="w-full h-4 flex-grow ml-[63.2px] -mb-4 border-l-1 border-nc-border-gray-dark" />
         </div>
 
         <div ref="refAuditsEnd" />
@@ -329,7 +329,7 @@ export default {
     </div>
     <div
       v-if="showRightSections && !isUnsavedDuplicatedRecordExist"
-      class="nc-comments-drawer border-l-1 rtl:(border-l-0 border-r-1) relative border-nc-border-gray-medium bg-nc-bg-elevated h-full xs:hidden rounded-br-2xl flex-shrink-0"
+      class="nc-comments-drawer border-l-1 rtl:border-l-0 rtl:border-r-1 relative border-nc-border-gray-medium bg-nc-bg-elevated h-full xs:hidden rounded-br-2xl flex-shrink-0"
       :style="{ width: `${sidebarWidth}px` }"
       :class="{
         active: commentsDrawer && isUIAllowed('commentList'),
@@ -345,13 +345,17 @@ export default {
 :deep(.expanded-form-comment-input) {
   @apply transition-all duration-150 min-h-8;
   box-shadow: none;
+
+  &:hover:not(:focus-within) {
+    @apply border-nc-border-gray-dark;
+  }
   &:focus,
   &:focus-within {
-    @apply min-h-16 !bg-nc-bg-elevated border-nc-border-brand;
+    @apply !min-h-16 !bg-nc-bg-elevated !border-nc-border-brand;
     box-shadow: 0px 0px 0px 2px rgba(var(--nc-brand-accent-rgb), 0.24);
   }
   &::placeholder {
-    @apply !text-gray-400;
+    @apply !text-nc-content-gray-muted;
   }
 }
 

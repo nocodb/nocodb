@@ -788,7 +788,8 @@
     "uploading": "Lähetetään",
     "countAll": "Laske kaikki",
     "config": "Konfiguraatio",
-    "dismiss": "Hylkää"
+    "dismiss": "Hylkää",
+    "reconnect": "Yhdistä uudelleen"
   },
   "objects": {
     "script": "Skripti",
@@ -1472,7 +1473,7 @@
     "quickImportNocoDB": "Tuo NocoDB:stä",
     "quickImportCSV": "Import CSV",
     "quickImportExcel": "Import Excel",
-    "quickImportJSON": "Import Json",
+    "quickImportJSON": "Import JSON",
     "comingSoon": "Tulossa pian",
     "advancedSettings": "Lisäasetukset",
     "keyboardShortcut": "Näppäimistön pikanäppäimet",
@@ -2109,7 +2110,7 @@
     "editFieldDescription": "Muokkaa kentän kuvausta",
     "convertToNewLink": "Päivitä kenttä",
     "urlFormula": "URL-kaava",
-    "visibilityCondition": "Näkyvyyden ehto",
+    "visibilityCondition": "Näytä vain, kun ehdot täyttyvät",
     "selectIcon": "ei mikään",
     "selectAWebhook": "--valitse webhotok--",
     "selectAScript": "-- valitse skripti --",
@@ -2350,8 +2351,8 @@
     "defaultNumberPercent": "Oletusluku (%)",
     "dateFormat": "Päivämäärän muoto",
     "timeFormat": "Ajan muoto",
-    "singularLabel": "Yksikön merkki",
-    "pluralLabel": "Monikkomerkki",
+    "singularLabel": "Yksikkömuotoinen nimike",
+    "pluralLabel": "Monikkomuotoinen nimike",
     "selectDateField": "Valitse päivämääräkenttä",
     "endDateField": "Päättymispäiväkenttä",
     "optional": "(Valinnainen)",
@@ -2511,7 +2512,7 @@
     "created": "Luotu",
     "addOption": "Lisää vaihtoehto",
     "colorCodeOptions": "Värikoodin asetukset",
-    "alphabetize": "Alphabetize",
+    "alphabetize": "Lajittele A:sta Ö:hön",
     "interfaceColor": "Käyttöliittymän väri",
     "qrCodeValueTooLong": "Liian monta merkkiä QR-koodiin",
     "barcodeValueTooLong": "Liikaa merkkejä viivakoodiin",
@@ -2613,9 +2614,9 @@
     "limitOptions": "Rajoita vaihtoehtoja",
     "limitOptionsSubtext": "Rajoita käyttäjille näkyviä vaihtoehtoja valitsemalla saatavilla olevat vaihtoehdot",
     "clearSelection": "Tyhjennä valinta",
-    "displayAsProgress": "Näytä etenemisenä",
+    "displayAsProgress": "Näytä edistymispalkkina",
     "relationType": "Suhde tyyppi",
-    "separator": "Tuhannet ja desimaalierottimet",
+    "separator": "Erottimet",
     "separatorLocale": "Lokaatio",
     "separatorNonePeriod": "Ei mitään eikä ajanjaksoa",
     "separatorNoneComma": "Ei mitään eikä pilkkua",
@@ -2676,7 +2677,7 @@
     "enterJson": "Syötä JSON",
     "airtableBase": "Airtable-pohja",
     "useSameTimezoneForAllMembers": "Käytä samaa aikavyöhykettä kaikille jäsenille",
-    "displayTimezone": "Näytä aikavyöhyke",
+    "displayTimezone": "Näytä aikavyöhykkeen lyhenne",
     "upgradePlan": "Päivitä paketti",
     "contactSales": "Ota yhteyttä myyntiin",
     "requestToContactSales": "Pyyntö ottaa yhteyttä myyntiin",
@@ -2794,7 +2795,7 @@
     "andCountMore": "ja {count} muuta",
     "addIntegration": "Lisää integraatio",
     "advancedLink": "Edistynyt linkki",
-    "allowAddingMultipleUsers": "Salli useiden käyttäjien lisääminen",
+    "allowAddingMultipleUsers": "Salli useita käyttäjiä",
     "addAiIntegration": "Lisää tekoälyintegraatio",
     "addValidation": "Lisää tarkistus",
     "allActivity": "Kaikki toiminta",
@@ -3011,7 +3012,10 @@
       "noChangesToField": "Ei muutoksia kenttään {field}",
       "noRecentChangesToField": "Ei viimeaikaisia muutoksia kenttään {field}",
       "mayHaveOlderChanges": "Vanhempia voi olla. {link}",
-      "showingRecentChanges": "Näytetään vain viimeaikaiset muutokset. {link}"
+      "showingRecentChanges": "Näytetään vain viimeaikaiset muutokset. {link}",
+      "viaMcpClient": "{client}-asiakkaan kautta",
+      "viaMcpClientSelfReported": "MCP:n kautta, asiakkaaksi ilmoitettu {client}",
+      "viaMcp": "MCP:n kautta"
     },
     "appIsReady": "{app} on valmis",
     "appBuilding": "Koostetaan…",
@@ -3020,7 +3024,6 @@
     "appBuildFailed": "Koonti epäonnistui",
     "appOpening": "Avataan sovellusta…",
     "appNotPublishedYet": "Tämä sovellus ei ole vielä saatavilla. Palaa asiaan, kun se on julkaistu.",
-    "appTheme": "Teema",
     "appAssistant": "Sovelluksen sisäinen keskustelu",
     "appAssistantHint": "Tekoälykeskustelu julkaistun sovelluksesi sisällä, sitä käyttäville ihmisille.",
     "appAssistantEnable": "Ota keskustelu käyttöön",
@@ -3047,7 +3050,6 @@
     "appCustomDomain": "Oma verkkotunnus",
     "appCustomDomainHint": "Tarjoile tämä sovellus omistamassasi verkkotunnuksessa, kuten app.example.com. Oletusosoite toimii edelleen.",
     "appLiveAt": "Käytössä osoitteessa",
-    "appliesInstantly": "Vaikuttaa välittömästi",
     "appViewingAs": "Katsellaan roolissa",
     "appVersionsEmptyHint": "Julkaise tämä sovellus luodaksesi sen ensimmäisen version.",
     "appVersionsHint": "Jokainen tämän sovelluksen julkaistu versio. Palauta milloin tahansa.",
@@ -3713,7 +3715,7 @@
     "interfacePrintPage": "Tulosta tämä sivu",
     "linkValueDelimiter": "Erotin",
     "jumpToSelected": "Siirry valittuun",
-    "largeNumberAbbreviation": "Suurten lukujen lyhenne",
+    "largeNumberAbbreviation": "Lyhenne",
     "licenseLoadFailed": "Tämän lisenssin lataaminen ei onnistunut. Tarkista yhteytesi ja yritä uudelleen.",
     "inviteAs": "He liittyvät roolilla",
     "invoiceUpdate": "Laskun muutos",
@@ -3844,7 +3846,7 @@
     "newInterface": "Uusi Interface",
     "newPage": "Uusi sivu",
     "nLevels": "{n} tasoa",
-    "nameYourInterface": "Anna sovelluksellesi nimi",
+    "nameYourInterface": "Anna sovelluksellesi nimi ja ulkoasu",
     "nMore": "+{count} lisää",
     "notifyMeOnlyForMentions": "Ilmoita minulle vain {'@'}-maininnoista",
     "notifyMeAboutAllComments": "Ilmoita minulle kaikista kommenteista",
@@ -3914,26 +3916,19 @@
     "onboarding": {
       "placeholder": "esim. CRM, jolla seuraan toimistoni liidejä, kauppoja ja yhteystietoja",
       "creating": "Luodaan…",
-      "buildingTitle": "Rakennetaan projektiasi…",
-      "readySubtitle": "Taulut, näkymät ja toimiva app.",
       "readyOpen": "Avaa projektisi",
       "readyOpenApp": "Avaa appisi",
       "buildFailed": "Projektisi rakentamista ei voitu viedä loppuun.",
       "openBaseToChat": "Avaa projektisi jatkaaksesi keskustelua",
       "placeholderWebsite": "esim. Laskeutumissivu leipomolleni, jossa on menu ja tilauslomake",
-      "readySubtitleWebsite": "Sivut, sisältö ja sivusto valmiina jaettavaksi.",
       "readyOpenWebsite": "Avaa sivustosi",
       "placeholderTable": "esim. Varasto kolmessa varastossa, toimittajineen ja tilauspisteineen",
-      "readySubtitleTable": "Taulut, kentät ja näkymät, valmiina käyttöön.",
       "readyOpenTable": "Avaa tietosi",
       "placeholderForm": "esim. Ilmoittautumislomake työpajaani: nimi, sähköposti, sessio, ruokavalio",
-      "readySubtitleForm": "Lomake valmiina jaettavaksi ja taulu vastauksille.",
       "readyOpenForm": "Avaa lomakkeesi",
       "placeholderInterfaces": "esim. Rekrytointiputki, jossa on dashboard avoimista rooleista ja sivu jokaiselle hakijalle",
-      "readySubtitleInterfaces": "Taulut, näkymät ja käyttöliittymät valmiina käyttöön.",
-      "readyOpenInterfaces": "Avaa käyttöliittymäsi",
+      "readyOpenInterfaces": "Avaa koontinäyttösi",
       "placeholderWorkflow": "esim. Kun kauppa on ollut hiljaa 14 päivää, muistuta omistajaa Slack-palvelussa",
-      "readySubtitleWorkflow": "Käynnissä oleva automaatio ja taulut, joilla se toimii.",
       "readyOpenWorkflow": "Avaa työnkulkusi",
       "homeHeadline": "Mitä haluat",
       "homeHeadlineAccent": "rakentaa tänään?",
@@ -3951,8 +3946,7 @@
       "starterEvents": "Tapahtumasuunnittelija",
       "starterEventsPrompt": "Rakenna tapahtumasuunnittelun tietokanta, jossa on tapahtumat, osallistujat, tilat ja kalenterinäkymä.",
       "starterEventsDesc": "Tapahtumat, osallistujat ja tilat kalenterinäkymässä",
-      "readyTitle": "{name} on valmis",
-      "skip": "Siirry suoraan projektiisi",
+      "readyTitle": "{name} on valmis.",
       "subtitleWebsite": "Kuvaile sivustosi, niin rakennamme sivut ja niiden taustalla olevan sisällön.",
       "subtitleTable": "Kuvaile tietosi, niin luomme taulut, kentät ja näkymät.",
       "subtitleForm": "Kuvaile lomakkeesi, niin rakennamme kentät ja niiden taustalla olevan taulun.",
@@ -3991,28 +3985,13 @@
       "tabDatabase": "Tietokanta",
       "tabWebsite": "Verkkosivusto",
       "tabWorkflow": "Työnkulut",
-      "stepTemplate": "Aloita mallista {name}",
-      "stepTailor": "Räätälöi se pyyntösi mukaan",
-      "stepSchema": "Suunnittele tietomalli",
-      "stepTables": "Luo taulut",
-      "stepFields": "Lisää kentät",
-      "stepViews": "Määritä näkymät",
-      "stepInterfaces": "Asettele käyttöliittymät",
-      "stepApp": "Kokoa sovellus",
-      "countTables": "{count} taulu | {count} taulua",
-      "countFields": "{count} kenttä | {count} kenttää",
-      "countViews": "{count} näkymä | {count} näkymää",
       "groupBuildSuite": "Rakennuspaketti",
       "groupAgents": "Agentit",
-      "stepRecords": "Lisää esimerkkitietueita",
       "countRecords": "{count} tietue | {count} tietuetta",
       "titleAgent": "Mitä agenttisi pitäisi tehdä?",
       "subtitleAgent": "Kuvaile tehtävä, niin määritämme agentin, sen liipaisimet ja taulukot, joiden parissa se työskentelee.",
       "placeholderAgent": "esim. agentti, joka pisteyttää saapuvat liidit ja varaa ensimmäiset tapaamiset",
-      "readySubtitleAgent": "Sen ohjeet, käyttöoikeudet ja aloituskehotteet ovat valmiina. Avaa se ja kokeile.",
       "readyOpenAgent": "Avaa agenttisi",
-      "stepAgent": "Määritä agentti",
-      "stepPlanAgent": "Suunnittele agentti",
       "starterAgentDigest": "Viikoittainen kauppakooste",
       "starterAgentDigestDesc": "Tekee yhteenvedon viikosta joka maanantai",
       "starterAgentDigestPrompt": "Tee joka maanantai yhteenveto viime viikon uusista kaupoista ja merkitse ne, joissa on hiljaista",
@@ -4072,7 +4051,7 @@
     "people": "Ihmiset",
     "planAndUsage": "Tilaus ja käyttö",
     "pickDateFormat": "Valitse muoto. Esimerkki käyttää tämän päivän päivämäärää",
-    "progressBarShape": "Edistymispalkin muoto",
+    "progressBarShape": "Muoto",
     "progressShapeBar": "Palkki",
     "progressShapeCircle": "Ympyrä",
     "planChange": "Tilauksen vaihto",
@@ -4685,7 +4664,9 @@
         "cancelled": "Pysäytetty",
         "stoppedAppSuspended": "Pysäytetty — sovellus keskeytetty",
         "stoppedWorkspaceSuspended": "Pysäytetty — työtila keskeytetty",
-        "skipped": "Ohitettu"
+        "skipped": "Ohitettu",
+        "notRun": "Ei suoritettu",
+        "notRunRecords": "Ei suoritettu ({count} tietuetta)"
       },
       "reason": "Syy",
       "stepResult": {
@@ -4747,7 +4728,24 @@
         "loopExit": "Kun valmis",
         "loopBodyHint": "Suoritetaan kerran jokaiselle kohteelle",
         "loopExitHint": "Suoritetaan kerran, kun jokainen kohde on valmis",
-        "itemOf": "Kohde {current} / {total}"
+        "itemOf": "Kohde {current} / {total}",
+        "workflowCompleted": {
+          "completed": "Kun {workflow} onnistuu",
+          "error": "Kun {workflow} epäonnistuu",
+          "cancelled": "Kun {workflow} peruutetaan",
+          "several": "Kun {workflow} päättyy"
+        },
+        "replyWith": "Vastaa {status}",
+        "waitsForReply": "Odottaa vastausta enintään {seconds} s",
+        "repeatTimes": "Toista {count} kerran | Toista {count} kertaa",
+        "repeatFrom": "Toista {source} kertaa",
+        "loopBodyCount": "Joka kerta",
+        "loopBodyCountHint": "Suoritetaan kerran jokaisella silmukan kierroksella",
+        "loopExitCountHint": "Suoritetaan kerran, viimeisen kierroksen jälkeen",
+        "routerBranches": "{n} haara | {n} haaraa",
+        "routerBranchWhen": "Suoritetaan, kun {condition}, ellei aiempi haara jo täsmännyt",
+        "routerBranchWhenConditions": "Suoritetaan, kun sen ehdot täyttyvät, ellei aiempi haara jo täsmännyt",
+        "routerOtherwiseWhen": "Suoritetaan, kun mikään haara ei täsmää"
       },
       "stepStatus": {
         "testedSuccessfully": "Testattu onnistuneesti",
@@ -4902,7 +4900,51 @@
         "noRating": "Ei luokitusta",
         "stars": "{count} tähti | {count} tähteä"
       },
-      "respondNeedsWaitingWebhook": "Vastaa vain, kun laukaisin on ”Kun toinen työnkulku kutsuu” tai ”Kun webhook vastaanotetaan” ja ”Odota vastausta” on käytössä."
+      "respondNeedsWaitingWebhook": "Vastaa vain, kun laukaisin on ”Kun toinen työnkulku kutsuu” tai ”Kun webhook vastaanotetaan” ja ”Odota vastausta” on käytössä.",
+      "skipReason": {
+        "selfTriggered": "Käynnistyi tämän työnkulun omasta muutoksesta, joten sitä ei suoritettu uudelleen.",
+        "chainDepthExceeded": "Ketjuraja {limit} saavutettu: toisiaan käynnistävät työnkulut ja agentit pysähtyvät {limit} vaiheen jälkeen."
+      },
+      "runByUser": "Suorittaja: {user}",
+      "workflowCompleted": {
+        "workflow": "Työnkulku",
+        "selectWorkflow": "Valitse työnkulku",
+        "turnedOff": "Pois käytöstä",
+        "whenItsRun": "Kun se suoritetaan",
+        "succeeds": "Onnistuu",
+        "fails": "Epäonnistuu",
+        "cancelled": "Peruutetaan",
+        "inputsHint": "Valitse arvoja työnkulun {workflow} vaiheista käytettäväksi tässä työnkulussa. Silmukan sisällä olevia vaiheita ei luetella: niillä on tulos kutakin kohdetta kohden.",
+        "noTestedSteps": "Testaa työnkulun {workflow} vaiheet, jotta voit valita niiden arvot tähän.",
+        "inputPlaceholder": "Valitse arvo toisesta työnkulusta",
+        "stepMissing": "Työnkulussa {workflow} ei ole enää vaihetta nimeltä ”{step}”, joten tämä syöte jää tyhjäksi. Valitse arvo uudelleen.",
+        "stepInLoop": "”{step}” suoritetaan silmukan sisällä työnkulussa {workflow}, joten sillä ei ole yhtä ainoaa välitettävää arvoa. Valitse silmukan ulkopuolinen vaihe.",
+        "issuesOnCard": "Syöte lukee vaihetta, jota ei ole",
+        "inLoopOnCard": "Syöte lukee silmukan sisällä olevaa vaihetta",
+        "watchedMissing": "Työnkulkua, jota se seuraa, ei ole enää tässä kannassa. Valitse toinen.",
+        "watchedMissingOnCard": "Työnkulku, jota se seuraa, on poissa",
+        "duplicateName": "Toisella syötteellä on jo tämä nimi",
+        "nameRequired": "Anna tälle syötteelle nimi",
+        "publishInLoop": "Lukee kohdetta {steps}, joka tässä versiossa suoritetaan silmukan sisällä, joten kyseinen syöte jää tyhjäksi.",
+        "publishTitle": "Muut työnkulut suoritetaan tämän jälkeen",
+        "publishNote": "Alla oleva työnkulku käynnistyy, kun tämä päättyy. Julkaiseminen muuttaa sitä, mitä se saa. | Alla olevat työnkulut käynnistyvät, kun tämä päättyy. Julkaiseminen muuttaa sitä, mitä ne saavat.",
+        "publishBreaks": "Lukee kohdetta {steps}, jota tässä versiossa ei ole, joten kyseinen syöte jää tyhjäksi."
+      },
+      "router": {
+        "branches": "Haarat",
+        "firstMatchHint": "Haarat tarkistetaan ylhäältä alas. Ensimmäinen, jonka ehdot täyttyvät, suoritetaan.",
+        "untitledBranch": "Haara {n}",
+        "branchName": "Haaran nimi",
+        "branchActions": "Haaran toiminnot",
+        "addBranch": "Lisää haara",
+        "moveUp": "Siirrä ylös",
+        "moveDown": "Siirrä alas",
+        "deleteBranch": "Poista haara",
+        "deleteBranchTitle": "Poistetaanko {title}?",
+        "deleteBranchBody": "{n} vaihe tässä haarassa poistetaan myös. | {n} vaihetta tässä haarassa poistetaan myös.",
+        "otherwise": "Muuten",
+        "otherwiseHint": "Suoritetaan, kun mikään haara ei täsmää. Jätä tyhjäksi, jotta suoritus päättyy siihen."
+      }
     },
     "xAxis": "X-akseli",
     "yAxisLeft": "Y-akseli (vasen)",
@@ -5229,6 +5271,10 @@
           "headline": "Mitä seuraavan agenttisi pitäisi tehdä?",
           "subtitle": "Kuvaile uusi agentti tai pyydä muuttamaan jo olemassa olevaa.",
           "placeholder": "esim. Tukiagentti, joka hakee tilauksen sen numerolla ja selittää sen tilan"
+        },
+        "apps": {
+          "headline": "Mitä haluat rakentaa?",
+          "subtitle": "Kuvaile sovellustasi. NocoAI rakentaa sen tämän projektin tiedoista."
         }
       },
       "addFile": "Lisää tiedosto",
@@ -5262,7 +5308,33 @@
       "noChats": "Ei vielä keskusteluja",
       "noChatsMatch": "Mikään keskustelu ei vastaa hakuasi",
       "agentsPickToChat": "Valitse vasemmalta agentti, jonka kanssa keskustelet.",
-      "noWorkflowsOrScripts": "Ei vielä työnkulkuja tai skriptejä."
+      "noWorkflowsOrScripts": "Ei vielä työnkulkuja tai skriptejä.",
+      "appExamples": {
+        "portal": "Asiakasportaali, jossa jokainen asiakas näkee omat tilauksensa",
+        "dashboard": "Myynnin koontinäyttö tämän kuun kaupoista vaiheittain",
+        "intake": "Pyyntölomake sekä taulu, jolla tiimi lajittelee saapuvat",
+        "tracker": "Varastoseuranta, joka merkitsee loppumassa olevat tuotteet",
+        "approvals": "Kulujen hyväksyntäkulku, jossa on tarkastaja ja kommentti"
+      },
+      "appIdeasTitle": "Aloita ideasta",
+      "appIdeas": {
+        "portal": {
+          "title": "Asiakasportaali",
+          "desc": "Asiakkaat näkevät vain omat tietueensa"
+        },
+        "dashboard": {
+          "title": "Myynnin koontinäyttö",
+          "desc": "Kaupat ja keskeiset luvut yhdellä silmäyksellä"
+        },
+        "intake": {
+          "title": "Pyyntötaulu",
+          "desc": "Kerää pyynnöt ja lajittele ne"
+        },
+        "tracker": {
+          "title": "Varastoseuranta",
+          "desc": "Varastotasot, vähissä olevat tuotteet merkitty"
+        }
+      }
     },
     "showMoreConnections": "Näytä {count} yhteyttä lisää",
     "chooseSignInProvider": "Valitse palveluntarjoaja jatkaaksesi",
@@ -5472,7 +5544,8 @@
       "mobileHandoffUnverifiedReturn": "Mikä tahansa tämän laitteen sovellus voi rekisteröidä nocodb://-linkkejä. Hyväksy vain, jos aloitit tämän kirjautumisen itse {product}-sovelluksesta.",
       "continuingWithGoogle": "Jatketaan Googlella…",
       "continuingWithApple": "Jatketaan Applella…",
-      "useAnotherMethod": "Käytä toista tapaa"
+      "useAnotherMethod": "Käytä toista tapaa",
+      "signingOut": "Kirjaudutaan ulos…"
     },
     "useAVault": "Käytä holvia",
     "useAPlainValue": "Syötä arvo suoraan",
@@ -5660,17 +5733,42 @@
       "unpublishedChanges": "Julkaisemattomia muutoksia",
       "recordCount": "{count} tietue | {count} tietuetta",
       "appName": "Sovelluksen nimi",
-      "movedTitle": "Sovellukset ovat nyt täällä",
-      "movedBody": "Tekoälysovellukset ja klassiset sovellukset (aiemmin Interfaces) ovat nyt samassa paikassa. Olemassa olevat käyttöliittymäsi siirtyivät mukana.",
-      "movedBodyClassicOnly": "Interfaces ovat nyt klassisia sovelluksia ja löytyvät Apps-kohdasta. Olemassa olevat käyttöliittymäsi siirtyivät mukana.",
-      "openApps": "Avaa Apps",
+      "movedTitle": "Käyttöliittymät ovat nyt Classic Apps",
+      "movedBody": "Olemassa olevat käyttöliittymäsi ovat täällä, kohdassa Classic Apps. Apps-kohdassa NocoAI rakentaa sovelluksen kehotteesta.",
+      "movedBodyClassicOnly": "Olemassa olevat käyttöliittymäsi ovat täällä, kohdassa Classic Apps.",
+      "openApps": "Avaa Classic Apps",
       "wizardConnectSubtitle": "Valitse taulukko, josta tämä sovellus lukee ja johon se kirjoittaa.",
       "dismiss": "Hylkää",
-      "viewAllApps": "Näytä {count} sovellus | Näytä kaikki {count} sovellusta",
       "noAppsYet": "Ei vielä sovelluksia",
       "noAppsYetSubtitle": "Rakenna sovellus johonkin projektiisi tiimisi, asiakkaidesi tai kumppaneidesi käyttöön.",
-      "noAppsShared": "Sinulle ei ole vielä jaettu sovelluksia",
-      "noAppsSharedSubtitle": "Sovellukset, joihin saat käyttöoikeuden, näkyvät täällä."
+      "classicHomeEmptyTitle": "Rakenna ensimmäinen klassinen sovelluksesi kohteeseen {base}",
+      "classicHomeEmptySubtitle": "Muuta olemassa olevat näkymäsi seurannaksi, vastaanottolomakkeeksi tai koontinäytöksi, jota tiimisi voi käyttää.",
+      "classicHomeAiTitle": "Mitä tiimisi tarvitsee?",
+      "classicHomeAiSubtitle": "Kuvaile seurantaa, lomaketta tai koontinäyttöä. NocoAI kokoaa sivut kohteen {base} näkymistä, ja voit muokata jokaista.",
+      "classicExamples": {
+        "deals": "Koontinäyttö avoimista kaupoista vaiheittain sekä lomake uusien kirjaamiseen",
+        "requests": "Pyyntöjen seuranta vastaanottolomakkeella ja taululla tilan mukaan",
+        "expenses": "Sivu kulujen tarkistamiseen ja hyväksymiseen yksi kerrallaan",
+        "tasks": "Yleiskuva tämän viikon tehtävistä ja siitä, kuka vastaa kustakin",
+        "hiring": "Hakemuslomake hakijoille ja taulukko kunkin vaiheesta"
+      },
+      "classicHomeOrBuild": "Määritätkö sen mieluummin itse?",
+      "layoutNoDateField": "Taulukossa {table} ei ole valittavaa päivämääräkenttää, joten tietueet sijoitetaan luontiajankohdan mukaan. Lisää Päivämäärä-kenttä valitaksesi alkamis- ja päättymispäivän.",
+      "layoutNoDateFieldAtAll": "Taulukossa {table} ei ole päivämääräkenttää, joten tämä sivu ei voi vielä sijoittaa tietueita. Lisää Päivämäärä-kenttä ja valitse se sitten sivulla.",
+      "layoutNoStackField": "Taulukossa {table} ei ole yksittäisvalintakenttää pinoamista varten. Lisää sellainen ryhmitelläksesi tietueet sarakkeisiin.",
+      "layoutNeedsTable": "Tämä asettelu näyttää tietueita, eikä tässä tietokannassa ole vielä taulukoita. Lisää taulukko tai valitse asettelu, joka ei tarvitse tietoja.",
+      "noTablesHint": "Tässä tietokannassa ei ole vielä taulukoita. Asettelut, jotka näyttävät tietueita, tarvitsevat sellaisen, joten lisää ensin taulukko tai jatka asettelulla, joka ei tarvitse tietoja.",
+      "previewByWeek": "{page} viikoittain",
+      "previewFileCount": "{count} tiedosto | {count} tiedostoa",
+      "previewSample": "Ensimmäinen {count} tietue | Ensimmäiset {count} tietuetta",
+      "classicHomeSampleApp": "Tiimin pyynnöt",
+      "sidebarStyle": "Sivupalkin tyyli",
+      "allIcons": "Kaikki kuvakkeet",
+      "layoutSubtitle": "Valitse, miten ensimmäinen sivu näyttää tietueesi. Voit lisätä sivuja myöhemmin.",
+      "nextStep": "Seuraava: {step}",
+      "noIconsMatch": "Mikään kuvake ei vastaa hakua ”{query}”",
+      "pageConnectSubtitle": "Valitse taulukko, josta tämä sivu lukee ja johon se kirjoittaa.",
+      "pageLayoutSubtitle": "Valitse, miten tämä sivu näyttää tietueesi."
     },
     "createANewTeam": "Luo uusi tiimi",
     "factoryMachineApt": "Järjestelmä (apt)",
@@ -5969,8 +6067,6 @@
     "workflowChangeRunAs": "Vaihda suoritustili",
     "workflowServiceAccount": "Palvelutili",
     "wsEmpty": {
-      "title": "Aloita ensimmäinen projektisi",
-      "subtitle": "Projekti sisältää tietosi ja niiden päälle rakennetut sovellukset.",
       "sharedTitle": "Sinulle ei ole vielä jaettu mitään",
       "sharedSubtitle": "Projektit ja sovellukset, joihin sinut kutsutaan, näkyvät täällä."
     },
@@ -7244,7 +7340,11 @@
       "localDev": "Paikallinen kehitys",
       "localDevHint": "Suorita sovellus omalla koneellasi käyttäen sen tietoja, toimintoja ja integraatioita NocoDB:ssä.",
       "createDevToken": "Luo kehitystunnus",
-      "devTokenHint": "Lisää tämä arkiston tiedostoon .env.local (git ohittaa sen) ja suorita sitten pnpm install ja pnpm dev:nocodb. Claude Code ja Cursor lukevat saman tunnuksen tiedostosta .mcp.json, joten koodiagenttisi voi pyytää NocoDB:ltä toimintoja, yhteyksiä ja tiimejä. Tunnus näytetään vain kerran ja se vanhenee 30 päivässä."
+      "devTokenHint": "Lisää tämä arkiston tiedostoon .env.local (git ohittaa sen) ja suorita sitten pnpm install ja pnpm dev:nocodb. Claude Code ja Cursor lukevat saman tunnuksen tiedostosta .mcp.json, joten koodiagenttisi voi pyytää NocoDB:ltä toimintoja, yhteyksiä ja tiimejä. Tunnus näytetään vain kerran ja se vanhenee 30 päivässä.",
+      "topbarSynced": "Synkronoitu kohteeseen {repo}",
+      "topbarPending": "{repo} sisältää committeja, jotka odottavat käyttöönottoa",
+      "startConnect": "Yhdistä GitHub-repo",
+      "startHint": "Käytätkö mieluummin omaa editoriasi?"
     },
     "richTextEditorMode": "Editorin tila",
     "saveMine": "Tallenna omani",
@@ -7386,6 +7486,251 @@
       "noStartDate": "Ei alkamispäivää",
       "noEndDate": "Ei päättymispäivää",
       "noDates": "Ei päivämääriä"
+    },
+    "fieldEditor": {
+      "saveField": "Tallenna kenttä",
+      "savingField": "Tallennetaan kenttää",
+      "emptyValuesAllowed": "Tyhjät arvot ovat sallittuja",
+      "selectAField": "Valitse kenttä",
+      "selectAFormat": "Valitse muoto",
+      "locale": "Maa-asetus",
+      "currency": "Valuutta",
+      "notifyWhenAdded": "Ilmoita käyttäjille, kun heidät lisätään",
+      "notifyWhenAddedHelper": "Lähettää sähköpostia käyttäjille, joilla on pääsy tietokantaan",
+      "editor": "Editori",
+      "plainTextHelper": "Monirivinen teksti ilman muotoilua",
+      "richTextHelper": "Lihavointi, luettelot, linkit ja otsikot, tallennetaan Markdown-muodossa",
+      "generateWithAi": "Luo tekoälyllä",
+      "aiNeedsPlainText": "Vaihda editori Pelkkä teksti -tilaan luodaksesi tekoälyllä",
+      "noIcon": "Ei kuvaketta",
+      "buttonStyleSolid": "Täytetty",
+      "buttonStyleLight": "Vaalea",
+      "buttonStyleText": "Teksti",
+      "rollupField": "Koostekenttä",
+      "lookupField": "Hakukenttä",
+      "filterRecords": "Suodata tietueita",
+      "limitRecords": "Rajaa tietueita",
+      "evaluateRecursivelyHelper": "Itseensä viittaaville on monta -linkeille",
+      "selectAFunction": "Valitse funktio",
+      "manyToMany": "Monta moneen",
+      "oneToMany": "Yksi moneen",
+      "manyToOne": "Monta yhteen",
+      "oneToOne": "Yksi yhteen",
+      "hasMany": "On monta",
+      "linkedTable": "Linkitetty taulukko",
+      "selectATable": "Valitse taulukko",
+      "selectAView": "Valitse näkymä",
+      "limitChoicesToView": "Rajaa valinnat yhteen näkymään",
+      "limitChoicesByFilter": "Rajaa valinnat suodattimella",
+      "fieldTypeLocked": "{type}-kenttien tyyppiä ei voi vaihtaa luonnin jälkeen. Lisää sen sijaan uusi kenttä.",
+      "kanbanFieldTypeLocked": "Tämä kenttä ryhmittelee Kanban-näkymän, eikä sitä voi muuttaa täällä.",
+      "logicalOpSetOnSecondRule": "Aseta ja/tai toiseen sääntöön. Se koskee kaikkia sääntöjä.",
+      "completeRuleFirst": "Viimeistele ensin nykyinen sääntö.",
+      "linkSetupLocked": "Ei voi muuttaa, kun linkki on luotu. Lisää sen sijaan uusi linkkikenttä.",
+      "updateField": "Päivitä kenttä",
+      "updatingField": "Päivitetään kenttää",
+      "timeZone": "Aikavyöhyke",
+      "viewersLocalTime": "Kunkin katsojan paikallinen aika",
+      "smartTextHelper": "Lohkoeditori kuvilla ja taulukoilla, haettavissa ja suodatettavissa",
+      "smartText": "Älykäs teksti",
+      "trackedFields": "Seuratut kentät",
+      "trackedFieldsHelper": "Jätä tyhjäksi, jos haluat seurata jokaista muokattavaa kenttää",
+      "sortRecords": "Järjestä tietueet",
+      "useDifferentDisplayField": "Käytä toista näyttökenttää",
+      "urlFormula": "URL-kaava",
+      "systemFieldTypeLocked": "Järjestelmäkenttien tyyppiä ei voi muuttaa.",
+      "systemFieldLocked": "Järjestelmäkenttiä ei voi muuttaa.",
+      "validEmailHelp": "Osoite, kuten nimi{'@'}esimerkki.com: yksi {'@'}, sitten verkkotunnus pisteellä. Tarkistetaan aina, kun arvo lisätään tai sitä muokataan; jo tallennettuja arvoja ei tarkisteta uudelleen.",
+      "validUrlHelp": "Verkko-osoite, kuten example.com tai https://example.com. Linkit http, https, ftp, file, tel ja mailto hyväksytään. Tarkistetaan aina, kun arvo lisätään tai sitä muokataan; jo tallennettuja arvoja ei tarkisteta uudelleen.",
+      "validPhoneHelp": "Matkapuhelinnumero mistä tahansa maasta. Välilyönnit, viivat, pisteet ja sulkeet ohitetaan. Tarkistetaan aina, kun arvo lisätään tai sitä muokataan; jo tallennettuja arvoja ei tarkisteta uudelleen."
+    },
+    "appNoAiTitle": "Sovellukset rakennetaan NocoAI:lla",
+    "appNoAiBody": "NocoAI:ta ei ole määritetty täällä, joten tätä sovellusta ei voi vielä rakentaa. Voit silti tehdä klassisen sovelluksen näkymistäsi.",
+    "appNoAiPlanBody": "NocoAI-keskustelu ei sisälly nykyiseen tilaukseesi. Päivitä tilaus rakentaaksesi tämän sovelluksen tai tee klassinen sovellus näkymistäsi.",
+    "appNoAiClassic": "Rakenna klassinen sovellus",
+    "allAppSettings": "Kaikki sovelluksen asetukset",
+    "editAppUrl": "Muokkaa sovelluksen URL-osoitetta",
+    "buildStepsLookedAt": "Tarkasteltiin {count} näyttöä tietokoneella ja puhelimella | Tarkasteltiin {count} näyttöä tietokoneella ja puhelimella",
+    "appFirstLook": "Ensivaikutelma koostajan omasta tarkistuksesta. Live-esikatselu avautuu, kun koonti on valmis.",
+    "appFirstBuildHint": "Ensimmäinen koonti kestää yleensä 10–15 minuuttia.",
+    "railClassicApps": "Klassiset sovellukset",
+    "holidayDecorations": "Juhlakoristeet",
+    "hideHolidayDecorations": "Piilota juhlakoristeet",
+    "showHolidayDecorations": "Näytä juhlakoristeet",
+    "firstRun": {
+      "start": "Aloitetaan",
+      "askAi": "Minkä tekoälyn kanssa työskentelet?",
+      "noAi": "Ei vielä yhtään",
+      "askRole": "Selvä. Millaista työtä teet?",
+      "askRoleNoAi": "Ei hätää. Millaista työtä teet?",
+      "askGoal": "Mitä tehdään ensin?",
+      "listening": "Kuuntelen.",
+      "confirmGoal": "Rakennetaanko se?",
+      "building": "Hoidan sen.",
+      "goHome": "Siirry etusivulle",
+      "copyFailed": "Se ei onnistunut.",
+      "copyFailedHint": "Emme saaneet {name} käyttöön. Yritä uudelleen tai aloita tyhjästä ja lisää omat taulukkosi.",
+      "ready": "Projektisi on valmis.",
+      "speak": "Puhu",
+      "build": "Rakenna projektini",
+      "orStartWith": "Tai aloita jostakin näistä",
+      "goalPlaceholder": "Sano se tai kirjoita se tähän",
+      "goalPlaceholderNoMic": "Kirjoita se tähän",
+      "connect": "Yhdistä {name}",
+      "roles": {
+        "sales": "Myynti",
+        "marketing": "Markkinointi",
+        "ops": "Operatiivinen toiminta",
+        "eng": "Tuotekehitys",
+        "exec": "Johto",
+        "support": "Asiakastuki",
+        "finance": "Talous",
+        "people": "Henkilöstö ja HR",
+        "other": "Jokin muu"
+      },
+      "starters": {
+        "crm": {
+          "name": "CRM",
+          "goal": "Seuraa jokaista kauppaa ensimmäisestä puhelusta allekirjoitukseen"
+        },
+        "orders": {
+          "name": "Tilaukset ja laskut",
+          "goal": "Seuraa jokaista tilausta toimitukseen ja maksuun asti"
+        },
+        "competitors": {
+          "name": "Kilpailijaseuranta",
+          "goal": "Vertaa kilpailijoita hinnan ja ominaisuuksien perusteella"
+        },
+        "content": {
+          "name": "Sisältökalenteri",
+          "goal": "Suunnittele mitä julkaisemme, missä ja milloin"
+        },
+        "events": {
+          "name": "Tapahtumasuunnitelma",
+          "goal": "Toteuta tapahtuma ajallaan ja budjetissa"
+        },
+        "inventory": {
+          "name": "Varasto",
+          "goal": "Tiedä mitä on varastossa ja mitä pitää tilata lisää"
+        },
+        "assets": {
+          "name": "Laiterekisteri",
+          "goal": "Tiedä kenellä on mikäkin laite"
+        },
+        "bugs": {
+          "name": "Virheenseuranta",
+          "goal": "Kirjaa virheet ja näe kuka korjaa mitäkin"
+        },
+        "feedback": {
+          "name": "Asiakaspalaute",
+          "goal": "Kerää palautetta ja huomaa mikä toistuu eniten"
+        },
+        "projects": {
+          "name": "Projektiseuranta",
+          "goal": "Näe jokainen projekti, vastuuhenkilö ja määräaika"
+        },
+        "goals": {
+          "name": "Yrityksen tavoitteet",
+          "goal": "Aseta tavoitteet ja tarkista edistyminen viikoittain"
+        },
+        "resources": {
+          "name": "Resurssisuunnitelma",
+          "goal": "Näe kuka on vapaana ja kuka ylityöllistetty"
+        },
+        "expenses": {
+          "name": "Kulut",
+          "goal": "Seuraa mitä kulutamme ja kuka sen hyväksyi"
+        },
+        "compliance": {
+          "name": "Vaatimustenmukaisuus",
+          "goal": "Pidä kaikki auditoinnit ja määräajat yhdessä paikassa"
+        },
+        "hiring": {
+          "name": "Rekrytointi",
+          "goal": "Vie hakijat hakemuksesta palkkaukseen"
+        },
+        "newhires": {
+          "name": "Perehdytyslista",
+          "goal": "Auta uudet työntekijät alkuun ensimmäisen kuukauden aikana"
+        },
+        "directory": {
+          "name": "Henkilöstöhakemisto",
+          "goal": "Löydä kenen tahansa tiimi, rooli ja yhteystiedot"
+        }
+      },
+      "cards": {
+        "month": "tammi",
+        "sales": {
+          "status": "Tarjous lähetetty",
+          "event": "Demo Acmen kanssa",
+          "metric": "Avoimet kaupat",
+          "value": "$48,200",
+          "chart": "Myyntiputki"
+        },
+        "marketing": {
+          "record": "Kevätlanseeraus",
+          "status": "Tarkistettavana",
+          "event": "Uutiskirje lähtee",
+          "metric": "Uudet rekisteröitymiset",
+          "value": "1,284",
+          "chart": "Kampanjat"
+        },
+        "ops": {
+          "record": "Työpöytälamppu, musta",
+          "status": "Varasto vähissä",
+          "event": "Toimitus saapuu",
+          "metric": "Yksiköitä varastossa",
+          "value": "3,410",
+          "chart": "Varasto"
+        },
+        "eng": {
+          "record": "Kirjautuminen epäonnistuu Safarissa",
+          "status": "Käynnissä",
+          "event": "Versio 2.4 julkaistaan",
+          "metric": "Avoimet virheet",
+          "value": "17",
+          "chart": "Virheet"
+        },
+        "exec": {
+          "record": "Avaa Berliinin toimisto",
+          "status": "Aikataulussa",
+          "event": "Hallituksen kokous",
+          "metric": "Liikevaihto",
+          "value": "1,2 milj. $",
+          "chart": "Tavoitteet"
+        },
+        "support": {
+          "record": "Salasanan nollaus ei onnistu",
+          "status": "Odottaa meitä",
+          "event": "Puhelu Priyan kanssa",
+          "metric": "Avoimet tiketit",
+          "value": "23",
+          "chart": "Tiketit"
+        },
+        "finance": {
+          "record": "Lennot Lissaboniin",
+          "status": "Hyväksytty",
+          "event": "Palkka-ajo",
+          "metric": "Käytetty tässä kuussa",
+          "value": "$9,640",
+          "chart": "Kulut"
+        },
+        "people": {
+          "status": "Haastattelu",
+          "event": "Tomin ensimmäinen päivä",
+          "metric": "Avoimet paikat",
+          "value": "6",
+          "chart": "Rekrytointi"
+        },
+        "other": {
+          "record": "Keittiöremontti",
+          "status": "Aikataulussa",
+          "event": "Käynti kohteessa",
+          "metric": "Tehtäviä jäljellä",
+          "value": "12",
+          "chart": "Projektit"
+        }
+      }
     }
   },
   "activity": {
@@ -7494,7 +7839,7 @@
       "projInfo": "Kopioi projektin tiedot"
     },
     "sort": "Järjestellä",
-    "addSort": "Lisää lajittelu vaihtoehto",
+    "addSort": "Lisää lajittelu",
     "filter": "Suodattaa",
     "filters": "Suodattimet",
     "addFilter": "Lisää suodatin",
@@ -8271,9 +8616,57 @@
       "hideThinking": "Piilota ajattelu",
       "approveAllTools": "Hyväksy Kaikki",
       "denyAllTools": "Estä Kaikki",
-      "pendingApprovalCount": "{count} toiminta edellyttää hyväksyntää | {count} toiminta edellyttää hyväksyntää"
+      "pendingApprovalCount": "{count} toiminta edellyttää hyväksyntää | {count} toiminta edellyttää hyväksyntää",
+      "allowTool": "Salli",
+      "approval": {
+        "approveAll": "Hyväksy kaikki {count}",
+        "goesLive": "Otetaan käyttöön",
+        "agentLive": "Koskee tästä lähtien jokaista keskustelua ja suoritusta",
+        "agentNew": "Suoritetaan itsestään, kun se on luotu",
+        "gone": "Poistettu lopullisesti. Sitä ei voi palauttaa roskakorista.",
+        "access": "Käyttöoikeus",
+        "codingMode": "Työskentelee GitHub-tietovarastoissa omalla koneellaan ja avaa pull requesteja",
+        "counts": {
+          "records": "tietue | tietuetta",
+          "views": "näkymä | näkymää",
+          "fields": "kenttä | kenttää",
+          "widgets": "widget | widgetiä",
+          "pages": "sivu | sivua"
+        },
+        "accessKey": {
+          "write_records": "Muuttaa tietueita",
+          "documents": "Lukea asiakirjoja",
+          "web": "Hakea verkosta"
+        },
+        "delivery": {
+          "email": "Lähettää sinulle sähköpostilla sen, mitä se löytää",
+          "slack": "Julkaisee Slack {channel} -kanavalla sen, mitä se löytää"
+        },
+        "action": {
+          "deleteTable": "Poista taulukko",
+          "deleteField": "Poista kenttä",
+          "deleteView": "Poista näkymä",
+          "deleteRecords": "Poista tietue | Poista {count} tietuetta",
+          "deleteDashboard": "Poista koontinäyttö",
+          "deleteWidget": "Poista widget",
+          "deleteDocument": "Poista asiakirja",
+          "deleteInterface": "Poista käyttöliittymä",
+          "deleteInterfacePage": "Poista sivu",
+          "publishWorkflow": "Julkaise",
+          "editAgent": "Ota muutokset käyttöön",
+          "buildAgent": "Luo agentti"
+        },
+        "heading": {
+          "deleteField": "Poista kenttä",
+          "deleteDashboard": "Poista koontinäyttö",
+          "deleteDocument": "Poista asiakirja",
+          "deleteInterface": "Poista käyttöliittymä",
+          "deleteInterfacePage": "Poista käyttöliittymäsivu",
+          "buildAgent": "Luo {title}"
+        }
+      }
     },
-    "autoNumberFieldInfo": "Luo automaattisesti yksilöllisen kasvatetun numeron jokaiselle tietueelle. Arvot ovat vain luku ja niitä ei voi muokata.",
+    "autoNumberFieldInfo": "Numeroi uudet tietueet järjestyksessä. Vain luku.",
     "selectAttachmentFieldDescription": "Mihin kenttään haluat ladata nämä tiedostot?",
     "noMatchingComments": "Ei kommentteja nykyisiin suodattimiin",
     "documentUpdated": "Tämä asiakirja on päivitetty. Lataa uudelleen nähdäksesi uusimmat muutokset.",
@@ -8414,7 +8807,7 @@
     "noRecordsLinked": "Ei linkitettyjä tietueita",
     "noLinkedRecords": "Ei linkitettyjä tietueita",
     "recordsLinked": "tietueet linkitetty",
-    "acceptOnlyValid": "Hyväksy vain kelvollinen {type}",
+    "acceptOnlyValid": "Vain kelvolliset {type}",
     "apiTokenCreate": "Luo henkilökohtaisia API-tunnuksia käytettäväksi automaatiossa tai ulkoisissa sovelluksissa.",
     "selectFieldToSort": "Valitse sarake lajittelua varten",
     "selectFieldToGroup": "Valitse ryhmiteltävä kenttä",
@@ -8503,7 +8896,7 @@
       "convertLinkV1Description": "Tietoihisi ei vaikuta. Kenttä näyttää linkitetyt tietueet päivityksen jälkeen.",
       "convertLinkV2Warning": "Tätä muutosta ei voi peruuttaa. {learnMore}",
       "convertLinkV2Success": "Linkkikenttä päivitetty onnistuneesti",
-      "upgradeLinkFieldAvailable": "Uudempi versio tästä linkkikentästä on saatavilla.",
+      "upgradeLinkFieldAvailable": "Uudempi versio on saatavilla.",
       "noTemplates": "Ei vielä pohjia",
       "noTemplatesDesc": "Luo malli, jotta voit nopeasti lisätä tietueita esitäytetyillä arvoilla",
       "uploadingFiles": "Lataa {count} tiedosto... | {count} tiedostojen lataaminen...",
@@ -8816,10 +9209,9 @@
       "interfacePageNotShareableShort": "Vain taulu- ja koontinäyttösivuja voi jakaa julkisesti",
       "interfaceHeroTitle": "Visualisoi tietosi ja toimi niiden pohjalta",
       "interfaceHeroSubtitle": "Rakenna helppokäyttöisiä käyttöliittymiä, jotka tekevät monimutkaisistakin työnkuluista yksinkertaisia. Kaikille tiimissäsi.",
-      "interfaceNameSubtitle": "Sovellukset on tarkoitettu jaettaviksi, joten valitse nimi, johon tiimisi voi viitata.",
+      "interfaceNameSubtitle": "Tiimisi näkee tämän sovelluksen sivupalkissa ja jaetuissa linkeissä. Voit muuttaa sen myöhemmin.",
       "interfaceLayoutSubtitle": "Asettelut ovat helppo tapa päästä alkuun, sillä ne ohjaavat suunnitteluasi ja työnkulkuasi. Ne valitaan kerran, työnkulun alussa.",
       "interfaceConnectTableSubtitle": "Valitse taulukko, josta tämä sovellus lukee ja johon se kirjoittaa.",
-      "interfaceIdentityPreviewHint": "Päivittyy reaaliajassa, kun kirjoitat ja valitset",
       "interfaceConnectMoreTablesLater": "Voit liittää tähän sovellukseen lisää taulukoita myöhemmin.",
       "interfaceCreateDiscard": "Sulkeminen hylkää sovelluksen, jota olit määrittämässä.",
       "interfaceChangeSourceWarning": "Tämän sivun suodattimet, lajittelut, kenttävalinnat ja muut kenttiin sidotut asetukset viittaavat nykyiseen tauluun, ja ne tyhjennetään.",
@@ -9791,7 +10183,18 @@
     "skillPreviewUnavailable": "Tämän taidon SKILL.md-tiedostoa ei voitu ladata.",
     "skillWebsiteInstallSoon": "Tämä taito julkaistaan omalla verkkosivustollaan. Asentaminen verkkosivustoilta tulee pian; GitHub-palvelussa olevat taidot voi asentaa jo nyt.",
     "invalidColumnSourceRemoved": "Kenttä, josta tämä riippuu, poistettiin tai sitä muutettiin. Korjaa tilanne muokkaamalla tätä kenttää tai poista se.",
-    "workspaceSkillsEmpty": "Tähän työtilaan ei ole vielä asennettu taitoja."
+    "workspaceSkillsEmpty": "Tähän työtilaan ei ole vielä asennettu taitoja.",
+    "acceptOnlyValidEmail": "Vain kelvolliset sähköpostiosoitteet",
+    "acceptOnlyValidURL": "Vain kelvolliset URL-osoitteet",
+    "acceptOnlyValidPhoneNumber": "Vain kelvolliset puhelinnumerot",
+    "agentFiles": {
+      "typeNotAllowed": "{names}: liitä PDF-, Word-, Excel-, CSV-, teksti- tai kuvatiedostoja.",
+      "tooLarge": "{names}: kukin tiedosto voi olla enintään {size} Mt.",
+      "tooMany": "Agentilla voi olla enintään {max} tiedostoa."
+    },
+    "appGithubInstallUnavailable": "{provider}-synkronointia ei ole määritetty tällä palvelimella. Se vaatii {provider} App -asennuksen, eikä sellaista ole määritetty täällä.",
+    "agentCodeSubtitle": "Missä tämä agentti työskentelee ja miten se luovuttaa työn takaisin sinulle.",
+    "agentMachinesSubtitle": "Jokainen suoritus käynnistyy koneen tuoreessa kopiossa, joten suoritukset eivät koskaan häiritse toisiaan. Uudet suoritukset käyttävät oletuskonetta."
   },
   "trash": {
     "restore": "Palauta",

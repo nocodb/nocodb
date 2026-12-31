@@ -38,12 +38,12 @@ const gotoFeed = () => navigateToFeed()
     type="text"
     full-width
     size="xsmall"
-    class="n!xs:hidden w-full !h-7 !rounded-md !pl-3 !pr-2"
+    class="xs:!hidden w-full !h-7 !pl-3 !pr-2"
     data-testid="nc-sidebar-product-feed"
     :centered="false"
     :class="{
-      '!text-nc-content-brand-disabled !bg-nc-bg-brand !hover:bg-nc-bg-brand active': isFeedPageOpened,
-      '!hover:(bg-nc-bg-gray-medium text-gray-700)': !isFeedPageOpened,
+      '!text-nc-content-brand-disabled !bg-nc-bg-brand hover:!bg-nc-bg-brand active': isFeedPageOpened,
+      'hover:!bg-nc-bg-gray-medium hover:!text-nc-content-gray-subtle': !isFeedPageOpened,
     }"
     @click="gotoFeed"
   >
@@ -55,7 +55,7 @@ const gotoFeed = () => navigateToFeed()
     >
       <div class="flex flex-1 w-full items-center gap-2">
         <GeneralIcon icon="megaPhone" class="!h-4" />
-        <span class="">{{ $t('labels.whatsNew') }}!</span>
+        <span>{{ $t('labels.whatsNew') }}!</span>
       </div>
       <div v-if="isNewFeedAvailable" class="flex justify-center items-center w-4">
         <div class="w-3 h-3 pulsing-dot bg-nc-fill-red-medium border-2 border-white rounded-full"></div>

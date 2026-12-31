@@ -156,7 +156,7 @@ defineExpose({
 </script>
 
 <template>
-  <a-form-item
+  <NcFormItem
     name="viewId"
     class="!mb-0 nc-view-selector"
     :class="`nc-force-layout-${forceLayout}`"
@@ -172,7 +172,7 @@ defineExpose({
     </template>
     <NcListDropdown v-model:is-open="isOpenViewSelectDropdown" :disabled="disabled" :has-error="!!selectedView?.ncItemDisabled">
       <div class="flex-1 flex group items-center gap-2 min-w-0">
-        <div v-if="selectedView" class="min-w-5 flex items-center justify-center">
+        <div v-if="selectedView" class="min-w-3.5 flex items-center justify-center">
           <NcIconView :view="selectedView" class="text-nc-content-gray-muted" />
         </div>
         <NcTooltip hide-on-click class="flex-1 truncate" show-on-truncate-only>
@@ -200,8 +200,8 @@ defineExpose({
         />
 
         <GeneralIcon
-          icon="ncChevronDown"
-          class="flex-none h-4 w-4 transition-transform opacity-70"
+          icon="arrowDown"
+          class="nc-select-arrow transition-transform"
           :class="{ 'transform rotate-180': isOpenViewSelectDropdown }"
         />
       </div>
@@ -217,12 +217,12 @@ defineExpose({
           @escape="onEsc"
         >
           <template #listItemExtraLeft="{ option }">
-            <div class="min-w-5 flex items-center justify-center">
+            <div class="min-w-3.5 flex items-center justify-center">
               <NcIconView :view="option" class="text-nc-content-gray-muted" />
             </div>
           </template>
         </NcList>
       </template>
     </NcListDropdown>
-  </a-form-item>
+  </NcFormItem>
 </template>

@@ -2,21 +2,12 @@
 import { nextTick } from '@vue/runtime-core'
 import { ProjectRoles, RoleColors, RoleIcons, RoleLabels, WorkspaceRolesToProjectRoles } from 'nocodb-sdk'
 import type { BaseType, SourceType, WorkspaceUserRoles } from 'nocodb-sdk'
-import { LoadingOutlined } from '@ant-design/icons-vue'
 
 interface Props {
   isProjectHeader?: boolean
 }
 const props = withDefaults(defineProps<Props>(), {})
 const { isProjectHeader } = toRefs(props)
-
-const indicator = h(LoadingOutlined, {
-  class: '!text-nc-content-gray-disabled',
-  style: {
-    fontSize: '0.85rem',
-  },
-  spin: true,
-})
 
 const router = useRouter()
 
@@ -164,7 +155,7 @@ const copyProjectInfo = async () => {
       )
     ) {
       // Copied to clipboard
-      message.info(t('msg.info.copiedToClipboard'))
+      message.toast(t('msg.info.copiedToClipboard'))
     }
   } catch (e: any) {
     console.error(e)
@@ -453,17 +444,17 @@ defineExpose({
         <template #title>
           <div class="flex flex-col gap-3">
             <div>
-              <div class="text-[10px] leading-[14px] text-nc-content-brand-hover dark:text-nc-content-gray-muted uppercase mb-1">
+              <div class="text-[11px] leading-[14px] text-nc-content-brand-hover dark:text-nc-content-gray-muted uppercase mb-1">
                 {{ $t('labels.projName') }}
               </div>
               <div class="text-small leading-[18px] mb-1">{{ base.title }}</div>
             </div>
             <div v-if="currentUserRole">
-              <div class="text-[10px] leading-[14px] text-nc-content-brand-hover dark:text-nc-content-gray-muted uppercase mb-1">
+              <div class="text-[11px] leading-[14px] text-nc-content-brand-hover dark:text-nc-content-gray-muted uppercase mb-1">
                 {{ $t('title.yourBaseRole') }}
               </div>
               <div
-                class="text-xs font-medium flex items-center gap-2 gap-1"
+                class="text-xs font-medium flex items-center gap-1"
                 :class="roleColorsMapping[RoleColors[currentUserRole]]?.contentTooltip"
               >
                 <GeneralIcon :icon="RoleIcons[currentUserRole]" class="w-4 h-4" />
@@ -486,7 +477,7 @@ defineExpose({
               'text-subHeading2 gap-2 hover:bg-nc-bg-gray-medium h-8 cursor-pointer px-1 max-w-full': isProjectHeader,
               'flex-grow w-full': isProjectHeader && editMode,
               'bg-nc-bg-gray-medium': isProjectHeader && isProjectNodeContextMenuOpen,
-              'h-7 pr-1 pl-2.5 xs:(pl-0) rtl:(pr-2.5 pl-1) rtl:xs:(pr-0) flex-grow w-full': !isProjectHeader,
+              'h-7 pr-1 pl-2.5 xs:pl-0 rtl:pr-2.5 rtl:pl-1 rtl:xs:pr-0 flex-grow w-full': !isProjectHeader,
               'bg-primary-selected dark:bg-nc-bg-gray-medium active':
                 activeProjectId === base.id && !isMobileMode && !isProjectHeader,
               'hover:bg-nc-bg-gray-medium': !(activeProjectId === base.id) && !isProjectHeader,
@@ -498,7 +489,7 @@ defineExpose({
             <!-- Mobile: plain chevron before icon -->
             <div
               v-if="!isProjectHeader"
-              class="hidden !xs:(flex items-center justify-center) -ml-1 w-6 h-6 flex-none cursor-pointer"
+              class="hidden xs:!flex xs:!items-center xs:!justify-center -ml-1 w-6 h-6 flex-none cursor-pointer"
               @click.stop="onProjectClick(base, true, true)"
             >
               <GeneralIcon
@@ -513,7 +504,7 @@ defineExpose({
                 v-e="['c:base:toggle-expand']"
                 type="text"
                 size="xxsmall"
-                class="nc-base-chevron-btn !absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-150 z-10 text-nc-content-gray-subtle2 hover:text-nc-content-gray !rounded-md !xs:hidden"
+                class="nc-base-chevron-btn !absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-150 z-10 text-nc-content-gray-subtle2 hover:text-nc-content-gray !rounded-md xs:!hidden"
                 @click.stop="onProjectClick(base, true, true)"
                 @mouseenter="showNodeTooltip = false"
                 @mouseleave="showNodeTooltip = true"
@@ -531,7 +522,11 @@ defineExpose({
                 @mouseenter="showNodeTooltip = false"
                 @mouseleave="showNodeTooltip = true"
               >
-                <a-spin v-if="base.isLoading" class="!ml-1.25 !flex !flex-row !items-center !my-0.5 w-8" :indicator="indicator" />
+                <GeneralLoader
+                  v-if="base.isLoading"
+                  size="medium"
+                  class="text-nc-content-gray-disabled !ml-1.25 !flex !flex-row !items-center !my-0.5 w-8"
+                />
 
                 <div v-else>
                   <GeneralBaseIconColorPicker
@@ -563,11 +558,11 @@ defineExpose({
               }"
             />
 
-            <a-input
+            <NcInput
               v-if="editMode"
               ref="input"
               v-model:value="tempTitle"
-              class="capitalize !bg-transparent !flex-1 mr-4 !rounded-md !pr-1.5 !h-6 animate-sidebar-node-input-padding"
+              class="capitalize !bg-transparent !flex-1 !pr-1.5 !h-6 animate-sidebar-node-input-padding"
               :class="
                 activeProjectId === base.id && baseViewOpen && !isProjectHeader
                   ? '!text-nc-content-brand-disabled !font-semibold'
@@ -733,7 +728,7 @@ defineExpose({
               >
                 <div v-e="['c:table:rename']" class="nc-base-option-item flex gap-2 items-center">
                   <GeneralIcon icon="rename" />
-                  {{ $t('general.rename') }} {{ $t('objects.table') }}
+                  {{ $t('general.rename') }} {{ toMidSentence($t('objects.table')) }}
                 </div>
               </NcMenuItem>
             </NcTooltip>
@@ -750,7 +745,7 @@ defineExpose({
               <NcMenuItem :disabled="!!tableActionReason('tableDuplicate')" @click="duplicateTable(contextMenuTarget.value)">
                 <div v-e="['c:table:duplicate']" class="nc-base-option-item flex gap-2 items-center">
                   <GeneralIcon icon="duplicate" />
-                  {{ $t('general.duplicate') }} {{ $t('objects.table') }}
+                  {{ $t('general.duplicate') }} {{ toMidSentence($t('objects.table')) }}
                 </div>
               </NcMenuItem>
             </NcTooltip>
@@ -766,7 +761,7 @@ defineExpose({
               <NcMenuItem danger :disabled="!!tableActionReason('tableDelete')" @click="tableDelete">
                 <div class="nc-base-option-item flex gap-2 items-center">
                   <GeneralIcon icon="delete" />
-                  {{ $t('general.delete') }} {{ $t('objects.table') }}
+                  {{ $t('general.delete') }} {{ toMidSentence($t('objects.table')) }}
                 </div>
               </NcMenuItem>
             </NcTooltip>
@@ -793,10 +788,10 @@ defineExpose({
 
 <style lang="scss" scoped>
 :deep(.ant-collapse-header) {
-  @apply !mx-0 !pl-7.5 h-7 !xs:(pl-6 h-[3rem]) !pr-0.5 !py-0 hover:bg-nc-bg-gray-medium xs:(hover:bg-nc-bg-gray-extralight) !rounded-md;
+  @apply !mx-0 !pl-7.5 !h-7 xs:!pl-6 xs:!h-[3rem] !pr-0.5 !py-0 hover:bg-nc-bg-gray-medium xs:hover:bg-nc-bg-gray-extralight !rounded-md;
 
   .ant-collapse-arrow {
-    @apply !right-1 !xs:(flex-none border-1 border-nc-border-gray-medium w-6.5 h-6.5 mr-1);
+    @apply !right-1 xs:!flex-none xs:!border-1 xs:!border-nc-border-gray-medium xs:!w-6.5 xs:!h-6.5 xs:!mr-1;
   }
 }
 
@@ -813,7 +808,7 @@ defineExpose({
     @apply !opacity-100 !inline-block;
 
     &:not(.nc-sidebar-expand) {
-      @apply !xs:hidden;
+      @apply xs:!hidden;
     }
   }
 }

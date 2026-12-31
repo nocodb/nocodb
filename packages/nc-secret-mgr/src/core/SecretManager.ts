@@ -18,6 +18,9 @@ const MetaTable = {
   BASE_VARIABLE_ENV_VALUES: 'nc_base_variable_env_values',
   FACTORY_MACHINES: 'nc_factory_machines',
   DB_SERVERS: 'nc_db_servers',
+  MCP_CONNECTORS: 'nc_mcp_connectors',
+  MCP_CONNECTIONS: 'nc_mcp_connections',
+  NOTION_IMPORTS: 'nc_notion_imports',
 } as const;
 
 /** Every column encrypted with NC_CONNECTION_ENCRYPT_KEY. */
@@ -36,6 +39,9 @@ export const SECRET_COLUMNS: { table: string; column: string }[] = [
   { table: MetaTable.BASE_VARIABLE_ENV_VALUES, column: 'value' },
   { table: MetaTable.FACTORY_MACHINES, column: 'env' },
   { table: MetaTable.DB_SERVERS, column: 'config' },
+  { table: MetaTable.MCP_CONNECTORS, column: 'oauth_client_secret' },
+  { table: MetaTable.MCP_CONNECTIONS, column: 'credentials' },
+  { table: MetaTable.NOTION_IMPORTS, column: 'data_key' },
 ];
 
 export interface SecretRow {
@@ -73,6 +79,12 @@ export class SecretManager {
     private batchSize = 500,
   ) {
     const { knex: given, ...db } = this.config.meta.db;
+    if (!given && db.lakebase) {
+      // The OAuth mint lives in NocoDB; this tool takes a plain login.
+      throw new NcError(
+        'NC_DB uses Databricks Lakebase OAuth. Run this tool with a Postgres URL whose password is a database credential generated in Databricks (valid for an hour)',
+      );
+    }
     this.ownsKnex = !given;
     this.knex = given || knex({ ...db, useNullAsDefault: true });
   }

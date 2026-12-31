@@ -58,12 +58,8 @@ export class IntegrationsController {
 
     if (integration.type === IntegrationsType.Database) {
       maskKnexConfig(integration);
-    } else if (
-      integration.type === IntegrationsType.Auth ||
-      integration.type === IntegrationsType.Ai
-    ) {
-      // Masking these lives in the integration packages, and CE registers none —
-      // with nothing able to mask them, hide the config rather than echo secrets.
+    } else {
+      // Only Database has a mask in CE; never echo any other type's secrets.
       integration.config = undefined;
     }
 

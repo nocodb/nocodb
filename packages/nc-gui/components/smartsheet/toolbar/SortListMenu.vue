@@ -264,7 +264,7 @@ useSortCommands({
             <component :is="iconMap.sort" class="h-4 w-4 text-inherit" />
 
             <!-- Sort -->
-            <span v-if="!isMobileMode && !isToolbarIconMode" class="text-capitalize !text-[13px] font-medium">
+            <span v-if="!isMobileMode && !isToolbarIconMode" class="!text-[13px] font-medium">
               {{ $t('activity.sort') }}
             </span>
           </div>
@@ -304,10 +304,10 @@ useSortCommands({
         />
         <div
           v-else
-          class="pt-2 pb-2 pl-4 nc-filter-list max-h-[max(80vh,30rem)] xs:nc-min-w-screen-95 sm:min-w-102"
+          class="pt-2 pb-2 pl-4 nc-filter-list max-h-[max(80vh,30rem)] xs:min-w-[95svw] xs:max-w-[95svw] sm:min-w-102"
           data-testid="nc-sorts-menu"
         >
-          <div class="sort-grid max-h-120 nc-scrollbar-thin pr-4 my-2 py-1" @click.stop>
+          <div class="sort-grid max-h-120 nc-scrollbar-thin pr-4 mt-1 py-1" @click.stop>
             <!-- Shared, presentational sort rows. Restricted editors (locked /
                  non-owned personal) get the saved sorts read-only; the temp/local
                  sort path is intentionally gone now that editors have direct write
@@ -328,7 +328,7 @@ useSortCommands({
             />
           </div>
 
-          <div v-if="!isRestrictedEditor" class="flex items-center justify-between empty:hidden pr-4 mt-1 mb-2">
+          <div v-if="!isRestrictedEditor" class="flex items-center justify-between empty:hidden -ml-2 pr-2 mt-1 mb-2">
             <NcDropdown
               v-if="availableColumns.length"
               v-model:visible="showCreateSort"
@@ -378,7 +378,7 @@ useSortCommands({
                 <SmartsheetToolbarCreateSort :sorts="displayedSorts" :is-parent-open="showCreateSort" @created="addSort" />
               </template>
             </NcDropdown>
-            <LazyGeneralCopyFromAnotherViewActionBtn
+            <GeneralCopyFromAnotherViewActionBtn
               v-if="view && !isList"
               :view="view"
               :default-options="[ViewSettingOverrideOptions.SORT]"
@@ -397,7 +397,7 @@ useSortCommands({
           v-else-if="view && !displayedSorts.length"
           class="flex items-center justify-end empty:hidden pl-3 pr-2 py-1.5 border-t-1 border-nc-border-gray-medium"
         >
-          <LazyGeneralCopyFromAnotherViewActionBtn
+          <GeneralCopyFromAnotherViewActionBtn
             v-if="!isList"
             :view="view"
             :default-options="[ViewSettingOverrideOptions.SORT]"
@@ -421,12 +421,13 @@ useSortCommands({
 
 :deep(.nc-sort-field-select) {
   @apply !w-44;
-  .ant-select-selector {
-    @apply !rounded-none !rounded-l-lg !border-r-0 !border-nc-border-gray-medium !shadow-none !w-44;
 
-    &.ant-select-focused:not(.ant-select-disabled) {
-      @apply !border-r-transparent;
-    }
+  &.ant-select-focused .ant-select-selector {
+    border-right-width: 1px !important;
+  }
+
+  .ant-select-selector {
+    @apply !rounded-none !rounded-l-lg !border-r-0 !shadow-none !w-44;
 
     .field-selection-tooltip-wrapper {
       @apply !max-w-30;
@@ -443,7 +444,7 @@ useSortCommands({
 
 :deep(.nc-sort-dir-select) {
   .ant-select-selector {
-    @apply !rounded-none !border-nc-border-gray-medium !shadow-none;
+    @apply !rounded-none !shadow-none;
   }
 }
 

@@ -11,7 +11,7 @@ const supportedDocs = [
     href: 'https://nocodb.com/docs/product-docs/integrations/create-connection',
   },
   {
-    title: 'Add new Data source',
+    title: 'Add new data source',
     href: 'https://nocodb.com/docs/product-docs/data-sources/connect-to-data-source',
   },
 ] as {

@@ -1,5 +1,5 @@
 import fs from 'fs';
-import { Readable } from 'stream';
+import { PassThrough, pipeline, Readable } from 'stream';
 import { Client as MinioClient } from 'minio';
 import type {
   FileCreateByUrlOptions,
@@ -134,27 +134,10 @@ export default class Minio implements IStorageAdapterV2 {
         });
       });
 
-      // Create a transform stream to ensure data is in Buffer format
-      const bufferStream = new Readable({
-        read() {},
-      });
-
-      stream.on('data', (chunk) => {
-        // Convert string chunks to Buffer if necessary
-        if (typeof chunk === 'string') {
-          bufferStream.push(Buffer.from(chunk, 'utf8'));
-        } else {
-          bufferStream.push(chunk);
-        }
-      });
-
-      stream.on('end', () => {
-        bufferStream.push(null);
-      });
-
-      stream.on('error', (err) => {
-        bufferStream.emit('error', err);
-      });
+      // Writes string chunks as Buffers. The minio client does not listen for
+      // errors on the body, so a re-emitted source error would crash the process.
+      const bufferStream = new PassThrough();
+      pipeline(stream, bufferStream, () => {});
 
       const uploadParams = {
         Key: key,
@@ -177,35 +160,39 @@ export default class Minio implements IStorageAdapterV2 {
     key: string,
     url: string,
     {
-      fetchOptions: { buffer } = { buffer: false },
+      fetchOptions: { buffer, timeout } = { buffer: false },
       source,
     }: FileCreateByUrlOptions = {},
   ): Promise<any> {
-    return fetchSourceFile(url, { buffer, source }, async (response) => {
-      try {
-        const uploadParams = {
-          ACL: 'public-read',
-          Key: key,
-          Body: response.data,
-          metaData: {
-            ...(response.headers['content-type'] && {
-              'Content-Type': response.headers['content-type'] as string,
-            }),
-          },
-        };
+    return fetchSourceFile(
+      url,
+      { buffer, source, timeout },
+      async (response) => {
+        try {
+          const uploadParams = {
+            ACL: 'public-read',
+            Key: key,
+            Body: response.data,
+            metaData: {
+              ...(response.headers['content-type'] && {
+                'Content-Type': response.headers['content-type'] as string,
+              }),
+            },
+          };
 
-        const responseUrl = await this.upload(uploadParams);
+          const responseUrl = await this.upload(uploadParams);
 
-        return {
-          url: responseUrl,
-          data: response.data,
-        };
-      } catch (error) {
-        NcError._.storageFileCreateError(
-          `Failed to create file from URL: ${error?.message}`,
-        );
-      }
-    });
+          return {
+            url: responseUrl,
+            data: response.data,
+          };
+        } catch (error) {
+          NcError._.storageFileCreateError(
+            `Failed to create file from URL: ${error?.message}`,
+          );
+        }
+      },
+    );
   }
 
   private async upload(uploadParams: {

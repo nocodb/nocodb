@@ -154,6 +154,11 @@ import * as nc_202612161800_data_reflection_encrypted from './v0/nc_202612161800
 import * as nc_202612241018_meta_times_and_automation_text from './v0/nc_202612241018_meta_times_and_automation_text';
 import * as nc_202612251200_abuse_labels from './v0/nc_202612251200_abuse_labels';
 import * as nc_202612251330_automation_execution_steps from './v0/nc_202612251330_automation_execution_steps';
+import * as nc_202612251400_automations_draft_revision from './v0/nc_202612251400_automations_draft_revision';
+import * as nc_202612261300_user_recent_views from './v0/nc_202612261300_user_recent_views';
+import * as nc_202612261400_mcp_connectors from './v0/nc_202612261400_mcp_connectors';
+import * as nc_202612281018_users_internal_meta from './v0/nc_202612281018_users_internal_meta';
+import * as nc_202612291124_notion_imports from './v0/nc_202612291124_notion_imports';
 
 // Create a custom migration source class
 export default class XcMigrationSourcev0 {
@@ -319,6 +324,11 @@ export default class XcMigrationSourcev0 {
       'nc_202612241018_meta_times_and_automation_text',
       'nc_202612251200_abuse_labels',
       'nc_202612251330_automation_execution_steps',
+      'nc_202612251400_automations_draft_revision',
+      'nc_202612261300_user_recent_views',
+      'nc_202612261400_mcp_connectors',
+      'nc_202612281018_users_internal_meta',
+      'nc_202612291124_notion_imports',
     ]);
   }
 
@@ -640,6 +650,16 @@ export default class XcMigrationSourcev0 {
         return nc_202612251200_abuse_labels;
       case 'nc_202612251330_automation_execution_steps':
         return nc_202612251330_automation_execution_steps;
+      case 'nc_202612251400_automations_draft_revision':
+        return nc_202612251400_automations_draft_revision;
+      case 'nc_202612261300_user_recent_views':
+        return nc_202612261300_user_recent_views;
+      case 'nc_202612261400_mcp_connectors':
+        return nc_202612261400_mcp_connectors;
+      case 'nc_202612281018_users_internal_meta':
+        return nc_202612281018_users_internal_meta;
+      case 'nc_202612291124_notion_imports':
+        return nc_202612291124_notion_imports;
     }
   }
 }

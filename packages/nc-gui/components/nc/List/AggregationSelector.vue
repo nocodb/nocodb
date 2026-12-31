@@ -144,7 +144,7 @@ defineExpose({
 </script>
 
 <template>
-  <a-form-item
+  <NcFormItem
     name="aggregationId"
     class="!mb-0 nc-aggregation-selector"
     :class="`nc-force-layout-${forceLayout}`"
@@ -155,7 +155,7 @@ defineExpose({
   >
     <template v-if="!disableLabel" #label>
       <div>
-        <slot name="label">{{ t('general.aggregation') }}</slot>
+        <slot name="label">{{ t('placeholder.aggregation') }}</slot>
       </div>
     </template>
     <NcListDropdown
@@ -182,8 +182,8 @@ defineExpose({
           </template>
         </NcTooltip>
         <GeneralIcon
-          icon="ncChevronDown"
-          class="flex-none h-4 w-4 transition-transform opacity-70"
+          icon="arrowDown"
+          class="nc-select-arrow transition-transform"
           :class="{ 'transform rotate-180': isOpenAggregationSelectDropdown }"
         />
       </div>
@@ -201,5 +201,5 @@ defineExpose({
         </NcList>
       </template>
     </NcListDropdown>
-  </a-form-item>
+  </NcFormItem>
 </template>

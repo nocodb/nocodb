@@ -19,14 +19,17 @@ provide(IsKanbanInj, ref(true))
 </script>
 
 <template>
-  <a-dropdown
+  <NcDropdown
+    bare
     v-if="!IsPublic && isUIAllowed('fieldEdit')"
     v-model:visible="open"
     :trigger="['click']"
-    overlay-class-name="nc-dropdown-kanban-add-edit-stack-menu rounded-2xl"
+    overlay-class-name="nc-dropdown-kanban-add-edit-stack-menu rounded-xl"
   >
     <div class="nc-kanban-btn">
-      <a-button
+      <NcButton
+        type="secondary"
+        size="small"
         v-e="['c:kanban:edit-or-add-stack']"
         class="nc-kanban-add-edit-stack-menu-btn nc-toolbar-btn"
         :disabled="isLocked"
@@ -39,7 +42,7 @@ provide(IsKanbanInj, ref(true))
             {{ $t('general.stack') }}
           </span>
         </div>
-      </a-button>
+      </NcButton>
     </div>
     <template #overlay>
       <div class="nc-edit-or-add-provider-wrapper">
@@ -53,5 +56,5 @@ provide(IsKanbanInj, ref(true))
         />
       </div>
     </template>
-  </a-dropdown>
+  </NcDropdown>
 </template>

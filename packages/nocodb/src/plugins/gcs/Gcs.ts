@@ -160,22 +160,28 @@ export default class Gcs implements IStorageAdapterV2 {
     destPath: string,
     url: string,
     {
-      fetchOptions: { buffer } = { buffer: false },
+      fetchOptions: { buffer, timeout } = { buffer: false },
       source,
     }: FileCreateByUrlOptions = {},
   ): Promise<{ url: string; data: any }> {
-    return fetchSourceFile(url, { buffer, source }, async (response) => {
-      try {
-        const file = this.storageClient.bucket(this.bucketName).file(destPath);
-        await file.save(response.data);
+    return fetchSourceFile(
+      url,
+      { buffer, source, timeout },
+      async (response) => {
+        try {
+          const file = this.storageClient
+            .bucket(this.bucketName)
+            .file(destPath);
+          await file.save(response.data);
 
-        return { url: file.publicUrl(), data: response.data };
-      } catch (e) {
-        NcError._.storageFileCreateError(
-          `Failed to create file from URL: ${e.message}`,
-        );
-      }
-    });
+          return { url: file.publicUrl(), data: response.data };
+        } catch (e) {
+          NcError._.storageFileCreateError(
+            `Failed to create file from URL: ${e.message}`,
+          );
+        }
+      },
+    );
   }
 
   public async fileDelete(path: string): Promise<void> {

@@ -8,6 +8,7 @@ import dotenv from 'dotenv';
 import cookieParser from 'cookie-parser';
 import { NcDebug } from 'nc-gui/utils/debug';
 import { IoAdapter } from '@nestjs/platform-socket.io';
+import { Logger } from '@nestjs/common';
 import { Server as SocketIoServer } from 'socket.io';
 import type { INestApplication } from '@nestjs/common';
 import type { MetaService } from '~/meta/meta.service';
@@ -26,15 +27,23 @@ import { MetaTable, RootScopes } from '~/utils/globals';
 import { AppModule } from '~/app.module';
 import { isEE, T } from '~/utils';
 import { getAppUrl } from '~/utils/appUrl';
-import { DataReflection, Integration, Store } from '~/models';
+import {
+  DataReflection,
+  Integration,
+  OAuthAuthorizationCode,
+  OAuthToken,
+  Store,
+} from '~/models';
 import { getRedisURL, NC_REDIS_TYPE } from '~/helpers/redisHelpers';
 import { abuseSignalScope } from '~/helpers/abuseSignals';
 import { logAdminCalls } from '~/helpers/securityEvent';
 import { ncStaticOptions } from '~/helpers/staticAssets';
 import { RedisIoAdapter } from '~/gateways/RedisIoAdapter';
+import { isRealtimeEnabled } from '~/helpers/collabFlags';
 import { getDefaultAppSettings } from '~/interface/AppSettings';
 import { NC_APP_SETTINGS } from '~/constants';
 import { toAppUrl } from '~/helpers/basePath';
+import { isPublishedJwtSecret } from '~/helpers/publishedJwtSecrets';
 import { startDeepProfiles } from '~/helpers/perf/opProfile';
 import {
   perfMiddlewareEnabled,
@@ -97,6 +106,11 @@ export default class Noco {
           ? this.MAIN_HOST
           : this.APP_HOST;
     }
+  }
+
+  /** Whether this process serves socket.io: the host does and NC_DISABLE_REALTIME is not set. */
+  public static get servesSockets(): boolean {
+    return this.host.sockets && isRealtimeEnabled();
   }
 
   /** On the outer server, ahead of the static files and Nest: 404 for every path the host does not serve. */
@@ -298,6 +312,9 @@ export default class Noco {
     // Node requires this to exceed keepAliveTimeout, or a request arriving on a
     // connection about to expire is cut off mid-headers.
     httpServer.headersTimeout = httpServer.keepAliveTimeout + 10_000;
+    // Node cuts a request still sending its body after 5 minutes; a migration
+    // streams a whole base in one.
+    httpServer.requestTimeout = 0;
 
     // Constrain proxy trust to an explicitly-configured topology (default off),
     // so `req.ip` cannot be spoofed via client-supplied X-Forwarded-* headers
@@ -323,7 +340,7 @@ export default class Noco {
     nestApp.use(abuseSignalScope);
     nestApp.use(cookieParser());
 
-    if (this.host.sockets) {
+    if (this.servesSockets) {
       const redisIoAdapter = new RedisIoAdapter(httpServer);
       await redisIoAdapter.connectToRedis();
       nestApp.useWebSocketAdapter(redisIoAdapter);
@@ -398,19 +415,62 @@ export default class Noco {
     return this._server;
   }
 
+  // Refresh tokens don't depend on the secret, so a session opened with a
+  // forged token would outlive the switch. Once per instance: this runs on every
+  // boot while the variable is still set.
+  private static async endSessionsOfPublishedSecret() {
+    const key = 'nc_published_jwt_secret_sessions_ended';
+    const done = await this._ncMeta.metaGet(
+      RootScopes.ROOT,
+      RootScopes.ROOT,
+      MetaTable.STORE,
+      { key },
+    );
+    if (done) return;
+    await this._ncMeta.knex(MetaTable.USER_REFRESH_TOKENS).delete();
+    // OAuth tokens are looked up by hash too. revoke() also updates the cache.
+    const grants = await this._ncMeta
+      .knex(MetaTable.OAUTH_TOKENS)
+      .where({ is_revoked: false })
+      .select('id');
+    for (const { id } of grants) await OAuthToken.revoke(id, this._ncMeta);
+    const codes = await this._ncMeta
+      .knex(MetaTable.OAUTH_AUTHORIZATION_CODES)
+      .where({ is_used: false })
+      .select('code');
+    for (const { code } of codes)
+      await OAuthAuthorizationCode.delete(code, this._ncMeta);
+    await this._ncMeta.metaInsert2(
+      RootScopes.ROOT,
+      RootScopes.ROOT,
+      MetaTable.STORE,
+      { key, value: new Date().toISOString() },
+      true,
+    );
+  }
+
   public static async initJwt(): Promise<any> {
     if (this.config?.auth?.jwt) {
+      if (isPublishedJwtSecret(this.config.auth.jwt.secret)) {
+        new Logger('Noco').error(
+          'NC_AUTH_JWT_SECRET is a published example value, so anyone could sign tokens for this instance. ' +
+            'Ignoring it and using the secret stored in the meta DB. On the first start, everyone is signed out and OAuth grants are revoked. ' +
+            'API tokens and MCP tokens keep working: review them for any created by someone else. ' +
+            'Remove NC_AUTH_JWT_SECRET to keep the stored secret (setting a new value signs everyone out again).',
+        );
+        this.config.auth.jwt.secret = undefined;
+        await this.endSessionsOfPublishedSecret();
+      }
       if (!this.config.auth.jwt.secret) {
-        let secret = (
-          await this._ncMeta.metaGet(
-            RootScopes.ROOT,
-            RootScopes.ROOT,
-            MetaTable.STORE,
-            {
-              key: 'nc_auth_jwt_secret',
-            },
-          )
-        )?.value;
+        const storedSecret = async (): Promise<string | undefined> =>
+          (
+            await this._ncMeta
+              .knex(MetaTable.STORE)
+              .where({ key: 'nc_auth_jwt_secret' })
+              .orderBy('id', 'asc')
+              .first()
+          )?.value;
+        let secret = await storedSecret();
         if (!secret) {
           await this._ncMeta.metaInsert2(
             RootScopes.ROOT,
@@ -418,10 +478,12 @@ export default class Noco {
             MetaTable.STORE,
             {
               key: 'nc_auth_jwt_secret',
-              value: (secret = uuidv4()),
+              value: uuidv4(),
             },
             true,
           );
+          // Replicas starting together may each insert one; all use the first.
+          secret = await storedSecret();
         }
         this.config.auth.jwt.secret = secret;
       }

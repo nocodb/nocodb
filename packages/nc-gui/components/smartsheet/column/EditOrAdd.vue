@@ -953,9 +953,9 @@ const unique = computed({
     class="overflow-auto nc-scrollbar-md"
     :class="{
       'bg-nc-bg-default max-h-[max(80vh,500px)]': !props.fromTableExplorer,
-      'w-[416px]': !props.embedMode,
+      'nc-field-editor-popup w-[416px]': !props.embedMode,
       'nc-field-editor-has-filters !min-w-[500px]': recordFilterEnabled,
-      'shadow-lg shadow-gray-300 dark:shadow-black/40 border-1 border-nc-border-gray-medium rounded-2xl p-5': !embedMode,
+      'shadow-overlay border-1 border-nc-border-gray-medium rounded-xl p-5': !embedMode,
       'nc-ai-mode': isAiMode,
       'h-full': props.fromTableExplorer,
       '!bg-nc-bg-gray-extralight': aiAutoSuggestMode && formState.uidt && !props.fromTableExplorer,
@@ -967,7 +967,7 @@ const unique = computed({
     @dblclick="easterEggCount += 1"
   >
     <SmartsheetColumnEditPresence v-if="isEeUI && isEdit" :column-id="column?.id" />
-    <a-form
+    <NcForm
       v-model="formState"
       no-style
       name="column-create-or-edit"
@@ -983,7 +983,9 @@ const unique = computed({
           }"
         >
           <div class="flex items-center gap-3">
-            <div class="flex-1 text-base font-bold text-nc-content-gray">{{ $t('general.new') }} {{ $t('objects.field') }}</div>
+            <div class="flex-1 text-base font-bold text-nc-content-gray">
+              {{ $t('general.new') }} {{ toMidSentence($t('objects.field')) }}
+            </div>
 
             <AiToggleButton
               v-if="isAiFeaturesEnabled"
@@ -996,9 +998,7 @@ const unique = computed({
           <template v-if="aiAutoSuggestMode">
             <div v-if="!aiIntegrationAvailable" class="flex items-center gap-3 py-2">
               <GeneralIcon icon="alertTriangleSolid" class="!text-nc-content-orange-medium w-4 h-4" />
-              <div class="text-sm text-nc-content-gray-subtle flex-1">
-                {{ $t('title.noAiIntegrationAvailable') }} {{ $t('objects.field') }}
-              </div>
+              <div class="text-sm text-nc-content-gray-subtle flex-1">{{ $t('title.noAiIntegrationAvailable') }}</div>
             </div>
 
             <AiWizardTabs v-else v-model:active-tab="activeAiTab" class="!-mx-5">
@@ -1028,16 +1028,16 @@ const unique = computed({
                     </div>
                   </div>
                   <div v-else-if="aiAutoSuggestModeStep === 'pick'" class="flex gap-3 items-start">
-                    <div class="flex-1 flex gap-2 flex-wrap">
+                    <div class="flex-1 min-w-0 flex gap-2 flex-wrap">
                       <template v-if="activeTabPredictedFields.length">
                         <template v-for="f of activeTabPredictedFields" :key="f.title">
-                          <NcTooltip :disabled="selected.length < maxSelectionCount || f.selected">
+                          <NcTooltip :disabled="selected.length < maxSelectionCount || f.selected" class="max-w-full">
                             <template #title>
                               <div class="w-[150px]">{{ $t('msg.info.maxFieldSelectionAtATime', { maxSelectionCount }) }}</div>
                             </template>
 
-                            <a-tag
-                              class="nc-ai-suggested-tag"
+                            <NcTag
+                              class="nc-ai-suggested-tag max-w-full"
                               :class="{
                                 'nc-disabled': saving || (!f.selected && selected.length >= maxSelectionCount),
                                 'nc-selected': f.selected,
@@ -1064,15 +1064,15 @@ const unique = computed({
                                   }"
                                 />
 
-                                <div>{{ f.formState?.title || f.title }}</div>
+                                <div class="truncate">{{ f.formState?.title || f.title }}</div>
                               </div>
-                            </a-tag>
+                            </NcTag>
                           </NcTooltip>
                         </template>
                       </template>
                       <div v-else class="text-nc-content-gray-subtle2">{{ $t('labels.noData') }}</div>
                     </div>
-                    <div class="flex items-center gap-1">
+                    <div class="flex-none flex items-center gap-1">
                       <NcTooltip
                         v-if="
                           activeTabPredictHistory.length < activeTabSelectedFields.length
@@ -1150,7 +1150,7 @@ const unique = computed({
             'pb-5 border-b-1 border-b-nc-border-gray-medium': formState.uidt,
           }"
         >
-          <a-form-item>
+          <NcFormItem>
             <div class="flex gap-x-2 justify-end">
               <!-- Cancel -->
               <NcButton size="small" html-type="button" type="secondary" :disabled="saving" @click="emit('cancel')">
@@ -1185,16 +1185,13 @@ const unique = computed({
                 {{ $t('labels.addAiIntegration') }}
               </NcButton>
             </div>
-          </a-form-item>
+          </NcFormItem>
         </div>
       </template>
-      <a-form-item v-if="isFieldsTab" v-bind="validateInfos.title" class="flex">
+      <NcFormItem v-if="isFieldsTab" v-bind="validateInfos.title" class="flex">
         <div
-          :class="{
-            '!bg-nc-bg-gray-light text-nc-content-gray-disabled': isSyncedField,
-          }"
-          class="flex flex-grow px-2 py-1 items-center rounded-md bg-nc-bg-gray-light focus:bg-nc-bg-gray-light outline-none"
-          style="outline-style: solid; outline-width: thin"
+          class="flex flex-grow px-2 py-1 items-center rounded-md bg-nc-bg-gray-light"
+          :class="{ 'text-nc-content-gray-disabled': isSyncedField }"
         >
           <input
             ref="antInput"
@@ -1203,17 +1200,13 @@ const unique = computed({
             :placeholder="`${$t('objects.field')} ${$t('general.name').toLowerCase()} ${
               isEdit ? '' : $t('labels.optional').toLowerCase()
             }`"
-            class="flex flex-grow nc-fields-input nc-input-shadow text-sm font-semibold outline-none bg-inherit min-h-6"
-            :class="{
-              'nc-ai-input': isAiMode,
-            }"
-            :contenteditable="true"
+            class="flex flex-grow nc-fields-input text-sm font-semibold outline-none bg-inherit min-h-6"
             @change="debouncedOnPredictFieldType"
             @input="formState.userHasChangedTitle = true"
           />
         </div>
-      </a-form-item>
-      <a-form-item
+      </NcFormItem>
+      <NcFormItem
         v-if="!props.hideTitle && !isFieldsTab && (aiAutoSuggestMode ? formState.uidt : true)"
         v-bind="validateInfos.title"
         :required="false"
@@ -1223,7 +1216,7 @@ const unique = computed({
           <template #title>
             {{ nameLockedReason }}
           </template>
-          <a-input
+          <NcInput
             ref="antInput"
             v-model:value="formState.title"
             class="nc-column-name-input nc-input-shadow !rounded-lg"
@@ -1238,7 +1231,7 @@ const unique = computed({
             @input="onAlter(8)"
           />
         </NcTooltip>
-      </a-form-item>
+      </NcFormItem>
 
       <div class="flex items-center gap-1 empty:hidden">
         <template v-if="!props.hideType && !formState.uidt">
@@ -1250,7 +1243,7 @@ const unique = computed({
           />
         </template>
 
-        <a-form-item
+        <NcFormItem
           v-else-if="!props.hideType"
           class="flex-1"
           @keydown.up.stop="handleResetHoverEffect"
@@ -1260,7 +1253,7 @@ const unique = computed({
             <template #title>
               {{ typeLockedReason }}
             </template>
-            <a-select
+            <NcSelectBase
               v-model:open="isColumnTypeOpen"
               v-model:value="columnUidt"
               show-search
@@ -1287,7 +1280,7 @@ const unique = computed({
               <template #suffixIcon>
                 <GeneralIcon icon="arrowDown" class="text-nc-content-gray-subtle" />
               </template>
-              <a-select-option
+              <NcSelectOption
                 v-for="opt of uiTypesOptions"
                 :key="opt.name"
                 :value="opt.name"
@@ -1317,7 +1310,7 @@ const unique = computed({
                           ? iconMap.cellAi
                           : opt.icon
                       "
-                      class="nc-field-type-icon w-4 h-4 !opacity-90 text-current"
+                      class="nc-field-type-icon"
                     />
                     <div
                       class="flex items-center gap-1"
@@ -1339,7 +1332,7 @@ const unique = computed({
                         :title="$t('labels.convertToNewLink')"
                       >
                         <span
-                          class="!text-xs !text-nc-content-brand-hover cursor-pointer hover:underline flex-none"
+                          class="!text-xs !text-nc-content-gray-muted cursor-pointer hover:underline flex-none"
                           @click.stop="isConvertLinkV2ModalOpen = true"
                           >{{ $t('labels.legacy') }}</span
                         >
@@ -1352,7 +1345,7 @@ const unique = computed({
                       </NcTooltip>
                     </div>
 
-                    <span v-if="opt.deprecated" class="!text-xs !text-nc-content-brand-hover"
+                    <span v-if="opt.deprecated" class="!text-xs !text-nc-content-gray-muted"
                       >({{ $t('general.deprecated') }})</span
                     >
                     <span
@@ -1372,13 +1365,13 @@ const unique = computed({
                     }"
                   />
                 </NcTooltip>
-              </a-select-option>
-            </a-select>
+              </NcSelectOption>
+            </NcSelectBase>
           </NcTooltip>
-        </a-form-item>
+        </NcFormItem>
       </div>
-      <a-form-item v-if="enableDescription && aiAutoSuggestMode">
-        <div class="flex gap-3 text-nc-content-gray h-7 mb-1 items-center justify-between">
+      <NcFormItem v-if="enableDescription && aiAutoSuggestMode">
+        <div class="flex gap-3 text-nc-content-gray-subtle h-7 mb-1 items-center justify-between">
           <span class="text-[13px]">
             {{ $t('labels.description') }}
           </span>
@@ -1388,7 +1381,7 @@ const unique = computed({
           </NcButton>
         </div>
 
-        <a-textarea
+        <NcTextarea
           ref="descInputEl"
           v-model:value="formState.description"
           :class="{
@@ -1401,7 +1394,7 @@ const unique = computed({
           data-testid="create-field-description-input"
           :placeholder="$t('msg.info.enterFieldDescription')"
         />
-      </a-form-item>
+      </NcFormItem>
 
       <template v-if="!readOnly && formState.uidt">
         <SmartsheetColumnFormulaOptions
@@ -1505,7 +1498,7 @@ const unique = computed({
                 :feature="PlanFeatureTypes.FEATURE_UNIQUE"
                 size="sm"
                 remove-click
-                class="!font-normal !text-bodyDefaultSm"
+                class="!font-normal !text-bodySm"
               />
             </SmartsheetColumnOptionToggle>
 
@@ -1517,13 +1510,13 @@ const unique = computed({
               placement="right"
             >
               <div class="pointer-events-none opacity-60">
-                <LazySmartsheetColumnRichLongTextDefaultValue
+                <SmartsheetColumnRichLongTextDefaultValue
                   v-model:value="formState"
                   v-model:is-visible-default-value-input="isVisibleDefaultValueInput"
                 />
               </div>
             </NcTooltip>
-            <LazySmartsheetColumnRichLongTextDefaultValue
+            <SmartsheetColumnRichLongTextDefaultValue
               v-else-if="isTextArea(formState) && formState.meta?.richMode"
               v-model:value="formState"
               v-model:is-visible-default-value-input="isVisibleDefaultValueInput"
@@ -1543,13 +1536,13 @@ const unique = computed({
               placement="right"
             >
               <div class="pointer-events-none opacity-60">
-                <LazySmartsheetColumnDefaultValue
+                <SmartsheetColumnDefaultValue
                   v-model:value="formState"
                   v-model:is-visible-default-value-input="isVisibleDefaultValueInput"
                 />
               </div>
             </NcTooltip>
-            <LazySmartsheetColumnDefaultValue
+            <SmartsheetColumnDefaultValue
               v-else-if="
                 !isVirtualCol(formState) &&
                 !isAttachment(formState) &&
@@ -1597,13 +1590,13 @@ const unique = computed({
           </template>
         </template>
 
-        <a-form-item
+        <NcFormItem
           v-if="enableDescription && !aiAutoSuggestMode"
           :class="{
             '!pb-4': embedMode,
           }"
         >
-          <div class="flex gap-3 text-nc-content-gray h-7 mb-1 items-center justify-between">
+          <div class="flex gap-3 text-nc-content-gray-subtle h-7 mb-1 items-center justify-between">
             <span class="text-[13px]">
               {{ $t('labels.description') }}
             </span>
@@ -1613,7 +1606,7 @@ const unique = computed({
             </NcButton>
           </div>
 
-          <a-textarea
+          <NcTextarea
             ref="descInputEl"
             v-model:value="formState.description"
             :class="{
@@ -1626,10 +1619,10 @@ const unique = computed({
             data-testid="create-field-description-input"
             :placeholder="$t('msg.info.enterFieldDescription')"
           />
-        </a-form-item>
+        </NcFormItem>
 
         <template v-if="props.fromTableExplorer || aiAutoSuggestMode">
-          <a-form-item
+          <NcFormItem
             v-if="!enableDescription"
             :class="{
               '!pb-4': embedMode,
@@ -1644,7 +1637,7 @@ const unique = computed({
                 </span>
               </div>
             </NcButton>
-          </a-form-item>
+          </NcFormItem>
         </template>
 
         <template v-else>
@@ -1671,7 +1664,7 @@ const unique = computed({
             </NcButton>
             <div v-else-if="!aiAutoSuggestMode"></div>
 
-            <a-form-item v-if="!aiAutoSuggestMode">
+            <NcFormItem v-if="!aiAutoSuggestMode">
               <div
                 class="flex gap-x-2 justify-end"
                 :class="{
@@ -1702,11 +1695,11 @@ const unique = computed({
                   </template>
                 </NcButton>
               </div>
-            </a-form-item>
+            </NcFormItem>
           </div>
         </template>
       </template>
-    </a-form>
+    </NcForm>
 
     <LazyDlgConvertLinkV2 v-model:visible="isConvertLinkV2ModalOpen" :column="column" @converted="emit('cancel')" />
 
@@ -1715,7 +1708,7 @@ const unique = computed({
          is set, which is always true while editing). -->
     <div
       v-if="isEdit && !embedMode && (interfacePageDataApi || props.interfaceNote)"
-      class="nc-interface-field-edit-note -mx-5 mt-4 px-5 py-3 flex items-start gap-2 bg-nc-bg-gray-light rounded-b-2xl border-t border-nc-border-gray-medium text-bodySm text-nc-content-gray-subtle"
+      class="nc-interface-field-edit-note -mx-5 mt-4 px-5 py-3 flex items-start gap-2 bg-nc-bg-gray-light rounded-b-xl border-t border-nc-border-gray-medium text-bodySm text-nc-content-gray-subtle"
     >
       <GeneralIcon icon="info" class="flex-none w-3.5 h-3.5 mt-0.5" />
       <div>
@@ -1739,7 +1732,7 @@ const unique = computed({
   .nc-ltar-icon svg {
     width: 14px !important;
     height: 14px !important;
-    font-size: 14px !important;
+    font-size: 13px !important;
   }
 }
 
@@ -1780,12 +1773,8 @@ const unique = computed({
     min-width: 120px !important;
     max-width: 120px !important;
 
-    // Flex text never ellipsizes and runs under the chevron; block text stops short of it
+    // Long operators stop short of the chevron
     .ant-select-selection-item {
-      display: block !important;
-      overflow: hidden;
-      white-space: nowrap;
-      text-overflow: ellipsis;
       padding-right: 18px !important;
     }
   }
@@ -1794,6 +1783,11 @@ const unique = computed({
 // Date conditions add a sub-operator box: only then does the editor need 600px
 .nc-field-editor-has-filters:has(.nc-filter-sub_operation-select) {
   min-width: 600px !important;
+}
+
+// Room for the source, junction and child boxes side by side
+.nc-field-editor-popup:has(.nc-ltar-junction-table) {
+  min-width: min(606px, calc(100vw - 32px)) !important;
 }
 
 // Menu text in the field editor stays at 13px
@@ -1817,34 +1811,12 @@ const unique = computed({
   }
 }
 
-/* dark: field name + type sit flat on the popover surface; config inputs below keep the tint */
-[theme='dark'] .nc-column-name-input.ant-input,
-[theme='dark'] .ant-input-affix-wrapper.nc-column-name-input,
-[theme='dark'] .ant-select.nc-column-type-input:not(.ant-select-customize-input) .ant-select-selector {
+/* dark: only record values get a filled box, settings sit flat on the popover */
+[theme='dark']
+  .nc-edit-or-add-provider-wrapper
+  .ant-select:not(.ant-select-customize-input):not(.ant-select-disabled)
+  .ant-select-selector {
   background-color: transparent;
-}
-
-/* dark: config inputs inside the field editor are filled — the fill is scoped here
-   (and to the expanded form) rather than applied to every ant input in the app.
-   The extra classes out-specific the global transparent-input rule in theme-overrides. */
-[theme='dark'] .nc-edit-or-add-provider-wrapper textarea.ant-input.nc-input-text-area.nc-input-shadow,
-[theme='dark'] .nc-edit-or-add-provider-wrapper .nc-default-value-wrapper {
-  background-color: var(--nc-bg-input) !important;
-  border-color: var(--nc-border-input);
-}
-
-[theme='dark']
-  .nc-edit-or-add-provider-wrapper
-  .ant-select:not(.ant-select-customize-input):not(.nc-column-type-input)
-  .ant-select-selector,
-/* the :not() chain mirrors the global transparent-input rule in theme-overrides so this
-   wins on specificity, not just on !important */
-[theme='dark']
-  .nc-edit-or-add-provider-wrapper
-  .ant-input-number:not(:disabled):not(.ant-select-selection-search-input),
-[theme='dark'] .nc-edit-or-add-provider-wrapper .ant-picker {
-  background-color: var(--nc-bg-input) !important;
-  border-color: var(--nc-border-input);
 }
 </style>
 
@@ -1870,32 +1842,32 @@ const unique = computed({
 :deep(.nc-formula-input),
 :deep(.ant-form-item-control-input-content > input.ant-input) {
   &:not(:hover):not(:focus) {
-    box-shadow: 0px 0px 4px 0px rgba(var(--rgb-base), 0.08);
+    box-shadow: var(--nc-shadow-input);
   }
 }
 
 :deep(.nc-color-picker-dropdown-trigger),
 :deep(.nc-default-value-wrapper) {
-  @apply transition-all duration-0.3s;
+  @apply transition-all duration-300;
 
   &:not(:hover):not(:focus-within):not(.shadow-selected) {
-    box-shadow: 0px 0px 4px 0px rgba(var(--rgb-base), 0.08);
+    box-shadow: var(--nc-shadow-input);
   }
 
   &:hover:not(:focus-within):not(.shadow-selected) {
-    box-shadow: 0px 0px 4px 0px rgba(var(--rgb-base), 0.24);
+    box-shadow: var(--nc-shadow-input-hover);
   }
 }
 
 :deep(.ant-radio-group .ant-radio-wrapper) {
-  @apply transition-all duration-0.3s;
+  @apply transition-all duration-300;
 
   &.ant-radio-wrapper-checked:not(.ant-radio-wrapper-disabled):focus-within {
     @apply shadow-selected;
   }
 
   &.ant-radio-wrapper-disabled {
-    @apply pointer-events-none !bg-nc-bg-gray-light dark:!bg-nc-bg-gray-medium;
+    @apply !pointer-events-none !bg-nc-bg-gray-light dark:!bg-nc-bg-gray-medium;
     box-shadow: none;
 
     &:hover {
@@ -1904,11 +1876,11 @@ const unique = computed({
   }
 
   &:not(.ant-radio-wrapper-disabled):not(:hover):not(:focus-within):not(.shadow-selected) {
-    box-shadow: 0px 0px 4px 0px rgba(var(--rgb-base), 0.08);
+    box-shadow: var(--nc-shadow-input);
   }
 
   &:hover:not(:focus-within):not(.ant-radio-wrapper-disabled) {
-    box-shadow: 0px 0px 4px 0px rgba(var(--rgb-base), 0.24);
+    box-shadow: var(--nc-shadow-input-hover);
   }
 }
 
@@ -1916,11 +1888,11 @@ const unique = computed({
   &:not(.ant-select-borderless):not(.ant-select-disabled):not(:hover):not(.ant-select-focused) .ant-select-selector,
   &:not(.ant-select-borderless):not(.ant-select-disabled):hover.ant-select-disabled .ant-select-selector {
     @apply !border-nc-border-gray-medium;
-    box-shadow: 0px 0px 4px 0px rgba(var(--rgb-base), 0.08);
+    box-shadow: var(--nc-shadow-input);
   }
 
   &:hover:not(.ant-select-focused):not(.ant-select-disabled) .ant-select-selector {
-    box-shadow: 0px 0px 4px 0px rgba(var(--rgb-base), 0.24);
+    box-shadow: var(--nc-shadow-input-hover);
   }
 
   &.ant-select-disabled .ant-select-selector {
@@ -1952,18 +1924,13 @@ const unique = computed({
   @apply flex items-center;
 }
 
-// NcSelect is semibold by default; match the dialog's other selects
-:deep(.nc-filter-wrapper .ant-select-selection-item) {
-  font-weight: 400 !important;
-}
-
 // Lift the toolbar's 80px label cap; the select's own width truncates instead
 :deep(.nc-filter-field-select .ant-select-selector .field-selection-tooltip-wrapper) {
   @apply !max-w-none;
 }
 
 :deep(.ant-form-item-explain) {
-  @apply !text-[10px] leading-normal;
+  @apply !text-[11px] !leading-normal;
 
   & > div:first-child {
     @apply mt-0.5;
@@ -1978,11 +1945,11 @@ const unique = computed({
   @apply !rounded-lg !bg-transparent !border-none !p-0;
 
   .ant-alert-message {
-    @apply text-sm text-nc-content-gray font-weight-600;
+    @apply text-sm text-nc-content-gray font-medium;
   }
 
   .ant-alert-description {
-    @apply text-small text-nc-content-gray-muted font-weight-500;
+    @apply text-small text-nc-content-gray-muted font-normal;
   }
 }
 

@@ -496,7 +496,7 @@ const onChangeToDynamic = async () => {
         @change="onLogicalOpChange($event)"
         @click.stop
       >
-        <a-select-option v-for="op of logicalOps" :key="op.value" :value="op.value">
+        <NcSelectOption v-for="op of logicalOps" :key="op.value" :value="op.value">
           <div class="flex items-center w-full justify-between w-full gap-2">
             <div class="truncate flex-1 capitalize">{{ op.text }}</div>
             <component
@@ -506,7 +506,7 @@ const onChangeToDynamic = async () => {
               class="text-primary w-4 h-4"
             />
           </div>
-        </a-select-option>
+        </NcSelectOption>
       </NcSelect>
     </template>
     <!-- #endregion logical op -->
@@ -534,10 +534,10 @@ const onChangeToDynamic = async () => {
         v-bind="comparisonOpsProps"
         :value="vModel.comparison_op"
         :dropdown-match-select-width="false"
-        class="caption nc-filter-operation-select !min-w-26.75 max-h-8"
+        class="caption nc-filter-operation-select !min-w-34 max-h-8"
         :placeholder="$t('labels.operation')"
         :class="{
-          '!max-w-26.75': !webHook,
+          '!max-w-34': !webHook,
           '!w-full': webHook,
         }"
         density="compact"
@@ -549,7 +549,7 @@ const onChangeToDynamic = async () => {
         @change="onComparisonOpChange($event)"
       >
         <template v-for="compOp of comparisonOps" :key="compOp.value">
-          <a-select-option :value="compOp.value" :label="getFilterOpLabel(compOp.i18nKey, compOp.text)">
+          <NcSelectOption :value="compOp.value" :label="getFilterOpLabel(compOp.i18nKey, compOp.text)">
             <div class="flex items-center w-full justify-between w-full gap-2">
               <div class="truncate flex-1">{{ getFilterOpLabel(compOp.i18nKey, compOp.text) }}</div>
               <NcTooltip
@@ -571,7 +571,7 @@ const onChangeToDynamic = async () => {
                 class="text-primary w-4 h-4"
               />
             </div>
-          </a-select-option>
+          </NcSelectOption>
         </template>
       </NcSelect>
 
@@ -599,7 +599,7 @@ const onChangeToDynamic = async () => {
             @change="onComparisonSubOpChange($event)"
           >
             <template v-for="compSubOp of comparisonSubOps" :key="compSubOp.value">
-              <a-select-option :value="compSubOp.value">
+              <NcSelectOption :value="compSubOp.value">
                 <div class="flex items-center w-full justify-between w-full gap-2 max-w-40">
                   <NcTooltip show-on-truncate-only class="truncate flex-1">
                     <template #title>{{ getFilterOpLabel(compSubOp.i18nKey, compSubOp.text) }}</template>
@@ -612,7 +612,7 @@ const onChangeToDynamic = async () => {
                     class="text-primary w-4 h-4"
                   />
                 </div>
-              </a-select-option>
+              </NcSelectOption>
             </template>
           </NcSelect>
         </template>
@@ -650,8 +650,9 @@ const onChangeToDynamic = async () => {
                 :trigger="['click']"
                 placement="bottom"
                 :disabled="isLockedView"
+                overlay-class-name="nc-dropdown-no-surface"
               >
-                <NcButton type="text" size="small">
+                <NcButton class="nc-row-action" type="text" size="small">
                   <GeneralIcon icon="settings" />
                 </NcButton>
 
@@ -679,7 +680,7 @@ const onChangeToDynamic = async () => {
                       </div>
                       <div
                         v-e="['c:filter:dynamic-filter']"
-                        class="px-4 py-3 flex flex-col select-none gap-y-2 cursor-pointer rounded-md hover:bg-nc-bg-gray-light text-nc-content-gray-subtle2 nc-new-record-with-form group"
+                        class="px-4 py-3 flex flex-col select-none gap-y-2 rounded-md hover:bg-nc-bg-gray-light text-nc-content-gray-subtle2 nc-new-record-with-form group"
                         :class="
                           isDynamicFilterAllowed(vModel, column, dbClientType) && showFilterInput
                             ? 'cursor-pointer'
@@ -719,7 +720,7 @@ const onChangeToDynamic = async () => {
           type="text"
           size="small"
           :disabled="isLockedView"
-          class="nc-filter-item-remove-btn self-center"
+          class="nc-row-action nc-filter-item-remove-btn self-center"
           :class="{ 'pointer-events-none': isLoadingFilter }"
           @click.stop="onDelete()"
         >
@@ -733,7 +734,7 @@ const onChangeToDynamic = async () => {
           type="text"
           size="small"
           :disabled="isLockedView"
-          class="nc-filter-item-copy-btn cursor-pointer"
+          class="nc-row-action nc-filter-item-copy-btn cursor-pointer"
           :class="{ 'pointer-events-none': isLoadingFilter }"
           @click.stop="onCopy()"
         >
@@ -745,12 +746,12 @@ const onChangeToDynamic = async () => {
           v-e="['c:filter:reorder', { link: !!link, webHook: !!webHook, widget: !!widget }]"
           type="text"
           size="small"
-          class="nc-filter-item-reorder-btn nc-filter-group-row-drag-handler self-center"
+          class="nc-row-action nc-filter-item-reorder-btn nc-filter-group-row-drag-handler self-center"
           :class="{ 'pointer-events-none': isLoadingFilter }"
           :shadow="false"
           :disabled="!visibleFilterCount || visibleFilterCount <= 1"
         >
-          <GeneralIcon icon="drag" class="flex-none h-4 w-4" />
+          <GeneralIcon icon="drag" />
         </NcButton>
       </div>
     </template>
@@ -773,11 +774,19 @@ const onChangeToDynamic = async () => {
 }
 
 :deep(.ant-select-item-option) {
-  @apply "!min-w-full";
+  @apply !min-w-full;
 }
 
 :deep(.ant-select-selector) {
   @apply !min-h-8;
+}
+
+// One weight with the value box beside them, here and in the field editor
+.nc-filter-grid,
+.nc-filter-logical-op {
+  :deep(.ant-select-selection-item) {
+    font-weight: 400;
+  }
 }
 
 .nc-disabled-logical-op :deep(.ant-select-arrow) {
@@ -785,7 +794,11 @@ const onChangeToDynamic = async () => {
 }
 
 .nc-filter-wrapper {
-  @apply bg-nc-bg-default !rounded-lg border-1px border-nc-border-gray-medium;
+  @apply bg-nc-bg-default !rounded-lg border-[1px] border-nc-border-gray-medium;
+
+  &:has(:is(input, textarea):focus, .ant-select-focused) {
+    @apply border-nc-border-brand;
+  }
 
   & > *,
   .nc-filter-value-select {
@@ -828,7 +841,7 @@ const onChangeToDynamic = async () => {
     @apply relative;
     &::after {
       content: '';
-      @apply absolute h-full w-1px bg-[var(--nc-bg-gray-medium)] -left-1px top-0;
+      @apply absolute h-full w-[1px] bg-[var(--nc-bg-gray-medium)] -left-[1px] top-0;
     }
   }
 
@@ -869,7 +882,7 @@ const onChangeToDynamic = async () => {
 .nc-filter-logical-op-level-3,
 .nc-filter-logical-op-level-5 {
   :deep(.nc-select.ant-select .ant-select-selector) {
-    @apply border-[#d9d9d9];
+    @apply border-nc-border-gray-medium;
   }
 }
 

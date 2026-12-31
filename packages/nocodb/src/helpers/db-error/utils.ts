@@ -89,6 +89,9 @@ export function isTransientError(error: any): boolean {
 
     // PostgreSQL errors
     if (code.startsWith('08')) return true; // Class 08: Connection Exception
+    // Class 28: login refused. Never the formula's fault; a rotating
+    // credential (Lakebase) recovers on the next connection.
+    if (code === '28P01' || code === '28000') return true;
     if (['57014', '57P01', '57P02', '57P03'].includes(code)) return true; // Query canceled, shutdown, idle timeout
     if (code === '53300') return true; // Too many connections
 
@@ -252,6 +255,8 @@ export function isTransientError(error: any): boolean {
       'database system is starting up',
       'database system is shutting down',
       'too many clients already',
+      // A stored column error keeps only the text of a refused login.
+      'password authentication failed for user',
     ];
 
     if (specificPatterns.some((pattern) => errorMessage.includes(pattern))) {

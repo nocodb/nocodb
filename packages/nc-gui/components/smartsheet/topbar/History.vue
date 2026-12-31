@@ -89,11 +89,14 @@ function onTrashClick() {
           </span>
         </NcMenuItemLabel>
 
-        <NcTooltip v-if="canSeeUndoRedo" placement="left" :disabled="!isDisabledByEnv">
+        <NcTooltip
+          v-for="action in canSeeUndoRedo ? undoRedoActions : []"
+          :key="action.direction"
+          placement="left"
+          :disabled="!isDisabledByEnv"
+        >
           <template #title>{{ $t('labels.undoRedoDisabledByAdmin') }}</template>
           <NcMenuItem
-            v-for="action in undoRedoActions"
-            :key="action.direction"
             :data-testid="`nc-topbar-history-menu-${action.direction}`"
             inner-class="w-full"
             :disabled="isDisabledByEnv || isUndoRedoInFlight"
@@ -101,7 +104,7 @@ function onTrashClick() {
           >
             <div v-e="[`c:topbar:history-menu:${action.direction}`]" class="flex gap-2 items-center w-full">
               <GeneralLoader v-if="inFlightDirection === action.direction" class="h-4 w-4" />
-              <GeneralIcon v-else :icon="action.icon" class="h-4 w-4 text-nc-content-gray-subtle2" />
+              <GeneralIcon v-else :icon="action.icon" />
               <div class="flex-1">{{ $t(action.labelKey) }}</div>
               <span class="nc-shortcut-hint">{{ action.shortcut }}</span>
             </div>
@@ -116,9 +119,9 @@ function onTrashClick() {
               @click="click(PlanFeatureTypes.FEATURE_EE_CORE, isEeUI ? openSnapshots : undefined)"
             >
               <div v-e="['c:topbar:history-menu:snapshots']" class="flex gap-2 items-center w-full">
-                <GeneralIcon icon="camera" class="h-4 w-4 text-nc-content-gray-subtle2" />
+                <GeneralIcon icon="camera" />
                 <div class="flex-1">{{ $t('labels.snapshots') }}</div>
-                <LazyPaymentUpgradeBadge :feature="PlanFeatureTypes.FEATURE_EE_CORE" show-as-lock />
+                <PaymentUpgradeBadge :feature="PlanFeatureTypes.FEATURE_EE_CORE" show-as-lock />
               </div>
             </NcMenuItem>
           </template>
@@ -132,9 +135,9 @@ function onTrashClick() {
               @click="click(PlanFeatureTypes.FEATURE_EE_CORE, isEeUI ? onTrashClick : undefined)"
             >
               <div v-e="['c:topbar:history-menu:trash']" class="flex gap-2 items-center w-full">
-                <GeneralIcon icon="ncTrash2" class="h-4 w-4 text-nc-content-gray-subtle2" />
+                <GeneralIcon icon="ncTrash2" />
                 <div class="flex-1">{{ $t('title.baseTrash') }}</div>
-                <LazyPaymentUpgradeBadge :feature="PlanFeatureTypes.FEATURE_EE_CORE" show-as-lock />
+                <PaymentUpgradeBadge :feature="PlanFeatureTypes.FEATURE_EE_CORE" show-as-lock />
               </div>
             </NcMenuItem>
           </template>

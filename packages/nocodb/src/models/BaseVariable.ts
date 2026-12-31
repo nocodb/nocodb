@@ -1,4 +1,3 @@
-import CryptoJS from 'crypto-js';
 import { BaseVariableValueType } from 'nocodb-sdk';
 import type { BaseVariableInheritance, BaseVariableType } from 'nocodb-sdk';
 import type { NcContext } from '~/interface/config';
@@ -12,7 +11,7 @@ import {
   MetaTable,
 } from '~/utils/globals';
 import NocoCache from '~/cache/NocoCache';
-import { getCredentialEncryptSecret } from '~/utils/encryptDecrypt';
+import { CredentialCipher } from '~/utils/credentialCipher';
 import { isReplay } from '~/helpers/replayScope';
 
 const KEY_REGEX = /^[A-Z][A-Z0-9_]*$/;
@@ -45,19 +44,13 @@ export default class BaseVariable implements BaseVariableType {
   }
 
   private static encryptValue(value: string): string {
-    const secret = getCredentialEncryptSecret();
-    if (!secret || !value) return value;
-    return CryptoJS.AES.encrypt(value, secret).toString();
+    if (!value) return value;
+    return CredentialCipher.configured().encrypt(value);
   }
 
   private static decryptValue(value: string): string {
-    const secret = getCredentialEncryptSecret();
-    if (!secret || !value) return value;
-    try {
-      return CryptoJS.AES.decrypt(value, secret).toString(CryptoJS.enc.Utf8);
-    } catch {
-      return value;
-    }
+    if (!value) return value;
+    return CredentialCipher.configured().decrypt(value) ?? value;
   }
 
   private static prepareForDb(

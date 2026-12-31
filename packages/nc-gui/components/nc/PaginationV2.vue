@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { UseVirtualList } from '@vueuse/components'
-import type { NcButtonProps } from './Button.vue'
-import NcTooltip from '~/components/nc/Tooltip.vue'
+import type { NcButtonProps } from 'nc-ui/types'
+import NcTooltip from 'nc-ui/Tooltip.vue'
 
 const props = withDefaults(
   defineProps<{
@@ -124,7 +124,7 @@ const pageSizeOptions = [
           <GeneralIcon icon="doubleLeftArrow" class="nc-pagination-icon" />
         </NcButton>
       </component>
-      <div v-if="variant === 'v2'" class="nc-pagition-v2-border"></div>
+      <div v-if="variant === 'v2' && mode === 'full'" class="nc-pagition-v2-border"></div>
 
       <component :is="props.prevPageTooltip && mode === 'full' ? NcTooltip : 'div'">
         <template v-if="props.prevPageTooltip" #title>
@@ -160,7 +160,7 @@ const pageSizeOptions = [
               <GeneralIcon icon="arrowDown" class="text-nc-content-gray mt-0.5 nc-select-expand-btn" />
             </div>
           </NcButton>
-          <div v-if="variant === 'v2'" class="text-small1 font-500 text-nc-content-gray-subtle">/{{ pagesList.length }}</div>
+          <div v-if="variant === 'v2'" class="text-small1 font-normal text-nc-content-gray-subtle">/{{ pagesList.length }}</div>
         </div>
 
         <template #overlay>
@@ -197,6 +197,7 @@ const pageSizeOptions = [
               <template #default="{ data: item }">
                 <NcMenuItem
                   :key="`${localPageSize}${item.value}`"
+                  class="!min-h-7"
                   :style="{
                     height: '28px',
                   }"
@@ -208,7 +209,7 @@ const pageSizeOptions = [
                 >
                   <div
                     :class="{
-                      'text-nc-content-brand': item.value === current,
+                      '!text-nc-content-brand': item.value === current,
                     }"
                     class="flex text-[13px] !w-full text-nc-content-gray items-center justify-between"
                   >
@@ -238,7 +239,7 @@ const pageSizeOptions = [
           <GeneralIcon icon="arrowRight" class="nc-pagination-icon" />
         </NcButton>
       </component>
-      <div v-if="variant === 'v2'" class="nc-pagition-v2-border"></div>
+      <div v-if="variant === 'v2' && mode === 'full'" class="nc-pagition-v2-border"></div>
 
       <component :is="props.lastPageTooltip && mode === 'full' ? NcTooltip : 'div'" v-if="mode === 'full'">
         <template v-if="props.lastPageTooltip" #title>
@@ -278,6 +279,11 @@ const pageSizeOptions = [
 
 .nc-pagition-btns-wrapper {
   @apply flex items-center gap-x-0.25;
+
+  // As tall as its button, so the row centres it with the page button
+  > div:has(> .nc-button) {
+    @apply flex;
+  }
 }
 
 .nc-pagination {
@@ -303,7 +309,7 @@ const pageSizeOptions = [
     }
 
     .nc-pagination-selector-wrapper {
-      @apply flex-1 flex justify-center items-center children:flex-none;
+      @apply flex-1 flex justify-center items-center *:flex-none;
     }
   }
 }

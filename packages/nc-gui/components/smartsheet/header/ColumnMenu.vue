@@ -643,7 +643,7 @@ if (props.headless) {
         @click="onEditPress($event, false)"
       >
         <div class="nc-column-edit nc-header-menu-item">
-          <component :is="iconMap.ncEdit" class="opacity-80" />
+          <component :is="iconMap.ncEdit" />
           <!-- Edit -->
           {{ $t('general.edit') }} {{ $t('objects.field').toLowerCase() }}
         </div>
@@ -673,7 +673,7 @@ if (props.headless) {
         "
       >
         <div class="nc-column-convert-v2 nc-header-menu-item">
-          <GeneralIcon icon="ncArrowUpCircle" class="opacity-80" />
+          <GeneralIcon icon="ncArrowUpCircle" />
           {{ $t('labels.convertToNewLink') }}
         </div>
       </NcMenuItem>
@@ -687,7 +687,7 @@ if (props.headless) {
       >
         <NcMenuItem :disabled="!isDuplicateAllowed || isSqlView" @click="openDuplicateDlg">
           <div v-e="['a:field:duplicate']" class="nc-column-duplicate nc-header-menu-item">
-            <component :is="iconMap.duplicate" class="opacity-80" />
+            <component :is="iconMap.duplicate" />
             <!-- Duplicate -->
             {{ $t('general.duplicate') }} {{ $t('objects.field').toLowerCase() }}
           </div>
@@ -700,7 +700,7 @@ if (props.headless) {
       >
         <NcMenuItem :disabled="!isDuplicateAllowed || isSqlView" @click="openDuplicateDlg">
           <div v-e="['a:field:duplicate']" class="nc-column-duplicate nc-header-menu-item">
-            <component :is="iconMap.duplicate" class="opacity-80" />
+            <component :is="iconMap.duplicate" />
             <!-- Duplicate -->
             {{ $t('general.duplicate') }} {{ $t('objects.field').toLowerCase() }}
           </div>
@@ -712,7 +712,7 @@ if (props.headless) {
       <template #title>{{ $t('msg.info.displayValueChangeNotAvailableForSyncedTable') }}</template>
       <NcMenuItem :disabled="isSyncedTable" :title="$t('tooltip.selectNewFieldAsDisplayValue')" @click="changeTitleField">
         <div class="nc-column-change-display-value-field nc-header-menu-item">
-          <GeneralIcon icon="star" class="opacity-80 !w-4.25 !h-4.25" />
+          <GeneralIcon icon="star" />
           {{ $t('labels.changeDisplayValueField') }}
         </div>
       </NcMenuItem>
@@ -726,7 +726,7 @@ if (props.headless) {
       <template #title>{{ fieldAlterReason ? $t(fieldAlterReason) : '' }}</template>
       <NcMenuItem :disabled="!!fieldAlterReason" :title="$t('tooltip.addFieldDescription')" @click="onEditPress($event, true)">
         <div class="nc-column-edit-description nc-header-menu-item">
-          <GeneralIcon icon="ncAlignLeft" class="opacity-80 !w-4.25 !h-4.25" />
+          <GeneralIcon icon="ncAlignLeft" />
           {{ $t('labels.editFieldDescription') }}
         </div>
       </NcMenuItem>
@@ -774,12 +774,12 @@ if (props.headless) {
             "
           >
             <div class="nc-column-field-permissions nc-header-menu-item w-full">
-              <GeneralIcon icon="ncLock" class="opacity-80 !w-4.25 !h-4.25" />
+              <GeneralIcon icon="ncLock" />
               <div class="flex-1">
                 {{ $t('title.editFieldPermissions') }}
               </div>
 
-              <LazyPaymentUpgradeBadge
+              <PaymentUpgradeBadge
                 :feature="PlanFeatureTypes.FEATURE_TABLE_AND_FIELD_PERMISSIONS"
                 :title="$t('upgrade.upgradeToUseTableAndFieldPermissions')"
                 :content="
@@ -810,7 +810,6 @@ if (props.headless) {
               fk_relation_column_id: column.id,
             },
           }"
-          class="opacity-80 !w-4.5 !h-4.5 !mx-0"
         />
         {{ $t('general.addLookupField') }}
       </div>
@@ -829,7 +828,6 @@ if (props.headless) {
               fk_relation_column_id: column.id,
             },
           }"
-          class="opacity-80 !w-4.5 !h-4.5 !mx-0"
         />
         {{ $t('general.addRollupField') }}
       </div>
@@ -838,7 +836,7 @@ if (props.headless) {
     <NcMenuItem v-if="!column?.pv" :disabled="isLocked" @click="hideOrShowField">
       <div v-e="['a:field:hide']" class="nc-column-hide-or-show nc-header-menu-item">
         <GeneralLoader v-if="isLoading === 'hideOrShow'" size="regular" />
-        <component :is="isHiddenCol ? iconMap.eye : iconMap.eyeSlash" v-else class="!w-4 !h-4 opacity-80" />
+        <component :is="isHiddenCol ? iconMap.eye : iconMap.eyeSlash" v-else />
         <!-- Hide Field -->
         {{ isHiddenCol ? $t('general.showField') : $t('general.hideField') }}
       </div>
@@ -864,7 +862,7 @@ if (props.headless) {
       >
         <div class="nc-column-set-primary nc-header-menu-item item">
           <GeneralLoader v-if="isLoading === 'setDisplay'" size="regular" />
-          <GeneralIcon v-else icon="star" class="opacity-80 !w-4.25 !h-4.25" />
+          <GeneralIcon v-else icon="star" />
 
           <!--       todo : tooltip -->
           <!-- Set as Display value -->
@@ -883,7 +881,7 @@ if (props.headless) {
           </template>
           <NcMenuItem :disabled="isLocked || !isSortSupported" @click="sortByColumn('asc')">
             <div v-e="['a:field:sort', { dir: 'asc' }]" class="nc-header-menu-item">
-              <component :is="iconMap.sortDesc" class="opacity-80 transform !rotate-180 !w-4.25 !h-4.25" />
+              <component :is="iconMap.sortDesc" class="transform !rotate-180" />
 
               <!-- Sort Ascending -->
               {{ $t('general.sortAsc') }}
@@ -898,7 +896,7 @@ if (props.headless) {
           <NcMenuItem :disabled="isLocked || !isSortSupported" @click="sortByColumn('desc')">
             <div v-e="['a:field:sort', { dir: 'desc' }]" class="nc-header-menu-item">
               <!-- Sort Descending -->
-              <component :is="iconMap.sortDesc" class="opacity-80 !w-4.25 !h-4.25" />
+              <component :is="iconMap.sortDesc" />
               {{ $t('general.sortDesc').trim() }}
             </div>
           </NcMenuItem>
@@ -922,7 +920,7 @@ if (props.headless) {
           @click="filterOrGroupByThisField(SmartsheetStoreEvents.FILTER_ADD)"
         >
           <div v-e="['a:field:add:filter']" class="nc-column-filter nc-header-menu-item">
-            <component :is="iconMap.filter" class="opacity-80" />
+            <component :is="iconMap.filter" />
             <!-- Filter by this field -->
             {{ $t('activity.filterByThisField') }}
           </div>
@@ -950,7 +948,7 @@ if (props.headless) {
           "
         >
           <div v-e="['a:field:add:groupby']" class="nc-column-groupby nc-header-menu-item">
-            <component :is="iconMap.group" class="opacity-80" />
+            <component :is="iconMap.group" />
             <!-- Group by this field -->
             {{ isGroupedByThisField ? $t('activity.dontGroupByThisField') : $t('activity.groupByThisField') }}
           </div>
@@ -960,14 +958,14 @@ if (props.headless) {
         <NcDivider />
         <NcMenuItem @click="onInsertAfter">
           <div v-e="['a:field:insert:after']" class="nc-column-insert-after nc-header-menu-item">
-            <component :is="iconMap.colInsertAfter" class="opacity-80 w-4 h-4" />
+            <component :is="iconMap.colInsertAfter" />
             <!-- Insert After -->
             {{ $t('general.insertAfter') }}
           </div>
         </NcMenuItem>
         <NcMenuItem v-if="!column?.pv" @click="onInsertBefore">
           <div v-e="['a:field:insert:before']" class="nc-column-insert-before nc-header-menu-item">
-            <component :is="iconMap.colInsertBefore" class="opacity-80 w-4 h-4" />
+            <component :is="iconMap.colInsertBefore" />
             <!-- Insert Before -->
             {{ $t('general.insertBefore') }}
           </div>
@@ -996,7 +994,7 @@ if (props.headless) {
         @click="handleDelete"
       >
         <div class="nc-column-delete nc-header-menu-item">
-          <component :is="iconMap.delete" class="opacity-80" />
+          <component :is="iconMap.delete" />
           <!-- Delete -->
           {{ $t('general.delete') }} {{ $t('objects.field').toLowerCase() }}
         </div>
@@ -1038,7 +1036,7 @@ if (props.headless) {
 }
 
 :deep(.nc-header-menu-item) {
-  @apply text-dropdown flex items-center gap-2;
+  @apply flex items-center gap-2;
 }
 
 .nc-column-options {

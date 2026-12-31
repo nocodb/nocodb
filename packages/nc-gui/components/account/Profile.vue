@@ -147,7 +147,7 @@ const onCancel = () => {
         </span>
       </template>
     </NcPageHeader>
-    <div class="h-[calc(100vh_-_100px)] flex flex-col gap-6 overflow-auto nc-scrollbar-thin">
+    <div class="h-[calc(100vh_-_100px)] xs:h-[calc(100svh_-_40px)] flex flex-col gap-6 overflow-auto nc-scrollbar-thin">
       <div class="h-full nc-content-max-w p-6">
         <div class="flex flex-col w-150 max-w-full mx-auto">
           <div class="nc-settings-item-card-wrapper mt-5">
@@ -156,7 +156,7 @@ const onCancel = () => {
             </div>
 
             <div class="nc-settings-item-card p-6">
-              <a-form ref="formValidator" layout="vertical" no-style :model="form" class="w-full" @finish="() => saveChanges()">
+              <NcForm ref="formValidator" layout="vertical" no-style :model="form" class="w-full" @finish="() => saveChanges()">
                 <div class="flex gap-4" :class="{ 'flex-col': isMobileMode }">
                   <div>
                     <GeneralIconSelector
@@ -172,7 +172,7 @@ const onCancel = () => {
                           class="border-1 w-26.25 h-26.25 flex-none rounded-full overflow-hidden transition-all duration-300 cursor-pointer"
                           :class="{
                             'border-transparent': !isOpen && form.iconType === IconType.IMAGE,
-                            'border-nc-gray-medium': !isOpen && form.iconType !== IconType.IMAGE,
+                            'border-nc-border-gray-medium': !isOpen && form.iconType !== IconType.IMAGE,
                             'border-primary shadow-selected': isOpen,
                           }"
                         >
@@ -211,18 +211,18 @@ const onCancel = () => {
                           </div>
                         </NcTooltip>
                       </div>
-                      <a-form-item name="title" :rules="formRules.title" class="!my-0">
-                        <a-input
+                      <NcFormItem name="title" :rules="formRules.title" class="!my-0">
+                        <NcInput
                           v-model:value="form.title"
                           class="w-full !rounded-lg !px-4 h-10"
                           :placeholder="namePlaceholder"
                           data-testid="nc-account-settings-rename-input"
                         />
-                      </a-form-item>
+                      </NcFormItem>
                     </div>
                     <div>
                       <div class="text-nc-content-gray mb-2" data-rec="true">{{ $t('labels.accountEmailID') }}</div>
-                      <a-input
+                      <NcInput
                         v-model:value="email"
                         class="w-full !rounded-lg !px-4 h-10"
                         :placeholder="$t('labels.email')"
@@ -255,7 +255,7 @@ const onCancel = () => {
                     {{ $t('general.save') }}
                   </NcButton>
                 </div>
-              </a-form>
+              </NcForm>
             </div>
           </div>
         </div>

@@ -76,7 +76,7 @@ const isActive = computed(() => activeRow.value === props.field.id)
 
       <NcTooltip :disabled="!field.required || isLocked || !isEditable" class="flex" placement="topRight">
         <template #title> {{ $t('tooltip.youCantHideARequiredField') }} </template>
-        <a-switch
+        <NcSwitch
           :checked="!!field.show"
           :disabled="field.required || isLocked || !isEditable"
           class="flex-none nc-switch"

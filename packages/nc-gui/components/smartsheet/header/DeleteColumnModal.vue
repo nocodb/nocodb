@@ -139,26 +139,25 @@ const onDelete = async () => {
     <template #entity-preview>
       <div
         v-if="column"
-        class="flex flex-row items-center py-2 px-3 bg-nc-bg-gray-extralight rounded-lg text-nc-content-gray-subtle2 mb-4"
+        class="flex flex-row items-center py-2.25 px-2.5 bg-nc-bg-gray-extralight rounded-lg text-nc-content-gray-subtle"
       >
-        <SmartsheetHeaderIcon :column="column" class="nc-view-icon" />
+        <SmartsheetHeaderIcon :column="column" class="flex-none nc-view-icon" />
 
         <div
-          class="capitalize text-ellipsis overflow-hidden select-none w-full pl-1.5"
+          class="text-ellipsis overflow-hidden select-none w-full pl-1.75"
           :style="{ wordBreak: 'keep-all', whiteSpace: 'nowrap', display: 'inline' }"
         >
           {{ column.title }}
         </div>
       </div>
-      <div class="mt-4">
-        <NcDependencyList
-          :status="status"
-          :has-breaking-changes="dependency.hasBreakingChanges"
-          :entities="dependency.entities"
-          action="delete"
-          entity-type="column"
-        />
-      </div>
+      <NcDependencyList
+        class="mt-4 empty:mt-0"
+        :status="status"
+        :has-breaking-changes="dependency.hasBreakingChanges"
+        :entities="dependency.entities"
+        action="delete"
+        entity-type="column"
+      />
     </template>
 
     <!-- disable for time being - internal discussion required -->

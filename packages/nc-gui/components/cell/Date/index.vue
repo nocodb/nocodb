@@ -86,6 +86,17 @@ const localState = computed({
 
 const savingValue = ref()
 
+// Cleared from outside: the same value can be entered again
+watch(
+  () => modelValue,
+  (value) => {
+    if (value) return
+    savingValue.value = null
+    // Leaving the field would save it again
+    tempDate.value = undefined
+  },
+)
+
 function saveChanges(val?: dayjs.Dayjs) {
   if (!val) {
     if (savingValue.value === val && !ncIsUndefined(val)) {
@@ -258,6 +269,12 @@ const clickHandler = () => {
   cellClickHandler()
 }
 
+/** Escape drops what was typed; blur and unmount would save it otherwise. */
+function cancelTyping(e: KeyboardEvent) {
+  ;(e.target as HTMLInputElement).value = localState.value?.format(dateFormat.value) ?? ''
+  tempDate.value = localState.value
+}
+
 const handleKeydown = (e: KeyboardEvent, _open?: boolean) => {
   if (e.key !== 'Enter' && e.key !== 'Tab') {
     e.stopPropagation()
@@ -286,6 +303,7 @@ const handleKeydown = (e: KeyboardEvent, _open?: boolean) => {
       }
       return
     case 'Escape':
+      cancelTyping(e)
       if (_open) {
         open.value = false
         editable.value = false
@@ -301,6 +319,10 @@ const handleKeydown = (e: KeyboardEvent, _open?: boolean) => {
       return
 
     case 'Tab':
+      // Closing re-renders the input with the stored value before blur runs, so commit typed text here
+      if ((e.target as HTMLInputElement).value !== (localState.value?.format(dateFormat.value) ?? '')) {
+        handleUpdateValue(e, true)
+      }
       open.value = false
       if (isGrid.value) {
         editable.value = false
@@ -373,7 +395,7 @@ const currentDate = ($event) => {
         type="text"
         :value="localState?.format(dateFormat) ?? ''"
         :placeholder="placeholder"
-        class="nc-date-input border-none outline-none !text-current bg-transparent !focus:(border-none outline-none ring-transparent)"
+        class="nc-date-input border-none outline-none !text-current bg-transparent focus:!border-none focus:!outline-none focus:!ring-transparent"
         :readonly="readOnly"
         @blur="onBlur"
         @focus="onFocus"
@@ -390,7 +412,7 @@ const currentDate = ($event) => {
       <GeneralIcon
         v-if="localState && !readOnly"
         icon="closeCircle"
-        class="nc-clear-date-icon nc-action-icon absolute right-0 top-[50%] transform -translate-y-1/2 invisible cursor-pointer"
+        class="nc-clear-date-icon nc-action-icon absolute right-0 rtl:right-auto rtl:left-0 top-[50%] transform -translate-y-1/2 invisible cursor-pointer"
         @click.stop="handleSelectDate()"
       />
     </div>

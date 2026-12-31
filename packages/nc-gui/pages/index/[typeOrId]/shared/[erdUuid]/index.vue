@@ -45,13 +45,13 @@ onMounted(async () => {
     class="absolute z-60 transition-all duration-200 m-6 cursor-pointer transform hover:scale-105 flex text-xl items-center"
     @click="navigateTo('/')"
   >
-    <a-tooltip placement="bottom">
+    <NcTooltip placement="bottom">
       <template #title>
         {{ appInfo.version }}
       </template>
       <img v-if="brandIcon" width="50" :alt="productName" :src="brandIcon" class="object-contain" />
       <img v-else width="50" alt="NocoDB" src="~/assets/img/icons/256x256.png" />
-    </a-tooltip>
+    </NcTooltip>
     <div class="ml-2 font-bold text-nc-content-gray-muted uppercase">{{ base.title }}</div>
   </div>
   <div class="w-full h-full !p-0">

@@ -1,6 +1,7 @@
 import { ColumnType } from '~/lib/Api';
 import { parseProp } from '~/lib/helperFunctions';
 import UITypes from '~/lib/UITypes';
+import { getNumberFormat } from '~/lib/numberFormat';
 import { SeparatorType } from './common';
 import {
   formatNumberWithSeparator,
@@ -219,9 +220,9 @@ export function abbreviateNumber(
 
   let formatted: string;
   if (separator === SeparatorType.Locale) {
-    formatted = rounded.toLocaleString(options?.locale || undefined, {
+    formatted = getNumberFormat(options?.locale || undefined, {
       maximumFractionDigits: precision,
-    });
+    }).format(rounded);
   } else {
     const { thousandSeparator, decimalSeparator } = getSeparatorChars(
       separator,
@@ -260,7 +261,7 @@ export function formatCurrencyValue(
 
   // non-finite can't be scaled — fall back to the plain currency format
   if (type === NumberAbbreviationType.None || !isFinite(value)) {
-    return new Intl.NumberFormat(locale, {
+    return getNumberFormat(locale, {
       ...currencyOptions,
       minimumFractionDigits: precision,
       maximumFractionDigits: precision,
@@ -273,7 +274,7 @@ export function formatCurrencyValue(
   // notation, whose units vary by locale and contradict the dropdown label.
   const unit = ABBREVIATION_UNITS[type] ?? pickAutoUnit(value, fractionDigits);
 
-  const parts = new Intl.NumberFormat(locale, {
+  const parts = getNumberFormat(locale, {
     ...currencyOptions,
     minimumFractionDigits: 0,
     maximumFractionDigits: fractionDigits,

@@ -59,7 +59,7 @@ const disableTooltip = computed(() => {
           <GeneralIcon icon="ncAutoAwesome" />
         </slot>
         <span
-          class="overflow-hidden trasition-all ease duration-200"
+          class="overflow-hidden trasition-all ease-in-out duration-200"
           :class="{ 'w-[0px] invisible': aiMode, 'ml-1 w-[78px]': !aiMode }"
         >
           <slot name="text"> {{ t('labels.useNocoAI') }} </slot>

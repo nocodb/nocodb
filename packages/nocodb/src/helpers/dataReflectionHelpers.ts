@@ -1,11 +1,7 @@
 import { createHash, createHmac, pbkdf2Sync, randomBytes } from 'crypto';
 import { customAlphabet, nanoid } from 'nanoid';
 import { ncSiteUrl } from '~/utils/envs';
-import {
-  decryptPropIfRequired,
-  encryptPropIfRequired,
-  isEncryptionRequired,
-} from '~/utils/encryptDecrypt';
+import { CredentialCipher } from '~/utils/credentialCipher';
 
 // These go into CREATE USER / ALTER ROLE; -1 there means unlimited.
 const positiveIntEnv = (value: string | undefined, fallback: number) => {
@@ -31,18 +27,12 @@ const NC_DATA_REFLECTION_SETTINGS = {
 const genSuffix = customAlphabet('1234567890abcdef', 6);
 const genPassword = () => nanoid(128);
 
-// Stored JSON-wrapped so the shared helpers (which JSON.parse) can decrypt it.
+// Stored JSON-wrapped when encrypted, as the secret manager's rotation expects.
 const encryptReflectionPassword = (password: string, secret?: string) => {
-  const encrypt = isEncryptionRequired(secret);
+  const cipher = CredentialCipher.configured(secret);
   return {
-    password: encrypt
-      ? encryptPropIfRequired({
-          data: { password: JSON.stringify(password) },
-          prop: 'password',
-          secret,
-        })
-      : password,
-    is_encrypted: encrypt,
+    password: cipher.enabled ? cipher.encryptJson(password) : password,
+    is_encrypted: cipher.enabled,
   };
 };
 
@@ -51,7 +41,7 @@ const decryptReflectionPassword = (row: {
   is_encrypted?: boolean;
 }): string =>
   row.is_encrypted
-    ? decryptPropIfRequired({ data: row, prop: 'password' })
+    ? CredentialCipher.configured().decryptConfig<string>(row.password)
     : row.password;
 
 // Send PG a SCRAM verifier instead of the password, so the plaintext never

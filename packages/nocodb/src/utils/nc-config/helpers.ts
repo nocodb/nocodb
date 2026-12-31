@@ -244,7 +244,8 @@ export function assertNoFileInDbUrl(urlString: string): void {
     throw new Error('Database URL must point to a database server');
   }
   for (const key of url.searchParams.keys()) {
-    if (CONFIG_OVERRIDE_PARAM.test(key)) {
+    // Lakebase OAuth posts a client secret to Databricks: env config only.
+    if (CONFIG_OVERRIDE_PARAM.test(key) || /^lakebase(\.|$)/i.test(key)) {
       throw new Error(
         'Database URL cannot set the client or replace the connection',
       );

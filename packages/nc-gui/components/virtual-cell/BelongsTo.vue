@@ -197,7 +197,7 @@ onUnmounted(() => {
         >
           <GeneralIcon
             :icon="isSimpleLinkRecordList ? 'chevronDown' : 'plus'"
-            class="flex-none select-none !text-md text-nc-content-gray-subtle nc-action-icon nc-plus invisible group-hover:visible group-focus:visible"
+            class="flex-none select-none text-nc-content-gray-subtle nc-action-icon nc-plus invisible group-hover:visible group-focus:visible"
             :class="{
               '!visible !text-nc-content-gray-subtle2': isCanvasInjected && active && !isSimpleLinkRecordList,
               '!text-nc-content-gray-muted': isSimpleLinkRecordList,

@@ -65,7 +65,7 @@ const closeResetModal = () => {
     </NcPageHeader>
     <div class="h-[calc(100%_-_58px)] flex">
       <div class="w-full">
-        <div class="w-950px px-4 mt-3 mx-auto text-lg font-weight-bold">{{ category }} Services</div>
+        <div class="w-[950px] px-4 mt-3 mx-auto text-lg font-bold">{{ category }} services</div>
         <div class="container">
           <div
             v-for="app in apps"
@@ -81,11 +81,11 @@ const closeResetModal = () => {
             <GeneralIcon
               v-if="app.active"
               icon="delete"
-              class="text-error min-w-6 h-6 !hidden !group-hover:!inline cursor-pointer"
+              class="text-error min-w-6 h-6 !hidden group-hover:!inline cursor-pointer"
             />
             <GeneralIcon v-if="app === configuredApp" icon="circleCheckSolid" class="text-success min-w-5 h-5 nc-configured" />
 
-            <NcDropdown :trigger="['click']" overlay-class-name="!rounded-md" @click.stop>
+            <NcDropdown :trigger="['click']" @click.stop>
               <GeneralIcon
                 v-if="app.active"
                 icon="threeDotVertical"
@@ -105,7 +105,7 @@ const closeResetModal = () => {
       </div>
     </div>
 
-    <a-modal
+    <NcDialog
       v-model:visible="showPluginUninstallModal"
       :closable="false"
       width="448px"
@@ -114,10 +114,12 @@ const closeResetModal = () => {
       wrap-class-name="nc-modal-plugin-reset-conform"
     >
       <div class="flex flex-col h-full">
-        <div v-if="showResetActiveAppMsg" class="text-base font-weight-bold">
+        <div v-if="showResetActiveAppMsg" class="text-subHeading2 text-nc-content-gray-emphasis">
           Switch to {{ switchingTo && switchingTo.title }}
         </div>
-        <div v-else class="text-base font-weight-bold">Reset {{ activePlugin && activePlugin.title }} Configuration</div>
+        <div v-else class="text-subHeading2 text-nc-content-gray-emphasis">
+          Reset {{ activePlugin && activePlugin.title }} configuration
+        </div>
         <div class="flex flex-row mt-2 w-full">
           <template v-if="showResetActiveAppMsg">
             Switching to {{ switchingTo && switchingTo.title }} will reset your {{ activePlugin && activePlugin.title }}
@@ -132,23 +134,23 @@ const closeResetModal = () => {
           </NcButton>
         </div>
       </div>
-    </a-modal>
+    </NcDialog>
   </div>
 </template>
 
 <style scoped lang="scss">
 .container {
-  @apply p-4 w-950px gap-5 mx-auto my-2 grid grid-cols-3;
+  @apply p-4 w-[950px] gap-5 mx-auto my-2 grid grid-cols-3;
 
   .item {
-    @apply text-base w-296px max-w-296px flex gap-3 border-1 border-nc-border-gray-medium py-4 px-5 rounded-xl items-center cursor-pointer hover:(shadow bg-nc-bg-gray-extralight);
+    @apply text-base w-[296px] max-w-[296px] flex gap-3 border-1 border-nc-border-gray-medium py-4 px-5 rounded-xl items-center cursor-pointer hover:shadow hover:bg-nc-bg-gray-extralight;
 
     .icon {
-      @apply !w-8 !h-8 object-contain;
+      @apply !w-8 !h-8 !object-contain;
     }
 
     .title {
-      @apply font-weight-bold;
+      @apply font-bold;
     }
   }
 }

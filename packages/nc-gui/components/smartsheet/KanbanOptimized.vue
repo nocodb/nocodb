@@ -215,6 +215,15 @@ const isRequiredGroupingFieldColumn = computed(() => {
 
 const isColorCodeEnabled = computed(() => parseProp(groupingFieldColumn.value?.meta)?.isColorCodeEnabled !== false)
 
+function getStackPillColors(stack: { title: string | null; color?: string | null }) {
+  // The Uncategorized stack has no option color
+  if (stack.title === null) return { background: 'var(--nc-bg-gray-medium)', text: 'var(--nc-content-gray-subtle)' }
+
+  const option = { color: stack.color || '#ccc', isDark: isDark.value, getColor, isColorCodeEnabled: isColorCodeEnabled.value }
+
+  return { background: getSelectTypeFieldOptionBgColor(option), text: getSelectTypeFieldOptionTextColor(option) }
+}
+
 const {
   isRowColouringEnabled,
   getCellColorStyle: _getCellColorStyle,
@@ -787,7 +796,7 @@ const contextMenu = computed({
 
 /**
  * Capture-phase reset for every right-click on the board: a card's own
- * @contextmenu (bubble phase) re-sets the target BEFORE ant's dropdown
+ * @contextmenu (bubble phase) re-sets the target BEFORE the dropdown
  * trigger opens the menu, so only card clicks ever have one.
  */
 function resetContextMenuTarget() {
@@ -1917,6 +1926,14 @@ const isRenameOrNewStack = ref(null)
 
 const compareStack = (stack: any, stack2?: any) => stack?.id && stack2?.id && stack.id === stack2.id
 
+// The new stack's form is wider than its "+" button and can open outside the window
+watch(isRenameOrNewStack, async (stack) => {
+  if (!compareStack(stack, addNewStackObj)) return
+
+  await nextTick()
+  kanbanContainerRef.value?.querySelector('.nc-kanban-add-new-stack')?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+})
+
 const isSavingStack = ref(null)
 
 const handleSubmitRenameOrNewStack = async (loadMeta: boolean, stack?: any, stackIdx?: number) => {
@@ -2060,7 +2077,7 @@ const { onCardEnter, onCardLeave } = useCardCommands({
       }"
     >
       <div v-if="isViewDataLoading" class="flex flex-row min-h-full gap-x-2">
-        <a-skeleton-input v-for="index of Array(20)" :key="index" class="!min-w-80 !min-h-full !rounded-xl overflow-hidden" />
+        <NcSkeletonInput v-for="index of Array(20)" :key="index" class="!min-w-80 !min-h-full !rounded-xl overflow-hidden" />
       </div>
       <NcDropdown
         v-else
@@ -2110,10 +2127,10 @@ const { onCardEnter, onCardLeave } = useCardCommands({
                 @mouseleave="onStackLeave(stack.id)"
               >
                 <!-- Non Collapsed Stacks -->
-                <a-card
+                <NcCard
                   v-if="!isStackCollapsed(stack)"
                   :key="stack.id"
-                  class="flex flex-col w-68.5 h-full !rounded-xl overflow-y-hidden !shadow-none !hover:shadow-none !border-nc-border-gray-medium"
+                  class="flex flex-col w-68.5 h-full !rounded-xl overflow-y-hidden !shadow-none hover:!shadow-none !border-nc-border-gray-medium"
                   :class="{
                     'not-draggable': stack.title === null || isLocked || isPublic || !hasEditPermission,
                     '!cursor-default': isLocked || !hasEditPermission,
@@ -2133,13 +2150,13 @@ const { onCardEnter, onCardLeave } = useCardCommands({
                     v-if="(!formattedData.get(stack.title) || !countByStack) && !isCardDragInProgress"
                     class="mt-2.5 px-3 !w-full"
                   >
-                    <a-skeleton-input :active="true" class="!w-full !h-9.75 !rounded-lg overflow-hidden" />
+                    <NcSkeletonInput :active="true" class="!w-full !h-9.75 !rounded-lg overflow-hidden" />
                   </div>
 
                   <!-- Stack -->
-                  <a-layout v-else>
-                    <a-layout-header
-                      class="border-b-1 border-nc-border-gray-light min-h-[49px]"
+                  <section v-else class="ant-layout">
+                    <header
+                      class="ant-layout-header border-b-1 border-nc-border-gray-light min-h-[49px]"
                       :class="`nc-kanban-stack-header-${stack.id}`"
                     >
                       <div
@@ -2163,17 +2180,15 @@ const { onCardEnter, onCardLeave } = useCardCommands({
                             "
                             type="text"
                             size="xs"
-                            class="nc-kanban-stack-drag-handler !px-1.5 !cursor-move !:disabled:cursor-not-allowed mt-0.5"
+                            class="nc-kanban-stack-drag-handler !px-1.5 !cursor-move disabled:!cursor-not-allowed mt-0.5"
                           >
                             <GeneralLoader v-if="compareStack(stack, isSavingStack)" size="regular" class="stack-rename-loader" />
-                            <GeneralIcon v-else icon="ncDrag" class="!font-weight-800 flex-none" />
+                            <GeneralIcon v-else icon="ncDrag" class="!font-bold flex-none" />
                           </NcButton>
 
                           <div
-                            class="flex-1 flex min-w-0 overflow-hidden max-w-[calc(100%_-_28px)]"
-                            :class="{
-                              '-ml-1': compareStack(stack, isRenameOrNewStack),
-                            }"
+                            class="flex-1 flex min-w-0 max-w-[calc(100%_-_28px)]"
+                            :class="compareStack(stack, isRenameOrNewStack) ? '-ml-1' : 'overflow-hidden'"
                           >
                             <template
                               v-if="compareStack(stack, isRenameOrNewStack) && metaColumnById[isRenameOrNewStack?.fk_column_id]"
@@ -2187,17 +2202,10 @@ const { onCardEnter, onCardLeave } = useCardCommands({
                                 "
                               />
                             </template>
-                            <a-tag
+                            <NcTag
                               v-else
                               class="max-w-full min-w-0 !rounded-full !px-2 !py-1 h-7 !m-0 !border-none !mt-0.5"
-                              :color="
-                                getSelectTypeFieldOptionTextColor({
-                                  color: stack.color || '#ccc',
-                                  isDark,
-                                  getColor,
-                                  isColorCodeEnabled,
-                                })
-                              "
+                              :color="getStackPillColors(stack).background"
                               @dblclick="
                                 () => {
                                   if (
@@ -2215,12 +2223,7 @@ const { onCardEnter, onCardLeave } = useCardCommands({
                             >
                               <span
                                 :style="{
-                                  color: getSelectTypeFieldOptionBgColor({
-                                    color: stack.color || '#ccc',
-                                    isDark,
-                                    getColor,
-                                    isColorCodeEnabled,
-                                  }),
+                                  color: getStackPillColors(stack).text,
                                 }"
                                 class="text-sm font-semibold"
                               >
@@ -2241,11 +2244,11 @@ const { onCardEnter, onCardLeave } = useCardCommands({
                                   </span>
                                 </NcTooltip>
                               </span>
-                            </a-tag>
+                            </NcTag>
                             <!-- Interface: the stack footer is removed, so the total count rides the header -->
                             <span
                               v-if="interfacePageDataApi && !compareStack(stack, isRenameOrNewStack)"
-                              class="nc-kanban-stack-header-count self-center flex-none ml-2 text-[12px] font-weight-500 text-nc-content-gray-muted"
+                              class="nc-kanban-stack-header-count self-center flex-none ml-2 text-[12px] font-normal text-nc-content-gray-muted"
                               data-testid="nc-kanban-stack-header-count"
                             >
                               {{ countByStack.get(stack.title) ?? 0 }}
@@ -2301,7 +2304,7 @@ const { onCardEnter, onCardLeave } = useCardCommands({
                                     @click="handleOpenNewRecordForm(stack.title)"
                                   >
                                     <div class="flex gap-2 items-center">
-                                      <component :is="iconMap.plus" class="flex-none w-4 h-4" />
+                                      <component :is="iconMap.plus" class="flex-none" />
                                       {{ $t('activity.newRecord') }}
                                     </div>
                                   </NcMenuItem>
@@ -2325,7 +2328,7 @@ const { onCardEnter, onCardLeave } = useCardCommands({
                                 "
                               >
                                 <div class="flex gap-2 items-center">
-                                  <component :is="iconMap.ncEdit" class="flex-none w-4 h-4" />
+                                  <component :is="iconMap.ncEdit" class="flex-none" />
                                   {{ $t('activity.kanban.renameStack') }}
                                 </div>
                               </NcMenuItem>
@@ -2335,7 +2338,7 @@ const { onCardEnter, onCardLeave } = useCardCommands({
                                 @click="handleCollapseAllStack"
                               >
                                 <div class="flex gap-2 items-center">
-                                  <component :is="iconMap.minimizeAll" class="flex-none w-4 h-4" />
+                                  <component :is="iconMap.minimizeAll" class="flex-none" />
                                   {{ $t('activity.kanban.collapseAll') }}
                                 </div>
                               </NcMenuItem>
@@ -2345,7 +2348,7 @@ const { onCardEnter, onCardLeave } = useCardCommands({
                                 @click="handleExpandAllStack"
                               >
                                 <div class="flex gap-2 items-center">
-                                  <component :is="iconMap.maximizeAll" class="flex-none w-4 h-4" />
+                                  <component :is="iconMap.maximizeAll" class="flex-none" />
                                   {{ $t('activity.kanban.expandAll') }}
                                 </div>
                               </NcMenuItem>
@@ -2367,7 +2370,7 @@ const { onCardEnter, onCardLeave } = useCardCommands({
                                   @click="handleDeleteStackClick(stack.title, getAbsStackIdx(relStackIdx))"
                                 >
                                   <div class="flex gap-2 items-center">
-                                    <component :is="iconMap.delete" class="flex-none w-4 h-4" />
+                                    <component :is="iconMap.delete" class="flex-none" />
                                     {{ $t('activity.kanban.deleteStack') }}
                                   </div>
                                 </NcMenuItem>
@@ -2376,10 +2379,10 @@ const { onCardEnter, onCardLeave } = useCardCommands({
                           </template>
                         </NcDropdown>
                       </div>
-                    </a-layout-header>
+                    </header>
 
-                    <a-layout-content
-                      class="overflow-y-hidden"
+                    <main
+                      class="ant-layout-content overflow-y-hidden"
                       :style="{
                         backgroundColor: tinycolor
                           .mix(
@@ -2436,7 +2439,7 @@ const { onCardEnter, onCardLeave } = useCardCommands({
                           <template #item="{ element: record, index }">
                             <div class="nc-kanban-item py-1 first:pt-2 last:pb-2">
                               <SmartsheetRow v-if="isCardVisible(stack.title, index)" :row="record">
-                                <a-card
+                                <NcCard
                                   :key="`${getRowId(record)}-${index}`"
                                   class="relative !rounded-lg h-full border-nc-border-gray-medium border-1 group overflow-hidden break-all max-w-[450px] cursor-pointer flex flex-col"
                                   :body-style="{
@@ -2469,7 +2472,7 @@ const { onCardEnter, onCardLeave } = useCardCommands({
                                     -->
                                   <template v-if="coverImageColumn?.id" #cover>
                                     <template v-if="isMounted && !reloadAttachments && attachments(record).length">
-                                      <a-carousel
+                                      <NcSlideshow
                                         :key="attachments(record).reduce((acc, curr) => acc + (curr?.path ?? curr?.url), '')"
                                         class="gallery-carousel !border-b-1 !border-nc-border-gray-medium !bg-nc-bg-default"
                                         arrows
@@ -2487,7 +2490,7 @@ const { onCardEnter, onCardLeave } = useCardCommands({
                                             <NcButton
                                               type="secondary"
                                               size="xsmall"
-                                              class="!absolute !left-1.5 !bottom-[-90px] !opacity-0 !group-hover:opacity-100 !rounded-lg cursor-pointer"
+                                              class="!absolute !left-1.5 !bottom-[-90px] !opacity-0 group-hover:!opacity-100 !rounded-lg cursor-pointer"
                                             >
                                               <GeneralIcon icon="arrowLeft" class="text-nc-content-inverted-secondary w-4 h-4" />
                                             </NcButton>
@@ -2499,7 +2502,7 @@ const { onCardEnter, onCardLeave } = useCardCommands({
                                             <NcButton
                                               type="secondary"
                                               size="xsmall"
-                                              class="!absolute !right-1.5 !bottom-[-90px] !opacity-0 !group-hover:opacity-100 !rounded-lg cursor-pointer"
+                                              class="!absolute !right-1.5 !bottom-[-90px] !opacity-0 group-hover:!opacity-100 !rounded-lg cursor-pointer"
                                             >
                                               <GeneralIcon icon="arrowRight" class="text-nc-content-inverted-secondary w-4 h-4" />
                                             </NcButton>
@@ -2520,7 +2523,7 @@ const { onCardEnter, onCardLeave } = useCardCommands({
                                             @click="expandFormClick($event, record)"
                                           />
                                         </template>
-                                      </a-carousel>
+                                      </NcSlideshow>
                                     </template>
                                     <div
                                       v-else
@@ -2536,7 +2539,7 @@ const { onCardEnter, onCardLeave } = useCardCommands({
                                       :style="extractRowBackgroundColorStyle(record).rowLeftBorderColor"
                                     ></div>
                                     <div
-                                      class="flex-1 flex flex-col !children:pointer-events-none"
+                                      class="flex-1 flex flex-col *:!pointer-events-none"
                                       :class="{
                                         'w-[calc(100%_-_16px)]': showRecordColorLeftBar,
                                         'w-full': !showRecordColorLeftBar,
@@ -2559,7 +2562,7 @@ const { onCardEnter, onCardLeave } = useCardCommands({
                                           class="w-1 flex-none min-h-4 rounded-sm"
                                           :style="getCellLeftBorderStyle(record, displayField.id)"
                                         ></div>
-                                        <h2 class="nc-card-display-value-wrapper flex-1 min-w-0 !children:pointer-events-auto">
+                                        <h2 class="nc-card-display-value-wrapper flex-1 min-w-0 *:!pointer-events-auto">
                                           <template
                                             v-if="!isRowEmpty(record, displayField) || isAllowToRenderRowEmptyField(displayField)"
                                           >
@@ -2595,7 +2598,7 @@ const { onCardEnter, onCardLeave } = useCardCommands({
                                         :key="`record-${record.row.id}-${col.id}`"
                                         class="nc-card-col-wrapper"
                                         :class="{
-                                          '!children:pointer-events-auto': resetPointerEvent(record, col),
+                                          '*:!pointer-events-auto': resetPointerEvent(record, col),
                                         }"
                                         @click="handleCellClick(col, $event)"
                                       >
@@ -2643,7 +2646,7 @@ const { onCardEnter, onCardLeave } = useCardCommands({
                                                 class="flex flex-row w-full justify-start"
                                               >
                                                 <div
-                                                  class="nc-card-col-header w-full !children:text-nc-content-gray-muted"
+                                                  class="nc-card-col-header w-full *:!text-nc-content-gray-muted"
                                                   :class="{ 'nc-card-col-header-no-icon': !!interfacePageDataApi }"
                                                 >
                                                   <!-- Interface cards label with the field NAME only — no type icon -->
@@ -2683,7 +2686,7 @@ const { onCardEnter, onCardLeave } = useCardCommands({
                                       </div>
                                     </div>
                                   </div>
-                                </a-card>
+                                </NcCard>
                               </SmartsheetRow>
                               <!-- Placeholder for non-visible cards to maintain scroll height -->
                               <div
@@ -2745,7 +2748,7 @@ const { onCardEnter, onCardLeave } = useCardCommands({
                             <span class="text-sm font-semibold">
                               {{ $t('general.empty') }} {{ $t('general.stack').toLowerCase() }}
                             </span>
-                            <span class="text-xs font-weight-500">
+                            <span class="text-xs font-normal">
                               {{ $t('title.looksLikeThisStackIsEmpty') }}
                             </span>
                           </div>
@@ -2773,11 +2776,11 @@ const { onCardEnter, onCardLeave } = useCardCommands({
                           </PermissionsTooltip>
                         </div>
                       </div>
-                    </a-layout-content>
+                    </main>
                     <!-- Interface: no "New record" footer (it rides inline), but a set summary gets one, like views -->
-                    <a-layout-footer
+                    <footer
                       v-if="formattedData.get(stack.title) && interfacePageDataApi && activeStackSummary"
-                      class="border-t-1 border-nc-border-gray-light"
+                      class="ant-layout-footer border-t-1 border-nc-border-gray-light"
                     >
                       <div class="flex items-center justify-end min-w-0">
                         <SmartsheetKanbanStackSummary
@@ -2787,11 +2790,11 @@ const { onCardEnter, onCardLeave } = useCardCommands({
                           :value="getStackSummaryValue(stack.title)"
                         />
                       </div>
-                    </a-layout-footer>
+                    </footer>
                     <!-- Interface pages have no pinned footer — "New record" rides inline after the last card -->
-                    <a-layout-footer
+                    <footer
                       v-if="formattedData.get(stack.title) && !interfacePageDataApi"
-                      class="border-t-1 border-nc-border-gray-light"
+                      class="ant-layout-footer border-t-1 border-nc-border-gray-light"
                     >
                       <div class="flex items-center justify-between">
                         <PermissionsTooltip
@@ -2808,7 +2811,7 @@ const { onCardEnter, onCardLeave } = useCardCommands({
                               @click="handleOpenNewRecordForm(stack.title)"
                             >
                               <div class="flex items-center gap-2">
-                                <component :is="iconMap.plus" v-if="!isPublic && !isLocked" class="" />
+                                <component :is="iconMap.plus" v-if="!isPublic && !isLocked" />
 
                                 {{ $t('activity.newRecord') }}
                               </div>
@@ -2827,21 +2830,23 @@ const { onCardEnter, onCardLeave } = useCardCommands({
                         />
                         <div
                           v-else-if="!interfacePageDataApi"
-                          class="nc-kanban-data-count text-nc-content-gray-muted font-weight-500 px-1"
+                          class="nc-kanban-data-count text-nc-content-gray-muted font-normal px-1"
                         >
-                          {{ formattedData.get(stack.title)!.length }}/{{ countByStack.get(stack.title) ?? 0 }}
+                          {{ formattedData.get(stack.title)!.filter((row) => !row.rowMeta?.new).length }}/{{
+                            countByStack.get(stack.title) ?? 0
+                          }}
                           {{ countByStack.get(stack.title) !== 1 ? $t('objects.records') : $t('objects.record') }}
                         </div>
                       </div>
-                    </a-layout-footer>
-                  </a-layout>
-                </a-card>
+                    </footer>
+                  </section>
+                </NcCard>
 
                 <!-- Collapsed Stacks -->
-                <a-card
+                <NcCard
                   v-else
                   :key="`${stack.id}-collapsed`"
-                  class="nc-kanban-collapsed-stack flex items-center w-68.5 !rounded-xl cursor-pointer h-full !p-2 overflow-hidden !shadow-none !hover:shadow-none !border-nc-border-gray-medium"
+                  class="nc-kanban-collapsed-stack flex items-center w-68.5 !rounded-xl cursor-pointer !p-2 overflow-hidden !shadow-none hover:!shadow-none !border-nc-border-gray-medium"
                   :class="{
                     'not-draggable': stack.title === null || isLocked || isPublic || !hasEditPermission,
                     'nc-kanban-collapsed-stack-reading-down': !!interfacePageDataApi,
@@ -2867,7 +2872,7 @@ const { onCardEnter, onCardLeave } = useCardCommands({
                       v-if="!formattedData.get(stack.title) || !countByStack"
                       class="!w-full !h-full flex items-center justify-center"
                     >
-                      <a-skeleton-input :active="true" class="!w-full !h-4 !rounded-lg overflow-hidden" />
+                      <NcSkeletonInput :active="true" class="!w-full !h-4 !rounded-lg overflow-hidden" />
                     </div>
                     <div v-else class="nc-kanban-stack-head w-full flex items-center justify-between gap-2">
                       <div class="flex items-center gap-1 min-w-0">
@@ -2879,30 +2884,18 @@ const { onCardEnter, onCardLeave } = useCardCommands({
                           class="nc-kanban-stack-drag-handler !px-1.5 !cursor-move"
                           @click.stop
                         >
-                          <GeneralIcon icon="ncDrag" class="font-weight-800 flex-none" />
+                          <GeneralIcon icon="ncDrag" class="font-bold flex-none" />
                         </NcButton>
 
                         <!-- Interfaces show a bare count, freeing most of the bar for the title. -->
                         <div class="flex-1 flex min-w-0" :class="interfacePageDataApi ? 'max-w-[170px]' : 'max-w-[115px]'">
-                          <a-tag
+                          <NcTag
                             class="max-w-full !rounded-full !px-2 !py-1 h-7 !m-0 !border-none"
-                            :color="
-                              getSelectTypeFieldOptionTextColor({
-                                color: stack.color || '#ccc',
-                                isDark,
-                                getColor,
-                                isColorCodeEnabled,
-                              })
-                            "
+                            :color="getStackPillColors(stack).background"
                           >
                             <span
                               :style="{
-                                color: getSelectTypeFieldOptionBgColor({
-                                  color: stack.color || '#ccc',
-                                  isDark,
-                                  getColor,
-                                  isColorCodeEnabled,
-                                }),
+                                color: getStackPillColors(stack).text,
                               }"
                               class="text-sm font-semibold"
                             >
@@ -2923,13 +2916,13 @@ const { onCardEnter, onCardLeave } = useCardCommands({
                                 </span>
                               </NcTooltip>
                             </span>
-                          </a-tag>
+                          </NcTag>
                         </div>
                       </div>
 
                       <div class="flex items-center gap-2 flex-none">
                         <div
-                          class="nc-kanban-data-count px-1 rounded text-sm font-weight-500"
+                          class="nc-kanban-data-count px-1 rounded text-sm font-normal"
                           :class="
                             searchMatchTitles && isSearchMatch(stack)
                               ? 'bg-nc-bg-brand text-nc-content-brand'
@@ -2950,7 +2943,7 @@ const { onCardEnter, onCardLeave } = useCardCommands({
                       </div>
                     </div>
                   </div>
-                </a-card>
+                </NcCard>
               </div>
             </template>
           </Draggable>
@@ -2982,11 +2975,11 @@ const { onCardEnter, onCardLeave } = useCardCommands({
             v-if="
               isSelectStack && isUIAllowed('fieldAdd') && hasEditPermission && !isPublic && !isLocked && groupingFieldColumn?.id
             "
-            class="nc-kanban-add-new-stack"
+            class="nc-kanban-add-new-stack scroll-mx-3"
           >
             <!-- Add New Stack -->
-            <a-card
-              class="flex flex-col !rounded-xl overflow-y-hidden !shadow-none !hover:shadow-none border-nc-border-gray-medium nc-kanban-stack-header-new-stack"
+            <NcCard
+              class="flex flex-col !rounded-xl overflow-y-hidden !shadow-none hover:!shadow-none border-nc-border-gray-medium nc-kanban-stack-header-new-stack"
               :class="[
                 compareStack(addNewStackObj, isRenameOrNewStack) ? 'w-68.5' : 'w-fit',
                 {
@@ -3004,12 +2997,13 @@ const { onCardEnter, onCardLeave } = useCardCommands({
             >
               <!-- Skeleton -->
               <div v-if="!formattedData.get(null) || !countByStack" class="mt-2.5 px-3 !w-full">
-                <a-skeleton-input :active="true" class="!w-full !h-9.75 !rounded-lg overflow-hidden" />
+                <NcSkeletonInput :active="true" class="!w-full !h-9.75 !rounded-lg overflow-hidden" />
               </div>
 
               <!-- Stack -->
-              <a-layout v-else>
-                <a-layout-header
+              <section v-else class="ant-layout">
+                <header
+                  class="ant-layout-header"
                   :class="{
                     '!p-0 overflow-hidden': !compareStack(addNewStackObj, isRenameOrNewStack),
                   }"
@@ -3061,9 +3055,9 @@ const { onCardEnter, onCardLeave } = useCardCommands({
                       </template>
                     </div>
                   </div>
-                </a-layout-header>
-              </a-layout>
-            </a-card>
+                </header>
+              </section>
+            </NcCard>
           </div>
         </div>
         <!-- Drop down Menu -->
@@ -3152,7 +3146,7 @@ const { onCardEnter, onCardLeave } = useCardCommands({
       data-testid="nc-kanban-search-no-match"
     >
       <div
-        class="px-3 py-1.5 rounded-lg border-1 border-nc-border-gray-medium bg-nc-bg-default text-sm font-weight-500 text-nc-content-gray-subtle shadow-sm"
+        class="px-3 py-1.5 rounded-lg border-1 border-nc-border-gray-medium bg-nc-bg-default text-sm font-normal text-nc-content-gray-subtle shadow-sm"
       >
         {{ $t('msg.noRecordsMatchYourSearchQuery') }}
       </div>
@@ -3220,7 +3214,7 @@ const { onCardEnter, onCardLeave } = useCardCommands({
   }
 }
 
-// override ant design style
+// menu and card overrides
 .a-layout,
 .ant-layout-header,
 .ant-layout-footer {
@@ -3308,7 +3302,7 @@ const { onCardEnter, onCardLeave } = useCardCommands({
 }
 
 :deep(.ant-card) {
-  @apply transition-shadow duration-0.3s;
+  @apply transition-shadow duration-300;
 
   box-shadow: 0px 2px 4px -2px rgba(0, 0, 0, 0.06), 0px 4px 4px -2px rgba(0, 0, 0, 0.02);
 
@@ -3332,10 +3326,10 @@ const { onCardEnter, onCardLeave } = useCardCommands({
     input,
     textarea,
     .nc-cell-field-link {
-      @apply !text-subHeading2 text-nc-content-gray-subtle2;
+      @apply !text-subHeading2 !text-nc-content-gray-subtle2;
 
       &:not(.ant-select-selection-search-input) {
-        @apply !text-subHeading2 text-nc-content-gray-subtle2;
+        @apply !text-subHeading2 !text-nc-content-gray-subtle2;
       }
     }
   }
@@ -3361,10 +3355,10 @@ const { onCardEnter, onCardLeave } = useCardCommands({
     :deep(input),
     :deep(textarea),
     :deep(.nc-cell-field-link) {
-      @apply !text-small leading-[18px];
+      @apply !text-small !leading-[18px];
 
       &:not(.ant-select-selection-search-input) {
-        @apply !text-small leading-[18px];
+        @apply !text-small !leading-[18px];
       }
     }
   }
@@ -3373,7 +3367,7 @@ const { onCardEnter, onCardLeave } = useCardCommands({
 .nc-card-col-header {
   :deep(.nc-cell-icon),
   :deep(.nc-virtual-cell-icon) {
-    @apply ml-0 !w-3.5 !h-3.5;
+    @apply !ml-0 !w-3.5 !h-3.5;
   }
 }
 
@@ -3404,7 +3398,7 @@ const { onCardEnter, onCardLeave } = useCardCommands({
   }
 
   &.nc-cell-checkbox {
-    @apply children:pl-0;
+    @apply *:pl-0;
   }
 
   &.nc-cell-singleselect .nc-cell-field > div {
@@ -3450,12 +3444,12 @@ const { onCardEnter, onCardLeave } = useCardCommands({
 
 :deep(.nc-virtual-cell) {
   .nc-links-wrapper {
-    @apply py-0 children:min-h-4;
+    @apply py-0 *:min-h-4;
   }
 
   &.nc-virtual-cell-linktoanotherrecord {
     .chips-wrapper {
-      @apply min-h-4 !children:min-h-4;
+      @apply min-h-4 *:!min-h-4;
       .chip.group {
         @apply my-0;
       }
@@ -3483,6 +3477,11 @@ const { onCardEnter, onCardLeave } = useCardCommands({
       .nc-cell-lookup-scroll {
         @apply py-0 h-auto;
       }
+
+      // The first tag starts where the tags of other fields do
+      .nc-cell-lookup-scroll :not(.nc-lookup-chip):first-child > .nc-cell {
+        @apply ps-0;
+      }
     }
   }
 
@@ -3494,7 +3493,7 @@ const { onCardEnter, onCardLeave } = useCardCommands({
 
   &.nc-virtual-cell-qrcode,
   &.nc-virtual-cell-barcode {
-    @apply children:justify-start;
+    @apply *:justify-start;
   }
 
   .nc-date-picker > div > div {
@@ -3508,7 +3507,7 @@ const { onCardEnter, onCardLeave } = useCardCommands({
   }
 }
 .nc-record-cell-tooltip {
-  @apply !bg-transparent !hover:bg-transparent;
+  @apply !bg-transparent hover:!bg-transparent;
   :deep(.nc-cell-icon) {
     @apply !ml-0 h-3.5 w-3.5;
   }

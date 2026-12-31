@@ -33,6 +33,7 @@ import { Base, Model, User, View } from '~/models';
 import AbuseReport from '~/models/AbuseReport';
 import Noco from '~/Noco';
 import { MailService } from '~/services/mail/mail.service';
+import { formatMailTimestamp } from '~/services/mail/templates/components/dates';
 import { PublicMetasService } from '~/services/public-metas.service';
 import { AppHooksService } from '~/services/app-hooks/app-hooks.service';
 import { MetaDependencyEventHandler } from '~/services/meta-dependency/event-handler.service';
@@ -148,7 +149,10 @@ export class AbuseReportsService {
     };
 
     if (
-      !(await View.verifyPassword(view, req.headers?.['xc-password'] as string))
+      !(await View.verifySharePassword(
+        view,
+        req.headers?.['xc-password'] as string,
+      ))
     ) {
       NcError.get(context).invalidSharedViewPassword();
     }
@@ -433,8 +437,7 @@ export class AbuseReportsService {
         )}>`,
       ),
       description: defang(report.description),
-      reportedAt:
-        new Date().toISOString().replace('T', ' ').slice(0, 16) + ' UTC',
+      reportedAt: formatMailTimestamp(new Date()),
       ids: [
         `Report ${report.id}`,
         `Resource ${report.resource_id}`,

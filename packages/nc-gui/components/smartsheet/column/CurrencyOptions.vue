@@ -102,8 +102,8 @@ const previewValue = computed(() => {
 
 <template>
   <div class="grid grid-cols-3 gap-3">
-    <a-form-item v-bind="validateInfos['meta.currency_code']" :label="$t('labels.fieldEditor.currency')">
-      <a-select
+    <NcFormItem v-bind="validateInfos['meta.currency_code']" :label="$t('labels.fieldEditor.currency')">
+      <NcSelectBase
         v-model:value="vModel.meta.currency_code"
         class="w-full"
         show-search
@@ -114,7 +114,7 @@ const previewValue = computed(() => {
       >
         <template #suffixIcon> <GeneralIcon icon="arrowDown" class="text-nc-content-gray-subtle" /> </template>
 
-        <a-select-option v-for="(currencyCode, i) of currencyList" :key="i" :value="currencyCode">
+        <NcSelectOption v-for="(currencyCode, i) of currencyList" :key="i" :value="currencyCode">
           <div class="flex gap-2 w-full min-w-[100px] justify-between items-center">
             {{ currencyCode }}
             <component
@@ -124,12 +124,12 @@ const previewValue = computed(() => {
               class="text-nc-content-brand w-4 h-4"
             />
           </div>
-        </a-select-option>
-      </a-select>
-    </a-form-item>
+        </NcSelectOption>
+      </NcSelectBase>
+    </NcFormItem>
 
-    <a-form-item :label="$t('placeholder.precision')">
-      <a-select
+    <NcFormItem :label="$t('placeholder.precision')">
+      <NcSelectBase
         v-if="vModel.meta?.precision || vModel.meta?.precision === 0"
         v-model:value="vModel.meta.precision"
         class="w-full"
@@ -141,7 +141,7 @@ const previewValue = computed(() => {
         <template #suffixIcon>
           <GeneralIcon icon="arrowDown" class="text-nc-content-gray-subtle" />
         </template>
-        <a-select-option v-for="(format, i) of precisionFormats" :key="i" :value="format">
+        <NcSelectOption v-for="(format, i) of precisionFormats" :key="i" :value="format">
           <div class="flex gap-2 w-full min-w-[100px] justify-between items-center">
             {{ (precisionFormatsDisplay as any)[format] }}
             <component
@@ -151,9 +151,9 @@ const previewValue = computed(() => {
               class="text-nc-content-brand w-4 h-4"
             />
           </div>
-        </a-select-option>
-      </a-select>
-    </a-form-item>
+        </NcSelectOption>
+      </NcSelectBase>
+    </NcFormItem>
 
     <SmartsheetColumnAbbreviationSelect
       v-model:value="vModel.meta.abbreviate"
@@ -163,8 +163,8 @@ const previewValue = computed(() => {
     />
   </div>
 
-  <a-form-item v-bind="validateInfos['meta.currency_locale']" :label="$t('labels.fieldEditor.locale')">
-    <a-select
+  <NcFormItem v-bind="validateInfos['meta.currency_locale']" :label="$t('labels.fieldEditor.locale')">
+    <NcSelectBase
       v-model:value="vModel.meta.currency_locale"
       class="w-full"
       show-search
@@ -174,7 +174,7 @@ const previewValue = computed(() => {
     >
       <template #suffixIcon> <GeneralIcon icon="arrowDown" class="text-nc-content-gray-subtle" /> </template>
 
-      <a-select-option v-for="currencyLocale of currencyLocaleList" :key="currencyLocale.text" :value="currencyLocale.value">
+      <NcSelectOption v-for="currencyLocale of currencyLocaleList" :key="currencyLocale.text" :value="currencyLocale.value">
         <div class="flex gap-2 w-full truncate items-center">
           <NcTooltip show-on-truncate-only class="flex-1 truncate">
             <template #title>{{ currencyLocale.text }}</template>
@@ -188,9 +188,9 @@ const previewValue = computed(() => {
             class="text-nc-content-brand w-4 h-4"
           />
         </div>
-      </a-select-option>
-    </a-select>
-  </a-form-item>
+      </NcSelectOption>
+    </NcSelectBase>
+  </NcFormItem>
 
   <SmartsheetColumnOptionPreview v-if="previewValue">{{ previewValue }}</SmartsheetColumnOptionPreview>
 

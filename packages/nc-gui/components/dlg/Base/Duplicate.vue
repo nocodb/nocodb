@@ -181,11 +181,6 @@ const _duplicate = async () => {
   }
 }
 
-const selectOption = (option: WorkspaceType) => {
-  targetWorkspace.value = option
-  dropdownOpen.value = false
-}
-
 const handleActionClick = () => {
   switch (status.value) {
     case 'pending': {
@@ -221,10 +216,10 @@ watch(dialogShow, (newVal) => {
   }
 })
 
-onKeyStroke('Enter', () => {
+onKeyStroke('Enter', (e) => {
   // should only trigger this when our modal is open
-  if (dialogShow.value) {
-    _duplicate()
+  if (dialogShow.value && !isLoading.value && isDialogConfirmKey(e)) {
+    handleActionClick()
   }
 })
 </script>
@@ -233,16 +228,13 @@ onKeyStroke('Enter', () => {
   <GeneralModal
     v-if="base"
     v-model:visible="dialogShow"
-    :mask-style="{
-      'background-color': 'rgba(0, 0, 0, 0.08)',
-    }"
     :mask-closable="!isLoading"
     :keyboard="!isLoading"
     class="!w-[30rem]"
     wrap-class-name="nc-modal-base-duplicate"
   >
     <div>
-      <div class="text-base text-nc-content-gray-emphasis leading-6 font-bold self-center" @dblclick="isEaster = !isEaster">
+      <div class="text-subHeading2 text-nc-content-gray-emphasis self-center" @dblclick="isEaster = !isEaster">
         <template v-if="['pending', 'loading'].includes(status)">
           {{ $t('labels.duplicateBaseBaseTitle', { baseTitle: base.title }) }}
         </template>
@@ -365,14 +357,14 @@ onKeyStroke('Enter', () => {
             <NcDropdown v-model:visible="dropdownOpen" class="mt-2">
               <div
                 class="rounded-lg border-1 transition-all cursor-pointer flex items-center border-nc-border-gray-medium h-8 py-1 gap-2 px-3"
-                style="box-shadow: 0px 0px 4px 0px rgba(var(--rgb-base), 0.08)"
+                style="box-shadow: var(--nc-shadow-input)"
                 :class="{
                   '!border-nc-border-brand !shadow-selected': dropdownOpen,
                 }"
               >
                 <GeneralWorkspaceIcon size="small" :workspace="targetWorkspace" />
 
-                <div class="flex-1 capitalize truncate">
+                <div class="flex-1 truncate">
                   {{ targetWorkspace?.title }}
                 </div>
 
@@ -384,22 +376,25 @@ onKeyStroke('Enter', () => {
                     :class="{
                       'transform rotate-180': dropdownOpen,
                     }"
-                    class="text-nc-content-gray transition-all w-4 h-4"
-                    icon="ncChevronDown"
+                    class="nc-select-arrow transition-all"
+                    icon="arrowDown"
                   />
                 </div>
               </div>
 
               <template #overlay>
                 <NcList
-                  :value="targetWorkspace"
-                  :item-height="28"
+                  v-model:open="dropdownOpen"
+                  :value="targetWorkspace?.id ?? ''"
+                  variant="medium"
                   close-on-select
                   class="nc-base-workspace-selection"
                   :min-items-for-search="6"
                   container-class-name="w-full"
                   :list="workspaceOptions"
                   option-label-key="title"
+                  option-value-key="id"
+                  @change="(option) => (targetWorkspace = option as WorkspaceType)"
                 >
                   <template #listHeader>
                     <div class="text-nc-content-gray-muted text-[13px] px-3 pt-2.5 pb-1.5 font-medium leading-5">
@@ -410,10 +405,10 @@ onKeyStroke('Enter', () => {
                   </template>
 
                   <template #listItem="{ option }">
-                    <div class="flex gap-2 w-full items-center" @click="selectOption(option)">
+                    <div class="flex gap-2 w-full items-center">
                       <GeneralWorkspaceIcon :workspace="option" size="small" />
 
-                      <div class="flex-1 text-[13px] truncate font-semibold leading-5 capitalize w-full">
+                      <div class="flex-1 text-[13px] truncate font-semibold leading-5 w-full">
                         {{ option.title }}
                       </div>
 
@@ -458,7 +453,9 @@ onKeyStroke('Enter', () => {
         :disabled="isLoading"
         @click="handleActionClick"
       >
-        <template v-if="status === 'pending'"> {{ $t('general.duplicate') }} {{ $t('objects.project') }} </template>
+        <template v-if="status === 'pending'">
+          {{ $t('general.duplicate') }} {{ toMidSentence($t('objects.project')) }}
+        </template>
         <template v-else-if="status === 'loading'"> Duplicating {{ $t('objects.project') }} </template>
         <template v-else-if="status === 'success'"> {{ $t('labels.goToBase') }} </template>
         <template v-else-if="status === 'error'"> {{ $t('labels.tryAgain') }} </template>
@@ -468,10 +465,6 @@ onKeyStroke('Enter', () => {
 </template>
 
 <style scoped lang="scss">
-:deep(.ant-modal-mask) {
-  @apply !bg-black !bg-opacity-[8%];
-}
-
 .nc-list-root {
   @apply !w-[432px] !pt-0;
 }
@@ -481,9 +474,6 @@ onKeyStroke('Enter', () => {
 .nc-base-workspace-selection {
   .nc-list {
     @apply !px-1;
-    .nc-list-item {
-      @apply !py-1;
-    }
   }
 }
 </style>

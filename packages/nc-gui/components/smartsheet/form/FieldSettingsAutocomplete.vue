@@ -207,7 +207,7 @@ const filterOption = (input: string, option: NcListItemType) => {
             {{ $t('general.autocomplete') }}
           </div>
 
-          <a-switch
+          <NcSwitch
             v-e="['a:form-view:field:toggle-autocomplete']"
             :checked="isEnabled"
             size="small"
@@ -227,8 +227,8 @@ const filterOption = (input: string, option: NcListItemType) => {
             <template #title>{{ currentLabel }}</template>
           </NcTooltip>
           <GeneralIcon
-            icon="ncChevronDown"
-            class="flex-none h-4 w-4 transition-transform opacity-70"
+            icon="arrowDown"
+            class="nc-select-arrow transition-transform"
             :class="{ 'transform rotate-180': isDropdownOpen }"
           />
         </div>

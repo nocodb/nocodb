@@ -1204,6 +1204,8 @@ export class DataImportProcessor {
     const flushLinks = async () => {
       if (!hasLtar || !linkAccum.size) return;
       log('Creating record links...', true);
+      // Linking can take long: don't sit on new options through it.
+      await selectGuard.broadcast();
       const linkStats = await this.processLinks({
         context,
         model,
@@ -1262,6 +1264,8 @@ export class DataImportProcessor {
         processedRows++;
         if (batch.length >= BATCH_SIZE) {
           await flush();
+          // Here so that a batch that failed as a whole doesn't skip it.
+          await selectGuard.broadcastIfDue();
           reportProgress();
           // Keep link bookkeeping bounded: drain it once enough has piled up.
           // Skipped when a self-referential link is present (see hasSelfRefLink) —
@@ -1274,10 +1278,11 @@ export class DataImportProcessor {
 
       await flush();
       reportProgress();
-
       // Process any links accumulated since the last flush.
       await flushLinks();
     } finally {
+      // Also when the sheet fails: options already added are saved.
+      await selectGuard.broadcast();
       await fireDeferredInsertHooks();
     }
 

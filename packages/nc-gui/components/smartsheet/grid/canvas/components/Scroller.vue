@@ -537,7 +537,7 @@ defineExpose({
   </div>
 </template>
 
-<style scoped>
+<style lang="scss" scoped>
 .custom-scrollbar-content {
   @apply relative h-full w-full;
   min-width: 100%;

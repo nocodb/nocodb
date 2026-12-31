@@ -217,7 +217,7 @@ const customRow = (record: Record<string, any>) => ({
           <div v-else>
             <!--        Tables metadata is in sync -->
             <span>
-              <a-alert :message="$t('msg.info.tablesMetadataInSync')" type="success" show-icon class="!rounded-md" />
+              <NcInlineAlert :message="$t('msg.info.tablesMetadataInSync')" type="success" show-icon class="!rounded-md" />
             </span>
           </div>
         </div>
@@ -226,11 +226,11 @@ const customRow = (record: Record<string, any>) => ({
           v-e="['a:proj-meta:meta-data:reload']"
           size="small"
           type="secondary"
-          class="self-start !rounded-md nc-btn-metasync-reload"
+          class="self-start nc-btn-metasync-reload"
           :disabled="isLoading"
           @click="loadMetaDiff()"
         >
-          <div class="flex items-center gap-2 text-nc-content-gray-subtle2 font-light">
+          <div class="flex items-center gap-2 text-nc-content-gray-subtle2 font-normal">
             <component :is="iconMap.reload" :class="{ 'animate-infinite animate-spin !text-success': isLoading }" />
             {{ $t('general.reload') }}
           </div>

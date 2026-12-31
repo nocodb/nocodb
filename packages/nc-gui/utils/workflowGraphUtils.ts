@@ -324,7 +324,7 @@ export function withRecoveredPlusNodes(
 
       if (port.label) {
         edge.label = port.label
-        edge.labelStyle = { fill: '#6b7280', fontWeight: 600, fontSize: 12 }
+        edge.labelStyle = { fill: '#6b7280', fontWeight: 500, fontSize: 12 }
         edge.labelBgStyle = { fill: 'white' }
       }
 

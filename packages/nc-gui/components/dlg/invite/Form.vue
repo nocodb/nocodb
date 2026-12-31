@@ -951,7 +951,7 @@ defineExpose({
                 v-for="(orgUser, i) in filteredOrgUsers"
                 :key="orgUser.id"
                 :class="{ 'bg-nc-bg-gray-light': i === pickerSelectedIndex }"
-                class="px-3 py-2 cursor-pointer rounded-md hover:bg-nc-bg-gray-light"
+                class="px-3 py-2 not-last:mb-px cursor-pointer rounded-md hover:bg-nc-bg-gray-light"
                 :data-testid="`nc-invite-org-user-${orgUser.email}`"
                 @click="selectOrgUser(orgUser)"
                 @mouseenter="pickerSelectedIndex = i"
@@ -1014,7 +1014,7 @@ defineExpose({
                 class="flex text-nc-content-gray-muted justify-between items-center w-full"
               >
                 <NcTooltip class="!max-w-130 truncate" show-on-truncate-only>
-                  <span class="">
+                  <span>
                     {{
                       selectedWorkspaces.length > 0
                         ? selectedWorkspaces.map((w) => w.title).join(', ')
@@ -1034,24 +1034,14 @@ defineExpose({
               </div>
             </NcButton>
             <template #overlay>
-              <div class="py-2">
-                <div class="mx-2">
-                  <a-input
-                    v-model:value="searchQuery"
-                    :class="{
-                      '!border-nc-border-brand': searchQuery.length > 0,
-                    }"
-                    class="!rounded-lg !h-8 !ring-0 !placeholder:text-nc-content-gray-muted !border-nc-border-gray-medium !px-4"
-                    data-testid="nc-ws-search"
-                    :placeholder="$t('placeholder.searchWorkspace')"
-                  >
-                    <template #prefix>
-                      <component :is="iconMap.search" class="h-4 w-4 mr-1 text-nc-content-gray-muted" />
-                    </template>
-                  </a-input>
-                </div>
+              <div class="pb-2">
+                <NcPopupSearch
+                  v-model:value="searchQuery"
+                  data-testid="nc-ws-search"
+                  :placeholder="$t('placeholder.searchWorkspace')"
+                />
 
-                <div class="flex flex-col max-h-64 overflow-y-auto nc-scrollbar-md mt-2 px-2">
+                <div class="flex flex-col gap-px max-h-64 overflow-y-auto nc-scrollbar-md px-2">
                   <div
                     v-for="ws in workSpaceSelectList"
                     :key="ws.id"
@@ -1186,9 +1176,21 @@ defineExpose({
   @apply text-nc-content-red-medium;
 }
 
+.nc-invite-email-box {
+  @apply shadow-input;
+
+  &:hover {
+    @apply shadow-input-hover;
+  }
+}
+
 .nc-invite-email-box.nc-invite-email-box-error,
 .nc-invite-email-box.nc-invite-email-box-error:focus-within {
   @apply border-nc-border-red;
+}
+
+.nc-invite-email-box.nc-invite-email-box-error:focus-within {
+  @apply shadow-error;
 }
 
 // :focus-within rather than a tracked flag; the flag was cleared by the blur

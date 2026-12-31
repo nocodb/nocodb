@@ -107,13 +107,7 @@ useRowHeightCommands({
 </script>
 
 <template>
-  <NcDropdown
-    v-model:visible="open"
-    offset-y
-    class=""
-    :trigger="['click']"
-    overlay-class-name="nc-dropdown-height-menu overflow-hidden"
-  >
+  <NcDropdown v-model:visible="open" offset-y :trigger="['click']" overlay-class-name="nc-dropdown-height-menu overflow-hidden">
     <div>
       <NcButton
         v-e="['c:row-height']"
@@ -124,7 +118,7 @@ useRowHeightCommands({
         :show-as-disabled="isLocked"
       >
         <div class="flex items-center gap-0.5">
-          <component :is="iconMap.rowHeight" class="!h-3.75 !w-3.75" />
+          <component :is="iconMap.rowHeight" class="!h-4 !w-4" />
           <!-- <span v-if="!isMobileMode" class="!text-sm !font-medium">{{ $t('objects.rowHeight') }}</span> -->
         </div>
       </NcButton>
@@ -132,7 +126,7 @@ useRowHeightCommands({
     <template #overlay>
       <div class="p-1.5 menu-filter-dropdown min-w-[160px]" data-testid="nc-height-menu">
         <div class="flex flex-col w-full text-sm" @click.stop>
-          <div class="text-xs text-nc-content-gray-muted px-3 pt-2 pb-1 select-none">{{ $t('objects.rowHeight') }}</div>
+          <div class="text-bodySmBold text-nc-content-gray-muted px-2 pt-2 pb-1 select-none">{{ $t('objects.rowHeight') }}</div>
           <div
             v-for="(item, i) of rowHeightOptions"
             :key="i"
@@ -173,12 +167,12 @@ useRowHeightCommands({
   </NcDropdown>
 </template>
 
-<style scoped>
+<style lang="scss" scoped>
 .nc-row-height-option {
-  @apply flex items-center gap-2 p-2 justify-between rounded-md text-nc-content-gray-subtle2;
+  @apply flex items-center gap-2 px-2 min-h-8 mb-px justify-between rounded-md font-row text-nc-content-gray;
 }
 
 .nc-row-height-icon {
-  @apply text-base;
+  @apply w-3.5 h-3.5 text-nc-content-gray-muted;
 }
 </style>

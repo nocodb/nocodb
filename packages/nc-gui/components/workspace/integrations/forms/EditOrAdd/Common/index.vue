@@ -3,10 +3,12 @@ import {
   DefaultEnvironmentKey,
   FormBuilderInputType,
   IntegrationCredentialMode,
+  LAKEBASE_SUB_TYPE,
   MSSQL_URL_TLS_FIELDS,
   combinedSubTypeForClient,
   integrationSupportsEnvironments,
   isMssqlStrictEncrypt,
+  isSecretRef,
   ncIsString,
   sqlAuthConfigFromKnexConfig,
   supportsDataSourceUse,
@@ -111,7 +113,7 @@ const formSchemaForEnv = computed(() => {
   return schema.map((field) => (field.model === 'title' ? { ...field, disabled: true } : field))
 })
 
-const { form, formState, isLoading, initialState, submit } = useProvideFormBuilderHelper({
+const { form, formState, isLoading, initialState, submit, checkCondition } = useProvideFormBuilderHelper({
   formSchema: formSchemaForEnv,
   initialState: initState,
   disabled: computed(() => !canManageIntegrations.value),
@@ -250,8 +252,11 @@ function switchEnv(env: EnvironmentType) {
   )
 }
 
-// SQL connections that also back data sources take a connection URL, like the Database form.
-const supportsConnectionUrl = computed(() => supportsDataSourceUse(props.integrationType, props.integrationSubType))
+// SQL connections that also back data sources take a connection URL, like the Database form. Lakebase has its own
+// fields (endpoint, service principal) that a Postgres URL cannot fill.
+const supportsConnectionUrl = computed(
+  () => supportsDataSourceUse(props.integrationType, props.integrationSubType) && props.integrationSubType !== LAKEBASE_SUB_TYPE,
+)
 
 // Every `config.*` field this form defines describes the connection, so a URL import replaces all of them.
 // The base keys are cleared on every SQL form, even one that does not define them (e.g. SQL Server's SSL keys).
@@ -443,21 +448,44 @@ onMounted(async () => {
   isLoading.value = false
 })
 
+// The config a test sends: without masked values or vault refs of fields the form hides, e.g. the other auth method's secret.
+const testedConfig = computed(() => {
+  const config = JSON.parse(JSON.stringify(formState.value?.config ?? {}))
+  for (const field of formSchemaForEnv.value ?? []) {
+    if (!field.model?.startsWith('config.') || checkCondition(field)) continue
+    const path = field.model.slice('config.'.length).split('.')
+    const key = path.pop()!
+    const parent = path.reduce((obj, k) => obj?.[k], config)
+    if (parent && typeof parent === 'object' && (parent[key] === '********' || isSecretRef(parent[key]))) delete parent[key]
+  }
+  return config
+})
+
 // Stored secrets come back masked (`********`) — a test with sentinels would
 // fail at the provider, and requiring a fresh dance just to rename an
 // integration would be absurd. Sentinel-bearing configs were verified when
 // they were stored, so they satisfy the test requirement.
-const hasMaskedSecrets = computed(() => isEditMode.value && JSON.stringify(formState.value?.config ?? {}).includes('********'))
+const hasMaskedSecrets = computed(() => isEditMode.value && JSON.stringify(testedConfig.value).includes('********'))
+
+// The backend tests a saved Lakebase connection with its stored secret.
+const testsWithStoredSecret = computed(
+  () => props.integrationSubType === LAKEBASE_SUB_TYPE && isProductionEnv.value && !!activeIntegration.value?.id,
+)
 
 const onTestConnection = async () => {
-  if (hasMaskedSecrets.value) {
+  if (hasMaskedSecrets.value && !testsWithStoredSecret.value) {
     message.info(t('msg.info.reAuthenticateToTest'))
     return
   }
 
   testConnectionLoading.value = true
 
-  testConnectionResult.value = (await testConnection(formState.value)) || null
+  const body = { ...formState.value, config: testedConfig.value }
+  if (hasMaskedSecrets.value && testsWithStoredSecret.value) {
+    Object.assign(body, { fk_edited_integration_id: activeIntegration.value!.id })
+  }
+
+  testConnectionResult.value = (await testConnection(body)) || null
 
   testConnectionLoading.value = false
 }
@@ -509,7 +537,7 @@ const onTestConnection = async () => {
       <div :class="leftPanelClass">
         <div v-if="showEnvTabs" class="nc-integration-env-tabs mb-6">
           <NcTabs :active-key="activeEnvKey" @change="onEnvTabChange">
-            <a-tab-pane v-for="env in environments" :key="env.key">
+            <NcTabPane v-for="env in environments" :key="env.key">
               <template #tab>
                 <div class="nc-env-tab" :data-testid="`nc-integration-env-tab-${env.key}`">
                   <span
@@ -527,7 +555,7 @@ const onTestConnection = async () => {
                   />
                 </div>
               </template>
-            </a-tab-pane>
+            </NcTabPane>
             <template #rightExtra>
               <NcButton
                 v-if="isUIAllowed('environmentCreate')"
@@ -556,7 +584,7 @@ const onTestConnection = async () => {
               <span class="w-2 h-2 rounded-full flex-none" :style="{ backgroundColor: activeEnv?.color || '#6a7184' }" />
               <i18n-t keypath="msg.info.editingEnvConfig" tag="span" scope="global">
                 <template #env>
-                  <strong class="font-weight-700 text-nc-content-gray">{{ activeEnv?.title }}</strong>
+                  <strong class="font-bold text-nc-content-gray">{{ activeEnv?.title }}</strong>
                 </template>
               </i18n-t>
             </div>
@@ -576,7 +604,7 @@ const onTestConnection = async () => {
             <NcButton
               type="text"
               size="small"
-              class="nc-integration-btn-import-url !rounded-md !px-2"
+              class="nc-integration-btn-import-url !px-2"
               data-testid="nc-integration-import-url"
               @click.stop="isImportUrlOpen = true"
             >
@@ -590,7 +618,7 @@ const onTestConnection = async () => {
                 <div class="text-sm text-nc-content-gray-subtle">
                   {{ $t('msg.info.autoPopulateConnectionFromUrl') }}
                 </div>
-                <a-textarea
+                <NcTextarea
                   v-model:value="importUrl"
                   data-openreplay-hidden
                   class="!rounded-lg !min-h-[120px] !max-h-[250px] nc-scrollbar-thin"
@@ -648,7 +676,7 @@ const onTestConnection = async () => {
 }
 
 :deep(.ant-collapse-header) {
-  @apply !-mt-4 !p-0 flex items-center !cursor-default children:first:flex;
+  @apply !-mt-4 !p-0 !flex !items-center !cursor-default *:first:flex;
 }
 :deep(.ant-collapse-icon-position-right > .ant-collapse-item > .ant-collapse-header .ant-collapse-arrow) {
   @apply !right-0;
@@ -671,7 +699,7 @@ const onTestConnection = async () => {
 }
 
 :deep(.ant-select .ant-select-selector .ant-select-selection-item) {
-  @apply font-weight-400;
+  @apply font-normal;
 }
 </style>
 

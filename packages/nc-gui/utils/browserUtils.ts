@@ -1,5 +1,24 @@
 import type { Editor } from '@tiptap/vue-3'
 import { ncIsArray } from 'nocodb-sdk'
+import {
+  PORTALLED_OVERLAY_SELECTOR,
+  isActiveButtonOrLinkElementExist,
+  isActiveInputElementExist,
+  isAnyOverlayVisible,
+} from 'nc-ui/lib/dom'
+
+export {
+  forcedNextTick,
+  isActiveButtonOrLinkElementExist,
+  isActiveInputElementExist,
+  isAnyOverlayVisible,
+  isEscapeHandledByModal,
+  isGridImeProxy,
+  isLineClamped,
+  isPortalledOverlayActive,
+  markEscapeHandledByModal,
+  trackPopupsOpenedSince,
+} from 'nc-ui/lib/dom'
 
 // refer - https://stackoverflow.com/a/11752084
 export const isMac = () => /Mac/i.test(navigator.platform)
@@ -8,9 +27,6 @@ export const isMac = () => /Mac/i.test(navigator.platform)
 export const isNewTabClick = (e?: MouseEvent | null) => !!e && ((isMac() ? e.metaKey : e.ctrlKey) || e.button === 1)
 export const isDrawerExist = () => document.querySelector('.ant-drawer-open')
 export const isLinkDropdownExist = () => document.querySelector('.nc-links-dropdown.active')
-
-/** Portalled overlays belong to the surface that opened them, wherever they render. */
-const PORTALLED_OVERLAY_SELECTOR = '.ant-select-dropdown, .ant-picker-dropdown, .ant-popover, .ant-dropdown'
 
 /**
  * Track whether the user's intent sits on an overlay surface (the EE side
@@ -109,37 +125,8 @@ export const isGeneralOverlayActive = () =>
     const style = window.getComputedStyle(el)
     return style.display !== 'none' && style.visibility !== 'hidden'
   })
-/**
- * Ant keeps a popup mounted once opened and hides it with style, so presence in
- * the DOM says nothing about whether it is on screen — only the computed style
- * does.
- */
-const isAnyOverlayVisible = (selector: string) =>
-  Array.from(document.querySelectorAll<HTMLElement>(selector)).some((el) => {
-    const style = window.getComputedStyle(el)
-    return style.display !== 'none' && style.visibility !== 'hidden' && style.opacity !== '0'
-  })
 
 export const isSelectActive = () => isAnyOverlayVisible('.ant-select-dropdown')
-
-/**
- * True while any portalled popup is on screen — a select list, date picker,
- * popover or dropdown menu.
- *
- * These render at body level but belong to whatever opened them, so a surface
- * handling Escape has to stand aside while one is up: the popup closes itself
- * first, and the surface takes the next press.
- */
-export const isPortalledOverlayActive = () => isAnyOverlayVisible(PORTALLED_OVERLAY_SELECTOR)
-
-// Escape presses already used to close a modal; shared so one press closes at most one modal
-const escapeHandledByModal = new WeakSet<KeyboardEvent>()
-
-export const isEscapeHandledByModal = (e: KeyboardEvent) => escapeHandledByModal.has(e)
-
-export const markEscapeHandledByModal = (e: KeyboardEvent) => {
-  escapeHandledByModal.add(e)
-}
 
 export const isViewSearchActive = () => document.querySelector('.nc-view-search-data') === document.activeElement
 export const isCreateViewActive = () => document.querySelector('.nc-view-create-modal')
@@ -226,36 +213,14 @@ export function hasAncestorWithClass(element: HTMLElement, className: string | A
 }
 export const cmdKActive = () => document.querySelector('.cmdk-modal-active')
 export const isCmdJActive = () => document.querySelector('.DocSearch--active')
-/** The canvas grid's hidden IME textarea: focus on it still means no input is active. */
-export const isGridImeProxy = (el?: EventTarget | null): el is HTMLTextAreaElement =>
-  el instanceof HTMLTextAreaElement && el.classList.contains('nc-grid-ime-proxy')
 
-export const isActiveInputElementExist = (e?: Event) => {
-  const activeElement = isGridImeProxy(document.activeElement) ? null : document.activeElement
-  const target = isGridImeProxy(e?.target) ? null : e?.target
-
-  // A rich text editor is a div with the contenteditable attribute set to true.
-  return (
-    activeElement instanceof HTMLInputElement ||
-    activeElement instanceof HTMLTextAreaElement ||
-    (activeElement instanceof HTMLElement && activeElement.isContentEditable) ||
-    target instanceof HTMLInputElement ||
-    target instanceof HTMLTextAreaElement ||
-    (target instanceof HTMLElement && target.isContentEditable)
-  )
-}
-export const isActiveButtonOrLinkElementExist = (e?: Event) => {
-  const activeElement = document.activeElement
-  const target = e?.target
-
-  // A rich text editor is a div with the contenteditable attribute set to true.
-  return (
-    activeElement instanceof HTMLButtonElement ||
-    activeElement instanceof HTMLAnchorElement ||
-    target instanceof HTMLButtonElement ||
-    target instanceof HTMLAnchorElement
-  )
-}
+/** Enter pressed on a dialog itself: not held down, not on one of its buttons or inputs, and not the press that opened it. */
+export const isDialogConfirmKey = (e: KeyboardEvent) =>
+  !e.repeat &&
+  e.target instanceof HTMLElement &&
+  !!e.target.closest('.ant-modal-wrap') &&
+  !isActiveInputElementExist(e) &&
+  !isActiveButtonOrLinkElementExist(e)
 
 export const isNcDropdownOpen = () => document.querySelector('.nc-dropdown.active')
 export const isDropdownActive = () => document.querySelector('.nc-dropdown')
@@ -281,15 +246,6 @@ export const getScrollbarWidth = () => {
 
 export function getElementAtMouse<T>(cssSelector: string, { clientX, clientY }: { clientX: number; clientY: number }) {
   return document.elementsFromPoint(clientX, clientY).find((el) => el.matches(cssSelector)) as T | undefined
-}
-
-export function forcedNextTick(cb: () => void) {
-  // See https://github.com/vuejs/vue/issues/9200
-  requestAnimationFrame(() => {
-    requestAnimationFrame(() => {
-      cb()
-    })
-  })
 }
 
 export function isSinglePrintableKey(key: string) {
@@ -334,28 +290,6 @@ export const isExpandCellKey = (event: Event) => {
   }
 
   return false
-}
-
-/**
- * Check if an element is line-clamped
- *
- * **Note:**
- * The `Range#getBoundingClientRect()` technique works best when text is not deeply nested.
- * This technique has performance overhead — avoid using it on large lists.
- *
- * @param el - The element to check
- * @returns True if the element is line-clamped, false otherwise
- */
-export const isLineClamped = (el: HTMLElement): boolean => {
-  if (!el) return false
-
-  const range = document.createRange()
-  range.selectNodeContents(el)
-
-  const fullHeight = range.getBoundingClientRect().height
-  const actualHeight = el.getBoundingClientRect().height
-
-  return fullHeight > actualHeight
 }
 
 export const handleOnEscRichTextEditor = (event: KeyboardEvent, editor?: Editor) => {

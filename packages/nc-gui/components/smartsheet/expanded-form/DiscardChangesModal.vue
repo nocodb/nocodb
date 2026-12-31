@@ -30,7 +30,7 @@ const onCancel = () => {
   <NcModal :visible="modelValue" size="xs" height="auto" @update:visible="onVisibleChange">
     <div>
       <div class="flex flex-row items-center justify-between gap-x-2">
-        <div class="text-base font-bold">
+        <div class="text-subHeading2 text-nc-content-gray-emphasis">
           {{ $t('labels.saveChanges') }}
         </div>
         <NcButton type="text" size="xsmall" data-testid="nc-discard-changes-modal-close" @click="onCancel">

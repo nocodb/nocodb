@@ -47,13 +47,15 @@ onMounted(async () => {
   <GeneralModal v-model:visible="isOpen" size="large">
     <div class="flex flex-col h-[80vh]">
       <div class="flex flex-row pt-3 pb-2 px-4 justify-between items-center w-full">
-        <span class="select-none text-lg font-bold"> {{ $t('title.erdView') }}: {{ base?.title }}</span>
+        <span class="text-subHeading2 select-none text-nc-content-gray-emphasis">
+          {{ $t('title.erdView') }}: {{ base?.title }}</span
+        >
 
-        <a-button type="text" class="!rounded-md mr-1 -mt-1.5" @click="isOpen = false">
+        <NcButton type="text" size="small" class="mr-1 -mt-1.5" @click="isOpen = false">
           <template #icon>
             <MaterialSymbolsCloseRounded data-testid="nc-root-user-invite-modal-close" class="flex mx-auto" />
           </template>
-        </a-button>
+        </NcButton>
       </div>
 
       <div class="h-full">

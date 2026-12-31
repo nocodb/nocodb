@@ -20,8 +20,6 @@ const { getPossibleAttachmentSrc } = useAttachment()
 
 const { copy } = useCopy()
 
-const useForm = Form.useForm
-
 // Form data
 const clientRef = ref({
   client_name: '',
@@ -163,7 +161,7 @@ async function onRegeneratedSecret() {
 
 function copyToClipboard(text: string, label: string) {
   copy(text)
-  message.success(`${label} copied to clipboard!`)
+  message.toast(`${label} copied to clipboard!`)
 }
 </script>
 
@@ -179,12 +177,12 @@ function copyToClipboard(text: string, label: string) {
       <div class="flex w-full items-center p-2 justify-between">
         <div class="flex items-center gap-3 pl-1 flex-1">
           <GeneralIcon class="text-nc-content-gray-emphasis h-5 w-5" icon="ncLock" />
-          <span class="text-nc-content-gray-emphasis truncate font-semibold text-xl"> {{ $t('labels.editOauthClient') }} </span>
+          <span class="text-subHeading2 text-nc-content-gray-emphasis truncate"> {{ $t('labels.editOauthClient') }} </span>
         </div>
 
         <div class="flex justify-end items-center gap-3 pr-0.5 flex-1">
           <NcButton type="primary" size="small" :loading="loading" @click="handleSave">
-            {{ loading ? 'Saving...' : 'Save Changes' }}
+            {{ loading ? 'Saving...' : 'Save changes' }}
           </NcButton>
           <NcButton type="text" size="small" data-testid="nc-close-oauth-modal" @click.stop="modalVisible = false">
             <GeneralIcon icon="close" />
@@ -196,59 +194,57 @@ function copyToClipboard(text: string, label: string) {
     <div class="flex flex-1 min-h-0 bg-nc-bg-default rounded-b-2xl">
       <div
         ref="containerElem"
-        class="h-full flex-1 flex flex-col overflow-y-auto scroll-smooth nc-scrollbar-thin px-24 py-6 mx-auto"
+        class="h-full flex-1 flex flex-col overflow-y-auto scroll-smooth nc-scrollbar-thin px-4 md:px-24 py-6 mx-auto"
       >
         <div class="flex flex-col max-w-[640px] w-full mx-auto gap-3">
-          <a-form :model="clientRef" name="edit-oauth-client" layout="vertical" class="flex flex-col gap-6">
+          <NcForm :model="clientRef" name="edit-oauth-client" layout="vertical" class="flex flex-col gap-6">
             <!-- Application Name -->
-            <a-form-item v-bind="validateInfos.client_name" class="!mb-0 flex-1">
+            <NcFormItem v-bind="validateInfos.client_name" class="!mb-0 flex-1">
               <template #label>
-                <span class="text-nc-content-gray-subtle font-medium"
-                  >Application Name <span class="text-nc-content-red-medium">*</span></span
-                >
+                <span class="text-nc-content-gray-subtle">Application name</span>
               </template>
               <template #extra>
                 <span class="text-xs text-nc-content-gray-muted">{{ $t('labels.oauthClientNameHint') }}</span>
               </template>
-              <a-input
+              <NcInput
                 v-model:value="clientRef.client_name"
                 :placeholder="$t('placeholder.oauthClientName')"
                 class="nc-input-shadow !rounded-lg"
               />
-            </a-form-item>
+            </NcFormItem>
 
             <!-- Application Description -->
-            <a-form-item v-bind="validateInfos.client_description" class="!mb-0 flex-1">
+            <NcFormItem v-bind="validateInfos.client_description" class="!mb-0 flex-1">
               <template #label>
-                <span class="text-nc-content-gray-subtle font-medium">{{ $t('labels.applicationDescription') }}</span>
+                <span class="text-nc-content-gray-subtle">{{ $t('labels.applicationDescription') }}</span>
               </template>
               <template #extra>
                 <span class="text-xs text-nc-content-gray-muted">{{ $t('labels.oauthClientDescriptionHint') }}</span>
               </template>
-              <a-textarea
+              <NcTextarea
                 v-model:value="clientRef.client_description"
                 :placeholder="$t('placeholder.oauthClientDescription')"
                 :rows="3"
                 class="nc-input-shadow !rounded-lg"
               />
-            </a-form-item>
+            </NcFormItem>
 
             <!-- Homepage URL -->
-            <a-form-item :label="$t('labels.homepageUrl')" v-bind="validateInfos.client_uri" class="!mb-0 flex-1">
+            <NcFormItem :label="$t('labels.homepageUrl')" v-bind="validateInfos.client_uri" class="!mb-0 flex-1">
               <template #label>
-                <span class="text-nc-content-gray-subtle font-medium">{{ $t('labels.homepageUrl') }}</span>
+                <span class="text-nc-content-gray-subtle">{{ $t('labels.homepageUrl') }}</span>
               </template>
-              <a-input
+              <NcInput
                 v-model:value="clientRef.client_uri"
                 placeholder="https://example.com"
                 class="nc-input-shadow !rounded-lg"
               />
-            </a-form-item>
+            </NcFormItem>
 
             <!-- Logo -->
-            <a-form-item :label="$t('general.logo')" class="items-start !mb-0">
+            <NcFormItem :label="$t('general.logo')" class="items-start !mb-0">
               <template #label>
-                <span class="text-nc-content-gray-subtle font-medium">{{ $t('general.logo') }}</span>
+                <span class="text-nc-content-gray-subtle">{{ $t('general.logo') }}</span>
               </template>
               <template #extra>
                 <span class="text-xs text-nc-content-gray-muted">{{ $t('labels.oauthClientLogoHint') }}</span>
@@ -269,52 +265,50 @@ function copyToClipboard(text: string, label: string) {
                   </div>
                 </template>
               </NcFileUpload>
-            </a-form-item>
+            </NcFormItem>
 
             <!-- Client Type (Read-only) -->
-            <a-form-item class="!mb-0 flex-1">
+            <NcFormItem class="!mb-0 flex-1">
               <template #label>
-                <span class="text-nc-content-gray-subtle font-medium">{{ $t('labels.clientType') }}</span>
+                <span class="text-nc-content-gray-subtle">{{ $t('labels.clientType') }}</span>
               </template>
               <template #extra>
                 <span class="text-xs text-nc-content-gray-muted">
                   {{ $t('labels.oauthClientTypeHint') }}
                 </span>
               </template>
-              <a-radio-group v-model:value="clientRef.client_type" disabled class="nc-input-shadow">
-                <a-radio value="public">{{ $t('general.public') }}</a-radio>
-                <a-radio value="confidential">{{ $t('labels.confidential') }}</a-radio>
-              </a-radio-group>
-            </a-form-item>
+              <NcRadioGroup v-model:value="clientRef.client_type" disabled class="nc-input-shadow">
+                <NcRadio value="public">{{ $t('general.public') }}</NcRadio>
+                <NcRadio value="confidential">{{ $t('labels.confidential') }}</NcRadio>
+              </NcRadioGroup>
+            </NcFormItem>
 
             <!-- Authorization Callback URLs -->
-            <a-form-item :label="$t('labels.authorizationCallbackUrls')" v-bind="validateInfos.redirect_uris" class="mb-0">
+            <NcFormItem :label="$t('labels.authorizationCallbackUrls')" v-bind="validateInfos.redirect_uris">
               <template #label>
-                <span class="text-nc-content-gray-subtle font-medium"
-                  >Authorization Callback URLs <span class="text-nc-content-red-medium">*</span></span
-                >
+                <span class="text-nc-content-gray-subtle">Authorization Callback URLs</span>
               </template>
               <template #extra>
                 <span class="text-xs text-nc-content-gray-muted">
                   {{ $t('labels.oauthCallbackUrlsHint') }}
                 </span>
               </template>
-              <a-textarea
+              <NcTextarea
                 v-model:value="clientRef.redirect_uris"
                 :rows="4"
                 placeholder="https://example.com/auth/callback&#10;http://localhost:3000/callback&#10;http://127.0.0.1:3000/callback"
                 class="nc-input-shadow !rounded-lg"
               />
-            </a-form-item>
-          </a-form>
+            </NcFormItem>
+          </NcForm>
 
-          <a-divider class="!my-2" />
+          <NcDivider class="!my-2" />
 
           <!-- Client ID (Read-only) -->
           <div class="flex flex-col gap-2">
-            <label class="text-nc-content-gray-subtle font-medium text-sm">{{ $t('labels.clientId') }}</label>
+            <label class="text-nc-content-gray-subtle text-sm">{{ $t('labels.clientId') }}</label>
             <div class="flex items-center gap-2">
-              <a-input :value="clientRef.client_id" readonly class="nc-input-shadow !rounded-lg flex-1" />
+              <NcInput :value="clientRef.client_id" readonly class="nc-input-shadow !rounded-lg flex-1" />
               <NcButton type="secondary" size="small" @click="copyToClipboard(clientRef.client_id, 'Client ID')">
                 <GeneralIcon icon="copy" />
               </NcButton>
@@ -323,9 +317,9 @@ function copyToClipboard(text: string, label: string) {
 
           <!-- Client Secret (Read-only, with show/hide) -->
           <div v-if="clientRef.client_type === 'confidential'" class="flex flex-col gap-2">
-            <label class="text-nc-content-gray-subtle font-medium text-sm">{{ $t('labels.clientSecret') }}</label>
+            <label class="text-nc-content-gray-subtle text-sm">{{ $t('labels.clientSecret') }}</label>
             <div v-if="clientRef.client_secret" class="flex items-center gap-2">
-              <a-input
+              <NcInput
                 :value="showSecret ? clientRef.client_secret : '••••••••••••••••••••••••••••••••'"
                 readonly
                 class="nc-input-shadow !rounded-lg flex-1"
@@ -357,7 +351,7 @@ function copyToClipboard(text: string, label: string) {
           </div>
         </div>
       </div>
-      <div class="h-full bg-nc-bg-gray-extralight border-l-1 w-80 p-5 rounded-br-2xl border-nc-border-gray-medium">
+      <div class="max-md:hidden h-full bg-nc-bg-gray-extralight border-l-1 w-80 p-5 rounded-br-2xl border-nc-border-gray-medium">
         <div class="w-full flex flex-col gap-3">
           <h2 class="text-sm text-nc-content-gray-subtle font-semibold !my-0">{{ $t('labels.supportDocs') }}</h2>
           <div>
@@ -369,7 +363,7 @@ function copyToClipboard(text: string, label: string) {
                 href="https://nocodb.com/docs/product-docs/developer-resources/oauth-clients"
                 target="_blank"
                 rel="noopener noreferrer"
-                class="!text-nc-content-gray-muted text-sm !no-underline !hover:underline"
+                class="!text-nc-content-gray-muted text-sm !no-underline hover:!underline"
               >
                 {{ $t('labels.createOauthClients') }}
               </NuxtLink>
@@ -382,7 +376,7 @@ function copyToClipboard(text: string, label: string) {
                 href="https://nocodb.com/docs/product-docs/developer-resources/oauth-clients/manage"
                 target="_blank"
                 rel="noopener noreferrer"
-                class="!text-nc-content-gray-muted text-sm !no-underline !hover:underline"
+                class="!text-nc-content-gray-muted text-sm !no-underline hover:!underline"
               >
                 {{ $t('labels.managingOauthClients') }}
               </NuxtLink>

@@ -22,6 +22,13 @@ const workspaceStore = useWorkspace()
 
 const { activeWorkspace } = storeToRefs(workspaceStore)
 
+const router = useRouter()
+
+const pageRoute = useRoute()
+
+// EE only: CE has no workspace name. Written only while this page's route is current.
+useEntityTabTitle(() => isEeUI && router.currentRoute.value.name === pageRoute.name && activeWorkspace.value?.title)
+
 const { isEEFeatureBlocked, isPaymentEnabled, activePlanTitle, isPlanResolved } = useEeConfig()
 
 const { isWhiteLabelled, faviconUrl, productName } = useBranding()
@@ -55,6 +62,7 @@ const isPaneAllowed = computed(() => isRolesLoaded.value && availableTabs.value.
 const generalSectionBySlug: Partial<Record<WsSettingsSlug, WsSettingsSection>> = {
   'general': 'appearance',
   'skills': 'skills',
+  'connectors': 'connectors',
   'security': 'security',
   'danger-zone': 'dangerZone',
 }
@@ -139,7 +147,7 @@ watch(
       class="!bg-nc-bg-default"
       :full-width="isMobileMode"
       :groups="navGroups"
-      :active="tab"
+      :active="tab === 'connectors' ? 'skills' : tab"
       :search-placeholder="$t('labels.baseNav.searchPlaceholder')"
       empty-text="labels.baseNav.searchEmpty"
       testid-prefix="nc-ws-settings-rail"
@@ -167,8 +175,8 @@ watch(
 
         <div class="flex-none px-3 pt-2">
           <button type="button" class="nc-ws-settings-back-row" data-testid="nc-ws-settings-back-btn" @click="onBack">
-            <GeneralIcon icon="ncArrowLeft" class="!h-4 !w-4 flex-none text-nc-content-gray-subtle2" />
-            <NcTooltip show-on-truncate-only class="truncate flex-1 text-left">
+            <GeneralIcon icon="ncArrowLeft" class="rtl:rotate-180 !h-4 !w-4 flex-none text-nc-content-gray-subtle2" />
+            <NcTooltip show-on-truncate-only class="truncate flex-1 text-start">
               <template #title>{{ backLabel }}</template>
               {{ backLabel }}
             </NcTooltip>
@@ -257,7 +265,7 @@ watch(
 }
 
 .nc-ws-settings-kbd {
-  @apply inline-flex items-center h-4.5 px-1 text-[10px] font-medium leading-none text-nc-content-gray-muted bg-nc-bg-gray-light border-1 border-nc-border-gray-medium rounded;
+  @apply inline-flex items-center h-4.5 px-1 text-[11px] font-medium leading-none text-nc-content-gray-muted bg-nc-bg-gray-light border-1 border-nc-border-gray-medium rounded;
 }
 
 :deep(.nc-shell-header-actions) {

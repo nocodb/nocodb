@@ -19,7 +19,7 @@ const copied = ref(false)
 
 const copyValue = async () => {
   await copy(vModel.value ?? '')
-  message.info(t('msg.info.copiedToClipboard'))
+  message.toast(t('msg.info.copiedToClipboard'))
   copied.value = true
   setTimeout(() => {
     copied.value = false
@@ -58,7 +58,7 @@ onMounted(() => {
           search-input-placeholder="Search"
           option-value-key="id"
           close-on-select
-          :item-height="56"
+          :item-height="54"
           class="!w-full"
           container-class-name="!max-h-[171px]"
           @update:value="copyValue"
@@ -82,7 +82,7 @@ onMounted(() => {
                   {{ option.id }}
                 </div>
               </div>
-              <div class="w-full pl-7 text-nc-content-gray-muted text-small leading-[18px] truncate">
+              <div class="w-full pl-5.5 text-nc-content-gray-muted text-small leading-[18px] truncate">
                 <NcTooltip class="truncate max-w-full" show-on-truncate-only>
                   <template #title>
                     {{ option?.title }}

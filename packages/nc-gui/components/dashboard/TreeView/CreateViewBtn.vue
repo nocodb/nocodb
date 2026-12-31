@@ -209,7 +209,7 @@ watch(isOpen, (val) => {
         >
           <div class="item">
             <div class="item-inner">
-              <GeneralViewIcon :meta="{ type: ViewTypes.CALENDAR }" class="!w-4 !h-4" />
+              <GeneralViewIcon :meta="{ type: ViewTypes.CALENDAR }" />
               <div>{{ $t('objects.viewType.calendar') }}</div>
             </div>
 
@@ -290,7 +290,7 @@ watch(isOpen, (val) => {
         >
           <div class="item">
             <div class="item-inner">
-              <GeneralViewIcon :meta="{ type: ViewTypes.TIMELINE }" class="!w-4 !h-4" />
+              <GeneralViewIcon :meta="{ type: ViewTypes.TIMELINE }" />
               <div>{{ $t('objects.viewType.timeline') }}</div>
             </div>
 
@@ -320,7 +320,7 @@ watch(isOpen, (val) => {
         >
           <div class="item">
             <div class="item-inner">
-              <GeneralViewIcon :meta="{ type: ViewTypes.GANTT }" class="!w-4 !h-4" />
+              <GeneralViewIcon :meta="{ type: ViewTypes.GANTT }" />
               <div>{{ $t('objects.viewType.gantt') }}</div>
             </div>
 
@@ -347,7 +347,7 @@ watch(isOpen, (val) => {
             <NcMenuItem data-testid="sidebar-view-create-ai" @click="onOpenModal({ type: 'AI' })">
               <div class="item">
                 <div class="item-inner">
-                  <GeneralIcon icon="ncAutoAwesome" class="!w-4 !h-4 text-nc-fill-purple-dark" />
+                  <GeneralIcon icon="ncAutoAwesome" class="text-nc-fill-purple-dark" />
                   <div>{{ $t('labels.useNocoAI') }}</div>
                 </div>
               </div>

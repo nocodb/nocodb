@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import type { SelectProps } from 'ant-design-vue'
 import type { ColumnType, LinkToAnotherRecordType, TableType } from 'nocodb-sdk'
 import { RelationTypes, UITypes, isHiddenCol, isLinksOrLTAR, isSystemColumn } from 'nocodb-sdk'
+import type { NcSelectOptionType } from '~/utils/selectOptions'
 
 const { modelValue, isSort, allowEmpty, disableSmartsheet, ...restProps } = defineProps<{
   modelValue?: string
@@ -37,7 +37,7 @@ const { showSystemFields, fieldsMap, isLocalMode } = disableSmartsheet
     }
   : useViewColumnsOrThrow()
 
-const options = computed<SelectProps['options']>(() =>
+const options = computed<NcSelectOptionType[]>(() =>
   (
     customColumns.value?.filter((c: ColumnType) => {
       if (restProps.showAllColumns) {
@@ -150,7 +150,7 @@ if (!localValue.value && allowEmpty !== true) {
     :filter-option="filterOption"
     :dropdown-class-name="`nc-dropdown-toolbar-field-list${isCompact ? ' nc-dropdown-toolbar-field-list-compact' : ''}`"
   >
-    <a-select-option
+    <NcSelectOption
       v-for="option in options"
       :key="option.value"
       :label="option.label"
@@ -167,12 +167,7 @@ if (!localValue.value && allowEmpty !== true) {
             class="flex gap-1.5 flex-1 items-center truncate h-full"
             :class="{ 'text-nc-content-gray-disabled': option.ncItemDisabled }"
           >
-            <component
-              :is="option.icon"
-              class="!mx-0"
-              :class="isCompact ? 'nc-field-list-icon-compact' : '!w-3.5 !h-3.5'"
-              :color="option.ncItemDisabled ? 'text-nc-content-gray-disabled' : 'text-nc-content-gray-muted'"
-            />
+            <component :is="option.icon" />
             <NcTooltip
               :style="{ wordBreak: 'keep-all', whiteSpace: 'nowrap', display: 'inline' }"
               class="field-selection-tooltip-wrapper truncate select-none"
@@ -190,22 +185,12 @@ if (!localValue.value && allowEmpty !== true) {
           />
         </div>
       </NcTooltip>
-    </a-select-option>
+    </NcSelectOption>
   </NcSelect>
 </template>
 
 <style lang="scss">
 .ant-select-selection-search-input {
   box-shadow: none !important;
-}
-
-// Compact hosts (side-panel filter/sort editors): field-type icons shrink to
-// match the panel's toggle-list icons. SmartsheetHeaderIcon renders the svg as
-// its root, so the class sits on the svg itself.
-.nc-dropdown-toolbar-field-list-compact .nc-field-list-icon-compact,
-.nc-field-list-icon-compact {
-  width: 12px !important;
-  height: 12px !important;
-  opacity: 0.75;
 }
 </style>

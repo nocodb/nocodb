@@ -54,11 +54,11 @@ const onClickCopy = async () => {
       </template>
 
       <div
-        class="flex flex-row justify-between items-center w-[calc(100%_-_8px)] pl-2 pr-1 py-1 mx-1 rounded-md hover:bg-nc-bg-gray-light cursor-pointer group transition-colors duration-300"
+        class="flex flex-row justify-between items-center w-[calc(100%_-_8px)] pl-2 pr-1 py-1 mx-1 rounded-md hover:bg-nc-bg-gray-light cursor-pointer group"
         @click.stop="onClickCopy"
       >
-        <div class="w-full flex flex-row justify-between items-center gap-x-2 font-bold text-xs">
-          <div class="flex flex-row text-nc-content-gray-subtle2 text-xs items-baseline gap-x-1 font-bold whitespace-nowrap">
+        <div class="w-full flex flex-row justify-between items-center gap-x-2 text-xs">
+          <div class="flex flex-row text-nc-content-gray-muted text-xs items-baseline gap-x-1 font-row whitespace-nowrap">
             <slot v-if="$slots.label" name="label"></slot>
             <template v-else-if="label">
               {{ label }}
@@ -67,11 +67,15 @@ const onClickCopy = async () => {
               {{ id }}
             </template>
           </div>
-          <NcButton size="xsmall" type="secondary" class="!group-hover:bg-nc-bg-gray-light">
-            <div class="flex children:flex-none relative h-4 w-4">
+          <NcButton
+            size="xsmall"
+            type="text"
+            class="!text-nc-content-gray-muted group-hover:!text-nc-content-gray group-hover:!bg-transparent"
+          >
+            <div class="flex *:flex-none relative h-3.5 w-3.5">
               <Transition name="icon-fade" :duration="200">
-                <GeneralIcon v-if="isCopied" icon="check" class="h-4 w-4 opacity-80" />
-                <GeneralIcon v-else icon="copy" class="h-4 w-4 opacity-80" />
+                <GeneralIcon v-if="isCopied" icon="check" class="h-3.5 w-3.5 opacity-80" />
+                <GeneralIcon v-else icon="copy" class="h-3.5 w-3.5 opacity-80" />
               </Transition>
             </div>
           </NcButton>

@@ -157,7 +157,7 @@ const showOrHideAll = (showAll: boolean) => {
 <template>
   <div class="w-full h-full nc-col-select-option nc-scrollbar-thin">
     <div v-if="vModel.length > 12">
-      <a-input
+      <NcInput
         v-model:value="searchQuery"
         class="!h-9 !px-3 !py-1 !rounded-lg mb-2"
         :placeholder="`${$t('placeholder.searchOptions')}...`"
@@ -176,7 +176,7 @@ const showOrHideAll = (showAll: boolean) => {
             @click="searchQuery = ''"
           />
         </template>
-      </a-input>
+      </NcInput>
     </div>
 
     <div
@@ -189,7 +189,7 @@ const showOrHideAll = (showAll: boolean) => {
         <NcButton
           type="secondary"
           size="xxsmall"
-          class="!border-none !px-2 !text-xs !text-nc-content-gray-muted !disabled:text-nc-content-brand-hover"
+          class="!border-none !px-2 !text-xs !text-nc-content-gray-muted disabled:!text-nc-content-brand-hover"
           :disabled="isRequired || vModel.filter((o) => !o.show).length === vModel.length"
           :shadow="false"
           @click="showOrHideAll(false)"
@@ -202,7 +202,7 @@ const showOrHideAll = (showAll: boolean) => {
         <NcButton
           type="secondary"
           size="xxsmall"
-          class="!border-none !px-2 !text-xs !text-nc-content-gray-muted !disabled:text-nc-content-brand-hover"
+          class="!border-none !px-2 !text-xs !text-nc-content-gray-muted disabled:!text-nc-content-brand-hover"
           :disabled="vModel.filter((o) => o.show).length === vModel.length"
           :shadow="false"
           @click="showOrHideAll(true)"
@@ -264,7 +264,7 @@ const showOrHideAll = (showAll: boolean) => {
             </div>
           </NcTooltip>
 
-          <a-tag
+          <NcTag
             v-if="column.uidt === UITypes.User"
             class="rounded-tag max-w-[calc(100%_-_70px)] !pl-0"
             :color="getColor('var(--nc-bg-gray-medium)', 'var(--nc-bg-gray-light)')"
@@ -277,7 +277,7 @@ const showOrHideAll = (showAll: boolean) => {
               class="flex items-stretch gap-2"
             >
               <div>
-                <GeneralUserIcon size="auto" :user="element" class="!text-[0.65rem] !h-[16.8px]" />
+                <GeneralUserIcon size="auto" :user="element" class="!text-[11px] !h-[16.8px]" />
               </div>
               <NcTooltip class="truncate max-w-full" show-on-truncate-only>
                 <template #title>
@@ -295,8 +295,8 @@ const showOrHideAll = (showAll: boolean) => {
                 </span>
               </NcTooltip>
             </span>
-          </a-tag>
-          <a-tag
+          </NcTag>
+          <NcTag
             v-else
             class="rounded-tag max-w-[calc(100%_-_70px)]"
             :color="getSelectTypeFieldOptionBgColor({ color: element.color, isDark, getColor, isColorCodeEnabled })"
@@ -323,7 +323,7 @@ const showOrHideAll = (showAll: boolean) => {
                 </span>
               </NcTooltip>
             </span>
-          </a-tag>
+          </NcTag>
         </div>
       </template>
       <template v-if="!vModel.length" #footer
@@ -351,11 +351,11 @@ const showOrHideAll = (showAll: boolean) => {
 
 <style scoped lang="scss">
 .rounded-tag {
-  @apply py-0 px-[12px] rounded-[12px];
+  @apply py-0 px-[12px] rounded-xl;
 }
 
 :deep(.ant-tag) {
-  @apply rounded-tag my-[2px];
+  @apply my-[2px];
 }
 .nc-form-field-limit-option-ghost {
   @apply bg-nc-bg-gray-extralight;

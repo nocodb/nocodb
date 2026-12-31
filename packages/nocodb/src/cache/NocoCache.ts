@@ -30,6 +30,11 @@ export default class NocoCache {
     return this.cacheDisabled ? undefined : this.client?.client;
   }
 
+  /** False until `init()`: the meta DB is opened before the cache exists. */
+  public static get isReady(): boolean {
+    return this.cacheDisabled !== undefined;
+  }
+
   public static async init() {
     this.cacheDisabled = (process.env.NC_DISABLE_CACHE || false) === 'true';
     if (this.cacheDisabled) {

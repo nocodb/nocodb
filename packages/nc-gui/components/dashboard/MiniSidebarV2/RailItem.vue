@@ -153,6 +153,8 @@ function onActivateKey(e: KeyboardEvent) {
   // one line. Longer words break at their marked break, or the locale's hyphenation, then anywhere.
   .nc-rail-item-label {
     @apply select-none text-captionXsBold leading-tight tracking-tight text-center;
+    // Below the 11px minimum on purpose: the rail is only 54px wide.
+    font-size: 10px;
     width: 53px;
     hyphens: auto;
     overflow-wrap: anywhere;
@@ -162,7 +164,7 @@ function onActivateKey(e: KeyboardEvent) {
   // heavier of the two without the rest shouting.
   &:not(.active) .nc-rail-item-label {
     // font-semibold resolves to 550 here, which is a bigger drop than intended
-    font-weight: 600;
+    font-weight: 500;
   }
 
   &:hover:not(.active):not(.disabled) .nc-rail-item-chip {

@@ -25,9 +25,20 @@ import {
   type ViewTypes,
 } from 'nocodb-sdk'
 import type { Composer, I18n } from 'vue-i18n'
-import type { Theme as AntTheme } from 'ant-design-vue/es/config-provider'
-import type { UploadFile } from 'ant-design-vue'
-import type { TooltipPlacement } from 'ant-design-vue/lib/tooltip'
+import type {
+  MultiSelectRawValueType,
+  NcButtonSize,
+  NcDropdownPlacement,
+  NcListItemProps,
+  NcListItemType,
+  NcListProps,
+  NcListSearchBasisOptionType,
+  NcTableColumnProps,
+  NcTooltipGroup,
+  NestedArray,
+  RawValueType,
+  SordDirectionType,
+} from 'nc-ui/types'
 import type { ImageWindowLoader } from '../components/smartsheet/grid/canvas/loaders/ImageLoader'
 import type { MarkdownLoader } from '../components/smartsheet/grid/canvas/loaders/markdownLoader'
 import type { SpriteLoader } from '../components/smartsheet/grid/canvas/loaders/SpriteLoader'
@@ -38,6 +49,7 @@ import type { BaseRoleLoader } from '../components/smartsheet/grid/canvas/loader
 import type { IconMapKey } from '../utils/iconUtils'
 import type { AuditLogsDateRange, ImportSource, ImportType, PreFilledMode, TabType } from './enums'
 import type { rolePermissions } from './acl'
+import type { UploadFile } from '~/utils/uploadUtils'
 import type Record from '~icons/*'
 
 export interface SchemaField {
@@ -101,7 +113,7 @@ type Filter = FilterType & {
 
 type NocoI18n = I18n<Record<string, unknown>, Record<string, unknown>, Record<string, unknown>, string, false>
 
-interface ThemeConfig extends AntTheme {
+interface ThemeConfig {
   primaryColor: string
   accentColor: string
 }
@@ -141,6 +153,8 @@ interface Row {
     cellCommentCounts?: Record<string, number>
     changed?: boolean
     saving?: boolean
+    // When this client's last save of the row landed (`Date.now()`); an older list response doesn't overwrite it.
+    savedAt?: number
     // Esc cancelled the edit; the next queued autosave must not re-send it.
     skipPendingAutosave?: boolean
     // Set when this edit's autosave sent a value; Esc then writes the original back on close.
@@ -381,8 +395,6 @@ type ProjectPageType =
   | 'snapshots'
 
 type ViewPageType = 'view' | 'webhook' | 'api' | 'field' | 'relation' | 'permissions' | 'rls' | 'templates' | 'dates'
-
-type NcButtonSize = 'xxsmall' | 'xsmall' | 'small' | 'medium' | 'xs'
 
 interface SidebarTableNode extends TableType {
   isMetaLoading?: boolean
@@ -676,29 +688,6 @@ interface AuditLogsQuery {
   }
 }
 
-interface NcTableColumnProps<T extends object = Record<string, any>> {
-  key: 'name' | 'action' | string
-  // title is column header cell value and we can also pass i18n value as this is just used to render in UI
-  title: string
-  // minWidth is required to fix overflow col issue
-  minWidth: number
-  // provide width if we want col to be fixed width or provide basis value
-  width?: number
-  basis?: CSSProperties['flex-basis']
-  padding?: CSSProperties['padding']
-  align?: 'items-center' | 'items-start' | 'items-end'
-  justify?: 'justify-center' | 'justify-start' | 'justify-end'
-  showOrderBy?: boolean
-  // dataIndex is used as key to extract data from row object
-  dataIndex?: keyof T | (string & Record<never, never>)
-  // name can be used as value, which will be used to display in header if title is absent and in data-test-id
-  name?: string
-  format?: (value: any, record: T) => any
-  bodyCellClassName?: string
-  headerCellClassName?: string
-  [key: string]: any
-}
-
 interface ProductFeedItem {
   Id: string
   Title: string
@@ -709,10 +698,6 @@ interface ProductFeedItem {
   ['Published Time']: string
   Image?: string | null
 }
-
-type SordDirectionType = 'asc' | 'desc' | undefined
-
-type NestedArray<T> = T | NestedArray<T>[]
 
 interface ViewActionState {
   viewProgress: {
@@ -1161,283 +1146,9 @@ interface PermissionPoolTeam {
   base_role?: string
 }
 
-// NcList type starts here
-
-type MultiSelectRawValueType = Array<string | number>
-
-type RawValueType = string | number | MultiSelectRawValueType
-
-interface NcListItemType {
-  value?: RawValueType
-  label?: string
-  ncItemDisabled?: boolean
-  ncItemTooltip?: string
-  /**
-   * If the item is a group header, this will be the title of the group
-   */
-  ncGroupHeader?: boolean
-  /**
-   * If the list has groups then we need to add `ncGroupHeaderLabel` in each item, will he user in sorting and filtering the list
-   */
-  ncGroupHeaderLabel?: string
-  [key: string]: any
-}
-
-interface NcListSearchBasisOptionType {
-  /**
-   * The search basis info to use for the list.
-   * This will tell user that the search is based on this property.
-   */
-  searchBasisInfo: string
-  /**
-   * The filter callback to use for the list.
-   */
-  filterCallback: (input: string, option: NcListItemType, index: Number) => boolean
-}
-
-/**
- * Props interface for a standalone NcListItem component.
- * Used both by NcList internally and anywhere an individual list-item
- * with consistent variant / state styling is needed.
- */
-interface NcListItemProps {
-  /** The list item data object */
-  option: NcListItemType
-  /** Size variant — controls padding and min-height */
-  variant?: 'default' | 'small' | 'medium'
-  /** Index within the parent list (used for keyboard-active CSS class) */
-  index?: number
-  /** Key for reading the label from the option object */
-  optionLabelKey?: string
-  /** Whether this item is currently selected */
-  isSelected?: boolean
-  /** Whether this item is currently active / keyboard-focused */
-  isActive?: boolean
-  /** Show a checkmark icon when the item is selected */
-  showSelectedOption?: boolean
-  /**
-   * Whether to render the selected-item background highlight.
-   * NcList sets this to false while the user is moving with the keyboard
-   * so the hover effect doesn't compete with the keyboard-active highlight.
-   */
-  showHoverEffect?: boolean
-  /** Disable all pointer interaction (locked view) */
-  isLocked?: boolean
-  /** Remove horizontal padding and rounded corners (full-width mode) */
-  itemFullWidth?: boolean
-  /** Extra CSS classes forwarded to the item root element */
-  itemClassName?: string
-  /** Extra CSS classes forwarded to group-header items */
-  groupHeaderClassName?: string
-  /** Placement for the item-level tooltip (ncItemTooltip) */
-  itemTooltipPlacement?: TooltipPlacement
-  /**
-   * Secondary info shown next to the label when the item was matched via
-   * a search-basis option rather than by label text.
-   */
-  searchBasisInfo?: string
-  /** Min-height of group header rows in pixels */
-  groupHeaderHeight?: number
-}
-
-/**
- * Props interface for the List component
- */
-interface NcListProps {
-  /** The currently selected value — absent/null while nothing is selected */
-  value?: RawValueType | null
-  /** The list of items to display */
-  list: NcListItemType[]
-  /**
-   * The order of the groups in the list, this will be used to sort the groups in the list
-   * @example
-   * ```ts
-   * const groupOrder = ['Group 1', 'Group 2', 'Group 3']
-   * ```
-   */
-  groupOrder?: string[]
-
-  /**
-   * The key to use for accessing the value from a list item
-   * @default 'value'
-   */
-  optionValueKey?: string
-  /**
-   * The key to use for accessing the label from a list item
-   * @default 'label'
-   */
-  optionLabelKey?: string
-  /** Whether the list is open or closed */
-  open?: boolean
-  /**
-   * Whether to close the list after an item is selected
-   * @default true
-   */
-  closeOnSelect?: boolean
-  /** Placeholder text for the search input */
-  searchInputPlaceholder?: string
-  /**
-   * Cut the placeholder with an ellipsis to the input's width. A focused input drops CSS
-   * text-overflow, so a long placeholder would otherwise clip mid-word while typing.
-   */
-  fitSearchPlaceholder?: boolean
-  /** Show search input box always */
-  showSearchAlways?: boolean
-  /** Whether to show the currently selected option */
-  showSelectedOption?: boolean
-  /**
-   * The height of each item in the list, used for virtual list rendering.
-   * @default 38
-   */
-  itemHeight?: number
-  /**
-   * The height of the group header in the list
-   * @default 28
-   */
-  groupHeaderHeight?: number
-  variant?: 'default' | 'small' | 'medium'
-  /** Custom filter function for list items */
-  filterOption?: (input: string, option: NcListItemType, index: Number) => boolean
-  /**
-   * Indicates whether the component allows multiple selections.
-   */
-  isMultiSelect?: boolean
-  /**
-   * The minimum number of items required in the list to enable search functionality.
-   */
-  minItemsForSearch?: number
-  /**
-   * Whether the list is locked and cannot be interacted with
-   */
-  isLocked?: boolean
-
-  /**
-   * Show a loading spinner in place of the list body while data is being fetched.
-   * Search input and header/footer slots stay visible.
-   * @default false
-   */
-  isLoading?: boolean
-
-  /**
-   * The search box queries a server rather than the list already in memory.
-   *
-   * Local filtering is skipped, because `list` is then already the answer to
-   * the query — re-filtering it would drop rows whose label does not literally
-   * contain the query (a pull request matched on its body, say). Pair with
-   * `@search-change` to run the fetch and `isLoading` while it is in flight.
-   * @default false
-   */
-  serverSearch?: boolean
-
-  /**
-   * How long to wait after the last keystroke before `search-change` fires, in
-   * milliseconds. Only relevant with `serverSearch`.
-   * @default 300
-   */
-  searchDebounce?: number
-
-  /**
-   * Whether input should have border
-   */
-  inputBordered?: boolean
-
-  listWrapperClassName?: string
-
-  containerClassName?: string
-
-  wrapperClassName?: string
-
-  itemClassName?: string
-
-  groupHeaderClassName?: string
-
-  itemTooltipPlacement?: TooltipPlacement
-
-  /**
-   * Whether to hide the top divider
-   */
-  hideTopDivider?: boolean
-
-  emptyDescription?: string
-
-  /**
-   * This will remove side padding and rounded corners from the list item
-   */
-  itemFullWidth?: boolean
-
-  /**
-   * Whether to stop propagation on item click
-   */
-  stopPropagationOnItemClick?: boolean
-
-  /**
-   * @Info - This will be used only if search result not found based on default search method.
-   *
-   * - With the help of search basis we can search list items based on different fields properties which are not visible for user.
-   * - Also we will show this info to user in tooltip.
-   *
-   * @example
-   * ```ts
-   * const searchBasisOptions: NcListSearchBasisOptionType[] = [
-   *  {
-   *    searchBasisInfo: t('msg.info.matchedByButtonLabel'),
-   *    filterCallback: (query, option) => {
-   *      if (!option) return false
-   *
-   *      const column = option as ColumnType
-   *
-   *      return isButton(column) && searchCompare([(column.colOptions as ButtonType)?.label], query)
-   *    },
-   *  },
-   *  {
-   *    searchBasisInfo: t('msg.info.matchedByFieldDescription'),
-   *    filterCallback: (query, option) => {
-   *      if (!option) return false
-   *
-   *      const column = option as ColumnType
-   *
-   *      if (!column.description) return false
-   *
-   *      return searchCompare([column.description], query)
-   *    },
-   *  }
-   * ]
-   * ```
-   */
-  searchBasisOptions?: NcListSearchBasisOptionType[]
-
-  /**
-   * @default default
-   */
-  theme?: 'default' | 'ai'
-
-  resetHoverEffectOnMouseLeave?: boolean
-
-  /** Focus search input on open */
-  focusSearchOnOpen?: boolean
-}
-
-// NcList type ends here
-
 /** Which UI the LTAR cells render inside `LinkRecordDropdown` — the classic
  * card modal or the compact single-list picker used by interface inline edit. */
 type LinkRecordDropdownVariant = 'classic' | 'simple'
-
-type NcDropdownPlacement =
-  | 'bottom'
-  | 'top'
-  | 'bottomLeft'
-  | 'bottomRight'
-  | 'topLeft'
-  | 'topRight'
-  | 'topCenter'
-  | 'bottomCenter'
-  | 'right'
-  | 'rightTop'
-  | 'rightBottom'
-  | 'left'
-  | 'leftTop'
-  | 'leftBottom'
 
 interface CreateViewForm {
   title: string
@@ -1545,6 +1256,7 @@ interface TeamType {
 }
 
 export type {
+  NcTooltipGroup,
   User,
   ProjectMetaInfo,
   Field,
@@ -1697,29 +1409,6 @@ export interface FocusPresenceParams {
    *  "editing" when the grid opens a read-only/computed/synced cell in view mode. */
   columns: Ref<Array<{ id?: string; columnObj?: ColumnType; readonly?: boolean }>>
   getRowPk: (rowIndex: number, path?: Array<number>) => string | null
-}
-
-/** The shared open-delay state of the NcTooltips inside one NcTooltipProvider. */
-export interface NcTooltipGroup {
-  /** Milliseconds before a cold open; a tooltip's own `mouseEnterDelay` when undefined. */
-  delay?: number
-  /** Milliseconds before closing. */
-  closeDelay?: number
-  /** Milliseconds after a close during which the next tooltip opens instantly. */
-  timeout: number
-  /** The open delay a tooltip should use right now, given its own default in ms. */
-  enterDelay: (own: number) => number
-  onOpen: () => void
-  onClose: () => void
-  /**
-   * Set when the provider owns a single popup that moves between its items,
-   * the way Base UI's does. `NcTooltip` ignores this — only `NcTooltipItem`
-   * hands itself over, so grouped `NcTooltip`s keep their own popup each.
-   */
-  glide?: {
-    show: (anchor: HTMLElement, title: string) => void
-    hide: (anchor: HTMLElement) => void
-  }
 }
 
 /** A review note on a `Pierre*` code surface's line. */

@@ -407,7 +407,7 @@ useCalendarCommands()
             </template>
           </div>
           <template #overlay>
-            <NcMenu class="!rounded-lg nc-interface-card-context-menu" variant="default" @click="contextMenuVisible = false">
+            <NcMenu variant="small" @click="contextMenuVisible = false">
               <NcMenuItem v-if="canDuplicateRow" data-testid="nc-interface-calendar-menu-duplicate" @click="duplicateRecord">
                 <div v-e="['c:interface:calendar:record:duplicate']" class="flex items-center gap-2">
                   <GeneralIcon icon="duplicate" class="flex" />
@@ -452,7 +452,7 @@ useCalendarCommands()
         </NcDropdown>
       </div>
       <Transition>
-        <LazySmartsheetCalendarSideMenu
+        <SmartsheetCalendarSideMenu
           v-show="showSideMenu"
           :visible="showSideMenu"
           @expand-record="expandRecord"

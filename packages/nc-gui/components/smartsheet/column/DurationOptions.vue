@@ -26,15 +26,15 @@ vModel.value.meta = {
 </script>
 
 <template>
-  <a-form-item :label="$t('general.format')">
-    <a-select
+  <NcFormItem :label="$t('general.format')">
+    <NcSelectBase
       v-model:value="vModel.meta.duration"
       class="w-full"
       dropdown-class-name="nc-dropdown-duration-option nc-field-editor-menu"
     >
       <template #suffixIcon> <GeneralIcon icon="arrowDown" class="text-nc-content-gray-subtle" /> </template>
 
-      <a-select-option v-for="duration of durationOptionList" :key="duration.id" :value="duration.id">
+      <NcSelectOption v-for="duration of durationOptionList" :key="duration.id" :value="duration.id">
         <div class="flex gap-2 w-full items-center" :data-testid="duration.token">
           <span class="flex-1 truncate">{{ duration.example }}</span>
           <span class="flex-none text-nc-content-gray-muted">{{ duration.token }}</span>
@@ -45,7 +45,7 @@ vModel.value.meta = {
             class="flex-none text-nc-content-brand w-4 h-4"
           />
         </div>
-      </a-select-option>
-    </a-select>
-  </a-form-item>
+      </NcSelectOption>
+    </NcSelectBase>
+  </NcFormItem>
 </template>

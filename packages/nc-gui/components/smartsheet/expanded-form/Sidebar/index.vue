@@ -61,6 +61,9 @@ const commentFilter = useStorage<CommentFilter>('nc-expanded-form-comment-filter
 /** Defaults ON — the classic feed passed no filter before, so it always showed resolved. */
 const showResolvedComments = useStorage('nc-expanded-form-show-resolved', true)
 
+/** Counts filter picks, so picking the current filter again still ends an Ask AI lift in the feed. */
+const filterPickKey = ref(0)
+
 const showCommentFilters = computed(() => !props.activityInMainPane && !isSqlView.value)
 
 const showAudits = computed(() => !props.activityInMainPane && !isSqlView.value && isAuditEnabled.value)
@@ -99,6 +102,12 @@ const offersResolvedToggle = computed(
 
 const isCommentFeed = computed(() => tab.value === 'comments' || tab.value === 'activity')
 
+/**
+ * As in Airtable: only the sidebar's comments feed, not the mixed "Comments and revisions" feed. Never in the Discussion
+ * layout, whose timeline mixes in revisions, not even when its sidebar opens a field's comments.
+ */
+const showAskAi = computed(() => tab.value === 'comments' && !props.activityInMainPane)
+
 /** The bell follows the comments feed — except in Discussion mode, where the main pane is it. */
 const showNotificationBell = computed(() => isEeUI && !isSharedBase.value && (props.activityInMainPane || isCommentFeed.value))
 
@@ -109,6 +118,7 @@ function setFeed(value: SidebarFeed) {
 
 function setCommentFilter(filter: CommentFilter) {
   commentFilter.value = filter
+  filterPickKey.value++
   setFeed('comments')
   $e('c:row-expand:comment', { filter })
 }
@@ -289,6 +299,8 @@ watch(
         :comment-filter="tab === 'activity' ? 'all' : commentFilter"
         :show-resolved="showResolvedComments"
         :show-revisions="tab === 'activity'"
+        :filter-pick-key="filterPickKey"
+        :ask-ai="showAskAi"
         class="h-full"
       />
       <SmartsheetExpandedFormSidebarAudits v-else-if="tab === 'audits'" class="h-full" />

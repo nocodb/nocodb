@@ -37,6 +37,8 @@ export function useLTARListKeyNav(options: UseLTARListKeyNavOptions) {
 
   function onWindowKeydown(e: KeyboardEvent) {
     if (e.key === 'Escape') {
+      // The record form on top takes it, and may already be closed by now
+      if (expandedFormDlg.value || isEscapeHandledByModal(e)) return
       closeModal()
       return
     }

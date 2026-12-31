@@ -207,10 +207,14 @@ const mysql2 = {
     args.pt.arguments[0] = args.pt.arguments[1];
     args.pt.arguments[1] = temp;
   },
-  INT: async (args: MapFnArgs) => {
+  INT: async ({ fn, knex, pt }: MapFnArgs) => {
+    const source = (await fn(pt.arguments[0])).builder;
+    // SIGNED rounds, so truncate first. The DECIMAL step makes SIGNED clamp a
+    // value past BIGINT; a truncated DOUBLE that large is an error
     return {
-      builder: args.knex.raw(
-        `CAST(${(await args.fn(args.pt.arguments[0])).builder} as SIGNED)`,
+      builder: knex.raw(
+        `CAST(CAST(TRUNCATE(?, 0) AS DECIMAL(65, 0)) AS SIGNED)`,
+        [source],
       ),
     };
   },

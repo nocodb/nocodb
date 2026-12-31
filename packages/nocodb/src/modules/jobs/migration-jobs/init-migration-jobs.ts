@@ -35,6 +35,7 @@ import { AuthTokenHashBackfillMigration } from '~/modules/jobs/migration-jobs/nc
 import { AppMembersPassMigration } from '~/modules/jobs/migration-jobs/nc_job_023_app_members_pass';
 import { SelfLinkReverseRegularFieldMigration } from '~/modules/jobs/migration-jobs/nc_job_024_self_link_reverse_regular_field';
 import { BearerTokenPlaintextCleanupMigration } from '~/modules/jobs/migration-jobs/nc_job_025_bearer_token_plaintext_cleanup';
+import { DateFilterSubOpMigration } from '~/modules/jobs/migration-jobs/nc_job_026_date_filter_sub_op';
 import { isEE } from '~/utils';
 
 @Injectable()
@@ -165,6 +166,11 @@ export class InitMigrationJobs {
       job: MigrationJobTypes.BearerTokenPlaintextCleanup,
       service: this.bearerTokenPlaintextCleanupMigration,
     },
+    {
+      version: '26',
+      job: MigrationJobTypes.DateFilterSubOp,
+      service: this.dateFilterSubOpMigration,
+    },
   ];
 
   private readonly debugLog = debug('nc:migration-jobs:init');
@@ -197,6 +203,7 @@ export class InitMigrationJobs {
     private readonly appMembersPassMigration: AppMembersPassMigration,
     private readonly selfLinkReverseRegularFieldMigration: SelfLinkReverseRegularFieldMigration,
     private readonly bearerTokenPlaintextCleanupMigration: BearerTokenPlaintextCleanupMigration,
+    private readonly dateFilterSubOpMigration: DateFilterSubOpMigration,
   ) {}
 
   log = (...msgs: string[]) => {

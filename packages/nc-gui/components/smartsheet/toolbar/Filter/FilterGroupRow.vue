@@ -252,7 +252,7 @@ const onToggleFilterChange = (val: boolean | Event) => {
               @click.stop
               @change="onLogicalOpChange($event)"
             >
-              <a-select-option v-for="op in logicalOps" :key="op.value" :value="op.value">
+              <NcSelectOption v-for="op in logicalOps" :key="op.value" :value="op.value">
                 <div class="flex items-center w-full justify-between gap-2">
                   <div class="truncate flex-1 capitalize">{{ op.text }}</div>
                   <component
@@ -262,7 +262,7 @@ const onToggleFilterChange = (val: boolean | Event) => {
                     class="text-primary w-4 h-4"
                   />
                 </div>
-              </a-select-option>
+              </NcSelectOption>
             </NcSelect>
           </div>
         </template>
@@ -274,7 +274,7 @@ const onToggleFilterChange = (val: boolean | Event) => {
               type="text"
               size="small"
               :disabled="isLockedView"
-              class="nc-filter-item-remove-btn cursor-pointer"
+              class="nc-row-action nc-filter-item-remove-btn cursor-pointer"
               :class="{ 'pointer-events-none': isLoadingFilter }"
               @click.stop="onDelete()"
             >
@@ -292,7 +292,7 @@ const onToggleFilterChange = (val: boolean | Event) => {
               type="text"
               size="small"
               :disabled="isLockedView"
-              class="nc-filter-item-copy-btn cursor-pointer"
+              class="nc-row-action nc-filter-item-copy-btn cursor-pointer"
               :class="{ 'pointer-events-none': isLoadingFilter }"
               @click.stop="onCopy()"
             >
@@ -304,12 +304,12 @@ const onToggleFilterChange = (val: boolean | Event) => {
               v-e="['c:filter:reorder', { link: !!link, webHook: !!webHook, widget: !!widget }]"
               type="text"
               size="small"
-              class="nc-filter-item-reorder-btn nc-filter-group-row-drag-handler self-center"
+              class="nc-row-action nc-filter-item-reorder-btn nc-filter-group-row-drag-handler self-center"
               :class="{ 'pointer-events-none': isLoadingFilter }"
               :shadow="false"
               :disabled="!visibleFilterCount || visibleFilterCount <= 1"
             >
-              <GeneralIcon icon="drag" class="flex-none h-4 w-4" />
+              <GeneralIcon icon="drag" />
             </NcButton>
           </div>
         </template>
@@ -334,11 +334,19 @@ const onToggleFilterChange = (val: boolean | Event) => {
 }
 
 :deep(.ant-select-item-option) {
-  @apply "!min-w-full";
+  @apply !min-w-full;
 }
 
 :deep(.ant-select-selector) {
   @apply !min-h-8;
+}
+
+// One weight with the value box beside them, here and in the field editor
+.nc-filter-grid,
+.nc-filter-logical-op {
+  :deep(.ant-select-selection-item) {
+    font-weight: 400;
+  }
 }
 
 .nc-disabled-logical-op :deep(.ant-select-arrow) {
@@ -346,7 +354,11 @@ const onToggleFilterChange = (val: boolean | Event) => {
 }
 
 .nc-filter-wrapper {
-  @apply bg-nc-bg-default !rounded-lg border-1px border-[#E7E7E9];
+  @apply bg-nc-bg-default !rounded-lg border-[1px] border-nc-border-gray-medium;
+
+  &:has(:is(input, textarea):focus, .ant-select-focused) {
+    @apply border-nc-border-brand;
+  }
 
   & > *,
   .nc-filter-value-select {
@@ -360,13 +372,13 @@ const onToggleFilterChange = (val: boolean | Event) => {
   }
 
   & > :not(:last-child):not(:empty) {
-    border-right: 1px solid #eee !important;
+    border-right: 1px solid var(--nc-border-gray-medium) !important;
     border-bottom-right-radius: 0 !important;
     border-top-right-radius: 0 !important;
   }
 
   .nc-settings-dropdown {
-    border-left: 1px solid #eee !important;
+    border-left: 1px solid var(--nc-border-gray-medium) !important;
     border-radius: 0 !important;
   }
 
@@ -379,7 +391,7 @@ const onToggleFilterChange = (val: boolean | Event) => {
     @apply relative;
     &::after {
       content: '';
-      @apply absolute h-full w-1px bg-[#eee] -left-1px top-0;
+      @apply absolute h-full w-[1px] bg-nc-bg-gray-medium -left-[1px] top-0;
     }
   }
 
@@ -420,7 +432,7 @@ const onToggleFilterChange = (val: boolean | Event) => {
 .nc-filter-logical-op-level-3,
 .nc-filter-logical-op-level-5 {
   :deep(.nc-select.ant-select .ant-select-selector) {
-    @apply border-[#d9d9d9];
+    @apply border-nc-border-gray-medium;
   }
 }
 

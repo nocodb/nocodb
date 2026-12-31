@@ -205,6 +205,8 @@ const [useProvideLTARStore, useLTARStore] = useInjectionState(
 
     const { t } = useI18n()
 
+    const { showWarningModal } = useNcConfirmModal()
+
     const isPublic: Ref<boolean> = inject(IsPublicInj, ref(false))
 
     // Record-form field element hosting this cell — picker calls carry its
@@ -1047,10 +1049,13 @@ const [useProvideLTARStore, useLTARStore] = useInjectionState(
       onSuccess?: (row: Record<string, any>) => void,
       { limit }: { limit?: number } = {},
     ) => {
-      Modal.confirm({
+      showWarningModal({
         title: 'Do you want to delete the record?',
-        type: 'warning',
-        onOk: async () => {
+        okText: t('general.delete'),
+        okProps: { type: 'danger' },
+        showCancelBtn: true,
+        maskClosable: false,
+        okCallback: async () => {
           const id = getRelatedTableRowId(row)
           try {
             const res: { message?: string[] } | number = await $api.dbTableRow.delete(
@@ -1191,7 +1196,7 @@ const [useProvideLTARStore, useLTARStore] = useInjectionState(
         blueprintParentTableId: meta.value?.id,
         linkOnParentSave,
         breadcrumbs: [...breadcrumbs, meta.value?.title || ''],
-        newRecordSubmitBtnText: 'Save Record',
+        newRecordSubmitBtnText: 'Save record',
         newRecordHeader: `Edit ${relatedTableMeta.value?.title} Record`,
         createdRecord: (record: Record<string, any>) => {
           smartsheetRowStore?.replaceLtarBlueprint(column.value.title as string, blueprint, { ...record, _isBlueprint: true })

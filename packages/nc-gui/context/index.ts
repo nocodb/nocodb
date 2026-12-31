@@ -16,7 +16,7 @@ import type {
   InterfaceRecordSidebarApi,
   InterfaceUserFilterTabCountsApi,
 } from '../lib/interfaceData'
-import type { LinkRecordDropdownVariant, NcTooltipGroup, Row } from '../lib/types'
+import type { LinkRecordDropdownVariant, Row } from '../lib/types'
 import type { PageSidebarNode } from '#imports'
 
 export type ExtractInjectedRef<T> = T extends InjectionKey<Ref<infer U>> ? U : never
@@ -30,7 +30,6 @@ export const IntegrationPerUserStateInj: InjectionKey<{
   requiredMode: ComputedRef<IntegrationCredentialMode | null>
 } | null> = Symbol('integration-per-user-state')
 
-export const TooltipProviderInj: InjectionKey<NcTooltipGroup> = Symbol('tooltip-provider')
 export const IsPublicInj: InjectionKey<Ref<boolean>> = Symbol('is-public')
 export const IsInFilterInj: InjectionKey<Ref<boolean>> = Symbol('is-in-filter')
 export const RowInj: InjectionKey<Ref<Row>> = Symbol('row')
@@ -624,3 +623,31 @@ export const LookupAttachmentDownloadInj: InjectionKey<
 
 /** The expanded record can show its comments panel here (a field label may open it). */
 export const ExpandedFormCommentsAvailableInj: InjectionKey<Ref<boolean>> = Symbol('expanded-form-comments-available-injection')
+
+export {
+  TooltipProviderInj,
+  MenuInj,
+  IsDropdownMenuInj,
+  CollapseInj,
+  RadioGroupInj,
+  CheckboxGroupInj,
+  PopupContextInj,
+  DialogZIndexInj,
+  PopupContainerInj,
+  FormItemInj,
+  FormInj,
+  RowGutterInj,
+} from 'nc-ui/lib/context'
+export type {
+  NcMenuContext,
+  NcCollapseContext,
+  NcRadioGroupContext,
+  NcCheckboxGroupContext,
+  NcPopupContext,
+  NcFormItemContext,
+  NcFormField,
+  NcFormContext,
+  NcColProps,
+} from 'nc-ui/lib/context'
+/** Label of the open button on a notification row; unset hides the button. */
+export const NotificationActionLabelInj: InjectionKey<Ref<string | undefined>> = Symbol('notification-action-label-injection')

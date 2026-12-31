@@ -69,3 +69,8 @@ oracle-data-db.json
 # Local trace output (NC_TRACE=jsonl)
 perf-traces/
 profiles/
+
+# Mail preview: symlinks to packages/nc-mail-assets created by `pnpm mail*`
+src/services/mail/templates/static
+src/ee/services/mail/templates/static
+src/ee-cloud/mail/templates/transactional/static

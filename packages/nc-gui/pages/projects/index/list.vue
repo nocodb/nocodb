@@ -19,7 +19,7 @@ const openProject = async (base: BaseType) => {
 
 <template>
   <div>
-    <div class="grid grid-cols-3 gap-2 prose-md p-2 font-semibold">
+    <div class="grid grid-cols-3 gap-2 p-2 font-semibold">
       <div>{{ $t('general.title') }}</div>
       <div>{{ $t('labels.syncSchemaColUpdatedAt') }}</div>
       <div></div>
@@ -29,7 +29,7 @@ const openProject = async (base: BaseType) => {
 
     <template v-for="base of bases" :key="base.id">
       <div
-        class="cursor-pointer grid grid-cols-3 gap-2 prose-md hover:(bg-nc-bg-gray-dark/30) p-2 transition-colors ease-in duration-100"
+        class="cursor-pointer grid grid-cols-3 gap-2 hover:bg-nc-bg-gray-dark/30 p-2 transition-colors ease-in duration-100"
         @click="openProject(base)"
       >
         <div class="font-semibold capitalize">{{ base.title || 'Untitled' }}</div>

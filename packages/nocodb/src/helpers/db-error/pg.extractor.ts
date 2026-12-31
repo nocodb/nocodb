@@ -380,6 +380,13 @@ export class PgDBErrorExtractor implements IClientDbErrorExtractor {
         httpStatus = 409;
         break;
 
+      case '28P01': // invalid_password
+        // The driver's text names the login role, which can be a person's email.
+        message =
+          'The database rejected the connection login. Check the data source credentials.';
+        httpStatus = 503;
+        break;
+
       case 'EACCES': // SSRF protection blocked connection
         message = internalDbHostBlockedMessage();
         httpStatus = 403;

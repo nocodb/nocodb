@@ -168,6 +168,16 @@ const viewTheme = computed({
   },
 })
 
+const confirmSyncPause = useSharePasswordSyncWarning()
+
+const confirmPasswordChange = async (removing = false) => {
+  const view = activeView.value!
+  const metaInfo = getMetaByKey(view.base_id, view.fk_model_id)
+  const ok = await confirmSyncPause(view, { workspaceId: metaInfo!.fk_workspace_id!, baseId: metaInfo!.base_id! }, removing)
+  // The dialog outlives navigation: never apply the answer to another view.
+  return ok && activeView.value?.id === view.id
+}
+
 const togglePasswordProtected = async () => {
   if (!activeView.value) return
   if (isUpdating.value.password) return
@@ -181,6 +191,7 @@ const togglePasswordProtected = async () => {
       // state on confirmed success so a backend failure doesn't leave the UI
       // claiming the password was removed when the hash is still stored.
       const prevPassword = (activeView.value as any).password
+      if (prevPassword && !(await confirmPasswordChange(true))) return
       const ok = await updateSharedView({ password: null })
       if (!ok) {
         // Restore so the toggle/text reflect the still-stored password.
@@ -209,6 +220,7 @@ const saveNewPassword = async (newValue: string): Promise<boolean> => {
 
   isUpdating.value.password = true
   try {
+    if (!(await confirmPasswordChange())) return false
     const ok = await updateSharedView({ password: trimmed })
     if (!ok) return false
     // Backend echoes the sentinel back on the next read; reflect that locally
@@ -624,7 +636,7 @@ const copyCustomUrl = async (custUrl = '') => {
             <div class="flex text-nc-content-gray-extreme">
               {{ $t('activity.restrictAccessWithPassword') }}
             </div>
-            <a-switch
+            <NcSwitch
               v-e="['c:share:view:password:toggle']"
               :checked="passwordProtected"
               :loading="isUpdating.password"
@@ -639,7 +651,7 @@ const copyCustomUrl = async (custUrl = '') => {
             <div v-if="passwordProtected" class="flex flex-col gap-2 mt-2">
               <!-- Legacy plaintext password (pre-bcrypt migration) — show as-is so the owner can still read it -->
               <div v-if="isLegacyPlaintextPassword" class="flex items-center gap-2">
-                <a-input-password
+                <NcInputPassword
                   :value="activeView?.password"
                   class="!rounded-lg !py-1 !bg-nc-bg-default flex-1"
                   data-testid="nc-share-view-password-legacy"
@@ -682,7 +694,7 @@ const copyCustomUrl = async (custUrl = '') => {
               <!-- First-time entry: inline input + explicit Save button -->
               <div v-else class="flex flex-col gap-1.5">
                 <div class="flex items-center gap-2">
-                  <a-input-password
+                  <NcInputPassword
                     v-model:value="newPasswordDraft"
                     :placeholder="$t('placeholder.password.enter')"
                     class="!rounded-lg !py-1 !bg-nc-bg-default flex-1"
@@ -735,10 +747,10 @@ const copyCustomUrl = async (custUrl = '') => {
               <div>{{ $t('activity.allowDownload') }}</div>
               <NcTooltip class="flex items-center">
                 <template #title>{{ $t('msg.info.allowDownloadDescription') }}</template>
-                <GeneralIcon icon="info" class="flex-none text-gray-400 cursor-pointer" />
+                <GeneralIcon icon="info" class="flex-none text-nc-content-gray-disabled cursor-pointer" />
               </NcTooltip>
             </div>
-            <a-switch
+            <NcSwitch
               v-model:checked="allowCSVDownload"
               v-e="['c:share:view:allow-csv-download:toggle']"
               :loading="isUpdating.download"
@@ -766,10 +778,10 @@ const copyCustomUrl = async (custUrl = '') => {
                   />
                   <NcTooltip class="flex items-center">
                     <template #title>{{ $t('tooltip.allowSyncDescription') }}</template>
-                    <GeneralIcon icon="info" class="flex-none text-gray-400 cursor-pointer" />
+                    <GeneralIcon icon="info" class="flex-none text-nc-content-gray-disabled cursor-pointer" />
                   </NcTooltip>
                 </div>
-                <a-switch
+                <NcSwitch
                   v-e="['c:share:view:allow-sync:toggle']"
                   :checked="allowSync"
                   :loading="isUpdating.allowSync"
@@ -778,8 +790,8 @@ const copyCustomUrl = async (custUrl = '') => {
                   size="small"
                   :disabled="isReadOnly"
                   @click="
-                    (value) => {
-                      if (value && click(PlanFeatureTypes.FEATURE_TABLE_SYNC)) return
+                    () => {
+                      if (!allowSync && click(PlanFeatureTypes.FEATURE_TABLE_SYNC)) return
 
                       toggleAllowSync()
                     }
@@ -795,7 +807,7 @@ const copyCustomUrl = async (custUrl = '') => {
             <div class="flex text-nc-content-gray-extreme">
               {{ $t('activity.setALanguage') }}
             </div>
-            <a-switch
+            <NcSwitch
               v-e="['c:share:view:language:toggle']"
               :checked="languageSet"
               :loading="isUpdating.language"
@@ -827,16 +839,16 @@ const copyCustomUrl = async (custUrl = '') => {
               </div>
               <NcTooltip class="flex items-center">
                 <template #title> {{ $t('tooltip.surveyFormInfo') }}</template>
-                <GeneralIcon icon="info" class="flex-none text-gray-400 cursor-pointer"></GeneralIcon>
+                <GeneralIcon icon="info" class="flex-none text-nc-content-gray-disabled cursor-pointer"></GeneralIcon>
               </NcTooltip>
             </div>
-            <a-switch
+            <NcSwitch
               v-model:checked="surveyMode"
               v-e="['c:share:view:surver-mode:toggle']"
               data-testid="nc-modal-share-view__surveyMode"
               size="small"
             >
-            </a-switch>
+            </NcSwitch>
           </div>
         </div>
 
@@ -846,10 +858,10 @@ const copyCustomUrl = async (custUrl = '') => {
               <div>{{ $t('labels.defaultTheme') }}</div>
               <NcTooltip class="flex items-center">
                 <template #title>{{ $t('msg.info.sharedFormDefaultTheme') }}</template>
-                <GeneralIcon icon="info" class="flex-none text-gray-400 cursor-pointer"></GeneralIcon>
+                <GeneralIcon icon="info" class="flex-none text-nc-content-gray-disabled cursor-pointer"></GeneralIcon>
               </NcTooltip>
             </div>
-            <a-switch
+            <NcSwitch
               v-e="['c:share:view:theme:toggle']"
               :checked="themeSet"
               :loading="isUpdating.language"
@@ -885,30 +897,30 @@ const copyCustomUrl = async (custUrl = '') => {
                     {{ $t('tooltip.preFillFormInfo') }}
                   </div>
                 </template>
-                <GeneralIcon icon="info" class="flex-none text-gray-400 cursor-pointer"></GeneralIcon>
+                <GeneralIcon icon="info" class="flex-none text-nc-content-gray-disabled cursor-pointer"></GeneralIcon>
               </NcTooltip>
             </div>
-            <a-switch
+            <NcSwitch
               v-e="['c:share:view:surver-mode:toggle']"
               :checked="formPreFill.preFillEnabled"
               data-testid="nc-modal-share-view__preFill"
               size="small"
               @update:checked="handleChangeFormPreFill({ preFillEnabled: $event as boolean })"
             >
-            </a-switch>
+            </NcSwitch>
           </div>
 
-          <a-radio-group
+          <NcRadioGroup
             v-if="formPreFill.preFillEnabled"
             :value="formPreFill.preFilledMode"
             class="nc-modal-share-view-preFillMode"
             data-testid="nc-modal-share-view__preFillMode"
             @update:value="handleChangeFormPreFill({ preFilledMode: $event })"
           >
-            <a-radio v-for="mode of Object.values(PreFilledMode)" :key="mode" :value="mode">
+            <NcRadio v-for="mode of Object.values(PreFilledMode)" :key="mode" :value="mode">
               <div class="flex-1">{{ $t(`activity.preFilledFields.${mode}`) }}</div>
-            </a-radio>
-          </a-radio-group>
+            </NcRadio>
+          </NcRadioGroup>
         </div>
       </div>
 

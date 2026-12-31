@@ -28,7 +28,7 @@ const showIconOnly = computed(() => props.iconOnlyMobile && isMobileMode.value)
 
 <template>
   <template v-if="isEnabled && target">
-    <NcTooltip :disabled="!showIconOnly" placement="bottom">
+    <NcTooltip :disabled="!showIconOnly" placement="bottom" :class="{ flex: showIconOnly }">
       <template #title>{{ $t('labels.reportAbuse') }}</template>
       <a
         v-e="['c:share:abuse-report:open', { type: target.resourceType }]"

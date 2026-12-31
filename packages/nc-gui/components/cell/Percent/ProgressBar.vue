@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import tinycolor from 'tinycolor2'
 import type { ProgressBarShape } from 'nocodb-sdk'
 
 interface Props {
@@ -28,6 +29,10 @@ const circleCenter = computed(() => props.circleSize / 2)
 const circleCircumference = computed(() => 2 * Math.PI * circleRadius.value)
 
 const circleDashOffset = computed(() => circleCircumference.value * (1 - cPercentage.value / 100))
+
+const filledTextColor = computed(() =>
+  props.color ? tinycolor.mostReadable(props.color, ['#ffffff', '#1f293a']).toHexString() : null,
+)
 
 const slots = useSlots()
 
@@ -82,12 +87,16 @@ const slotHasChildren = (name?: string) => {
             />
           </svg>
         </span>
-        <div class="text-captionSm text-nc-content-gray-muted">
+        <div class="nc-percent-progress-text text-captionSm text-nc-content-gray-muted">
           {{ `${formatPercentage(percentage, precision)}` }}
         </div>
       </template>
       <template v-else>
-        <div class="relative flex-1 flex rounded-full overflow-hidden self-center" :class="isShowNumber ? 'h-full' : 'h-[6px]'">
+        <div
+          class="relative flex-1 flex rounded-full overflow-hidden self-center"
+          :class="isShowNumber ? 'h-full' : 'h-[6px]'"
+          :style="{ '--nc-percent-filled': `${cPercentage}%` }"
+        >
           <div
             class="bg-nc-brand-500"
             style="align-self: stretch"
@@ -99,19 +108,25 @@ const slotHasChildren = (name?: string) => {
             :style="{ width: `${100 - cPercentage}%` }"
           ></div>
           <template v-if="isShowNumber">
-            <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
-              <span class="text-captionSm leading-none" style="mix-blend-mode: difference; color: #ffffff">
+            <div class="nc-percent-number absolute inset-0 flex items-center justify-center pointer-events-none">
+              <span class="nc-percent-progress-text text-captionSm leading-none text-nc-content-gray">
                 {{ `${formatPercentage(percentage, precision)}` }}
               </span>
             </div>
-            <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
-              <span class="text-captionSm leading-none" style="mix-blend-mode: overlay; color: #ffffff">
+            <div
+              class="nc-percent-number nc-percent-number-filled absolute inset-0 flex items-center justify-center pointer-events-none"
+              aria-hidden="true"
+            >
+              <span
+                class="nc-percent-progress-text text-captionSm leading-none text-nc-content-inverted-primary"
+                :style="filledTextColor ? { color: filledTextColor } : undefined"
+              >
                 {{ `${formatPercentage(percentage, precision)}` }}
               </span>
             </div>
           </template>
         </div>
-        <div v-if="!isShowNumber" class="text-captionSm text-nc-content-gray-muted">
+        <div v-if="!isShowNumber" class="nc-percent-progress-text text-captionSm text-nc-content-gray-muted">
           {{ `${formatPercentage(percentage, precision)}` }}
         </div>
       </template>
@@ -120,6 +135,27 @@ const slotHasChildren = (name?: string) => {
 </template>
 
 <style lang="scss" scoped>
+.nc-percent-progress-text {
+  font-weight: var(--nc-cell-font-weight, 400);
+}
+
+// The number is drawn twice, each copy cut where the fill ends, so it stays readable on both sides.
+.nc-percent-number {
+  clip-path: inset(0 0 0 var(--nc-percent-filled));
+
+  &.nc-percent-number-filled {
+    clip-path: inset(0 calc(100% - var(--nc-percent-filled)) 0 0);
+  }
+}
+
+.rtl .nc-percent-number {
+  clip-path: inset(0 var(--nc-percent-filled) 0 0);
+
+  &.nc-percent-number-filled {
+    clip-path: inset(0 0 0 calc(100% - var(--nc-percent-filled)));
+  }
+}
+
 .progress-container:not(:focus-within):not(:hover) > div.progress-bar-input:not(:focus-within):not(:hover) {
   position: absolute;
   top: 0px;

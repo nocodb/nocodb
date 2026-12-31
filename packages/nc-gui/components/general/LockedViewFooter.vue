@@ -85,7 +85,7 @@ const handleUnlockView = () => {
       v-if="view?.lock_type === ViewLockType.Locked && isUIAllowed('fieldAdd') && showUnlockButton"
       type="text"
       size="xs"
-      class="!text-nc-content-brand !hover:bg-nc-bg-gray-medium"
+      class="!text-nc-content-brand hover:!bg-nc-bg-gray-medium"
       @click="handleUnlockView"
     >
       <div class="flex items-center gap-1">

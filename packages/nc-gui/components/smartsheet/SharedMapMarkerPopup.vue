@@ -34,7 +34,7 @@ useProvideSmartsheetRowStore(currentRow)
 
 <template>
   <LazySmartsheetRow :row="currentRow">
-    <a-card
+    <NcCard
       hoverable
       class="!rounded-lg h-full overflow-hidden break-all max-w-[450px]"
       :data-testid="`nc-shared-map-marker-popup-card-${currentRow.row.id}`"
@@ -70,6 +70,6 @@ useProvideSmartsheetRowStore(currentRow)
           </div>
         </div>
       </div>
-    </a-card>
+    </NcCard>
   </LazySmartsheetRow>
 </template>

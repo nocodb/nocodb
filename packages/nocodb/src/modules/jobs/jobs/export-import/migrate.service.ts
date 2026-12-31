@@ -4,16 +4,21 @@ import { Injectable, Logger } from '@nestjs/common';
 import axios from 'axios';
 import {
   OperationSource,
+  parseProp,
   PermissionGrantedType,
   PermissionKey,
   ProjectRoles,
   ViewLockType,
+  ViewTypes,
 } from 'nocodb-sdk';
+import type { FileTransfer } from '~/helpers/exportImportHelpers';
 import type { NcContext, NcRequest } from '~/interface/config';
 import type { Base, Model, Source } from '~/models';
 import { ModelRoleVisibility, Permission } from '~/models';
 import { getFilteredAgents } from '~/utils/ssrf';
 import { NcError } from '~/helpers/ncError';
+import { signAttachmentsForTransfer } from '~/helpers/exportImportHelpers';
+import { MigrationFileUploader } from '~/helpers/migrationFileUpload';
 import { assertNotLaneInstance } from '~/helpers/environmentGuards';
 import { ExportService } from '~/modules/jobs/jobs/export-import/export.service';
 
@@ -52,6 +57,10 @@ const visibilityPermissions: string[] = [
   PermissionKey.DASHBOARD_VISIBILITY,
 ];
 
+const KEEP_ALIVE_MS = 20_000;
+// Nothing sent and no file finished for this long: the export is stuck.
+const STALLED_MS = 60 * 60_000;
+
 @Injectable()
 export class MigrateService {
   private readonly debugLog = debug('nc:jobs:export');
@@ -86,7 +95,11 @@ export class MigrateService {
    */
   protected async collectMigrationExtras(
     _context: NcContext,
-    _param: { models: Model[]; idMap: Map<string, string> },
+    _param: {
+      models: Model[];
+      idMap: Map<string, string>;
+      fileTransfer?: FileTransfer;
+    },
   ): Promise<{
     messages: { type: string; data: any }[];
     warnings: string[];
@@ -108,8 +121,8 @@ export class MigrateService {
       full: boolean;
       excludeViews: boolean;
       hidden: SharedBaseHidden;
-      // set when files travel as signed URLs for the destination to re-host
-      ncSiteUrl?: string;
+      // set when files travel too
+      fileTransfer?: FileTransfer;
     },
   ): Promise<TemplateMetaPackage | null> {
     return null;
@@ -118,9 +131,46 @@ export class MigrateService {
   // Files in documents and interface pages as signed URLs; CE has neither.
   protected async signFilesForTransfer(
     _context: NcContext,
-    param: { documents: any[]; interfaces: any[]; ncSiteUrl: string },
-  ): Promise<{ documents: any[]; interfaces: any[] }> {
+    param: {
+      documents: any[];
+      interfaces: any[];
+      workflows: any[];
+      fileTransfer: FileTransfer;
+    },
+  ): Promise<{ documents: any[]; interfaces: any[]; workflows: any[] }> {
     return param;
+  }
+
+  // Form banners/logos and comment files in the schema, as signed URLs. A file
+  // the base doesn't hold is left out.
+  private async signSchemaFiles(
+    context: NcContext,
+    serializedModels: any[],
+    fileTransfer: FileTransfer,
+  ) {
+    for (const { views, comments } of serializedModels) {
+      for (const { type, view } of views ?? []) {
+        if (type !== ViewTypes.FORM || !view) continue;
+        for (const key of ['banner_image_url', 'logo_url']) {
+          const image = parseProp(view[key]);
+          if (!view[key] || !image || typeof image !== 'object') continue;
+          const [signed] = await signAttachmentsForTransfer(
+            context,
+            [image],
+            fileTransfer,
+          );
+          view[key] = signed ?? null;
+        }
+      }
+      for (const comment of comments ?? []) {
+        if (!comment.attachments) continue;
+        comment.attachments = await signAttachmentsForTransfer(
+          context,
+          comment.attachments,
+          fileTransfer,
+        );
+      }
+    }
   }
 
   /**
@@ -215,7 +265,8 @@ export class MigrateService {
     excludeScripts = false,
     includeInterfaces = false,
     includeMigrationExtras = false,
-    rehostAttachments = false,
+    fileTransfer,
+    keepAlive = false,
     excludeSensitive = false,
     ncSiteUrl,
     options,
@@ -239,8 +290,11 @@ export class MigrateService {
     includeInterfaces?: boolean;
     // include `collectMigrationExtras` output (EE: RLS policies with subject emails)
     includeMigrationExtras?: boolean;
-    // emit absolute signed attachment URLs so a cross-domain destination can re-host
-    rehostAttachments?: boolean;
+    // how files reach the destination; unset leaves stored values as they are
+    fileTransfer?: FileTransfer;
+    // write a blank line while nothing else is sent, so a proxy between the
+    // instances doesn't drop the connection during slow file copies
+    keepAlive?: boolean;
     // strip data that doesn't belong in a cross-domain template / would leak the
     // source instance's config: webhooks, comments, permissions, user-email cells.
     // See writeBaseToStream for the rationale per item.
@@ -270,8 +324,30 @@ export class MigrateService {
         stream.push(null);
         return;
       }
+      lastPush = lastProgress = Date.now();
       stream.push(JSON.stringify(data));
     };
+
+    let lastPush = Date.now();
+    let lastProgress = lastPush;
+    const trackedTransfer: FileTransfer | undefined = fileTransfer && {
+      prepare: async (attachment) => {
+        try {
+          return await fileTransfer.prepare(attachment);
+        } finally {
+          lastProgress = Date.now();
+        }
+      },
+      warnings: () => fileTransfer.warnings?.() ?? [],
+    };
+    const heartbeat = keepAlive
+      ? setInterval(() => {
+          if (stream.destroyed) return;
+          const now = Date.now();
+          if (now - lastProgress >= STALLED_MS) stream.destroy();
+          else if (now - lastPush >= KEEP_ALIVE_MS) stream.push('\n');
+        }, KEEP_ALIVE_MS)
+      : undefined;
 
     // Resolves once the reader has room again; rejects after it went away.
     const waitForReader = async () => {
@@ -297,7 +373,7 @@ export class MigrateService {
       excludeScripts,
       includeInterfaces,
       includeMigrationExtras,
-      rehostAttachments,
+      fileTransfer: trackedTransfer,
       excludeSensitive,
       ncSiteUrl,
       options,
@@ -323,7 +399,10 @@ export class MigrateService {
         });
         pushStream(null);
       })
-      .finally(() => onSettled?.());
+      .finally(() => {
+        clearInterval(heartbeat);
+        onSettled?.();
+      });
 
     return stream;
   }
@@ -339,7 +418,7 @@ export class MigrateService {
     excludeScripts,
     includeInterfaces,
     includeMigrationExtras,
-    rehostAttachments,
+    fileTransfer,
     excludeSensitive,
     ncSiteUrl,
     options,
@@ -356,7 +435,7 @@ export class MigrateService {
     excludeScripts: boolean;
     includeInterfaces: boolean;
     includeMigrationExtras: boolean;
-    rehostAttachments?: boolean;
+    fileTransfer?: FileTransfer;
     excludeSensitive?: boolean;
     ncSiteUrl?: string;
     options?: SerializeBaseStreamOptions;
@@ -386,7 +465,7 @@ export class MigrateService {
           full: includeExtras,
           excludeViews: !!options?.excludeViews,
           hidden,
-          ncSiteUrl: rehostAttachments ? ncSiteUrl : undefined,
+          fileTransfer,
         })
       : null;
 
@@ -407,7 +486,7 @@ export class MigrateService {
           models: models.filter((m) => templateMeta.fieldIdsByModel[m.id]),
           fieldIdsByModel: templateMeta.fieldIdsByModel,
           ncSiteUrl,
-          rehostAttachments,
+          fileTransfer,
           excludeSensitive,
           pushStream,
           waitForReader,
@@ -452,12 +531,17 @@ export class MigrateService {
         excludeHooks: excludeSensitive,
         excludeComments: excludeSensitive,
         excludePermissions: excludeSensitive,
+        includeCommentAttachments: !!fileTransfer,
       });
 
     await waitForReader();
 
     if (!exportedModels) {
       NcError.get(context).baseError('Export failed for source ' + source.id);
+    }
+
+    if (fileTransfer) {
+      await this.signSchemaFiles(context, exportedModels, fileTransfer);
     }
 
     const exportedUsers = includeUsers
@@ -476,7 +560,7 @@ export class MigrateService {
           )
         : [];
 
-    const exportedWorkflows = includeAutomations
+    let exportedWorkflows: any[] = includeAutomations
       ? await this.safeSerialize(
           'workflows',
           () =>
@@ -545,13 +629,17 @@ export class MigrateService {
         )
       : [];
 
-    if (rehostAttachments && ncSiteUrl) {
-      ({ documents: exportedDocuments, interfaces: exportedInterfaces } =
-        await this.signFilesForTransfer(context, {
-          documents: exportedDocuments,
-          interfaces: exportedInterfaces,
-          ncSiteUrl,
-        }));
+    if (fileTransfer) {
+      ({
+        documents: exportedDocuments,
+        interfaces: exportedInterfaces,
+        workflows: exportedWorkflows,
+      } = await this.signFilesForTransfer(context, {
+        documents: exportedDocuments,
+        interfaces: exportedInterfaces,
+        workflows: exportedWorkflows,
+        fileTransfer,
+      }));
     }
 
     // After the dashboards: their aliases join the id map there.
@@ -576,6 +664,7 @@ export class MigrateService {
       ? await this.collectMigrationExtras(context, {
           models,
           idMap: exportModelMap,
+          fileTransfer,
         })
       : { messages: [], warnings: [] };
 
@@ -675,11 +764,17 @@ export class MigrateService {
         models,
         fieldIdsByModel,
         ncSiteUrl,
-        rehostAttachments,
+        fileTransfer,
         excludeSensitive,
+        includeSystemFields: includeMigrationExtras,
         pushStream,
         waitForReader,
       });
+    }
+
+    const fileWarnings = fileTransfer?.warnings?.() ?? [];
+    if (fileWarnings.length) {
+      pushStream({ type: 'warnings', data: fileWarnings });
     }
 
     pushStream(null);
@@ -697,8 +792,9 @@ export class MigrateService {
       models,
       fieldIdsByModel,
       ncSiteUrl,
-      rehostAttachments,
+      fileTransfer,
       excludeSensitive,
+      includeSystemFields,
       pushStream,
       waitForReader,
     }: {
@@ -706,8 +802,10 @@ export class MigrateService {
       models: Model[];
       fieldIdsByModel?: Record<string, string[]>;
       ncSiteUrl?: string;
-      rehostAttachments?: boolean;
+      fileTransfer?: FileTransfer;
       excludeSensitive?: boolean;
+      // rows keep who created and last changed them, and when
+      includeSystemFields?: boolean;
       pushStream: (data: any) => void;
       waitForReader: () => Promise<void>;
     },
@@ -741,10 +839,12 @@ export class MigrateService {
             : undefined,
           // cross-domain export: emit absolute signed attachment URLs
           ncSiteUrl,
-          signAttachmentUrls: rehostAttachments,
+          fileTransfer,
           // template hygiene: keep collaborator emails out of User /
           // CreatedBy / LastModifiedBy cell values
           excludeUsers: excludeSensitive,
+          includeSystemTimestamps: includeSystemFields,
+          includeSystemUsers: includeSystemFields,
           waitForReader,
         })
         .catch((e) => {
@@ -835,6 +935,8 @@ export class MigrateService {
       NcError.get(context).sourceNotFound('Source not found!');
     }
 
+    const targetUrl = `${instanceUrl}/api/v2/meta/duplicate/remote/${secret}`;
+
     const stream = this.serializeBaseToStream({
       context,
       base,
@@ -843,9 +945,10 @@ export class MigrateService {
       includeAutomations: true,
       includeInterfaces: true,
       includeMigrationExtras: true,
+      fileTransfer: new MigrationFileUploader(`${targetUrl}/files`),
+      keepAlive: true,
+      ncSiteUrl: req.ncSiteUrl,
     });
-
-    const targetUrl = `${instanceUrl}/api/v2/meta/duplicate/remote/${secret}`;
 
     const axiosRes = await axios({
       method: 'post',
@@ -859,8 +962,24 @@ export class MigrateService {
       }),
       data: stream,
       maxBodyLength: Infinity,
-    }).catch((e) => e);
+      // Following redirects keeps a copy of the whole body in memory, and never
+      // slows down for the target.
+      maxRedirects: 0,
+    }).catch((e) => {
+      stream.destroy();
+      const status = e?.response?.status;
+      if (status >= 300 && status < 400) {
+        NcError.get(context).badRequest(
+          'That link points to an address that redirects somewhere else. Open the other NocoDB at its final address, usually https, and copy the link again.',
+        );
+      }
+      if (e?.response) return e.response;
+      this.logger.error(e?.message, e?.stack);
+      NcError.get(context).badRequest(
+        'The connection to the other NocoDB failed. Check the import there before trying again.',
+      );
+    });
 
-    return axiosRes?.response?.data || axiosRes?.data;
+    return axiosRes?.data;
   }
 }

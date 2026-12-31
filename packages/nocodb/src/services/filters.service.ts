@@ -4,7 +4,6 @@ import {
   AppEvents,
   comparisonOpList,
   EventType,
-  extractRolesObj,
   MetaEventType,
 } from 'nocodb-sdk';
 import type { FilterReqType, FilterType, UITypes, UserType } from 'nocodb-sdk';
@@ -21,13 +20,18 @@ import { isReplay } from '~/helpers/replayScope';
 import { isTableVisible } from '~/helpers/tableHelpers';
 import { assertViewConfigEditable } from '~/helpers/viewLockHelpers';
 import { assertDateFiltersReadable } from '~/helpers/filterVerify';
-import { withFilterOwner } from '~/helpers/filterOwnerHelpers';
+import {
+  FILTER_OWNER_KEYS,
+  withFilterOwner,
+} from '~/helpers/filterOwnerHelpers';
 import NocoSocket from '~/socket/NocoSocket';
 import { Column, Filter, Hook, View } from '~/models';
 import Noco from '~/Noco';
 import { MetaTable } from '~/utils/globals';
-import rolePermissions from '~/utils/acl';
-import { roleAllowsPermission } from '~/helpers/roleAllowsPermission';
+import {
+  assertBasePermission,
+  userHasBasePermission,
+} from '~/helpers/basePermission';
 import { TraceCommand } from '~/decorators/trace-command.decorator';
 import { OperationName } from '~/command-registry/op-names';
 
@@ -110,6 +114,8 @@ export class FiltersService {
     if (!filter) {
       NcError.get(context).filterNotFound(param.filterId);
     }
+
+    this.assertFilterOwnerEditable(context, filter, param.req);
 
     const parentData = await filter.extractRelatedParentMetas();
 
@@ -325,6 +331,8 @@ export class FiltersService {
       NcError.get(context).filterNotFound(param.filterId);
     }
 
+    this.assertFilterOwnerEditable(context, filter, param.req);
+
     // a partial update is checked as the filter it leaves behind
     await assertDateFiltersReadable(context, [
       {
@@ -436,7 +444,14 @@ export class FiltersService {
           event: EventType.META_EVENT,
           payload: {
             action: 'filter_update',
-            payload: { ...filter, ...param.filter },
+            payload: {
+              ...filter,
+              ...param.filter,
+              // The body cannot move a filter, and its owner decides who hears.
+              ...Object.fromEntries(
+                FILTER_OWNER_KEYS.map((k) => [k, filter[k]]),
+              ),
+            },
           },
         },
         context.socket_id,
@@ -595,20 +610,52 @@ export class FiltersService {
     return filter;
   }
 
-  // Viewers read a view's filters, as `filterList` lets them. Filters of a
-  // webhook, policy, button or link field stay with roles that may edit them.
+  /**
+   * The permission that creates a filter of this owner, which the generic
+   * filter routes also require to read, change or delete it. Editors hold
+   * `filterUpdate` / `filterDelete` for view filters; that must not reach a
+   * webhook's or a link field's filters. View and row-colour filters (view
+   * lock), widget filters (dashboard guard) and RLS-policy filters (owner-only)
+   * have their own checks and return undefined.
+   */
+  protected filterOwnerPermission(filter: Filter): string | undefined {
+    if (filter.fk_view_id || filter.fk_row_color_condition_id) return undefined;
+    if (filter.fk_widget_id || filter.fk_rls_policy_id) return undefined;
+    if (filter.fk_hook_id) return 'hookFilterCreate';
+    if (filter.fk_link_col_id) return 'linkFilterCreate';
+    if (filter.fk_button_col_id) return 'buttonFilterCreate';
+    // No owner we know of: fail closed to the roles that manage the schema.
+    return 'columnUpdate';
+  }
+
+  // A shared-base visitor never edits a non-view filter: legacy editor share
+  // links would otherwise act as an Editor here.
+  protected assertFilterOwnerEditable(
+    context: NcContext,
+    filter: Filter | undefined,
+    req?: Pick<NcRequest, 'user'>,
+  ) {
+    if (!filter) return;
+    const permission = this.filterOwnerPermission(filter);
+    if (permission) assertBasePermission(context, req, permission);
+  }
+
+  // Viewers read a view's filters, as `filterList` lets them. Other filters
+  // stay with the roles that may edit them.
   protected assertFilterReadable(
     context: NcContext,
     filter: Filter | undefined,
     req?: NcRequest,
   ) {
     if (!filter || filter.fk_view_id) return;
-    const roles = extractRolesObj(req?.user?.base_roles) ?? {};
-    const canEdit = Object.entries(roles).some(
-      ([role, has]) =>
-        has && roleAllowsPermission(rolePermissions[role], 'filterUpdate'),
-    );
-    if (!canEdit) NcError.get(context).genericNotFound('Filter', filter.id);
+    const ownerPermission = this.filterOwnerPermission(filter);
+    if (
+      (ownerPermission &&
+        (req?.user as { isPublicBase?: boolean } | undefined)?.isPublicBase) ||
+      !userHasBasePermission(req, ownerPermission ?? 'filterUpdate')
+    ) {
+      NcError.get(context).genericNotFound('Filter', filter.id);
+    }
   }
 
   async filterList(

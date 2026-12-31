@@ -1,6 +1,5 @@
 <script lang="ts" setup>
 import type { ComponentPublicInstance } from '@vue/runtime-core'
-import type { Form as AntForm, SelectProps } from 'ant-design-vue'
 import {
   type CalendarType,
   type ColumnType,
@@ -21,6 +20,7 @@ import {
   viewTypeToStringMap,
 } from 'nocodb-sdk'
 import { UITypes, ViewLockType, ViewTypes, isLinkInverseSide, isLinksOrLTAR } from 'nocodb-sdk'
+import type { NcSelectOptionType } from '~/utils/selectOptions'
 import { AiWizardTabsType } from '#imports'
 
 const props = withDefaults(defineProps<Props>(), {
@@ -114,7 +114,7 @@ type AiSuggestedViewType = SerializedAiViewType & {
 
 const { $e, $api } = useNuxtApp()
 
-const { isMobileMode } = useGlobal()
+const { isMobileMode, appInfo } = useGlobal()
 
 const { getMeta, getMetaByKey } = useMetas()
 
@@ -154,7 +154,7 @@ const inputEl = ref<ComponentPublicInstance>()
 
 const descriptionInputEl = ref<ComponentPublicInstance>()
 
-const formValidator = ref<typeof AntForm>()
+const formValidator = ref<any>()
 
 const vModel = useVModel(props, 'modelValue', emits)
 
@@ -193,7 +193,7 @@ const form = reactive<Form>({
   fk_view_section_id: props.viewSectionId,
 })
 
-const viewSelectFieldOptions = ref<SelectProps['options']>([])
+const viewSelectFieldOptions = ref<NcSelectOptionType[]>([])
 
 const viewNameRules = [
   // name is required
@@ -433,6 +433,11 @@ const onAiEnter = async () => {
     try {
       const data = await createViews(activeTabSelectedViews.value, baseId.value, props.sourceId)
 
+      // The store learns of AI-created views from the socket; without one, load them.
+      if (!isRealtimeEnabled(appInfo.value)) {
+        await viewStore.loadViews({ tableId: tableId.value, baseId: baseId.value, force: true })
+      }
+
       // AI create has no folder param — move the new views in afterwards
       if (props.viewSectionId && ncIsArray(data)) {
         await Promise.all(
@@ -453,7 +458,10 @@ const onAiEnter = async () => {
   }
 }
 
-async function onSubmit() {
+async function onSubmit(e?: Event) {
+  // Enter that confirms an input method's suggestion
+  if (isViewCreating.value || (e instanceof KeyboardEvent && (e.isComposing || e.keyCode === 229))) return
+
   if (aiMode.value) {
     return onAiEnter()
   }
@@ -512,7 +520,7 @@ async function onSubmit() {
       try {
         data = await viewStore.createView(tableId.value, createPayload)
       } catch (e) {
-        keepOpen = !!createdStackFieldId
+        keepOpen = true
         throw e
       }
 
@@ -1123,9 +1131,9 @@ watch(activeBaseId, () => {
   >
     <div class="py-5 flex flex-col gap-5" @dblclick.stop="fullAuto">
       <div class="px-5 flex w-full flex-row justify-between items-center">
-        <div class="flex font-bold text-base gap-x-3 items-center">
-          <GeneralIcon v-if="isAIViewCreateMode" icon="ncAutoAwesome" class="text-nc-content-purple-dark h-6 w-6" />
-          <GeneralViewIcon v-else :meta="{ type: form.type }" class="nc-view-icon !text-[24px] !leading-6 max-h-6 max-w-6" />
+        <div class="text-subHeading2 flex gap-x-2 items-center text-nc-content-gray-emphasis">
+          <GeneralIcon v-if="isAIViewCreateMode" icon="ncAutoAwesome" class="text-nc-content-purple-dark h-5 w-5" />
+          <GeneralViewIcon v-else :meta="{ type: form.type }" class="nc-view-icon !text-[20px] !leading-5 max-h-5 max-w-5" />
           <template v-if="form.type === ViewTypes.GRID">
             <template v-if="form.copy_from_id">
               {{ $t('labels.duplicateGridView') }}
@@ -1218,7 +1226,7 @@ watch(activeBaseId, () => {
           @click="aiMode ? disableAiMode() : toggleAiMode(true)"
         />
       </div>
-      <a-form
+      <NcForm
         v-if="isNecessaryColumnsPresent"
         ref="formValidator"
         :model="form"
@@ -1229,8 +1237,8 @@ watch(activeBaseId, () => {
         }"
       >
         <template v-if="!aiMode && kanbanStep === 'details'">
-          <a-form-item :rules="viewNameRules" name="title" class="relative">
-            <a-input
+          <NcFormItem :rules="viewNameRules" name="title" class="relative">
+            <NcInput
               ref="inputEl"
               v-model:value="form.title"
               :placeholder="$t('labels.viewName')"
@@ -1239,16 +1247,16 @@ watch(activeBaseId, () => {
               class="nc-view-input nc-input-sm nc-input-shadow"
               @keydown.enter="onSubmit"
             />
-          </a-form-item>
+          </NcFormItem>
 
           <!-- Personal radio is excluded from lockTypeOptions in CE
                (EE-only concept); Collaborative + Locked remain available
                in both CE and EE. -->
           <div class="flex flex-col gap-1.5 nc-create-view-lock-type">
-            <div class="text-[13px] font-medium text-nc-content-gray">{{ $t('labels.whoCanEdit') }}</div>
-            <a-radio-group
+            <div class="text-[13px] text-nc-content-gray-subtle">{{ $t('labels.whoCanEdit') }}</div>
+            <NcRadioGroup
               v-model:value="form.lock_type"
-              class="nc-create-view-lock-radio-group !flex !flex-nowrap items-center justify-between"
+              class="nc-create-view-lock-radio-group !flex flex-wrap gap-y-1.5 items-center justify-between"
             >
               <template v-for="option in lockTypeOptions" :key="option.value">
                 <!-- Personal is payment-gated: on unlicensed on-prem / non-Plus cloud,
@@ -1262,7 +1270,7 @@ watch(activeBaseId, () => {
                 >
                   <PaymentUpgradeBadgeProvider :feature="PlanFeatureTypes.FEATURE_PERSONAL_VIEWS">
                     <template #default="{ click }">
-                      <a-radio
+                      <NcRadio
                         :value="option.value"
                         :disabled="option.disabled"
                         :data-testid="`nc-create-view-lock-type-${option.value}`"
@@ -1291,7 +1299,7 @@ watch(activeBaseId, () => {
                             show-as-lock
                           />
                         </span>
-                      </a-radio>
+                      </NcRadio>
                     </template>
                   </PaymentUpgradeBadgeProvider>
                 </NcTooltip>
@@ -1300,7 +1308,7 @@ watch(activeBaseId, () => {
                   :disabled="!option.disabled || option.value !== ViewLockType.Locked"
                   :title="$t('tooltip.lockedViewDisabledOnProduction')"
                 >
-                  <a-radio
+                  <NcRadio
                     :value="option.value"
                     :disabled="option.disabled"
                     :data-testid="`nc-create-view-lock-type-${option.value}`"
@@ -1309,23 +1317,23 @@ watch(activeBaseId, () => {
                       <component :is="viewLockIcons[option.value].icon" class="w-3.5 h-3.5 flex-none" />
                       {{ $t(viewLockIcons[option.value].title) }}
                     </span>
-                  </a-radio>
+                  </NcRadio>
                 </NcTooltip>
               </template>
-            </a-radio-group>
+            </NcRadioGroup>
             <div class="text-[12px] text-nc-content-gray-subtle2 leading-[16px]">
               {{ $t(viewLockIcons[form.lock_type].subtitle) }}
             </div>
           </div>
 
           <div v-if="isKanbanStepped && kanbanStackSummary" class="flex flex-col gap-1.5 nc-view-create-kanban-stack">
-            <div class="text-[13px] font-medium text-nc-content-gray">{{ $t('general.groupingField') }}</div>
+            <div class="text-[13px] text-nc-content-gray-subtle">{{ $t('general.groupingField') }}</div>
             <div class="flex items-center gap-2 pl-3 pr-1 py-1 rounded-lg border-1 border-nc-border-gray-medium">
               <SmartsheetHeaderIcon
                 v-if="kanbanStackSummary.column"
                 :column="kanbanStackSummary.column"
-                class="!ml-0 flex-none"
-                color="text-nc-content-gray-subtle"
+                class="!mx-0 !w-3.5 !h-3.5 flex-none"
+                color="text-nc-content-gray-muted"
               />
               <NcTooltip class="truncate text-sm text-nc-content-gray" show-on-truncate-only>
                 <template #title>{{ kanbanStackSummary.label }}</template>
@@ -1349,7 +1357,7 @@ watch(activeBaseId, () => {
             </div>
           </div>
 
-          <a-form-item
+          <NcFormItem
             v-if="form.type === ViewTypes.GALLERY && !form.copy_from_id"
             :label="`${$t('labels.coverImageField')}`"
             name="fk_cover_image_col_id"
@@ -1364,12 +1372,12 @@ watch(activeBaseId, () => {
               :placeholder="$t('placeholder.selectCoverImageField')"
               class="nc-select-shadow w-full nc-gallery-cover-image-field-select"
             >
-              <a-select-option v-for="option of viewSelectFieldOptions" :key="option.value" :value="option.value">
+              <NcSelectOption v-for="option of viewSelectFieldOptions" :key="option.value" :value="option.value">
                 <div class="w-full flex gap-2 items-center justify-between" :title="option.label">
-                  <div class="flex-1 flex items-center gap-1 max-w-[calc(100%_-_24px)]">
-                    <SmartsheetHeaderIcon v-if="option.col" :column="option.col" class="!ml-0" />
+                  <div class="flex-1 flex items-center gap-2 max-w-[calc(100%_-_24px)]">
+                    <SmartsheetHeaderIcon v-if="option.col" :column="option.col" />
 
-                    <NcTooltip class="flex-1 max-w-[calc(100%_-_20px)] truncate" show-on-truncate-only>
+                    <NcTooltip class="flex-1 truncate" show-on-truncate-only>
                       <template #title>
                         {{ option.label }}
                       </template>
@@ -1383,10 +1391,10 @@ watch(activeBaseId, () => {
                     class="flex-none text-primary w-4 h-4"
                   />
                 </div>
-              </a-select-option>
+              </NcSelectOption>
             </NcSelect>
-          </a-form-item>
-          <a-form-item
+          </NcFormItem>
+          <NcFormItem
             v-if="form.type === ViewTypes.MAP"
             :label="$t('general.geoDataField')"
             :rules="geoDataFieldColumnRules"
@@ -1401,7 +1409,7 @@ watch(activeBaseId, () => {
               :placeholder="$t('placeholder.selectGeoField')"
               class="nc-select-shadow w-full"
             />
-          </a-form-item>
+          </NcFormItem>
           <template v-if="form.type === ViewTypes.CALENDAR && !form.copy_from_id">
             <div
               v-for="(range, index) in form.calendar_range"
@@ -1412,11 +1420,11 @@ watch(activeBaseId, () => {
               class="flex flex-col w-full gap-6"
             >
               <div class="w-full space-y-2">
-                <div class="text-nc-content-gray">
+                <div class="text-[13px] text-nc-content-gray-subtle">
                   {{ $t('labels.organiseBy') }}
                 </div>
 
-                <a-select
+                <NcSelectBase
                   v-model:value="range.fk_from_column_id"
                   class="nc-select-shadow w-full nc-from-select !rounded-lg"
                   dropdown-class-name="!rounded-lg"
@@ -1427,7 +1435,7 @@ watch(activeBaseId, () => {
                   @change="onValueChange"
                 >
                   <template #suffixIcon><GeneralIcon icon="arrowDown" class="text-nc-content-gray-subtle" /></template>
-                  <a-select-option
+                  <NcSelectOption
                     v-for="(option, id) in [...viewSelectFieldOptions!].filter((f) => {
                   // If the fk_from_column_id of first range is Date, then all the other ranges should be Date
                   // If the fk_from_column_id of first range is DateTime, then all the other ranges should be DateTime
@@ -1439,10 +1447,10 @@ watch(activeBaseId, () => {
                     :value="option.value"
                   >
                     <div class="w-full flex gap-2 items-center justify-between" :title="option.label">
-                      <div class="flex items-center gap-1 max-w-[calc(100%_-_20px)]">
+                      <div class="flex items-center gap-2 max-w-[calc(100%_-_20px)]">
                         <SmartsheetHeaderIcon v-if="option.col" :column="option.col" />
 
-                        <NcTooltip class="flex-1 max-w-[calc(100%_-_20px)] truncate" show-on-truncate-only>
+                        <NcTooltip class="flex-1 truncate" show-on-truncate-only>
                           <template #title>
                             {{ option.label }}
                           </template>
@@ -1456,8 +1464,8 @@ watch(activeBaseId, () => {
                         class="flex-none text-primary w-4 h-4"
                       />
                     </div>
-                  </a-select-option>
-                </a-select>
+                  </NcSelectOption>
+                </NcSelectBase>
               </div>
               <PaymentUpgradeBadgeProvider v-if="showEEFeatures" :feature="PlanFeatureTypes.FEATURE_CALENDAR_RANGE">
                 <template #default="{ click }">
@@ -1469,7 +1477,7 @@ watch(activeBaseId, () => {
                       class="-ml-1.75"
                       @click="click(PlanFeatureTypes.FEATURE_CALENDAR_RANGE, () => (range.fk_to_column_id = undefined))"
                     >
-                      <div class="flex items-center gap-1">
+                      <div class="flex items-center gap-2">
                         <component :is="iconMap.plus" class="h-4 w-4" />
                         {{ $t('activity.endDate') }}
                       </div>
@@ -1500,7 +1508,7 @@ watch(activeBaseId, () => {
                       </div>
 
                       <div class="flex">
-                        <a-select
+                        <NcSelectBase
                           v-model:value="range.fk_to_column_id"
                           class="nc-select-shadow w-full flex-1"
                           allow-clear
@@ -1514,7 +1522,7 @@ watch(activeBaseId, () => {
                         >
                           <template #suffixIcon><GeneralIcon icon="arrowDown" class="text-nc-content-gray-subtle" /></template>
 
-                          <a-select-option
+                          <NcSelectOption
                             v-for="(option, id) in [...viewSelectFieldOptions].filter((f) => {
                               // If the fk_from_column_id of first range is Date, then all the other ranges should be Date
                               // If the fk_from_column_id of first range is DateTime, then all the other ranges should be DateTime
@@ -1538,10 +1546,10 @@ watch(activeBaseId, () => {
                             :value="option.value"
                           >
                             <div class="w-full flex gap-2 items-center justify-between" :title="option.label">
-                              <div class="flex items-center gap-1 max-w-[calc(100%_-_20px)]">
+                              <div class="flex items-center gap-2 max-w-[calc(100%_-_20px)]">
                                 <SmartsheetHeaderIcon v-if="option.col" :column="option.col" />
 
-                                <NcTooltip class="flex-1 max-w-[calc(100%_-_20px)] truncate" show-on-truncate-only>
+                                <NcTooltip class="flex-1 truncate" show-on-truncate-only>
                                   <template #title>
                                     {{ option.label }}
                                   </template>
@@ -1555,8 +1563,8 @@ watch(activeBaseId, () => {
                                 class="flex-none text-primary w-4 h-4"
                               />
                             </div>
-                          </a-select-option>
-                        </a-select>
+                          </NcSelectOption>
+                        </NcSelectBase>
                       </div>
                       <NcButton
                         v-if="index !== 0"
@@ -1589,7 +1597,7 @@ watch(activeBaseId, () => {
                 <GeneralIcon class="min-w-6 h-6 !text-nc-content-orange-medium" icon="info" />
                 <div class="flex flex-col gap-1">
                   <h2 class="font-semibold text-sm mb-0 text-nc-content-gray">{{ $t('labels.calendarIsReadonly') }}</h2>
-                  <span class="text-nc-content-gray-muted font-default text-sm"> {{ $t('msg.info.calendarReadOnly') }}</span>
+                  <span class="text-nc-content-gray-muted font-normal text-sm"> {{ $t('msg.info.calendarReadOnly') }}</span>
                 </div>
               </div>
             </div>
@@ -1604,11 +1612,11 @@ watch(activeBaseId, () => {
               class="flex flex-col w-full gap-6"
             >
               <div class="w-full space-y-2">
-                <div class="text-nc-content-gray">
+                <div class="text-[13px] text-nc-content-gray-subtle">
                   {{ $t('labels.organiseBy') }}
                 </div>
 
-                <a-select
+                <NcSelectBase
                   v-model:value="range.fk_from_column_id"
                   class="nc-select-shadow w-full nc-from-select !rounded-lg"
                   dropdown-class-name="!rounded-lg"
@@ -1619,7 +1627,7 @@ watch(activeBaseId, () => {
                   @change="onValueChange"
                 >
                   <template #suffixIcon><GeneralIcon icon="arrowDown" class="text-nc-content-gray-subtle" /></template>
-                  <a-select-option
+                  <NcSelectOption
                     v-for="(option, id) in [...viewSelectFieldOptions!].filter((f) => {
                   // If the fk_from_column_id of first range is Date, then all the other ranges should be Date
                   // If the fk_from_column_id of first range is DateTime, then all the other ranges should be DateTime
@@ -1631,10 +1639,10 @@ watch(activeBaseId, () => {
                     :value="option.value"
                   >
                     <div class="w-full flex gap-2 items-center justify-between" :title="option.label">
-                      <div class="flex items-center gap-1 max-w-[calc(100%_-_20px)]">
+                      <div class="flex items-center gap-2 max-w-[calc(100%_-_20px)]">
                         <SmartsheetHeaderIcon v-if="option.col" :column="option.col" />
 
-                        <NcTooltip class="flex-1 max-w-[calc(100%_-_20px)] truncate" show-on-truncate-only>
+                        <NcTooltip class="flex-1 truncate" show-on-truncate-only>
                           <template #title>
                             {{ option.label }}
                           </template>
@@ -1648,8 +1656,8 @@ watch(activeBaseId, () => {
                         class="flex-none text-primary w-4 h-4"
                       />
                     </div>
-                  </a-select-option>
-                </a-select>
+                  </NcSelectOption>
+                </NcSelectBase>
               </div>
               <div class="w-full space-y-2">
                 <NcButton
@@ -1659,7 +1667,7 @@ watch(activeBaseId, () => {
                   class="-ml-1.75"
                   @click="range.fk_to_column_id = undefined"
                 >
-                  <div class="flex items-center gap-1">
+                  <div class="flex items-center gap-2">
                     <component :is="iconMap.plus" class="h-4 w-4" />
                     {{ $t('activity.endDate') }}
                   </div>
@@ -1671,7 +1679,7 @@ watch(activeBaseId, () => {
                   </div>
 
                   <div class="flex">
-                    <a-select
+                    <NcSelectBase
                       v-model:value="range.fk_to_column_id"
                       class="nc-select-shadow w-full flex-1"
                       allow-clear
@@ -1685,7 +1693,7 @@ watch(activeBaseId, () => {
                     >
                       <template #suffixIcon><GeneralIcon icon="arrowDown" class="text-nc-content-gray-subtle" /></template>
 
-                      <a-select-option
+                      <NcSelectOption
                         v-for="(option, id) in [...viewSelectFieldOptions].filter((f) => {
                           // If the fk_from_column_id of first range is Date, then all the other ranges should be Date
                           // If the fk_from_column_id of first range is DateTime, then all the other ranges should be DateTime
@@ -1707,10 +1715,10 @@ watch(activeBaseId, () => {
                         :value="option.value"
                       >
                         <div class="w-full flex gap-2 items-center justify-between" :title="option.label">
-                          <div class="flex items-center gap-1 max-w-[calc(100%_-_20px)]">
+                          <div class="flex items-center gap-2 max-w-[calc(100%_-_20px)]">
                             <SmartsheetHeaderIcon v-if="option.col" :column="option.col" />
 
-                            <NcTooltip class="flex-1 max-w-[calc(100%_-_20px)] truncate" show-on-truncate-only>
+                            <NcTooltip class="flex-1 truncate" show-on-truncate-only>
                               <template #title>
                                 {{ option.label }}
                               </template>
@@ -1724,8 +1732,8 @@ watch(activeBaseId, () => {
                             class="flex-none text-primary w-4 h-4"
                           />
                         </div>
-                      </a-select-option>
-                    </a-select>
+                      </NcSelectOption>
+                    </NcSelectBase>
                   </div>
                   <NcButton
                     v-if="index !== 0"
@@ -1804,7 +1812,7 @@ watch(activeBaseId, () => {
                             <div v-else>{{ v?.description }}</div>
                           </template>
 
-                          <a-tag
+                          <NcTag
                             class="nc-ai-suggested-tag truncate max-w-full"
                             :class="{
                               'nc-disabled': isAiSaving || (!v.selected && activeTabSelectedViews.length >= maxSelectionCount),
@@ -1830,7 +1838,7 @@ watch(activeBaseId, () => {
 
                               <div class="truncate">{{ v.title }}</div>
                             </div>
-                          </a-tag>
+                          </NcTag>
                         </NcTooltip>
                       </template>
                     </template>
@@ -1894,20 +1902,20 @@ watch(activeBaseId, () => {
             </template>
           </AiWizardTabs>
         </template>
-      </a-form>
+      </NcForm>
       <div v-else-if="!isNecessaryColumnsPresent" class="px-5">
         <div class="flex flex-row p-4 border-nc-border-gray-medium border-1 gap-x-4 rounded-lg w-full">
           <div class="text-nc-content-gray-subtle flex gap-4">
             <GeneralIcon class="min-w-6 h-6 text-nc-content-orange-medium" icon="alertTriangle" />
             <div class="flex flex-col gap-1">
               <h2 class="font-semibold text-sm mb-0 text-nc-content-gray">{{ $t('labels.suitableFieldsNotPresent') }}</h2>
-              <span class="text-nc-content-gray-muted font-default text-sm"> {{ errorMessages[form.type] }}</span>
+              <span class="text-nc-content-gray-muted font-normal text-sm"> {{ errorMessages[form.type] }}</span>
             </div>
           </div>
         </div>
       </div>
 
-      <a-form-item v-if="enableDescription && !aiMode && kanbanStep === 'details'" class="!px-5">
+      <NcFormItem v-if="enableDescription && !aiMode && kanbanStep === 'details'" class="!px-5">
         <div class="flex gap-3 text-nc-content-gray h-7 mt-4 mb-1 items-center justify-between">
           <span class="text-[13px]">
             {{ $t('labels.description') }}
@@ -1918,7 +1926,7 @@ watch(activeBaseId, () => {
           </NcButton>
         </div>
 
-        <a-textarea
+        <NcTextarea
           ref="descriptionInputEl"
           v-model:value="form.description"
           class="nc-input-sm nc-input-text-area nc-input-shadow px-3 !text-nc-content-gray max-h-[150px] min-h-[100px]"
@@ -1926,7 +1934,7 @@ watch(activeBaseId, () => {
           data-testid="create-table-title-input"
           :placeholder="$t('msg.info.enterViewDescription')"
         />
-      </a-form-item>
+      </NcFormItem>
 
       <div
         class="flex flex-row w-full justify-between gap-x-2 px-5"
@@ -2033,19 +2041,23 @@ watch(activeBaseId, () => {
   }
 }
 
-// Who-can-edit radios — keep all three options on one line, with compact
+// Who-can-edit radios — all three options on one line where they fit, with compact
 // spacing that visually groups icon + label.
 .nc-create-view-lock-radio-group {
   :deep(.ant-radio-wrapper) {
-    @apply !mr-0 !text-nc-content-gray;
+    @apply !mr-0 !text-nc-content-gray items-center;
+  }
+  // centre the radio on its label, not on the text baseline
+  :deep(.ant-radio) {
+    @apply top-0;
   }
   :deep(.ant-radio-wrapper .ant-radio + span) {
-    @apply !pl-1.5;
+    @apply flex !pl-1.5 xs:!px-1;
   }
 }
 
 :deep(.ant-form-item-label > label) {
-  @apply !text-sm text-nc-content-gray flex;
+  @apply !text-sm text-nc-content-gray-subtle flex;
 
   &.ant-form-item-required:not(.ant-form-item-required-mark-optional)::before {
     @apply content-[''] m-0;
@@ -2053,7 +2065,7 @@ watch(activeBaseId, () => {
 }
 
 .nc-nocoai-footer {
-  @apply px-6 py-1 flex items-center gap-2 text-nc-content-purple-dark border-t-1 border-purple-100;
+  @apply px-6 py-1 flex items-center gap-2 text-nc-content-purple-dark border-t-1 border-nc-purple-100;
 
   .nc-nocoai-settings {
     &:not(:disabled) {
@@ -2071,7 +2083,7 @@ watch(activeBaseId, () => {
 
       & ~ .nc-view-ai-toggle-btn {
         button {
-          @apply !pl-[7px] z-11 !border-l-1;
+          @apply !pl-[7px] !z-11 !border-l-1;
         }
       }
     }
@@ -2082,7 +2094,7 @@ watch(activeBaseId, () => {
 <style lang="scss">
 .nc-modal-wrapper.nc-modal-view-create-wrapper {
   .ant-modal-content {
-    @apply !rounded-5;
+    @apply !rounded-xl;
   }
 }
 :deep(.ant-select) {

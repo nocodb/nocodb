@@ -58,7 +58,7 @@ onMounted(() => {
           <NcMenuItem
             v-if="enabledProviders.includes('local')"
             key="local"
-            class="!hover:bg-nc-bg-gray-medium !hover:text-nc-content-gray rounded-md"
+            class="hover:!bg-nc-bg-gray-medium hover:!text-nc-content-gray rounded-md"
             :class="{
               'active-menu': activeMenu === 'local',
             }"
@@ -73,7 +73,7 @@ onMounted(() => {
           <NcMenuItem
             v-if="enabledProviders.includes('url')"
             key="url"
-            class="!hover:bg-nc-bg-gray-medium !hover:text-nc-content-gray rounded-md"
+            class="hover:!bg-nc-bg-gray-medium hover:!text-nc-content-gray rounded-md"
             :class="{
               'active-menu': activeMenu === 'url',
             }"
@@ -88,7 +88,7 @@ onMounted(() => {
           <NcMenuItem
             v-if="enabledProviders.includes('webcam')"
             key="webcam"
-            class="!hover:bg-nc-bg-gray-medium !hover:text-nc-content-gray rounded-md"
+            class="hover:!bg-nc-bg-gray-medium hover:!text-nc-content-gray rounded-md"
             :class="{
               'active-menu': activeMenu === 'webcam',
             }"

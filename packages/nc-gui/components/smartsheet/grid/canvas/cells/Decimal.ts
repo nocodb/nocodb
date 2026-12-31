@@ -2,6 +2,7 @@ import {
   SeparatorType,
   abbreviateNumber,
   formatNumberWithSeparator,
+  getNumberFormat,
   getSeparatorChars,
   resolveColumnSeparator,
   roundUpToPrecision,
@@ -24,10 +25,10 @@ export const DecimalCellRenderer: CellRenderer = {
       if (shouldAbbreviateNumber(meta)) {
         displayValue = abbreviateNumber(numValue, meta, { precision })
       } else if (separator === SeparatorType.Locale) {
-        displayValue = numValue.toLocaleString(undefined, {
+        displayValue = getNumberFormat(undefined, {
           minimumFractionDigits: precision,
           maximumFractionDigits: precision,
-        })
+        }).format(numValue)
       } else {
         const { thousandSeparator, decimalSeparator } = getSeparatorChars(separator)
         displayValue = formatNumberWithSeparator(numValue, thousandSeparator, decimalSeparator, precision)
@@ -52,7 +53,7 @@ export const DecimalCellRenderer: CellRenderer = {
         text,
         textAlign: 'right',
         maxWidth: width - padding * 2,
-        fontFamily: `${pv ? 600 : 500} 13px Inter`,
+        fontFamily: `${pv ? 500 : 450} 13px Inter`,
         fillStyle: pv ? getColor(themeV4Colors.brand['500']) : getColor(textColor),
         height,
       })

@@ -19,13 +19,13 @@ const { canDownload } = useViewExport()
     >
       <div class="flex gap-2 items-center text-nc-content-gray-subtle">
         <component :is="iconMap.download" class="h-4 w-4" />
-        <span class="text-capitalize !text-[13px] font-medium xs:hidden">{{ $t('general.download') }}</span>
+        <span class="!text-[13px] font-medium xs:hidden">{{ $t('general.download') }}</span>
       </div>
     </NcButton>
 
     <template #overlay>
-      <NcMenu variant="small" class="ml-6 !text-sm !rounded-lg overflow-hidden">
-        <LazySmartsheetToolbarExportSubActions />
+      <NcMenu variant="small" class="!text-sm !rounded-lg overflow-hidden">
+        <SmartsheetToolbarExportSubActions />
       </NcMenu>
     </template>
   </NcDropdown>

@@ -36,7 +36,7 @@ async function copyIconName(name: string) {
 <template>
   <PgPage title="Icons" description="Every icon registered in iconMap (utils/iconUtils.ts). Click an icon to copy its name.">
     <div class="sticky top-0 z-10 -mx-1 px-1 pt-1 pb-3 bg-nc-bg-default flex items-center gap-3">
-      <a-input
+      <NcInput
         v-model:value="searchQuery"
         placeholder="Search icons"
         allow-clear
@@ -46,7 +46,7 @@ async function copyIconName(name: string) {
         <template #prefix>
           <GeneralIcon icon="search" class="w-4 h-4 text-nc-content-gray-muted" />
         </template>
-      </a-input>
+      </NcInput>
       <span class="text-captionSm text-nc-content-gray-muted">{{ filteredIcons.length }} of {{ allIcons.length }}</span>
       <div class="ml-auto flex items-center gap-1">
         <span class="text-captionSm text-nc-content-gray-muted mr-1">Tile</span>

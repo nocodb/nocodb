@@ -68,6 +68,7 @@ const summary = computed(() => {
       </span>
       <span class="min-w-0 flex-1 py-0.75 leading-[18px]">
         <span class="font-semibold text-nc-content-gray-subtle">{{ actor }}</span>
+        {{ ' ' }}
         <GeneralAuditWorkflowVia :audit="audit" />
         {{ summary }}
       </span>

@@ -31,3 +31,6 @@ export const AGGREGATION_HEIGHT = 36
 
 // Frozen fields (row-number gutter excluded) may take at most this share of the grid viewport
 export const FROZEN_AREA_MAX_WIDTH_RATIO = 3 / 4
+
+/** Column names in the grid header */
+export const GRID_HEADER_FONT = '550 12px Inter'

@@ -38,14 +38,14 @@ const { aiLoading } = useNocoAi()
       <NcTooltip
         :title="closeBtnTooltip ?? $t('labels.disableNocoAI')"
         :disabled="ncIsNull(closeBtnTooltip)"
-        class="flex children:flex-none"
+        class="flex *:flex-none"
       >
         <NcButton v-if="showCloseBtn" size="small" type="text" @click.stop="emits('close')">
           <GeneralIcon icon="close" class="text-nc-content-gray-subtle2" />
         </NcButton>
       </NcTooltip>
     </template>
-    <a-tab-pane :key="AiWizardTabsType.AUTO_SUGGESTIONS" class="w-full" :disabled="aiLoading">
+    <NcTabPane :key="AiWizardTabsType.AUTO_SUGGESTIONS" class="w-full" :disabled="aiLoading">
       <template #tab>
         <div
           class="tab-title"
@@ -59,7 +59,7 @@ const { aiLoading } = useNocoAi()
       <div class="w-full">
         <slot name="AutoSuggestedContent"></slot>
       </div>
-    </a-tab-pane>
+    </NcTabPane>
   </NcTabs>
 </template>
 

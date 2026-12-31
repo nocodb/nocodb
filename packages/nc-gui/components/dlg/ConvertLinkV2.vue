@@ -98,7 +98,7 @@ async function handleConvert() {
     </template>
 
     <div class="flex flex-col" @click.stop>
-      <div v-if="column" class="bg-nc-bg-gray-light rounded-lg p-3 mb-3">
+      <div v-if="column" class="bg-nc-bg-gray-extralight rounded-lg py-2.25 px-2.5 mb-3">
         <div class="flex items-center gap-2 text-sm">
           <span class="text-nc-content-gray-subtle">{{ $t('objects.field') }}:</span>
           <span class="font-medium">{{ column.title }}</span>
@@ -146,7 +146,7 @@ async function handleConvert() {
         </i18n-t>
       </div>
 
-      <div class="flex flex-row gap-x-2 pt-2.5 justify-end border-t-1 border-nc-border-gray-medium">
+      <div class="flex flex-row gap-x-2 mt-2 justify-end">
         <NcButton size="small" type="secondary" @click="visible = false">
           {{ $t('general.cancel') }}
         </NcButton>

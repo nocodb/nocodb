@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import type { NcButtonProps } from '../nc/Button.vue'
+// Relative: the compiler reads this type, and can't follow the alias before the first EE dev run
+import type { NcButtonProps } from 'nc-ui/types'
 
 export interface GeneralCopyButtonProps extends NcButtonProps {
   content?: string | number
@@ -62,7 +63,7 @@ defineExpose({
 
 <template>
   <NcButton v-bind="restButtonProps" :size="size" @click="copyContent()">
-    <div class="flex children:flex-none relative h-4 w-4" :class="iconClass">
+    <div class="flex *:flex-none relative h-4 w-4" :class="iconClass">
       <Transition name="icon-fade" :duration="200">
         <GeneralIcon v-if="isCopied" icon="check" class="h-4 w-4 opacity-80" :class="iconClass" />
         <GeneralIcon v-else icon="copy" class="h-4 w-4 opacity-80" :class="iconClass" />

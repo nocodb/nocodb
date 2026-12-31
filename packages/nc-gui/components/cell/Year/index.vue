@@ -72,6 +72,14 @@ const localState = computed({
 
 const savingValue = ref()
 
+// Cleared from outside: the same value can be entered again
+watch(
+  () => modelValue,
+  (value) => {
+    if (!value) savingValue.value = null
+  },
+)
+
 function saveChanges(val?: dayjs.Dayjs) {
   if (!val) {
     if (savingValue.value === val && !ncIsUndefined(val)) {
@@ -103,7 +111,7 @@ watchEffect(() => {
   }
 })
 
-const handleUpdateValue = (e: Event, save = false, valueToSave?: dayjs.Dayjs) => {
+const handleUpdateValue = (e: Pick<Event, 'target'>, save = false, valueToSave?: dayjs.Dayjs) => {
   const targetValue = valueToSave || (e.target as HTMLInputElement).value
   if (!targetValue) {
     tempDate.value = undefined
@@ -124,6 +132,7 @@ const randomClass = `picker_${Math.floor(Math.random() * 99999)}`
 
 onClickOutside(datePickerRef, (e) => {
   if ((e.target as HTMLElement)?.closest(`.${randomClass}, .nc-${randomClass}`)) return
+  saveTyped()
   datePickerRef.value?.blur?.()
   open.value = false
 })
@@ -156,6 +165,7 @@ watch(
         if ((e?.target as HTMLElement)?.closest(`.nc-${randomClass}`)) {
           return
         }
+        saveTyped()
         open.value = false
       })
     } else {
@@ -197,6 +207,21 @@ const clickHandler = () => {
   open.value = active.value || editable.value
 }
 
+/** Closing redraws the input with the stored value, so typed text is saved before that. */
+function saveTyped() {
+  const input = datePickerRef.value
+  if (!input?.value || input.value === (localState.value?.format('YYYY') ?? '')) return
+  handleUpdateValue({ target: input }, true)
+}
+
+onBeforeUnmount(saveTyped)
+
+/** Escape drops what was typed; blur and unmount would save it otherwise. */
+function cancelTyping(e: KeyboardEvent) {
+  ;(e.target as HTMLInputElement).value = localState.value?.format('YYYY') ?? ''
+  tempDate.value = localState.value
+}
+
 const handleKeydown = (e: KeyboardEvent, _open?: boolean) => {
   if (e.key !== 'Enter' && e.key !== 'Tab') {
     e.stopPropagation()
@@ -220,7 +245,12 @@ const handleKeydown = (e: KeyboardEvent, _open?: boolean) => {
 
       return
 
-    case 'Tab':
+    case 'Tab': {
+      // Closing re-renders the input with the stored value before blur runs, so commit typed text here
+      const typed = dayjs((e.target as HTMLInputElement).value, 'YYYY', true)
+      if (typed.isValid() && typed.format('YYYY') !== localState.value?.format('YYYY')) {
+        handleUpdateValue(e, true, typed)
+      }
       open.value = false
 
       if (isGrid.value) {
@@ -229,7 +259,9 @@ const handleKeydown = (e: KeyboardEvent, _open?: boolean) => {
       }
 
       return
+    }
     case 'Escape':
+      cancelTyping(e)
       if (_open) {
         open.value = false
         editable.value = false
@@ -303,7 +335,7 @@ function handleSelectDate(value?: dayjs.Dayjs) {
         type="text"
         :value="localState?.format('YYYY') ?? ''"
         :placeholder="placeholder"
-        class="nc-year-input border-none outline-none !text-current bg-transparent !focus:(border-none outline-none ring-transparent)"
+        class="nc-year-input border-none outline-none !text-current bg-transparent focus:!border-none focus:!outline-none focus:!ring-transparent"
         :readonly="readOnly"
         @blur="onBlur"
         @keydown="handleKeydown($event, open)"
@@ -319,7 +351,7 @@ function handleSelectDate(value?: dayjs.Dayjs) {
       <GeneralIcon
         v-if="localState && !readOnly"
         icon="closeCircle"
-        class="nc-clear-year-icon nc-action-icon absolute right-0 top-[50%] transform -translate-y-1/2 invisible cursor-pointer"
+        class="nc-clear-year-icon nc-action-icon absolute right-0 rtl:right-auto rtl:left-0 top-[50%] transform -translate-y-1/2 invisible cursor-pointer"
         @click.stop="handleSelectDate()"
       />
     </div>

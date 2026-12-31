@@ -16,27 +16,27 @@ const isCalendarView = computed(() => selectedView.value?.type === ViewTypes.CAL
   </NcMenuItemLabel>
 
   <NcMenuItem v-e="['a:download:csv']" @click.stop="exportFile(ExportTypes.CSV)">
-    <div class="flex flex-row items-center nc-base-menu-item !py-0 children:flex-none">
+    <div class="flex flex-row items-center nc-base-menu-item !py-0 *:flex-none">
       <GeneralLoader v-if="activeExportType === ExportTypes.CSV" size="regular" />
-      <GeneralIcon v-else icon="ncFileTypeCsvSmall" class="w-4" />
+      <GeneralIcon v-else icon="ncFileTypeCsvSmall" />
       <!-- Download as CSV -->
       CSV
     </div>
   </NcMenuItem>
 
   <NcMenuItem v-e="['a:download:json']" @click.stop="exportFile(ExportTypes.JSON)">
-    <div class="flex flex-row items-center nc-base-menu-item !py-0 children:flex-none">
+    <div class="flex flex-row items-center nc-base-menu-item !py-0 *:flex-none">
       <GeneralLoader v-if="activeExportType === ExportTypes.JSON" size="regular" />
-      <GeneralIcon v-else icon="ncFileTypeJson" class="w-4" />
+      <GeneralIcon v-else icon="ncFileTypeJson" />
       <!-- Download as JSON -->
       JSON
     </div>
   </NcMenuItem>
 
   <NcMenuItem v-e="['a:download:excel']" @click.stop="exportFile(ExportTypes.EXCEL)">
-    <div class="flex flex-row items-center nc-base-menu-item !py-0 children:flex-none">
+    <div class="flex flex-row items-center nc-base-menu-item !py-0 *:flex-none">
       <GeneralLoader v-if="activeExportType === ExportTypes.EXCEL" size="regular" />
-      <GeneralIcon v-else icon="ncFileTypeExcel" class="w-4" />
+      <GeneralIcon v-else icon="ncFileTypeExcel" />
       <!-- Download as Excel -->
       {{ $t('labels.excel') }}
     </div>
@@ -48,9 +48,9 @@ const isCalendarView = computed(() => selectedView.value?.type === ViewTypes.CAL
     data-testid="nc-export-ics"
     @click.stop="exportFile(ExportTypes.ICS)"
   >
-    <div class="flex flex-row items-center nc-base-menu-item !py-0 children:flex-none">
+    <div class="flex flex-row items-center nc-base-menu-item !py-0 *:flex-none">
       <GeneralLoader v-if="activeExportType === ExportTypes.ICS" size="regular" />
-      <GeneralIcon v-else icon="calendar" class="w-4" />
+      <GeneralIcon v-else icon="calendar" />
       <!-- Download as iCalendar (.ics) -->
       {{ $t('labels.icsCalendar') }}
     </div>

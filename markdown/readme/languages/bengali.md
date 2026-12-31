@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://www.nocodb.com">
+  <a href="https://www.nocodb.com/?utm_source=github&utm_medium=referral&utm_campaign=readme">
     <img src="../assets/banner.png" alt="NocoDB: যে সফটওয়্যারে আপনার ব্যবসা চলে, সেটি তৈরি করুন। ডেটাবেস, ইন্টারনাল অ্যাপ, অটোমেশন ও AI এজেন্ট।">
   </a>
 </p>
@@ -12,12 +12,12 @@
 </p>
 
 <p align="center">
-    <a href="https://www.nocodb.com"><b>ওয়েবসাইট</b></a> •
+    <a href="https://www.nocodb.com/?utm_source=github&utm_medium=referral&utm_campaign=readme"><b>ওয়েবসাইট</b></a> •
     <a href="https://discord.gg/c7GEYrvFtT"><b>Discord</b></a> •
-    <a href="https://community.nocodb.com/"><b>কমিউনিটি</b></a> •
+    <a href="https://community.nocodb.com/?utm_source=github&utm_medium=referral&utm_campaign=readme"><b>কমিউনিটি</b></a> •
     <a href="https://twitter.com/nocodb"><b>Twitter</b></a> •
     <a href="https://www.reddit.com/r/NocoDB/"><b>Reddit</b></a> •
-    <a href="https://nocodb.com/docs"><b>ডকুমেন্টেশন</b></a>
+    <a href="https://nocodb.com/docs/product?utm_source=github&utm_medium=referral&utm_campaign=readme"><b>ডকুমেন্টেশন</b></a>
 </p>
 
 <p align="center"><a href="../../../README.md"><b>English</b></a> • <a href="README.md"><b>অন্যান্য ভাষা »</b></a></p>
@@ -48,7 +48,7 @@ GitHub-এ 65k স্টার। 40,000+ কোম্পানির আস্�
 
 # ইনস্টলেশন
 
-কিছু ইনস্টল না করেই NocoDB ব্যবহার করে দেখতে [NocoDB Cloud-এ বিনামূল্যে শুরু করুন](https://www.nocodb.com)।
+কিছু ইনস্টল না করেই NocoDB ব্যবহার করে দেখতে [NocoDB Cloud-এ বিনামূল্যে শুরু করুন](https://www.nocodb.com/?utm_source=github&utm_medium=referral&utm_campaign=readme)।
 
 ## এক কমান্ডে, আপনার নিজের সার্ভারে
 
@@ -85,13 +85,12 @@ docker run -d \
   -v "$(pwd)"/nocodb:/usr/app/data/ \
   -p 8080:8080 \
   -e NC_DB="pg://host.docker.internal:5432?u=root&p=password&d=d1" \
-  -e NC_AUTH_JWT_SECRET="569a1821-0a93-45e8-87ab-eb857f20a010" \
   nocodb/nocodb:latest
 ```
 
 ## অন্যান্য পদ্ধতি
 
-ইনস্টলেশনের আরও পদ্ধতির জন্য [আমাদের ডকুমেন্টেশন](https://nocodb.com/docs/self-hosting) দেখুন।
+ইনস্টলেশনের আরও পদ্ধতির জন্য [আমাদের ডকুমেন্টেশন](https://nocodb.com/docs/self-hosting?utm_source=github&utm_medium=referral&utm_campaign=readme) দেখুন।
 
 > লোকাল মেশিনে চালালে nocodb ব্যবহার করতে এখানে যান: [http://localhost:8080/dashboard](http://localhost:8080/dashboard)
 

@@ -150,7 +150,7 @@ watch(
           'rounded-full overflow-hidden': cropperConfig?.stencilProps?.circlePreview,
         }"
       >
-        <img :src="previewImage.src" alt="Preview Image" />
+        <img :src="previewImage.src" alt="Preview image" />
       </div>
     </div>
     <div class="flex justify-between items-center space-x-4 mt-4">

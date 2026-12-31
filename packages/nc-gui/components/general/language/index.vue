@@ -58,11 +58,11 @@ const isDropdownOpen = ref(false)
       </div>
     </NcButton>
     <div v-else v-bind="$attrs" class="flex items-center justify-center">
-      <MaterialSymbolsTranslate class="text-base nc-menu-translate" />
+      <MaterialSymbolsTranslate class="text-[16px] nc-menu-translate" />
     </div>
 
     <template #overlay>
-      <NcList :value="locale" :list="languages" @change="changeLanguage" />
+      <NcList v-model:open="isDropdownOpen" :value="locale" :list="languages" variant="medium" @change="changeLanguage" />
     </template>
   </NcDropdown>
 </template>

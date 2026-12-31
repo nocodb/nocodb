@@ -57,6 +57,8 @@ const { $e } = useNuxtApp()
 
 const { locale } = useI18n()
 
+const { inlineOffset } = useCalendarInlineOffset()
+
 // Sunday-first, so it can be indexed with dayjs().day()
 const weekdayLabels = computed(() => getCalendarWeekdayLabels(locale.value, { weekStartsOn: 0 }))
 
@@ -294,7 +296,7 @@ const calendarData = computed(() => {
             // lands at the same sub-pixel offset in every column (otherwise
             // columns on a .5px boundary, e.g. Sunday, render the thin bar
             // softened/narrower than the others).
-            left: `${Math.round(columnOffsetPx(startDaysDiff)) - 1}px`,
+            insetInlineStart: `${Math.round(columnOffsetPx(startDaysDiff)) - 1}px`,
           },
         },
       })
@@ -405,10 +407,11 @@ const useDebouncedRowUpdate = useDebounceFn((row: Row, updateProperty: string[],
 const onResize = (event: MouseEvent) => {
   if (!canEditCalendarData.value || !container.value || !resizeRecord.value) return
 
-  const { width, left } = container.value.getBoundingClientRect()
+  const rect = container.value.getBoundingClientRect()
+  const { width } = rect
 
   // Calculate the percentage of the width based on the mouse position
-  const percentX = (event.clientX - left - window.scrollX) / width
+  const percentX = inlineOffset(event.clientX, rect) / width
 
   const fromCol = resizeRecord.value.rowMeta.range?.fk_from_col
   const toCol = resizeRecord.value.rowMeta.range?.fk_to_col
@@ -496,9 +499,10 @@ const dragOffset = ref<{
 
 // This method is used to calculate the new start and end date of a record when dragging and dropping
 const calculateNewRow = (event: MouseEvent, updateSideBarData?: boolean) => {
-  const { width, left } = container.value?.getBoundingClientRect()
+  const rect = container.value?.getBoundingClientRect()
+  const { width } = rect
 
-  const relativeX = event.clientX - left
+  const relativeX = inlineOffset(event.clientX, rect)
 
   /* if (dragOffset.value.x && dragRecord.value?.rowMeta.spanningDays === 1) {
     relativeX -= dragOffset.value.x
@@ -620,7 +624,7 @@ const dragStart = (event: MouseEvent, record: Row) => {
   isDragging.value = false
 
   dragOffset.value = {
-    x: event.clientX - target.getBoundingClientRect().left,
+    x: inlineOffset(event.clientX, target.getBoundingClientRect()),
     y: event.clientY - target.getBoundingClientRect().top,
   }
 
@@ -732,7 +736,7 @@ const addRecord = (date: dayjs.Dayjs) => {
           'selected-date-header': dayjs(date).isSame(selectedDate, 'day'),
         }"
         :style="{ width: columnWidthPct(weekIndex) }"
-        class="cursor-pointer text-center text-[10px] font-semibold leading-4 flex items-center justify-center uppercase text-nc-content-gray-muted py-1 border-nc-border-gray-medium border-l-nc-border-gray-extralight border-t-nc-border-gray-extralight last:border-r-0 border-b-1 border-r-1 bg-nc-bg-gray-extralight"
+        class="cursor-pointer text-center text-[11px] font-semibold leading-4 flex items-center justify-center uppercase text-nc-content-gray-muted py-1 border-nc-border-gray-medium border-l-nc-border-gray-extralight border-t-nc-border-gray-extralight last:border-r-0 border-b-1 border-r-1 bg-nc-bg-gray-extralight"
         @click="selectDate(date)"
         @dblclick="addRecord(date)"
       >
@@ -833,7 +837,7 @@ const addRecord = (date: dayjs.Dayjs) => {
 }
 
 .selected-date {
-  @apply relative !bg-nc-bg-brand;
+  @apply !relative !bg-nc-bg-brand;
   &:first-of-type::after {
     @apply left-0.5 w-[calc(100%_-_2px)];
   }

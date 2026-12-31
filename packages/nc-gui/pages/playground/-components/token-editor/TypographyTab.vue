@@ -45,7 +45,7 @@ function onScale(value: number) {
     <div>
       <div class="text-captionSmBold text-nc-content-gray-subtle mb-2">Font family</div>
       <NcSelect v-model:value="overrides.font" class="w-full">
-        <a-select-option v-for="f in FONT_OPTIONS" :key="f.label" :value="f.value">{{ f.label }}</a-select-option>
+        <NcSelectOption v-for="f in FONT_OPTIONS" :key="f.label" :value="f.value">{{ f.label }}</NcSelectOption>
       </NcSelect>
     </div>
     <div>
@@ -53,7 +53,7 @@ function onScale(value: number) {
         <span class="text-captionSmBold text-nc-content-gray-subtle">Overall scale</span>
         <span class="ml-auto text-captionXs font-mono text-nc-content-gray-muted">× {{ scale }}</span>
       </div>
-      <a-slider :value="scale" :min="0.8" :max="1.3" :step="0.05" class="!m-0 !mt-1" @change="onScale" />
+      <NcSlider :value="scale" :min="0.8" :max="1.3" :step="0.05" class="!m-0 !mt-1" @change="onScale" />
       <div class="text-captionXs text-nc-content-gray-muted mt-1">Resizes every style below. Fine-tune single styles after.</div>
     </div>
   </section>
@@ -65,11 +65,11 @@ function onScale(value: number) {
         The <code>text-*</code> presets every screen uses. Click one to edit its size, line height, weight and tracking.
       </div>
     </div>
-    <a-input v-model:value="search" placeholder="Filter, e.g. caption" allow-clear class="nc-input-sm">
+    <NcInput v-model:value="search" placeholder="Filter, e.g. caption" allow-clear class="nc-input-sm">
       <template #prefix>
         <GeneralIcon icon="ncSearch" class="w-3.5 h-3.5 text-nc-content-gray-muted" />
       </template>
-    </a-input>
+    </NcInput>
 
     <div class="flex flex-col">
       <div v-for="style in visibleStyles" :key="style.key" class="border-b-1 border-nc-border-gray-light last:border-b-0">
@@ -92,7 +92,7 @@ function onScale(value: number) {
           <div class="grid grid-cols-4 gap-2">
             <div v-for="f in FIELDS" :key="f.key" class="flex flex-col gap-1">
               <span class="text-captionXs text-nc-content-gray-muted">{{ f.label }}</span>
-              <a-input-number
+              <NcInputNumber
                 :value="current(style.key, f.key)"
                 :step="f.step"
                 size="small"
@@ -108,7 +108,7 @@ function onScale(value: number) {
                 class="w-full"
                 @change="(v: string) => setTypography(style.key, { weight: Number(v) })"
               >
-                <a-select-option v-for="w in WEIGHTS" :key="w" :value="String(w)">{{ w }}</a-select-option>
+                <NcSelectOption v-for="w in WEIGHTS" :key="w" :value="String(w)">{{ w }}</NcSelectOption>
               </NcSelect>
             </div>
           </div>

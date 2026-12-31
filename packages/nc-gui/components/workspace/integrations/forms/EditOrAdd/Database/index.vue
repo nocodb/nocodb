@@ -1,6 +1,4 @@
 <script lang="ts" setup>
-import { Form } from 'ant-design-vue'
-import type { SelectHandler } from 'ant-design-vue/es/vc-select/Select'
 import { diff } from 'deep-object-diff'
 import {
   IntegrationsType,
@@ -51,13 +49,11 @@ const {
 
 const isEditMode = computed(() => pageMode.value === IntegrationsPageMode.EDIT)
 
-const useForm = Form.useForm
-
 const testSuccess = ref(false)
 
 const testingConnection = ref(false)
 
-const form = ref<typeof Form>()
+const form = ref<any>()
 
 const { api } = useApi()
 
@@ -249,7 +245,7 @@ const onClientChange = () => {
 // — verify-ca and verify-full differ only by `checkServerIdentity`, a function.
 const sslModes = [SSLUsage.No, SSLUsage.Preferred, SSLUsage.Required, SSLUsage.RequiredWithCa]
 
-const onSSLModeChange = ((mode: SSLUsage) => {
+const onSSLModeChange = (mode: SSLUsage) => {
   if (formState.value.dataSource.client !== ClientType.SQLITE) {
     const connection = formState.value.dataSource.connection as DefaultConnection
     const previous: Record<string, any> = (typeof connection.ssl === 'object' && connection.ssl) || {}
@@ -275,7 +271,7 @@ const onSSLModeChange = ((mode: SSLUsage) => {
 
     connection.ssl = next
   }
-}) as SelectHandler
+}
 
 const updateSSLUse = (updateActiveIntegrationFormState = false) => {
   if (formState.value.dataSource.client !== ClientType.SQLITE) {
@@ -693,8 +689,8 @@ watch(
 </script>
 
 <template>
-  <div v-if="activeIntegration" class="h-full">
-    <div class="p-4 w-full flex items-center justify-between gap-3 border-b-1 border-nc-border-gray-medium">
+  <div v-if="activeIntegration" class="h-full flex flex-col">
+    <div class="p-4 w-full flex max-md:flex-wrap items-center justify-between gap-3 border-b-1 border-nc-border-gray-medium">
       <div class="flex-1 flex items-center gap-3">
         <NcButton
           v-if="!isEditMode && !isFromIntegrationPage"
@@ -706,12 +702,12 @@ watch(
         </NcButton>
         <div
           v-if="activeIntegrationIcon"
-          class="h-8 w-8 flex items-center justify-center children:flex-none bg-nc-bg-gray-medium rounded-lg"
+          class="h-8 w-8 flex items-center justify-center *:flex-none bg-nc-bg-gray-medium rounded-lg"
         >
           <component :is="activeIntegrationIcon" class="!stroke-transparent w-4 h-4" />
         </div>
 
-        <div class="flex-1 text-base font-weight-700">{{ activeIntegration?.title }}</div>
+        <div class="flex-1 text-base font-bold">{{ activeIntegration?.title }}</div>
       </div>
       <div class="flex items-center gap-3">
         <div class="w-[15px] h-[15px] cursor-pointer" @dblclick="onEasterEgg"></div>
@@ -758,11 +754,13 @@ watch(
       </div>
     </div>
 
-    <div class="h-[calc(100%_-_66px)] flex">
+    <div class="flex-1 min-h-0 flex">
       <div class="nc-edit-or-add-integration-left-panel nc-scrollbar-thin relative">
         <div class="w-full gap-8 max-w-[768px]">
-          <div class="nc-edit-or-add-connection bg-nc-bg-default relative flex flex-col justify-center gap-2 w-full">
-            <a-form
+          <div
+            class="nc-edit-or-add-connection nc-form-boxes bg-nc-bg-default relative flex flex-col justify-center gap-2 w-full"
+          >
+            <NcForm
               ref="form"
               :model="formState"
               hide-required-mark
@@ -774,13 +772,13 @@ watch(
               <div class="nc-form-section">
                 <div class="nc-form-section-title">{{ $t('general.general') }}</div>
                 <div class="nc-form-section-body">
-                  <a-row :gutter="24">
-                    <a-col :span="12">
-                      <a-form-item :label="$t('labels.connectionName')" v-bind="validateInfos.title">
-                        <a-input v-model:value="formState.title" />
-                      </a-form-item>
-                    </a-col>
-                  </a-row>
+                  <NcRow :gutter="24">
+                    <NcCol :span="12">
+                      <NcFormItem :label="$t('labels.connectionName')" v-bind="validateInfos.title">
+                        <NcInput v-model:value="formState.title" />
+                      </NcFormItem>
+                    </NcCol>
+                  </NcRow>
                 </div>
               </div>
 
@@ -800,7 +798,7 @@ watch(
                     <NcButton
                       type="text"
                       size="small"
-                      class="nc-extdb-btn-import-url !rounded-md !px-2 flex-none -my-1.5 -mr-2"
+                      class="nc-extdb-btn-import-url !px-2 flex-none -my-1.5 -mr-2"
                       @click.stop="importURLDlg = true"
                     >
                       <div class="flex items-center gap-2">
@@ -814,7 +812,7 @@ watch(
                           {{ $t('msg.info.autoPopulateConnectionFromUrl') }}
                         </div>
 
-                        <a-textarea
+                        <NcTextarea
                           :ref="
                             (el) => {
                               el?.$el?.focus()
@@ -823,7 +821,7 @@ watch(
                           v-model:value="importURL"
                           data-openreplay-hidden
                           class="!rounded-lg !min-h-[120px] !max-h-[250px] nc-scrollbar-thin"
-                        ></a-textarea>
+                        ></NcTextarea>
 
                         <div class="flex items-center gap-2 justify-end">
                           <NcButton
@@ -845,63 +843,63 @@ watch(
                   </NcDropdown>
                 </div>
                 <div class="nc-form-section-body">
-                  <a-row v-if="easterEgg" :gutter="24">
-                    <a-col :span="12">
-                      <a-form-item :label="$t('labels.dbType')" v-bind="validateInfos['dataSource.client']">
+                  <NcRow v-if="easterEgg" :gutter="24">
+                    <NcCol :span="12">
+                      <NcFormItem :label="$t('labels.dbType')" v-bind="validateInfos['dataSource.client']">
                         <NcSelect
                           v-model:value="formState.dataSource.client"
                           class="nc-select-shadow nc-extdb-db-type"
                           dropdown-class-name="nc-dropdown-ext-db-type"
                           @change="onClientChange"
                         >
-                          <a-select-option v-for="client in clientTypes" :key="client.value" :value="client.value"
+                          <NcSelectOption v-for="client in clientTypes" :key="client.value" :value="client.value"
                             >{{ client.text }}
-                          </a-select-option>
+                          </NcSelectOption>
                         </NcSelect>
-                      </a-form-item>
-                    </a-col>
-                  </a-row>
+                      </NcFormItem>
+                    </NcCol>
+                  </NcRow>
                   <!-- SQLite File -->
                   <template v-if="formState.dataSource.client === ClientType.SQLITE">
-                    <a-row :gutter="24">
-                      <a-col :span="12">
-                        <a-form-item
+                    <NcRow :gutter="24">
+                      <NcCol :span="12">
+                        <NcFormItem
                           :label="$t('labels.sqliteFile')"
                           v-bind="validateInfos['dataSource.connection.connection.filename']"
                         >
-                          <a-input
+                          <NcInput
                             v-model:value="(formState.dataSource.connection as SQLiteConnection).connection.filename"
                             :placeholder="$t('placeholder.enterAbsoluteFilePath')"
                           />
-                        </a-form-item>
-                      </a-col>
-                    </a-row>
+                        </NcFormItem>
+                      </NcCol>
+                    </NcRow>
                   </template>
                   <template v-else-if="formState.dataSource.client === ClientType.SNOWFLAKE">
-                    <a-row :gutter="24">
-                      <a-col :span="12">
+                    <NcRow :gutter="24">
+                      <NcCol :span="12">
                         <!-- Account -->
-                        <a-form-item :label="$t('labels.account')" v-bind="validateInfos['dataSource.connection.account']">
-                          <a-input
+                        <NcFormItem :label="$t('labels.account')" v-bind="validateInfos['dataSource.connection.account']">
+                          <NcInput
                             v-model:value="(formState.dataSource.connection as SnowflakeConnection).account"
                             class="nc-extdb-host-address"
                           />
-                        </a-form-item>
-                      </a-col>
-                    </a-row>
-                    <a-row :gutter="24">
-                      <a-col :span="12">
+                        </NcFormItem>
+                      </NcCol>
+                    </NcRow>
+                    <NcRow :gutter="24">
+                      <NcCol :span="12">
                         <!-- Username -->
-                        <a-form-item :label="$t('labels.username')" v-bind="validateInfos['dataSource.connection.username']">
-                          <a-input
+                        <NcFormItem :label="$t('labels.username')" v-bind="validateInfos['dataSource.connection.username']">
+                          <NcInput
                             v-model:value="(formState.dataSource.connection as SnowflakeConnection).username"
                             class="nc-extdb-host-user"
                           />
-                        </a-form-item>
-                      </a-col>
-                      <a-col :span="12">
+                        </NcFormItem>
+                      </NcCol>
+                      <NcCol :span="12">
                         <!-- Password -->
-                        <a-form-item
+                        <NcFormItem
                           :label="$t('labels.password')"
                           class="nc-form-item-connection-password"
                           v-bind="validateInfos['dataSource.connection.password']"
@@ -909,131 +907,131 @@ watch(
                           <template #help>
                             <div class="text-xs text-warning mt-1">{{ maskedPasswordHelp }}</div>
                           </template>
-                          <a-input-password
+                          <NcInputPassword
                             v-model:value="(formState.dataSource.connection as SnowflakeConnection).password"
                             class="nc-extdb-host-password"
                             @focus="onFocusPassword"
                           />
-                        </a-form-item>
-                      </a-col>
-                    </a-row>
-                    <a-row :gutter="24">
-                      <a-col :span="12">
+                        </NcFormItem>
+                      </NcCol>
+                    </NcRow>
+                    <NcRow :gutter="24">
+                      <NcCol :span="12">
                         <!-- Warehouse -->
-                        <a-form-item :label="$t('labels.warehouse')" v-bind="validateInfos['dataSource.connection.warehouse']">
-                          <a-input
+                        <NcFormItem :label="$t('labels.warehouse')" v-bind="validateInfos['dataSource.connection.warehouse']">
+                          <NcInput
                             v-model:value="(formState.dataSource.connection as SnowflakeConnection).warehouse"
                             class="nc-extdb-host-database"
                           />
-                        </a-form-item>
-                      </a-col>
-                      <a-col :span="12">
+                        </NcFormItem>
+                      </NcCol>
+                      <NcCol :span="12">
                         <!-- Database -->
-                        <a-form-item :label="$t('labels.database')" v-bind="validateInfos['dataSource.connection.database']">
-                          <a-input
+                        <NcFormItem :label="$t('labels.database')" v-bind="validateInfos['dataSource.connection.database']">
+                          <NcInput
                             v-model:value="(formState.dataSource.connection as SnowflakeConnection).database"
                             class="nc-extdb-host-database"
                             :placeholder="`${$t('labels.database')} ${$t('general.name').toLowerCase()}`"
                           />
-                        </a-form-item>
-                      </a-col>
-                    </a-row>
-                    <a-row :gutter="24">
-                      <a-col :span="12">
+                        </NcFormItem>
+                      </NcCol>
+                    </NcRow>
+                    <NcRow :gutter="24">
+                      <NcCol :span="12">
                         <!-- Schema -->
-                        <a-form-item :label="$t('labels.schema')" v-bind="validateInfos['dataSource.connection.schema']">
-                          <a-input
+                        <NcFormItem :label="$t('labels.schema')" v-bind="validateInfos['dataSource.connection.schema']">
+                          <NcInput
                             v-model:value="(formState.dataSource.connection as SnowflakeConnection).schema"
                             class="nc-extdb-host-database"
                           />
-                        </a-form-item>
-                      </a-col>
-                    </a-row>
+                        </NcFormItem>
+                      </NcCol>
+                    </NcRow>
                   </template>
 
                   <template v-else-if="formState.dataSource.client === ClientType.DATABRICKS">
-                    <a-row :gutter="24">
-                      <a-col :span="12">
-                        <a-form-item :label="$t('labels.token')" v-bind="validateInfos['dataSource.connection.token']">
+                    <NcRow :gutter="24">
+                      <NcCol :span="12">
+                        <NcFormItem :label="$t('labels.token')" v-bind="validateInfos['dataSource.connection.token']">
                           <template #help>
                             <div class="text-xs text-warning mt-1">{{ maskedTokenHelp }}</div>
                           </template>
-                          <a-input
+                          <NcInput
                             v-model:value="(formState.dataSource.connection as DatabricksConnection).token"
                             class="nc-extdb-host-token"
                             @focus="onFocusToken"
                           />
-                        </a-form-item>
-                      </a-col>
-                      <a-col :span="12">
-                        <a-form-item :label="$t('labels.host')" v-bind="validateInfos['dataSource.connection.host']">
-                          <a-input
+                        </NcFormItem>
+                      </NcCol>
+                      <NcCol :span="12">
+                        <NcFormItem :label="$t('labels.host')" v-bind="validateInfos['dataSource.connection.host']">
+                          <NcInput
                             v-model:value="(formState.dataSource.connection as DatabricksConnection).host"
                             class="nc-extdb-host-address"
                           />
-                        </a-form-item>
-                      </a-col>
-                    </a-row>
-                    <a-row :gutter="24">
-                      <a-col :span="12">
-                        <a-form-item :label="$t('labels.path')" v-bind="validateInfos['dataSource.connection.path']">
-                          <a-input
+                        </NcFormItem>
+                      </NcCol>
+                    </NcRow>
+                    <NcRow :gutter="24">
+                      <NcCol :span="12">
+                        <NcFormItem :label="$t('labels.path')" v-bind="validateInfos['dataSource.connection.path']">
+                          <NcInput
                             v-model:value="(formState.dataSource.connection as DatabricksConnection).path"
                             class="nc-extdb-host-path"
                           />
-                        </a-form-item>
-                      </a-col>
-                      <a-col :span="12">
-                        <a-form-item :label="$t('labels.database')" v-bind="validateInfos['dataSource.connection.database']">
-                          <a-input
+                        </NcFormItem>
+                      </NcCol>
+                      <NcCol :span="12">
+                        <NcFormItem :label="$t('labels.database')" v-bind="validateInfos['dataSource.connection.database']">
+                          <NcInput
                             v-model:value="(formState.dataSource.connection as DatabricksConnection).database"
                             :placeholder="`${$t('labels.database')} ${$t('general.name').toLowerCase()}`"
                             class="nc-extdb-host-database"
                           />
-                        </a-form-item>
-                      </a-col>
-                    </a-row>
-                    <a-row :gutter="24">
-                      <a-col :span="12">
-                        <a-form-item :label="$t('labels.schema')" v-bind="validateInfos['dataSource.connection.schema']">
-                          <a-input
+                        </NcFormItem>
+                      </NcCol>
+                    </NcRow>
+                    <NcRow :gutter="24">
+                      <NcCol :span="12">
+                        <NcFormItem :label="$t('labels.schema')" v-bind="validateInfos['dataSource.connection.schema']">
+                          <NcInput
                             v-model:value="(formState.dataSource.connection as DatabricksConnection).schema"
                             class="nc-extdb-host-schema"
                           />
-                        </a-form-item>
-                      </a-col>
-                    </a-row>
+                        </NcFormItem>
+                      </NcCol>
+                    </NcRow>
                   </template>
                   <template v-else>
-                    <a-row :gutter="24">
-                      <a-col :span="12">
+                    <NcRow :gutter="24">
+                      <NcCol :span="12">
                         <!-- Host Address -->
-                        <a-form-item :label="$t('labels.hostAddress')" v-bind="validateInfos['dataSource.connection.host']">
-                          <a-input
+                        <NcFormItem :label="$t('labels.hostAddress')" v-bind="validateInfos['dataSource.connection.host']">
+                          <NcInput
                             v-model:value="(formState.dataSource.connection as DefaultConnection).host"
                             class="nc-extdb-host-address"
                           />
-                        </a-form-item>
-                      </a-col>
-                      <a-col :span="12">
+                        </NcFormItem>
+                      </NcCol>
+                      <NcCol :span="12">
                         <!-- Port Number -->
-                        <a-form-item
+                        <NcFormItem
                           :label="$t('labels.port')"
                           class="nc-form-item-connection-port"
                           v-bind="validateInfos['dataSource.connection.port']"
                         >
-                          <a-input-number
+                          <NcInputNumber
                             v-model:value="(formState.dataSource.connection as DefaultConnection).port"
-                            class="!w-full nc-extdb-host-port !rounded-md"
+                            class="!w-full nc-extdb-host-port"
                           />
-                        </a-form-item>
-                      </a-col>
-                    </a-row>
-                    <a-row :gutter="24">
-                      <a-col :span="12">
+                        </NcFormItem>
+                      </NcCol>
+                    </NcRow>
+                    <NcRow :gutter="24">
+                      <NcCol :span="12">
                         <!-- Username -->
-                        <a-form-item :label="$t('labels.username')" v-bind="validateInfos['dataSource.connection.user']">
-                          <a-input
+                        <NcFormItem :label="$t('labels.username')" v-bind="validateInfos['dataSource.connection.user']">
+                          <NcInput
                             v-if="!isVaultBackedUser"
                             v-model:value="(formState.dataSource.connection as DefaultConnection).user"
                             class="nc-extdb-host-user"
@@ -1046,15 +1044,15 @@ watch(
                             @update:value="(value) => setCredential('user', value)"
                             @update:vault-mode="(mode) => (isVaultModeUser = mode)"
                           />
-                        </a-form-item>
-                      </a-col>
-                      <a-col :span="12">
+                        </NcFormItem>
+                      </NcCol>
+                      <NcCol :span="12">
                         <!-- Password -->
-                        <a-form-item :label="$t('labels.password')">
+                        <NcFormItem :label="$t('labels.password')">
                           <template #help>
                             <div class="text-xs text-warning mt-1">{{ maskedPasswordHelp }}</div>
                           </template>
-                          <a-input-password
+                          <NcInputPassword
                             v-if="!isVaultBackedPassword"
                             v-model:value="(formState.dataSource.connection as DefaultConnection).password"
                             class="nc-extdb-host-password"
@@ -1068,24 +1066,24 @@ watch(
                             @update:value="(value) => setCredential('password', value)"
                             @update:vault-mode="(mode) => (isVaultModePassword = mode)"
                           />
-                        </a-form-item>
-                      </a-col>
-                    </a-row>
-                    <a-row :gutter="24">
-                      <a-col :span="12">
+                        </NcFormItem>
+                      </NcCol>
+                    </NcRow>
+                    <NcRow :gutter="24">
+                      <NcCol :span="12">
                         <!-- Database -->
-                        <a-form-item :label="$t('labels.database')" v-bind="validateInfos['dataSource.connection.database']">
+                        <NcFormItem :label="$t('labels.database')" v-bind="validateInfos['dataSource.connection.database']">
                           <!-- Database : create if not exists -->
-                          <a-input
+                          <NcInput
                             v-model:value="formState.dataSource.connection.database"
                             :placeholder="`${$t('labels.database')} ${$t('general.name').toLowerCase()}`"
                             class="nc-extdb-host-database"
                           />
-                        </a-form-item>
-                      </a-col>
-                      <a-col :span="12">
+                        </NcFormItem>
+                      </NcCol>
+                      <NcCol :span="12">
                         <!-- Schema name -->
-                        <a-form-item
+                        <NcFormItem
                           v-if="
                             [ClientType.PG, ClientType.MSSQL].includes(formState.dataSource.client) &&
                             formState.dataSource.searchPath
@@ -1093,58 +1091,58 @@ watch(
                           :label="$t('labels.schemaName')"
                           v-bind="validateInfos['dataSource.searchPath.0']"
                         >
-                          <a-input v-model:value="formState.dataSource.searchPath[0]" data-testid="nc-extdb-schema-name" />
-                        </a-form-item>
-                      </a-col>
-                    </a-row>
+                          <NcInput v-model:value="formState.dataSource.searchPath[0]" data-testid="nc-extdb-schema-name" />
+                        </NcFormItem>
+                      </NcCol>
+                    </NcRow>
 
-                    <a-row
+                    <NcRow
                       v-if="
                         ![ClientType.SQLITE, ClientType.SNOWFLAKE, ClientType.DATABRICKS].includes(formState.dataSource.client)
                       "
                       :gutter="24"
                     >
-                      <a-col :span="24">
+                      <NcCol :span="24">
                         <!-- Extra connection parameters -->
-                        <a-form-item
+                        <NcFormItem
                           class="nc-form-extra-connectin-parameters mb-2"
                           :label="$t('labels.connectionParameters')"
                           v-bind="validateInfos.extraParameters"
                         >
                           <div class="flex flex-col gap-3">
                             <div v-for="(item, index) of formState.extraParameters" :key="index">
-                              <a-row :gutter="24">
-                                <a-col :span="12"
-                                  ><a-input v-model:value="item.key" :placeholder="$t('placeholder.key')" />
-                                </a-col>
-                                <a-col :span="12">
+                              <NcRow :gutter="24">
+                                <NcCol :span="12"
+                                  ><NcInput v-model:value="item.key" :placeholder="$t('placeholder.key')" />
+                                </NcCol>
+                                <NcCol :span="12">
                                   <div class="flex gap-2">
-                                    <a-input
+                                    <NcInput
                                       v-model:value="item.value"
                                       :placeholder="$t('placeholder.value')"
                                       data-openreplay-hidden
                                     />
 
                                     <NcButton type="text" size="small" @click="removeParam(index)">
-                                      <GeneralIcon icon="delete" class="flex-none text-gray-500" />
+                                      <GeneralIcon icon="delete" class="flex-none text-nc-content-gray-muted" />
                                     </NcButton>
                                   </div>
-                                </a-col>
-                              </a-row>
+                                </NcCol>
+                              </NcRow>
                             </div>
 
                             <div>
-                              <NcButton size="small" type="secondary" class="" @click="addNewParam">
-                                <div class="flex items-center">
+                              <NcButton size="small" type="secondary" @click="addNewParam">
+                                <div class="flex items-center gap-1.5">
                                   <GeneralIcon icon="plus" />
                                   {{ $t('general.add') }}
                                 </div>
                               </NcButton>
                             </div>
                           </div>
-                        </a-form-item>
-                      </a-col>
-                    </a-row>
+                        </NcFormItem>
+                      </NcCol>
+                    </NcRow>
                   </template>
                 </div>
               </div>
@@ -1154,13 +1152,13 @@ watch(
               >
                 <NcDivider />
 
-                <a-collapse v-model:active-key="useSslExpansionPanel" ghost class="!mt-4">
+                <NcCollapse v-model:active-key="useSslExpansionPanel" ghost class="!mt-4">
                   <template #expandIcon="{ isActive }">
-                    <a-switch :checked="isActive" size="small" @change="handleUpdateUseSslExpannsionPanel($event)" />
+                    <NcSwitch :checked="isActive" size="small" @change="handleUpdateUseSslExpannsionPanel($event)" />
                   </template>
-                  <a-collapse-panel key="1" collapsible="disabled">
+                  <NcCollapsePanel key="1" collapsible="disabled">
                     <template #header>
-                      <div class="flex">
+                      <div class="flex pl-3">
                         <div
                           class="nc-form-section-title cursor-pointer"
                           @click="handleUpdateUseSslExpannsionPanel(!useSslExpansionPanel.length)"
@@ -1171,16 +1169,16 @@ watch(
                     </template>
 
                     <div class="border-1 border-nc-border-gray-medium rounded-lg p-3">
-                      <a-row :gutter="24">
-                        <a-col :span="12">
-                          <a-form-item :label="$t('labels.sslMode')">
+                      <NcRow :gutter="24">
+                        <NcCol :span="12">
+                          <NcFormItem :label="$t('labels.sslMode')">
                             <NcSelect
                               v-model:value="formState.sslUse"
                               class="nc-select-shadow"
                               dropdown-class-name="nc-dropdown-ssl-mode"
                               @select="onSSLModeChange"
                             >
-                              <a-select-option v-for="opt in sslModes" :key="opt" :value="opt">
+                              <NcSelectOption v-for="opt in sslModes" :key="opt" :value="opt">
                                 <div class="w-full flex gap-2 items-center">
                                   <div class="flex-1">
                                     {{ opt }}
@@ -1193,15 +1191,15 @@ watch(
                                     class="text-primary w-4 h-4"
                                   />
                                 </div>
-                              </a-select-option>
+                              </NcSelectOption>
                             </NcSelect>
-                          </a-form-item>
-                        </a-col>
-                      </a-row>
+                          </NcFormItem>
+                        </NcCol>
+                      </NcRow>
 
-                      <a-row :gutter="24">
-                        <a-col :span="24">
-                          <a-form-item v-if="sslFilesRequired" :label="$t('labels.sslKeys')" class="!mt-3">
+                      <NcRow :gutter="24">
+                        <NcCol :span="24">
+                          <NcFormItem v-if="sslFilesRequired" :label="$t('labels.sslKeys')" class="!mt-3">
                             <div class="flex gap-2 w-full">
                               <NcTooltip placement="top">
                                 <!-- Select .cert file -->
@@ -1253,9 +1251,9 @@ watch(
                                 </NcButton>
                               </NcTooltip>
                             </div>
-                          </a-form-item>
-                        </a-col>
-                      </a-row>
+                          </NcFormItem>
+                        </NcCol>
+                      </NcRow>
 
                       <input
                         ref="caFileInput"
@@ -1281,15 +1279,15 @@ watch(
                         @change="onFileSelect(CertTypes.key, keyFileInput)"
                       />
                     </div>
-                  </a-collapse-panel>
-                </a-collapse>
+                  </NcCollapsePanel>
+                </NcCollapse>
               </template>
 
               <!-- Todo: Enable later when we plan to introduce private connection -->
               <!-- <div class="nc-form-section">
-                <a-form-item class="!my-0">
+                <NcFormItem class="!my-0">
                   <div class="flex items-center gap-3">
-                    <a-switch v-if="isEeUI" v-model:checked="formState.is_private" size="small" />
+                    <NcSwitch v-if="isEeUI" v-model:checked="formState.is_private" size="small" />
                     <NcTooltip v-else>
                       <template #title>
                         <div class="text-center">
@@ -1297,7 +1295,7 @@ watch(
                         </div>
                       </template>
 
-                      <a-switch :checked="formState.is_private" disabled size="small" />
+                      <NcSwitch :checked="formState.is_private" disabled size="small" />
                     </NcTooltip>
 
                     <NcTooltip placement="right" class="cursor-pointer">
@@ -1313,13 +1311,13 @@ watch(
                       </div>
                     </NcTooltip>
                   </div>
-                </a-form-item>
+                </NcFormItem>
               </div> -->
 
               <template
                 v-if="![ClientType.SQLITE, ClientType.SNOWFLAKE, ClientType.DATABRICKS].includes(formState.dataSource.client)"
               >
-                <a-collapse v-model:active-key="advancedOptionsExpansionPanel" ghost class="nc-connection-advanced-options !mt-4">
+                <NcCollapse v-model:active-key="advancedOptionsExpansionPanel" ghost class="nc-connection-advanced-options !mt-4">
                   <template #expandIcon="{ isActive }">
                     <NcButton
                       type="text"
@@ -1336,7 +1334,7 @@ watch(
                       />
                     </NcButton>
                   </template>
-                  <a-collapse-panel key="1" collapsible="disabled">
+                  <NcCollapsePanel key="1" collapsible="disabled">
                     <template #header>
                       <span></span>
                     </template>
@@ -1346,7 +1344,7 @@ watch(
                       <div class="border-1 border-nc-border-gray-medium !rounded-lg shadow-sm overflow-hidden">
                         <Suspense>
                           <template #default>
-                            <MonacoEditor v-model="customJsonFormState" class="nc-connection-json-editor h-[400px] w-full" />
+                            <MonacoEditor v-model="customJsonFormState" class="nc-connection-json-editor !h-[400px] w-full" />
                           </template>
                           <template #fallback>
                             <MonacoLoading class="h-[400px] w-full" />
@@ -1354,17 +1352,17 @@ watch(
                         </Suspense>
                       </div>
                     </div>
-                  </a-collapse-panel>
-                </a-collapse>
+                  </NcCollapsePanel>
+                </NcCollapse>
               </template>
-            </a-form>
+            </NcForm>
 
             <div class="mt-10"></div>
           </div>
         </div>
-        <general-overlay :model-value="isLoading" inline transition class="!bg-opacity-15">
-          <div class="flex items-center justify-center h-full w-full !bg-nc-bg-default !bg-opacity-85 z-1000">
-            <a-spin size="large" />
+        <general-overlay :model-value="isLoading" inline transition class="">
+          <div class="flex items-center justify-center h-full w-full !bg-nc-bg-default/85 z-1000">
+            <GeneralLoader size="xlarge" />
           </div>
         </general-overlay>
       </div>
@@ -1381,7 +1379,7 @@ watch(
 </template>
 
 <style lang="scss" scoped>
-// ant-design-vue 3 has no form-level `disabled`, so neutralise the controls here.
+// The form has no `disabled`, so neutralise the controls here.
 .nc-form-read-only {
   :deep(.ant-input),
   :deep(.ant-input-affix-wrapper),
@@ -1394,7 +1392,7 @@ watch(
 }
 
 :deep(.ant-collapse-header) {
-  @apply !-mt-4 !p-0 flex items-center !cursor-default children:first:flex;
+  @apply !-mt-4 !p-0 !flex !items-center !cursor-default *:first:flex;
 }
 :deep(.ant-collapse-icon-position-right > .ant-collapse-item > .ant-collapse-header .ant-collapse-arrow) {
   @apply !right-0;
@@ -1421,22 +1419,10 @@ watch(
 }
 
 :deep(.ant-select .ant-select-selector .ant-select-selection-item) {
-  @apply font-weight-400;
+  @apply font-normal;
 }
 
 .nc-edit-or-add-connection {
-  :deep(.ant-input-affix-wrapper),
-  :deep(.ant-input),
-  :deep(.ant-select) {
-    @apply !appearance-none border-solid rounded-md;
-  }
-
-  :deep(.ant-input-password) {
-    input {
-      @apply !border-none my-0;
-    }
-  }
-
   .nc-connection-json-editor {
     @apply min-h-[300px] max-h-[600px];
     resize: vertical;
@@ -1444,75 +1430,7 @@ watch(
   }
 
   :deep(.ant-form-item-label > label.ant-form-item-required:after) {
-    @apply content-['*'] inline-block text-inherit text-nc-content-red-medium ml-1;
-  }
-
-  .nc-form-extra-connectin-parameters {
-    :deep(.ant-input) {
-      &:not(:hover):not(:focus):not(:disabled) {
-        @apply !shadow-default !border-nc-border-gray-medium;
-      }
-      &:hover:not(:focus):not(:disabled) {
-        @apply !border-nc-border-gray-medium !shadow-hover;
-      }
-      &:focus {
-        @apply !shadow-selected !ring-0;
-        border-color: var(--ant-primary-color-hover) !important;
-      }
-    }
-  }
-  :deep(.ant-form-item) {
-    &.ant-form-item-has-error {
-      &:not(:has(.ant-input-password)) .ant-input {
-        &:not(:hover):not(:focus):not(:disabled) {
-          @apply shadow-default;
-        }
-        &:hover:not(:focus):not(:disabled) {
-          @apply shadow-hover;
-        }
-        &:focus {
-          @apply shadow-error ring-0;
-        }
-      }
-
-      .ant-input-number,
-      .ant-input-affix-wrapper.ant-input-password {
-        &:not(:hover):not(:focus-within):not(:disabled) {
-          @apply shadow-default;
-        }
-        &:hover:not(:focus-within):not(:disabled) {
-          @apply shadow-hover;
-        }
-        &:focus-within {
-          @apply shadow-error ring-0;
-        }
-      }
-    }
-    &:not(.ant-form-item-has-error) {
-      &:not(:has(.ant-input-password)) .ant-input {
-        &:not(:hover):not(:focus):not(:disabled) {
-          @apply shadow-default border-nc-border-gray-medium;
-        }
-        &:hover:not(:focus):not(:disabled) {
-          @apply border-nc-border-gray-medium shadow-hover;
-        }
-        &:focus {
-          @apply shadow-selected ring-0;
-        }
-      }
-      .ant-input-number,
-      .ant-input-affix-wrapper.ant-input-password {
-        &:not(:hover):not(:focus-within):not(:disabled) {
-          @apply shadow-default border-nc-border-gray-medium;
-        }
-        &:hover:not(:focus-within):not(:disabled) {
-          @apply border-nc-border-gray-medium shadow-hover;
-        }
-        &:focus-within {
-          @apply shadow-selected ring-0;
-        }
-      }
-    }
+    @apply content-['*'] inline-block text-nc-content-red-medium ml-1;
   }
 
   :deep(.ant-row:not(.ant-form-item)) {

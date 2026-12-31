@@ -4,7 +4,12 @@ import {
   buildSqlAuthSsl,
   sslModeFromConfig,
 } from '~/lib/connectionConfigUtils';
+import {
+  knexConfigFromLakebaseConfig,
+  LAKEBASE_SUB_TYPE,
+} from '~/lib/lakebaseUtils';
 import type { SqlSslConfig } from '~/lib/connectionConfigUtils';
+import type { LakebaseAuthConfig } from '~/lib/lakebaseUtils';
 
 /**
  * Meta key marking an auth (app connection) integration that is ALSO usable as
@@ -13,11 +18,15 @@ import type { SqlSslConfig } from '~/lib/connectionConfigUtils';
  */
 export const DATA_SOURCE_INTEGRATION_META_KEY = 'dataSource';
 
-/** Auth sub_type → the knex client the data layer connects with. */
+/**
+ * Auth sub_type → the knex client the data layer connects with. The first
+ * sub_type of a client is the one `combinedSubTypeForClient` returns.
+ */
 const DATA_SOURCE_AUTH_CLIENTS: Readonly<Record<string, ClientType>> = {
   postgres: ClientType.PG,
   mysql: ClientType.MYSQL,
   mssql: ClientType.MSSQL,
+  [LAKEBASE_SUB_TYPE]: ClientType.PG,
 };
 
 const DEFAULT_PORTS: Readonly<Partial<Record<string, number>>> = {
@@ -270,6 +279,25 @@ export function knexConfigFromSqlAuthConfig(
   }
 
   return knexConfig;
+}
+
+/**
+ * The knex config a combined integration's flat config connects with, by its
+ * auth sub_type. `client` defaults to the sub_type's own client; pass the
+ * source's type when the sub_type may be unknown.
+ */
+export function dataSourceKnexConfigOf(
+  subType: string | null | undefined,
+  config: Record<string, any> | null | undefined,
+  client?: string | null
+): Record<string, any> {
+  if (subType === LAKEBASE_SUB_TYPE) {
+    return knexConfigFromLakebaseConfig(config as LakebaseAuthConfig);
+  }
+  return knexConfigFromSqlAuthConfig(
+    client || (subType && DATA_SOURCE_AUTH_CLIENTS[subType]) || subType || '',
+    config as SqlAuthConnectionConfig
+  );
 }
 
 /** SQL Server TLS fields a connection URL may set; an import keeps them otherwise. */

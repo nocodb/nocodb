@@ -301,7 +301,7 @@ export function useBaseSettingsNav() {
             ev: 'audits',
             icon: 'audit',
             testId: 'base-audit',
-            title: t('labels.baseNav.auditLog'),
+            title: t('title.audits'),
             keywords: 'audit history activity log who changed',
           },
           canSeeTrashRetention.value && {
@@ -373,8 +373,8 @@ export function useBaseSettingsNav() {
             ev: 'migrate',
             icon: 'ncUpload',
             testId: 'migrate-tab',
-            title: t('labels.baseNav.migrateToCloud'),
-            keywords: 'general migrate move export cloud',
+            title: t('labels.baseNav.copyToNocodb'),
+            keywords: 'general migrate move copy export cloud self-hosted',
           },
         ].filter(Boolean) as ShellRailGroup['items'],
       },
@@ -474,14 +474,12 @@ export function useBaseSettingsNav() {
   const firstAvailableTab = computed(() => (navGroups.value[0] && leavesOf(navGroups.value[0])[0]?.slug) ?? 'collaborator')
 
   /**
-   * Header-band copy. The title is often longer than the rail label, which has
-   * the group heading above it to lean on — "Members" under INVITE reads as
-   * "Base Members" once it is alone at the top of a pane.
+   * Header-band copy. The title is the rail row's own name.
    */
   const paneMeta = computed<Record<string, BaseSettingsPaneMeta>>(() => {
     const meta: Record<string, BaseSettingsPaneMeta> = {
       'collaborator': {
-        title: t('labels.baseNav.membersPage'),
+        title: t('labels.baseNav.members'),
         description: t('labels.baseNav.desc.members'),
         docsHref: 'https://nocodb.com/docs/product-docs/roles-and-permissions',
       },
@@ -510,8 +508,7 @@ export function useBaseSettingsNav() {
         description: t('labels.baseNav.desc.mcp'),
       },
       'integrations': {
-        // The pane is the gallery; the rail row stays plain "Integrations".
-        title: t('labels.browseIntegrations'),
+        title: t('labels.baseNav.integrations'),
         description: t('labels.baseNav.desc.integrations'),
         docsHref: 'https://nocodb.com/docs/product-docs/integrations',
       },
@@ -523,7 +520,7 @@ export function useBaseSettingsNav() {
         description: t('labels.baseNav.desc.automations'),
       },
       'audits': {
-        title: t('labels.baseNav.auditLog'),
+        title: t('title.audits'),
         description: t('labels.baseNav.desc.auditLog'),
       },
       'record-trash': {
@@ -561,8 +558,8 @@ export function useBaseSettingsNav() {
         description: t('labels.baseNav.desc.migrateToV3'),
       },
       'migrate': {
-        title: t('labels.baseNav.migrateToCloud'),
-        description: t('labels.baseNav.desc.migrateToCloud'),
+        title: t('labels.baseNav.copyToNocodb'),
+        description: t('labels.baseNav.desc.copyToNocodb'),
         docsHref: 'https://nocodb.com/docs/product/account-settings/cloud-enterprise-edition/oss-to-enterprise-migration',
       },
     }

@@ -26,7 +26,7 @@ const emits = defineEmits<{
     @click="emits('back')"
   >
     <div class="flex items-center gap-1">
-      <GeneralIcon icon="ncArrowLeft" class="!h-4 !w-4" />
+      <GeneralIcon icon="ncArrowLeft" class="rtl:rotate-180 !h-4 !w-4" />
       <span v-if="label">{{ label }}</span>
     </div>
   </NcButton>

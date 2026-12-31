@@ -607,7 +607,7 @@ useCalendarNewRecordCommands({ fromDate: newRecordFromDate, newRecord: () => new
             <GeneralIcon :icon="isDropdownOpen ? 'ncChevronUp' : 'ncChevronDown'" />
           </div>
           <template #overlay>
-            <NcMenu class="w-56" variant="small">
+            <NcMenu class="w-56" options>
               <NcMenuItem v-for="option in options" :key="option.value" @click="selectOption(option)">
                 <NcTooltip class="capitalize" :title="option.label" placement="left" show-on-truncate-only>
                   <template #title>{{ option.label }}</template>
@@ -634,7 +634,7 @@ useCalendarNewRecordCommands({ fromDate: newRecordFromDate, newRecord: () => new
             '!bg-nc-brand-50 nc-calendar-sidebar-search-active !text-nc-content-brand': showSearch,
           }"
           :shadow="false"
-          class="!h-7 !rounded-md nc-calendar-sidebar-search-btn !border-0"
+          class="!h-7 nc-calendar-sidebar-search-btn !border-0"
           type="secondary"
           @click="clickSearch"
         >
@@ -647,13 +647,13 @@ useCalendarNewRecordCommands({ fromDate: newRecordFromDate, newRecord: () => new
         }"
         class="mx-4"
       >
-        <a-input
+        <NcInput
           ref="searchRef"
           v-model:value="searchQuery.value"
           :class="{
             '!hidden': !showSearch,
           }"
-          class="!rounded-lg !h-8 !placeholder:text-nc-content-gray-muted !px-4"
+          class="!rounded-lg !h-8 placeholder:!text-nc-content-gray-muted !px-4"
           data-testid="nc-calendar-sidebar-search"
           :placeholder="$t('placeholder.searchRecords')"
           @keydown.esc="toggleSearch"
@@ -663,10 +663,10 @@ useCalendarNewRecordCommands({ fromDate: newRecordFromDate, newRecord: () => new
           </template>
           <template v-if="searchQuery.value?.trim() && !searchQuery.isValidFieldQuery" #suffix>
             <NcTooltip :title="$t('msg.error.invalidSearchQueryForDisplayField')" class="flex" placement="topRight">
-              <GeneralIcon icon="ncInfo" class="flex-noneh-4 w-4 text-nc-content-red-medium" />
+              <GeneralIcon icon="ncInfo" class="flex-none h-4 w-4 text-nc-content-red-medium" />
             </NcTooltip>
           </template>
-        </a-input>
+        </NcInput>
       </div>
       <div
         v-if="isViewOperationsAllowed || (isUIAllowed('dataEdit') && isAddDeleteInlineEnabled && props.visible && !isSyncedTable)"
@@ -688,7 +688,7 @@ useCalendarNewRecordCommands({ fromDate: newRecordFromDate, newRecord: () => new
             <NcButton
               v-e="['c:calendar:calendar-sidemenu-new-record-btn']"
               data-testid="nc-calendar-side-menu-new-btn"
-              class="!h-7 !rounded-md"
+              class="!h-7"
               size="small"
               type="secondary"
               @click="calendarRange.length > 1 ? undefined : newRecord()"
@@ -699,12 +699,12 @@ useCalendarNewRecordCommands({ fromDate: newRecordFromDate, newRecord: () => new
               </div>
             </NcButton>
             <template v-if="calendarRange.length > 1" #overlay>
-              <NcMenu class="w-64">
+              <NcMenu options class="w-64">
                 <div class="px-3 py-1.5 text-captionSm text-nc-content-gray-muted">{{ $t('labels.selectDateFieldToAdd') }}</div>
                 <NcMenuItem
                   v-for="(range, index) in calendarRange"
                   :key="index"
-                  class="text-nc-content-gray-default font-semibold text-sm"
+                  class="text-nc-content-gray font-semibold text-sm"
                   @click="newRecord(range)"
                 >
                   <div class="flex items-center gap-2">
@@ -839,7 +839,7 @@ useCalendarNewRecordCommands({ fromDate: newRecordFromDate, newRecord: () => new
   :deep(.font-bold),
   :deep(.\!font-semibold),
   :deep(.\!font-bold) {
-    font-weight: 600 !important;
+    font-weight: 500 !important;
   }
 }
 

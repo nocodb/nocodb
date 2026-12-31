@@ -82,7 +82,7 @@ const closeAndShowAgain = () => {
 
 <style scoped lang="scss">
 .container {
-  @apply relative bg-nc-bg-default hover:(shadow-default bg-nc-bg-gray-light) overflow-hidden cursor-pointer rounded-lg;
+  @apply relative bg-nc-bg-default hover:shadow-none hover:bg-nc-bg-gray-light overflow-hidden cursor-pointer rounded-lg;
   .wrapper {
     @apply p-3;
 
@@ -93,7 +93,7 @@ const closeAndShowAgain = () => {
       }
 
       h4 {
-        @apply text-lg mb-0 font-weight-bold;
+        @apply text-lg mb-0 font-bold;
       }
     }
 

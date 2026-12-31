@@ -68,7 +68,7 @@ export const FieldMention = TipTapMention.extend({
       [
         'span',
         {
-          style: 'font-weight: 800;',
+          style: 'font-weight: 700;',
         },
         '@',
       ],

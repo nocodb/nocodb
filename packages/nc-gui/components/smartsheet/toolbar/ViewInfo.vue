@@ -66,26 +66,33 @@ const viewModeInfo = computed(() => {
       'w-full': !isMobileMode && isLeftSidebarOpen,
     }"
   >
+    <!-- Beside an open sidebar a narrow window has room for the view name only; the sidebar shows the rest. -->
     <template v-if="!isMobileMode">
       <SmartsheetTopbarProjectListDropdown v-if="activeTable">
         <template #default="{ isOpen }">
           <SmartsheetTopbarBaseTitle
             :is-open="isOpen"
             class="max-w-1/3"
-            :class="{ '!max-w-none': isSharedBase && !isMobileMode }"
+            :class="{ '!max-w-none': isSharedBase && !isMobileMode, 'max-[900px]:hidden': isLeftSidebarOpen }"
           />
         </template>
       </SmartsheetTopbarProjectListDropdown>
 
-      <GeneralIcon icon="ncSlash1" class="nc-breadcrumb-divider" />
+      <GeneralIcon
+        v-if="activeTable"
+        icon="ncSlash1"
+        class="nc-breadcrumb-divider"
+        :class="{ 'max-[900px]:!hidden': isLeftSidebarOpen }"
+      />
 
       <SmartsheetTopbarTableListDropdown v-if="activeTable">
         <template #default="{ isOpen }">
           <div
-            class="rounded-lg h-8 px-2 min-w-0 text-nc-content-inverted-secondary font-weight-500 hover:(bg-nc-bg-gray-light text-nc-content-gray-emphasis) flex items-center gap-1 cursor-pointer"
+            class="rounded-lg h-8 px-2 min-w-0 text-nc-content-inverted-secondary font-normal hover:bg-nc-bg-gray-light hover:text-nc-content-gray-emphasis flex items-center gap-1 cursor-pointer"
             :class="{
               'max-w-full': isMobileMode,
               'max-w-none': isSharedBase && !isMobileMode,
+              'max-[900px]:hidden': isLeftSidebarOpen,
             }"
           >
             <LazyGeneralEmojiPicker v-if="isMobileMode" :emoji="activeTable?.meta?.icon" readonly size="xsmall" class="mr-1">
@@ -125,7 +132,12 @@ const viewModeInfo = computed(() => {
         </template>
       </SmartsheetTopbarTableListDropdown>
 
-      <GeneralIcon icon="ncSlash1" class="nc-breadcrumb-divider" />
+      <GeneralIcon
+        v-if="activeTable && activeView"
+        icon="ncSlash1"
+        class="nc-breadcrumb-divider"
+        :class="{ 'max-[900px]:!hidden': isLeftSidebarOpen }"
+      />
     </template>
 
     <!-- <SmartsheetToolbarOpenedViewAction /> -->
@@ -142,7 +154,8 @@ const viewModeInfo = computed(() => {
           :mouse-enter-delay="0.5"
           :class="{
             'max-w-full': isMobileMode,
-            'max-w-1/2': !isSharedBase && !isMobileMode,
+            'max-w-1/2': !isSharedBase && !isMobileMode && !isLeftSidebarOpen,
+            'max-w-1/2 max-[900px]:max-w-full': !isSharedBase && !isMobileMode && isLeftSidebarOpen,
             'max-w-none': isSharedBase && !isMobileMode,
           }"
         >
@@ -150,7 +163,7 @@ const viewModeInfo = computed(() => {
             <div class="flex flex-col gap-3">
               <div>
                 <div
-                  class="text-[10px] leading-[14px] text-nc-content-brand-hover dark:text-nc-content-gray-muted uppercase mb-1"
+                  class="text-[11px] leading-[14px] text-nc-content-brand-hover dark:text-nc-content-gray-muted uppercase mb-1"
                 >
                   {{ $t('labels.viewName') }}
                 </div>
@@ -161,7 +174,7 @@ const viewModeInfo = computed(() => {
 
               <div v-if="activeView?.created_by && idUserMap[activeView?.created_by]">
                 <div
-                  class="text-[10px] leading-[14px] text-nc-content-brand-hover dark:text-nc-content-gray-muted uppercase mb-1"
+                  class="text-[11px] leading-[14px] text-nc-content-brand-hover dark:text-nc-content-gray-muted uppercase mb-1"
                 >
                   {{ $t('labels.createdBy') }}
                 </div>
@@ -175,7 +188,7 @@ const viewModeInfo = computed(() => {
               </div>
               <div>
                 <div
-                  class="text-[10px] leading-[14px] text-nc-content-brand-hover dark:text-nc-content-gray-muted uppercase mb-1"
+                  class="text-[11px] leading-[14px] text-nc-content-brand-hover dark:text-nc-content-gray-muted uppercase mb-1"
                 >
                   {{ $t('labels.viewMode') }}
                 </div>
@@ -186,7 +199,7 @@ const viewModeInfo = computed(() => {
             </div>
           </template>
           <div
-            class="rounded-lg h-8 px-2 min-w-0 text-nc-content-gray font-semibold hover:(bg-nc-bg-gray-light text-nc-content-gray-emphasis) flex items-center gap-1 cursor-pointer"
+            class="rounded-lg h-8 px-2 min-w-0 text-nc-content-gray font-semibold hover:bg-nc-bg-gray-light hover:text-nc-content-gray-emphasis flex items-center gap-1 cursor-pointer"
             :class="{
               'max-w-full': !isSharedBase || isMobileMode,
               'max-w-none': isSharedBase && !isMobileMode,
@@ -194,7 +207,7 @@ const viewModeInfo = computed(() => {
           >
             <LazyGeneralEmojiPicker v-if="isMobileMode" :emoji="activeView?.meta?.icon" readonly size="xsmall" class="mr-1">
               <template #default>
-                <GeneralViewIcon :meta="{ type: activeView?.type }" class="min-w-4.5 text-lg flex" />
+                <GeneralViewIcon :meta="{ type: activeView?.type }" class="min-w-4.5 text-[16px] flex" />
               </template>
             </LazyGeneralEmojiPicker>
 

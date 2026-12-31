@@ -155,7 +155,7 @@ async function onOpenModal({
           <div>
             <LazyGeneralEmojiPicker :emoji="option?.meta?.icon" readonly size="xsmall">
               <template #default>
-                <GeneralViewIcon :meta="{ type: option?.type }" class="min-w-4 text-lg flex" />
+                <GeneralViewIcon :meta="{ type: option?.type }" />
               </template>
             </LazyGeneralEmojiPicker>
           </div>
@@ -174,37 +174,27 @@ async function onOpenModal({
         </template>
 
         <template v-if="isUIAllowed('viewCreateOrEdit')" #listFooter>
-          <NcDivider class="!mt-0 !mb-2" />
-          <div class="overflow-hidden mb-2">
-            <a-menu class="nc-viewlist-menu">
-              <a-sub-menu popup-class-name="nc-viewlist-submenu-popup" :popup-offset="[8, -2]">
+          <NcDivider class="!my-0" />
+          <div class="overflow-hidden">
+            <NcMenu variant="small" class="nc-viewlist-menu">
+              <NcSubMenu variant="small" popup-class-name="nc-viewlist-submenu-popup">
                 <template #title>
-                  <div class="flex items-center justify-between gap-2 text-sm font-weight-500 !text-nc-content-brand">
-                    <div class="flex items-center gap-2">
-                      <GeneralIcon icon="plus" />
-                      <div>
-                        {{
-                          $t('general.createEntity', {
-                            entity: $t('objects.view'),
-                          })
-                        }}
-                      </div>
-                    </div>
-                    <GeneralIcon
-                      icon="arrowRight"
-                      class="text-base text-nc-content-gray-subtle2 group-hover:text-nc-content-gray"
-                    />
+                  <div class="flex items-center gap-2 !text-nc-content-brand">
+                    <GeneralIcon icon="plus" />
+                    {{
+                      $t('general.createEntity', {
+                        entity: $t('objects.view'),
+                      })
+                    }}
                   </div>
                 </template>
 
-                <template #expandIcon> </template>
-
-                <a-menu-item @click.stop="onOpenModal({ type: ViewTypes.GRID })">
+                <NcMenuItem @click.stop="onOpenModal({ type: ViewTypes.GRID })">
                   <div class="nc-viewlist-submenu-popup-item" data-testid="topbar-view-create-grid">
                     <GeneralViewIcon :meta="{ type: ViewTypes.GRID }" />
                     {{ $t('objects.viewType.grid') }}
                   </div>
-                </a-menu-item>
+                </NcMenuItem>
 
                 <NcTooltip
                   :title="
@@ -213,7 +203,7 @@ async function onOpenModal({
                   :disabled="!activeSource?.is_data_readonly && !isSqlView && !isSyncedTable"
                   placement="right"
                 >
-                  <a-menu-item
+                  <NcMenuItem
                     :disabled="!!activeSource?.is_data_readonly || isSqlView || isSyncedTable"
                     @click="onOpenModal({ type: ViewTypes.FORM })"
                   >
@@ -227,39 +217,39 @@ async function onOpenModal({
                       <GeneralViewIcon :meta="{ type: ViewTypes.FORM }" />
                       {{ $t('objects.viewType.form') }}
                     </div>
-                  </a-menu-item>
+                  </NcMenuItem>
                 </NcTooltip>
-                <a-menu-item @click="onOpenModal({ type: ViewTypes.GALLERY })">
+                <NcMenuItem @click="onOpenModal({ type: ViewTypes.GALLERY })">
                   <div class="nc-viewlist-submenu-popup-item" data-testid="topbar-view-create-gallery">
                     <GeneralViewIcon :meta="{ type: ViewTypes.GALLERY }" />
                     {{ $t('objects.viewType.gallery') }}
                   </div>
-                </a-menu-item>
-                <a-menu-item data-testid="topbar-view-create-kanban" @click="onOpenModal({ type: ViewTypes.KANBAN })">
+                </NcMenuItem>
+                <NcMenuItem data-testid="topbar-view-create-kanban" @click="onOpenModal({ type: ViewTypes.KANBAN })">
                   <div class="nc-viewlist-submenu-popup-item">
                     <GeneralViewIcon :meta="{ type: ViewTypes.KANBAN }" />
                     {{ $t('objects.viewType.kanban') }}
                   </div>
-                </a-menu-item>
-                <a-menu-item data-testid="topbar-view-create-calendar" @click="onOpenModal({ type: ViewTypes.CALENDAR })">
+                </NcMenuItem>
+                <NcMenuItem data-testid="topbar-view-create-calendar" @click="onOpenModal({ type: ViewTypes.CALENDAR })">
                   <div class="nc-viewlist-submenu-popup-item">
-                    <GeneralViewIcon :meta="{ type: ViewTypes.CALENDAR }" class="!w-4 !h-4" />
+                    <GeneralViewIcon :meta="{ type: ViewTypes.CALENDAR }" />
                     {{ $t('objects.viewType.calendar') }}
                   </div>
-                </a-menu-item>
-                <a-menu-item v-if="isEeUI" data-testid="topbar-view-create-map" @click="onOpenModal({ type: ViewTypes.MAP })">
+                </NcMenuItem>
+                <NcMenuItem v-if="isEeUI" data-testid="topbar-view-create-map" @click="onOpenModal({ type: ViewTypes.MAP })">
                   <div class="nc-viewlist-submenu-popup-item">
                     <GeneralViewIcon :meta="{ type: ViewTypes.MAP }" />
                     {{ $t('objects.viewType.map') }}
                   </div>
-                </a-menu-item>
+                </NcMenuItem>
                 <NcTooltip
                   v-if="isListViewEnabled"
                   :title="$t('tooltip.listViewOnlyPg')"
                   :disabled="isPgSource"
                   placement="right"
                 >
-                  <a-menu-item
+                  <NcMenuItem
                     :disabled="!isPgSource"
                     data-testid="topbar-view-create-list"
                     @click="
@@ -282,9 +272,9 @@ async function onOpenModal({
                         show-as-lock
                       />
                     </div>
-                  </a-menu-item>
+                  </NcMenuItem>
                 </NcTooltip>
-                <a-menu-item
+                <NcMenuItem
                   v-if="showEEFeatures"
                   data-testid="topbar-view-create-timeline"
                   @click="
@@ -296,7 +286,7 @@ async function onOpenModal({
                 >
                   <div class="nc-viewlist-submenu-popup-item justify-between">
                     <div class="flex items-center gap-2">
-                      <GeneralViewIcon :meta="{ type: ViewTypes.TIMELINE }" class="!w-4 !h-4" />
+                      <GeneralViewIcon :meta="{ type: ViewTypes.TIMELINE }" />
                       {{ $t('objects.viewType.timeline') }}
                     </div>
                     <PaymentUpgradeBadge
@@ -306,8 +296,8 @@ async function onOpenModal({
                       show-as-lock
                     />
                   </div>
-                </a-menu-item>
-                <a-menu-item
+                </NcMenuItem>
+                <NcMenuItem
                   v-if="showEEFeatures"
                   data-testid="topbar-view-create-gantt"
                   @click="
@@ -319,7 +309,7 @@ async function onOpenModal({
                 >
                   <div class="nc-viewlist-submenu-popup-item justify-between">
                     <div class="flex items-center gap-2">
-                      <GeneralViewIcon :meta="{ type: ViewTypes.GANTT }" class="!w-4 !h-4" />
+                      <GeneralViewIcon :meta="{ type: ViewTypes.GANTT }" />
                       {{ $t('objects.viewType.gantt') }}
                     </div>
                     <PaymentUpgradeBadge
@@ -329,7 +319,7 @@ async function onOpenModal({
                       show-as-lock
                     />
                   </div>
-                </a-menu-item>
+                </NcMenuItem>
 
                 <template v-if="isAiFeaturesEnabled">
                   <NcDivider />
@@ -337,16 +327,16 @@ async function onOpenModal({
                     :title="$t('tooltip.autoSuggestViewsFor', { tableName: activeTable?.title || $t('labels.theCurrentTable') })"
                     placement="right"
                   >
-                    <a-menu-item data-testid="sidebar-view-create-ai" @click="onOpenModal({ type: 'AI' })">
+                    <NcMenuItem data-testid="sidebar-view-create-ai" @click="onOpenModal({ type: 'AI' })">
                       <div class="nc-viewlist-submenu-popup-item">
-                        <GeneralIcon icon="ncAutoAwesome" class="!w-4 !h-4 text-nc-fill-purple-dark" />
+                        <GeneralIcon icon="ncAutoAwesome" class="text-nc-fill-purple-dark" />
                         <div>{{ $t('labels.useNocoAI') }}</div>
                       </div>
-                    </a-menu-item>
+                    </NcMenuItem>
                   </NcTooltip>
                 </template>
-              </a-sub-menu>
-            </a-menu>
+              </NcSubMenu>
+            </NcMenu>
           </div>
         </template>
       </LazyNcList>
@@ -356,46 +346,25 @@ async function onOpenModal({
 
 <style lang="scss">
 .nc-viewlist-menu {
-  @apply !border-r-0;
+  // Same row and spacing as the create row in the other topbar lists
+  &.nc-menu.ant-dropdown-menu {
+    @apply !py-2;
+  }
 
-  .ant-menu-submenu {
-    @apply !mx-2;
+  .ant-dropdown-menu-submenu {
+    @apply !mx-2 !my-0;
+  }
 
-    .ant-menu-submenu-title {
-      @apply flex items-center gap-2 py-1.5 px-2 my-0 h-auto hover:bg-nc-bg-gray-light cursor-pointer rounded-md;
+  .ant-dropdown-menu-submenu-title {
+    @apply !h-8;
+  }
 
-      .ant-menu-title-content {
-        @apply w-full;
-      }
-    }
+  .ant-dropdown-menu-title-content {
+    @apply w-full;
   }
 }
 
-.nc-viewlist-submenu-popup {
-  @apply !rounded-lg border-1 border-nc-border-gray-medium;
-
-  .ant-menu.ant-menu-sub {
-    @apply p-1 !rounded-lg !shadow-lg shadow-nc-border-gray-medium;
-  }
-
-  .ant-menu-item {
-    @apply h-auto min-h-8.5 !my-0 text-sm !leading-5 py-1 px-2 hover:!bg-nc-bg-gray-light cursor-pointer rounded-md flex items-center;
-
-    .ant-menu-title-content {
-      @apply w-full px-0;
-    }
-
-    .nc-viewlist-submenu-popup-item {
-      @apply flex items-center gap-2 !text-nc-content-gray;
-    }
-
-    &.ant-menu-item-selected {
-      @apply bg-transparent;
-    }
-  }
-}
-
-.nc-viewlist-submenu-popup .ant-dropdown-menu.ant-dropdown-menu-sub {
-  @apply !rounded-lg !shadow-lg shadow-nc-border-gray-medium;
+.nc-viewlist-submenu-popup-item {
+  @apply w-full flex items-center gap-2;
 }
 </style>

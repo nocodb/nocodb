@@ -5,7 +5,6 @@ interface ItemType {
   e: string
   link: string
   subItems?: ItemType[]
-  onClick?: () => void
   copyBtn?: boolean
   tooltip?: string
   hidden?: boolean
@@ -23,10 +22,6 @@ const { t } = useI18n()
 
 const { appInfo, isMobileMode } = useGlobal()
 
-const { isChatWootEnabled } = useProvideChatwoot()
-
-const { isModalVisible: isChatVisible } = useChatWoot()
-
 // White-label may override the help-menu support email (falls back to NocoDB
 // support when unset); the rest of the help menu is unchanged — enterprise
 // support/docs continue to route through NocoDB.
@@ -35,15 +30,6 @@ const { isWhiteLabelled, config } = useBranding()
 const visible = ref(false)
 
 const copyBtnRef = ref()
-
-const toggleChatSupport = () => {
-  if (!isChatVisible.value && !ncIsFunction(window.$chatwoot?.toggle)) {
-    return
-  }
-  const toggleText = (isChatVisible.value ? 'hide' : 'show') as any
-  window.$chatwoot.toggle(toggleText)
-  visible.value = false
-}
 
 const helpItems = computed<CategoryItemType[]>(() => {
   const isWl = isWhiteLabelled.value
@@ -116,15 +102,6 @@ const helpItems = computed<CategoryItemType[]>(() => {
       category: t('general.contactSupport'),
       items: [
         {
-          title: t('labels.chatWithNocoDBSupport'),
-          icon: 'ncSupportAgent',
-          e: 'c:nocodb:chat-support',
-          link: '',
-          onClick: toggleChatSupport,
-          // isChatWootEnabled is already false when white-labelled.
-          hidden: !isChatWootEnabled.value,
-        },
-        {
           // White-label may override the support contact; otherwise fall back to
           // NocoDB support — enterprise support routes through NocoDB regardless.
           title: isWl && supportEmail ? supportEmail : 'support@nocodb.com',
@@ -159,11 +136,8 @@ const openUrl = (item: ItemType) => {
     })
   }
 
-  if (item.onClick) {
-    item.onClick()
-    visible.value = false
-  } else if (item.link.startsWith('http')) {
-    window.open(item.link, '_blank')
+  if (item.link.startsWith('http')) {
+    window.open(selfHostedLink(item.link, 'help', 'help_menu'), '_blank')
   } else if (item.link) {
     openLinkUsingATag(item.link, '_blank')
   }
@@ -181,7 +155,7 @@ const openUrl = (item: ItemType) => {
     overlay-class-name="!min-w-55 nc-help-menu-dropdown"
     :align="{ offset: [0, 3] }"
   >
-    <slot />
+    <slot :is-open="visible" />
 
     <template #overlay>
       <NcMenu variant="small">
@@ -198,25 +172,26 @@ const openUrl = (item: ItemType) => {
               <template v-if="!item.hidden">
                 <NcSubMenu v-if="item.subItems" class="py-0" variant="small">
                   <template #title>
-                    <GeneralIcon v-if="item.icon" :icon="item.icon" class="h-4 w-4" />
+                    <GeneralIcon v-if="item.icon" :icon="item.icon" />
                     {{ item.title }}
                   </template>
                   <template v-for="(subItem, j) of item.subItems" :key="j">
                     <NcMenuItem v-if="!subItem.hidden" @click="openUrl(subItem)">
-                      <GeneralIcon v-if="subItem.icon" :icon="subItem.icon" class="h-4 w-4" />
+                      <GeneralIcon v-if="subItem.icon" :icon="subItem.icon" />
                       {{ subItem.title }}
                     </NcMenuItem>
                   </template>
                 </NcSubMenu>
                 <NcTooltip v-else :title="item.tooltip" :disabled="!item.tooltip || isMobileMode" placement="top" hide-on-click>
                   <NcMenuItem @click="openUrl(item)">
-                    <GeneralIcon v-if="item.icon" :icon="item.icon" class="h-4 w-4" />
+                    <GeneralIcon v-if="item.icon" :icon="item.icon" />
                     {{ item.title }}
 
                     <GeneralCopyButton
                       v-if="item.copyBtn"
                       ref="copyBtnRef"
-                      type="secondary"
+                      type="text"
+                      class="ml-auto !-my-0.5 !text-nc-content-gray-muted hover:!text-nc-content-gray"
                       :content="item.title"
                       :show-toast="false"
                     />

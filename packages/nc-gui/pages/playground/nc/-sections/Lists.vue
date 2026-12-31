@@ -105,7 +105,6 @@ const sortedMembers = computed(() => {
             @selected="(hook) => (selectedHook = hook.id)"
           >
             <template #bottom>
-              <a-divider style="margin: 4px 0" />
               <div
                 class="flex items-center justify-between px-2 py-2 rounded-md text-sm text-nc-content-brand cursor-pointer hover:bg-nc-bg-gray-light"
               >

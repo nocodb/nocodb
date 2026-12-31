@@ -614,6 +614,6 @@ defineExpose({
 
 kbd {
   @apply inline-flex items-center justify-center min-w-4 h-4 px-1 mr-0.5 rounded bg-nc-bg-gray-light text-nc-content-gray-subtle font-sans;
-  font-size: 10px;
+  font-size: 11px;
 }
 </style>

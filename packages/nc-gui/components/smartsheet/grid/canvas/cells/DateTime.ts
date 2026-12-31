@@ -4,12 +4,13 @@ import { type TimeZone } from '@vvo/tzdb'
 import { isCreatedOrLastModifiedTimeCol } from 'nocodb-sdk'
 import { defaultOffscreen2DContext, isBoxHovered, truncateText } from '../utils/canvas'
 import { DATE_SLOT_MAX_WIDTH, DATE_SLOT_RATIO, timeCellMaxWidthMap, timeFormatsObj } from '../utils/cell'
+import { cachedDateText, localOffsetKey } from '~/utils/dateTextCache'
 
 dayjs.extend(utc)
 
 export const DateTimeCellRenderer: CellRenderer = {
   render: (ctx, { value, x, y, width, selected, pv, column, padding, readonly, getColor }) => {
-    ctx.font = `${pv ? 600 : 500} 13px Inter`
+    ctx.font = `${pv ? 500 : 450} 13px Inter`
     ctx.textBaseline = 'middle'
     ctx.textAlign = 'left'
 
@@ -20,7 +21,19 @@ export const DateTimeCellRenderer: CellRenderer = {
     const isDisplayTimezone = column?.extra?.isDisplayTimezone as TimeZone
 
     const is12hrFormat = columnMeta?.is12hrFormat
-    const isValueValid = value && dayjs(value).isValid()
+    const displayTimeFormat = is12hrFormat ? timeFormatsObj[timeFormat] : timeFormat
+    // without a column time zone the text follows the browser's, so its current offset is part of the key
+    const zoneKey = timezone?.name ?? localOffsetKey()
+    const text = cachedDateText(`dt|${typeof value}|${value}|${dateFormat}|${displayTimeFormat}|${zoneKey}`, () => {
+      if (!value || !dayjs(value).isValid()) return { valid: false, date: '', time: '' }
+      const dateTimeValue = timezone ? withTimezone(timezone.name).timezonize(dayjs(value)) : dayjs(value).utc().local()
+      return {
+        valid: true,
+        date: dateTimeValue?.format(dateFormat) ?? '',
+        time: dateTimeValue?.format(displayTimeFormat) ?? '',
+      }
+    })
+    const isValueValid = text.valid
     const timezoneWidth =
       isValueValid && isDisplayTimezone && timezone?.abbreviation ? ctx.measureText(timezone.abbreviation).width + 8 : 0
 
@@ -32,7 +45,7 @@ export const DateTimeCellRenderer: CellRenderer = {
 
     if (!value && selected && !readonly) {
       ctx.fillStyle = getColor(themeV4Colors.gray['400'])
-      ctx.font = '400 13px Inter'
+      ctx.font = '450 13px Inter'
 
       const truncatedDateFormat = truncateText(ctx, dateFormat, dateWidth - padding)
       ctx.fillText(truncatedDateFormat, x + padding, textY)
@@ -43,30 +56,19 @@ export const DateTimeCellRenderer: CellRenderer = {
       return
     }
 
-    let dateTimeValue
-    if (isValueValid) {
-      if (timezone) {
-        const { timezonize: timezonizeDayjs } = withTimezone(timezone.name)
-
-        dateTimeValue = timezonizeDayjs(dayjs(value))
-      } else {
-        dateTimeValue = dayjs(value).utc().local()
-      }
-    }
-
-    const dateStr = dateTimeValue?.format(dateFormat) ?? ''
+    const dateStr = text.date
     const truncatedDate = truncateText(ctx, dateStr, dateWidth - 4 * 2)
 
     ctx.fillStyle = pv ? getColor(themeV4Colors.brand['500']) : getColor(themeV4Colors.gray['600'])
     ctx.fillText(truncatedDate, x + padding, textY)
 
-    const timeStr = dateTimeValue?.format(is12hrFormat ? timeFormatsObj[timeFormat] : timeFormat) ?? ''
+    const timeStr = text.time
     const truncatedTime = truncateText(ctx, timeStr, timeWidth)
     ctx.fillText(truncatedTime, x + dateWidth + padding * 2, textY)
     if (timezoneWidth && timezoneWidth > 0 && timezone?.abbreviation) {
       const oldFillStyle = ctx.fillStyle
       const oldFont = ctx.font
-      ctx.font = ctx.font = `500 11px Inter`
+      ctx.font = ctx.font = `400 11px Inter`
       ctx.fillStyle = getColor(themeV4Colors.gray['500'])
       ctx.fillText(timezone.abbreviation, x + dateTimeWidth + padding * 3.5, textY)
       ctx.font = oldFont
@@ -82,7 +84,7 @@ export const DateTimeCellRenderer: CellRenderer = {
 
     const canvasContext = defaultOffscreen2DContext
 
-    canvasContext.font = '500 13px Inter'
+    canvasContext.font = '450 13px Inter'
 
     const columnMeta = parseProp(column?.columnObj?.meta)
     const dateFormat = columnMeta?.date_format ?? 'YYYY-MM-DD'
@@ -100,7 +102,7 @@ export const DateTimeCellRenderer: CellRenderer = {
     } else {
       dateText = dateFormat
       timeText = timeFormat
-      canvasContext.font = '400 13px Inter'
+      canvasContext.font = '450 13px Inter'
     }
 
     if (dateText) {

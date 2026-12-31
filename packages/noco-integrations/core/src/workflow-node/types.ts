@@ -1,8 +1,15 @@
 import { IntegrationWrapper } from '../integration';
 import { NocoSDK } from '../sdk';
 import type { NocoDBContext } from '../nocodb';
-import { WorkflowNodeDefinition, WorkflowNodeCategory, WorkflowNodeCategoryType, VariableDefinition, TriggerActivationType, TriggerTestMode, LoopContext } from 'nocodb-sdk'
-
+import {
+  WorkflowNodeDefinition,
+  WorkflowNodeCategory,
+  WorkflowNodeCategoryType,
+  VariableDefinition,
+  TriggerActivationType,
+  TriggerTestMode,
+  LoopContext,
+} from 'nocodb-sdk';
 
 export interface WorkflowNodeLog {
   level: 'info' | 'warn' | 'error';
@@ -61,9 +68,7 @@ export interface WorkflowNodeRunContext<TConfig = any> {
    * const result = await integration.generateText({ prompt: 'Hello' });
    * ```
    */
-  getIntegration?: <T = any>(
-    integrationId: string
-  ) => Promise<T>;
+  getIntegration?: <T = any>(integrationId: string) => Promise<T>;
 }
 
 /**
@@ -83,6 +88,13 @@ export interface WorkflowActivationContext {
  * Store any data needed for cleanup (e.g., external webhook IDs, secrets)
  */
 export type WorkflowActivationState = Record<string, any>;
+
+/** A request received on a trigger's webhook URL. */
+export interface WebhookDelivery {
+  headers: Record<string, string | string[] | undefined>;
+  /** The body exactly as received, for signature checks. */
+  rawBody?: Buffer;
+}
 
 /**
  * Context provided to poll() method for polling-based triggers
@@ -170,9 +182,11 @@ export {
   WorkflowNodeDefinition,
   TriggerActivationType,
   TriggerTestMode,
-}
+};
 
-export abstract class WorkflowNodeIntegration<TConfig extends WorkflowNodeConfig = WorkflowNodeConfig> extends IntegrationWrapper<TConfig> {
+export abstract class WorkflowNodeIntegration<
+  TConfig extends WorkflowNodeConfig = WorkflowNodeConfig,
+> extends IntegrationWrapper<TConfig> {
   protected get nocodb(): NocoDBContext {
     return this._config._nocodb;
   }
@@ -182,9 +196,7 @@ export abstract class WorkflowNodeIntegration<TConfig extends WorkflowNodeConfig
    * Set by the workflow executor before node execution.
    * @internal
    */
-  protected _integrationLoader?: <T = any>(
-    integrationId: string
-  ) => Promise<T>;
+  protected _integrationLoader?: <T = any>(integrationId: string) => Promise<T>;
 
   /**
    * Set the integration loader function for this node instance.
@@ -192,7 +204,7 @@ export abstract class WorkflowNodeIntegration<TConfig extends WorkflowNodeConfig
    * @internal
    */
   public setIntegrationLoader(
-    loader: <T = any>(integrationId: string) => Promise<T>
+    loader: <T = any>(integrationId: string) => Promise<T>,
   ) {
     this._integrationLoader = loader;
   }
@@ -222,11 +234,11 @@ export abstract class WorkflowNodeIntegration<TConfig extends WorkflowNodeConfig
    * }
    * ```
    */
-  protected async getIntegration<T = any>(
-    integrationId: string
-  ): Promise<T> {
+  protected async getIntegration<T = any>(integrationId: string): Promise<T> {
     if (!this._integrationLoader) {
-      throw new Error('Integration loader not available. This node must be executed within a workflow context.');
+      throw new Error(
+        'Integration loader not available. This node must be executed within a workflow context.',
+      );
     }
     return this._integrationLoader<T>(integrationId);
   }
@@ -268,7 +280,9 @@ export abstract class WorkflowNodeIntegration<TConfig extends WorkflowNodeConfig
 
   public abstract definition(): Promise<WorkflowNodeDefinition>;
 
-  public async validate(_config: TConfig): Promise<WorkflowNodeValidationResult> {
+  public async validate(
+    _config: TConfig,
+  ): Promise<WorkflowNodeValidationResult> {
     return { valid: true };
   }
 
@@ -291,13 +305,13 @@ export abstract class WorkflowNodeIntegration<TConfig extends WorkflowNodeConfig
    * There is nothing to check short of running it — a script, a request whose
    * whole meaning is its side effect. Validate refuses and says so.
    */
-  declare public readonly requiresRun?: boolean;
+  public declare readonly requiresRun?: boolean;
 
   public async fetchOptions(
     _key: string,
     _searchQuery?: string,
   ): Promise<unknown> {
-    return []
+    return [];
   }
 
   /**
@@ -350,8 +364,17 @@ export abstract class WorkflowNodeIntegration<TConfig extends WorkflowNodeConfig
    * ```
    */
   public async onActivateHook?(
-    context: WorkflowActivationContext
+    context: WorkflowActivationContext,
   ): Promise<WorkflowActivationState | void>;
+
+  /**
+   * Called for each delivery to a webhook trigger, before the workflow runs.
+   * Return false to drop a delivery that did not come from the provider.
+   */
+  public async verifyWebhookDelivery?(
+    delivery: WebhookDelivery,
+    state?: WorkflowActivationState,
+  ): Promise<boolean>;
 
   /**
    * Called when workflow is unpublished/disabled
@@ -377,12 +400,12 @@ export abstract class WorkflowNodeIntegration<TConfig extends WorkflowNodeConfig
    */
   public async onDeactivateHook?(
     context: WorkflowActivationContext,
-    state?: WorkflowActivationState
+    state?: WorkflowActivationState,
   ): Promise<void>;
 
   public async heartbeat?(
     context: WorkflowActivationContext,
-    state?: WorkflowActivationState
+    state?: WorkflowActivationState,
   ): Promise<WorkflowActivationState>;
 
   /**

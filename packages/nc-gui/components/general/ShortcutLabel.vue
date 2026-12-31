@@ -44,12 +44,12 @@ const getLabel = (key: string) => {
   </div>
 </template>
 
-<style scoped>
+<style lang="scss" scoped>
 .nc-shortcut-label-wrapper {
   @apply flex gap-1;
 }
 
 .nc-shortcut-label {
-  @apply text-[0.7rem] leading-6 min-w-5 min-h-5 text-center relative z-0 after:(content-[''] left-0 top-0 -z-1 bg-current opacity-10 absolute w-full h-full rounded) px-1;
+  @apply text-[11px] leading-6 min-w-5 min-h-5 text-center relative z-0 after:content-[''] after:left-0 after:top-0 after:-z-1 after:bg-current after:opacity-10 after:absolute after:w-full after:h-full after:rounded px-1;
 }
 </style>

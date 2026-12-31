@@ -25,28 +25,28 @@ const deleteParamRow = (i: number) => {
 <template>
   <div class="flex flex-col py-3 gap-1.5 w-full">
     <div v-for="(paramRow, idx) in vModel" :key="idx" class="flex relative items-center w-full">
-      <a-form-item class="form-item w-8">
+      <NcFormItem class="form-item w-8">
         <NcCheckbox v-model:checked="paramRow.enabled" size="large" :disabled="disabled" />
-      </a-form-item>
-      <a-form-item class="form-item w-3/6">
-        <a-input
+      </NcFormItem>
+      <NcFormItem class="form-item w-3/6">
+        <NcInput
           v-model:value="paramRow.name"
           :disabled="disabled"
           :placeholder="$t('placeholder.key')"
-          class="!rounded-l-lg !border-nc-border-gray-medium"
+          class="!rounded-l-lg !rounded-r-none focus:z-1"
         />
-      </a-form-item>
-      <a-form-item class="form-item w-3/6">
-        <a-input
+      </NcFormItem>
+      <NcFormItem class="form-item w-3/6">
+        <NcInput
           v-model:value="paramRow.value"
           :disabled="disabled"
           :placeholder="$t('placeholder.value')"
-          class="nc-webhook-parameters-value-input !border-x-0 !border-nc-border-gray-medium !rounded-none"
+          class="nc-webhook-parameters-value-input !border-x-0 focus:z-1 !rounded-none"
         />
-      </a-form-item>
+      </NcFormItem>
 
       <NcButton
-        class="!rounded-l-none delete-btn !border-nc-border-gray-medium !shadow-none"
+        class="nc-row-action !rounded-l-none delete-btn !border-nc-border-gray-medium !shadow-none"
         type="secondary"
         size="small"
         :disabled="vModel.length === 1 || disabled"
@@ -69,10 +69,16 @@ const deleteParamRow = (i: number) => {
 
 <style lang="scss" scoped>
 .ant-input {
-  box-shadow: none !important;
+  &:not(:focus) {
+    box-shadow: none !important;
+  }
+
+  &:focus {
+    @apply relative z-1;
+  }
 
   &:hover:not(:disabled) {
-    @apply !hover:bg-nc-bg-gray-extralight;
+    @apply hover:!bg-nc-bg-gray-extralight;
   }
 }
 
@@ -86,6 +92,12 @@ const deleteParamRow = (i: number) => {
 
 :deep(.ant-input.nc-webhook-parameters-value-input) {
   @apply !border-x-0;
+
+  // Side borders belong to the neighbours, so draw them inside while focused
+  &:focus {
+    box-shadow: inset 1px 0 var(--nc-border-brand), inset -1px 0 var(--nc-border-brand),
+      0 0 0 2px rgba(var(--rgb-color-brand-500), 0.24) !important;
+  }
 }
 
 .ant-input-affix-wrapper {

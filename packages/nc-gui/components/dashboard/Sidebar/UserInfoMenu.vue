@@ -156,7 +156,7 @@ const openKeyboardShortcutDialog = () => {
       >
         <GeneralIcon :icon="themeIcon" class="menu-icon" />
         <span class="menu-btn">{{ $t('general.appearance') }}</span>
-        <span class="text-nc-content-gray-muted text-xs ml-auto">{{ themeLabel }}</span>
+        <span class="text-nc-content-gray-muted text-xs ms-auto">{{ themeLabel }}</span>
       </NcMenuItem>
 
       <!-- Holiday lights and snow, in season and where they can show -->
@@ -168,32 +168,35 @@ const openKeyboardShortcutDialog = () => {
       >
         <GeneralIcon icon="ncSnowflake" class="menu-icon" />
         <span class="menu-btn">{{ $t('labels.holidayDecorations') }}</span>
-        <span class="text-nc-content-gray-muted text-xs ml-auto">
+        <span class="text-nc-content-gray-muted text-xs ms-auto">
           {{ isHolidayDecorHidden ? $t('general.off') : $t('general.on') }}
         </span>
       </NcMenuItem>
 
       <!-- Language -->
-      <a-popover
+      <NcPopup
         key="language"
+        prefix="ant-popover"
         class="lang-menu !py-1.5"
         placement="rightBottom"
-        overlay-class-name="nc-lang-menu-overlay !z-1050"
+        :trigger="['hover']"
+        popup-class="nc-lang-menu-overlay z-1050 rounded-lg border-1 border-nc-border-gray-medium shadow-overlay bg-nc-bg-default text-nc-content-gray"
+        match-width="none"
       >
         <NcMenuItem inner-class="w-full">
           <div v-e="['c:translate:open']" class="flex gap-2 items-center w-full">
-            <GeneralIcon icon="translate" class="nc-language ml-0.25 menu-icon" />
+            <GeneralIcon icon="translate" class="nc-language menu-icon !w-3.5 !h-3.5 text-nc-content-gray-muted" />
             {{ $t('labels.changeLanguage') }}
             <div class="flex-1" />
-            <GeneralIcon icon="ncChevronRight" class="flex-none !text-nc-content-gray-muted" />
+            <GeneralIcon icon="ncChevronRight" class="rtl:rotate-180 flex-none !text-nc-content-gray-muted" />
           </div>
         </NcMenuItem>
-        <template #content>
-          <div class="bg-nc-bg-default max-h-50vh min-w-64 mb-1 nc-scrollbar-thin -mr-1.5 pr-1.5">
+        <template #popup>
+          <div class="max-h-[50vh] min-w-64 py-1.5 nc-scrollbar-thin">
             <LazyGeneralLanguageMenu />
           </div>
         </template>
-      </a-popover>
+      </NcPopup>
 
       <!-- Language, week start, dark colours -->
       <nuxt-link v-e="['c:user:preferences:open']" class="!no-underline" to="/account/preferences" @click="saveBackRoute">
@@ -213,13 +216,13 @@ const openKeyboardShortcutDialog = () => {
         <GeneralIcon icon="ncKeyboard" class="menu-icon" />
         <div class="flex items-center justify-between flex-1">
           <span class="menu-btn">{{ $t('title.keyboardShortcut') }}</span>
-          <span class="flex items-center gap-0.5 text-nc-content-gray-muted ml-1">
+          <span class="flex items-center gap-0.5 text-nc-content-gray-muted ms-1">
             <kbd class="nc-user-menu-kbd">{{ renderCmdOrCtrlKey() }}</kbd>
             <kbd class="nc-user-menu-kbd">/</kbd>
           </span>
         </div>
       </NcMenuItem>
-      <NcSubMenu v-if="showTourMenu" title-class="flex-1" data-testid="nc-sidebar-product-tours">
+      <NcSubMenu v-if="showTourMenu" variant="small" title-class="flex-1" data-testid="nc-sidebar-product-tours">
         <template #title>
           <!-- v-e must sit on an element — on NcSubMenu it silently never fires -->
           <span v-e="['c:tour:menu-open']" class="flex items-center gap-2">
@@ -242,7 +245,7 @@ const openKeyboardShortcutDialog = () => {
       <NcMenuItem data-testid="nc-sidebar-user-logout" @click="logout">
         <div v-e="['c:user:logout']" class="flex gap-2 items-center min-w-40 md:min-w-70">
           <GeneralLoader v-if="isLoggingOut" class="!ml-0.5 !mr-0.5 !max-h-4.5 !-mt-0.5" />
-          <GeneralIcon v-else icon="signout" class="menu-icon" />
+          <GeneralIcon v-else icon="signout" class="menu-icon !w-3.5 !h-3.5 text-nc-content-gray-muted" />
           <span class="menu-btn">{{ $t('general.logout') }}</span>
         </div>
       </NcMenuItem>
@@ -254,7 +257,7 @@ const openKeyboardShortcutDialog = () => {
         <span class="normal-case">{{ $t('labels.accountEmailID') }}</span>
       </NcMenuItemLabel>
       <NcMenuItem inner-class="w-full" @click="copyEmail">
-        <GeneralIcon icon="ncMail" class="h-4 w-4" />
+        <GeneralIcon icon="ncMail" />
         <NcTooltip show-on-truncate-only class="flex-1 truncate max-w-68">
           <template #title>{{ user?.email }}</template>
           {{ user?.email }}
@@ -268,7 +271,7 @@ const openKeyboardShortcutDialog = () => {
         <NcMenuItem v-e="['c:nocodb:theme']" inner-class="w-full" data-testid="nc-sidebar-user-theme" @click="toggleTheme">
           <GeneralIcon :icon="themeIcon" class="menu-icon" />
           <span class="menu-btn">{{ $t('general.appearance') }}</span>
-          <span class="text-nc-content-gray-muted text-xs ml-auto">{{ themeLabel }}</span>
+          <span class="text-nc-content-gray-muted text-xs ms-auto">{{ themeLabel }}</span>
         </NcMenuItem>
       </template>
 
@@ -280,7 +283,7 @@ const openKeyboardShortcutDialog = () => {
       >
         <GeneralIcon icon="ncSnowflake" class="menu-icon" />
         <span class="menu-btn">{{ $t('labels.holidayDecorations') }}</span>
-        <span class="text-nc-content-gray-muted text-xs ml-auto">
+        <span class="text-nc-content-gray-muted text-xs ms-auto">
           {{ isHolidayDecorHidden ? $t('general.off') : $t('general.on') }}
         </span>
       </NcMenuItem>
@@ -295,7 +298,7 @@ const openKeyboardShortcutDialog = () => {
       <NcMenuItem data-testid="nc-sidebar-user-logout" @click="logout">
         <div v-e="['c:user:logout']" class="flex gap-2 items-center min-w-40">
           <GeneralLoader v-if="isLoggingOut" class="!ml-0.5 !mr-0.5 !max-h-4.5 !-mt-0.5" />
-          <GeneralIcon v-else icon="signout" class="menu-icon" />
+          <GeneralIcon v-else icon="signout" class="menu-icon !w-3.5 !h-3.5 text-nc-content-gray-muted" />
           <span class="menu-btn">{{ $t('general.logout') }}</span>
         </div>
       </NcMenuItem>
@@ -308,15 +311,10 @@ const openKeyboardShortcutDialog = () => {
   line-height: 1.5;
 }
 
-.menu-icon {
-  @apply w-4 h-4;
-  font-size: 1rem;
-}
-
 .nc-user-menu-kbd {
   @apply inline-flex items-center justify-center
     min-w-4.5 h-4.5 px-1
-    text-[10px] font-medium leading-none
+    text-[11px] font-medium leading-none
     text-nc-content-gray-muted
     bg-nc-bg-gray-light
     border-1 border-nc-border-gray-medium

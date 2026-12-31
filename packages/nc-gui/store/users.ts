@@ -1,4 +1,4 @@
-import type { UserType } from 'nocodb-sdk'
+import type { UserOnboardingReqType, UserType } from 'nocodb-sdk'
 import { acceptHMRUpdate, defineStore } from 'pinia'
 
 export const useUsers = defineStore('userStore', () => {
@@ -7,10 +7,17 @@ export const useUsers = defineStore('userStore', () => {
   const { loadRoles } = useRoles()
   const basesStore = useBases()
 
-  const updateUserProfile = async ({ attrs }: { attrs: Pick<UserType, 'display_name' | 'meta'> }) => {
+  const updateUserProfile = async ({
+    attrs,
+    onboarding,
+  }: {
+    attrs: Partial<Pick<UserType, 'display_name' | 'meta' | 'is_new_user'>>
+    /** Saved on its own, never part of the user object. */
+    onboarding?: UserOnboardingReqType
+  }) => {
     if (!user.value) throw new Error('User is not defined')
 
-    await api.userProfile.update(attrs)
+    await api.userProfile.update({ ...attrs, onboarding })
 
     user.value = {
       ...user.value,

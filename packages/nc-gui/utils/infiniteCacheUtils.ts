@@ -25,18 +25,26 @@
  *
  * A refetch over a row already cached at the same index updates that Row in place, so an
  * open editor or the selection keeps pointing at it; a row with an unsaved local edit is kept.
+ * So is a row saved since the request was sent (`rowMeta.savedAt`): the response may predate
+ * the save, and would show the cell reverted. Both also hold when the response moves the row.
  *
  * @param cachedRows  the index -> Row cache to mutate in place
  * @param newItems    rows just fetched/formatted from the server
  * @param getPk       extracts a stable primary key from a row's data (null when absent)
+ * @param requestedAt when the request for `newItems` was sent (`Date.now()`); undefined skips the saved-row check
  * @returns           indices whose stale duplicate was removed
  */
 export const upsertCachedRows = (
   cachedRows: Map<number, Row>,
   newItems: Row[],
   getPk: (row: Record<string, any>) => string | null,
+  requestedAt: number | undefined,
 ): number[] => {
   const removedIndices: number[] = []
+  const isSavedSinceRequest = (row: Row) => requestedAt != null && (row.rowMeta?.savedAt ?? 0) >= requestedAt
+  // Rows whose values the response must not replace, by pk: kept wherever it places them.
+  const isKept = (row: Row) => isSavedSinceRequest(row) || !!row.rowMeta?.saving || !!row.rowMeta?.changed
+  const keptRows = new Map<string, Row>()
 
   if (!newItems?.length) return removedIndices
 
@@ -51,10 +59,11 @@ export const upsertCachedRows = (
 
   if (incomingPks.size) {
     for (const [index, row] of cachedRows) {
-      // Indices the new rows will overwrite anyway don't need a stale-duplicate check.
-      if (incomingIndices.has(index)) continue
       const pk = getPk(row.row)
       if (pk !== null && pk !== '' && incomingPks.has(pk)) {
+        if (isKept(row)) keptRows.set(pk, row)
+        // Indices the new rows will overwrite anyway don't need a stale-duplicate check.
+        if (incomingIndices.has(index)) continue
         cachedRows.delete(index)
         removedIndices.push(index)
       }
@@ -68,6 +77,7 @@ export const upsertCachedRows = (
 
     if (existing && pk !== null && pk !== '' && getPk(existing.row) === pk) {
       if (existing.rowMeta?.new || existing.rowMeta?.saving || existing.rowMeta?.changed) continue
+      if (isSavedSinceRequest(existing)) continue
       Object.assign(existing.row, item.row)
       existing.oldRow = { ...item.oldRow }
       // Comment counts load after the rows, so the fresh row has none yet.
@@ -78,6 +88,13 @@ export const upsertCachedRows = (
         selected: existing.rowMeta?.selected,
         commentCount: item.rowMeta.commentCount ?? existing.rowMeta?.commentCount,
       }
+      continue
+    }
+
+    const kept = pk !== null ? keptRows.get(pk) : undefined
+    if (kept) {
+      kept.rowMeta.rowIndex = index
+      cachedRows.set(index, kept)
       continue
     }
 
@@ -143,6 +160,77 @@ export const shiftCachedRows = (cachedRows: Map<number, Row>, from: number, by: 
     cachedRows.delete(index)
     cachedRows.set(index + by, row)
   }
+}
+
+/**
+ * Applies a peer's update to a row the cache doesn't hold, from where `compare` places the row's
+ * current values (see `unloadedRowPatchKind`): shifts the cached rows and gives the change to the
+ * total, plus the index the row itself takes when it now belongs among the cached ones.
+ * Null, with the cache untouched, when the place can't be told: nothing compares, a cached row
+ * ties (the order between them is unknown), a cached row awaits its move to a new sorted place
+ * (`isRowOrderUpdated`), or the cache contradicts it. A `move` only knows where the row was when
+ * the cache is one run from row 0: past its end.
+ */
+export const placeUnloadedRowChange = (
+  kind: 'insert' | 'remove' | 'move',
+  compare: (row: Row) => number | null,
+  cachedRows: Map<number, Row>,
+  total: number,
+): { totalChange: -1 | 0 | 1; insertAt: number | null } | null => {
+  for (const row of cachedRows.values()) {
+    if (row.rowMeta.isRowOrderUpdated) return null
+  }
+
+  let isTied = false
+  const spot = locateRow(
+    (row) => {
+      const result = compare(row)
+      if (result === 0) isTied = true
+      return result
+    },
+    cachedRows,
+    total,
+  )
+  if (!spot || isTied) return null
+
+  if (kind === 'remove') {
+    // An unloaded row can't have sat between adjacent cached rows, above row 0 or past a loaded tail.
+    if (spot.exact) return null
+    shiftCachedRows(cachedRows, spot.at, -1)
+    return { totalChange: -1, insertAt: null }
+  }
+
+  if (kind === 'move') {
+    let last = -1
+    for (const index of cachedRows.keys()) last = Math.max(last, index)
+    if (cachedRows.size >= total || last !== cachedRows.size - 1) return null
+    // Still past the cached rows: nothing on screen moved.
+    if (spot.at === total) return { totalChange: 0, insertAt: null }
+  }
+
+  shiftCachedRows(cachedRows, spot.at, 1)
+  return { totalChange: kind === 'insert' ? 1 : 0, insertAt: spot.exact ? spot.at : null }
+}
+
+/**
+ * The cached row an open editor stays bound to: the one at its index while that is still the
+ * same record, else that record wherever a refresh moved it. Undefined once it left the cache:
+ * the editor keeps the row it has rather than take the record now at that index.
+ */
+export const findEditedRow = (
+  edited: Row,
+  cachedRows: Map<number, Row>,
+  getPk: (row: Record<string, any>) => string | null,
+): Row | undefined => {
+  const atIndex = cachedRows.get(edited.rowMeta.rowIndex ?? Infinity)
+  const pk = getPk(edited.row)
+  // An unsaved row has no key yet: only its index tells it apart.
+  if (pk === null || pk === '') return atIndex
+  if (atIndex && getPk(atIndex.row) === pk) return atIndex
+  for (const row of cachedRows.values()) {
+    if (getPk(row.row) === pk) return row
+  }
+  return undefined
 }
 
 /**

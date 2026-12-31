@@ -22,7 +22,7 @@ export const TimeCellRenderer: CellRenderer = {
 
     if (!value && selected && !readonly) {
       ctx.fillStyle = getColor(themeV4Colors.gray['400'])
-      ctx.font = '400 13px Inter'
+      ctx.font = '450 13px Inter'
       ctx.textBaseline = 'middle'
       const truncatedFormat = truncateText(ctx, timeFormat, width - padding * 2)
       ctx.fillText(truncatedFormat, x + padding, y + 16)
@@ -46,7 +46,7 @@ export const TimeCellRenderer: CellRenderer = {
         y,
         text,
         maxWidth: width - padding * 2,
-        fontFamily: `${pv ? 600 : 500} 13px Inter`,
+        fontFamily: `${pv ? 500 : 450} 13px Inter`,
         fillStyle: pv ? getColor(themeV4Colors.brand['500']) : getColor(textColor),
         height,
       })
@@ -71,7 +71,7 @@ export const TimeCellRenderer: CellRenderer = {
     let text = ''
 
     if (value) {
-      canvasContext.font = '500 13px Inter'
+      canvasContext.font = '450 13px Inter'
       let time = dayjs(value)
       if (!time.isValid()) {
         time = dayjs(value, 'HH:mm:ss')
@@ -84,7 +84,7 @@ export const TimeCellRenderer: CellRenderer = {
       }
     } else {
       text = timeFormat
-      canvasContext.font = '400 13px Inter'
+      canvasContext.font = '450 13px Inter'
     }
 
     if (text) {

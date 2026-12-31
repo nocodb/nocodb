@@ -8,6 +8,7 @@ const ignoreKeys = new Set([
   'email_verification_token',
   'totp_secret',
   'totp_backup_codes',
+  'internal_meta',
   'created_at',
   'updated_at',
 ]);

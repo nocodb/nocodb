@@ -2503,6 +2503,9 @@ export default class Column<T = any> implements ColumnType {
     await NocoCache.update(context, `${CacheScope.COL_RELATION}:${colId}`, {
       fk_display_value_column_id,
     });
+    await invalidateBaseSchema(context, ncMeta).catch(() => {
+      logger.error('Failed to invalidate the base schema cache');
+    });
   }
 
   // Clear fk_display_value_column_id on every LTAR row that points at `colId`.

@@ -5,9 +5,9 @@ import tinycolor from 'tinycolor2'
  *
  * NocoDB's entire accented surface (buttons, hovers, links, selected rows,
  * focus rings, brand-tinted backgrounds) is driven by the `--color-brand-*`
- * reference palette (see assets/css/variables.css). A white-label admin only
+ * reference palette (see nc-ui/src/nc/styles/variables.css). A white-label admin only
  * picks a single seed hex, so we derive the full 20→900 ramp from it — for
- * both light mode and the inverted dark-mode ramp — plus the Ant Design
+ * both light mode and the inverted dark-mode ramp — plus the component
  * primary tokens, so a single colour recolours the whole product coherently.
  */
 
@@ -20,7 +20,7 @@ const AUTOFILL_SELECTORS = [
   'textarea:-webkit-autofill',
   'textarea:-webkit-autofill:hover',
   'textarea:-webkit-autofill:focus',
-  // ant-design sets `box-shadow: none !important` on the inner input of an
+  // base styles may set `box-shadow: none !important` on the inner input of an
   // affix wrapper (e.g. password fields) with high specificity, which would
   // beat the plain selector above — so out-specify it.
   '.ant-input-affix-wrapper input.ant-input:-webkit-autofill',
@@ -184,23 +184,6 @@ function brandVars(stops: Record<number, BrandStop>): string {
 }
 
 /**
- * Ant Design primary tokens. These are set with `!important` in
- * ee/assets/style.scss, so the injected overrides must also use `!important`
- * to win the cascade. `invert` flips hover/active for the dark ramp (where
- * lighter = up the scale).
- */
-function antVars(stops: Record<number, BrandStop>, invert = false): string {
-  const hover = invert ? stops[600] : stops[400]
-  const active = invert ? stops[400] : stops[600]
-  return [
-    `  --ant-primary-color: ${stops[500].hex} !important;`,
-    `  --ant-primary-color-hover: ${hover.hex} !important;`,
-    `  --ant-primary-color-active: ${active.hex} !important;`,
-    `  --ant-primary-color-outline: rgba(${stops[500].rgb}, 0.24) !important;`,
-  ].join('\n')
-}
-
-/**
  * The static `brand-*` Windi utilities (from `themeV3Colors`) compile to
  * hardcoded hex literals, not CSS vars, so the var overrides above can't reach
  * them — primary buttons (`Button.vue`) and a few accent texts/icons use them.
@@ -250,8 +233,7 @@ function staticBrandOverrides(light: Record<number, BrandStop>): string {
  * Build the full stylesheet that overrides the brand ramp (light under :root,
  * dark under [theme='dark']), the mode-independent --nc-brand-accent (which
  * backs the hand-written #3366ff literals: checkbox fill, focus rings,
- * box-shadows, text selection), the static `brand-*` utilities, and the Ant
- * Design primary tokens. Returns null for an invalid seed so callers can fall
+ * box-shadows, text selection) and the static `brand-*` utilities. Returns null for an invalid seed so callers can fall
  * back to the built-in defaults.
  */
 export function buildBrandStyleCss(seedHex: string): string | null {
@@ -264,7 +246,6 @@ export function buildBrandStyleCss(seedHex: string): string | null {
   return [
     ':root {',
     brandVars(scale.light),
-    antVars(scale.light),
     // Mode-independent (defined only here under :root, NOT in the [theme='dark']
     // block below — so they stay constant across light/dark, mirroring the
     // source literals #3366ff / #2952cc).
@@ -274,7 +255,6 @@ export function buildBrandStyleCss(seedHex: string): string | null {
     '}',
     "[theme='dark'] {",
     brandVars(scale.dark),
-    antVars(scale.dark, true),
     '}',
     staticBrandOverrides(scale.light),
     // Neutralise the browser's blue autofill background so it doesn't clash with

@@ -77,7 +77,7 @@ const isValid = computed(() => {
 const docLinks = computed(() => {
   return [
     {
-      title: 'Application Setup',
+      title: 'Application setup',
       url: `https://nocodb.com/docs/product-docs/account-settings/oss-specific-details#configure-${plugin.value?.category?.toLowerCase()}`,
     },
     ...(plugin.value?.formDetails?.docs || []),
@@ -86,7 +86,7 @@ const docLinks = computed(() => {
 </script>
 
 <template>
-  <div class="flex flex-col h-full h-[calc(100vh_-_40px)]" data-testid="nc-setup-config">
+  <div class="flex flex-col h-[calc(100vh_-_40px)]" data-testid="nc-setup-config">
     <NcPageHeader>
       <template #title>
         <div class="flex gap-3 items-center">
@@ -98,7 +98,7 @@ const docLinks = computed(() => {
         </div>
       </template>
     </NcPageHeader>
-    <div class="h-full flex h-[calc(100%_-_48px)]">
+    <div class="flex h-[calc(100%_-_48px)]">
       <div class="nc-config-left-panel nc-scrollbar-thin relative h-full flex flex-col">
         <div class="w-full flex items-center gap-3 border-nc-border-gray-medium py-6 px-6">
           <span class="font-semibold text-base">{{ $t('labels.configuration') }}</span>
@@ -122,7 +122,7 @@ const docLinks = computed(() => {
         </div>
         <div class="h-[calc(100%_-_48px)] flex py-4 flex-col p-6 overflow-auto">
           <div v-if="isLoading || !plugin" class="flex flex-row w-full justify-center items-center h-52">
-            <a-spin size="large" />
+            <GeneralLoader size="xlarge" />
           </div>
 
           <div v-else class="flex">
@@ -132,7 +132,7 @@ const docLinks = computed(() => {
       </div>
       <div class="nc-config-right-panel">
         <div class="flex-grow flex flex-col gap-3">
-          <div class="text-nc-content-gray-muted text-capitalize">{{ $t('labels.documentation') }}</div>
+          <div class="text-nc-content-gray-muted">{{ $t('labels.documentation') }}</div>
           <a
             v-for="doc of docLinks"
             :key="doc.title"
@@ -147,8 +147,8 @@ const docLinks = computed(() => {
 
           <NcDivider />
 
-          <div class="text-nc-content-gray-muted text-capitalize">{{ $t('labels.modifiedOn') }}</div>
-          <div class="">
+          <div class="text-nc-content-gray-muted">{{ $t('labels.modifiedOn') }}</div>
+          <div>
             {{ dayjs(plugin.created_at).format('DD MMM YYYY HH:mm') }}
           </div>
         </div>

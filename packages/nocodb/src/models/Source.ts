@@ -1,9 +1,11 @@
 import { Logger } from '@nestjs/common';
 import {
   dataSourceClientOf,
+  dataSourceKnexConfigOf,
   IntegrationsType,
+  isCombinedDataSourceIntegration,
   isDataSourceAuthClient,
-  knexConfigFromSqlAuthConfig,
+  LAKEBASE_SUB_TYPE,
   UITypes,
 } from 'nocodb-sdk';
 import { v4 as uuidv4 } from 'uuid';
@@ -32,12 +34,8 @@ import {
   stringifyMetaProp,
 } from '~/utils/modelUtils';
 import View from '~/models/View';
-import {
-  decryptPropIfRequired,
-  deepMerge,
-  encryptPropIfRequired,
-  isEncryptionRequired,
-} from '~/utils';
+import { deepMerge } from '~/utils';
+import { CredentialCipher } from '~/utils/credentialCipher';
 import { NcCache } from '~/decorators/nc-cache.decorator';
 import {
   getModelContext,
@@ -125,8 +123,9 @@ export default class Source implements SourceType {
 
   protected static encryptConfigIfRequired(obj: Record<string, unknown>) {
     assertSafeSchemaNames(obj.config);
-    obj.config = encryptPropIfRequired({ data: obj });
-    obj.is_encrypted = isEncryptionRequired();
+    const cipher = CredentialCipher.configured();
+    obj.config = cipher.encryptConfig(obj.config);
+    obj.is_encrypted = cipher.enabled;
   }
 
   public static async createBase(
@@ -387,6 +386,8 @@ export default class Source implements SourceType {
     }
 
     const config = this.getConfig();
+    // Lakebase OAuth needs EE to mint; CE connects without it.
+    if (config && typeof config === 'object') delete config.lakebase;
 
     // todo: update sql-client args
     if (config?.client === 'sqlite3') {
@@ -463,16 +464,18 @@ export default class Source implements SourceType {
   public getConfig(skipIntegrationConfig = false): any {
     if (this.is_meta) {
       const metaConfig = Noco.getConfig()?.meta?.db;
-      const config = { ...metaConfig };
+      // Never the Lakebase client secret: callers read the shape only.
+      const { lakebase: _lakebase, ...config } = metaConfig ?? {};
       if (config.client === 'sqlite3') {
         config.connection = metaConfig;
       }
       return config;
     }
 
-    const config = decryptPropIfRequired({
-      data: this,
-    });
+    const cipher = CredentialCipher.configured();
+    const config = cipher.decryptConfig(this.config);
+    // Only a Lakebase integration may supply the credential marker.
+    if (config && typeof config === 'object') delete config.lakebase;
 
     if (skipIntegrationConfig) {
       return this.normalizeMssqlConfig(config);
@@ -482,10 +485,7 @@ export default class Source implements SourceType {
       return this.normalizeMssqlConfig(config);
     }
 
-    let integrationConfig = decryptPropIfRequired({
-      data: this,
-      prop: 'integration_config',
-    });
+    let integrationConfig = cipher.decryptConfig(this.integration_config);
     // A combined app connection stores the flat auth shape. Convert it whole
     // (by the row's type, not its shape) so knex keys in it never reach the
     // driver past the checks, which read the converted config.
@@ -504,9 +504,10 @@ export default class Source implements SourceType {
       ) {
         NcError.badRequest('This connection cannot be used as a data source');
       }
-      integrationConfig = knexConfigFromSqlAuthConfig(
-        this.type,
+      integrationConfig = dataSourceKnexConfigOf(
+        this.integration_sub_type,
         integrationConfig,
+        this.type,
       );
     }
     // merge integration config with source config
@@ -528,6 +529,21 @@ export default class Source implements SourceType {
       sourceOverride.connection = { database: config.connection.database };
     }
     let mergedConfig = deepMerge(integrationConfig, sourceOverride);
+    // Only a combined Lakebase integration may supply the credential marker.
+    if (
+      !(
+        this.integration_sub_type === LAKEBASE_SUB_TYPE &&
+        isCombinedDataSourceIntegration({
+          type: this.integration_type,
+          sub_type: this.integration_sub_type,
+          meta: this.integration_meta,
+        })
+      ) &&
+      mergedConfig &&
+      typeof mergedConfig === 'object'
+    ) {
+      delete mergedConfig.lakebase;
+    }
 
     // if searchPath is not array/string or if an empty array, remove it
     if (

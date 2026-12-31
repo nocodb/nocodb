@@ -111,22 +111,23 @@ const tempPageVal = ref(page.value)
 
     <div
       v-if="!hidePagination"
-      class="transition-all ml-2 sticky left-0 duration-350"
+      class="transition-all ml-2 sticky duration-350"
       :class="{
         'ml-8': alignLeft,
+        'left-0': !isGroupBy,
         'left-[159px]': isGroupBy && $slots['add-record'] && isAddNewRecordGridMode,
         'left-[199px]': isGroupBy && $slots['add-record'] && !isAddNewRecordGridMode,
         'left-[32px]': isGroupBy && !$slots['add-record'],
       }"
     >
       <div v-if="isViewDataLoading" class="nc-pagination-skeleton flex flex-row justify-center item-center min-h-10 min-w-42">
-        <a-skeleton :active="true" :title="true" :paragraph="false" class="-mt-1 max-w-60" />
+        <NcSkeleton :active="true" :title="true" :paragraph="false" class="-mt-1 max-w-60" />
       </div>
       <NcPagination
         v-else-if="count !== Infinity"
         v-model:current="page"
         v-model:page-size="size"
-        class="xs:(mr-2)"
+        class="xs:mr-2"
         :class="{ 'rtl-pagination': isRTLLanguage }"
         :total="+count"
         entity-name="grid"
@@ -136,9 +137,9 @@ const tempPageVal = ref(page.value)
         :last-page-tooltip="`${renderAltOrOptlKey()}+↑`"
         :show-size-changer="showSizeChanger"
       />
-      <div v-else class="mx-auto flex items-center mt-n1" style="max-width: 250px">
+      <div v-else class="mx-auto flex items-center" style="max-width: 250px">
         <span class="text-xs" style="white-space: nowrap"> {{ $t('labels.changePage') }}</span>
-        <a-input
+        <NcInput
           v-model:value="tempPageVal"
           size="small"
           class="ml-1 !text-xs"
@@ -149,7 +150,7 @@ const tempPageVal = ref(page.value)
           <template #suffix>
             <component :is="iconMap.returnKey" class="mt-1" @click="changePage(page)" />
           </template>
-        </a-input>
+        </NcInput>
       </div>
     </div>
     <div v-if="!isMobileMode" class="flex-1 flex justify-end items-center">
@@ -179,13 +180,13 @@ const tempPageVal = ref(page.value)
 .nc-grid-pagination-wrapper {
   .ant-pagination-item-active {
     a {
-      @apply text-sm !text-nc-content-gray-subtle !hover:text-nc-content-gray;
+      @apply text-sm !text-nc-content-gray-subtle hover:!text-nc-content-gray;
     }
   }
 }
 </style>
 
-<style scoped>
+<style lang="scss" scoped>
 :deep(.ant-pagination-item a) {
   @apply text-sm !leading-[21px] !no-underline;
 }

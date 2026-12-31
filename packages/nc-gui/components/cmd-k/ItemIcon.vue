@@ -47,17 +47,15 @@ const isFaintDot = computed(() => {
       type="database"
       :managed-app="{ managed_app_master: icon.managedAppMaster, managed_app_id: icon.managedAppId }"
       readonly
-      class="!w-4 !m-0"
+      class="!w-4 !m-0 flex justify-center"
     />
   </div>
   <div v-else-if="icon.type === 'table'" class="nc-cmdk-icon-box">
-    <GeneralTableIcon size="xsmall" :meta="{ meta: { icon: icon.icon ?? '' }, synced: icon.synced }" class="!h-4 !w-4 !m-0" />
+    <GeneralTableIcon size="xsmall" :meta="{ meta: { icon: icon.icon ?? '' }, synced: icon.synced }" class="!m-0" />
   </div>
-  <GeneralViewIcon
-    v-else-if="icon.type === 'view'"
-    :meta="{ type: icon.viewType, meta: { icon: icon.icon } }"
-    class="!w-4 !h-4"
-  />
+  <div v-else-if="icon.type === 'view'" class="nc-cmdk-icon-box">
+    <GeneralViewIcon :meta="{ type: icon.viewType, meta: { icon: icon.icon } }" class="!m-0" />
+  </div>
   <!-- Same ink as action icons; field icons otherwise come out lighter and links pink. -->
   <div v-else-if="icon.type === 'field'" class="nc-cmdk-icon-box nc-cmdk-field-icon">
     <SmartsheetHeaderIcon :column="icon.column" color="text-current" />
@@ -69,12 +67,9 @@ const isFaintDot = computed(() => {
       :style="{ backgroundColor: dotColor }"
     />
   </div>
-  <component
-    :is="iconComponent"
-    v-else-if="iconComponent"
-    class="h-4 w-4 flex-none"
-    :class="icon.type === 'icon' ? icon.class : ''"
-  />
+  <div v-else-if="iconComponent" class="nc-cmdk-icon-box">
+    <component :is="iconComponent" :class="icon.type === 'icon' ? icon.class : ''" />
+  </div>
   <div v-else-if="icon.type === 'icon' || icon.type === 'emoji'" class="max-w-4 flex items-center justify-center">
     <!-- The picker reads `emoji` once; the key remounts it when a reused row's emoji changes. -->
     <LazyGeneralEmojiPicker

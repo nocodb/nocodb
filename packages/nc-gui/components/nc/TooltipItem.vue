@@ -39,6 +39,16 @@ const isHovering = useElementHover(() => el.value)
 
 let timer: ReturnType<typeof setTimeout> | undefined
 
+let isCounted = false
+
+const setCounted = (value: boolean) => {
+  if (value === isCounted) return
+
+  isCounted = value
+  if (value) group?.onOpen()
+  else group?.onClose()
+}
+
 watch(isHovering, (hovering) => {
   clearTimeout(timer)
 
@@ -51,10 +61,10 @@ watch(isHovering, (hovering) => {
   const run = () => {
     if (hovering) {
       glide.value?.show(anchor, props.title)
-      group?.onOpen()
+      setCounted(true)
     } else {
       glide.value?.hide(anchor)
-      group?.onClose()
+      setCounted(false)
     }
   }
 
@@ -65,6 +75,7 @@ watch(isHovering, (hovering) => {
 
 onBeforeUnmount(() => {
   clearTimeout(timer)
+  setCounted(false)
   if (el.value) glide.value?.hide(el.value)
 })
 </script>

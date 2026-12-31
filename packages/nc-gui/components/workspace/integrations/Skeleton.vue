@@ -17,7 +17,7 @@ withDefaults(defineProps<Props>(), {
     <!-- Connections skeleton -->
     <div class="nc-connections-skeleton" style="container-type: inline-size">
       <div class="flex items-center gap-2 mb-4">
-        <a-skeleton-input active class="!h-4 !w-36 !min-w-0 !children:rounded-md" />
+        <NcSkeletonInput active class="!h-4 !w-36 !min-w-0 *:!rounded-md" />
       </div>
       <div class="nc-connection-skeleton-grid grid grid-cols-1 gap-3">
         <div
@@ -25,10 +25,10 @@ withDefaults(defineProps<Props>(), {
           :key="`conn-skeleton-${i}`"
           class="flex items-center gap-3 border-1 border-nc-border-gray-medium rounded-xl p-3"
         >
-          <a-skeleton-avatar active shape="square" class="!h-[44px] !w-[44px] !children:(rounded-lg w-[44px] h-[44px])" />
+          <NcSkeletonAvatar active shape="square" class="!h-[44px] !w-[44px] *:!rounded-lg *:!w-[44px] *:!h-[44px]" />
           <div class="flex-1 flex flex-col gap-2">
-            <a-skeleton-input active size="small" class="!h-4 !w-40 !min-w-0 !children:rounded-md" />
-            <a-skeleton-input active size="small" class="!h-3 !w-32 !min-w-0 !children:rounded-md" />
+            <NcSkeletonInput active size="small" class="!h-4 !w-40 !min-w-0 *:!rounded-md" />
+            <NcSkeletonInput active size="small" class="!h-3 !w-32 !min-w-0 *:!rounded-md" />
           </div>
         </div>
       </div>
@@ -38,7 +38,7 @@ withDefaults(defineProps<Props>(), {
     <!-- Integration categories skeleton -->
     <div class="nc-integrations-skeleton" style="container-type: inline-size">
       <div class="flex items-center gap-2 mb-3">
-        <a-skeleton-input active class="!h-4 !w-36 !min-w-0 !children:rounded-md" />
+        <NcSkeletonInput active class="!h-4 !w-36 !min-w-0 *:!rounded-md" />
       </div>
       <div class="nc-integration-skeleton-grid grid grid-cols-1 gap-3">
         <div
@@ -46,10 +46,10 @@ withDefaults(defineProps<Props>(), {
           :key="`int-skeleton-${i}`"
           class="flex items-center gap-4 border-1 border-nc-border-gray-medium rounded-xl p-3"
         >
-          <a-skeleton-avatar active shape="square" class="!h-[44px] !w-[44px] !children:(rounded-lg w-[44px] h-[44px])" />
+          <NcSkeletonAvatar active shape="square" class="!h-[44px] !w-[44px] *:!rounded-lg *:!w-[44px] *:!h-[44px]" />
           <div class="flex-1 flex flex-col gap-2">
-            <a-skeleton-input active size="small" class="!h-4 !w-40 !min-w-0 !children:rounded-md" />
-            <a-skeleton-input active size="small" class="!h-3 !w-32 !min-w-0 !children:rounded-md" />
+            <NcSkeletonInput active size="small" class="!h-4 !w-40 !min-w-0 *:!rounded-md" />
+            <NcSkeletonInput active size="small" class="!h-3 !w-32 !min-w-0 *:!rounded-md" />
           </div>
         </div>
       </div>

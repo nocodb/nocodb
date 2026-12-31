@@ -2,7 +2,7 @@
  * Dark-mode palette configuration — token registry + curated presets.
  *
  * A preset is a named set of values for the dark surface tokens defined in
- * `[theme='dark']` of assets/css/variables.css. Presets are applied at runtime
+ * `[theme='dark']` of nc-ui/src/nc/styles/variables.css. Presets are applied at runtime
  * by useTheme() via an injected `<style>` scoped to `[theme='dark']`, so light
  * mode is never affected.
  */

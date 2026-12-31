@@ -96,7 +96,7 @@ const hasSecondary = computed(() => !!displayName.value?.trim() && !!email.value
   }
 
   &__eyebrow {
-    @apply text-[10px] font-semibold uppercase tracking-wider text-nc-content-gray-muted;
+    @apply text-[11px] font-semibold uppercase tracking-wider text-nc-content-gray-muted;
   }
 
   &__name {

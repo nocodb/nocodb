@@ -39,7 +39,7 @@ const props = defineProps<{
     args?: { metaValue?: TableType; viewMetaValue?: ViewType },
     beforeRow?: string,
   ) => Promise<any>
-  deleteSelectedRows?: () => Promise<void>
+  deleteSelectedRows?: (path?: Array<number>) => Promise<void>
   clearInvalidRows?: () => void
   deleteRangeOfRows?: (cellRange: CellRange) => Promise<void>
   updateRecordOrder: (
@@ -134,6 +134,8 @@ const { isColumnSortedOrFiltered, appearanceConfig: filteredOrSortedAppearanceCo
 const { $e } = useNuxtApp()
 
 const { t } = useI18n()
+
+const { confirmDeleteRecords } = useConfirmDeleteRecords()
 
 const { getMeta } = useMetas()
 
@@ -269,9 +271,13 @@ const fetchChunk = async (chunkId: number, isInitialLoad = false) => {
   }
 
   try {
-    const newItems = await loadData({ offset, limit })
-    const removed = upsertCachedRows(cachedRows.value, newItems, (row) =>
-      extractPkFromRow(row, meta.value?.columns as ColumnType[]),
+    const requestedAt = Date.now()
+    const newItems = await loadData({ offset, limit, excludeCount: 'true' })
+    const removed = upsertCachedRows(
+      cachedRows.value,
+      newItems,
+      (row) => extractPkFromRow(row, meta.value?.columns as ColumnType[]),
+      requestedAt,
     )
 
     chunkStates.value[chunkId] = 'loaded'
@@ -1130,8 +1136,16 @@ const commentRow = (rowId: number) => {
   }
 }
 
-const deleteSelectedRangeOfRows = () => {
-  deleteRangeOfRows?.(selectedRange).then(() => {
+function deleteCheckedRows() {
+  return confirmDeleteRecords(selectedRows.value.length, () => props.deleteSelectedRows?.([]))
+}
+
+function deleteSelectedRangeOfRows() {
+  // The selection can change while the dialog is open
+  const range = selectedRange.clone()
+
+  return confirmDeleteRecords(range.end.row - range.start.row + 1, async () => {
+    await deleteRangeOfRows?.(range)
     clearSelectedRange()
     activeCell.row = null
     activeCell.col = null
@@ -2252,7 +2266,7 @@ const headerFilteredOrSortedClass = (colId: string) => {
         {{ tableState.viewProgress?.progress }}
         {{ tableState.viewProgress?.message }}
       </div>
-      <a-spin size="large" />
+      <GeneralLoader size="xlarge" />
     </div>
 
     <div ref="gridWrapper" class="nc-grid-wrapper min-h-0 flex-1 relative !overflow-auto">
@@ -2277,7 +2291,7 @@ const headerFilteredOrSortedClass = (colId: string) => {
                   class="!bg-nc-bg-gray-extralight h-full border-b-1 border-r-1"
                   :class="{ 'min-w-45': colIndex !== 0, 'min-w-16': colIndex === 0 }"
                 >
-                  <a-skeleton
+                  <NcSkeleton
                     :active="true"
                     :title="true"
                     :paragraph="false"
@@ -2418,7 +2432,7 @@ const headerFilteredOrSortedClass = (colId: string) => {
                 <th
                   v-if="isAddingColumnAllowed || !!addColumnReason"
                   v-e="['c:column:add']"
-                  class="cursor-pointer !border-0 relative !xs:hidden"
+                  class="cursor-pointer !border-0 relative xs:!hidden"
                   :style="{
                     borderWidth: '0px !important',
                   }"
@@ -2429,10 +2443,11 @@ const headerFilteredOrSortedClass = (colId: string) => {
                   >
                     <NcTooltip :disabled="!addColumnReason">
                       <template #title>{{ addColumnReason ? $t(addColumnReason) : '' }}</template>
-                      <a-dropdown
+                      <NcDropdown
                         v-model:visible="addColumnDropdown"
+                        bare
                         :trigger="addColumnReason ? [] : ['click']"
-                        overlay-class-name="nc-dropdown-add-column rounded-2xl"
+                        overlay-class-name="nc-dropdown-add-column rounded-xl"
                         @visible-change="onVisibilityChange"
                       >
                         <div
@@ -2441,7 +2456,7 @@ const headerFilteredOrSortedClass = (colId: string) => {
                         >
                           <component
                             :is="iconMap.plus"
-                            class="text-base nc-column-add text-nc-content-gray-muted !group-hover:text-nc-content-gray-extreme"
+                            class="text-[16px] nc-column-add text-nc-content-gray-muted group-hover:!text-nc-content-gray-extreme"
                           />
                         </div>
                         <template #overlay>
@@ -2460,12 +2475,12 @@ const headerFilteredOrSortedClass = (colId: string) => {
                             />
                           </div>
                         </template>
-                      </a-dropdown>
+                      </NcDropdown>
                     </NcTooltip>
                   </div>
                 </th>
                 <th
-                  class="!border-0 relative !xs:hidden"
+                  class="!border-0 relative xs:!hidden"
                   :style="{
                     borderWidth: '0px !important',
                   }"
@@ -2487,7 +2502,6 @@ const headerFilteredOrSortedClass = (colId: string) => {
           <div v-show="isDragging" class="dragging-record" :style="{ width: `${width}px`, top: `${targetTop}px` }"></div>
 
           <div
-            class="table-overlay"
             :style="{
               height: isBulkOperationInProgress ? '100%' : `${maxGridHeight + additionalHeight}px`,
               width: `${maxGridWidth}px`,
@@ -2585,7 +2599,7 @@ const headerFilteredOrSortedClass = (colId: string) => {
                       </div>
                     </div>
                     <tr
-                      class="nc-grid-row transition-all duration-500 opacity-100 !xs:h-10"
+                      class="nc-grid-row transition-all duration-500 opacity-100 xs:!h-10"
                       :style="{
                         height: `${rowHeight}px`,
                         filter:
@@ -2617,7 +2631,7 @@ const headerFilteredOrSortedClass = (colId: string) => {
                             :class="{
                               'toggle': !readOnly,
                               'hidden': row.rowMeta?.selected || vSelectedAllRecords,
-                              'text-[10px]': row.rowMeta.rowIndex + 1 >= 10000,
+                              'text-[11px]': row.rowMeta.rowIndex + 1 >= 10000,
                               'text-xs': row.rowMeta.rowIndex + 1 >= 1000,
                               'text-small': row.rowMeta.rowIndex + 1 < 1000,
                             }"
@@ -2669,8 +2683,9 @@ const headerFilteredOrSortedClass = (colId: string) => {
                             />
                           </div>
                           <div :data-testid="`nc-expand-${row.rowMeta.rowIndex}`" class="flex-1 flex items-center justify-end">
-                            <a-spin
+                            <GeneralLoader
                               v-if="row.rowMeta?.saving || row.rowMeta?.isLoading"
+                              size="regular"
                               class="hidden nc-row-spinner items-center"
                               :data-testid="`row-save-spinner-${row.rowMeta.rowIndex}`"
                             />
@@ -2681,17 +2696,17 @@ const headerFilteredOrSortedClass = (colId: string) => {
                                 v-e="['c:expanded-form:open']"
                                 :class="{
                                   'nc-comment': row.rowMeta?.commentCount,
-                                  'text-[10px] font-600 px-0.5': row.rowMeta.commentCount > 99,
-                                  'text-small font-500 px-0.8': row.rowMeta.commentCount <= 99,
+                                  'text-[11px] font-medium px-0.5': row.rowMeta.commentCount > 99,
+                                  'text-small font-normal px-[3.2px]': row.rowMeta.commentCount <= 99,
                                 }"
-                                class="text-center rounded-md rounded-bl-none transition-all border-1 border-brand-200 cursor-pointer font-sembold select-none leading-5 text-nc-content-brand bg-nc-bg-brand hover:bg-brand-100 !min-h-4.5 !min-w-5 !leading-5 inline-block"
+                                class="text-center rounded-md rounded-bl-none transition-all border-1 border-brand-200 cursor-pointer select-none leading-5 text-nc-content-brand bg-nc-bg-brand hover:bg-brand-100 !min-h-4.5 !min-w-5 !leading-5 inline-block"
                                 @click="expandAndLooseFocus(row, state)"
                               >
                                 {{ row.rowMeta.commentCount > 99 ? '99+' : row.rowMeta.commentCount }}
                               </span>
                               <div
                                 v-else-if="showInterfaceRowExpand"
-                                class="cursor-pointer nc-expand flex items-center border-1 border-nc-border-gray-light active:ring rounded-md p-0.75 hover:(bg-nc-bg-default border-nc-border-gray-medium)"
+                                class="cursor-pointer nc-expand flex items-center border-1 border-nc-border-gray-light active:ring rounded-md p-0.75 hover:bg-nc-bg-default hover:border-nc-border-gray-medium"
                               >
                                 <component
                                   :is="iconMap.maximize"
@@ -2715,7 +2730,7 @@ const headerFilteredOrSortedClass = (colId: string) => {
                         class="cell relative nc-grid-cell cursor-pointer"
                         :class="{
                           'active': selectRangeMap[`${row.rowMeta.rowIndex}-0`],
-                          'active-cell !after:h-[calc(100%-1px)]':
+                          'active-cell after:!h-[calc(100%-1px)]':
                             (activeCell.row === row.rowMeta.rowIndex && activeCell.col === 0) ||
                             (selectedRange._start?.row === row.rowMeta.rowIndex && selectedRange._start?.col === 0),
                           'nc-required-cell':
@@ -2752,7 +2767,7 @@ const headerFilteredOrSortedClass = (colId: string) => {
                       >
                         <template v-if="cellMeta[index][0]?.cellProgress && !switchingTab">
                           <div
-                            class="opacity-0.4 gap-2 truncate flex items-center overflow-x-hidden text-sm text-nc-content-gray-muted"
+                            class="opacity-40 gap-2 truncate flex items-center overflow-x-hidden text-sm text-nc-content-gray-muted"
                           >
                             <GeneralIcon
                               v-if="cellMeta[index][0]?.cellProgress?.icon"
@@ -2856,7 +2871,7 @@ const headerFilteredOrSortedClass = (colId: string) => {
                       >
                         <template v-if="cellMeta[index][colIndex]?.cellProgress && !switchingTab">
                           <div
-                            class="opacity-0.4 gap-2 truncate flex items-center overflow-x-hidden text-sm text-nc-content-gray-muted"
+                            class="opacity-40 gap-2 truncate flex items-center overflow-x-hidden text-sm text-nc-content-gray-muted"
                           >
                             <GeneralIcon
                               v-if="cellMeta[index][colIndex]?.cellProgress?.icon"
@@ -2937,7 +2952,7 @@ const headerFilteredOrSortedClass = (colId: string) => {
                     <component
                       :is="iconMap.plus"
                       v-if="!isViewColumnsLoading"
-                      class="text-pint-500 text-base ml-2 mt-0 text-nc-content-gray-subtle2 group-hover:text-nc-content-gray-extreme"
+                      class="text-[16px] ml-2 mt-0 text-nc-content-gray-subtle2 group-hover:text-nc-content-gray-extreme"
                     />
                   </td>
                   <td :colspan="visibleColLength" class="!border-nc-border-gray-light"></td>
@@ -2981,7 +2996,7 @@ const headerFilteredOrSortedClass = (colId: string) => {
                 class="nc-base-menu-item"
                 data-testid="nc-delete-row"
                 danger
-                @click="deleteSelectedRows([])"
+                @click="deleteCheckedRows"
               >
                 <div v-if="selectedRows.length === 1" v-e="['a:row:delete']" class="flex gap-2 items-center">
                   <GeneralIcon icon="delete" />
@@ -3099,7 +3114,7 @@ const headerFilteredOrSortedClass = (colId: string) => {
                 @click="generateAIBulk"
               >
                 <div class="flex gap-2 items-center">
-                  <GeneralIcon icon="ncAutoAwesome" class="h-4 w-4" />
+                  <GeneralIcon icon="ncAutoAwesome" />
                   {{ $t('labels.generateType', { type: selectedRange.isSingleCell() ? $t('objects.cell') : $t('general.all') }) }}
                 </div>
               </NcMenuItem>
@@ -3113,7 +3128,7 @@ const headerFilteredOrSortedClass = (colId: string) => {
               @click="bulkExecuteScript"
             >
               <div class="flex gap-2 items-center">
-                <GeneralIcon icon="ncScript" class="h-4 w-4" />
+                <GeneralIcon icon="ncScript" />
                 {{ $t('labels.executeType', { type: selectedRange.isSingleCell() ? $t('objects.cell') : $t('general.all') }) }}
               </div>
             </NcMenuItem>
@@ -3174,7 +3189,7 @@ const headerFilteredOrSortedClass = (colId: string) => {
               @click="clearSelectedRangeOfCells()"
             >
               <div v-e="['a:row:clear-range']" class="flex gap-2 items-center">
-                <GeneralIcon icon="closeBox" class="text-nc-content-gray-muted" />
+                <GeneralIcon icon="close" />
                 {{ $t('general.clear') }} {{ $t('objects.cell').toLowerCase() }}
               </div>
             </NcMenuItem>
@@ -3183,7 +3198,7 @@ const headerFilteredOrSortedClass = (colId: string) => {
               <NcDivider />
               <NcMenuItem class="nc-base-menu-item" @click="commentRow(contextMenuTarget.row)">
                 <div v-e="['a:row:comment']" class="flex gap-2 items-center">
-                  <MdiMessageOutline class="h-4 w-4" />
+                  <MdiMessageOutline />
                   {{ $t('general.add') }} {{ $t('general.comment').toLowerCase() }}
                 </div>
               </NcMenuItem>
@@ -3193,7 +3208,7 @@ const headerFilteredOrSortedClass = (colId: string) => {
                 @click="showSendRecordModal = true"
               >
                 <div class="flex gap-2 items-center">
-                  <GeneralIcon icon="mail" class="h-4 w-4" />
+                  <GeneralIcon icon="mail" />
                   {{ $t('activity.sendRecord') }}
                 </div>
               </NcMenuItem>
@@ -3205,7 +3220,7 @@ const headerFilteredOrSortedClass = (colId: string) => {
                 v-if="contextMenuTarget && (selectedRange.isSingleCell() || selectedRange.isSingleRow())"
                 class="nc-base-menu-item"
                 data-testid="nc-grid-context-menu-delete"
-                damger
+                danger
                 @click="confirmDeleteRow(contextMenuTarget.row)"
               >
                 <div v-e="['a:row:delete']" class="flex gap-2 items-center">
@@ -3234,7 +3249,7 @@ const headerFilteredOrSortedClass = (colId: string) => {
         <!-- External-source row cap is a hand-written Free/Plus rule, not a plan feature: plan stays explicit. -->
         <div class="flex flex-col gap-5 p-6 max-w-[520px] text-center mx-auto">
           <div class="flex flex-col gap-2">
-            <div class="text-base font-700 text-nc-content-gray">{{ $t('upgrade.upgradeToSeeMoreRecordInline') }}</div>
+            <div class="text-base font-bold text-nc-content-gray">{{ $t('upgrade.upgradeToSeeMoreRecordInline') }}</div>
             <div>
               {{
                 $t('upgrade.upgradeToSeeMoreRecordInlineSubtitle', {
@@ -3247,7 +3262,11 @@ const headerFilteredOrSortedClass = (colId: string) => {
             </div>
           </div>
           <div class="flex items-center justify-center gap-3">
-            <a href="https://nocodb.com/pricing" target="_blank">
+            <a
+              v-e="['c:payment:pricing:open', { source: 'grid-record-limit' }]"
+              href="https://nocodb.com/pricing"
+              target="_blank"
+            >
               <NcButton size="small" type="secondary">
                 {{ $t('msg.learnMore') }}
               </NcButton>
@@ -3268,7 +3287,7 @@ const headerFilteredOrSortedClass = (colId: string) => {
       </div>
     </div>
 
-    <div class="absolute bottom-12 z-5 left-2 rtl:(right-2 left-auto)" @click.stop>
+    <div class="absolute bottom-12 z-5 left-2 rtl:right-2 rtl:left-auto" @click.stop>
       <NcDropdown v-if="isAddingEmptyRowAllowed && !removeInlineAddRecord">
         <div class="flex shadow-nc-sm rounded-lg">
           <NcButton
@@ -3288,7 +3307,7 @@ const headerFilteredOrSortedClass = (colId: string) => {
           <NcButton
             v-else
             v-e="[isAddNewRecordGridMode ? 'c:row:add:grid' : 'c:row:add:form']"
-            class="!rounded-r-none !border-r-0 rtl:(!rounded-r-lg !border-r-1 !rounded-l-none !border-l-0) nc-grid-add-new-row"
+            class="!rounded-r-none !border-r-0 rtl:!rounded-r-lg rtl:!border-r-1 rtl:!rounded-l-none rtl:!border-l-0 nc-grid-add-new-row"
             size="small"
             type="secondary"
             :shadow="false"
@@ -3305,7 +3324,7 @@ const headerFilteredOrSortedClass = (colId: string) => {
           <NcButton
             v-if="!isMobileMode"
             size="small"
-            class="!rounded-l-none rtl:(!rounded-l-lg !rounded-r-none) nc-add-record-more-info"
+            class="!rounded-l-none rtl:!rounded-l-lg rtl:!rounded-r-none nc-add-record-more-info"
             type="secondary"
             :shadow="false"
           >
@@ -3322,7 +3341,7 @@ const headerFilteredOrSortedClass = (colId: string) => {
               @click="onNewRecordToGridClick"
             >
               <div class="flex flex-row items-center justify-start gap-x-3">
-                <component :is="viewIcons[ViewTypes.GRID]?.icon" class="nc-view-icon text-inherit" />
+                <component :is="viewIcons[ViewTypes.GRID]?.icon" class="nc-view-icon" />
                 {{ $t('activity.newRecord') }} - {{ $t('objects.viewType.grid') }}
               </div>
 
@@ -3330,7 +3349,7 @@ const headerFilteredOrSortedClass = (colId: string) => {
             </NcMenuItem>
             <NcMenuItem v-e="['c:row:add:form']" class="nc-new-record-with-form group" @click="onNewRecordToFormClick">
               <div class="flex flex-row items-center justify-start gap-x-3">
-                <component :is="viewIcons[ViewTypes.FORM]?.icon" class="nc-view-icon text-inherit" />
+                <component :is="viewIcons[ViewTypes.FORM]?.icon" class="nc-view-icon" />
                 {{ $t('activity.newRecord') }} - {{ $t('objects.viewType.form') }}
               </div>
 
@@ -3384,13 +3403,14 @@ const headerFilteredOrSortedClass = (colId: string) => {
 <style scoped lang="scss">
 .nc-grid-wrapper {
   @apply h-full w-full;
+  --nc-cell-font-weight: 450;
 
   .nc-grid-add-edit-column {
     @apply bg-nc-bg-gray-extralight;
   }
 
   .nc-grid-add-new-cell:hover td {
-    @apply text-nc-content-gray-extreme !bg-nc-bg-gray-extralight;
+    @apply !text-nc-content-gray-extreme !bg-nc-bg-gray-extralight;
   }
 
   td:not(.nc-grid-add-new-cell-item),
@@ -3464,18 +3484,18 @@ const headerFilteredOrSortedClass = (colId: string) => {
       .nc-cell-field,
       input,
       textarea {
-        @apply !text-small !pl-0 !py-0 m-0;
+        @apply !text-small !pl-0 !py-0 !m-0;
       }
 
       &:not(.nc-display-value-cell) {
         @apply text-nc-content-gray-subtle2;
-        font-weight: 500;
+        font-weight: 450;
 
         .nc-cell-field:not(.nc-null),
         input:not(.nc-null),
         textarea:not(.nc-null) {
           @apply text-nc-content-gray-subtle2;
-          font-weight: 500;
+          font-weight: 450;
         }
       }
 
@@ -3484,6 +3504,10 @@ const headerFilteredOrSortedClass = (colId: string) => {
       input,
       textarea {
         @apply !pl-0 !py-0 m-0;
+      }
+
+      .nc-canvas-links-text {
+        font-weight: 450;
       }
 
       a.nc-cell-field-link {
@@ -3497,17 +3521,17 @@ const headerFilteredOrSortedClass = (colId: string) => {
         @apply leading-[18px];
 
         textarea {
-          @apply pr-8 !py-2;
+          @apply !pr-8 !py-2;
         }
       }
 
       .ant-picker-input {
         @apply text-small leading-4;
-        font-weight: 500;
+        font-weight: 450;
 
         input {
           @apply text-small leading-4;
-          font-weight: 500;
+          font-weight: 450;
         }
       }
 
@@ -3529,11 +3553,11 @@ const headerFilteredOrSortedClass = (colId: string) => {
 
       .ant-select:not(.ant-select-customize-input) {
         .ant-select-selector {
-          @apply !border-none flex-nowrap pr-4.5;
+          @apply !border-none !flex-nowrap !pe-4.5;
         }
         .ant-select-arrow,
         .ant-select-clear {
-          @apply right-[3px];
+          @apply end-[3px];
         }
       }
       .ant-select-selection-search-input {
@@ -3570,15 +3594,15 @@ const headerFilteredOrSortedClass = (colId: string) => {
 
   // todo: replace with css variable
   td.active::after {
-    @apply text-primary border-current bg-primary bg-opacity-5;
+    @apply text-primary border-current bg-primary/5;
   }
 
   td.active.readonly::after {
-    @apply text-primary bg-nc-bg-gray-extralight bg-opacity-5 !border-nc-border-gray-medium;
+    @apply text-primary bg-nc-bg-gray-extralight/5 !border-nc-border-gray-medium;
   }
 
   td.active-cell::after {
-    @apply bg-opacity-3;
+    @apply bg-primary/3;
     content: '';
     position: absolute;
     top: 0;
@@ -3601,7 +3625,7 @@ const headerFilteredOrSortedClass = (colId: string) => {
 
   // todo: replace with css variable
   td.filling::after {
-    @apply border-1 border-dashed text-primary border-current bg-nc-bg-gray-light bg-opacity-50;
+    @apply border-1 border-dashed text-primary border-current bg-nc-bg-gray-light/50;
   }
 
   //td.active::before {
@@ -3642,7 +3666,7 @@ const headerFilteredOrSortedClass = (colId: string) => {
     tbody {
       tr:not(.nc-grid-add-new-cell):not(.placeholder) td:nth-child(3) {
         &.active-cell {
-          @apply border-l-[1.5px] !border-l-transparent;
+          @apply !border-l-[1.5px] !border-l-transparent;
         }
         &.filling::after {
           left: 0px;
@@ -3651,7 +3675,7 @@ const headerFilteredOrSortedClass = (colId: string) => {
 
       tr:not(.nc-grid-add-new-cell):not(.placeholder):nth-child(1) td {
         &.active-cell {
-          @apply border-t-[1.5px] !border-t-transparent;
+          @apply !border-t-[1.5px] !border-t-transparent;
         }
         &.filling::after {
           top: 0px;
@@ -3660,7 +3684,7 @@ const headerFilteredOrSortedClass = (colId: string) => {
 
       tr:not(.nc-grid-add-new-cell):not(.placeholder):nth-last-child(2) td {
         &.active-cell {
-          @apply border-b-[1.5px] !border-b-transparent;
+          @apply !border-b-[1.5px] !border-b-transparent;
         }
         &.filling::after {
           bottom: 0px;
@@ -3671,11 +3695,11 @@ const headerFilteredOrSortedClass = (colId: string) => {
 
   .nc-grid-skeleton-loader {
     thead th:nth-child(2) {
-      @apply border-r-1 !border-r-nc-border-gray-extralight;
+      @apply !border-r-1 !border-r-nc-border-gray-extralight;
     }
 
     tbody td:not(.placeholder-column):not(.nc-grid-add-new-cell-item):nth-child(2) {
-      @apply border-r-1 !border-r-nc-border-gray-extralight;
+      @apply !border-r-1 !border-r-nc-border-gray-extralight;
     }
   }
 }
@@ -3713,7 +3737,7 @@ const headerFilteredOrSortedClass = (colId: string) => {
   }
 
   .nc-row-expand-and-checkbox {
-    @apply !xs:hidden items-center justify-between;
+    @apply xs:!hidden items-center justify-between;
   }
 
   .nc-row-spinner {
@@ -3749,13 +3773,13 @@ const headerFilteredOrSortedClass = (colId: string) => {
     }
 
     .nc-row-expand-and-checkbox {
-      @apply !xs:hidden !flex;
+      @apply xs:!hidden !flex;
     }
 
     &:not(.selected-row) {
       td.nc-grid-cell:not(.active),
       td:nth-child(2):not(.active) {
-        @apply !bg-nc-bg-gray-extralight border-b-nc-border-gray-medium border-r-nc-border-gray-medium;
+        @apply !bg-nc-bg-gray-extralight !border-b-nc-border-gray-medium !border-r-nc-border-gray-medium;
 
         &.column-filtered {
           @apply !bg-nc-bg-green-dark;
@@ -3771,7 +3795,7 @@ const headerFilteredOrSortedClass = (colId: string) => {
   &.selected-row {
     td.nc-grid-cell:not(.active),
     td:nth-child(2):not(.active) {
-      @apply !bg-nc-bg-brand border-b-nc-border-gray-medium border-r-nc-border-gray-medium border-b-nc-border-gray-medium;
+      @apply !bg-nc-bg-brand !border-b-nc-border-gray-medium !border-r-nc-border-gray-medium;
 
       &.column-filtered {
         @apply !bg-nc-bg-green-dark;
@@ -3859,13 +3883,13 @@ const headerFilteredOrSortedClass = (colId: string) => {
 }
 
 :deep(.ant-skeleton-input) {
-  @apply rounded text-nc-gray-100 !bg-nc-bg-gray-light !bg-opacity-65;
+  @apply !rounded !text-nc-gray-100 !bg-nc-bg-gray-light/65;
   animation: slow-show-1 5s ease 5s forwards;
 }
 
 .nc-grid-add-new-row {
   :deep(.ant-btn.ant-dropdown-trigger.ant-btn-icon-only) {
-    @apply !flex items-center justify-center;
+    @apply !flex !items-center !justify-center;
   }
 }
 

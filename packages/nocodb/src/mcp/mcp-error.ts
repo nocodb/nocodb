@@ -43,6 +43,22 @@ function conflictRecordsOf(body: Record<string, any> | undefined): string {
     : '';
 }
 
+/** A refused draft write's handles: where it stands now and what to do next. */
+function draftDetailsOf(body: Record<string, any> | undefined): string {
+  const details = body?.details;
+  if (!details || typeof details !== 'object') return '';
+  const out: Record<string, unknown> = {};
+  for (const key of ['current_revision', 'reason', 'step', 'index']) {
+    if (details[key] !== undefined && details[key] !== null) {
+      out[key] = details[key];
+    }
+  }
+  const draft = details.draft;
+  if (draft?.revision !== undefined) out.current_revision ??= draft.revision;
+  if (draft?.state?.next) out.next = draft.state.next;
+  return Object.keys(out).length ? `\nDetails: ${JSON.stringify(out)}` : '';
+}
+
 /** V3 is the message-rich variant — validation issues arrive folded in. */
 export function mcpErrorMessage(e: unknown): string {
   return messageOf(mapExceptionToResponse(e, NcApiVersion.V3).body);
@@ -52,7 +68,9 @@ export function mcpErrorMessage(e: unknown): string {
 export function serializeMcpError(e: unknown): McpErrorResult {
   const mapped = mapExceptionToResponse(e, NcApiVersion.V3);
   return mcpErrorResult(
-    messageOf(mapped.body) + conflictRecordsOf(mapped.body),
+    messageOf(mapped.body) +
+      conflictRecordsOf(mapped.body) +
+      draftDetailsOf(mapped.body),
     mapped.status,
   );
 }

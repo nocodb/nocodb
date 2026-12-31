@@ -166,8 +166,9 @@ function focusInput() {
 
     if (inputEl) {
       activeCell.value = inputEl
-      inputEl?.select?.()
       inputEl?.focus?.()
+      if (inputEl instanceof HTMLTextAreaElement) inputEl.setSelectionRange(inputEl.value.length, inputEl.value.length)
+      else inputEl?.select?.()
     }
   }
 }
@@ -230,6 +231,12 @@ onKeyStroke(['ArrowRight', 'ArrowUp'], () => {
 onKeyStroke(['Enter'], async (e) => {
   if (isMobileMode.value || submitted.value) return
 
+  if (e.target instanceof HTMLTextAreaElement) {
+    // Shift+Enter adds a line, Enter only moves on
+    if (e.shiftKey) return
+    e.preventDefault()
+  }
+
   if (!isStarted.value && !submitted.value) {
     onStart()
   } else if (isStarted.value) {
@@ -282,7 +289,7 @@ const { message: templatedMessage } = useTemplatedMessage(
 
 <template>
   <div class="h-full">
-    <div class="survey md:p-0 w-full h-full flex flex-col max-w-[max(33%,688px)] mx-auto mb-4rem lg:mb-10rem">
+    <div class="survey md:p-0 w-full h-full flex flex-col max-w-[max(33%,688px)] mx-auto mb-[4rem] lg:mb-[10rem]">
       <div v-if="sharedFormView" class="my-auto z-2">
         <template v-if="!isStarted || submitted">
           <GeneralFormBanner
@@ -296,11 +303,10 @@ const { message: templatedMessage } = useTemplatedMessage(
             </h1>
 
             <div v-if="submitted" class="flex flex-col justify-center items-center text-center">
-              <a-alert
+              <NcInlineAlert
                 class="nc-survey-form__success-msg !p-4 !rounded-lg text-left w-full !bg-nc-bg-default !border-nc-border-gray-medium !items-start"
                 type="success"
                 data-testid="nc-survey-form__success-msg"
-                outlined
                 show-icon
               >
                 <template #message>
@@ -325,7 +331,7 @@ const { message: templatedMessage } = useTemplatedMessage(
                     <GeneralIcon icon="circleCheck2" class="text-[#27D665]"></GeneralIcon>
                   </div>
                 </template>
-              </a-alert>
+              </NcInlineAlert>
 
               <div
                 v-if="
@@ -381,7 +387,7 @@ const { message: templatedMessage } = useTemplatedMessage(
           </div>
         </template>
         <div v-else class="px-6 lg:px-12">
-          <h1 class="text-2xl font-bold text-nc-content-gray-emphasis line-clamp-2 text-center mb-2rem md:mb-4rem">
+          <h1 class="text-2xl font-bold text-nc-content-gray-emphasis line-clamp-2 text-center mb-[2rem] md:mb-[4rem]">
             {{ sharedFormView.heading }}
           </h1>
         </div>
@@ -394,7 +400,7 @@ const { message: templatedMessage } = useTemplatedMessage(
             @close="dismissDraftBanner"
           />
           <Transition :name="`slide-${transitionName}`" :duration="transitionDuration" mode="out-in">
-            <a-form :model="formState">
+            <NcForm :model="formState">
               <div
                 ref="el"
                 :key="field?.title"
@@ -427,7 +433,7 @@ const { message: templatedMessage } = useTemplatedMessage(
 
                   <NcTooltip :disabled="!field?.read_only">
                     <template #title> {{ $t('activity.preFilledFields.lockedFieldTooltip') }} </template>
-                    <a-form-item
+                    <NcFormItem
                       v-if="field.title && fieldMappings[field.title]"
                       :name="fieldMappings[field.title]"
                       class="nc-input-required-error"
@@ -470,18 +476,18 @@ const { message: templatedMessage } = useTemplatedMessage(
                           </div>
                         </template>
                       </SmartsheetDivDataCell>
-                    </a-form-item>
+                    </NcFormItem>
                   </NcTooltip>
                 </div>
 
-                <div class="ml-1 mt-4 flex w-full text-lg">
+                <div class="mt-4 flex w-full text-lg">
                   <div class="flex-1 flex justify-end">
                     <div v-if="isLast">
                       <NcButton
                         :size="isMobileMode ? 'medium' : 'small'"
                         :class="
                           animationTarget === AnimationTarget.SubmitButton && isAnimating
-                            ? 'transform translate-y-[1px] translate-x-[1px] ring ring-accent ring-opacity-100'
+                            ? 'transform translate-y-[1px] translate-x-[1px] ring ring-accent'
                             : ''
                         "
                         :disabled="fieldHasError"
@@ -495,7 +501,7 @@ const { message: templatedMessage } = useTemplatedMessage(
                     <div v-else class="flex items-center gap-3">
                       <div
                         class="hidden md:flex text-sm items-center gap-1"
-                        :class="fieldHasError ? 'text-gray-200' : 'text-nc-content-gray'"
+                        :class="fieldHasError ? 'text-gray-200 dark:text-nc-content-gray-disabled' : 'text-nc-content-gray'"
                       >
                         <span> {{ $t('labels.pressEnter') }} ↵ </span>
                       </div>
@@ -505,7 +511,7 @@ const { message: templatedMessage } = useTemplatedMessage(
                         class="nc-survey-form__btn-next"
                         :class="[
                           animationTarget === AnimationTarget.OkButton && isAnimating
-                            ? 'transform translate-y-[2px] translate-x-[2px] after:(!ring !ring-accent !ring-opacity-100)'
+                            ? 'transform translate-y-[2px] translate-x-[2px]'
                             : '',
                         ]"
                         :disabled="fieldHasError"
@@ -517,11 +523,11 @@ const { message: templatedMessage } = useTemplatedMessage(
                   </div>
                 </div>
               </div>
-            </a-form>
+            </NcForm>
           </Transition>
         </template>
       </div>
-      <div class="lg:(absolute bottom-0 right-0 px-4 pb-4) lg:px-10 lg:pb-10">
+      <div class="lg:absolute lg:bottom-0 lg:right-0 lg:px-4 lg:pb-4">
         <div class="flex justify-end items-center gap-4 nc-survey-form-branding">
           <GeneralReportAbuseLink
             class="text-bodySm opacity-70 hover:opacity-100"
@@ -564,7 +570,9 @@ const { message: templatedMessage } = useTemplatedMessage(
 
     <NcModal v-model:visible="dialogShow" size="small" class="nc-survery-form__confirmation_modal">
       <div>
-        <div class="text-lg font-bold">{{ $t('general.submit') }} {{ $t('objects.viewType.form') }}</div>
+        <div class="text-subHeading2 text-nc-content-gray-emphasis">
+          {{ $t('general.submit') }} {{ $t('objects.viewType.form') }}
+        </div>
         <div class="mt-1 text-sm">{{ $t('title.surveyFormSubmitConfirmMsg') }}</div>
         <div class="flex justify-end mt-7 gap-x-2">
           <NcButton type="secondary" :size="isMobileMode ? 'medium' : 'small'" @click="dialogShow = false">{{

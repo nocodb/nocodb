@@ -787,7 +787,8 @@
     "uploading": "Enviando",
     "countAll": "Contar tudo",
     "config": "Configuração",
-    "dismiss": "Dispensar"
+    "dismiss": "Dispensar",
+    "reconnect": "Reconectar"
   },
   "objects": {
     "script": "Script",
@@ -1470,7 +1471,7 @@
     "quickImportNocoDB": "Importar de NocoDB",
     "quickImportCSV": "Import CSV",
     "quickImportExcel": "Import Excel",
-    "quickImportJSON": "Import Json",
+    "quickImportJSON": "Import JSON",
     "comingSoon": "Em breve",
     "advancedSettings": "Configurações avançadas",
     "keyboardShortcut": "Atalhos de teclado",
@@ -2107,7 +2108,7 @@
     "editFieldDescription": "Editar descrição do campo",
     "convertToNewLink": "Atualizar campo",
     "urlFormula": "Fórmula URL",
-    "visibilityCondition": "Condição de visibilidade",
+    "visibilityCondition": "Mostrar apenas quando as condições forem atendidas",
     "selectIcon": "nenhum",
     "selectAWebhook": "--selecione um webhook--",
     "selectAScript": "-- selecione um script --",
@@ -2347,8 +2348,8 @@
     "defaultNumberPercent": "Número Padrão (%)",
     "dateFormat": "Formato de data",
     "timeFormat": "Formato de hora",
-    "singularLabel": "Rótulo Singular",
-    "pluralLabel": "Rótulo Plural",
+    "singularLabel": "Rótulo no singular",
+    "pluralLabel": "Rótulo no plural",
     "selectDateField": "Selecione uma coluna de data",
     "endDateField": "Campo de data final",
     "optional": "(Opcional)",
@@ -2497,7 +2498,7 @@
     "csv": "CSV",
     "csvFile": "Arquivo CSV",
     "json": "JSON",
-    "jsonCapitalized": "Json",
+    "jsonCapitalized": "JSON",
     "jsonFile": "Arquivo JSON",
     "excel": "Excel",
     "microsoftExcel": "Microsoft Excel",
@@ -2508,7 +2509,7 @@
     "created": "Criado",
     "addOption": "Adicionar opção",
     "colorCodeOptions": "Opções de código",
-    "alphabetize": "Alphabetize",
+    "alphabetize": "Ordenar de A a Z",
     "interfaceColor": "Cor da Interface",
     "qrCodeValueTooLong": "Muitos caracteres para um código QR",
     "barcodeValueTooLong": "Muitos caracteres para um código de barras",
@@ -2610,9 +2611,9 @@
     "limitOptions": "Limitar opções",
     "limitOptionsSubtext": "Limite as opções visíveis aos usuários selecionando as opções disponíveis",
     "clearSelection": "Limpar seleção",
-    "displayAsProgress": "Exibir como progresso",
+    "displayAsProgress": "Mostrar como barra de progresso",
     "relationType": "Tipo de relação",
-    "separator": "Milhares e separadores decimais",
+    "separator": "Separadores",
     "separatorLocale": "Localidade",
     "separatorNonePeriod": "Nenhum e período",
     "separatorNoneComma": "Nenhuma e vírgula",
@@ -2673,7 +2674,7 @@
     "enterJson": "Inserir JSON",
     "airtableBase": "Projeto do Airtable",
     "useSameTimezoneForAllMembers": "Usar o mesmo fuso horário para todos os membros",
-    "displayTimezone": "Exibir fuso horário",
+    "displayTimezone": "Mostrar a abreviação do fuso horário",
     "upgradePlan": "Upgrade do Plano",
     "contactSales": "Contatar Vendas",
     "requestToContactSales": "Request to Contact Sales",
@@ -2791,7 +2792,7 @@
     "andCountMore": "e mais {count}",
     "addIntegration": "Adicionar integração",
     "advancedLink": "Link avançado",
-    "allowAddingMultipleUsers": "Permitir adicionar vários usuários",
+    "allowAddingMultipleUsers": "Permitir vários usuários",
     "addAiIntegration": "Adicionar integração de IA",
     "addValidation": "Adicionar validação",
     "allActivity": "Toda a atividade",
@@ -3008,7 +3009,10 @@
       "noChangesToField": "Sem alterações em {field}",
       "noRecentChangesToField": "Sem alterações recentes em {field}",
       "mayHaveOlderChanges": "Pode haver outras mais antigas. {link}",
-      "showingRecentChanges": "Mostrando apenas as alterações recentes. {link}"
+      "showingRecentChanges": "Mostrando apenas as alterações recentes. {link}",
+      "viaMcpClient": "via {client}",
+      "viaMcpClientSelfReported": "via MCP, cliente identificado como {client}",
+      "viaMcp": "via MCP"
     },
     "appIsReady": "{app} está pronto",
     "appBuilding": "Compilando…",
@@ -3017,7 +3021,6 @@
     "appBuildFailed": "Falha na compilação",
     "appOpening": "Abrindo o app…",
     "appNotPublishedYet": "Este app ainda não está disponível. Volte quando ele estiver publicado.",
-    "appTheme": "Tema",
     "appAssistant": "Chat no aplicativo",
     "appAssistantHint": "Um chat com IA dentro do seu app publicado, para quem o utiliza.",
     "appAssistantEnable": "Habilitar o chat",
@@ -3044,7 +3047,6 @@
     "appCustomDomain": "Domínio próprio",
     "appCustomDomainHint": "Sirva este app em um domínio seu, como app.example.com. O endereço padrão continua funcionando.",
     "appLiveAt": "No ar em",
-    "appliesInstantly": "Aplica-se na hora",
     "appViewingAs": "Visualizando como",
     "appVersionsEmptyHint": "Publique este app para criar a primeira versão dele.",
     "appVersionsHint": "Todas as versões publicadas deste app. Restaure quando quiser.",
@@ -3710,7 +3712,7 @@
     "interfacePrintPage": "Imprimir esta página",
     "linkValueDelimiter": "Separador",
     "jumpToSelected": "Pular para o selecionado",
-    "largeNumberAbbreviation": "Abreviação de números grandes",
+    "largeNumberAbbreviation": "Abreviação",
     "licenseLoadFailed": "Não conseguimos carregar esta licença. Verifique sua conexão e tente novamente.",
     "inviteAs": "Elas entram como",
     "invoiceUpdate": "Atualização da fatura",
@@ -3840,7 +3842,7 @@
     "newInterface": "Nova Interface",
     "newPage": "Nova página",
     "nLevels": "{n} níveis",
-    "nameYourInterface": "Dê um nome ao seu aplicativo",
+    "nameYourInterface": "Dê ao seu app um nome e uma aparência",
     "nMore": "+{count} mais",
     "notifyMeOnlyForMentions": "Avisar-me apenas sobre menções com {'@'}",
     "notifyMeAboutAllComments": "Avisar-me sobre todos os comentários",
@@ -3910,26 +3912,19 @@
     "onboarding": {
       "placeholder": "ex. Um CRM para acompanhar leads, negócios e contatos da minha agência",
       "creating": "Criando…",
-      "buildingTitle": "Criando seu projeto…",
-      "readySubtitle": "Tabelas, visualizações e um app funcionando.",
       "readyOpen": "Abrir seu projeto",
       "readyOpenApp": "Abra seu app",
       "buildFailed": "Não foi possível concluir a criação do seu projeto.",
       "openBaseToChat": "Abra seu projeto para continuar conversando",
       "placeholderWebsite": "ex. Uma página de destino para minha padaria com um cardápio e um formulário de pedido",
-      "readySubtitleWebsite": "Páginas, conteúdo e um site pronto para compartilhar.",
       "readyOpenWebsite": "Abra seu site",
       "placeholderTable": "ex. Estoque em três depósitos, com fornecedores e níveis de reposição",
-      "readySubtitleTable": "Tabelas, campos e visualizações, prontos para usar.",
       "readyOpenTable": "Abra seus dados",
       "placeholderForm": "ex. Um formulário de inscrição para meu workshop: nome, e-mail, sessão, restrições alimentares",
-      "readySubtitleForm": "Um formulário pronto para compartilhar e uma tabela para as respostas.",
       "readyOpenForm": "Abra seu formulário",
       "placeholderInterfaces": "ex. Um processo de contratação com um painel de vagas abertas e uma página por candidato",
-      "readySubtitleInterfaces": "Tabelas, visualizações e interfaces prontas para usar.",
-      "readyOpenInterfaces": "Abra suas interfaces",
+      "readyOpenInterfaces": "Abrir seu dashboard",
       "placeholderWorkflow": "ex. Quando um negócio ficar parado por 14 dias, avise o responsável no Slack",
-      "readySubtitleWorkflow": "Uma automação ativa e as tabelas em que ela roda.",
       "readyOpenWorkflow": "Abra seu fluxo de trabalho",
       "homeHeadline": "O que você quer",
       "homeHeadlineAccent": "criar hoje?",
@@ -3947,8 +3942,7 @@
       "starterEvents": "Planejador de eventos",
       "starterEventsPrompt": "Crie um banco de dados de planejamento de eventos com eventos, participantes, locais e uma visualização de calendário.",
       "starterEventsDesc": "Eventos, participantes e locais com uma visualização de calendário",
-      "readyTitle": "Seu {name} está pronto",
-      "skip": "Ir direto para seu projeto",
+      "readyTitle": "{name} está pronto.",
       "subtitleWebsite": "Descreva o seu site e nós criamos as páginas e o conteúdo por trás delas.",
       "subtitleTable": "Descreva os seus dados e nós criamos as tabelas, as colunas e as visualizações.",
       "subtitleForm": "Descreva o seu formulário e nós criamos os campos e a tabela por trás dele.",
@@ -3987,28 +3981,13 @@
       "tabDatabase": "Banco de dados",
       "tabWebsite": "Site",
       "tabWorkflow": "Fluxos de trabalho",
-      "stepTemplate": "Começar pelo modelo {name}",
-      "stepTailor": "Adaptar ao seu pedido",
-      "stepSchema": "Projetar o modelo de dados",
-      "stepTables": "Criar tabelas",
-      "stepFields": "Adicionar campos",
-      "stepViews": "Configurar visualizações",
-      "stepInterfaces": "Organizar as interfaces",
-      "stepApp": "Montar o aplicativo",
-      "countTables": "{count} tabela | {count} tabelas",
-      "countFields": "{count} campo | {count} campos",
-      "countViews": "{count} visualização | {count} visualizações",
       "groupBuildSuite": "Conjunto de construção",
       "groupAgents": "Agentes",
-      "stepRecords": "Adicionar registros de exemplo",
       "countRecords": "{count} registro | {count} registros",
       "titleAgent": "O que seu agente deve fazer?",
       "subtitleAgent": "Descreva o trabalho e nós configuramos o agente, seus gatilhos e as tabelas com que ele trabalha.",
       "placeholderAgent": "ex.: um agente que qualifica leads recebidos e agenda as primeiras reuniões",
-      "readySubtitleAgent": "As instruções, os acessos e os prompts iniciais estão prontos. Abra-o para testar.",
       "readyOpenAgent": "Abra seu agente",
-      "stepAgent": "Configurar o agente",
-      "stepPlanAgent": "Planejar o agente",
       "starterAgentDigest": "Resumo semanal de negócios",
       "starterAgentDigestDesc": "Resume a semana toda segunda-feira",
       "starterAgentDigestPrompt": "Toda segunda-feira, resuma os novos negócios da semana passada e sinalize os que ficaram sem resposta",
@@ -4068,7 +4047,7 @@
     "people": "Pessoas",
     "planAndUsage": "Plano e uso",
     "pickDateFormat": "Escolha um formato. O exemplo usa a data de hoje",
-    "progressBarShape": "Formato da barra de progresso",
+    "progressBarShape": "Forma",
     "progressShapeBar": "Barra",
     "progressShapeCircle": "Círculo",
     "planChange": "Mudança de plano",
@@ -4679,7 +4658,9 @@
         "cancelled": "Parado",
         "stoppedAppSuspended": "Parado — aplicativo suspenso",
         "stoppedWorkspaceSuspended": "Parado — espaço de trabalho suspenso",
-        "skipped": "Ignorado"
+        "skipped": "Ignorado",
+        "notRun": "Não executado",
+        "notRunRecords": "Não executado ({count} registros)"
       },
       "reason": "Motivo",
       "stepResult": {
@@ -4741,7 +4722,24 @@
         "loopExit": "Quando concluir",
         "loopBodyHint": "É executado uma vez para cada item",
         "loopExitHint": "É executado uma vez, depois que todos os itens forem concluídos",
-        "itemOf": "Item {current} de {total}"
+        "itemOf": "Item {current} de {total}",
+        "workflowCompleted": {
+          "completed": "Quando {workflow} é bem-sucedido",
+          "error": "Quando {workflow} falha",
+          "cancelled": "Quando {workflow} é cancelado",
+          "several": "Quando {workflow} termina"
+        },
+        "replyWith": "Responder {status}",
+        "waitsForReply": "Aguarda uma resposta por até {seconds} s",
+        "repeatTimes": "Repetir {count} vez | Repetir {count} vezes",
+        "repeatFrom": "Repetir {source} vezes",
+        "loopBodyCount": "A cada vez",
+        "loopBodyCountHint": "É executado uma vez a cada passagem pelo laço",
+        "loopExitCountHint": "É executado uma vez, depois da última passagem",
+        "routerBranches": "{n} ramificação | {n} ramificações",
+        "routerBranchWhen": "É executada quando {condition}, a menos que uma ramificação anterior já tenha correspondido",
+        "routerBranchWhenConditions": "É executada quando suas condições são atendidas, a menos que uma ramificação anterior já tenha correspondido",
+        "routerOtherwiseWhen": "É executada quando nenhuma ramificação corresponde"
       },
       "stepStatus": {
         "testedSuccessfully": "Testado com sucesso",
@@ -4896,7 +4894,51 @@
         "noRating": "Sem avaliação",
         "stars": "{count} estrela | {count} estrelas"
       },
-      "respondNeedsWaitingWebhook": "Só responde quando o gatilho é «Quando chamado por outro workflow» ou «Quando um webhook é recebido» com «Aguardar resposta» ativado."
+      "respondNeedsWaitingWebhook": "Só responde quando o gatilho é «Quando chamado por outro workflow» ou «Quando um webhook é recebido» com «Aguardar resposta» ativado.",
+      "skipReason": {
+        "selfTriggered": "Acionado pela própria alteração deste workflow, por isso não foi executado de novo.",
+        "chainDepthExceeded": "Limite de cadeia de {limit} atingido: os workflows e agentes que acionam uns aos outros param depois de {limit} etapas."
+      },
+      "runByUser": "Executado por {user}",
+      "workflowCompleted": {
+        "workflow": "Workflow",
+        "selectWorkflow": "Selecione um workflow",
+        "turnedOff": "Desligado",
+        "whenItsRun": "Quando é executado",
+        "succeeds": "É bem-sucedido",
+        "fails": "Falha",
+        "cancelled": "É cancelado",
+        "inputsHint": "Escolha valores das etapas de {workflow} para usar neste workflow. As etapas dentro de um laço não são listadas: elas têm um resultado por item.",
+        "noTestedSteps": "Teste as etapas de {workflow} para escolher os valores delas aqui.",
+        "inputPlaceholder": "Selecione um valor do outro workflow",
+        "stepMissing": "{workflow} não tem mais nenhuma etapa chamada “{step}”, por isso esta entrada ficará vazia. Escolha o valor de novo.",
+        "stepInLoop": "“{step}” é executada dentro de um laço em {workflow}, por isso não tem um valor único para passar. Escolha uma etapa fora do laço.",
+        "issuesOnCard": "Uma entrada lê uma etapa que não existe",
+        "inLoopOnCard": "Uma entrada lê uma etapa dentro de um laço",
+        "watchedMissing": "O workflow que ele observa não está mais nesta base. Escolha outro.",
+        "watchedMissingOnCard": "O workflow que ele observa sumiu",
+        "duplicateName": "Outra entrada já tem este nome",
+        "nameRequired": "Dê um nome a esta entrada",
+        "publishInLoop": "Lê {steps}, que nesta versão é executado dentro de um laço, por isso essa entrada ficará vazia.",
+        "publishTitle": "Outros workflows são executados depois deste",
+        "publishNote": "O workflow abaixo começa quando este termina. Publicar muda o que ele recebe. | Os workflows abaixo começam quando este termina. Publicar muda o que eles recebem.",
+        "publishBreaks": "Lê {steps}, que esta versão não tem, por isso essa entrada ficará vazia."
+      },
+      "router": {
+        "branches": "Ramificações",
+        "firstMatchHint": "As ramificações são verificadas de cima para baixo. É executada a primeira cujas condições corresponderem.",
+        "untitledBranch": "Ramificação {n}",
+        "branchName": "Nome da ramificação",
+        "branchActions": "Ações da ramificação",
+        "addBranch": "Adicionar ramificação",
+        "moveUp": "Mover para cima",
+        "moveDown": "Mover para baixo",
+        "deleteBranch": "Excluir ramificação",
+        "deleteBranchTitle": "Excluir {title}?",
+        "deleteBranchBody": "{n} etapa desta ramificação também é excluída. | {n} etapas desta ramificação também são excluídas.",
+        "otherwise": "Caso contrário",
+        "otherwiseHint": "É executada quando nenhuma ramificação corresponde. Deixe vazio para parar aí."
+      }
     },
     "xAxis": "Eixo X",
     "yAxisLeft": "Eixo Y (esquerda)",
@@ -5219,6 +5261,10 @@
           "headline": "O que seu próximo agente deve fazer?",
           "subtitle": "Descreva um novo agente ou peça para alterar um que você já tem.",
           "placeholder": "ex. Um agente de suporte que busca um pedido pelo número e explica a situação dele"
+        },
+        "apps": {
+          "headline": "O que você quer construir?",
+          "subtitle": "Descreva seu app. A NocoAI o constrói sobre os dados deste projeto."
         }
       },
       "addFile": "Adicionar um arquivo",
@@ -5252,7 +5298,33 @@
       "noChats": "Ainda não há conversas",
       "noChatsMatch": "Nenhuma conversa corresponde à sua busca",
       "agentsPickToChat": "Escolha um agente à esquerda para conversar com ele.",
-      "noWorkflowsOrScripts": "Ainda não há workflows nem scripts."
+      "noWorkflowsOrScripts": "Ainda não há workflows nem scripts.",
+      "appExamples": {
+        "portal": "Um portal do cliente onde cada cliente vê os próprios pedidos",
+        "dashboard": "Um painel de vendas com os negócios deste mês por etapa",
+        "intake": "Um formulário de solicitação, com um quadro para a equipe triar o que chega",
+        "tracker": "Um acompanhamento de estoque que sinaliza itens acabando",
+        "approvals": "Um fluxo de aprovação de despesas com um revisor e um comentário"
+      },
+      "appIdeasTitle": "Começar a partir de uma ideia",
+      "appIdeas": {
+        "portal": {
+          "title": "Portal do cliente",
+          "desc": "Os clientes veem apenas os próprios registros"
+        },
+        "dashboard": {
+          "title": "Painel de vendas",
+          "desc": "Negócios e números-chave num relance"
+        },
+        "intake": {
+          "title": "Quadro de solicitações",
+          "desc": "Receber solicitações e triá-las"
+        },
+        "tracker": {
+          "title": "Acompanhamento de estoque",
+          "desc": "Níveis de estoque, itens em falta sinalizados"
+        }
+      }
     },
     "showMoreConnections": "Mostrar mais {count} conexões",
     "chooseSignInProvider": "Escolha um provedor para continuar",
@@ -5461,7 +5533,8 @@
       "mobileHandoffUnverifiedReturn": "Qualquer aplicativo neste dispositivo pode registrar links nocodb://. Aprove somente se você mesmo iniciou este login pelo aplicativo {product}.",
       "continuingWithGoogle": "Continuando com o Google…",
       "continuingWithApple": "Continuando com a Apple…",
-      "useAnotherMethod": "Usar outro método"
+      "useAnotherMethod": "Usar outro método",
+      "signingOut": "Encerrando sua sessão…"
     },
     "useAVault": "Usar um cofre",
     "useAPlainValue": "Inserir o valor diretamente",
@@ -5649,17 +5722,42 @@
       "unpublishedChanges": "Alterações não publicadas",
       "recordCount": "{count} registro | {count} registros",
       "appName": "Nome do aplicativo",
-      "movedTitle": "Os apps ficam aqui agora",
-      "movedBody": "Apps de IA e apps clássicos (antes Interfaces) agora dividem o mesmo lugar. Suas interfaces existentes foram junto.",
-      "movedBodyClassicOnly": "As Interfaces agora são apps clássicos e ficam em Apps. Suas interfaces existentes foram junto.",
-      "openApps": "Abrir Apps",
+      "movedTitle": "As interfaces agora são Classic Apps",
+      "movedBody": "Suas interfaces existentes estão aqui, em Classic Apps. É em Apps que a NocoAI cria um app a partir de um prompt.",
+      "movedBodyClassicOnly": "Suas interfaces existentes estão aqui, em Classic Apps.",
+      "openApps": "Abrir Classic Apps",
       "wizardConnectSubtitle": "Escolha a tabela da qual este aplicativo vai ler e na qual vai escrever.",
       "dismiss": "Dispensar",
-      "viewAllApps": "Ver {count} app | Ver todos os {count} apps",
       "noAppsYet": "Nenhum app ainda",
       "noAppsYetSubtitle": "Crie um app em um dos seus projetos para seu time, clientes ou parceiros usarem.",
-      "noAppsShared": "Nenhum app compartilhado com você ainda",
-      "noAppsSharedSubtitle": "Os apps aos quais você receber acesso aparecem aqui."
+      "classicHomeEmptyTitle": "Crie seu primeiro app clássico em {base}",
+      "classicHomeEmptySubtitle": "Transforme suas visualizações existentes em um acompanhamento, formulário de entrada ou painel que sua equipe possa usar.",
+      "classicHomeAiTitle": "Do que a sua equipe precisa?",
+      "classicHomeAiSubtitle": "Descreva um acompanhamento, um formulário ou um painel. A NocoAI monta as páginas a partir das visualizações de {base}, e você pode editar todas elas.",
+      "classicExamples": {
+        "deals": "Um painel de negócios em aberto por etapa, com um formulário para registrar novos",
+        "requests": "Um acompanhamento de solicitações com um formulário de entrada e um quadro por status",
+        "expenses": "Uma página para revisar e aprovar despesas uma a uma",
+        "tasks": "Uma visão geral das tarefas desta semana e de quem é responsável por cada uma",
+        "hiring": "Um formulário de inscrição para candidatos e uma tabela com a etapa de cada um"
+      },
+      "classicHomeOrBuild": "Prefere configurar você mesmo?",
+      "layoutNoDateField": "{table} não tem um campo de data para escolher, então os registros são posicionados pela data em que foram criados. Adicione um campo Data para escolher as datas de início e fim.",
+      "layoutNoDateFieldAtAll": "{table} não tem um campo de data, então esta página ainda não consegue posicionar os registros. Adicione um campo Data e depois escolha-o na página.",
+      "layoutNoStackField": "{table} não tem um campo de seleção única para empilhar. Adicione um para agrupar os registros em colunas.",
+      "layoutNeedsTable": "Este layout mostra registros e esta base ainda não tem tabelas. Adicione uma tabela ou escolha um layout que não precise de dados.",
+      "noTablesHint": "Esta base ainda não tem tabelas. Os layouts que mostram registros precisam de uma, então adicione primeiro uma tabela ou continue com um layout que não precise de dados.",
+      "previewByWeek": "{page} por semana",
+      "previewFileCount": "{count} arquivo | {count} arquivos",
+      "previewSample": "Primeiro {count} registro | Primeiros {count} registros",
+      "classicHomeSampleApp": "Solicitações da equipe",
+      "sidebarStyle": "Estilo da barra lateral",
+      "allIcons": "Todos os ícones",
+      "layoutSubtitle": "Escolha como a primeira página mostra seus registros. Você pode adicionar mais páginas depois.",
+      "nextStep": "Próximo: {step}",
+      "noIconsMatch": "Nenhum ícone corresponde a “{query}”",
+      "pageConnectSubtitle": "Escolha a tabela da qual esta página vai ler e na qual vai escrever.",
+      "pageLayoutSubtitle": "Escolha como esta página mostra seus registros."
     },
     "createANewTeam": "Criar um novo time",
     "factoryMachineApt": "Sistema (apt)",
@@ -5956,8 +6054,6 @@
     "workflowChangeRunAs": "Alterar executar como",
     "workflowServiceAccount": "Conta de serviço",
     "wsEmpty": {
-      "title": "Comece seu primeiro projeto",
-      "subtitle": "Um projeto guarda seus dados e os aplicativos criados sobre eles.",
       "sharedTitle": "Ainda não compartilharam nada com você",
       "sharedSubtitle": "Os projetos e aplicativos para os quais você for convidado aparecem aqui."
     },
@@ -7230,7 +7326,11 @@
       "localDev": "Desenvolvimento local",
       "localDevHint": "Execute o app na sua máquina com os dados, as ações e as integrações dele no NocoDB.",
       "createDevToken": "Criar token de desenvolvimento",
-      "devTokenHint": "Coloque isto no arquivo .env.local do repositório (ele é ignorado pelo git) e execute em seguida pnpm install e pnpm dev:nocodb. O Claude Code e o Cursor leem o mesmo token pelo .mcp.json, então o seu agente de programação pode pedir ao NocoDB ações, conexões e times. O token é exibido apenas uma vez e expira em 30 dias."
+      "devTokenHint": "Coloque isto no arquivo .env.local do repositório (ele é ignorado pelo git) e execute em seguida pnpm install e pnpm dev:nocodb. O Claude Code e o Cursor leem o mesmo token pelo .mcp.json, então o seu agente de programação pode pedir ao NocoDB ações, conexões e times. O token é exibido apenas uma vez e expira em 30 dias.",
+      "topbarSynced": "Sincronizado com {repo}",
+      "topbarPending": "{repo} tem commits esperando para serem aplicados",
+      "startConnect": "Conectar um repo do GitHub",
+      "startHint": "Prefere o seu próprio editor?"
     },
     "richTextEditorMode": "Modo do editor",
     "saveMine": "Salvar a minha",
@@ -7378,6 +7478,249 @@
       "noStartDate": "Sem data de início",
       "noEndDate": "Sem data de término",
       "noDates": "Nenhuma data"
+    },
+    "fieldEditor": {
+      "saveField": "Salvar campo",
+      "savingField": "Salvando campo",
+      "emptyValuesAllowed": "Valores vazios são permitidos",
+      "selectAField": "Selecione um campo",
+      "selectAFormat": "Selecione um formato",
+      "locale": "Configuração regional",
+      "currency": "Moeda",
+      "notifyWhenAdded": "Notificar os usuários ao adicioná-los",
+      "notifyWhenAddedHelper": "Envia e-mail aos usuários com acesso à base",
+      "plainTextHelper": "Texto de várias linhas sem formatação",
+      "richTextHelper": "Negrito, listas, links e títulos, salvos como Markdown",
+      "generateWithAi": "Gerar com IA",
+      "aiNeedsPlainText": "Mude o editor para Texto simples para gerar com IA",
+      "noIcon": "Sem ícone",
+      "buttonStyleSolid": "Sólido",
+      "buttonStyleLight": "Claro",
+      "buttonStyleText": "Texto",
+      "rollupField": "Campo de valor acumulado",
+      "lookupField": "Campo de referência",
+      "filterRecords": "Filtrar registros",
+      "limitRecords": "Limitar registros",
+      "evaluateRecursivelyHelper": "Para links “tem muitos” autorreferenciados",
+      "selectAFunction": "Selecione uma função",
+      "manyToMany": "Muitos para muitos",
+      "oneToMany": "Um para muitos",
+      "manyToOne": "Muitos para um",
+      "oneToOne": "Um para um",
+      "hasMany": "Tem muitos",
+      "linkedTable": "Tabela vinculada",
+      "selectATable": "Selecione uma tabela",
+      "selectAView": "Selecione uma visualização",
+      "limitChoicesToView": "Limitar as opções a uma visualização",
+      "limitChoicesByFilter": "Limitar as opções por filtro",
+      "fieldTypeLocked": "Os campos {type} não podem mudar de tipo depois de criados. Adicione um novo campo no lugar.",
+      "kanbanFieldTypeLocked": "Este campo agrupa a visualização Kanban e não pode ser alterado aqui.",
+      "logicalOpSetOnSecondRule": "Defina e/ou na segunda regra. Isso vale para todas as regras.",
+      "completeRuleFirst": "Termine primeiro a regra atual.",
+      "linkSetupLocked": "Não pode ser alterado depois que o link é criado. Adicione um novo campo de link no lugar.",
+      "updateField": "Atualizar campo",
+      "updatingField": "Atualizando campo",
+      "timeZone": "Fuso horário",
+      "viewersLocalTime": "A hora local de cada visualizador",
+      "smartTextHelper": "Editor de blocos com imagens e tabelas, pesquisável e filtrável",
+      "smartText": "Texto inteligente",
+      "trackedFields": "Campos rastreados",
+      "trackedFieldsHelper": "Deixe vazio para rastrear todos os campos editáveis",
+      "sortRecords": "Ordenar registros",
+      "useDifferentDisplayField": "Usar outro campo de exibição",
+      "urlFormula": "Fórmula de URL",
+      "systemFieldTypeLocked": "Os campos de sistema não podem mudar de tipo.",
+      "systemFieldLocked": "Os campos de sistema não podem ser alterados.",
+      "validEmailHelp": "Um endereço como nome{'@'}exemplo.com: um único {'@'}, depois um domínio com um ponto. É verificado sempre que um valor é adicionado ou editado; os valores já salvos não são verificados de novo.",
+      "validUrlHelp": "Um endereço web como example.com ou https://example.com. São aceitos links http, https, ftp, file, tel e mailto. É verificado sempre que um valor é adicionado ou editado; os valores já salvos não são verificados de novo.",
+      "validPhoneHelp": "Um número de celular de qualquer país. Espaços, traços, pontos e parênteses são ignorados. É verificado sempre que um valor é adicionado ou editado; os valores já salvos não são verificados de novo."
+    },
+    "appNoAiTitle": "Os apps são construídos com a NocoAI",
+    "appNoAiBody": "A NocoAI não está configurada aqui, então este app ainda não pode ser construído. Você ainda pode criar um app clássico a partir das suas visualizações.",
+    "appNoAiPlanBody": "O chat da NocoAI não está incluído no seu plano atual. Faça upgrade para construir este app ou crie um app clássico a partir das suas visualizações.",
+    "appNoAiClassic": "Criar um app clássico",
+    "allAppSettings": "Todas as configurações do app",
+    "editAppUrl": "Editar a URL do app",
+    "buildStepsLookedAt": "{count} tela analisada em computador e celular | {count} telas analisadas em computador e celular",
+    "appFirstLook": "Primeira impressão, a partir da verificação do próprio construtor. A prévia ao vivo abre quando a compilação terminar.",
+    "appFirstBuildHint": "A primeira compilação costuma levar de 10 a 15 minutos.",
+    "railClassicApps": "Apps clássicos",
+    "holidayDecorations": "Decorações festivas",
+    "hideHolidayDecorations": "Ocultar decorações festivas",
+    "showHolidayDecorations": "Mostrar decorações festivas",
+    "firstRun": {
+      "start": "Vamos lá",
+      "askAi": "Com qual IA você trabalha?",
+      "noAi": "Nenhuma ainda",
+      "askRole": "Entendi. Que tipo de trabalho você faz?",
+      "askRoleNoAi": "Sem problema. Que tipo de trabalho você faz?",
+      "askGoal": "O que vamos fazer primeiro?",
+      "listening": "Estou ouvindo.",
+      "confirmGoal": "Posso criar?",
+      "building": "Deixa comigo.",
+      "goHome": "Ir para o início",
+      "copyFailed": "Isso não funcionou.",
+      "copyFailedHint": "Não conseguimos configurar {name}. Tente novamente ou comece do zero e adicione suas próprias tabelas.",
+      "ready": "Seu projeto está pronto.",
+      "speak": "Falar",
+      "build": "Criar meu projeto",
+      "orStartWith": "Ou comece com um destes",
+      "goalPlaceholder": "Fale ou digite aqui",
+      "goalPlaceholderNoMic": "Digite aqui",
+      "connect": "Conectar {name}",
+      "roles": {
+        "sales": "Vendas",
+        "marketing": "Marketing",
+        "ops": "Operações",
+        "eng": "Engenharia",
+        "exec": "Liderança",
+        "support": "Suporte ao cliente",
+        "finance": "Financeiro",
+        "people": "Pessoas e RH",
+        "other": "Outra coisa"
+      },
+      "starters": {
+        "crm": {
+          "name": "CRM",
+          "goal": "Acompanhar cada negócio da primeira ligação até a assinatura"
+        },
+        "orders": {
+          "name": "Pedidos e notas fiscais",
+          "goal": "Acompanhar cada pedido até ser entregue e pago"
+        },
+        "competitors": {
+          "name": "Monitoramento de concorrentes",
+          "goal": "Comparar concorrentes por preço e recursos"
+        },
+        "content": {
+          "name": "Calendário de conteúdo",
+          "goal": "Planejar o que publicamos, onde e quando"
+        },
+        "events": {
+          "name": "Plano do evento",
+          "goal": "Realizar um evento no prazo e dentro do orçamento"
+        },
+        "inventory": {
+          "name": "Estoque",
+          "goal": "Saber o que há em estoque e o que repor"
+        },
+        "assets": {
+          "name": "Registro de ativos",
+          "goal": "Saber quem está com cada equipamento"
+        },
+        "bugs": {
+          "name": "Rastreador de bugs",
+          "goal": "Registrar bugs e ver quem está corrigindo o quê"
+        },
+        "feedback": {
+          "name": "Feedback dos clientes",
+          "goal": "Coletar feedback e identificar o que mais aparece"
+        },
+        "projects": {
+          "name": "Monitoramento de projetos",
+          "goal": "Ver cada projeto, responsável e prazo"
+        },
+        "goals": {
+          "name": "Metas da empresa",
+          "goal": "Definir metas e acompanhar o progresso toda semana"
+        },
+        "resources": {
+          "name": "Plano de recursos",
+          "goal": "Ver quem está livre e quem está sobrecarregado"
+        },
+        "expenses": {
+          "name": "Despesas",
+          "goal": "Acompanhar o que gastamos e quem aprovou"
+        },
+        "compliance": {
+          "name": "Conformidade",
+          "goal": "Manter todas as auditorias e prazos em um só lugar"
+        },
+        "hiring": {
+          "name": "Contratações",
+          "goal": "Levar candidatos da inscrição à contratação"
+        },
+        "newhires": {
+          "name": "Checklist de novo funcionário",
+          "goal": "Ajudar os novatos a se adaptarem no primeiro mês"
+        },
+        "directory": {
+          "name": "Diretório de funcionários",
+          "goal": "Encontrar o time, o cargo e os contatos de qualquer pessoa"
+        }
+      },
+      "cards": {
+        "month": "jan",
+        "sales": {
+          "status": "Proposta enviada",
+          "event": "Demonstração com a Acme",
+          "metric": "Negócios em aberto",
+          "value": "$48,200"
+        },
+        "marketing": {
+          "record": "Lançamento de primavera",
+          "status": "Em revisão",
+          "event": "Newsletter é enviada",
+          "metric": "Novos cadastros",
+          "value": "1,284",
+          "chart": "Campanhas"
+        },
+        "ops": {
+          "record": "Luminária de mesa, preta",
+          "status": "Estoque baixo",
+          "event": "Entrega chega",
+          "metric": "Unidades em estoque",
+          "value": "3,410",
+          "chart": "Estoque"
+        },
+        "eng": {
+          "record": "Login falha no Safari",
+          "status": "Em andamento",
+          "event": "Lançamento da versão 2.4",
+          "metric": "Erros abertos",
+          "value": "17",
+          "chart": "Erros"
+        },
+        "exec": {
+          "record": "Abrir o escritório de Berlim",
+          "status": "No prazo",
+          "event": "Reunião do conselho",
+          "metric": "Receita",
+          "value": "US$ 1,2 mi",
+          "chart": "Metas"
+        },
+        "support": {
+          "record": "Não consigo redefinir a senha",
+          "status": "Aguardando nós",
+          "event": "Ligação com a Priya",
+          "metric": "Chamados abertos",
+          "value": "23",
+          "chart": "Chamados"
+        },
+        "finance": {
+          "record": "Voos para Lisboa",
+          "status": "Aprovado",
+          "event": "Folha de pagamento é processada",
+          "metric": "Gasto neste mês",
+          "value": "$9,640",
+          "chart": "Despesas"
+        },
+        "people": {
+          "status": "Entrevista",
+          "event": "Primeiro dia do Tom",
+          "metric": "Vagas abertas",
+          "value": "6",
+          "chart": "Contratações"
+        },
+        "other": {
+          "record": "Reforma da cozinha",
+          "status": "No prazo",
+          "event": "Visita ao local",
+          "metric": "Tarefas restantes",
+          "value": "12",
+          "chart": "Projetos"
+        }
+      }
     }
   },
   "activity": {
@@ -7486,7 +7829,7 @@
       "projInfo": "Copiar informações do projeto"
     },
     "sort": "Ordenar",
-    "addSort": "Adicionar opção de ordenação",
+    "addSort": "Adicionar ordenação",
     "filter": "Filtro",
     "filters": "Filtros",
     "addFilter": "Adicionar filtro",
@@ -8263,9 +8606,56 @@
       "hideThinking": "Ocultar pensamento",
       "approveAllTools": "Aprovar todos",
       "denyAllTools": "Negar todos",
-      "pendingApprovalCount": "{count} ação requer aprovação | {count} ações requerem aprovação"
+      "pendingApprovalCount": "{count} ação requer aprovação | {count} ações requerem aprovação",
+      "allowTool": "Permitir",
+      "approval": {
+        "approveAll": "Aprovar todos os {count}",
+        "goesLive": "Entra em funcionamento",
+        "agentLive": "Vale para todas as conversas e execuções de agora em diante",
+        "agentNew": "Executa sozinho assim que for criado",
+        "gone": "Excluído para sempre. Não pode ser restaurado da lixeira.",
+        "access": "Acesso",
+        "codingMode": "Trabalha em repositórios do GitHub na própria máquina e abre pull requests",
+        "counts": {
+          "records": "registro | registros",
+          "views": "visualização | visualizações",
+          "fields": "campo | campos",
+          "pages": "página | páginas"
+        },
+        "accessKey": {
+          "write_records": "Alterar registros",
+          "documents": "Ler documentos",
+          "web": "Pesquisar na web"
+        },
+        "delivery": {
+          "email": "Envia por e-mail para você o que encontra",
+          "slack": "Publica no Slack {channel} o que encontra"
+        },
+        "action": {
+          "deleteTable": "Excluir tabela",
+          "deleteField": "Excluir campo",
+          "deleteView": "Excluir visualização",
+          "deleteRecords": "Excluir registro | Excluir {count} registros",
+          "deleteDashboard": "Excluir painel",
+          "deleteWidget": "Excluir widget",
+          "deleteDocument": "Excluir documento",
+          "deleteInterface": "Excluir interface",
+          "deleteInterfacePage": "Excluir página",
+          "publishWorkflow": "Publicar",
+          "editAgent": "Aplicar alterações",
+          "buildAgent": "Criar agente"
+        },
+        "heading": {
+          "deleteField": "Excluir campo",
+          "deleteDashboard": "Excluir painel",
+          "deleteDocument": "Excluir documento",
+          "deleteInterface": "Excluir interface",
+          "deleteInterfacePage": "Excluir página de interface",
+          "buildAgent": "Criar {title}"
+        }
+      }
     },
-    "autoNumberFieldInfo": "Gera automaticamente um número incrementado único para cada registro. Os valores são somente leitura e não podem ser editados.",
+    "autoNumberFieldInfo": "Numera os novos registros em ordem. Somente leitura.",
     "selectAttachmentFieldDescription": "Para qual campo você gostaria de enviar esses arquivos?",
     "noMatchingComments": "Nenhum comentário corresponde aos filtros atuais",
     "documentUpdated": "Este documento foi atualizado. Recarregue para ver as últimas alterações.",
@@ -8406,7 +8796,7 @@
     "noRecordsLinked": "Nenhum registro vinculado",
     "noLinkedRecords": "Nenhum registro vinculado",
     "recordsLinked": "registros vinculados",
-    "acceptOnlyValid": "Aceite apenas {type} válido",
+    "acceptOnlyValid": "Apenas {type} válidos",
     "apiTokenCreate": "Crie tokens de API pessoais para usar em automação ou aplicativos externos.",
     "selectFieldToSort": "Selecione o Campo para Ordenar",
     "selectFieldToGroup": "Selecione o Campo para Agrupar",
@@ -8495,7 +8885,7 @@
       "convertLinkV1Description": "Os seus dados não serão afetados. O campo continuará a exibir os registros vinculados após a atualização.",
       "convertLinkV2Warning": "Esta alteração não pode ser desfeita. {learnMore}",
       "convertLinkV2Success": "Campo de link atualizado com sucesso",
-      "upgradeLinkFieldAvailable": "Uma nova versão deste campo de link está disponível.",
+      "upgradeLinkFieldAvailable": "Há uma versão mais recente disponível.",
       "noTemplates": "Ainda não há modelos",
       "noTemplatesDesc": "Criar um modelo para adicionar rapidamente registros com valores pré-preenchidos",
       "uploadingFiles": "Enviando {count} arquivo... | Enviando {count} arquivos...",
@@ -8808,10 +9198,9 @@
       "interfacePageNotShareableShort": "Somente páginas de tabela e de dashboard podem ser compartilhadas publicamente",
       "interfaceHeroTitle": "Visualize seus dados e aja sobre eles",
       "interfaceHeroSubtitle": "Crie interfaces fáceis de usar que tornam simples até os fluxos de trabalho complexos. Para todo o seu time.",
-      "interfaceNameSubtitle": "Os aplicativos são feitos para serem compartilhados, então escolha um nome que seu time possa usar como referência.",
+      "interfaceNameSubtitle": "Sua equipe vê isso na barra lateral do app e nos links compartilhados. Você pode alterar depois.",
       "interfaceLayoutSubtitle": "Os layouts são um jeito simples de começar, orientando seu design e seu workflow. Eles são escolhidos uma única vez, no início do workflow.",
       "interfaceConnectTableSubtitle": "Escolha a tabela da qual este app vai ler e na qual vai escrever.",
-      "interfaceIdentityPreviewHint": "Atualiza ao vivo conforme você digita e seleciona",
       "interfaceConnectMoreTablesLater": "Você pode conectar mais tabelas a este aplicativo depois.",
       "interfaceCreateDiscard": "Fechar descartará o aplicativo que você estava configurando.",
       "interfaceChangeSourceWarning": "Os filtros, ordenações, seleções de campos e outras configurações vinculadas a campos nesta página fazem referência à tabela atual e serão apagados.",
@@ -9783,7 +10172,18 @@
     "skillPreviewUnavailable": "Não foi possível carregar o SKILL.md desta habilidade.",
     "skillWebsiteInstallSoon": "Esta habilidade é publicada em um site próprio. A instalação a partir de sites chega em breve; habilidades no GitHub já podem ser instaladas hoje.",
     "invalidColumnSourceRemoved": "Um campo do qual este depende foi removido ou alterado. Edite este campo para corrigi-lo ou exclua-o.",
-    "workspaceSkillsEmpty": "Ainda não há habilidades instaladas para este espaço de trabalho."
+    "workspaceSkillsEmpty": "Ainda não há habilidades instaladas para este espaço de trabalho.",
+    "acceptOnlyValidEmail": "Apenas e-mails válidos",
+    "acceptOnlyValidURL": "Apenas URL válidas",
+    "acceptOnlyValidPhoneNumber": "Apenas números de telefone válidos",
+    "agentFiles": {
+      "typeNotAllowed": "{names}: anexe arquivos PDF, Word, Excel, CSV, de texto ou de imagem.",
+      "tooLarge": "{names}: cada arquivo pode ter até {size} MB.",
+      "tooMany": "Um agente pode ter até {max} arquivos."
+    },
+    "appGithubInstallUnavailable": "A sincronização com {provider} não está configurada neste servidor. Ela precisa de uma instalação de App do {provider}, e não há nenhuma configurada aqui.",
+    "agentCodeSubtitle": "Onde este agente trabalha e como ele devolve o trabalho para você.",
+    "agentMachinesSubtitle": "Cada execução começa em uma cópia nova de uma máquina, para que as execuções nunca atrapalhem umas às outras. As novas execuções usam a padrão."
   },
   "trash": {
     "restore": "RESTAURAR",

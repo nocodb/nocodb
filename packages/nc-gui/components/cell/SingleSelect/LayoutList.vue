@@ -40,7 +40,7 @@ const handleKeyDownList = (e: KeyboardEvent) => {
 <template>
   <div class="rounded-lg border-1 border-nc-border-gray-medium w-full max-w-full">
     <div v-if="options.length > 6" class="border-b-1 border-nc-border-gray-medium pl-1 group" @click.stop>
-      <a-input
+      <NcInput
         ref="inputRef"
         v-model:value="searchVal"
         :placeholder="$t('general.search')"
@@ -52,10 +52,10 @@ const handleKeyDownList = (e: KeyboardEvent) => {
         <template #prefix>
           <GeneralIcon icon="search" class="nc-search-icon text-nc-content-gray-muted opacity-50 h-4 w-4 mr-1.5" />
         </template>
-      </a-input>
+      </NcInput>
     </div>
     <div class="w-full max-w-full max-h-[252px] nc-scrollbar-thin p-1">
-      <a-radio-group
+      <NcRadioGroup
         v-model:value="vModel"
         :disabled="disabled"
         class="nc-field-layout-list"
@@ -63,19 +63,19 @@ const handleKeyDownList = (e: KeyboardEvent) => {
         @keydown="handleKeyDownList"
         @click.stop
       >
-        <a-radio
+        <NcRadio
           v-for="op of options"
           :key="op.title"
           :value="op.title"
           :data-testid="`select-option-${column.title}-${rowIndex}`"
           :class="[
-            `nc-select-option-${column.title}-${op.title}`,
+            `nc-select-option-${toSafeClassName(column.title)}-${toSafeClassName(op.title)}`,
             {
               '!hidden nc-hidden-option': !searchCompare(op.title, searchVal),
             },
           ]"
         >
-          <a-tag class="rounded-tag max-w-full" :color="op.bgColor">
+          <NcTag class="rounded-tag max-w-full" :color="op.bgColor">
             <span
               :style="{
                 color: op.textColor,
@@ -98,15 +98,15 @@ const handleKeyDownList = (e: KeyboardEvent) => {
                 </span>
               </NcTooltip>
             </span>
-          </a-tag>
-        </a-radio>
-      </a-radio-group>
+          </NcTag>
+        </NcRadio>
+      </NcRadioGroup>
 
       <div
         v-if="options.length && searchVal && !filteredOptions.length"
         class="h-full text-center flex items-center justify-center gap-3 mt-4"
       >
-        <a-empty :image="Empty.PRESENTED_IMAGE_SIMPLE" :description="$t('labels.noData')" class="!my-0" />
+        <NcEmpty :description="$t('labels.noData')" class="!my-0" />
       </div>
     </div>
   </div>
@@ -114,6 +114,6 @@ const handleKeyDownList = (e: KeyboardEvent) => {
 
 <style lang="scss" scoped>
 .rounded-tag {
-  @apply py-[0.5px] px-2 rounded-[12px];
+  @apply py-[0.5px] px-2 rounded-xl;
 }
 </style>

@@ -124,7 +124,6 @@ const plainMonthParts = computed(() => {
   <div class="flex gap-1">
     <NcDropdown
       v-model:visible="calendarRangeDropdown"
-      :auto-close="false"
       :trigger="['click']"
       :overlay-class-name="props.plain ? 'nc-interface-calendar-header-overlay' : undefined"
     >
@@ -139,7 +138,7 @@ const plainMonthParts = computed(() => {
                 'w-20': activeCalendarView === 'year',
                 'w-26.5': activeCalendarView === 'month',
                 'w-29': activeCalendarView === 'day',
-                'w-38':
+                '!w-auto min-w-38':
                   activeCalendarView === 'week' ||
                   activeCalendarView === '3day' ||
                   activeCalendarView === '2week' ||
@@ -164,14 +163,14 @@ const plainMonthParts = computed(() => {
           <span
             v-else
             :class="{
-              'max-w-38 truncate':
+              'whitespace-nowrap':
                 !isMobileMode &&
                 (activeCalendarView === 'week' ||
                   activeCalendarView === '3day' ||
                   activeCalendarView === '2week' ||
                   activeCalendarView === '6week'),
               'truncate': isMobileMode || activeCalendarView === 'custom',
-              'font-bold text-[13px]': !props.plain,
+              'font-medium text-[13px]': !props.plain,
               '!text-[16px] font-bold': props.plain,
             }"
             class="text-center text-nc-content-gray"
@@ -246,6 +245,6 @@ const plainMonthParts = computed(() => {
 }
 
 .prev-next-btn {
-  @apply !hover:bg-nc-bg-gray-medium;
+  @apply hover:!bg-nc-bg-gray-medium;
 }
 </style>

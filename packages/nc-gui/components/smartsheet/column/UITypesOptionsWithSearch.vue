@@ -123,7 +123,7 @@ const { isSystem } = useColumnCreateStoreOrThrow()
     @keydown.enter.prevent="onClick(filteredOptions[activeFieldIndex].name)"
   >
     <div class="w-full mb-2 !border-b-1" @click.stop>
-      <a-input
+      <NcInput
         ref="inputRef"
         v-model:value="searchQuery"
         :placeholder="`${$t('general.search')} ${$t('labels.columnType').toLowerCase()}`"
@@ -133,10 +133,10 @@ const { isSystem } = useColumnCreateStoreOrThrow()
         @change="activeFieldIndex = 0"
       >
         <template #prefix> <GeneralIcon icon="search" class="nc-search-icon h-4 w-4 mr-1" /> </template>
-      </a-input>
+      </NcInput>
     </div>
     <div
-      class="nc-column-list-wrapper flex-col w-full max-h-[290px] nc-scrollbar-thin !overflow-y-auto px-2 focus-visible:(shadow-none outline-none ring-0)"
+      class="nc-column-list-wrapper flex-col w-full max-h-[290px] nc-scrollbar-thin !overflow-y-auto px-2 focus-visible:shadow-none focus-visible:outline-none focus-visible:ring-0"
     >
       <div v-if="!filteredOptions.length" class="px-2 py-6 text-nc-content-gray-muted flex flex-col items-center gap-6">
         <img
@@ -154,7 +154,7 @@ const { isSystem } = useColumnCreateStoreOrThrow()
         :enabled="isDisabledUIType(option.name)"
       >
         <div
-          class="flex w-full py-2 items-center justify-between px-2 rounded-md"
+          class="flex w-full min-h-8 mb-px py-1 items-center justify-between px-2 rounded-md font-row"
           :class="[
             `nc-column-list-option-${index}`,
             {
@@ -170,12 +170,13 @@ const { isSystem } = useColumnCreateStoreOrThrow()
           <div class="flex flex-1 gap-2 items-center">
             <component
               :is="option.icon"
-              class="nc-field-type-icon w-4 h-4"
-              :class="isDisabledUIType(option.name) ? '!text-nc-content-gray-disabled' : 'text-nc-content-gray-subtle'"
+              class="nc-field-type-icon flex-none w-4 h-4"
+              :class="isDisabledUIType(option.name) ? '!text-nc-content-gray-disabled' : 'text-nc-content-gray-muted'"
             />
             <div
-              class="text-bodyDefaultSm !text-nc-content-gray-subtle"
+              class="text-small leading-[18px]"
               :class="{
+                'text-nc-content-gray': !isDisabledUIType(option.name),
                 'flex-1': !searchBasisInfoMap[option.name],
               }"
             >
@@ -187,8 +188,8 @@ const { isSystem } = useColumnCreateStoreOrThrow()
               </NcTooltip>
             </div>
 
-            <span v-if="option.deprecated" class="!text-xs !text-nc-content-brand-hover">({{ $t('general.deprecated') }})</span>
-            <span v-if="option.isNew" class="text-sm text-nc-content-purple-dark bg-nc-bg-purple-light px-2 rounded-md">{{
+            <span v-if="option.deprecated" class="!text-xs !text-nc-content-gray-muted">({{ $t('general.deprecated') }})</span>
+            <span v-if="option.isNew" class="text-bodySm text-nc-content-purple-dark bg-nc-bg-purple-light px-2 rounded-md">{{
               $t('general.new')
             }}</span>
           </div>

@@ -185,7 +185,7 @@ onMounted(() => {
             <NcTooltip :title="$t('title.hideExtensions')" hide-on-click>
               <div
                 v-e="['c:extension-toggle']"
-                class="flex items-center gap-3 font-weight-700 text-nc-content-gray-subtle text-base cursor-pointer"
+                class="flex items-center gap-3 font-bold text-nc-content-gray-subtle text-base cursor-pointer"
                 @click="toggleExtensionPanel"
               >
                 <GeneralIcon icon="ncPuzzleSolid" class="h-5 w-5 text-nc-content-gray-subtle opacity-85" />
@@ -203,7 +203,7 @@ onMounted(() => {
               <GeneralIcon icon="search" class="flex-none !text-nc-content-gray-muted" />
             </NcButton>
             <div v-else class="flex flex-grow items-center justify-end !max-w-[300px]">
-              <a-input
+              <NcInput
                 ref="searchExtensionRef"
                 v-model:value="searchQuery"
                 type="text"
@@ -218,11 +218,11 @@ onMounted(() => {
                     class="mr-2 h-4 w-4 text-nc-content-gray-muted group-hover:text-nc-content-gray-extreme"
                   />
                 </template>
-              </a-input>
+              </NcInput>
             </div>
           </div>
           <NcButton type="secondary" size="xs" @click="toggleMarket">
-            <div class="flex items-center gap-1 text-xs max-w-full -ml-3px">
+            <div class="flex items-center gap-1 text-xs max-w-full -ml-[3px]">
               <GeneralIcon icon="plus" />
               {{ $t('general.add') }}
             </div>
@@ -248,9 +248,9 @@ onMounted(() => {
               {{ $t('msg.info.extensionsEmptyDescription') }}
             </div>
             <NcButton size="small" @click="toggleMarket">
-              <div class="flex items-center gap-1 -ml-3px">
+              <div class="flex items-center gap-1 -ml-[3px]">
                 <GeneralIcon icon="plus" />
-                {{ $t('general.add') }} {{ $t('general.extension') }}
+                {{ $t('general.add') }} {{ toMidSentence($t('general.extension')) }}
               </div>
             </NcButton>
             <!-- Todo: add docs link  -->
@@ -320,7 +320,7 @@ onMounted(() => {
 }
 
 .nc-extension-pane {
-  @apply flex flex-col bg-nc-bg-gray-extralight rounded-l-xl border-1 border-nc-border-gray-medium z-30 -mt-1px;
+  @apply flex flex-col bg-nc-bg-gray-extralight rounded-l-xl border-1 border-nc-border-gray-medium z-30 -mt-[1px];
 
   box-shadow: 0px 0px 16px 0px rgba(0, 0, 0, 0.16), 0px 8px 8px -4px rgba(0, 0, 0, 0.04);
 }

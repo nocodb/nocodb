@@ -60,7 +60,7 @@ const breadcrumb = computed<BreadcrumbType[]>(() => {
     }
     case 'mcp': {
       payload.push({
-        title: t('title.mcpServer'),
+        title: t('labels.baseNav.nocodbMcp'),
         active: true,
       })
       break
@@ -81,7 +81,7 @@ const breadcrumb = computed<BreadcrumbType[]>(() => {
     }
     case 'audit': {
       payload.push({
-        title: t('title.auditLogs'),
+        title: t('title.audits'),
         active: true,
       })
       break

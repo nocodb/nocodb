@@ -143,14 +143,14 @@ onMounted(() => {
 
 <template>
   <div class="oauth-authorize-page bg-nc-bg-gray-extralight min-h-screen flex items-center justify-center p-4">
-    <div v-if="loading" class="flex items-center bg-nc-bg-default flex-col gap-4">
+    <div v-if="loading" class="m-auto flex items-center flex-col gap-4">
       <GeneralLoader size="xlarge" />
       <p class="text-nc-content-gray-subtle2">{{ $t('msg.info.loadingAuthorizationRequest') }}</p>
     </div>
 
     <div
       v-else-if="error"
-      class="rounded-xl shadow-sm bg-nc-bg-default border-1 border-nc-border-gray-medium p-8 max-w-md w-full text-center"
+      class="rounded-xl shadow-sm bg-nc-bg-default border-1 border-nc-border-gray-medium p-8 max-w-md w-full m-auto text-center"
     >
       <GeneralIcon icon="alertTriangle" class="w-12 h-12 text-nc-content-red-medium mx-auto mb-4" />
       <h2 class="text-xl font-semibold text-nc-content-gray-extreme mb-2">{{ $t('labels.authorizationError') }}</h2>

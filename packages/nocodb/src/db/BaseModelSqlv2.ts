@@ -5078,6 +5078,8 @@ class BaseModelSqlv2 implements IBaseModelSqlV2 {
       skipAttachmentOwnershipCheck?: boolean;
       /** Trusted internal copy paths only — see `prepareNocoData`. */
       keepSystemTimestamps?: boolean;
+      /** Trusted internal copy paths only — see `prepareNocoData`. */
+      keepSystemUsers?: boolean;
       /** Fire update hooks on the records the nested links change — user writes only */
       triggerLinkUpdateHooks?: boolean;
       /** Map only these columns (and the pks), by title or id — see `nestedInsert`. */
@@ -7533,15 +7535,12 @@ class BaseModelSqlv2 implements IBaseModelSqlV2 {
     }
   }
 
-  /** Adds `titles` as options of a select column and broadcasts the change. */
+  /**
+   * Adds `titles` as options of a select column. Open grids aren't told: call
+   * `broadcastSelectOptions` once the last options are in.
+   */
   public async addSelectOptions(column: Column, titles: string[]) {
     await this.appendSelectOptions(column, titles, false);
-    // The options are saved; telling open grids is best effort.
-    await this.broadcastSelectOptions(column).catch((e) =>
-      this.logger.warn(
-        `Broadcasting new options of column ${column.id} failed: ${e?.message}`,
-      ),
-    );
   }
 
   /** Creates `titles` as options of `column` and refreshes what the request holds. */
@@ -7585,7 +7584,7 @@ class BaseModelSqlv2 implements IBaseModelSqlV2 {
   }
 
   /** Tells open grids that `column` has new options. */
-  protected async broadcastSelectOptions(column: Column) {
+  public async broadcastSelectOptions(column: Column) {
     const UpdatedColumn = await Column.get(this.context, {
       colId: column.id,
     });
@@ -11542,6 +11541,9 @@ class BaseModelSqlv2 implements IBaseModelSqlV2 {
       // Keep incoming system CreatedTime/LastModifiedTime on insert. Trusted
       // snapshot copies only; not settable over HTTP.
       keepSystemTimestamps?: boolean;
+      // Keep incoming system CreatedBy/LastModifiedBy ids on insert, null
+      // included. Same trust rule; the caller resolves the ids.
+      keepSystemUsers?: boolean;
       // The caller inspects the row itself, once it has the stored one.
       skipXssSignal?: boolean;
     },
@@ -11745,6 +11747,14 @@ class BaseModelSqlv2 implements IBaseModelSqlV2 {
           dayjs(data[column.column_name]).toISOString(),
           column,
         );
+      } else if (
+        isInsertData &&
+        extra?.keepSystemUsers &&
+        column.system &&
+        isCreatedOrLastModifiedByCol(column) &&
+        !ncIsUndefined(data[column.column_name])
+      ) {
+        // Already a user id of this instance, or null: written as is.
       } else if (column.system) {
         if (isInsertData) {
           if (column.uidt === UITypes.CreatedTime) {

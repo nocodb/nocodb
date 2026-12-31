@@ -89,6 +89,16 @@ const showClearIcon = computed(
     isCurrentDate.value,
 )
 
+const hasDefaultValue = computed(() => {
+  const value = cdfValue.value
+  if (value === null || value === undefined || value === '') return false
+
+  // An unticked box and zero stars look empty, so there is nothing to clear
+  return ![UITypes.Checkbox, UITypes.Rating].includes(vModel.value.uidt) || !['0', 'false'].includes(String(value))
+})
+
+const isSelectCell = computed(() => [UITypes.SingleSelect, UITypes.MultiSelect, UITypes.User].includes(vModel.value.uidt))
+
 const validationError = computed(() => {
   return getColumnValidationError(vModel.value)
 })
@@ -138,13 +148,15 @@ const handleShowInput = () => {
     </div>
     <div class="flex flex-row gap-2 relative">
       <div
-        class="nc-default-value-wrapper border-1 flex items-center w-full px-3 border-nc-border-gray-dark rounded-lg sm:min-h-[32px] xs:min-h-13 focus-within:(border-nc-border-brand shadow-selected ring-0) transition-all duration-0.3s"
+        class="nc-default-value-wrapper border-1 flex items-center w-full px-3 border-nc-border-gray-medium shadow-input not-focus-within:hover:border-nc-border-gray-dark not-focus-within:hover:shadow-input-hover rounded-lg sm:min-h-[32px] xs:min-h-13 focus-within:border-nc-border-brand focus-within:shadow-selected focus-within:ring-0 transition-all duration-300"
         :class="{
           'bg-nc-bg-default': isAiModeFieldModal,
           'bg-nc-bg-gray-light opacity-60': isLocked,
           'nc-long-text-default-value': isLongText,
           // Lines the clear icon up with the select chevrons above
-          '!pr-2': showClearIcon,
+          '!pr-2': showClearIcon && (!isSelectCell || hasDefaultValue),
+          '!pl-0': isSelectCell,
+          '!pr-0': isSelectCell && (!showClearIcon || !hasDefaultValue),
         }"
       >
         <div ref="defaultValueWrapperRef" class="relative flex-grow max-w-full">
@@ -172,7 +184,7 @@ const handleShowInput = () => {
         <NcTooltip :title="$t('general.clear')" class="flex">
           <component
             :is="iconMap.close"
-            v-if="showClearIcon"
+            v-if="showClearIcon && (hasDefaultValue || isCurrentDate)"
             :class="{
               'w-4 h-4 cursor-pointer rounded-full z-3 text-nc-content-gray-muted hover:bg-nc-bg-gray-extralight dark:hover:bg-nc-bg-gray-medium default-value-clear':
                 !isLocked,
@@ -188,8 +200,53 @@ const handleShowInput = () => {
 </template>
 
 <style lang="scss" scoped>
+// Cells bring their own grid padding: here every value starts where the inputs above do
+.nc-default-value-wrapper:not(.nc-long-text-default-value) {
+  :deep(input::placeholder) {
+    color: var(--nc-content-gray-muted);
+    font-weight: 400;
+  }
+
+  :deep(.ant-select-selector) {
+    @apply !min-h-[30px] !px-3 !border-0;
+  }
+
+  :deep(.nc-cell-singleselect .ant-select-selector) {
+    @apply !h-[30px] !py-0;
+  }
+
+  :deep(.nc-cell-checkbox .py-2) {
+    @apply !py-0;
+  }
+
+  :deep(.ant-select-selection-placeholder) {
+    @apply !left-3 !pl-0 !ml-0;
+  }
+
+  :deep(.nc-cell-rating),
+  :deep(.nc-cell-datetime),
+  :deep(.nc-cell-colour) {
+    @apply !px-0;
+  }
+
+  // The date input has 4px of padding of its own
+  :deep(.nc-cell-datetime) {
+    @apply !-ml-1;
+  }
+
+  // These icons have empty space on their left
+  :deep(.nc-cell-rating) {
+    @apply !-ml-1;
+  }
+
+  :deep(.nc-cell-checkbox),
+  :deep(.nc-cell-colour) {
+    @apply !-ml-0.5;
+  }
+}
+
 .nc-default-value-wrapper.nc-long-text-default-value {
-  @apply px-0 py-1 rounded-md;
+  @apply px-0 py-1;
 
   :deep(.nc-text-area-expand-btn) {
     @apply !hidden;

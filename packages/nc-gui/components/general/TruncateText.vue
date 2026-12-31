@@ -1,8 +1,8 @@
 <script lang="ts" setup>
-import type { TooltipPlacement } from 'ant-design-vue/es/tooltip'
+import type { PopupPlacement } from '~/utils/popupPosition'
 
 interface Props {
-  placement?: TooltipPlacement
+  placement?: PopupPlacement
   length?: number
 }
 

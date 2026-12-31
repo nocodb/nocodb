@@ -525,7 +525,7 @@ onUnmounted(() => {
     @keydown.enter.stop
   >
     <div class="nc-simple-link-list-header flex items-center px-3 py-2 border-b-1 border-nc-border-gray-light">
-      <a-input
+      <NcInput
         ref="filterQueryRef"
         v-model:value="searchQuery"
         :bordered="false"
@@ -540,7 +540,7 @@ onUnmounted(() => {
         <template #prefix>
           <GeneralIcon icon="search" class="nc-search-icon mr-2 h-4 w-4 text-nc-content-gray-muted" />
         </template>
-      </a-input>
+      </NcInput>
 
       <NcTooltip v-if="canCreateLinkedRecord" :title="$t('activity.newRecord')" placement="top" :arrow="false" class="flex-none">
         <NcButton
@@ -560,7 +560,7 @@ onUnmounted(() => {
     <div
       v-if="isSingleTarget && linkedRecord && !readonly"
       v-e="['c:cell:links:simple-list:clear']"
-      class="nc-simple-link-clear-row flex items-center mx-1.5 mt-1 px-2 h-7 rounded-md flex-none cursor-pointer text-[13px] leading-5 text-nc-content-gray-muted hover:(bg-nc-bg-gray-light text-nc-content-gray-subtle)"
+      class="nc-simple-link-clear-row flex items-center mx-1.5 mt-1 px-2 h-7 rounded-md flex-none cursor-pointer text-[13px] leading-5 text-nc-content-gray-muted hover:bg-nc-bg-gray-light hover:text-nc-content-gray-subtle"
       data-testid="nc-simple-link-clear-selection"
       tabindex="0"
       @click="clearSelection"
@@ -581,7 +581,7 @@ onUnmounted(() => {
             :style="{ height: `${SIMPLE_ROW_HEIGHT}px` }"
             class="flex items-center mx-1.5 px-2"
           >
-            <a-skeleton-input active class="!h-4 !w-40 !rounded-md overflow-hidden" size="small" />
+            <NcSkeletonInput active class="!h-4 !w-40 !rounded-md overflow-hidden" size="small" />
           </div>
           <div
             v-else
@@ -652,7 +652,7 @@ onUnmounted(() => {
         data-testid="nc-simple-link-list-loading"
       >
         <div v-for="i in 5" :key="i" :style="{ height: `${SIMPLE_ROW_HEIGHT}px` }" class="flex items-center mx-1.5 px-2">
-          <a-skeleton-input active class="!h-4 !w-40 !rounded-md overflow-hidden" size="small" />
+          <NcSkeletonInput active class="!h-4 !w-40 !rounded-md overflow-hidden" size="small" />
         </div>
       </div>
 

@@ -1,5 +1,5 @@
+import tailwindSource from 'nc-ui/styles/theme.css?raw'
 import { barcodeCache } from '~/components/smartsheet/grid/canvas/utils/canvas'
-import { fontStyleMap } from '~/assets/nc-typography-preset'
 
 export type TokenMode = 'light' | 'dark'
 
@@ -22,13 +22,20 @@ export interface TokenOverrides {
 
 const ICON_STROKE_WIDTHS = ['0.66', '1', '1.2', '1.33', '1.33333', '1.5', '1.66', '2']
 
-export const TYPE_STYLES: Array<{ key: string } & TypeStyle> = Object.entries(fontStyleMap).map(([key, [size, o]]) => ({
-  key,
-  size: parseFloat(size),
-  lineHeight: parseFloat(o.lineHeight),
-  weight: o.fontWeight,
-  letterSpacing: o.letterSpacing ? parseFloat(o.letterSpacing) * 16 : 0,
-}))
+// Read from the stylesheet, so the playground can't drift from the real text utilities.
+export const TYPE_STYLES: Array<{ key: string } & TypeStyle> = [
+  ...tailwindSource.matchAll(/@utility text-(\w+) \{([^}]*)\}/g),
+].map(([, key, body]) => {
+  const read = (property: string) => parseFloat(body!.match(new RegExp(`${property}: ([-\\d.]+)`))?.[1] ?? '0')
+
+  return {
+    key: key!,
+    size: read('font-size'),
+    lineHeight: read('line-height'),
+    weight: read('font-weight'),
+    letterSpacing: read('letter-spacing') * 16,
+  }
+})
 
 export const scaledTypeStyle = (key: string, factor: number): TypeStyle | undefined => {
   const s = TYPE_STYLES.find((style) => style.key === key)
@@ -154,26 +161,6 @@ export const generateRamp = (base: string, mode: TokenMode): Record<number, stri
   return ramp
 }
 
-const antPrimaryPalette = (base: string): Record<string, string> => {
-  const rgb = hexToRgbTriplet(base)
-  return {
-    '--ant-primary-1': mixHex(base, '#ffffff', 0.1),
-    '--ant-primary-2': mixHex(base, '#ffffff', 0.2),
-    '--ant-primary-3': mixHex(base, '#ffffff', 0.4),
-    '--ant-primary-4': mixHex(base, '#ffffff', 0.6),
-    '--ant-primary-5': mixHex(base, '#ffffff', 0.8),
-    '--ant-primary-6': base,
-    '--ant-primary-7': mixHex(base, '#000000', 0.8),
-    '--ant-primary-color-deprecated-l-35': mixHex(base, '#ffffff', 0.12),
-    '--ant-primary-color-deprecated-l-20': mixHex(base, '#ffffff', 0.5),
-    '--ant-primary-color-deprecated-t-20': mixHex(base, '#ffffff', 0.8),
-    '--ant-primary-color-deprecated-t-50': mixHex(base, '#ffffff', 0.5),
-    '--ant-primary-color-deprecated-f-12': `rgba(${rgb}, 0.12)`,
-    '--ant-primary-color-active-deprecated-f-30': `rgba(${rgb}, 0.3)`,
-    '--ant-primary-color-active-deprecated-d-02': base,
-  }
-}
-
 const countEdits = (o: TokenOverrides) => {
   const names = [...new Set([...Object.keys(o.light), ...Object.keys(o.dark)])]
   const fullRamps = new Set<string>()
@@ -184,7 +171,7 @@ const countEdits = (o: TokenOverrides) => {
   const loose = names.filter((name) => {
     const hue = name.match(/^--color-([a-z]+)-\d+$/)?.[1]
     if (hue) return !fullRamps.has(hue)
-    return !(fullRamps.has('brand') && /^--(nc-brand-accent|ant-primary-)/.test(name))
+    return !(fullRamps.has('brand') && name.startsWith('--nc-brand-accent'))
   })
   const typeEdits = Object.entries(o.typography).filter(([key, style]) => {
     const scaled = scaledTypeStyle(key, o.typeScale ?? 1)
@@ -358,11 +345,6 @@ const rampValues = (hue: string, base: string, mode: TokenMode): Record<string, 
   if (hue === 'brand') {
     values['--nc-brand-accent'] = base
     values['--nc-brand-accent-hover'] = mixHex(base, '#000000', 0.8)
-    values['--ant-primary-color'] = base
-    values['--ant-primary-color-hover'] = mixHex(base, '#ffffff', 0.76)
-    values['--ant-primary-color-active'] = base
-    values['--ant-primary-color-outline'] = `rgba(${hexToRgbTriplet(base)}, 0.24)`
-    Object.assign(values, antPrimaryPalette(base))
   }
   return values
 }
@@ -437,7 +419,7 @@ export const usePlaygroundTokens = createSharedComposable(() => {
     const strip = (values: Record<string, string>) =>
       Object.fromEntries(
         Object.entries(values).filter(
-          ([k]) => !k.startsWith(`--color-${hue}-`) && !(hue === 'brand' && /^--(nc-brand-accent|ant-primary-)/.test(k)),
+          ([k]) => !k.startsWith(`--color-${hue}-`) && !(hue === 'brand' && k.startsWith('--nc-brand-accent')),
         ),
       )
     overrides.value = { ...overrides.value, light: strip(overrides.value.light), dark: strip(overrides.value.dark) }

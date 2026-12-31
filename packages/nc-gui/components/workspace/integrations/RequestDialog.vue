@@ -13,16 +13,16 @@ const focusTextArea: VNodeRef = (el) => {
   <NcModal v-model:visible="requestIntegration.isOpen" centered size="medium" @keydown.esc="requestIntegration.isOpen = false">
     <div v-show="requestIntegration.isOpen" class="flex flex-col gap-4">
       <div class="flex items-center justify-between gap-4">
-        <div class="text-base font-bold text-nc-content-gray">{{ $t('labels.requestIntegration') }}</div>
+        <div class="text-subHeading2 text-nc-content-gray-emphasis">{{ $t('labels.requestIntegration') }}</div>
         <NcButton size="small" type="text" @click="requestIntegration.isOpen = false">
           <GeneralIcon icon="close" class="text-nc-content-gray-subtle2" />
         </NcButton>
       </div>
 
-      <a-textarea
+      <NcTextarea
         :ref="focusTextArea"
         v-model:value="requestIntegration.msg"
-        class="!rounded-md !text-sm !min-h-[120px] max-h-[500px] nc-scrollbar-thin"
+        class="!text-sm !min-h-[120px] max-h-[500px] nc-scrollbar-thin"
         size="large"
         hide-details
         :placeholder="$t('placeholder.requestIntegration')"

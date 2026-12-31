@@ -91,7 +91,7 @@ const editor = useEditor({
         return [
           'span',
           {
-            'class': `prompt-field-tag ${isAttachment ? '!bg-green-200' : ''} ${!matchedOption ? 'line-through' : ''} ${
+            'class': `prompt-field-tag ${isAttachment ? '!bg-nc-green-200' : ''} ${!matchedOption ? 'line-through' : ''} ${
               props.promptFieldTagClassName
             }`,
             'style': 'max-width: 200px; white-space: nowrap; overflow: hidden; display: inline-block; text-overflow: ellipsis;', // Enforces truncation
@@ -331,7 +331,7 @@ useEventListener(el, 'focusPromptWithFields', () => {
     @apply text-nc-content-gray-muted;
     content: attr(data-placeholder);
     white-space: pre-line; /* Preserve line breaks */
-    float: left;
+    float: inline-start;
     height: 0;
     pointer-events: none;
   }

@@ -27,11 +27,11 @@ export default {
     <NcDropdown :disabled="props.disabled" v-bind="$attrs" :class="{ 'pointer-events-none opacity-50': props.disabled }">
       <slot />
       <template #overlay>
-        <div class="flex flex-col gap-1 p-1">
+        <div class="flex flex-col p-1">
           <div
             v-for="item of props.items"
             :key="item.value"
-            class="flex items-center justify-between px-2 py-1 rounded-md transition-colors hover:bg-nc-bg-gray-light cursor-pointer"
+            class="flex items-center justify-between min-h-8 not-last:mb-px px-2 rounded-md font-row hover:bg-nc-bg-gray-light cursor-pointer"
             :class="{
               'bg-nc-bg-gray-light': modelValue === item.value,
             }"

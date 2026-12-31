@@ -1,0 +1,21 @@
+diff --git a/.next/node_modules/esbuild-b0eaee24078f6af5/nc-shim.js b/.next/node_modules/esbuild-b0eaee24078f6af5/nc-shim.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..3ed90c477a904eace44018d2b0705acb92835c7a
+--- /dev/null
++++ b/.next/node_modules/esbuild-b0eaee24078f6af5/nc-shim.js
+@@ -0,0 +1,2 @@
++// NocoDB: use the installed esbuild so its JS and binary versions match.
++module.exports = require('esbuild');
+diff --git a/.next/node_modules/esbuild-b0eaee24078f6af5/package.json b/.next/node_modules/esbuild-b0eaee24078f6af5/package.json
+index 0b82fd8b5a5a99f56b44a7fa9e0dc293c7fc78b3..88f707c566b2d84daaf614330b94c0424438ffff 100644
+--- a/.next/node_modules/esbuild-b0eaee24078f6af5/package.json
++++ b/.next/node_modules/esbuild-b0eaee24078f6af5/package.json
+@@ -9,7 +9,7 @@
+   "scripts": {
+     "postinstall": "node install.js"
+   },
+-  "main": "lib/main.js",
++  "main": "nc-shim.js",
+   "types": "lib/main.d.ts",
+   "engines": {
+     "node": ">=18"

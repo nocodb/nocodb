@@ -10,6 +10,11 @@ const config: AppConfig = {
     username: process.env.NC_HTTP_BASIC_USER,
     password: process.env.NC_HTTP_BASIC_PASS,
   },
+  deployHookAuth: {
+    // Unset: deploy hooks fall back to basicAuth.
+    username: process.env.NC_DEPLOY_HOOK_USER,
+    password: process.env.NC_DEPLOY_HOOK_PASS,
+  },
   auth: {
     emailPattern:
       (process.env.NC_USER_ALLOWED_EMAIL_PATTERN ||

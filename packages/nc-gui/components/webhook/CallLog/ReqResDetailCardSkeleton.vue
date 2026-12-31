@@ -11,9 +11,9 @@ defineProps<Props>()
 
     <div class="content">
       <div class="detail-headers">
-        <span class="text-nc-content-gray-muted font-weight-bold text-small1">{{ $t('labels.header') }}</span>
+        <span class="text-nc-content-gray-muted font-bold text-small1">{{ $t('labels.header') }}</span>
         <div class="log-details">
-          <a-skeleton
+          <NcSkeleton
             v-for="idx in 2"
             :key="idx"
             active
@@ -26,13 +26,13 @@ defineProps<Props>()
         </div>
       </div>
       <div class="detail-payload -mt-1">
-        <div class="text-sm text-nc-content-gray-muted font-weight-bold pb-2 flex justify-between items-center">
+        <div class="text-sm text-nc-content-gray-muted font-bold pb-2 flex justify-between items-center">
           <span class="text-xs leading-[18px]">{{ $t('labels.payload') }}</span>
           <GeneralCopyButton content="" size="xs" class="!px-1" disabled />
         </div>
 
         <div class="log-details">
-          <a-skeleton
+          <NcSkeleton
             v-for="idx in 5"
             :key="idx"
             active
@@ -72,11 +72,11 @@ defineProps<Props>()
       .log-detail-item {
         @apply flex flex-row w-full;
         .label {
-          @apply min-w-40 font-weight-600 text-nc-content-gray-subtle text-small1 lowercase;
+          @apply min-w-40 font-medium text-nc-content-gray-subtle text-small1 lowercase;
         }
 
         .value {
-          @apply min-w-0 text-nc-content-gray-subtle2 font-500 text-small1;
+          @apply min-w-0 text-nc-content-gray-subtle2 font-normal text-small1;
         }
       }
     }

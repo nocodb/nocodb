@@ -626,7 +626,7 @@ defineExpose({
 
         <button
           type="button"
-          class="nc-add-select-option-auto-suggest flex items-center gap-1 text-small leading-[18px] text-nc-content-purple-dark disabled:(text-nc-content-gray-disabled cursor-not-allowed)"
+          class="nc-add-select-option-auto-suggest flex items-center gap-1 text-small leading-[18px] text-nc-content-purple-dark disabled:text-nc-content-gray-disabled disabled:cursor-not-allowed"
           :disabled="isLoadingPredictOptions || !vModel.title?.trim()"
           @click.stop="predictOptions()"
         >
@@ -710,7 +710,7 @@ defineExpose({
                 </template>
               </NcDropdown>
 
-              <a-input
+              <NcInput
                 v-model:value="kanbanStackOption.title"
                 :placeholder="$t('placeholder.enterOptionName')"
                 class="caption !rounded-lg nc-select-col-option-select-option nc-kanban-stack-input !bg-transparent"
@@ -802,7 +802,7 @@ defineExpose({
 
                   <NcTooltip :disabled="!titleLockedReason" placement="top" class="w-full">
                     <template #title>{{ titleLockedReason }}</template>
-                    <a-input
+                    <NcInput
                       v-model:value="element.title"
                       class="caption !rounded-lg nc-select-col-option-select-option !bg-transparent"
                       :data-testid="`select-column-option-input-${index}`"
@@ -816,7 +816,7 @@ defineExpose({
                 <div
                   v-if="element.status !== 'remove' && !isTitleLocked"
                   :data-testid="`select-column-option-remove-${index}`"
-                  class="mx-1 hover:!text-nc-content-gray-extreme-500 text-nc-content-gray-muted cursor-pointer hover:bg-nc-bg-gray-medium py-1 px-1.5 rounded-md h-7 flex items-center invisible group-hover:visible"
+                  class="mx-1 hover:!text-nc-content-gray-extreme text-nc-content-gray-muted cursor-pointer hover:bg-nc-bg-gray-medium py-1 px-1.5 rounded-md h-7 flex items-center invisible group-hover:visible"
                   @click="removeRenderedOption(index)"
                 >
                   <component :is="iconMap.close" class="-mt-0.25 w-4 h-4" />
@@ -824,11 +824,11 @@ defineExpose({
                 <div
                   v-else-if="element.status === 'remove' && !isTitleLocked"
                   :data-testid="`select-column-option-remove-undo-${index}`"
-                  class="mx-1 hover:!text-nc-content-gray-extreme-500 text-nc-content-gray-muted cursor-pointer hover:bg-nc-bg-gray-medium py-1 px-1.5 rounded-md h-7 flex items-center invisible group-hover:visible"
+                  class="mx-1 hover:!text-nc-content-gray-extreme text-nc-content-gray-muted cursor-pointer hover:bg-nc-bg-gray-medium py-1 px-1.5 rounded-md h-7 flex items-center invisible group-hover:visible"
                   @click="undoRemoveRenderedOption(index)"
                 >
                   <MdiArrowULeftBottom
-                    class="hover:!text-nc-content-gray-extreme-500 text-nc-content-gray-muted cursor-pointer w-4 h-4"
+                    class="hover:!text-nc-content-gray-extreme text-nc-content-gray-muted cursor-pointer w-4 h-4"
                     @click="undoRemoveRenderedOption(index)"
                   />
                 </div>
@@ -837,7 +837,7 @@ defineExpose({
             <template v-if="isLoadingPredictOptions" #footer>
               <div class="flex py-1 items-center nc-select-option hover:bg-nc-bg-gray-light group">
                 <div class="flex items-center w-full">
-                  <div class="p-2 flex !cursor-disabled">
+                  <div class="p-2 flex">
                     <component :is="iconMap.dragVertical" small class="handle opacity-75" />
                   </div>
                   <div class="flex-none h-6 w-6 flex cursor-pointer mx-1">
@@ -862,7 +862,7 @@ defineExpose({
 
       <div
         v-if="!isKanbanStack && !isTitleLocked"
-        class="nc-add-select-option-btn flex items-center gap-2 h-9 px-3 text-sm text-nc-content-brand cursor-pointer select-none hover:bg-nc-bg-gray-light"
+        class="nc-add-select-option-btn flex items-center gap-2 h-9 px-3 text-small font-row text-nc-content-brand cursor-pointer select-none hover:bg-nc-bg-gray-light"
         :class="{ 'border-t-1 border-nc-border-gray-light': renderedOptions.length }"
         data-testid="nc-add-select-option-btn"
         @click.stop="addNewOption()"
@@ -874,7 +874,7 @@ defineExpose({
 
     <div
       v-if="validateInfos?.colOptions?.help?.[0]?.[0] || displayFormatError"
-      class="text-error text-[10px] mb-1 mt-2"
+      class="text-error text-[11px] mb-1 mt-2"
       :class="{
         'pl-1': isKanbanStack,
       }"
@@ -920,7 +920,7 @@ defineExpose({
   </div>
 </template>
 
-<style scoped>
+<style lang="scss" scoped>
 .removed {
   position: relative;
 }
@@ -948,11 +948,11 @@ defineExpose({
 
   &:focus,
   &:focus-visible {
-    @apply !border-[var(--ant-primary-color-hover)];
+    @apply !border-[var(--color-brand-400)];
   }
 }
 
 .nc-select-options-box {
-  box-shadow: 0px 0px 4px 0px rgba(var(--rgb-base), 0.08);
+  box-shadow: var(--nc-shadow-input);
 }
 </style>

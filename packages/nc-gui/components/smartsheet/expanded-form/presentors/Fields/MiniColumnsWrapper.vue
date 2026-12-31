@@ -29,7 +29,7 @@ const { fields, hiddenFields } = useExpandedFormStoreOrThrow()
       .name.truncate {
         @apply flex items-center pl-2;
         span {
-          @apply !text-xs font-weight-500 !leading-[14px];
+          @apply !text-xs font-normal !leading-[14px];
         }
       }
       svg.nc-icon:not(.invisible):not(.nc-column-context-menu):not(.nc-column-lock-icon) {

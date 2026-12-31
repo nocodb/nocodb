@@ -47,7 +47,7 @@ defineProps<Props>()
             {{ $t('msg.info.thisFeatureIsOnlyAvailableInEnterpriseEdition') }}
           </div>
         </template>
-        <a-switch
+        <NcSwitch
           :checked="false"
           disabled
           class="share-custom-url-toggle !mt-0.25"

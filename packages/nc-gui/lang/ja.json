@@ -788,7 +788,8 @@
     "uploading": "アップロード中",
     "countAll": "すべてカウント",
     "config": "構成",
-    "dismiss": "閉じる"
+    "dismiss": "閉じる",
+    "reconnect": "再接続"
   },
   "objects": {
     "script": "スクリプト",
@@ -1472,7 +1473,7 @@
     "quickImportNocoDB": "NocoDB からインポート",
     "quickImportCSV": "Import CSV",
     "quickImportExcel": "Import Excel",
-    "quickImportJSON": "Import Json",
+    "quickImportJSON": "Import JSON",
     "comingSoon": "近日公開",
     "advancedSettings": "詳細設定",
     "keyboardShortcut": "キーボードショートカット",
@@ -2109,7 +2110,7 @@
     "editFieldDescription": "フィールドの説明を編集",
     "convertToNewLink": "アップグレードフィールド",
     "urlFormula": "URL数式",
-    "visibilityCondition": "表示条件",
+    "visibilityCondition": "条件が一致するときのみ表示",
     "selectIcon": "なし",
     "selectAWebhook": "--select a webhook--",
     "selectAScript": "--スクリプトを選択--",
@@ -2350,8 +2351,8 @@
     "defaultNumberPercent": "デフォルト値 (%)",
     "dateFormat": "日付形式",
     "timeFormat": "時刻形式",
-    "singularLabel": "単一ラベル",
-    "pluralLabel": "複数ラベル",
+    "singularLabel": "単数形のラベル",
+    "pluralLabel": "複数形のラベル",
     "selectDateField": "日付のフィールドを選択",
     "endDateField": "終了日フィールド",
     "optional": "(オプション)",
@@ -2511,7 +2512,7 @@
     "created": "作成済",
     "addOption": "オプションを追加",
     "colorCodeOptions": "カラーコードオプション",
-    "alphabetize": "Alphabetize",
+    "alphabetize": "A から Z の順に並べ替え",
     "interfaceColor": "インターフェイスカラー",
     "qrCodeValueTooLong": "QRコードにするには文字数が多すぎる",
     "barcodeValueTooLong": "バーコードの文字数が多すぎる",
@@ -2613,9 +2614,9 @@
     "limitOptions": "オプションを制限",
     "limitOptionsSubtext": "ユーザーに見えるオプションを制限するには、利用可能なオプションを選択します",
     "clearSelection": "選択をクリア",
-    "displayAsProgress": "進行状況として表示",
+    "displayAsProgress": "プログレスバーとして表示",
     "relationType": "関係タイプ",
-    "separator": "何千もの小数点以下の区切り文字",
+    "separator": "区切り記号",
     "separatorLocale": "ロケール",
     "separatorNonePeriod": "なしと期間",
     "separatorNoneComma": "なしとカンマ",
@@ -2676,7 +2677,7 @@
     "enterJson": "JSONを入力",
     "airtableBase": "Airtableベース",
     "useSameTimezoneForAllMembers": "すべてのメンバーで同じタイムゾーンを使用",
-    "displayTimezone": "表示タイムゾーン",
+    "displayTimezone": "タイムゾーンの略称を表示",
     "upgradePlan": "プランをアップグレード",
     "contactSales": "営業に問い合わせる",
     "requestToContactSales": "営業部へのお問い合わせ",
@@ -2794,7 +2795,7 @@
     "andCountMore": "他 {count} 件",
     "addIntegration": "連携を追加",
     "advancedLink": "高度なリンク",
-    "allowAddingMultipleUsers": "複数ユーザーの追加を許可する",
+    "allowAddingMultipleUsers": "複数のユーザーを許可",
     "addAiIntegration": "AI 連携を追加",
     "addValidation": "検証を追加",
     "allActivity": "すべてのアクティビティ",
@@ -3011,7 +3012,10 @@
       "noChangesToField": "{field} に変更はありません",
       "noRecentChangesToField": "{field} に最近の変更はありません",
       "mayHaveOlderChanges": "さらに古いものがある場合があります。{link}",
-      "showingRecentChanges": "最近の変更のみを表示しています。{link}"
+      "showingRecentChanges": "最近の変更のみを表示しています。{link}",
+      "viaMcpClient": "{client} 経由",
+      "viaMcpClientSelfReported": "MCP 経由、クライアントの自己申告は {client}",
+      "viaMcp": "MCP 経由"
     },
     "appIsReady": "{app} の準備ができました",
     "appBuilding": "ビルド中…",
@@ -3020,7 +3024,6 @@
     "appBuildFailed": "ビルドに失敗しました",
     "appOpening": "アプリを開いています…",
     "appNotPublishedYet": "このアプリはまだ利用できません。公開されたらまたお越しください。",
-    "appTheme": "テーマ",
     "appAssistant": "アプリ内チャット",
     "appAssistantHint": "公開したアプリの中で、それを使う人のための AI チャットです。",
     "appAssistantEnable": "チャットを有効にする",
@@ -3047,7 +3050,6 @@
     "appCustomDomain": "カスタムドメイン",
     "appCustomDomainHint": "app.example.com のように、自分が所有するドメインでこのアプリを配信します。既定のアドレスも引き続き使えます。",
     "appLiveAt": "公開先",
-    "appliesInstantly": "即座に反映されます",
     "appViewingAs": "表示中の役割",
     "appVersionsEmptyHint": "このアプリを公開すると、最初のバージョンが作成されます。",
     "appVersionsHint": "このアプリの公開済みバージョンの一覧です。いつでも復元できます。",
@@ -3713,7 +3715,7 @@
     "interfacePrintPage": "このページを印刷",
     "linkValueDelimiter": "区切り文字",
     "jumpToSelected": "選択中の項目へ移動",
-    "largeNumberAbbreviation": "大きな数値の省略表記",
+    "largeNumberAbbreviation": "略称",
     "licenseLoadFailed": "このライセンスを読み込めませんでした。接続を確認してもう一度お試しください。",
     "inviteAs": "参加時のロール",
     "invoiceUpdate": "請求内容の変更",
@@ -3844,7 +3846,7 @@
     "newInterface": "新しい Interface",
     "newPage": "新しいページ",
     "nLevels": "{n} 階層",
-    "nameYourInterface": "アプリに名前を付ける",
+    "nameYourInterface": "アプリに名前と見た目を設定します",
     "nMore": "+{count} 件",
     "notifyMeOnlyForMentions": "{'@'} メンションのときだけ通知する",
     "notifyMeAboutAllComments": "すべてのコメントを通知する",
@@ -3914,26 +3916,19 @@
     "onboarding": {
       "placeholder": "例: 代理店のリード、商談、連絡先を管理する CRM",
       "creating": "作成中…",
-      "buildingTitle": "プロジェクトを作成しています…",
-      "readySubtitle": "テーブル、ビュー、そして動くアプリ。",
       "readyOpen": "プロジェクトを開く",
       "readyOpenApp": "アプリを開く",
       "buildFailed": "プロジェクトの作成を完了できませんでした。",
       "openBaseToChat": "チャットを続けるにはプロジェクトを開いてください",
       "placeholderWebsite": "例: メニューと注文フォームがあるベーカリーのランディングページ",
-      "readySubtitleWebsite": "ページ、コンテンツ、そして共有できるサイト。",
       "readyOpenWebsite": "ウェブサイトを開く",
       "placeholderTable": "例: 3つの倉庫の在庫を、仕入先と発注点とあわせて管理",
-      "readySubtitleTable": "すぐに使えるテーブル、フィールド、ビュー。",
       "readyOpenTable": "データを開く",
       "placeholderForm": "例: ワークショップの申込フォーム（氏名、メール、セッション、食事の要望）",
-      "readySubtitleForm": "共有できるフォームと、回答を貯めるテーブル。",
       "readyOpenForm": "フォームを開く",
       "placeholderInterfaces": "例: 募集中の職種のダッシュボードと候補者ごとのページを備えた採用パイプライン",
-      "readySubtitleInterfaces": "すぐに使えるテーブル、ビュー、インターフェース。",
-      "readyOpenInterfaces": "インターフェースを開く",
+      "readyOpenInterfaces": "ダッシュボードを開く",
       "placeholderWorkflow": "例: 商談が14日間動かなくなったら、担当者に Slack で知らせる",
-      "readySubtitleWorkflow": "稼働中の自動化と、それが動くテーブル。",
       "readyOpenWorkflow": "ワークフローを開く",
       "homeHeadline": "今日は何を",
       "homeHeadlineAccent": "作りますか？",
@@ -3951,8 +3946,7 @@
       "starterEvents": "イベントプランナー",
       "starterEventsPrompt": "イベント、参加者、会場、カレンダービューを備えたイベント企画用のデータベースを作成してください。",
       "starterEventsDesc": "イベント、参加者、会場をカレンダービューで管理",
-      "readyTitle": "{name}の準備ができました",
-      "skip": "プロジェクトへスキップ",
+      "readyTitle": "{name} の準備ができました。",
       "subtitleWebsite": "サイトを説明していただければ、ページとその背後のコンテンツを作成します。",
       "subtitleTable": "データを説明していただければ、テーブル、フィールド、ビューを用意します。",
       "subtitleForm": "フォームを説明していただければ、フィールドとその背後のテーブルを作成します。",
@@ -3991,28 +3985,13 @@
       "tabDatabase": "データベース",
       "tabWebsite": "ウェブサイト",
       "tabWorkflow": "ワークフロー",
-      "stepTemplate": "{name} テンプレートから開始",
-      "stepTailor": "ご要望に合わせて調整",
-      "stepSchema": "データモデルを設計",
-      "stepTables": "テーブルを作成",
-      "stepFields": "フィールドを追加",
-      "stepViews": "ビューを設定",
-      "stepInterfaces": "インターフェースを配置",
-      "stepApp": "アプリを組み立てる",
-      "countTables": "{count} 件のテーブル | {count} 件のテーブル",
-      "countFields": "{count} 件のフィールド | {count} 件のフィールド",
-      "countViews": "{count} 件のビュー | {count} 件のビュー",
       "groupBuildSuite": "ビルドスイート",
       "groupAgents": "エージェント",
-      "stepRecords": "サンプルレコードを追加",
       "countRecords": "{count} 件のレコード | {count} 件のレコード",
       "titleAgent": "エージェントに何をさせますか?",
       "subtitleAgent": "業務内容を説明すると、エージェント、そのトリガー、扱うテーブルを設定します。",
       "placeholderAgent": "例: 受信したリードを評価し、初回ミーティングを設定するエージェント",
-      "readySubtitleAgent": "指示、アクセス権、スタータープロンプトが設定されました。開いて試してみてください。",
       "readyOpenAgent": "エージェントを開く",
-      "stepAgent": "エージェントを設定する",
-      "stepPlanAgent": "エージェントを計画する",
       "starterAgentDigest": "週次商談ダイジェスト",
       "starterAgentDigestDesc": "毎週月曜日に 1 週間をまとめます",
       "starterAgentDigestPrompt": "毎週月曜日に、先週の新規商談をまとめて、動きが止まったものにフラグを立てて",
@@ -4072,7 +4051,7 @@
     "people": "メンバー",
     "planAndUsage": "プランと利用状況",
     "pickDateFormat": "形式を選択してください。例では今日の日付を使用します",
-    "progressBarShape": "進捗バーの形",
+    "progressBarShape": "形状",
     "progressShapeBar": "バー",
     "progressShapeCircle": "円",
     "planChange": "プラン変更",
@@ -4684,7 +4663,9 @@
         "cancelled": "停止済み",
         "stoppedAppSuspended": "停止 — アプリが停止されています",
         "stoppedWorkspaceSuspended": "停止 — ワークスペースが停止されています",
-        "skipped": "スキップ"
+        "skipped": "スキップ",
+        "notRun": "未実行",
+        "notRunRecords": "未実行（{count} 件のレコード）"
       },
       "reason": "理由",
       "stepResult": {
@@ -4746,7 +4727,24 @@
         "loopExit": "完了時",
         "loopBodyHint": "アイテムごとに 1 回実行されます",
         "loopExitHint": "すべてのアイテムが完了した後に 1 回実行されます",
-        "itemOf": "{total} 件中 {current} 件目"
+        "itemOf": "{total} 件中 {current} 件目",
+        "workflowCompleted": {
+          "completed": "{workflow} が成功したとき",
+          "error": "{workflow} が失敗したとき",
+          "cancelled": "{workflow} がキャンセルされたとき",
+          "several": "{workflow} が終了したとき"
+        },
+        "replyWith": "{status} で応答",
+        "waitsForReply": "応答を最大 {seconds} 秒待ちます",
+        "repeatTimes": "{count} 回繰り返す | {count} 回繰り返す",
+        "repeatFrom": "{source} 回繰り返す",
+        "loopBodyCount": "毎回",
+        "loopBodyCountHint": "ループを 1 周するたびに 1 回実行されます",
+        "loopExitCountHint": "最後の周回のあとに 1 回だけ実行されます",
+        "routerBranches": "{n} 個の分岐 | {n} 個の分岐",
+        "routerBranchWhen": "{condition} のときに実行されます。ただし前の分岐が一致した場合を除きます",
+        "routerBranchWhenConditions": "条件が満たされたときに実行されます。ただし前の分岐が一致した場合を除きます",
+        "routerOtherwiseWhen": "どの分岐にも一致しないときに実行されます"
       },
       "stepStatus": {
         "testedSuccessfully": "正常にテストされました",
@@ -4901,7 +4899,51 @@
         "noRating": "レーティングなし",
         "stars": "{count} つ星 | {count} つ星"
       },
-      "respondNeedsWaitingWebhook": "トリガーが「別のワークフローから呼び出されたとき」、または「応答を待つ」を有効にした「Webhook を受信したとき」の場合のみ応答します。"
+      "respondNeedsWaitingWebhook": "トリガーが「別のワークフローから呼び出されたとき」、または「応答を待つ」を有効にした「Webhook を受信したとき」の場合のみ応答します。",
+      "skipReason": {
+        "selfTriggered": "このワークフロー自身の変更によってトリガーされたため、再実行されませんでした。",
+        "chainDepthExceeded": "連鎖の上限 {limit} に達しました。互いをトリガーするワークフローとエージェントは {limit} ステップで停止します。"
+      },
+      "runByUser": "実行者: {user}",
+      "workflowCompleted": {
+        "workflow": "ワークフロー",
+        "selectWorkflow": "ワークフローを選択",
+        "turnedOff": "オフ",
+        "whenItsRun": "実行されたとき",
+        "succeeds": "成功する",
+        "fails": "失敗する",
+        "cancelled": "キャンセルされる",
+        "inputsHint": "{workflow} のステップから、このワークフローで使う値を選んでください。ループ内のステップは一覧に出ません。項目ごとに結果が分かれるためです。",
+        "noTestedSteps": "ここで値を選べるように、{workflow} のステップをテストしてください。",
+        "inputPlaceholder": "もう一方のワークフローから値を選択",
+        "stepMissing": "{workflow} には「{step}」というステップがなくなったため、この入力は空になります。値を選び直してください。",
+        "stepInLoop": "「{step}」は {workflow} のループ内で実行されるため、渡せる値が 1 つに定まりません。ループの外のステップを選んでください。",
+        "issuesOnCard": "入力が存在しないステップを参照しています",
+        "inLoopOnCard": "入力がループ内のステップを参照しています",
+        "watchedMissing": "監視しているワークフローは、このベースにはもうありません。別のものを選んでください。",
+        "watchedMissingOnCard": "監視しているワークフローがなくなりました",
+        "duplicateName": "別の入力がすでにこの名前を使用しています",
+        "nameRequired": "この入力に名前を付けてください",
+        "publishInLoop": "{steps} を参照していますが、このバージョンではループ内で実行されるため、その入力は空になります。",
+        "publishTitle": "このあとに他のワークフローが実行されます",
+        "publishNote": "下のワークフローは、このワークフローの終了時に開始します。公開すると、受け取る内容が変わります。 | 下のワークフローは、このワークフローの終了時に開始します。公開すると、受け取る内容が変わります。",
+        "publishBreaks": "{steps} を参照していますが、このバージョンには存在しないため、その入力は空になります。"
+      },
+      "router": {
+        "branches": "分岐",
+        "firstMatchHint": "分岐は上から順に評価されます。条件が最初に一致したものが実行されます。",
+        "untitledBranch": "分岐 {n}",
+        "branchName": "分岐名",
+        "branchActions": "分岐の操作",
+        "addBranch": "分岐を追加",
+        "moveUp": "上へ移動",
+        "moveDown": "下へ移動",
+        "deleteBranch": "分岐を削除",
+        "deleteBranchTitle": "{title} を削除しますか？",
+        "deleteBranchBody": "この分岐内の {n} 個のステップも削除されます。 | この分岐内の {n} 個のステップも削除されます。",
+        "otherwise": "それ以外",
+        "otherwiseHint": "どの分岐にも一致しない場合に実行されます。空のままにすると、そこで終了します。"
+      }
     },
     "xAxis": "X軸",
     "yAxisLeft": "Y軸（左）",
@@ -5230,6 +5272,10 @@
           "headline": "次のエージェントに何をさせますか？",
           "subtitle": "新しいエージェントを説明するか、既存のエージェントの変更を依頼してください。",
           "placeholder": "例: 注文番号から注文を調べ、その状況を説明するサポートエージェント"
+        },
+        "apps": {
+          "headline": "何を作りますか？",
+          "subtitle": "アプリを説明してください。NocoAI がこのプロジェクトのデータをもとに作成します。"
         }
       },
       "addFile": "ファイルを追加",
@@ -5263,7 +5309,33 @@
       "noChats": "チャットはまだありません",
       "noChatsMatch": "検索条件に一致するチャットはありません",
       "agentsPickToChat": "左からエージェントを選んでチャットを始めてください。",
-      "noWorkflowsOrScripts": "ワークフローもスクリプトもまだありません。"
+      "noWorkflowsOrScripts": "ワークフローもスクリプトもまだありません。",
+      "appExamples": {
+        "portal": "顧客ごとに自分の注文だけが見えるクライアントポータル",
+        "dashboard": "今月の商談をステージ別に示す営業ダッシュボード",
+        "intake": "リクエストフォームと、届いた内容をチームが仕分けるボード",
+        "tracker": "在庫が少なくなった品目を知らせる在庫トラッカー",
+        "approvals": "確認者とコメントを備えた経費承認フロー"
+      },
+      "appIdeasTitle": "アイデアから始める",
+      "appIdeas": {
+        "portal": {
+          "title": "クライアントポータル",
+          "desc": "顧客には自分のレコードだけが表示されます"
+        },
+        "dashboard": {
+          "title": "営業ダッシュボード",
+          "desc": "商談と主要な数値をひと目で"
+        },
+        "intake": {
+          "title": "リクエストボード",
+          "desc": "リクエストを集めて仕分ける"
+        },
+        "tracker": {
+          "title": "在庫トラッカー",
+          "desc": "在庫数と、残りが少ない品目の表示"
+        }
+      }
     },
     "showMoreConnections": "さらに {count} 件の接続を表示",
     "chooseSignInProvider": "続行するプロバイダーを選択してください",
@@ -5472,7 +5544,8 @@
       "mobileHandoffUnverifiedReturn": "このデバイスではどのアプリでも nocodb:// リンクを登録できます。{product} アプリから自分でこのサインインを開始した場合のみ承認してください。",
       "continuingWithGoogle": "Google で続行しています…",
       "continuingWithApple": "Apple で続行しています…",
-      "useAnotherMethod": "別の方法を使う"
+      "useAnotherMethod": "別の方法を使う",
+      "signingOut": "サインアウトしています…"
     },
     "useAVault": "ボールトを使用",
     "useAPlainValue": "値を直接入力",
@@ -5660,17 +5733,42 @@
       "unpublishedChanges": "未公開の変更",
       "recordCount": "{count} レコード | {count} レコード",
       "appName": "アプリ名",
-      "movedTitle": "アプリはここに移動しました",
-      "movedBody": "AI アプリとクラシックアプリ（旧 Interfaces）は 1 か所にまとまりました。既存のインターフェースも一緒に移動しています。",
-      "movedBodyClassicOnly": "Interfaces はクラシックアプリになり、Apps の下にあります。既存のインターフェースも一緒に移動しています。",
-      "openApps": "Apps を開く",
+      "movedTitle": "インターフェースは Classic Apps になりました",
+      "movedBody": "既存のインターフェースは Classic Apps にあります。Apps では、NocoAI がプロンプトからアプリを作成します。",
+      "movedBodyClassicOnly": "既存のインターフェースは Classic Apps にあります。",
+      "openApps": "Classic Apps を開く",
       "wizardConnectSubtitle": "このアプリが読み書きするテーブルを選択してください。",
       "dismiss": "閉じる",
-      "viewAllApps": "{count} 件のアプリをすべて表示 | {count} 件のアプリをすべて表示",
       "noAppsYet": "まだアプリがありません",
       "noAppsYetSubtitle": "チーム・顧客・パートナーが使えるアプリを、いずれかのプロジェクト上に作りましょう。",
-      "noAppsShared": "まだ共有されたアプリはありません",
-      "noAppsSharedSubtitle": "アクセス権が付与されたアプリがここに表示されます。"
+      "classicHomeEmptyTitle": "{base} で最初のクラシックアプリを作成",
+      "classicHomeEmptySubtitle": "既存のビューを、チームが使えるトラッカー、受付フォーム、ダッシュボードに変えましょう。",
+      "classicHomeAiTitle": "チームには何が必要ですか？",
+      "classicHomeAiSubtitle": "トラッカー、フォーム、ダッシュボードのいずれかを説明してください。NocoAI が {base} のビューからページを組み立て、どのページも編集できます。",
+      "classicExamples": {
+        "deals": "ステージ別の進行中の商談ダッシュボードと、新しい商談を記録するフォーム",
+        "requests": "受付フォームとステータス別ボードを備えたリクエスト管理",
+        "expenses": "経費を 1 件ずつ確認して承認するページ",
+        "tasks": "今週のタスクと各担当者の概要",
+        "hiring": "候補者向けの応募フォームと、各候補者のステージを示すテーブル"
+      },
+      "classicHomeOrBuild": "自分で設定しますか？",
+      "layoutNoDateField": "{table} には選択できる日付フィールドがないため、レコードは作成日時に基づいて配置されます。開始日と終了日を選ぶには日付フィールドを追加してください。",
+      "layoutNoDateFieldAtAll": "{table} には日付フィールドがないため、このページはまだレコードを配置できません。日付フィールドを追加してから、ページで選択してください。",
+      "layoutNoStackField": "{table} にはスタックの基準となる単一選択フィールドがありません。レコードを列にグループ化するには追加してください。",
+      "layoutNeedsTable": "このレイアウトはレコードを表示しますが、このベースにはまだテーブルがありません。テーブルを追加するか、データが不要なレイアウトを選んでください。",
+      "noTablesHint": "このベースにはまだテーブルがありません。レコードを表示するレイアウトにはテーブルが必要です。先にテーブルを追加するか、データが不要なレイアウトで続けてください。",
+      "previewByWeek": "週ごとの{page}",
+      "previewFileCount": "{count} 件のファイル | {count} 件のファイル",
+      "previewSample": "最初の {count} 件のレコード | 最初の {count} 件のレコード",
+      "classicHomeSampleApp": "チームのリクエスト",
+      "sidebarStyle": "サイドバーのスタイル",
+      "allIcons": "すべてのアイコン",
+      "layoutSubtitle": "最初のページでレコードをどう表示するか選んでください。ページはあとから追加できます。",
+      "nextStep": "次へ: {step}",
+      "noIconsMatch": "「{query}」に一致するアイコンはありません",
+      "pageConnectSubtitle": "このページが読み書きするテーブルを選んでください。",
+      "pageLayoutSubtitle": "このページでレコードをどう表示するか選んでください。"
     },
     "createANewTeam": "新しいチームを作成",
     "factoryMachineApt": "システム (apt)",
@@ -5970,8 +6068,6 @@
     "workflowChangeRunAs": "実行ユーザーを変更",
     "workflowServiceAccount": "サービスアカウント",
     "wsEmpty": {
-      "title": "最初のプロジェクトを始めましょう",
-      "subtitle": "プロジェクトには、データとその上に作られたアプリが入ります。",
       "sharedTitle": "まだ何も共有されていません",
       "sharedSubtitle": "招待されたプロジェクトとアプリがここに表示されます。"
     },
@@ -7248,7 +7344,11 @@
       "localDev": "ローカル開発",
       "localDevHint": "NocoDB 上のデータ、アクション、連携に対して、アプリを自分のマシンで実行します。",
       "createDevToken": "開発用トークンを作成",
-      "devTokenHint": "これをリポジトリ内の .env.local に置き (git では無視されます)、pnpm install と pnpm dev:nocodb を実行してください。Claude Code と Cursor は .mcp.json を通じて同じトークンを読み取るため、コーディングエージェントが NocoDB にアクション、接続、チームを問い合わせられます。トークンは一度だけ表示され、30 日で失効します。"
+      "devTokenHint": "これをリポジトリ内の .env.local に置き (git では無視されます)、pnpm install と pnpm dev:nocodb を実行してください。Claude Code と Cursor は .mcp.json を通じて同じトークンを読み取るため、コーディングエージェントが NocoDB にアクション、接続、チームを問い合わせられます。トークンは一度だけ表示され、30 日で失効します。",
+      "topbarSynced": "{repo} と同期済み",
+      "topbarPending": "{repo} に適用待ちのコミットがあります",
+      "startConnect": "GitHub リポジトリを接続",
+      "startHint": "自分のエディターを使いますか？"
     },
     "richTextEditorMode": "エディタモード",
     "saveMine": "自分の変更を保存",
@@ -7401,6 +7501,251 @@
       "noStartDate": "開始日なし",
       "noEndDate": "終了日なし",
       "noDates": "日付なし"
+    },
+    "fieldEditor": {
+      "saveField": "フィールドを保存",
+      "savingField": "フィールドを保存しています",
+      "emptyValuesAllowed": "空の値を許可します",
+      "selectAField": "フィールドを選択",
+      "selectAFormat": "形式を選択",
+      "locale": "ロケール",
+      "currency": "通貨",
+      "notifyWhenAdded": "追加時にユーザーへ通知",
+      "notifyWhenAddedHelper": "ベースにアクセスできるユーザーにメールを送ります",
+      "editor": "エディター",
+      "plainTextHelper": "書式なしの複数行テキスト",
+      "richTextHelper": "太字、リスト、リンク、見出し。Markdown として保存されます",
+      "generateWithAi": "AI で生成",
+      "aiNeedsPlainText": "AI で生成するには、エディターをプレーンテキストに切り替えてください",
+      "noIcon": "アイコンなし",
+      "buttonStyleSolid": "塗りつぶし",
+      "buttonStyleLight": "ライト",
+      "buttonStyleText": "テキスト",
+      "rollupField": "ロールアップフィールド",
+      "lookupField": "ルックアップフィールド",
+      "filterRecords": "レコードを絞り込む",
+      "limitRecords": "レコードを制限する",
+      "evaluateRecursivelyHelper": "自己参照の「多数あり」リンク向け",
+      "selectAFunction": "関数を選択",
+      "manyToMany": "多対多",
+      "oneToMany": "一対多",
+      "manyToOne": "多対一",
+      "oneToOne": "一対一",
+      "hasMany": "複数あり",
+      "linkedTable": "リンク先テーブル",
+      "selectATable": "テーブルを選択",
+      "selectAView": "ビューを選択",
+      "limitChoicesToView": "選択肢を 1 つのビューに限定する",
+      "limitChoicesByFilter": "フィルターで選択肢を絞り込む",
+      "fieldTypeLocked": "{type} フィールドは作成後に種類を変更できません。代わりに新しいフィールドを追加してください。",
+      "kanbanFieldTypeLocked": "このフィールドはカンバンビューをグループ化しているため、ここでは変更できません。",
+      "logicalOpSetOnSecondRule": "2 番目のルールで and/or を設定します。すべてのルールに適用されます。",
+      "completeRuleFirst": "先に現在のルールを完成させてください。",
+      "linkSetupLocked": "リンクの作成後は変更できません。代わりに新しいリンクフィールドを追加してください。",
+      "updateField": "フィールドを更新",
+      "updatingField": "フィールドを更新しています",
+      "timeZone": "タイムゾーン",
+      "viewersLocalTime": "閲覧者それぞれの現地時刻",
+      "smartTextHelper": "画像と表を扱えるブロックエディタ。検索・絞り込みにも対応",
+      "smartText": "スマートテキスト",
+      "trackedFields": "追跡するフィールド",
+      "trackedFieldsHelper": "空のままにすると、編集可能なすべてのフィールドを追跡します",
+      "sortRecords": "レコードを並べ替え",
+      "useDifferentDisplayField": "別の表示フィールドを使用",
+      "urlFormula": "URL 数式",
+      "systemFieldTypeLocked": "システムフィールドの型は変更できません。",
+      "systemFieldLocked": "システムフィールドは変更できません。",
+      "validEmailHelp": "name{'@'}example.com のようなアドレス。{'@'} は 1 つだけで、そのあとにドットを含むドメインが続きます。値を追加・編集するたびに検査されます。保存済みの値は再検査されません。",
+      "validUrlHelp": "example.com や https://example.com のようなウェブアドレス。http、https、ftp、file、tel、mailto のリンクを使用できます。値を追加・編集するたびに検査されます。保存済みの値は再検査されません。",
+      "validPhoneHelp": "任意の国の携帯電話番号。スペース、ハイフン、ピリオド、括弧は無視されます。値を追加・編集するたびに検査されます。保存済みの値は再検査されません。"
+    },
+    "appNoAiTitle": "アプリは NocoAI でビルドされます",
+    "appNoAiBody": "ここでは NocoAI が設定されていないため、このアプリはまだビルドできません。ビューからクラシックアプリを作成することはできます。",
+    "appNoAiPlanBody": "NocoAI チャットは現在のプランに含まれていません。このアプリをビルドするにはアップグレードするか、ビューからクラシックアプリを作成してください。",
+    "appNoAiClassic": "クラシックアプリを作成",
+    "allAppSettings": "すべてのアプリ設定",
+    "editAppUrl": "アプリの URL を編集",
+    "buildStepsLookedAt": "デスクトップとスマートフォンで {count} 画面を確認しました | デスクトップとスマートフォンで {count} 画面を確認しました",
+    "appFirstLook": "ビルダー自身のチェックによる第一印象です。ビルドが完了するとライブプレビューが開きます。",
+    "appFirstBuildHint": "最初のビルドは通常 10〜15 分かかります。",
+    "railClassicApps": "クラシックアプリ",
+    "holidayDecorations": "ホリデー装飾",
+    "hideHolidayDecorations": "ホリデー装飾を非表示",
+    "showHolidayDecorations": "ホリデー装飾を表示",
+    "firstRun": {
+      "start": "はじめる",
+      "askAi": "どのAIを使っていますか？",
+      "noAi": "まだありません",
+      "askRole": "了解しました。どんなお仕事をされていますか？",
+      "askRoleNoAi": "問題ありません。どんなお仕事をされていますか？",
+      "askGoal": "まず何から始めますか？",
+      "listening": "聞いています。",
+      "confirmGoal": "作成しますか？",
+      "building": "お任せください。",
+      "goHome": "ホームへ",
+      "copyFailed": "うまくいきませんでした。",
+      "copyFailedHint": "{name} をセットアップできませんでした。もう一度お試しいただくか、空の状態から始めて独自のテーブルを追加してください。",
+      "ready": "プロジェクトの準備ができました。",
+      "speak": "話す",
+      "build": "プロジェクトを作成",
+      "orStartWith": "または次のいずれかから始める",
+      "goalPlaceholder": "話すか、ここに入力してください",
+      "goalPlaceholderNoMic": "ここに入力してください",
+      "connect": "{name} に接続",
+      "roles": {
+        "sales": "営業",
+        "marketing": "マーケティング",
+        "ops": "オペレーション",
+        "eng": "エンジニアリング",
+        "exec": "経営",
+        "support": "カスタマーサポート",
+        "finance": "財務",
+        "people": "人事",
+        "other": "その他"
+      },
+      "starters": {
+        "crm": {
+          "name": "CRM",
+          "goal": "最初の商談から契約までを追跡"
+        },
+        "orders": {
+          "name": "注文と請求書",
+          "goal": "すべての注文を配送と入金まで追跡"
+        },
+        "competitors": {
+          "name": "競合トラッカー",
+          "goal": "競合を価格と機能で比較"
+        },
+        "content": {
+          "name": "コンテンツカレンダー",
+          "goal": "何をいつどこで公開するかを計画"
+        },
+        "events": {
+          "name": "イベント計画",
+          "goal": "イベントを予定どおり予算内で実施"
+        },
+        "inventory": {
+          "name": "在庫管理",
+          "goal": "在庫と発注が必要なものを把握"
+        },
+        "assets": {
+          "name": "備品台帳",
+          "goal": "どの備品を誰が持っているかを把握"
+        },
+        "bugs": {
+          "name": "バグトラッカー",
+          "goal": "バグを記録して、誰が何を修正しているかを確認"
+        },
+        "feedback": {
+          "name": "カスタマーフィードバック",
+          "goal": "フィードバックを集めて、よくある声を見つける"
+        },
+        "projects": {
+          "name": "プロジェクトトラッカー",
+          "goal": "すべてのプロジェクト・担当者・期限を確認"
+        },
+        "goals": {
+          "name": "全社目標",
+          "goal": "目標を設定して毎週進捗を確認"
+        },
+        "resources": {
+          "name": "リソース計画",
+          "goal": "誰が空いていて誰が過負荷かを確認"
+        },
+        "expenses": {
+          "name": "経費",
+          "goal": "何にいくら使い、誰が承認したかを記録"
+        },
+        "compliance": {
+          "name": "コンプライアンス",
+          "goal": "すべての監査と期限を一か所にまとめる"
+        },
+        "hiring": {
+          "name": "採用",
+          "goal": "応募から採用まで候補者を管理"
+        },
+        "newhires": {
+          "name": "新入社員チェックリスト",
+          "goal": "新しいメンバーが最初の1か月で慣れるように"
+        },
+        "directory": {
+          "name": "従業員名簿",
+          "goal": "誰のチーム・役割・連絡先もすぐに見つかる"
+        }
+      },
+      "cards": {
+        "month": "1月",
+        "sales": {
+          "status": "提案書送付済み",
+          "event": "Acme とのデモ",
+          "metric": "進行中の商談",
+          "value": "$48,200",
+          "chart": "パイプライン"
+        },
+        "marketing": {
+          "record": "春のローンチ",
+          "status": "レビュー中",
+          "event": "ニュースレター配信",
+          "metric": "新規登録",
+          "value": "1,284",
+          "chart": "キャンペーン"
+        },
+        "ops": {
+          "record": "デスクランプ、ブラック",
+          "status": "在庫僅少",
+          "event": "配送到着",
+          "metric": "在庫数",
+          "value": "3,410",
+          "chart": "在庫"
+        },
+        "eng": {
+          "record": "Safari でログインできない",
+          "status": "進行中",
+          "event": "バージョン2.4 リリース",
+          "metric": "未解決のバグ",
+          "value": "17",
+          "chart": "バグ"
+        },
+        "exec": {
+          "record": "ベルリンオフィスを開設",
+          "status": "順調",
+          "event": "取締役会",
+          "metric": "売上",
+          "value": "120万ドル",
+          "chart": "目標"
+        },
+        "support": {
+          "record": "パスワードをリセットできない",
+          "status": "こちらの対応待ち",
+          "event": "Priya との通話",
+          "metric": "未対応のチケット",
+          "value": "23",
+          "chart": "チケット"
+        },
+        "finance": {
+          "record": "リスボン行きの航空券",
+          "status": "承認済み",
+          "event": "給与計算の実行",
+          "metric": "今月の支出",
+          "value": "$9,640",
+          "chart": "経費"
+        },
+        "people": {
+          "status": "面接",
+          "event": "トムの初日",
+          "metric": "募集中のポジション",
+          "value": "6",
+          "chart": "採用"
+        },
+        "other": {
+          "record": "キッチン改装",
+          "status": "順調",
+          "event": "現地訪問",
+          "metric": "残りのタスク",
+          "value": "12",
+          "chart": "プロジェクト"
+        }
+      }
     }
   },
   "activity": {
@@ -7509,7 +7854,7 @@
       "projInfo": "プロジェクト情報をコピー"
     },
     "sort": "ソート",
-    "addSort": "ソートのオプションを追加",
+    "addSort": "並べ替えを追加",
     "filter": "フィルター",
     "filters": "フィルタ",
     "addFilter": "フィルターを追加",
@@ -8286,9 +8631,57 @@
       "hideThinking": "思考を隠す",
       "approveAllTools": "すべて承認",
       "denyAllTools": "すべて拒否",
-      "pendingApprovalCount": "{count} アクションには承認が必要 | {count} アクションには承認が必要"
+      "pendingApprovalCount": "{count} アクションには承認が必要 | {count} アクションには承認が必要",
+      "allowTool": "許可",
+      "approval": {
+        "approveAll": "{count} 件すべてを承認",
+        "goesLive": "稼働を開始",
+        "agentLive": "今後のすべてのチャットと実行に適用されます",
+        "agentNew": "作成されると自動で実行されます",
+        "gone": "完全に削除されました。ごみ箱から復元することはできません。",
+        "access": "アクセス",
+        "codingMode": "専用のマシンで GitHub リポジトリを操作し、プルリクエストを作成します",
+        "counts": {
+          "records": "レコード | レコード",
+          "views": "ビュー | ビュー",
+          "fields": "フィールド | フィールド",
+          "widgets": "ウィジェット | ウィジェット",
+          "pages": "ページ | ページ"
+        },
+        "accessKey": {
+          "write_records": "レコードを変更する",
+          "documents": "ドキュメントを読む",
+          "web": "ウェブを検索する"
+        },
+        "delivery": {
+          "email": "見つけた内容をメールで送ります",
+          "slack": "見つけた内容を Slack {channel} に投稿します"
+        },
+        "action": {
+          "deleteTable": "テーブルを削除",
+          "deleteField": "フィールドを削除",
+          "deleteView": "ビューを削除",
+          "deleteRecords": "レコードを削除 | {count} 件のレコードを削除",
+          "deleteDashboard": "ダッシュボードを削除",
+          "deleteWidget": "ウィジェットを削除",
+          "deleteDocument": "ドキュメントを削除",
+          "deleteInterface": "インターフェースを削除",
+          "deleteInterfacePage": "ページを削除",
+          "publishWorkflow": "公開",
+          "editAgent": "変更を適用",
+          "buildAgent": "エージェントを作成"
+        },
+        "heading": {
+          "deleteField": "フィールドを削除",
+          "deleteDashboard": "ダッシュボードを削除",
+          "deleteDocument": "ドキュメントを削除",
+          "deleteInterface": "インターフェースを削除",
+          "deleteInterfacePage": "インターフェースページを削除",
+          "buildAgent": "{title} を作成"
+        }
+      }
     },
-    "autoNumberFieldInfo": "各レコードに固有の増分数を自動的に生成します。値は読み取り専用で、編集できません。",
+    "autoNumberFieldInfo": "新しいレコードに順番に番号を付けます。読み取り専用です。",
     "selectAttachmentFieldDescription": "これらのファイルをどのフィールドにアップロードしますか？",
     "noMatchingComments": "現在のフィルタに一致するコメントはありません",
     "documentUpdated": "このドキュメントは更新されました。最新の変更を確認するには再読み込みしてください。",
@@ -8429,7 +8822,7 @@
     "noRecordsLinked": "リンクされたレコードはありません",
     "noLinkedRecords": "リンクされたレコードはありません",
     "recordsLinked": "リンクされたレコード",
-    "acceptOnlyValid": "有効な {type} のみを受け入れる",
+    "acceptOnlyValid": "有効な {type} のみ",
     "apiTokenCreate": "自動化や外部アプリで使用するための個人用APIトークンを作成します。",
     "selectFieldToSort": "並べ替えるフィールドを選択",
     "selectFieldToGroup": "フィールドをグループ化するために選択してください",
@@ -8518,7 +8911,7 @@
       "convertLinkV1Description": "あなたのデータは影響を受けません。この項目はアップグレード後も引き続きリンクされたレコードを表示します。",
       "convertLinkV2Warning": "この変更は元に戻せません。 {learnMore}",
       "convertLinkV2Success": "リンクフィールドが正常にアップグレードされました",
-      "upgradeLinkFieldAvailable": "このリンクフィールドの新しいバージョンが利用可能です。",
+      "upgradeLinkFieldAvailable": "新しいバージョンがあります。",
       "noTemplates": "テンプレートはまだありません",
       "noTemplatesDesc": "テンプレートを作成して、事前に入力された値でレコードをすばやく追加します",
       "uploadingFiles": "{count} ファイルをアップロード中... | {count} ファイルをアップロード中...",
@@ -8831,10 +9224,9 @@
       "interfacePageNotShareableShort": "一般公開で共有できるのはテーブルページとダッシュボードページのみです",
       "interfaceHeroTitle": "データを可視化してアクションにつなげる",
       "interfaceHeroSubtitle": "複雑なワークフローも簡単にする、使いやすいインターフェースを構築しましょう。チーム全員のために。",
-      "interfaceNameSubtitle": "アプリは共有するためのものです。チームが参照しやすい名前を選んでください。",
+      "interfaceNameSubtitle": "チームはこれをアプリのサイドバーと共有リンクで目にします。あとから変更できます。",
       "interfaceLayoutSubtitle": "レイアウトは、デザインとワークフローの指針となるため、手軽に始められる方法です。ワークフローの最初に一度だけ選択します。",
       "interfaceConnectTableSubtitle": "このアプリが読み書きするテーブルを選択してください。",
-      "interfaceIdentityPreviewHint": "入力や選択に応じてリアルタイムに更新されます",
       "interfaceConnectMoreTablesLater": "このアプリには後からテーブルを追加で接続できます。",
       "interfaceCreateDiscard": "閉じると、設定中のアプリは破棄されます。",
       "interfaceChangeSourceWarning": "このページのフィルター、並べ替え、フィールドの選択、その他フィールドに紐づく設定は現在のテーブルを参照しているため、クリアされます。",
@@ -9806,7 +10198,18 @@
     "skillPreviewUnavailable": "このスキルの SKILL.md を読み込めませんでした。",
     "skillWebsiteInstallSoon": "このスキルは独自のウェブサイトで公開されています。ウェブサイトからのインストールは近日対応予定です。 GitHub 上のスキルは今日からインストールできます。",
     "invalidColumnSourceRemoved": "このフィールドが依存しているフィールドが削除または変更されました。このフィールドを編集して修正するか、削除してください。",
-    "workspaceSkillsEmpty": "このワークスペースにはまだスキルがインストールされていません。"
+    "workspaceSkillsEmpty": "このワークスペースにはまだスキルがインストールされていません。",
+    "acceptOnlyValidEmail": "有効なメールアドレスのみ",
+    "acceptOnlyValidURL": "有効な URL のみ",
+    "acceptOnlyValidPhoneNumber": "有効な電話番号のみ",
+    "agentFiles": {
+      "typeNotAllowed": "{names}: PDF、Word、Excel、CSV、テキスト、画像のいずれかのファイルを添付してください。",
+      "tooLarge": "{names}: 各ファイルは {size} MB までです。",
+      "tooMany": "エージェントが持てるファイルは最大 {max} 件です。"
+    },
+    "appGithubInstallUnavailable": "このサーバーでは {provider} 同期が設定されていません。{provider} App のインストールが必要ですが、ここには構成されていません。",
+    "agentCodeSubtitle": "このエージェントがどこで作業し、どのように成果を返すか。",
+    "agentMachinesSubtitle": "各実行はマシンの新しいコピー上で開始するため、実行同士が干渉することはありません。新しい実行は既定のマシンを使用します。"
   },
   "trash": {
     "restore": "復元",

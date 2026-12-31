@@ -54,8 +54,8 @@ function compactLabel(option: { value: SeparatorType; label: string; preview: st
 </script>
 
 <template>
-  <a-form-item :label="$t('labels.separator')">
-    <a-select
+  <NcFormItem :label="$t('labels.separator')">
+    <NcSelectBase
       v-model:value="vModel"
       :disabled="disabled"
       option-label-prop="label"
@@ -66,19 +66,25 @@ function compactLabel(option: { value: SeparatorType; label: string; preview: st
       <template #suffixIcon>
         <GeneralIcon icon="arrowDown" class="text-nc-content-gray-subtle" />
       </template>
-      <a-select-option
+      <NcSelectOption
         v-for="option of separatorOptions"
         :key="option.value"
         :value="option.value"
         :label="compact ? compactLabel(option) : `${option.label} (${option.preview})`"
       >
-        <div class="flex w-full gap-4 justify-between items-center" :class="{ 'min-w-[220px]': compact }">
-          <span>{{ option.label }}</span>
+        <div class="flex w-full gap-2 items-center" :class="{ 'min-w-[240px]': compact }">
+          <span class="flex-1">{{ option.label }}</span>
           <span class="text-nc-content-gray-muted">{{ option.preview }}</span>
+          <component
+            :is="iconMap.check"
+            v-if="vModel === option.value"
+            id="nc-selected-item-icon"
+            class="flex-none text-nc-content-brand w-4 h-4"
+          />
         </div>
-      </a-select-option>
-    </a-select>
-  </a-form-item>
+      </NcSelectOption>
+    </NcSelectBase>
+  </NcFormItem>
 </template>
 
 <style lang="scss" scoped>

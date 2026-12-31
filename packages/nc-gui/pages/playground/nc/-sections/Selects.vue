@@ -38,7 +38,7 @@ const SORT_ITEMS = [
           <div v-for="size in SIZES" :key="size" class="flex items-center gap-3">
             <span class="w-14 text-captionXs text-nc-content-gray-muted font-mono">{{ size }}</span>
             <NcSelect v-model:value="fieldType" :size="size" class="flex-1">
-              <a-select-option v-for="t in FIELD_TYPES" :key="t" :value="t">{{ t }}</a-select-option>
+              <NcSelectOption v-for="t in FIELD_TYPES" :key="t" :value="t">{{ t }}</NcSelectOption>
             </NcSelect>
           </div>
         </div>
@@ -47,14 +47,14 @@ const SORT_ITEMS = [
       <PgDemo label="NcSelect variants">
         <div class="flex flex-col gap-3">
           <NcSelect v-model:value="tags" mode="tags" placeholder="Add tags" class="w-full">
-            <a-select-option v-for="t in ['Marketing', 'Q4', 'Launch', 'Paid', 'Organic']" :key="t" :value="t">{{
+            <NcSelectOption v-for="t in ['Marketing', 'Q4', 'Launch', 'Paid', 'Organic']" :key="t" :value="t">{{
               t
-            }}</a-select-option>
+            }}</NcSelectOption>
           </NcSelect>
           <NcSelect v-model:value="owner" show-search allow-clear placeholder="Search a teammate" class="w-full">
-            <a-select-option v-for="n in ['Priya Raman', 'Lucas Meyer', 'Aiko Tanaka', 'Omar Haddad']" :key="n" :value="n">
+            <NcSelectOption v-for="n in ['Priya Raman', 'Lucas Meyer', 'Aiko Tanaka', 'Omar Haddad']" :key="n" :value="n">
               {{ n }}
-            </a-select-option>
+            </NcSelectOption>
           </NcSelect>
           <NcSelect value="Loading options" loading class="w-full" />
           <NcSelect value="Disabled" disabled class="w-full" />

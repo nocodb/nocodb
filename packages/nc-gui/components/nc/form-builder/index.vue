@@ -273,12 +273,12 @@ watch(
 </script>
 
 <template>
-  <div class="nc-form-builder nc-scrollbar-thin relative">
+  <div class="nc-form-builder nc-form-boxes nc-scrollbar-thin relative">
     <slot name="header"></slot>
-    <a-form ref="form" :model="formState" hide-required-mark layout="vertical" class="flex flex-col gap-8 !pb-2">
+    <NcForm ref="form" :model="formState" hide-required-mark layout="vertical" class="flex flex-col gap-8 !pb-2">
       <template v-for="category in Object.keys(formElementsCategorized)" :key="category">
         <div class="nc-form-section">
-          <div v-if="category !== FORM_BUILDER_NON_CATEGORIZED" class="nc-form-section-title">{{ category }}</div>
+          <div v-if="category !== FORM_BUILDER_NON_CATEGORIZED" class="nc-form-section-title pl-0.5">{{ category }}</div>
           <div class="nc-form-section-body-grid">
             <template
               v-for="(field, fieldIndex) in formElementsCategorized[category]"
@@ -329,7 +329,7 @@ watch(
                 </div>
 
                 <!-- Regular form field -->
-                <a-form-item
+                <NcFormItem
                   v-if="
                     resolveSpan(field.span) > 0 &&
                     (!field.group ||
@@ -383,7 +383,7 @@ watch(
                     </div>
                   </template>
                   <template v-if="field.type === FormBuilderInputType.Input">
-                    <a-input
+                    <NcInput
                       v-if="!isVaultBacked(field)"
                       autocomplete="off"
                       class="!w-full"
@@ -399,7 +399,7 @@ watch(
 <template v-if="$slots[getValidSlotName(field.model, 'suffix')]" #suffix>
                         <slot :name="getValidSlotName(field.model, 'suffix')" />
                       </template> -->
-                    </a-input>
+                    </NcInput>
                     <WorkspaceIntegrationsVaultSecretField
                       v-if="isEeUI && field.vault"
                       :value="deepReference(field.model)"
@@ -411,7 +411,7 @@ watch(
                     />
                   </template>
                   <template v-else-if="field.type === FormBuilderInputType.Date">
-                    <a-date-picker
+                    <NcDateInput
                       class="!w-full !rounded-lg"
                       :disabled="disabled || field.disabled"
                       :value="deepReference(field.model)"
@@ -422,7 +422,7 @@ watch(
                     />
                   </template>
                   <template v-else-if="field.type === FormBuilderInputType.Textarea">
-                    <a-textarea
+                    <NcTextarea
                       class="!w-full !rounded-lg !text-sm !min-h-[90px] max-h-[500px] nc-scrollbar-thin"
                       size="large"
                       hide-details
@@ -433,7 +433,7 @@ watch(
                     />
                   </template>
                   <template v-else-if="field.type === FormBuilderInputType.Number">
-                    <a-input-number
+                    <NcInputNumber
                       autocomplete="off"
                       class="!w-full !rounded-lg"
                       :controls="false"
@@ -444,7 +444,7 @@ watch(
                     />
                   </template>
                   <template v-else-if="field.type === FormBuilderInputType.Password">
-                    <a-input-password
+                    <NcInputPassword
                       v-if="!isVaultBacked(field)"
                       readonly
                       :disabled="disabled || field.disabled"
@@ -480,13 +480,13 @@ watch(
                         @update:value="handleSelectChange(field, $event)"
                         @search="getSelectSearchHandler(field)?.($event)"
                       >
-                        <a-select-option
+                        <NcSelectOption
                           v-for="option in field.fetchOptionsKey ? getFieldOptions(field.model) : field.options"
                           :key="option.value"
                           :value="option.value"
                         >
                           <div class="w-full h-full flex gap-2 items-center" :data-testid="option.value">
-                            <GeneralIcon v-if="option.icon" :icon="option.icon" class="flex-none h-4 w-4" />
+                            <GeneralIcon v-if="option.icon" :icon="option.icon" class="flex-none" />
                             <NcTooltip class="flex-1 truncate min-w-0" show-on-truncate-only>
                               <template #title>
                                 {{ option.label }}
@@ -504,7 +504,7 @@ watch(
                               class="text-nc-content-brand w-4 h-4"
                             />
                           </div>
-                        </a-select-option>
+                        </NcSelectOption>
 
                         <template v-if="field.fetchOptionsKey" #notFoundContent>
                           <div
@@ -532,15 +532,15 @@ watch(
                     </NcFormBuilderInputMountedWrapper>
                   </template>
                   <template v-else-if="field.type === FormBuilderInputType.Switch">
-                    <div class="flex flex-col px-2" :class="field.border ? 'border-1 rounded-lg shadow' : ''">
-                      <div class="flex items-center aa">
+                    <div class="flex flex-col" :class="field.border ? 'px-2 border-1 rounded-lg shadow' : ''">
+                      <div class="flex items-center">
                         <NcSwitch
                           :disabled="disabled || field.disabled"
                           :checked="!!deepReference(field.model)"
                           @update:checked="setFormStateWithEmit(field.model, $event)"
                         />
-                        <span class="ml-[6px] font-bold">{{ field.label }}</span>
-                        <NcTooltip v-if="field.helpText">
+                        <span class="ml-[6px]">{{ field.label }}</span>
+                        <NcTooltip v-if="field.helpText && field.showHintAsTooltip">
                           <template #title>
                             <div class="text-xs">
                               {{ field.helpText }}
@@ -549,13 +549,13 @@ watch(
                           <GeneralIcon icon="info" class="text-nc-content-gray-muted h-4 ml-1" />
                         </NcTooltip>
                       </div>
-                      <div v-if="field.helpText && !field.showHintAsTooltip" class="w-full mt-1 pl-[35px]">
+                      <div v-if="field.helpText && !field.showHintAsTooltip" class="w-full mt-1 pl-[34px]">
                         <div class="text-xs text-nc-content-gray-muted">{{ field.helpText }}</div>
                       </div>
                     </div>
                   </template>
                   <template v-else-if="field.type === FormBuilderInputType.SelectIntegration">
-                    <a-select
+                    <NcSelectBase
                       :value="deepReference(field.model)"
                       :options="integrationOptions[field.model]"
                       option-filter-prop="label"
@@ -568,7 +568,7 @@ watch(
                       @update:value="setFormStateWithEmit(field.model, $event)"
                     >
                       <template #suffixIcon>
-                        <GeneralIcon icon="ncChevronDown" class="text-nc-content-gray-muted" />
+                        <GeneralIcon icon="arrowDown" class="text-nc-content-gray-muted" />
                       </template>
                       <template #option="{ integration, disabled: isOptionDisabled }">
                         <NcTooltip class="w-full h-full" :disabled="!isOptionDisabled" placement="left">
@@ -580,7 +580,7 @@ watch(
                             :class="{ 'opacity-40 cursor-not-allowed': isOptionDisabled }"
                             :data-testid="integration.title"
                           >
-                            <GeneralIntegrationIcon v-if="integration?.sub_type" :type="integration.sub_type" />
+                            <GeneralIntegrationIcon v-if="integration?.sub_type" :type="integration.sub_type" size="sx" />
                             <NcTooltip class="flex-1 truncate" show-on-truncate-only>
                               <template #title>
                                 {{ integration.title }}
@@ -599,7 +599,7 @@ watch(
 
                       <template #dropdownRender="{ menuNode: menu }">
                         <component :is="menu" />
-                        <a-divider style="margin: 4px 0" />
+                        <NcDivider style="margin: 4px 0" />
                         <div
                           class="px-1.5 flex items-center text-nc-content-brand text-sm cursor-pointer"
                           @mousedown.prevent
@@ -611,7 +611,7 @@ watch(
                           </div>
                         </div>
                       </template>
-                    </a-select>
+                    </NcSelectBase>
                   </template>
                   <template v-else-if="field.type === FormBuilderInputType.SelectBase">
                     <NcFormBuilderInputSelectBase
@@ -666,17 +666,17 @@ watch(
                   </template>
                   <template v-else-if="field.type === FormBuilderInputType.Checkbox">
                     <div
-                      class="px-3 py-2 border-1 rounded-lg shadow-default transition-shadow border-nc-border-gray-medium"
+                      class="px-3 py-2 border-1 rounded-lg shadow-input transition-shadow border-nc-border-gray-medium"
                       :class="disabled || field.disabled ? 'cursor-not-allowed' : 'cursor-pointer'"
                       @click="!(disabled || field.disabled) && setFormStateWithEmit(field.model, !deepReference(field.model))"
                     >
                       <div class="flex gap-3">
-                        <NcCheckbox :disabled="disabled || field.disabled" :checked="deepReference(field.model)" />
+                        <NcCheckbox :disabled="disabled || field.disabled" :checked="!!deepReference(field.model)" />
                         <div class="text-nc-content-gray text-caption">
                           {{ field.label }}
                         </div>
                       </div>
-                      <div v-if="field.description" class="text-nc-content-gray-muted text-bodySm mt-1 pl-7.8">
+                      <div v-if="field.description" class="text-nc-content-gray-muted text-bodySm mt-1 pl-[31.2px]">
                         {{ field.description }}
                       </div>
                     </div>
@@ -745,13 +745,13 @@ watch(
                   >
                     <div class="text-xs text-nc-content-gray-muted">{{ field.helpText }}</div>
                   </div>
-                </a-form-item>
+                </NcFormItem>
               </template>
             </template>
           </div>
         </div>
       </template>
-    </a-form>
+    </NcForm>
     <template v-if="haveIntegrationInput && activeModel">
       <WorkspaceIntegrationsTab
         is-modal
@@ -760,9 +760,9 @@ watch(
       />
       <WorkspaceIntegrationsEditOrAdd />
     </template>
-    <general-overlay :model-value="isLoading" inline transition class="!bg-opacity-15">
-      <div class="flex items-center justify-center h-full w-full !bg-nc-bg-default !bg-opacity-85 z-1000">
-        <a-spin size="large" />
+    <general-overlay :model-value="isLoading" inline transition class="">
+      <div class="flex items-center justify-center h-full w-full !bg-nc-bg-default/85 z-1000">
+        <GeneralLoader size="xlarge" />
       </div>
     </general-overlay>
   </div>
@@ -775,7 +775,7 @@ watch(
 }
 
 :deep(.ant-collapse-header) {
-  @apply !-mt-4 !p-0 flex items-center !cursor-default children:first:flex;
+  @apply !-mt-4 !p-0 !flex !items-center !cursor-default *:first:flex;
 }
 
 :deep(.ant-collapse-icon-position-right > .ant-collapse-item > .ant-collapse-header .ant-collapse-arrow) {
@@ -799,92 +799,21 @@ watch(
 }
 
 :deep(.ant-select .ant-select-selector .ant-select-selection-item) {
-  @apply font-weight-400;
+  @apply font-normal;
 }
 
 .nc-form-builder {
-  :deep(.ant-input-affix-wrapper),
-  :deep(.ant-input),
-  :deep(.ant-select) {
-    @apply !appearance-none border-solid rounded-md;
-  }
-
-  :deep(.ant-input-password) {
-    input {
-      @apply !border-none my-0;
-    }
+  // Cancels the fields' 2px focus-ring inset, so boxes line up with the content around the form.
+  &:not(.mx-auto) {
+    @apply -mx-0.5;
   }
 
   :deep(.ant-form-item-label > label.ant-form-item-required:after) {
-    @apply content-['*'] inline-block text-inherit text-nc-content-red-medium ml-1;
+    @apply content-['*'] inline-block text-nc-content-red-medium ml-1;
   }
 
   :deep(.ant-form-item-label label) {
     @apply w-full;
-  }
-
-  :deep(.ant-form-item) {
-    &.ant-form-item-has-error {
-      &:not(:has(.ant-input-password)) .ant-input {
-        &:not(:hover):not(:focus):not(:disabled) {
-          @apply shadow-default;
-        }
-
-        &:hover:not(:focus):not(:disabled) {
-          @apply shadow-hover;
-        }
-
-        &:focus {
-          @apply shadow-error ring-0;
-        }
-      }
-
-      .ant-input-number,
-      .ant-input-affix-wrapper.ant-input-password {
-        &:not(:hover):not(:focus-within):not(:disabled) {
-          @apply shadow-default;
-        }
-
-        &:hover:not(:focus-within):not(:disabled) {
-          @apply shadow-hover;
-        }
-
-        &:focus-within {
-          @apply shadow-error ring-0;
-        }
-      }
-    }
-
-    &:not(.ant-form-item-has-error) {
-      &:not(:has(.ant-input-password)) .ant-input {
-        &:not(:hover):not(:focus):not(:disabled) {
-          @apply shadow-default border-nc-border-gray-medium;
-        }
-
-        &:hover:not(:focus):not(:disabled) {
-          @apply border-nc-border-gray-medium shadow-hover;
-        }
-
-        &:focus {
-          @apply shadow-selected ring-0;
-        }
-      }
-
-      .ant-input-number,
-      .ant-input-affix-wrapper.ant-input-password {
-        &:not(:hover):not(:focus-within):not(:disabled) {
-          @apply shadow-default border-nc-border-gray-medium;
-        }
-
-        &:hover:not(:focus-within):not(:disabled) {
-          @apply border-nc-border-gray-medium shadow-hover;
-        }
-
-        &:focus-within {
-          @apply shadow-selected ring-0;
-        }
-      }
-    }
   }
 
   :deep(.ant-row:not(.ant-form-item)) {

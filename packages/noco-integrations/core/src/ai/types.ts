@@ -10,6 +10,7 @@ import {
 import { devToolsMiddleware } from '@ai-sdk/devtools';
 import { IntegrationWrapper } from '../integration';
 import { maskSecret } from '../auth/sensitive';
+import { anthropicCompatMiddleware } from './anthropicCompat';
 import type {
   EmbeddingModel,
   LanguageModelUsage,
@@ -545,6 +546,13 @@ export abstract class AiIntegration<
     const provider = this.createProvider();
     const modelId = this.resolveModel(args);
     let model = provider(modelId);
+
+    if (/anthropic|claude/i.test(`${model.provider} ${modelId}`)) {
+      model = wrapLanguageModel({
+        model,
+        middleware: anthropicCompatMiddleware,
+      });
+    }
 
     const reasoning =
       args?.reasoningEffort &&

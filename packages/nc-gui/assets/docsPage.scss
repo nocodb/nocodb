@@ -31,7 +31,7 @@
 }
 
 .nc-docs-page-title {
-  font-weight: 600;
+  font-weight: 500;
   font-size: 3rem;
   line-height: 1.25;
   word-break: break-all;
@@ -214,19 +214,19 @@
   }
 
   h1 {
-    font-weight: 600;
+    font-weight: 500;
     font-size: 1.85rem;
     margin-bottom: 0.6em;
   }
 
   h2 {
-    font-weight: 600;
+    font-weight: 500;
     font-size: 1.45rem;
     margin-bottom: 0.5em;
   }
 
   h3 {
-    font-weight: 600;
+    font-weight: 500;
     font-size: 1.15rem;
     margin-bottom: 0.3em;
   }
@@ -270,7 +270,7 @@
   [data-group-type='list-item'] {
     @apply flex items-start;
     .tiptap-list-item-start {
-      @apply flex mt-1.125 pr-2 !select-none;
+      @apply flex mt-[4.5px] pr-2 !select-none;
 
       input {
         @apply mt-0.75 flex rounded-sm;
@@ -287,7 +287,7 @@
   table {
     [data-group-type='list-item'] {
       .tiptap-list-item-start {
-        @apply mt-0.125;
+        @apply mt-[0.5px];
       }
     }
   }
@@ -418,7 +418,7 @@
         border-top: 1px solid #e5e5e5 !important;
         background-color: #fafbfb;
         p {
-          font-weight: 500;
+          font-weight: 400;
         }
       }
     }
@@ -500,30 +500,30 @@
 
 
   [data-bg-color='gray'] {
-    @apply bg-gray-100 bg-opacity-30;
+    @apply bg-gray-100/30;
   }
   [data-bg-color='brown'] {
-    @apply bg-amber-600 bg-opacity-20;
+    @apply bg-amber-600/20;
   }
   [data-bg-color='orange'] {
-    @apply bg-orange-100 bg-opacity-50;
+    @apply bg-orange-100/50;
   }
   [data-bg-color='yellow'] {
-    @apply bg-yellow-100 bg-opacity-50;
+    @apply bg-yellow-100/50;
   }
   [data-bg-color='green'] {
-    @apply bg-green-100 bg-opacity-50;
+    @apply bg-green-100/50;
   }
   [data-bg-color='blue'] {
-    @apply bg-blue-100 bg-opacity-50;
+    @apply bg-blue-100/50;
   }
   [data-bg-color='purple'] {
-    @apply bg-purple-100 bg-opacity-50;
+    @apply bg-purple-100/50;
   }
   [data-bg-color='pink'] {
-    @apply bg-pink-100 bg-opacity-50;
+    @apply bg-pink-100/50;
   }
   [data-bg-color='red'] {
-    @apply bg-red-100 bg-opacity-50;
+    @apply bg-red-100/50;
   }
 }

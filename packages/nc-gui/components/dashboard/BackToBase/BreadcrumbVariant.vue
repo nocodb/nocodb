@@ -17,7 +17,7 @@ const { shouldShow, navigateToBase, lastVisitedBase } = useBackToBase()
   <Transition :name="disableTransition ? '' : 'nc-btb-bc'">
     <div
       v-if="shouldShow"
-      class="nc-btb-bar w-full flex items-center gap-2 pl-3 pr-4 h-9 border-b-1 border-nc-border-gray-medium bg-nc-bg-gray-extralight cursor-pointer select-none group hover:bg-nc-bg-brand-light transition-colors duration-150"
+      class="nc-btb-bar w-full flex items-center gap-2 pl-3 pr-4 h-9 border-b-1 border-nc-border-gray-medium bg-nc-bg-gray-extralight cursor-pointer select-none group hover:bg-nc-bg-brand transition-colors duration-150"
       data-testid="nc-btb-bar"
       @click="navigateToBase"
     >

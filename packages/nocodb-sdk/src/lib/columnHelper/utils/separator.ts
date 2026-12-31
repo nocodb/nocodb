@@ -1,4 +1,5 @@
 import { parseProp } from '~/lib/helperFunctions';
+import { getNumberFormat } from '~/lib/numberFormat';
 import { SeparatorType } from './common';
 
 /**
@@ -33,7 +34,7 @@ export function getSeparatorChars(
 } {
   switch (separator) {
     case SeparatorType.Locale: {
-      const formatter = new Intl.NumberFormat(locale);
+      const formatter = getNumberFormat(locale);
       const parts = formatter.formatToParts(12345.6);
       const group = parts.find((p) => p.type === 'group')?.value || null;
       const decimal = parts.find((p) => p.type === 'decimal')?.value || '.';

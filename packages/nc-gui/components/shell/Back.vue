@@ -26,6 +26,6 @@ const emits = defineEmits<{
     :aria-label="$t('general.back')"
     @click="emits('back')"
   >
-    <GeneralIcon icon="ncArrowLeft" class="!h-4 !w-4" />
+    <GeneralIcon icon="ncArrowLeft" class="rtl:rotate-180 !h-4 !w-4" />
   </NcButton>
 </template>

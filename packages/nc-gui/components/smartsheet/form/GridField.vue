@@ -31,19 +31,22 @@ const hasVisibilityCondition = computed(() => !!allViewFilters.value?.[props.fie
     :class="[
       `nc-form-drag-${toSafeClassName(field.title)}`,
       {
-        'nc-form-field-drag-handler rounded-xl border-2 border-transparent my-1 cursor-move': isEditable,
+        'nc-form-field-drag-handler rounded-xl border-2 my-1 cursor-move': isEditable,
+      },
+      {
+        'border-transparent': isEditable && !isActive,
       },
       {
         'my-0': !isEditable,
       },
       {
-        'hover:(bg-nc-bg-gray-extralight)': !isActive && isEditable,
+        'hover:bg-nc-bg-gray-extralight': !isActive && isEditable,
       },
       {
         'border-nc-border-brand': isActive,
       },
       {
-        '!hover:bg-nc-bg-default !border-transparent !cursor-auto': isLocked,
+        'hover:!bg-nc-bg-default !border-transparent !cursor-auto': isLocked,
       },
     ]"
     :data-title="field.title"
@@ -52,7 +55,7 @@ const hasVisibilityCondition = computed(() => !!allViewFilters.value?.[props.fie
     @click.stop="emits('activate')"
   >
     <template v-if="isActive">
-      <div class="absolute right-1 top-1">
+      <div class="absolute right-1 rtl:right-auto rtl:left-1 top-1">
         <NcTooltip
           :title="isRequired(field, field.required) ? $t('tooltip.youCantRemoveARequiredField') : $t('tooltip.removeFromForm')"
         >
@@ -61,7 +64,7 @@ const hasVisibilityCondition = computed(() => !!allViewFilters.value?.[props.fie
             size="xsmall"
             class="nc-form-field-hide !bg-nc-bg-default !h-5 !w-5 !min-w-5 !rounded-full"
             :class="{
-              '!text-nc-content-gray-muted !hover:text-nc-content-brand': !isRequired(field, field.required),
+              '!text-nc-content-gray-muted hover:!text-nc-content-brand': !isRequired(field, field.required),
             }"
             icon-only
             :disabled="isRequired(field, field.required)"

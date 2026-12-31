@@ -8,7 +8,7 @@ import {
   parseProp,
 } from 'nocodb-sdk'
 import type { ComputedRef, Ref } from 'vue'
-import type { SelectProps } from 'ant-design-vue'
+import type { NcSelectOptionType } from '~/utils/selectOptions'
 import { UITypes, isSystemColumn } from 'nocodb-sdk'
 import { isInterfaceSyntheticViewId } from '~/lib/interfaceData'
 import { isMetaRowChanged, schedulePeerViewReload } from '~/utils/realtimeUtils'
@@ -182,7 +182,7 @@ export function useViewFilters(
     return Object.keys(byId).length ? Object.values(byId) : (meta.value?.columns as ColumnType[]) || []
   })
 
-  const options = computed<SelectProps['options']>(() =>
+  const options = computed<NcSelectOptionType[]>(() =>
     allMetaColumns.value.filter((c: ColumnType) => {
       if (isSystemColumn(c)) {
         /** hide system columns if not enabled */

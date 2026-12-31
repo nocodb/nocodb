@@ -73,7 +73,12 @@ const commands = computed<CmdCommand[]>(() => {
             type: 'icon',
             name: result.type === 'page' ? 'ncFileText' : result.type === 'heading' ? 'ncHash' : 'ncAlignLeft',
           },
-          run: () => window.open(`https://nocodb.com${result.url}`, '_blank', 'noopener,noreferrer'),
+          run: () =>
+            window.open(
+              selfHostedLink(`https://nocodb.com${result.url}`, 'help', 'docs_search'),
+              '_blank',
+              'noopener,noreferrer',
+            ),
         },
       ]
     })

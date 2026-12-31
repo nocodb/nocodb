@@ -53,7 +53,7 @@ function cancelEdit() {
       </span>
     </template>
     <template v-else>
-      <a-input
+      <NcInput
         ref="inputRef"
         v-model:value="internalText"
         class="!rounded-lg !w-72"

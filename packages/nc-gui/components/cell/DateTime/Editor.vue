@@ -42,6 +42,8 @@ const isEditColumn = inject(EditColumnInj, ref(false))
 
 const isExpandedForm = inject(IsExpandedFormOpenInj, ref(false))
 
+const { isRtl } = useRtl()
+
 const column = inject(ColumnInj)!
 
 const cellAriaLabel = useCellAriaLabel()
@@ -65,9 +67,8 @@ const timeFormat = computed(() => parseProp(column?.value?.meta)?.time_format ??
 
 const isJalali = computed(() => isJalaliFormat(dateFormat.value))
 
-// Room for the whole formatted date: a percentage of the auto-sized row left it ~66px in a
-// 200px cell, which scrolled "2026-" out of view. Sized from a sample so every format fits.
-const dateInputWidth = computed(() => `calc(${dayjs('2026-09-30').format(dateFormat.value).length + 1}ch + 8px)`)
+// Texts the date input is sized to fit: a sample date, and the format the placeholder shows
+const dateInputSizerTexts = computed(() => [dayjs('2026-09-30').format(dateFormat.value), dateFormat.value])
 
 const { dayjsTz, timezonize: timezonizeDayjs } = withTimezone(column.value?.meta?.timezone)
 
@@ -164,6 +165,17 @@ const timeZoneDisplay = computed(() => {
 })
 
 const savingValue = ref()
+
+// Cleared from outside: the same value can be entered again
+watch(
+  () => modelValue,
+  (value) => {
+    if (value) return
+    savingValue.value = null
+    // Leaving the field would save it again
+    tempDate.value = undefined
+  },
+)
 
 function saveChanges(val?: dayjs.Dayjs, saveOnChange = false) {
   if (!val) {
@@ -294,8 +306,16 @@ const onFocus = (_isDatePicker: boolean) => {
   open.value = true
 }
 
+const cellValue = computed(
+  () =>
+    localState.value?.format(parseProp(column.value.meta).is12hrFormat ? timeFormatsObj[timeFormat.value] : timeFormat.value) ??
+    '',
+)
+
 const onBlur = (e: Event, _isDatePicker: boolean) => {
-  handleUpdateValue(e, _isDatePicker, true)
+  // The text has no seconds, so saving it unchanged would drop them
+  const shown = _isDatePicker ? localState.value?.format(dateFormat.value) ?? '' : cellValue.value
+  if ((e.target as HTMLInputElement).value !== shown) handleUpdateValue(e, _isDatePicker, true)
 }
 
 watch(
@@ -407,6 +427,7 @@ const handleKeydown = (e: KeyboardEvent, _open?: boolean, _isDatePicker = false)
 
       return
     case 'Escape':
+      cancelTyping(e, _isDatePicker)
       if (canvasSelectCell) {
         canvasSelectCell.trigger()
         return
@@ -422,6 +443,9 @@ const handleKeydown = (e: KeyboardEvent, _open?: boolean, _isDatePicker = false)
 
         _isDatePicker ? datePickerRef.value?.blur?.() : timePickerRef.value?.blur?.()
       }
+
+      // Blur on an empty time input sets today 00:00
+      tempDate.value = localState.value
 
       return
     case 'Tab': {
@@ -525,11 +549,11 @@ const timeCellMaxWidth = computed(() => {
   return timeCellMaxWidthMap?.[timeFormat.value]?.[parseProp(column.value.meta).is12hrFormat ? 12 : 24]
 })
 
-const cellValue = computed(
-  () =>
-    localState.value?.format(parseProp(column.value.meta).is12hrFormat ? timeFormatsObj[timeFormat.value] : timeFormat.value) ??
-    '',
-)
+/** Escape drops what was typed; blur and unmount would save it otherwise. */
+function cancelTyping(e: KeyboardEvent, _isDatePicker: boolean) {
+  ;(e.target as HTMLInputElement).value = _isDatePicker ? localState.value?.format(dateFormat.value) ?? '' : cellValue.value
+  tempDate.value = localState.value
+}
 
 const currentDate = ($event) => {
   open.value = false
@@ -561,7 +585,8 @@ const minimizeMaxWidth = computed(() => {
   <div v-bind="$attrs" class="nc-cell-field relative flex items-center gap-2">
     <NcDropdown
       :visible="isOpen"
-      :placement="isDatePicker ? 'bottomLeft' : 'bottomRight'"
+      :align="isExpandedForm ? { offset: [isDatePicker ? (isRtl ? 12 : -8) : 0, 9] } : undefined"
+      :placement="isDatePicker === (isExpandedForm && isRtl) ? 'bottomRight' : 'bottomLeft'"
       :auto-close="false"
       :trigger="['click']"
       class="nc-cell-picker-datetime"
@@ -576,8 +601,7 @@ const minimizeMaxWidth = computed(() => {
         }"
       >
         <div
-          class="flex flex-none rounded-md box-border max-w-full"
-          :style="{ width: dateInputWidth }"
+          class="grid grid-cols-[minmax(0,auto)] flex-none rounded-md box-border max-w-full"
           :class="{
             'py-0': isForm,
             'py-0.5': !isForm && !isColDisabled,
@@ -590,7 +614,7 @@ const minimizeMaxWidth = computed(() => {
             :aria-label="`${cellAriaLabel ?? ''} ${$t('datatype.Date')}`.trim()"
             :value="localState?.format(dateFormat) ?? ''"
             :placeholder="typeof placeholder === 'string' ? placeholder : placeholder?.date"
-            class="nc-date-input w-full !truncate border-transparent outline-none !text-current !bg-transparent !focus:(border-none ring-transparent)"
+            class="nc-date-input col-start-1 row-start-1 w-0 min-w-full !truncate border-transparent outline-none !text-current !bg-transparent focus:!border-none focus:!ring-transparent"
             :readonly="isColDisabled || !!isMobileMode"
             @focus="onFocus(true)"
             @blur="onBlur($event, true)"
@@ -600,9 +624,17 @@ const minimizeMaxWidth = computed(() => {
             @click.stop="clickHandler($event, true)"
             @input="handleUpdateValue($event, true)"
           />
-          <template v-else>
+          <span v-else class="col-start-1 row-start-1 truncate">
             {{ localState?.format(dateFormat) ?? '' }}
-          </template>
+          </span>
+          <!-- Invisible copies in the same cell set its width to the wider text; minmax(0, auto) still lets it shrink -->
+          <span
+            v-for="(text, i) of dateInputSizerTexts"
+            :key="i"
+            aria-hidden="true"
+            class="col-start-1 row-start-1 invisible h-0 whitespace-pre pr-[1ch]"
+            >{{ text }}</span
+          >
         </div>
         <div
           class="shrink min-w-0 rounded-md box-border"
@@ -621,7 +653,7 @@ const minimizeMaxWidth = computed(() => {
             :aria-label="`${cellAriaLabel ?? ''} ${$t('datatype.Time')}`.trim()"
             :value="cellValue"
             :placeholder="typeof placeholder === 'string' ? placeholder : placeholder?.time"
-            class="nc-time-input w-full !truncate border-transparent outline-none !text-current !bg-transparent !focus:(border-none ring-transparent)"
+            class="nc-time-input w-full !truncate border-transparent outline-none !text-current !bg-transparent focus:!border-none focus:!ring-transparent"
             :readonly="isColDisabled || !!isMobileMode"
             @focus="onFocus(false)"
             @blur="onBlur($event, false)"
@@ -688,7 +720,7 @@ const minimizeMaxWidth = computed(() => {
     <GeneralIcon
       v-if="localState && minimizeMaxWidth && !readOnly"
       icon="closeCircle"
-      class="nc-clear-date-time-icon nc-action-icon h-4 w-4 absolute right-0 top-[50%] transform -translate-y-1/2 invisible cursor-pointer"
+      class="nc-clear-date-time-icon nc-action-icon h-4 w-4 absolute right-0 rtl:right-auto rtl:left-0 top-[50%] transform -translate-y-1/2 invisible cursor-pointer"
       @click.stop="handleSelectDate()"
     />
   </div>

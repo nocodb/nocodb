@@ -14,7 +14,7 @@ const props = withDefaults(
     fitSearchPlaceholder?: boolean
   }>(),
   {
-    inputBordered: true,
+    inputBordered: false,
   },
 )
 
@@ -23,9 +23,6 @@ const emits = defineEmits<{ selected: [ColumnType] }>()
 const { isParentOpen, toolbarMenu, searchInputPlaceholder, selectedOptionId, showSelectedOption } = toRefs(props)
 
 const { fieldsMap, isLocalMode } = useViewColumnsOrThrow()
-
-// Compact hosts (interface toolbar/panel): smaller, subtler field-type icons.
-const isCompact = inject(FieldListCompactInj, ref(false))
 
 const { $e } = useNuxtApp()
 
@@ -100,13 +97,8 @@ const handleSelect = (c: ColumnType) => {
 
 const isLocked = inject(IsLockedInj)
 
-// The all-fields picker uses 13px text, with icons scaled to match; other pickers keep their size.
+// The all-fields picker uses 13px text.
 const isSmallPicker = computed(() => toolbarMenu.value === 'globalSearch' && !!allFieldsOption.value)
-
-const iconClass = computed(() => {
-  if (isCompact.value) return '!w-3 !h-3 opacity-75'
-  return isSmallPicker.value ? '!w-3 !h-3' : '!w-3.5 !h-3.5'
-})
 
 const fieldSearchBasisOptions = computed<NcListSearchBasisOptionType[]>(() => [
   {
@@ -159,13 +151,8 @@ const fieldSearchBasisOptions = computed<NcListSearchBasisOptionType[]>(() => [
     @change="handleSelect"
   >
     <template #listItemExtraLeft="{ option }">
-      <GeneralIcon
-        v-if="option.id === ALL_FIELDS_SEARCH_FIELD"
-        icon="fields"
-        :class="iconClass"
-        class="text-nc-content-gray-muted mx-1 flex-none"
-      />
-      <SmartsheetHeaderIcon v-else :column="option" :class="iconClass" color="text-nc-content-gray-muted" />
+      <GeneralIcon v-if="option.id === ALL_FIELDS_SEARCH_FIELD" icon="fields" />
+      <SmartsheetHeaderIcon v-else :column="option" />
     </template>
   </NcList>
 </template>
@@ -174,10 +161,6 @@ const fieldSearchBasisOptions = computed<NcListSearchBasisOptionType[]>(() => [
 .field-list-with-search {
   &.nc-input-bordered .nc-toolbar-dropdown-search-field-input {
     @apply rounded-lg mb-2;
-  }
-
-  .nc-list-item {
-    @apply h-8 hover:bg-nc-bg-gray-light gap-x-1.5;
   }
 
   &.nc-field-list-sm {

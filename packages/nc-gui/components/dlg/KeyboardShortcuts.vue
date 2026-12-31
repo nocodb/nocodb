@@ -55,7 +55,7 @@ const shortcutList = [
     ],
   },
   {
-    title: 'Grid View',
+    title: 'Grid view',
     shortcuts: [
       {
         keys: ['←', '→', '↑', '↓'],
@@ -104,7 +104,7 @@ const shortcutList = [
     ],
   },
   {
-    title: 'Expanded Form',
+    title: 'Expanded form',
     shortcuts: [
       {
         keys: [renderAltOrOptlKey(), 'S'],
@@ -266,9 +266,9 @@ const sections = computed(() =>
   >
     <div class="flex flex-col h-full">
       <!-- Header -->
-      <div class="p-2 w-full flex items-center gap-2 border-b-1 border-nc-border-gray-medium flex-none">
-        <GeneralIcon icon="ncKeyboard" class="text-xl text-nc-content-gray-subtle ml-1" />
-        <h3 class="flex-1 text-base font-semibold text-nc-content-gray m-0 rtl:text-right">
+      <div class="py-2 pl-4 pr-2 w-full flex items-center gap-2 border-b-1 border-nc-border-gray-medium flex-none">
+        <GeneralIcon icon="ncKeyboard" class="text-xl text-nc-content-gray-subtle" />
+        <h3 class="text-subHeading2 flex-1 text-nc-content-gray-emphasis m-0 rtl:text-right">
           {{ $t('title.keyboardShortcut') }}
         </h3>
         <NcButton size="small" type="text" @click="dialogShow = false">

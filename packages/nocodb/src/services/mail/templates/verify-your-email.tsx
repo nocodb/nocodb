@@ -1,19 +1,16 @@
-import {
-  Body,
-  Button,
-  Head,
-  Heading,
-  Html,
-  Preview,
-  Section,
-  Text,
-} from '@react-email/components';
 import * as React from 'react';
 import type { WhiteLabelConfig } from 'nocodb-sdk';
 import {
+  Button,
+  ButtonRow,
   ContentWrapper,
   Footer,
+  Heading,
+  Kicker,
   RootWrapper,
+  Section,
+  Strong,
+  Text,
 } from '~/services/mail/templates/components';
 
 interface VerifyYourEmailTemplateProps {
@@ -27,32 +24,24 @@ export const VerifyYourEmail = ({
   link,
   branding,
 }: VerifyYourEmailTemplateProps) => (
-  <Html>
-    <RootWrapper branding={branding}>
-      <Head />
-      <Preview>Verify your Email</Preview>
-      <Body className="bg-white">
-        <ContentWrapper branding={branding}>
-          <Heading className="text-gray-900 text-center font-bold m-auto text-xl md:text-2xl">
-            Verify your Email
-          </Heading>
-          <Section className="py-6 mx-auto font-bold text-center text-gray-900 text-base">
-            {email}
-          </Section>
-          <Text className="text-gray-600 text-center text-sm !mt-0 !mb-6">
-            Please verify your account to complete the sign-up process.
-          </Text>
-          <Button
-            className="text-center w-full text-base font-bold bg-brand-500 text-white rounded-lg h-10"
-            href={link}
-          >
-            <Text className="!my-[8px]">Verify Email</Text>
-          </Button>
-        </ContentWrapper>
-        <Footer branding={branding} />
-      </Body>
-    </RootWrapper>
-  </Html>
+  <RootWrapper
+    branding={branding}
+    preview="Confirm your email address to finish signing up."
+  >
+    <ContentWrapper branding={branding}>
+      <Section>
+        <Kicker>Verify your email</Kicker>
+        <Heading>Confirm your email address</Heading>
+        <Text last>
+          Verify <Strong>{email}</Strong> to complete the sign-up process.
+        </Text>
+        <ButtonRow>
+          <Button href={link}>Verify email</Button>
+        </ButtonRow>
+      </Section>
+      <Footer variant="transactional" branding={branding} />
+    </ContentWrapper>
+  </RootWrapper>
 );
 
 VerifyYourEmail.PreviewProps = {

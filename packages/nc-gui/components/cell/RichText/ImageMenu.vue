@@ -1,11 +1,11 @@
 <script lang="ts" setup>
 import type { Editor } from '@tiptap/vue-3'
-import type { TooltipPlacement } from 'ant-design-vue/es/tooltip'
+import type { PopupPlacement } from '~/utils/popupPosition'
 
 interface Props {
   editor: Editor
   tabIndex?: number
-  tooltipPlacement?: TooltipPlacement
+  tooltipPlacement?: PopupPlacement
 }
 
 defineProps<Props>()

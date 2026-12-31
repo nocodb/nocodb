@@ -32,72 +32,72 @@ vModel.value.au = !!vModel.value.au */
 </script>
 
 <template>
-  <div class="p-4 border-[0.1px] radius-1 rounded-lg border-grey w-full flex flex-col gap-2">
+  <div class="p-4 border-[0.1px] rounded-lg w-full flex flex-col gap-2">
     <template v-if="props.advancedDbOptions">
       <div class="flex justify-between w-full gap-1">
-        <a-form-item>
+        <NcFormItem>
           <template #label>
             <span :title="$t('labels.notNull')">NN</span>
           </template>
-          <a-checkbox
+          <NcCheckbox
             v-model:checked="vModel.rqd"
             :disabled="vModel.pk || !sqlUi.columnEditable(vModel)"
             class="nc-column-checkbox-NN"
             @change="onAlter"
           />
-        </a-form-item>
+        </NcFormItem>
 
-        <a-form-item>
+        <NcFormItem>
           <template #label>
             <span :title="$t('labels.primaryKey')">PK</span>
           </template>
-          <a-checkbox
+          <NcCheckbox
             v-model:checked="vModel.pk"
             :disabled="!sqlUi.columnEditable(vModel)"
             class="nc-column-checkbox-PK"
             @change="onAlter"
           />
-        </a-form-item>
+        </NcFormItem>
 
-        <a-form-item>
+        <NcFormItem>
           <template #label>
             <span :title="$t('labels.autoIncrement')">AI</span>
           </template>
-          <a-checkbox
+          <NcCheckbox
             v-model:checked="vModel.ai"
             :disabled="sqlUi.colPropUNDisabled(vModel) || !sqlUi.columnEditable(vModel)"
             class="nc-column-checkbox-AI"
             @change="onAlter"
           />
-        </a-form-item>
+        </NcFormItem>
 
-        <a-form-item :disabled="sqlUi.colPropUNDisabled(vModel) || !sqlUi.columnEditable(vModel)" @change="onAlter">
+        <NcFormItem :disabled="sqlUi.colPropUNDisabled(vModel) || !sqlUi.columnEditable(vModel)" @change="onAlter">
           <template #label>
             <span :title="$t('labels.unsigned')">UN</span>
           </template>
-          <a-checkbox v-model:checked="vModel.un" class="nc-column-checkbox-UN" />
-        </a-form-item>
+          <NcCheckbox v-model:checked="vModel.un" class="nc-column-checkbox-UN" />
+        </NcFormItem>
 
-        <a-form-item :disabled="sqlUi.colPropAuDisabled(vModel) || !sqlUi.columnEditable(vModel)" @change="onAlter">
+        <NcFormItem :disabled="sqlUi.colPropAuDisabled(vModel) || !sqlUi.columnEditable(vModel)" @change="onAlter">
           <template #label>
             <span :title="$t('labels.autoUpdate')">AU</span>
           </template>
-          <a-checkbox v-model:checked="vModel.au" class="nc-column-checkbox-AU" />
-        </a-form-item>
+          <NcCheckbox v-model:checked="vModel.au" class="nc-column-checkbox-AU" />
+        </NcFormItem>
       </div>
 
-      <a-form-item :label="$t('labels.databaseType')" v-bind="validateInfos.dt">
-        <a-select
+      <NcFormItem :label="$t('labels.databaseType')" v-bind="validateInfos.dt">
+        <NcSelectBase
           v-model:value="vModel.dt"
           dropdown-class-name="nc-dropdown-db-type nc-field-editor-menu"
           @change="onDataTypeChange"
         >
           <template #suffixIcon>
-            <GeneralIcon icon="arrowDown" class="text-gray-700" />
+            <GeneralIcon icon="arrowDown" class="text-nc-content-gray-subtle" />
           </template>
 
-          <a-select-option v-for="type in dataTypes" :key="type" :value="type">
-            <div class="flex gap-2 items-center justify-between">
+          <NcSelectOption v-for="type in dataTypes" :key="type" :value="type">
+            <div class="flex gap-2 w-full items-center justify-between">
               {{ type }}
               <component
                 :is="iconMap.check"
@@ -106,22 +106,27 @@ vModel.value.au = !!vModel.value.au */
                 class="text-nc-content-brand w-4 h-4"
               />
             </div>
-          </a-select-option>
-        </a-select>
-      </a-form-item>
+          </NcSelectOption>
+        </NcSelectBase>
+      </NcFormItem>
 
-      <a-form-item v-if="!hideLength" :label="$t('labels.lengthValue')">
-        <a-input
+      <NcFormItem v-if="!hideLength" :label="$t('labels.lengthValue')">
+        <NcInput
           v-model:value="vModel.dtxp"
-          class="!rounded-lg"
+          class="!rounded-lg nc-input-shadow"
           :disabled="sqlUi.getDefaultLengthIsDisabled(vModel.dt) || !sqlUi.columnEditable(vModel)"
           @input="onAlter"
         />
-      </a-form-item>
+      </NcFormItem>
 
-      <a-form-item v-if="sqlUi.showScale(vModel)" :label="$t('labels.scale')">
-        <a-input v-model:value="vModel.dtxs" class="!rounded-lg" :disabled="!sqlUi.columnEditable(vModel)" @input="onAlter" />
-      </a-form-item>
+      <NcFormItem v-if="sqlUi.showScale(vModel)" :label="$t('labels.scale')">
+        <NcInput
+          v-model:value="vModel.dtxs"
+          class="!rounded-lg nc-input-shadow"
+          :disabled="!sqlUi.columnEditable(vModel)"
+          @input="onAlter"
+        />
+      </NcFormItem>
 
       <LazySmartsheetColumnPgBinaryOptions v-if="isPg(meta?.source_id) && vModel.dt === 'bytea'" v-model:value="vModel" />
     </template>

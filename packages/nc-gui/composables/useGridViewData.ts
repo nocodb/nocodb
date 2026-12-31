@@ -6,6 +6,7 @@ import { findGroupByPath } from '../components/smartsheet/grid/canvas/utils/grou
 import type { CanvasGroup } from '../lib/types'
 import { isGridCacheInUse } from '../components/smartsheet/grid/canvas/utils/groupRefresh'
 import { useInfiniteGroups } from './useInfiniteGroups'
+import { createReconnectRefreshGate } from '~/utils/realtimeUtils'
 import { type CellRange, type Row } from '#imports'
 
 /** `refreshed: false` — the rows on screen are stale, the refresh couldn't replace them. */
@@ -57,6 +58,9 @@ export function useGridViewData(
   const { $api, $ncSocket } = useNuxtApp()
 
   const isBulkOperationInProgress = ref(false)
+
+  // A reconnect missed events the footer totals depend on: they reload with the next peer refresh.
+  let isAggregateStale = false
 
   const {
     cachedGroups,
@@ -116,6 +120,7 @@ export function useGridViewData(
     getDataCache,
     groupDataCache,
     refreshLoadedRows,
+    requestPeerRefresh,
     replayOfflineEdits,
     getRowPosition,
   } = useInfiniteData({
@@ -130,7 +135,13 @@ export function useGridViewData(
       findGroupByPath: (path?: Array<number>) => {
         return findGroupByPath(cachedGroups.value, path)
       },
-      refreshInPlace: () => refreshInPlace(),
+      refreshInPlace: () => {
+        if (isAggregateStale) {
+          isAggregateStale = false
+          reloadAggregate?.trigger(undefined)
+        }
+        return refreshInPlace()
+      },
       refreshGroupAggregations: (changedFields?: string[]) => {
         // The non-canvas group-by grid keeps its rows outside these caches: let it reload.
         if (!isGridCacheInUse(groupChunkStates.value)) {
@@ -218,22 +229,30 @@ export function useGridViewData(
   // placeholders. A page reload fixes it; so does resyncing the view on reconnect.
   // Not on the first handshake (data is already fresh then); also after a socket rebuilt on
   // token refresh, which drops events too.
-  const offSocketReady = $ncSocket.onReconnect(async () => {
+  // Jittered and rate limited like a peer's refresh: a deploy reconnects every client at once.
+  // After a brief cut, at most once per 5 minutes: a load balancer that cuts idle websockets does
+  // so on a cycle. On its own timer: a delay passed to the peer limiter would hold back peers'
+  // refreshes too.
+  const reconnectRefresh = createReconnectRefreshGate(() => {
+    // Footer/column aggregations aren't re-fetched by the data reload (group aggregations
+    // reload with their chunks, but the view-level footer only reloads on view switch).
+    isAggregateStale = true
+    requestPeerRefresh()
+  })
+
+  const offSocketReady = $ncSocket.onReconnect(async ({ downMs }: { downMs?: number } = {}) => {
     // Save edits queued while offline first, so the resync shows them instead of the old values
     try {
       await replayOfflineEdits()
     } finally {
-      refreshInPlace()
+      reconnectRefresh.request(downMs)
     }
-    // Footer/column aggregations aren't re-fetched by the data reload above (group
-    // aggregations reload with their chunks, but the view-level footer only reloads
-    // on view switch), so refresh them too or they'd stay stale after reconnect.
-    reloadAggregate?.trigger(undefined)
   })
 
   onBeforeUnmount(() => {
     reloadAggregate?.off(reloadAggregateListener)
     offSocketReady?.()
+    reconnectRefresh.cancel()
   })
 
   function getCount(path?: Array<number>) {
@@ -619,12 +638,27 @@ export function useGridViewData(
 
       triggerAggregateReload({ fields: props.map((p) => ({ title: p })), path })
 
+      // Another record may hold a sent row's index by now.
+      const cachedRowAt = ({ pk, rowIndex }: { pk: string; rowIndex: number }) => {
+        const row = dataCache.cachedRows.value.get(rowIndex)
+        return row && extractPkFromRow(row.row, metaValue?.columns as ColumnType[]) === pk ? row : undefined
+      }
+
+      // What was sent stands over a list response from before it; interface pages get no rows back.
+      const savedAt = Date.now()
+      rows.forEach((row, i) => {
+        if (row.rowMeta) row.rowMeta.savedAt = savedAt
+        const cached = cachedRowAt(pksIndex[i]!)
+        if (cached) cached.rowMeta.savedAt = savedAt
+      })
+
       newRows.forEach((newRow: Record<string, any>) => {
         const pk = extractPkFromRow(newRow, metaValue?.columns as ColumnType[])
-        const rowIndex = pksIndex.find((pkIndex) => pkIndex.pk === pk)?.rowIndex
+        const sent = pksIndex.find((pkIndex) => pkIndex.pk === pk)
 
-        if (rowIndex !== undefined && rowIndex !== null) {
-          const row = dataCache.cachedRows.value.get(rowIndex)
+        if (sent) {
+          const { rowIndex } = sent
+          const row = cachedRowAt(sent)
           if (row) {
             row.rowMeta.saving = false
             row.row = {

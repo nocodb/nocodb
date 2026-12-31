@@ -47,6 +47,9 @@ const textColors = [
   { name: 'Red', color: '#dc2626' },
 ] as const
 
+// Default follows the theme, so its swatch stays visible in dark
+const swatchColor = (color: string) => (color === '#1f2937' ? 'var(--nc-content-gray)' : color)
+
 const bgColors = [
   { name: 'None', color: '' },
   { name: 'Gray', color: '#e5e7eb' },
@@ -613,11 +616,11 @@ const menuEntries = computed<MenuEntry[]>(() => {
               :key="tc.color"
               class="nc-color-swatch"
               :class="{ 'is-active': tc.color !== '#1f2937' && activeTextColor === tc.color }"
-              :style="{ borderColor: `color-mix(in srgb, ${tc.color} 30%, transparent)` }"
+              :style="{ borderColor: `color-mix(in srgb, ${swatchColor(tc.color)} 30%, transparent)` }"
               :title="tc.name"
               @click="applyTextColor(tc.color)"
             >
-              <span class="nc-color-swatch-letter" :style="{ color: tc.color }">A</span>
+              <span class="nc-color-swatch-letter" :style="{ color: swatchColor(tc.color) }">A</span>
             </button>
           </div>
           <div class="nc-color-picker-label">{{ $t('labels.backgroundColor') }}</div>
@@ -749,16 +752,16 @@ const menuEntries = computed<MenuEntry[]>(() => {
 
 .bubble-text-format-button-icon {
   @apply px-1.5 py-0 border-1 border-nc-border-gray-dark rounded-sm items-center justify-center;
-  font-size: 0.8rem;
-  font-weight: 600;
+  font-size: 12px;
+  font-weight: 500;
 }
 .bubble-text-format-button {
   @apply rounded-md py-1 my-0 pl-2.5 pr-3 cursor-pointer items-center gap-x-2.5 hover:bg-nc-bg-gray-light;
 }
 
 .bubble-menu.full-mode {
-  @apply border-nc-border-gray-light
-  box-shadow: 0px 0px 1.2rem 0 rgb(230, 230, 230) !important;
+  @apply border-nc-border-gray-light;
+  box-shadow: var(--nc-shadow-overlay) !important;
 }
 
 .bubble-menu.embed-mode:not(.nc-form-field-bubble-menu) {
@@ -780,7 +783,7 @@ const menuEntries = computed<MenuEntry[]>(() => {
   }
 
   .nc-button {
-    @apply !mt-1.65;
+    @apply !mt-[6.6px];
   }
 }
 
@@ -797,7 +800,7 @@ const menuEntries = computed<MenuEntry[]>(() => {
   }
 
   .nc-button.is-active {
-    @apply !hover:outline-nc-gray-200 bg-nc-bg-gray-light text-nc-content-brand hover:text-nc-content-brand;
+    @apply hover:!outline-nc-gray-200 bg-nc-bg-gray-light text-nc-content-brand hover:text-nc-content-brand;
     outline: 1px;
   }
   &:not(.nc-form-field-bubble-menu) {
@@ -825,7 +828,7 @@ const menuEntries = computed<MenuEntry[]>(() => {
   border-radius: 4px;
   border: 1.5px solid;
   font-size: 13px;
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1;
 }
 
@@ -839,14 +842,14 @@ const menuEntries = computed<MenuEntry[]>(() => {
   border: 1px solid var(--nc-border-gray-medium);
   border-radius: 8px;
   padding: 12px;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+  box-shadow: var(--nc-shadow-overlay);
   z-index: 10;
   width: 196px;
 }
 
 .nc-color-picker-label {
   font-size: 11px;
-  font-weight: 600;
+  font-weight: 500;
   color: var(--nc-content-gray-subtle);
   margin-bottom: 6px;
   margin-top: 10px;
@@ -887,8 +890,8 @@ const menuEntries = computed<MenuEntry[]>(() => {
 }
 
 .nc-color-swatch-letter {
-  font-size: 14px;
-  font-weight: 700;
+  font-size: 13px;
+  font-weight: 600;
   line-height: 1;
 }
 </style>

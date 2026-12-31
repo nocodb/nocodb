@@ -27,7 +27,8 @@ const table = computed(() => data.table)
 // coincide there (the Set dedupes the harmless duplicate).
 function caseVariants(raw?: string): string[] {
   if (!raw) return []
-  return [...new Set([raw, raw.toLowerCase()])]
+  const name = toSafeClassName(raw)
+  return [...new Set([name, name.toLowerCase()])]
 }
 
 // Build `nc-erd-table-node-<table>` classes (one per table-name case variant).
@@ -77,8 +78,8 @@ watch(
 
     <div
       v-if="table"
-      class="relative h-full max-w-76 flex flex-col justify-center bg-nc-bg-default min-w-16 min-h-8 rounded-lg nc-erd-table-node"
-      :class="[...tableNodeClasses(table.table_name), showSkeleton ? 'cursor-pointer items-center min-h-200px min-w-300px' : '']"
+      class="relative h-full max-w-76 flex flex-col justify-center bg-nc-bg-default min-h-8 rounded-lg nc-erd-table-node"
+      :class="[...tableNodeClasses(table.table_name), showSkeleton ? 'cursor-pointer items-center min-w-[300px]' : 'min-w-16']"
       @click="$e('c:erd:node-click')"
     >
       <div

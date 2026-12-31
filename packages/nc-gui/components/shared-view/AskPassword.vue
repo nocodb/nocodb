@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import type { VNodeRef } from '@vue/runtime-core'
-import type { InputPassword } from 'ant-design-vue'
 import { ViewTypes } from 'nocodb-sdk'
 import gridImage from '~/assets/img/views/grid.png'
 import galleryImage from '~/assets/img/views/gallery.png'
@@ -42,7 +41,7 @@ const onFinish = async () => {
   }
 }
 
-const focus: VNodeRef = (el: typeof InputPassword) => {
+const focus: VNodeRef = (el: any) => {
   return el && el?.focus?.()
 }
 
@@ -65,28 +64,27 @@ const bgImageName = computed(() => {
 <template>
   <NcModal
     v-model:visible="vModel"
-    c
     size="small"
     :class="{ active: vModel }"
     :mask-closable="false"
     :mask-style="{
-      backgroundColor: 'rgba(var(--color-base-white), 0.64)',
+      backgroundColor: 'rgba(var(--rgb-color-base-white), 0.64)',
       backdropFilter: 'blur(8px)',
     }"
   >
     <div class="flex flex-col gap-5">
-      <div class="flex flex-row items-center gap-x-2 text-base font-weight-700 text-nc-content-gray">
-        <GeneralIcon icon="ncKey" class="!text-base w-5 h-5" />
+      <div class="text-subHeading2 flex flex-row items-center gap-x-2 text-nc-content-gray-emphasis">
+        <GeneralIcon icon="ncKey" class="!text-[16px] w-5 h-5" />
         {{ $t('msg.thisSharedViewIsProtected') }}
       </div>
 
-      <a-form ref="formRef" :model="formState" name="create-new-table-form" @finish="onFinish">
-        <a-form-item
+      <NcForm ref="formRef" :model="formState" name="create-new-table-form" @finish="onFinish">
+        <NcFormItem
           name="password"
           :rules="[{ required: true, message: $t('msg.error.signUpRules.passwdRequired') }]"
           class="!mb-0"
         >
-          <a-input-password
+          <NcInputPassword
             :ref="focus"
             v-model:value="formState.password"
             class="!rounded-lg !text-small"
@@ -97,8 +95,8 @@ const bgImageName = computed(() => {
           <Transition name="layout">
             <div v-if="passwordError" class="mb-2 text-sm text-nc-content-red-medium">{{ passwordError }}</div>
           </Transition>
-        </a-form-item>
-      </a-form>
+        </NcFormItem>
+      </NcForm>
       <div class="flex flex-row justify-end gap-x-2">
         <NcButton
           :disabled="!formState.password"

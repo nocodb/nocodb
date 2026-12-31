@@ -343,7 +343,7 @@ defineOptions({
         <NcDivider />
         <template v-if="inSidebar">
           <NcMenuItem v-if="canModifyView" @click="onRenameMenuClick">
-            <GeneralIcon icon="rename" class="opacity-80" />
+            <GeneralIcon icon="rename" />
             {{
               $t('general.renameEntity', {
                 entity:
@@ -354,7 +354,7 @@ defineOptions({
           <NcTooltip v-else>
             <template #title> {{ modifyViewDisabledReason }} </template>
             <NcMenuItem disabled>
-              <GeneralIcon icon="rename" class="opacity-80" />
+              <GeneralIcon icon="rename" />
               {{
                 $t('general.renameEntity', {
                   entity:
@@ -364,14 +364,14 @@ defineOptions({
             </NcMenuItem>
           </NcTooltip>
           <NcMenuItem v-if="canModifyView" @click="onDescriptionUpdateClick">
-            <GeneralIcon icon="ncAlignLeft" class="opacity-80" />
+            <GeneralIcon icon="ncAlignLeft" />
 
             {{ $t('labels.editDescription') }}
           </NcMenuItem>
           <NcTooltip v-else>
             <template #title> {{ modifyViewDisabledReason }} </template>
             <NcMenuItem disabled>
-              <GeneralIcon icon="ncAlignLeft" class="opacity-80" />
+              <GeneralIcon icon="ncAlignLeft" />
               {{ $t('labels.editDescription') }}
             </NcMenuItem>
           </NcTooltip>
@@ -383,7 +383,7 @@ defineOptions({
         </template>
         <NcMenuItem @click="onDuplicate">
           <GeneralLoader v-if="isOnDuplicateLoading" size="regular" />
-          <GeneralIcon v-else class="nc-view-copy-icon opacity-80" icon="duplicate" />
+          <GeneralIcon v-else class="nc-view-copy-icon" icon="duplicate" />
           {{
             $t('general.duplicateEntity', {
               entity: view.type !== ViewTypes.FORM ? $t('objects.view').toLowerCase() : $t('objects.viewType.form').toLowerCase(),
@@ -425,12 +425,12 @@ defineOptions({
                 ]"
                 class="w-full flex flex-row items-center gap-x-2"
               >
-                <GeneralIcon icon="ncSettings2" class="opacity-80" />
+                <GeneralIcon icon="ncSettings2" />
                 <div>
                   {{ $t('objects.copyViewConfig.copyAnotherViewConfig') }}
                 </div>
                 <div class="flex-1 w-full mr-1" />
-                <LazyPaymentUpgradeBadge
+                <PaymentUpgradeBadge
                   :feature="PlanFeatureTypes.FEATURE_COPY_VIEW_SETTING_FROM_OTHER"
                   :limit-or-feature="$t('upgrade.toAccessCopyViewConfigFromAnotherView') as PlanFeatureTypes"
                   :content="
@@ -466,7 +466,7 @@ defineOptions({
                   ]"
                   class="nc-base-menu-item group"
                 >
-                  <GeneralIcon icon="upload" class="opacity-80" />
+                  <GeneralIcon icon="upload" />
                   {{ $t('general.upload') }}
                 </div>
               </NcTooltip>
@@ -505,7 +505,7 @@ defineOptions({
                       <component
                         :is="importAlias[type].icon"
                         v-if="importAlias[type]?.icon"
-                        :class="{ 'opacity-80': isAllowed && !table?.synced, '!opacity-50': !isAllowed || !!table?.synced }"
+                        :class="{ '!opacity-50': !isAllowed || !!table?.synced }"
                       />
                       {{ importAlias[type]?.title }}
                     </div>
@@ -526,16 +526,16 @@ defineOptions({
               ]"
               class="nc-base-menu-item group nc-view-context-download-option"
             >
-              <GeneralIcon icon="download" class="opacity-80" />
+              <GeneralIcon icon="download" />
               {{ $t('general.download') }}
             </div>
           </template>
 
-          <LazySmartsheetToolbarExportSubActions />
+          <SmartsheetToolbarExportSubActions />
         </NcSubMenu>
         <NcMenuItem v-if="isPrintAllowed" data-testid="nc-view-action-print" @click="onPrintClick">
           <div v-e="['c:view:print:open', { sidebar: props.inSidebar }]" class="nc-base-menu-item">
-            <GeneralIcon icon="ncPrinter" class="opacity-80" />
+            <GeneralIcon icon="ncPrinter" />
             {{ $t('labels.printSettings.printView') }}
           </div>
         </NcMenuItem>
@@ -547,7 +547,7 @@ defineOptions({
           key="lock-type"
           variant="small"
           :disabled="disableLockTypeMenu"
-          class="scrollbar-thin-dull max-h-90vh overflow-auto !py-0"
+          class="scrollbar-thin-dull max-h-[90vh] overflow-auto !py-0"
         >
           <template #title>
             <NcTooltip :disabled="!disableLockTypeMenu" :title="lockTypeMenuDisabledReason" placement="right" class="w-full">
@@ -558,19 +558,15 @@ defineOptions({
                     sidebar: props.inSidebar,
                   },
                 ]"
-                class="flex flex-row items-center gap-x-3"
+                class="flex flex-row items-center gap-x-2"
               >
-                <div>
+                <component :is="viewLockIcons[lockType].icon" class="flex-none" />
+                <div class="flex-1">
                   {{ $t('labels.viewMode') }}
                 </div>
-                <div class="nc-base-menu-item flex !flex-shrink group !py-1 !px-1 rounded-md bg-nc-bg-brand">
-                  <LazySmartsheetToolbarLockType
-                    :type="lockType"
-                    class="flex nc-view-actions-lock-type !text-nc-content-brand !flex-shrink !cursor-auto"
-                    hide-tick
-                  />
+                <div class="nc-view-actions-lock-type font-normal text-nc-content-gray-muted">
+                  {{ $t(viewLockIcons[lockType].title) }}
                 </div>
-                <div class="flex flex-grow"></div>
               </div>
             </NcTooltip>
           </template>
@@ -600,7 +596,7 @@ defineOptions({
                 <NcMenuItem
                   data-testid="nc-view-action-lock-subaction-Personal"
                   :disabled="disablePersonalView"
-                  class="!mx-1 !py-2 !rounded-md nc-view-action-lock-subaction max-w-[100px] children:w-full children:children:w-full group"
+                  class="!mx-1 !py-2 !rounded-md nc-view-action-lock-subaction max-w-[100px] *:w-full *:*:w-full group"
                   @click="click(PlanFeatureTypes.FEATURE_PERSONAL_VIEWS, () => changeLockType(LockType.Personal))"
                 >
                   <SmartsheetToolbarLockType
@@ -646,13 +642,14 @@ defineOptions({
                         sidebar: props.inSidebar,
                       },
                     ]"
-                    class="w-full flex flex-row items-center gap-x-3"
+                    class="w-full flex flex-row items-center gap-x-2"
                   >
+                    <GeneralIcon icon="ncUser" />
                     <div>
                       {{ $t('labels.reAssignView') }}
                     </div>
                     <div class="flex-1 w-full" />
-                    <LazyPaymentUpgradeBadge
+                    <PaymentUpgradeBadge
                       :feature="PlanFeatureTypes.FEATURE_PERSONAL_VIEWS"
                       :limit-or-feature="$t('upgrade.toAccessReassignPersonalView') as PlanFeatureTypes"
                       :content="
@@ -694,12 +691,12 @@ defineOptions({
                     ]"
                     class="w-full flex flex-row items-center gap-x-2"
                   >
-                    <GeneralIcon icon="ncUser" class="opacity-80" />
+                    <GeneralIcon icon="ncUser" />
                     <div>
                       {{ $t('labels.assignAsPersonalView') }}
                     </div>
                     <div class="flex-1 w-full mr-1" />
-                    <LazyPaymentUpgradeBadge
+                    <PaymentUpgradeBadge
                       :feature="PlanFeatureTypes.FEATURE_PERSONAL_VIEWS"
                       :limit-or-feature="$t('upgrade.toAccessAssignAsPersonalView') as PlanFeatureTypes"
                       :content="
@@ -725,12 +722,12 @@ defineOptions({
               inner-class="w-full"
               @click="click(PlanFeatureTypes.FEATURE_CARD_FIELD_HEADER_VISIBILITY, () => onToggleFieldHeaderVisibility())"
             >
-              <GeneralIcon :icon="isFieldHeaderVisible ? 'eye' : 'eyeSlash'" class="!w-4 !h-4 opacity-80" />
+              <GeneralIcon :icon="isFieldHeaderVisible ? 'eye' : 'eyeSlash'" />
 
               {{ isFieldHeaderVisible ? $t('labels.hideFieldHeader') : $t('labels.showFieldHeader') }}
 
               <div class="flex-1 w-full" />
-              <LazyPaymentUpgradeBadge
+              <PaymentUpgradeBadge
                 :feature="PlanFeatureTypes.FEATURE_CARD_FIELD_HEADER_VISIBILITY"
                 :limit-or-feature="$t('upgrade.toAccessCardFieldHeaderVisibility') as PlanFeatureTypes"
                 :content="
@@ -766,7 +763,7 @@ defineOptions({
             {{ deleteDisabledReason }}
           </template>
           <NcMenuItem disabled>
-            <GeneralIcon class="nc-view-delete-icon opacity-80" icon="delete" />
+            <GeneralIcon class="nc-view-delete-icon" icon="delete" />
             {{
               $t('general.deleteEntity', {
                 entity:
@@ -776,7 +773,7 @@ defineOptions({
           </NcMenuItem>
         </NcTooltip>
         <NcMenuItem v-else danger @click="onDelete">
-          <GeneralIcon class="nc-view-delete-icon opacity-80" icon="delete" />
+          <GeneralIcon class="nc-view-delete-icon" icon="delete" />
           {{
             $t('general.deleteEntity', {
               entity: view.type !== ViewTypes.FORM ? $t('objects.view').toLowerCase() : $t('objects.viewType.form').toLowerCase(),
@@ -806,17 +803,9 @@ defineOptions({
 .nc-base-menu-item {
   @apply !py-0;
 }
-
-.nc-view-actions-lock-type {
-  @apply !min-w-0;
-}
 </style>
 
 <style lang="scss">
-.nc-view-actions-lock-type > div {
-  @apply !py-0;
-}
-
 .nc-view-action-lock-subaction {
   @apply !min-w-82;
 }

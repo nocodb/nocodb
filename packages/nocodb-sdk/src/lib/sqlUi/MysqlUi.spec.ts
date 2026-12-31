@@ -45,5 +45,16 @@ describe('MysqlUi', () => {
       expect(newColumn.dtxp).toBe(13);
       expect(newColumn.dtxs).toBe(5);
     });
+    it('will keep a longer length that is asked for', () => {
+      const newColumn = { dt: 'decimal', dtxs: '2', dtxp: '16' };
+      new MysqlUi().adjustLengthAndScale(newColumn);
+      expect(newColumn.dtxp).toBe(16);
+      expect(newColumn.dtxs).toBe(2);
+    });
+    it('will ignore a length that is left over from a text type', () => {
+      const newColumn = { dt: 'decimal', dtxp: '255' };
+      new MysqlUi().adjustLengthAndScale(newColumn);
+      expect(newColumn.dtxp).toBe(10);
+    });
   });
 });

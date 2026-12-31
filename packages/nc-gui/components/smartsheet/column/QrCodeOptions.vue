@@ -48,12 +48,12 @@ setAvoidShowingToastMsgForValidations({
 
 <template>
   <div class="flex flex-col gap-4">
-    <a-form-item
+    <NcFormItem
       class="flex nc-qr-code-value-column-select"
       :label="`${$t('placeholder.value')} ${t('objects.field').toLowerCase()}`"
       v-bind="validateInfos.fk_qr_value_column_id"
     >
-      <a-select
+      <NcSelectBase
         v-model:value="vModel.fk_qr_value_column_id"
         :placeholder="$t('labels.fieldEditor.selectAField')"
         dropdown-class-name="nc-field-editor-menu"
@@ -63,10 +63,10 @@ setAvoidShowingToastMsgForValidations({
           <GeneralIcon icon="arrowDown" class="text-nc-content-gray-subtle" />
         </template>
 
-        <a-select-option v-for="(option, index) of columnsAllowedAsQrValue" :key="index" :value="option.id">
+        <NcSelectOption v-for="(option, index) of columnsAllowedAsQrValue" :key="index" :value="option.id">
           <div class="flex gap-2 w-full truncate items-center" :data-testid="`nc-qr-${option.title}`">
             <div class="inline-flex items-center gap-2 flex-1 truncate">
-              <SmartsheetHeaderIcon :column="option" class="!mx-0 w-4 h-4" color="text-nc-content-gray-subtle2" />
+              <SmartsheetHeaderIcon :column="option" />
 
               <NcTooltip show-on-truncate-only class="flex-1 truncate">
                 <template #title>{{ option.title }}</template>
@@ -81,8 +81,8 @@ setAvoidShowingToastMsgForValidations({
               class="text-nc-content-brand w-4 h-4"
             />
           </div>
-        </a-select-option>
-      </a-select>
-    </a-form-item>
+        </NcSelectOption>
+      </NcSelectBase>
+    </NcFormItem>
   </div>
 </template>

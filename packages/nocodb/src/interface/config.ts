@@ -324,6 +324,11 @@ export interface AppConfig {
     username?: string;
     password?: string;
   };
+  // NC_DEPLOY_HOOK_USER / NC_DEPLOY_HOOK_PASS; unset falls back to basicAuth.
+  deployHookAuth: {
+    username?: string;
+    password?: string;
+  };
   auth: {
     emailPattern?: RegExp | null;
     disableEmailAuth: boolean;

@@ -453,7 +453,7 @@ const onKeydown = (e: KeyboardEvent) => {
 
 // Document-level keydown handler — handles Escape (close panel) and Cmd/Ctrl+S
 // (save) regardless of which descendant has focus. The per-element `@keydown`
-// only fires when the EFP root has focus; ant-design inputs swallow Escape
+// only fires when the EFP root has focus; some inputs swallow Escape
 // (blurs the input but stops propagation) and the browser's save-page dialog
 // would steal Cmd+S without preventDefault — so a document-level listener is
 // required to make these work from any field.
@@ -462,7 +462,7 @@ const onKeydown = (e: KeyboardEvent) => {
 // ordering: by the time this handler fires, the picker has already closed and
 // is no longer in the DOM, so the next Escape closes the panel.
 function isPickerOrDropdownOpen() {
-  // ant-design dropdowns / pickers / modals stay in the DOM after their first
+  // dropdowns / pickers / modals stay in the DOM after their first
   // open (Vue toggles them via display:none rather than unmount), so a class
   // selector alone catches stale "closed" instances. Read computed style to
   // determine if any are actually visible right now.
@@ -507,7 +507,7 @@ function trackPanelFocus(e: FocusEvent) {
 }
 
 // Capture-phase shortcuts — these need to run BEFORE focused widgets get a
-// chance to stopPropagation(). Number inputs and ant-design widgets eat Alt
+// chance to stopPropagation(). Number inputs and pickers eat Alt
 // modifier events on bubble phase.
 function onDocumentKeydownCapture(e: KeyboardEvent) {
   // Cmd+S / Ctrl+S — save the panel. Always preventDefault so the browser's
@@ -1028,7 +1028,7 @@ watch(activeRowId, () => {
 }
 
 .nc-panel-mode-tab-icon {
-  font-size: 0.875rem !important;
+  font-size: 13px !important;
   @apply w-3.5;
 }
 
@@ -1136,7 +1136,7 @@ watch(activeRowId, () => {
         @apply flex items-center pl-1;
 
         span {
-          @apply !text-xs font-weight-500 !leading-[14px];
+          @apply !text-xs font-normal !leading-[14px];
         }
       }
 
@@ -1152,11 +1152,12 @@ watch(activeRowId, () => {
   }
 }
 
-/* Match grid canvas font (500 13px Inter) — needs high specificity to
+/* Match grid canvas font (450 13px Inter) — needs high specificity to
  * override scoped Cell.vue styles that use [data-v-*] + !important */
 .nc-expanded-form-panel .nc-expanded-form-row .nc-expanded-cell .nc-data-cell {
+  --nc-cell-font-weight: 450;
   font-size: 13px !important;
-  font-weight: 500 !important;
+  font-weight: 450 !important;
 
   .nc-cell .nc-cell-field,
   .nc-cell .nc-cell-field-link,
@@ -1166,17 +1167,18 @@ watch(activeRowId, () => {
   .nc-cell .ant-tag,
   .nc-cell .ant-select-selection-item,
   .nc-virtual-cell .nc-cell-field,
+  .nc-virtual-cell .nc-canvas-links-text,
   .nc-virtual-cell .ant-tag,
   .nc-virtual-cell .ant-select-selection-item,
   .nc-virtual-cell input {
     font-size: 13px !important;
-    font-weight: 500 !important;
+    font-weight: 450 !important;
   }
 }
 
 /* ViewModeSelector — match header icon size (14px) and reduce weight */
 .nc-expanded-form-panel .tab-wrapper .tab .tab-icon {
-  font-size: 0.875rem !important;
+  font-size: 13px !important;
   width: 0.875rem !important;
   height: 0.875rem !important;
 }
@@ -1205,7 +1207,8 @@ watch(activeRowId, () => {
   &:not(.nc-readonly-div-data-cell):not(.nc-system-field):not(.nc-data-cell-compact):not(:has(.form-attachment-cell)):not(
       :has(.nc-cell-button)
     ):not(:has(.barcode-wrapper)):not(:has(.nc-qrcode-container)):not(:has(.nc-cell-longtext-ai .nc-expanded-form-open)):hover {
-    box-shadow: 0px 0px 4px 0px rgba(var(--rgb-base), 0.12) !important;
+    border-color: var(--nc-border-gray-dark);
+    box-shadow: var(--nc-shadow-field-hover) !important;
   }
 }
 

@@ -44,6 +44,15 @@ export interface CommentThreadSummary {
   count?: number
 }
 
+export interface CommentAskAiAnswer {
+  question: string
+  text: string
+  count: number
+  commentIds: string[]
+}
+
+export type CommentAskAiSource = 'typed' | 'suggestion' | 'regenerate'
+
 /** Pin and annotation state of a comment — `meta` arrives parsed or as JSON. */
 export function getCommentMeta(comment?: CommentType | null): CommentMeta {
   const meta = comment?.meta
@@ -182,6 +191,16 @@ const [useProvideRowComments, useRowComments] = useInjectionState((meta: Ref<Tab
   const lastReadAt = ref<string | null>(null)
 
   const threadSummaries = ref<Record<string, CommentThreadSummary>>({})
+
+  /** Ask AI lives here, not in its box, so a feed switch that unmounts the box keeps the answer and the request. */
+  const askAiPending = ref<{ question: string; source: CommentAskAiSource } | null>(null)
+
+  const askAiAnswer = ref<CommentAskAiAnswer | null>(null)
+
+  /** The box's input: a stopped or failed typed question comes back here, even into a box remounted meanwhile. */
+  const askAiDraft = ref('')
+
+  let askAiController: AbortController | null = null
 
   let readStateSeq = 0
 
@@ -794,6 +813,63 @@ const [useProvideRowComments, useRowComments] = useInjectionState((meta: Ref<Tab
     }
   }
 
+  /** Callers follow `askAiPending`, `askAiAnswer` and `askAiDraft`; a stopped, replaced or switched-away request changes nothing. */
+  async function askComments(question: string, source: CommentAskAiSource) {
+    const rowId = primaryKey.value
+    if (!rowId || !meta.value?.id) return
+
+    askAiController?.abort()
+    const controller = new AbortController()
+    askAiController = controller
+    askAiPending.value = { question, source }
+
+    try {
+      const res = (await $api.internal.postOperation(
+        meta.value.fk_workspace_id!,
+        meta.value.base_id!,
+        { operation: 'aiCommentAsk' },
+        { modelId: meta.value.id, rowId: `${rowId}`, question },
+        { signal: controller.signal },
+      )) as Omit<CommentAskAiAnswer, 'question'>
+
+      // A response already in when Stop, a newer question or a record switch came.
+      if (askAiController !== controller) return
+
+      askAiAnswer.value = { question, text: res?.text ?? '', count: res?.count ?? 0, commentIds: res?.commentIds ?? [] }
+      $e('a:comment:ask', { suggestion: source === 'suggestion', regenerate: source === 'regenerate' })
+    } catch (e: unknown) {
+      if (controller.signal.aborted) return
+      // The input is hidden while asking, so this can't overwrite anything typed meanwhile.
+      if (source === 'typed') askAiDraft.value = question
+      message.error(await extractSdkResponseErrorMsg(e as Error))
+    } finally {
+      if (askAiController === controller) {
+        askAiController = null
+        askAiPending.value = null
+      }
+    }
+  }
+
+  /** Stops the browser request; the server still finishes it, as with thread Summarize. A typed question goes back to the input. */
+  function stopAskComments() {
+    if (askAiPending.value?.source === 'typed') askAiDraft.value = askAiPending.value.question
+    askAiController?.abort()
+    askAiController = null
+    askAiPending.value = null
+  }
+
+  /** Dismiss, shown only on a settled answer: the answer goes, what the user is typing stays. */
+  function dismissAskAnswer() {
+    askAiAnswer.value = null
+  }
+
+  /** A record switch: nothing of the request, the answer or the draft is kept. */
+  function resetAskComments() {
+    stopAskComments()
+    askAiAnswer.value = null
+    askAiDraft.value = ''
+  }
+
   // Next/prev record navigation rebinds the same engine (the panel stays
   // mounted) — the bell must follow the row, not its mount.
   watch(primaryKey, (pk, prev) => {
@@ -803,8 +879,12 @@ const [useProvideRowComments, useRowComments] = useInjectionState((meta: Ref<Tab
     if (prev && pk !== prev) {
       reactions.value = {}
       threadSummaries.value = {}
+      resetAskComments()
     }
   })
+
+  // The expanded record closed.
+  onScopeDispose(() => askAiController?.abort())
 
   return {
     comments,
@@ -841,6 +921,12 @@ const [useProvideRowComments, useRowComments] = useInjectionState((meta: Ref<Tab
     threadSummaries,
     summarizeThread,
     dismissThreadSummary,
+    askAiPending,
+    askAiAnswer,
+    askAiDraft,
+    askComments,
+    stopAskComments,
+    dismissAskAnswer,
   }
 })
 

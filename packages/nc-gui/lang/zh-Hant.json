@@ -788,7 +788,8 @@
     "uploading": "上傳中",
     "countAll": "計算全部",
     "config": "組態",
-    "dismiss": "關閉"
+    "dismiss": "關閉",
+    "reconnect": "重新連線"
   },
   "objects": {
     "script": "指令碼",
@@ -1472,7 +1473,7 @@
     "quickImportNocoDB": "從 NocoDB 匯入",
     "quickImportCSV": "Import CSV",
     "quickImportExcel": "Import Excel",
-    "quickImportJSON": "Import Json",
+    "quickImportJSON": "Import JSON",
     "comingSoon": "即將推出",
     "advancedSettings": "進階設定",
     "keyboardShortcut": "鍵盤快捷鍵",
@@ -2109,7 +2110,7 @@
     "editFieldDescription": "編輯欄位描述",
     "convertToNewLink": "升級領域",
     "urlFormula": "URL公式",
-    "visibilityCondition": "能見度條件",
+    "visibilityCondition": "僅在條件符合時顯示",
     "selectIcon": "無",
     "selectAWebhook": "--選擇一個 webhook--",
     "selectAScript": "-- 選擇指令碼 --",
@@ -2511,7 +2512,7 @@
     "created": "已建立",
     "addOption": "新增選項",
     "colorCodeOptions": "顏色標示選項",
-    "alphabetize": "按字母順序排列",
+    "alphabetize": "依 A 到 Z 排序",
     "interfaceColor": "介面顏色",
     "qrCodeValueTooLong": "QR碼字元過多",
     "barcodeValueTooLong": "條碼字元過多",
@@ -2613,9 +2614,9 @@
     "limitOptions": "限制選項",
     "limitOptionsSubtext": "通過選擇可用選項來限制用戶可見的選項",
     "clearSelection": "清除選擇",
-    "displayAsProgress": "顯示為進度",
+    "displayAsProgress": "顯示為進度列",
     "relationType": "關係類型",
-    "separator": "千位和小數分隔符",
+    "separator": "分隔符號",
     "separatorLocale": "地點",
     "separatorNonePeriod": "無和期間",
     "separatorNoneComma": "無和逗號",
@@ -2676,7 +2677,7 @@
     "enterJson": "輸入 JSON",
     "airtableBase": "Airtable Base",
     "useSameTimezoneForAllMembers": "對所有成員使用相同的時區",
-    "displayTimezone": "顯示時區",
+    "displayTimezone": "顯示時區縮寫",
     "upgradePlan": "升級方案",
     "contactSales": "聯絡銷售",
     "requestToContactSales": "要求聯絡銷售人員",
@@ -2794,7 +2795,7 @@
     "andCountMore": "以及其他 {count} 項",
     "addIntegration": "新增整合",
     "advancedLink": "進階連結",
-    "allowAddingMultipleUsers": "允許新增多位使用者",
+    "allowAddingMultipleUsers": "允許多位使用者",
     "addAiIntegration": "新增 AI 整合",
     "addValidation": "新增驗證",
     "allActivity": "所有動態",
@@ -3011,7 +3012,10 @@
       "noChangesToField": "{field} 沒有變更",
       "noRecentChangesToField": "{field} 最近沒有變更",
       "mayHaveOlderChanges": "可能還有更早的紀錄。{link}",
-      "showingRecentChanges": "僅顯示最近的變更。{link}"
+      "showingRecentChanges": "僅顯示最近的變更。{link}",
+      "viaMcpClient": "透過 {client}",
+      "viaMcpClientSelfReported": "透過 MCP，用戶端自稱為 {client}",
+      "viaMcp": "透過 MCP"
     },
     "appIsReady": "{app} 已就緒",
     "appBuilding": "建置中…",
@@ -3020,7 +3024,6 @@
     "appBuildFailed": "建置失敗",
     "appOpening": "正在開啟應用程式…",
     "appNotPublishedYet": "此應用程式尚未開放。等它發布後再回來看看。",
-    "appTheme": "佈景主題",
     "appAssistant": "應用程式內聊天",
     "appAssistantHint": "在您已發布的應用程式中，為使用它的人提供的 AI 聊天。",
     "appAssistantEnable": "啟用聊天",
@@ -3047,7 +3050,6 @@
     "appCustomDomain": "自訂網域",
     "appCustomDomainHint": "在您自己的網域上提供此應用程式，例如 app.example.com。預設位址仍可使用。",
     "appLiveAt": "線上位址",
-    "appliesInstantly": "即時生效",
     "appViewingAs": "目前身分",
     "appVersionsEmptyHint": "發布此應用程式以建立它的第一個版本。",
     "appVersionsHint": "此應用程式發布過的每個版本，隨時可以還原。",
@@ -3713,7 +3715,7 @@
     "interfacePrintPage": "列印此頁",
     "linkValueDelimiter": "分隔符號",
     "jumpToSelected": "跳到所選項目",
-    "largeNumberAbbreviation": "大數字縮寫",
+    "largeNumberAbbreviation": "縮寫",
     "licenseLoadFailed": "無法載入此授權。請檢查連線後再試一次。",
     "inviteAs": "他們將以此身分加入",
     "invoiceUpdate": "帳單異動",
@@ -3844,7 +3846,7 @@
     "newInterface": "新增 Interface",
     "newPage": "新增頁面",
     "nLevels": "{n} 層",
-    "nameYourInterface": "為你的應用程式命名",
+    "nameYourInterface": "為你的應用程式取個名稱並設定外觀",
     "nMore": "+{count} 項",
     "notifyMeOnlyForMentions": "只在被 {'@'} 提及時通知我",
     "notifyMeAboutAllComments": "所有留言都通知我",
@@ -3914,26 +3916,19 @@
     "onboarding": {
       "placeholder": "例如：一個 CRM，用來追蹤我們公司的潛在客戶、案子與聯絡人",
       "creating": "正在建立…",
-      "buildingTitle": "正在建置您的專案…",
-      "readySubtitle": "資料表、檢視，以及一個可用的應用程式。",
       "readyOpen": "開啟您的專案",
       "readyOpenApp": "開啟你的應用程式",
       "buildFailed": "無法完成您的專案建置。",
       "openBaseToChat": "開啟您的專案以繼續聊天",
       "placeholderWebsite": "例如：我家麵包店的到達頁，附菜單與訂購表單",
-      "readySubtitleWebsite": "頁面、內容，以及一個可以分享的網站。",
       "readyOpenWebsite": "開啟你的網站",
       "placeholderTable": "例如：三個倉庫的庫存，含供應商與補貨水位",
-      "readySubtitleTable": "資料表、欄位與檢視，隨時可用。",
       "readyOpenTable": "開啟你的資料",
       "placeholderForm": "例如：我的工作坊報名表，收集姓名、電子郵件、場次與飲食需求",
-      "readySubtitleForm": "一份可以分享的表單，以及一張存放回覆的資料表。",
       "readyOpenForm": "開啟你的表單",
       "placeholderInterfaces": "例如：一條招募流程，附上職缺儀表板與每位候選人的頁面",
-      "readySubtitleInterfaces": "資料表、檢視與介面，隨時可用。",
-      "readyOpenInterfaces": "開啟你的介面",
+      "readyOpenInterfaces": "開啟你的儀表板",
       "placeholderWorkflow": "例如：案子停滯 14 天後，在 Slack 上提醒負責人",
-      "readySubtitleWorkflow": "一個已上線的自動化，以及它運作所依據的資料表。",
       "readyOpenWorkflow": "開啟你的工作流程",
       "homeHeadline": "今天你想",
       "homeHeadlineAccent": "做些什麼？",
@@ -3951,8 +3946,7 @@
       "starterEvents": "活動規劃",
       "starterEventsPrompt": "建立一個活動規劃資料庫，包含活動、參加者、場地與日曆檢視。",
       "starterEventsDesc": "活動、參加者與場地，搭配日曆檢視",
-      "readyTitle": "你的{name}已就緒",
-      "skip": "直接前往您的專案",
+      "readyTitle": "{name} 已就緒。",
       "subtitleWebsite": "描述你的網站，我們來建立頁面與背後的內容。",
       "subtitleTable": "描述你的資料，我們來建立資料表、欄位與檢視。",
       "subtitleForm": "描述你的表單，我們來建立欄位與其背後的資料表。",
@@ -3991,28 +3985,13 @@
       "tabDatabase": "資料庫",
       "tabWebsite": "網站",
       "tabWorkflow": "工作流程",
-      "stepTemplate": "從 {name} 範本開始",
-      "stepTailor": "依你的需求進行調整",
-      "stepSchema": "設計資料模型",
-      "stepTables": "建立表格",
-      "stepFields": "新增欄位",
-      "stepViews": "設定檢視",
-      "stepInterfaces": "配置介面",
-      "stepApp": "組裝應用程式",
-      "countTables": "{count} 張表格 | {count} 張表格",
-      "countFields": "{count} 個欄位 | {count} 個欄位",
-      "countViews": "{count} 個檢視 | {count} 個檢視",
       "groupBuildSuite": "建置套件",
       "groupAgents": "智慧代理",
-      "stepRecords": "新增範例記錄",
       "countRecords": "{count} 筆記錄 | {count} 筆記錄",
       "titleAgent": "你的代理應該做什麼？",
       "subtitleAgent": "描述工作內容，我們會為你設定代理、它的觸發條件以及它處理的資料表。",
       "placeholderAgent": "例如：一個篩選進站潛在客戶並預約首次會議的代理",
-      "readySubtitleAgent": "它的指示、存取權限和初始提示都已設定好。開啟來試試看。",
       "readyOpenAgent": "開啟你的代理",
-      "stepAgent": "設定代理",
-      "stepPlanAgent": "規劃代理",
       "starterAgentDigest": "每週交易摘要",
       "starterAgentDigestDesc": "每週一彙總一週情況",
       "starterAgentDigestPrompt": "每週一彙總上週的新交易，並標記出沒有進展的交易",
@@ -4072,7 +4051,7 @@
     "people": "成員",
     "planAndUsage": "方案與用量",
     "pickDateFormat": "選擇一種格式。範例使用今天的日期",
-    "progressBarShape": "進度列形狀",
+    "progressBarShape": "形狀",
     "progressShapeBar": "長條",
     "progressShapeCircle": "圓形",
     "planChange": "方案變更",
@@ -4685,7 +4664,9 @@
         "cancelled": "已停止",
         "stoppedAppSuspended": "已停止 — 應用程式已暫停",
         "stoppedWorkspaceSuspended": "已停止 — 工作區已暫停",
-        "skipped": "已略過"
+        "skipped": "已略過",
+        "notRun": "未執行",
+        "notRunRecords": "未執行（{count} 筆記錄）"
       },
       "reason": "原因",
       "stepResult": {
@@ -4747,7 +4728,24 @@
         "loopExit": "完成時",
         "loopBodyHint": "每一項執行一次",
         "loopExitHint": "在所有項目完成後執行一次",
-        "itemOf": "第 {current} 項，共 {total} 項"
+        "itemOf": "第 {current} 項，共 {total} 項",
+        "workflowCompleted": {
+          "completed": "當 {workflow} 成功時",
+          "error": "當 {workflow} 失敗時",
+          "cancelled": "當 {workflow} 被取消時",
+          "several": "當 {workflow} 結束時"
+        },
+        "replyWith": "回覆 {status}",
+        "waitsForReply": "最多等待 {seconds} 秒以取得回覆",
+        "repeatTimes": "重複 {count} 次 | 重複 {count} 次",
+        "repeatFrom": "重複 {source} 次",
+        "loopBodyCount": "每一次",
+        "loopBodyCountHint": "迴圈每跑一輪就執行一次",
+        "loopExitCountHint": "在最後一輪之後執行一次",
+        "routerBranches": "{n} 個分支 | {n} 個分支",
+        "routerBranchWhen": "當 {condition} 時執行，除非較早的分支已相符",
+        "routerBranchWhenConditions": "當其條件滿足時執行，除非較早的分支已相符",
+        "routerOtherwiseWhen": "當沒有分支相符時執行"
       },
       "stepStatus": {
         "testedSuccessfully": "測試成功",
@@ -4902,7 +4900,51 @@
         "noRating": "無評分",
         "stars": "{count} 顆星 | {count} 顆星"
       },
-      "respondNeedsWaitingWebhook": "僅當觸發器為「當被另一個工作流程呼叫時」，或開啟「等待回應」的「當收到 Webhook 時」才會回覆。"
+      "respondNeedsWaitingWebhook": "僅當觸發器為「當被另一個工作流程呼叫時」，或開啟「等待回應」的「當收到 Webhook 時」才會回覆。",
+      "skipReason": {
+        "selfTriggered": "由此工作流程本身的變更觸發，因此沒有再次執行。",
+        "chainDepthExceeded": "已達到 {limit} 的連鎖上限：互相觸發的工作流程與代理會在 {limit} 個步驟後停止。"
+      },
+      "runByUser": "執行者：{user}",
+      "workflowCompleted": {
+        "workflow": "工作流程",
+        "selectWorkflow": "選擇一個工作流程",
+        "turnedOff": "已關閉",
+        "whenItsRun": "當它執行時",
+        "succeeds": "成功",
+        "fails": "失敗",
+        "cancelled": "被取消",
+        "inputsHint": "從 {workflow} 的步驟中選擇要在此工作流程中使用的值。迴圈內的步驟不會列出：它們每個項目都有各自的結果。",
+        "noTestedSteps": "請測試 {workflow} 的步驟，以便在此選擇它們的值。",
+        "inputPlaceholder": "從另一個工作流程中選擇一個值",
+        "stepMissing": "{workflow} 中已不存在名為「{step}」的步驟，因此此輸入將為空。請重新選擇值。",
+        "stepInLoop": "「{step}」在 {workflow} 的迴圈內執行，因此沒有單一的值可傳遞。請選擇迴圈之外的步驟。",
+        "issuesOnCard": "有輸入讀取了不存在的步驟",
+        "inLoopOnCard": "有輸入讀取了迴圈內的步驟",
+        "watchedMissing": "它監看的工作流程已不在此資料庫中。請另選一個。",
+        "watchedMissingOnCard": "它監看的工作流程已消失",
+        "duplicateName": "另一個輸入已使用此名稱",
+        "nameRequired": "請為此輸入命名",
+        "publishInLoop": "讀取 {steps}，但在此版本中它在迴圈內執行，因此該輸入將為空。",
+        "publishTitle": "此工作流程之後還會執行其他工作流程",
+        "publishNote": "下方的工作流程會在此工作流程結束時啟動。發布會改變它接收的內容。 | 下方的工作流程會在此工作流程結束時啟動。發布會改變它們接收的內容。",
+        "publishBreaks": "讀取 {steps}，但此版本中沒有該步驟，因此該輸入將為空。"
+      },
+      "router": {
+        "branches": "分支",
+        "firstMatchHint": "分支會由上而下檢查。第一個條件相符的分支會執行。",
+        "untitledBranch": "分支 {n}",
+        "branchName": "分支名稱",
+        "branchActions": "分支操作",
+        "addBranch": "新增分支",
+        "moveUp": "上移",
+        "moveDown": "下移",
+        "deleteBranch": "刪除分支",
+        "deleteBranchTitle": "刪除 {title}？",
+        "deleteBranchBody": "此分支中的 {n} 個步驟也會一併刪除。 | 此分支中的 {n} 個步驟也會一併刪除。",
+        "otherwise": "否則",
+        "otherwiseHint": "當沒有分支相符時執行。留空即在此停止。"
+      }
     },
     "xAxis": "X 軸",
     "yAxisLeft": "Y 軸（左）",
@@ -5231,6 +5273,10 @@
           "headline": "你希望下一個代理做什麼？",
           "subtitle": "描述一個新的代理，或要求修改既有的代理。",
           "placeholder": "例如：一個支援代理，依訂單編號查詢訂單並說明其狀態"
+        },
+        "apps": {
+          "headline": "你想建置什麼？",
+          "subtitle": "描述你的應用程式。NocoAI 會根據此專案的資料來建置。"
         }
       },
       "addFile": "新增檔案",
@@ -5264,7 +5310,33 @@
       "noChats": "尚無對話",
       "noChatsMatch": "沒有符合搜尋條件的對話",
       "agentsPickToChat": "在左側選擇一個智慧代理開始聊天。",
-      "noWorkflowsOrScripts": "尚無工作流程或指令碼。"
+      "noWorkflowsOrScripts": "尚無工作流程或指令碼。",
+      "appExamples": {
+        "portal": "每位客戶只看得到自己訂單的客戶入口網站",
+        "dashboard": "依階段呈現本月交易的銷售儀表板",
+        "intake": "請求表單，以及供團隊分流來件的看板",
+        "tracker": "標示庫存不足商品的庫存追蹤器",
+        "approvals": "附審核者與留言的支出核准流程"
+      },
+      "appIdeasTitle": "從一個想法開始",
+      "appIdeas": {
+        "portal": {
+          "title": "客戶入口網站",
+          "desc": "客戶只看得到自己的記錄"
+        },
+        "dashboard": {
+          "title": "銷售儀表板",
+          "desc": "一眼看清交易與關鍵數字"
+        },
+        "intake": {
+          "title": "請求看板",
+          "desc": "收集請求並分流"
+        },
+        "tracker": {
+          "title": "庫存追蹤器",
+          "desc": "庫存水位，標示低庫存商品"
+        }
+      }
     },
     "showMoreConnections": "再顯示 {count} 個連線",
     "chooseSignInProvider": "選擇一個服務供應商以繼續",
@@ -5473,7 +5545,8 @@
       "mobileHandoffUnverifiedReturn": "此裝置上的任何應用程式都可以註冊 nocodb:// 連結。只有當你親自在 {product} 應用程式中發起這次登入時才核准。",
       "continuingWithGoogle": "正在透過 Google 繼續…",
       "continuingWithApple": "正在透過 Apple 繼續…",
-      "useAnotherMethod": "使用其他方式"
+      "useAnotherMethod": "使用其他方式",
+      "signingOut": "正在登出…"
     },
     "useAVault": "使用保險庫",
     "useAPlainValue": "直接輸入值",
@@ -5661,17 +5734,42 @@
       "unpublishedChanges": "未發佈的變更",
       "recordCount": "{count} 筆記錄 | {count} 筆記錄",
       "appName": "應用程式名稱",
-      "movedTitle": "應用程式現在在這裡",
-      "movedBody": "AI 應用程式與傳統應用程式（原為 Interfaces）現在共用同一個位置。你既有的介面也一起搬過來了。",
-      "movedBodyClassicOnly": "Interfaces 現在稱為傳統應用程式，位於 Apps 底下。你既有的介面也一起搬過來了。",
-      "openApps": "開啟 Apps",
+      "movedTitle": "介面現已改為 Classic Apps",
+      "movedBody": "你現有的介面在這裡，位於 Classic Apps 下。在 Apps 中，NocoAI 會依提示詞建立應用程式。",
+      "movedBodyClassicOnly": "你現有的介面在這裡，位於 Classic Apps 下。",
+      "openApps": "開啟 Classic Apps",
       "wizardConnectSubtitle": "選擇這個應用程式要讀取與寫入的資料表。",
       "dismiss": "略過",
-      "viewAllApps": "檢視全部 {count} 個應用程式 | 檢視全部 {count} 個應用程式",
       "noAppsYet": "還沒有應用程式",
       "noAppsYetSubtitle": "在你的某個專案上建立應用程式，供團隊、客戶或合作夥伴使用。",
-      "noAppsShared": "還沒有人與你分享應用程式",
-      "noAppsSharedSubtitle": "你獲得存取權的應用程式會顯示在這裡。"
+      "classicHomeEmptyTitle": "在 {base} 中建立你的第一個經典應用程式",
+      "classicHomeEmptySubtitle": "把現有檢視變成團隊可用的追蹤器、受理表單或儀表板。",
+      "classicHomeAiTitle": "你的團隊需要什麼？",
+      "classicHomeAiSubtitle": "描述一個追蹤器、表單或儀表板。NocoAI 會依 {base} 的檢視排布頁面，每個頁面你都可以編輯。",
+      "classicExamples": {
+        "deals": "依階段呈現進行中交易的儀表板，並附有記錄新交易的表單",
+        "requests": "附受理表單與依狀態分組看板的請求追蹤器",
+        "expenses": "逐筆審閱並核准支出的頁面",
+        "tasks": "本週任務與各自負責人的概覽",
+        "hiring": "給應徵者的申請表單，以及記錄每人所處階段的表格"
+      },
+      "classicHomeOrBuild": "更想自己動手設定？",
+      "layoutNoDateField": "{table} 沒有可選的日期欄位，因此記錄會依建立時間排列。新增日期欄位即可選擇開始與結束日期。",
+      "layoutNoDateFieldAtAll": "{table} 沒有日期欄位，因此此頁面還無法排列記錄。請新增日期欄位，然後在頁面上選擇它。",
+      "layoutNoStackField": "{table} 沒有可用於分組的單選欄位。新增一個即可把記錄分到各欄。",
+      "layoutNeedsTable": "此版面配置會顯示記錄，而此資料庫還沒有表格。請新增表格，或選擇不需要資料的版面配置。",
+      "noTablesHint": "此資料庫還沒有表格。顯示記錄的版面配置需要表格，請先新增表格，或繼續使用不需要資料的版面配置。",
+      "previewByWeek": "依週檢視{page}",
+      "previewFileCount": "{count} 個檔案 | {count} 個檔案",
+      "previewSample": "前 {count} 筆記錄 | 前 {count} 筆記錄",
+      "classicHomeSampleApp": "團隊請求",
+      "sidebarStyle": "側邊欄樣式",
+      "allIcons": "所有圖示",
+      "layoutSubtitle": "選擇第一頁如何呈現你的記錄。之後可以再新增頁面。",
+      "nextStep": "下一步：{step}",
+      "noIconsMatch": "沒有與「{query}」相符的圖示",
+      "pageConnectSubtitle": "選擇此頁面要讀取與寫入的表格。",
+      "pageLayoutSubtitle": "選擇此頁面如何呈現你的記錄。"
     },
     "createANewTeam": "建立新團隊",
     "factoryMachineApt": "系統 (apt)",
@@ -5972,8 +6070,6 @@
     "workflowChangeRunAs": "變更執行身分",
     "workflowServiceAccount": "服務帳戶",
     "wsEmpty": {
-      "title": "開始你的第一個專案",
-      "subtitle": "專案保存你的資料，以及建立在這些資料上的應用程式。",
       "sharedTitle": "還沒有人與你分享任何內容",
       "sharedSubtitle": "你受邀加入的專案與應用程式會顯示在這裡。"
     },
@@ -7249,7 +7345,11 @@
       "localDev": "本機開發",
       "localDevHint": "在你自己的機器上執行此應用程式，對接它在 NocoDB 上的資料、操作和整合。",
       "createDevToken": "建立開發權杖",
-      "devTokenHint": "把它放到儲存庫中的 .env.local 檔案裡（git 會忽略該檔案），然後執行 pnpm install 和 pnpm dev:nocodb。Claude Code 和 Cursor 會透過 .mcp.json 讀取同一個權杖，這樣你的編碼代理就能向 NocoDB 請求操作、連線和團隊。權杖只顯示一次，30 天後到期。"
+      "devTokenHint": "把它放到儲存庫中的 .env.local 檔案裡（git 會忽略該檔案），然後執行 pnpm install 和 pnpm dev:nocodb。Claude Code 和 Cursor 會透過 .mcp.json 讀取同一個權杖，這樣你的編碼代理就能向 NocoDB 請求操作、連線和團隊。權杖只顯示一次，30 天後到期。",
+      "topbarSynced": "已與 {repo} 同步",
+      "topbarPending": "{repo} 有待套用的提交",
+      "startConnect": "連接 GitHub 儲存庫",
+      "startHint": "更想用自己的編輯器？"
     },
     "richTextEditorMode": "編輯器模式",
     "saveMine": "儲存我的版本",
@@ -7401,6 +7501,251 @@
       "noStartDate": "無開始日期",
       "noEndDate": "無結束日期",
       "noDates": "無日期"
+    },
+    "fieldEditor": {
+      "saveField": "儲存欄位",
+      "savingField": "正在儲存欄位",
+      "emptyValuesAllowed": "允許空值",
+      "selectAField": "選擇欄位",
+      "selectAFormat": "選擇格式",
+      "locale": "地區設定",
+      "currency": "貨幣",
+      "notifyWhenAdded": "新增使用者時通知",
+      "notifyWhenAddedHelper": "寄送電子郵件給具有該資料庫存取權的使用者",
+      "editor": "編輯器",
+      "plainTextHelper": "不含格式的多行文字",
+      "richTextHelper": "粗體、清單、連結與標題，以 Markdown 儲存",
+      "generateWithAi": "用 AI 生成",
+      "aiNeedsPlainText": "將編輯器切換為純文字即可使用 AI 生成",
+      "noIcon": "無圖示",
+      "buttonStyleSolid": "實心",
+      "buttonStyleLight": "淺色",
+      "buttonStyleText": "文字",
+      "rollupField": "匯總欄位",
+      "lookupField": "查閱欄位",
+      "filterRecords": "篩選記錄",
+      "limitRecords": "限制記錄",
+      "evaluateRecursivelyHelper": "適用於自我參照的一對多連結",
+      "selectAFunction": "選擇函式",
+      "manyToMany": "多對多",
+      "oneToMany": "一對多",
+      "manyToOne": "多對一",
+      "oneToOne": "一對一",
+      "hasMany": "有很多",
+      "linkedTable": "關聯表格",
+      "selectATable": "選擇表格",
+      "selectAView": "選擇檢視",
+      "limitChoicesToView": "將選項限制在某個檢視",
+      "limitChoicesByFilter": "用篩選條件限制選項",
+      "fieldTypeLocked": "{type} 欄位建立後無法變更類型。請改為新增欄位。",
+      "kanbanFieldTypeLocked": "此欄位用於看板檢視分組，無法在此變更。",
+      "logicalOpSetOnSecondRule": "在第二條規則上設定 and/or，會套用到所有規則。",
+      "completeRuleFirst": "請先完成目前的規則。",
+      "linkSetupLocked": "連結建立後無法變更。請改為新增連結欄位。",
+      "updateField": "更新欄位",
+      "updatingField": "正在更新欄位",
+      "timeZone": "時區",
+      "viewersLocalTime": "每位檢視者的當地時間",
+      "smartTextHelper": "支援圖片與表格的區塊編輯器，可搜尋、可篩選",
+      "smartText": "智慧文字",
+      "trackedFields": "追蹤的欄位",
+      "trackedFieldsHelper": "留空即追蹤每個可編輯欄位",
+      "sortRecords": "排序記錄",
+      "useDifferentDisplayField": "使用其他顯示欄位",
+      "urlFormula": "URL 公式",
+      "systemFieldTypeLocked": "系統欄位無法變更類型。",
+      "systemFieldLocked": "系統欄位無法變更。",
+      "validEmailHelp": "類似 name{'@'}example.com 的位址：只有一個 {'@'} ，後面是帶點的網域。每次新增或編輯值時都會檢查；已儲存的值不會重新檢查。",
+      "validUrlHelp": "類似 example.com 或 https://example.com 的網址。支援 http、https、ftp、file、tel 與 mailto 連結。每次新增或編輯值時都會檢查；已儲存的值不會重新檢查。",
+      "validPhoneHelp": "任何國家或地區的行動電話號碼。空格、連字號、句點與括號會被忽略。每次新增或編輯值時都會檢查；已儲存的值不會重新檢查。"
+    },
+    "appNoAiTitle": "應用程式由 NocoAI 建置",
+    "appNoAiBody": "這裡尚未設定 NocoAI，因此還無法建置此應用程式。你仍可以用現有檢視建立經典應用程式。",
+    "appNoAiPlanBody": "目前方案不含 NocoAI 聊天。升級後即可建置此應用程式，或用現有檢視建立經典應用程式。",
+    "appNoAiClassic": "建立經典應用程式",
+    "allAppSettings": "所有應用程式設定",
+    "editAppUrl": "編輯應用程式 URL",
+    "buildStepsLookedAt": "已在桌面與手機上檢視 {count} 個畫面 | 已在桌面與手機上檢視 {count} 個畫面",
+    "appFirstLook": "這是建置器自我檢查後的初步樣貌。建置完成後會開啟即時預覽。",
+    "appFirstBuildHint": "首次建置通常需要 10 到 15 分鐘。",
+    "railClassicApps": "經典應用程式",
+    "holidayDecorations": "節慶裝飾",
+    "hideHolidayDecorations": "隱藏節慶裝飾",
+    "showHolidayDecorations": "顯示節慶裝飾",
+    "firstRun": {
+      "start": "開始吧",
+      "askAi": "你在用哪種 AI？",
+      "noAi": "還沒有",
+      "askRole": "明白了。你是做什麼工作的？",
+      "askRoleNoAi": "沒問題。你是做什麼工作的？",
+      "askGoal": "我們先做什麼？",
+      "listening": "我在聽。",
+      "confirmGoal": "要我來建立嗎？",
+      "building": "這就來。",
+      "goHome": "返回首頁",
+      "copyFailed": "沒有成功。",
+      "copyFailedHint": "我們無法設定 {name}。請重試，或從空白開始並加入你自己的資料表。",
+      "ready": "你的專案已就緒。",
+      "speak": "說話",
+      "build": "建立我的專案",
+      "orStartWith": "或從以下範本開始",
+      "goalPlaceholder": "說出來，或在這裡輸入",
+      "goalPlaceholderNoMic": "在這裡輸入",
+      "connect": "連線 {name}",
+      "roles": {
+        "sales": "銷售",
+        "marketing": "行銷",
+        "ops": "營運",
+        "eng": "工程",
+        "exec": "管理層",
+        "support": "客戶支援",
+        "finance": "財務",
+        "people": "人力資源",
+        "other": "其他"
+      },
+      "starters": {
+        "crm": {
+          "name": "CRM",
+          "goal": "追蹤每筆交易，從首次通話到簽約"
+        },
+        "orders": {
+          "name": "訂單與發票",
+          "goal": "追蹤每筆訂單直到交付與付款"
+        },
+        "competitors": {
+          "name": "競品追蹤",
+          "goal": "依價格與功能比較競爭對手"
+        },
+        "content": {
+          "name": "內容日曆",
+          "goal": "規劃我們發布什麼、在哪裡、什麼時候"
+        },
+        "events": {
+          "name": "活動計畫",
+          "goal": "準時且在預算內辦好一場活動"
+        },
+        "inventory": {
+          "name": "庫存",
+          "goal": "了解庫存狀況與需要補貨的商品"
+        },
+        "assets": {
+          "name": "資產登記",
+          "goal": "了解誰在使用哪些設備"
+        },
+        "bugs": {
+          "name": "缺陷追蹤",
+          "goal": "記錄缺陷，查看誰在修復什麼"
+        },
+        "feedback": {
+          "name": "客戶回饋",
+          "goal": "收集回饋，找出最常出現的問題"
+        },
+        "projects": {
+          "name": "專案追蹤",
+          "goal": "查看每個專案、負責人與截止日期"
+        },
+        "goals": {
+          "name": "公司目標",
+          "goal": "設定目標並每週檢查進度"
+        },
+        "resources": {
+          "name": "資源計畫",
+          "goal": "查看誰有空、誰超出負荷"
+        },
+        "expenses": {
+          "name": "支出",
+          "goal": "追蹤我們的支出以及核准人"
+        },
+        "compliance": {
+          "name": "法遵",
+          "goal": "把所有稽核與截止日期集中在一處"
+        },
+        "hiring": {
+          "name": "招募",
+          "goal": "推進候選人從投遞到報到"
+        },
+        "newhires": {
+          "name": "新進人員檢查清單",
+          "goal": "幫助新同事在第一個月順利適應"
+        },
+        "directory": {
+          "name": "員工通訊錄",
+          "goal": "查找任何人的團隊、職位與聯絡方式"
+        }
+      },
+      "cards": {
+        "month": "1月",
+        "sales": {
+          "status": "提案已送出",
+          "event": "與 Acme 的展示",
+          "metric": "進行中的交易",
+          "value": "$48,200",
+          "chart": "銷售漏斗"
+        },
+        "marketing": {
+          "record": "春季發布",
+          "status": "審核中",
+          "event": "發送電子報",
+          "metric": "新註冊用戶",
+          "value": "1,284",
+          "chart": "行銷活動"
+        },
+        "ops": {
+          "record": "檯燈，黑色",
+          "status": "庫存不足",
+          "event": "貨品到達",
+          "metric": "現有庫存",
+          "value": "3,410",
+          "chart": "庫存"
+        },
+        "eng": {
+          "record": "Safari 上登入失敗",
+          "status": "進行中",
+          "event": "2.4 版本發布",
+          "metric": "未解決缺陷",
+          "value": "17",
+          "chart": "缺陷"
+        },
+        "exec": {
+          "record": "開設柏林辦公室",
+          "status": "按計畫進行",
+          "event": "董事會會議",
+          "metric": "營收",
+          "value": "120萬美元",
+          "chart": "目標"
+        },
+        "support": {
+          "record": "無法重設密碼",
+          "status": "等待我們處理",
+          "event": "與 Priya 通話",
+          "metric": "未處理工單",
+          "value": "23",
+          "chart": "工單"
+        },
+        "finance": {
+          "record": "飛往里斯本的機票",
+          "status": "已核准",
+          "event": "發放薪資",
+          "metric": "本月支出",
+          "value": "$9,640",
+          "chart": "支出"
+        },
+        "people": {
+          "status": "面試",
+          "event": "Tom 的第一天",
+          "metric": "空缺職位",
+          "value": "6",
+          "chart": "招募"
+        },
+        "other": {
+          "record": "廚房改造",
+          "status": "按計畫進行",
+          "event": "現場走訪",
+          "metric": "剩餘任務",
+          "value": "12",
+          "chart": "專案"
+        }
+      }
     }
   },
   "activity": {
@@ -7509,7 +7854,7 @@
       "projInfo": "複製專案資訊"
     },
     "sort": "種類",
-    "addSort": "新增排序選項",
+    "addSort": "新增排序",
     "filter": "篩選",
     "filters": "濾波器",
     "addFilter": "添加過濾器",
@@ -8286,9 +8631,57 @@
       "hideThinking": "隱藏思考",
       "approveAllTools": "全部批准",
       "denyAllTools": "全部拒絕",
-      "pendingApprovalCount": "{count} 行動需要批准 | {count} 行動需要批准"
+      "pendingApprovalCount": "{count} 行動需要批准 | {count} 行動需要批准",
+      "allowTool": "允許",
+      "approval": {
+        "approveAll": "全部核准（{count}）",
+        "goesLive": "開始生效",
+        "agentLive": "從現在起適用於每次聊天與每次執行",
+        "agentNew": "建立後會自行執行",
+        "gone": "已永久刪除。無法從回收筒還原。",
+        "access": "存取權限",
+        "codingMode": "在自己的機器上操作 GitHub 儲存庫並提出拉取請求",
+        "counts": {
+          "records": "記錄 | 記錄",
+          "views": "檢視 | 檢視",
+          "fields": "欄位 | 欄位",
+          "widgets": "小工具 | 小工具",
+          "pages": "頁面 | 頁面"
+        },
+        "accessKey": {
+          "write_records": "變更記錄",
+          "documents": "讀取文件",
+          "web": "搜尋網路"
+        },
+        "delivery": {
+          "email": "把找到的內容以電子郵件寄給你",
+          "slack": "把找到的內容發布到 Slack {channel}"
+        },
+        "action": {
+          "deleteTable": "刪除表格",
+          "deleteField": "刪除欄位",
+          "deleteView": "刪除檢視",
+          "deleteRecords": "刪除記錄 | 刪除 {count} 筆記錄",
+          "deleteDashboard": "刪除儀表板",
+          "deleteWidget": "刪除小工具",
+          "deleteDocument": "刪除文件",
+          "deleteInterface": "刪除介面",
+          "deleteInterfacePage": "刪除頁面",
+          "publishWorkflow": "發布",
+          "editAgent": "套用變更",
+          "buildAgent": "建立代理"
+        },
+        "heading": {
+          "deleteField": "刪除欄位",
+          "deleteDashboard": "刪除儀表板",
+          "deleteDocument": "刪除文件",
+          "deleteInterface": "刪除介面",
+          "deleteInterfacePage": "刪除介面頁面",
+          "buildAgent": "建立 {title}"
+        }
+      }
     },
-    "autoNumberFieldInfo": "自動為每筆記錄產生唯一的遞增編號。數值為唯讀，無法編輯。",
+    "autoNumberFieldInfo": "依序為新記錄編號。唯讀。",
     "selectAttachmentFieldDescription": "您想將這些檔案上傳到哪個欄位？",
     "noMatchingComments": "沒有符合目前篩選條件的評論",
     "documentUpdated": "本文件已更新。重新載入以查看最新變更。",
@@ -8429,7 +8822,7 @@
     "noRecordsLinked": "沒有連結的紀錄",
     "noLinkedRecords": "沒有連結記錄",
     "recordsLinked": "紀錄已連結",
-    "acceptOnlyValid": "僅接受有效的 {type}",
+    "acceptOnlyValid": "僅限有效的 {type}",
     "apiTokenCreate": "創建個人 API 權杖以便在自動化或外部應用中使用。",
     "selectFieldToSort": "選擇欄位來排序",
     "selectFieldToGroup": "選擇欄位以分組",
@@ -8518,7 +8911,7 @@
       "convertLinkV1Description": "您的資料不會受到影響。升級後，欄位會繼續顯示連結的記錄。",
       "convertLinkV2Warning": "此變更無法撤銷。 {learnMore}",
       "convertLinkV2Success": "連結欄位升級成功",
-      "upgradeLinkFieldAvailable": "此連結欄位有更新的版本。",
+      "upgradeLinkFieldAvailable": "有更新的版本可用。",
       "noTemplates": "尚未有模板",
       "noTemplatesDesc": "建立範本以快速新增預先填入值的記錄",
       "uploadingFiles": "上傳 {count} 檔案...| 上傳 {count} 檔案...",
@@ -8831,10 +9224,9 @@
       "interfacePageNotShareableShort": "只有表格頁面和儀表板頁面可以公開共用",
       "interfaceHeroTitle": "視覺化您的資料並據此採取行動",
       "interfaceHeroSubtitle": "建構易於使用的介面，讓複雜的工作流程也變得簡單。為團隊中的每個人。",
-      "interfaceNameSubtitle": "應用程式是用來分享的，請選一個團隊方便引用的名稱。",
+      "interfaceNameSubtitle": "你的團隊會在應用程式側邊欄和分享連結中看到它。之後可以修改。",
       "interfaceLayoutSubtitle": "版面配置是一種輕鬆上手的方式，可為您的設計和工作流程提供指引。版面配置只在工作流程開始時選擇一次。",
       "interfaceConnectTableSubtitle": "選擇此應用程式將讀取及寫入的資料表。",
-      "interfaceIdentityPreviewHint": "隨著您的輸入和選擇即時更新",
       "interfaceConnectMoreTablesLater": "之後你可以為這個應用程式連接更多資料表。",
       "interfaceCreateDiscard": "關閉將捨棄你正在設定的應用程式。",
       "interfaceChangeSourceWarning": "此頁面上的篩選器、排序、欄位選擇以及其他與欄位繫結的設定參照的是目前的表格，將會被清除。",
@@ -9806,7 +10198,18 @@
     "skillPreviewUnavailable": "無法載入此技能的 SKILL.md 。",
     "skillWebsiteInstallSoon": "此技能發布在自己的網站上。從網站安裝的功能即將推出； GitHub 上的技能現在就能安裝。",
     "invalidColumnSourceRemoved": "此欄位所依賴的欄位已被移除或變更。請編輯此欄位以修正，或將其刪除。",
-    "workspaceSkillsEmpty": "此工作區尚未安裝任何技能。"
+    "workspaceSkillsEmpty": "此工作區尚未安裝任何技能。",
+    "acceptOnlyValidEmail": "僅限有效的電子郵件地址",
+    "acceptOnlyValidURL": "僅限有效的 URL",
+    "acceptOnlyValidPhoneNumber": "僅限有效的電話號碼",
+    "agentFiles": {
+      "typeNotAllowed": "{names}：請附加 PDF、Word、Excel、CSV、文字或圖片檔案。",
+      "tooLarge": "{names}：每個檔案最大 {size} MB。",
+      "tooMany": "一個代理最多可擁有 {max} 個檔案。"
+    },
+    "appGithubInstallUnavailable": "此伺服器未設定 {provider} 同步。它需要安裝 {provider} App ，而這裡沒有設定任何安裝。",
+    "agentCodeSubtitle": "此代理在何處工作，以及它如何將成果交還給你。",
+    "agentMachinesSubtitle": "每次執行都在一台機器的全新副本上開始，因此多次執行互不干擾。新的執行會使用預設機器。"
   },
   "trash": {
     "restore": "還原",

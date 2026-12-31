@@ -29,7 +29,12 @@ const dropZoneRef = ref<HTMLDivElement>()
 const canvasSelectCell = inject(CanvasSelectCellInj, null)
 const sortableRef = ref<HTMLDivElement>()
 
-const { dragging } = useSortable(sortableRef, visibleItems, updateModelValue, readOnly)
+const { dragging } = useSortable(sortableRef, visibleItems, updateModelValue, readOnly, (from, to) => {
+  // The ticks belong to the files, not to their places
+  const ticks = visibleItems.value.map((_, i) => !!selectedVisibleItems.value[i])
+  ticks.splice(to, 0, ...ticks.splice(from, 1))
+  selectedVisibleItems.value = ticks
+})
 const onDropAction = function (...args: any[]) {
   const draggingBool = unref(dragging)
   if (!draggingBool) {
@@ -95,18 +100,22 @@ const isNewAttachmentModalOpen = ref(false)
     width="80%"
   >
     <div class="flex justify-between pb-6 gap-4 items-center">
-      <div class="font-semibold text-xl">{{ column?.title }}</div>
+      <NcTooltip show-on-truncate-only class="min-w-0 truncate text-subHeading2 text-nc-content-gray-emphasis">
+        <template #title>{{ column?.title }}</template>
+        {{ column?.title }}
+      </NcTooltip>
 
-      <div class="flex items-center gap-2">
+      <div class="flex-none flex items-center gap-2">
         <NcButton
           :disabled="!selectedVisibleItems.some((v) => !!v)"
           type="secondary"
           size="small"
+          :aria-label="$t('activity.bulkDownload')"
           @click="bulkDownloadAttachments"
         >
           <div class="flex gap-2 items-center">
             <GeneralIcon icon="download" />
-            {{ $t('activity.bulkDownload') }}
+            <span class="xs:hidden">{{ $t('activity.bulkDownload') }}</span>
           </div>
         </NcButton>
 
@@ -132,10 +141,8 @@ const isNewAttachmentModalOpen = ref(false)
     <div ref="dropZoneRef" tabindex="0" class="relative min-h-[96px]">
       <div
         v-if="isSharedForm || (!readOnly && !dragging && isOverDropZone)"
-        class="text-white absolute inset-0 flex flex-col items-center justify-center border-dashed border-2 border-nc-border-gray-medium rounded-lg pt-2"
-        :class="{
-          'border-nc-border-brand': !visibleItems.length,
-        }"
+        class="text-white absolute inset-0 flex flex-col items-center justify-center border-dashed border-2 rounded-lg pt-2"
+        :class="visibleItems.length ? 'border-nc-border-gray-medium' : 'border-nc-border-brand'"
       >
         <component :is="iconMap.upload" class="w-8 h-8 text-nc-content-brand" />
         <div class="p-4">
@@ -163,17 +170,17 @@ const isNewAttachmentModalOpen = ref(false)
             @clicked="onClick(item)"
           />
           <div v-if="isLoading" class="flex flex-col gap-1">
-            <a-card class="nc-attachment-item group">
+            <NcCard class="nc-attachment-item group">
               <div class="nc-attachment h-full w-full flex items-center justify-center">
-                <a-skeleton-image class />
+                <NcSkeletonImage class />
               </div>
-            </a-card>
+            </NcCard>
           </div>
         </div>
       </template>
       <template v-else>
         <div
-          class="h-[30vh] min-h-[96px] border-dashed border-2 border-nc-border-medium rounded-lg justify-center cursor-pointer flex items-center flex-col"
+          class="h-[30vh] min-h-[96px] border-dashed border-2 border-nc-border-gray-medium rounded-lg justify-center cursor-pointer flex items-center flex-col"
           @click="onFileDialogOpen"
         >
           <template v-if="!(isSharedForm || (!readOnly && !dragging && isOverDropZone))">
@@ -182,7 +189,7 @@ const isNewAttachmentModalOpen = ref(false)
               {{ $t('labels.clickTo') }}
 
               <span class="font-semibold text-nc-content-brand"> {{ $t('labels.browseFiles') }} </span>
-              {{ $t('general.or') }}
+              {{ $t('general.or').toLowerCase() }}
               <span class="font-semibold"> {{ $t('labels.dragFilesHere') }} </span>
 
               {{ $t('labels.toUpload') }}
@@ -197,7 +204,7 @@ const isNewAttachmentModalOpen = ref(false)
 
 <style lang="scss">
 .hide-ui {
-  @apply md:(h-0 w-0 overflow-x-hidden whitespace-nowrap);
+  @apply md:h-0 md:w-0 md:overflow-x-hidden md:whitespace-nowrap;
 
   .group:hover & {
     @apply h-auto w-auto overflow-visible whitespace-normal;

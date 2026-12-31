@@ -102,11 +102,11 @@ const onAddExtension = (ext: any) => {
               <NcButton
                 size="small"
                 type="secondary"
-                class="flex-none !px-7px"
+                class="flex-none !px-[7px]"
                 :disabled="!extensionAccess.create"
                 @click.stop="onAddExtension(ext)"
               >
-                <div class="flex items-center gap-1 -ml-3px text-small">
+                <div class="flex items-center gap-1 -ml-[3px] text-small">
                   <GeneralIcon icon="plus" />
                   {{ $t('general.add') }}
                 </div>

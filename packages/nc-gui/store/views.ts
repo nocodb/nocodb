@@ -20,7 +20,7 @@ import {
 import { acceptHMRUpdate, defineStore } from 'pinia'
 import { useTitle } from '@vueuse/core'
 import type { ViewPageType } from '~/lib/types'
-import { INTERFACE_VIEW_ID_PREFIX } from '~/lib/interfaceData'
+import { INTERFACE_VIEW_ID_PREFIX, isInterfaceSyntheticViewId } from '~/lib/interfaceData'
 import { getFormattedViewTabTitle } from '~/helpers/parsers/parserHelpers'
 import { DlgViewCopyViewConfigFromAnotherView, DlgViewCreate } from '#components'
 import { userLocalStorageInfoManager } from '#imports'
@@ -1108,28 +1108,42 @@ export const useViewsStore = defineStore('viewsStore', () => {
     })
   }
 
+  const activeViewTableName = computed(() => {
+    if (!activeView.value?.base_id) return undefined
+    return tablesStore.baseTables.get(activeView.value.base_id)?.find((t) => t.id === activeView.value.fk_model_id)?.title
+  })
+
+  const activeViewBaseName = computed(() => {
+    if (!activeView.value?.base_id) return undefined
+    return bases.basesList.find((p) => p.id === activeView.value.base_id)?.title
+  })
+
+  let appliedTabTitle: string | undefined
+
   const updateTabTitle = () => {
     if (!activeView.value || !activeView.value.base_id) {
-      if (openedProject.value?.title) {
-        useTitle(openedProject.value?.title)
+      // Only replace a title this store set: a page that set its own (dashboard, workflow, app...) keeps it.
+      if (openedProject.value?.title && document.title === appliedTabTitle) {
+        useTitle(openedProject.value.title)
+        // Read back: the browser collapses whitespace in titles.
+        appliedTabTitle = document.title
       }
       return
     }
 
-    const tableName = tablesStore.baseTables
-      .get(activeView.value.base_id)
-      ?.find((t) => t.id === activeView.value.fk_model_id)?.title
-
-    const baseName = bases.basesList.find((p) => p.id === activeView.value.base_id)?.title
+    // An interface page's synthetic view: the interface store names the tab. Public interface pages have no
+    // interfaceId and keep the view's title.
+    if (isInterfaceSyntheticViewId(activeView.value.id) && route.value.params.interfaceId) return
 
     useTitle(
       getFormattedViewTabTitle({
         viewName: activeView.value.title,
-        tableName: tableName || '',
-        baseName: baseName || '',
+        tableName: activeViewTableName.value || '',
+        baseName: activeViewBaseName.value || '',
         isSharedView: !!sharedView.value?.id,
       }),
     )
+    appliedTabTitle = document.title
   }
 
   const updateViewCoverImageColumnId = ({
@@ -1520,8 +1534,7 @@ export const useViewsStore = defineStore('viewsStore', () => {
   )
 
   watch(activeView, (view) => {
-    if (!view) return
-    if (!view.base_id) return
+    if (!view?.base_id) return
 
     const tableName = tablesStore.baseTables.get(view.base_id)?.find((t) => t.id === view.fk_model_id)?.title
 
@@ -1579,7 +1592,7 @@ export const useViewsStore = defineStore('viewsStore', () => {
   )
 
   watch(
-    () => [activeView.value?.title, activeView.value?.id],
+    () => [activeView.value?.title, activeView.value?.id, activeViewTableName.value, activeViewBaseName.value],
     () => {
       updateTabTitle()
     },

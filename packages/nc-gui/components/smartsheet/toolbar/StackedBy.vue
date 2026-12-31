@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { KanbanType } from 'nocodb-sdk'
 import { isKanbanStackableColumn } from 'nocodb-sdk'
-import type { SelectProps } from 'ant-design-vue'
+import type { NcSelectOptionType } from '~/utils/selectOptions'
 
 provide(IsKanbanInj, ref(true))
 
@@ -112,7 +112,7 @@ const autoCollapseEmptyStack = computed({
   },
 })
 
-const stackFieldOptions = computed<SelectProps['options']>(() => {
+const stackFieldOptions = computed<NcSelectOptionType[]>(() => {
   // Links kept in a junction table stack only on Postgres
   const junctionLinks = isPg(meta.value?.source_id)
 
@@ -161,16 +161,16 @@ const handleChange = () => {
         <div class="flex items-center gap-2">
           <GeneralIcon icon="settings" class="h-4 w-4" />
           <div v-if="!isToolbarIconMode" class="flex items-center gap-0.5">
-            <span class="text-capitalize !text-[13px] font-medium flex items-center gap-1">
+            <span class="!text-[13px] font-medium flex items-center gap-1">
               {{ $t('activity.kanban.stackedBy') }}
             </span>
             <div
-              class="flex items-center rounded-md transition-colors duration-0.3s bg-nc-bg-gray-light px-1 min-h-5 max-w-[108px]"
+              class="flex items-center rounded-md transition-colors duration-300 bg-nc-bg-gray-light px-1 min-h-5 max-w-[108px]"
               :class="{
                 'group-hover:bg-nc-bg-gray-medium': !isLocked,
               }"
             >
-              <span class="!text-[13px] font-medium truncate !leading-5">{{ groupingField }}</span>
+              <span class="!text-[13px] font-medium truncate">{{ groupingField }}</span>
             </div>
           </div>
         </div>
@@ -185,7 +185,7 @@ const handleChange = () => {
           </div>
           <div class="nc-fields-list">
             <div class="grouping-field">
-              <a-select
+              <NcSelectBase
                 v-model:value="groupingFieldColumnId"
                 class="nc-select-shadow w-full nc-kanban-grouping-field-select !rounded-lg"
                 dropdown-class-name="!rounded-lg"
@@ -196,17 +196,15 @@ const handleChange = () => {
                 @click.stop
               >
                 <template #suffixIcon><GeneralIcon icon="arrowDown" class="text-nc-content-gray-subtle" /></template>
-                <a-select-option v-for="option of stackFieldOptions" :key="option.value" :value="option.value">
+                <NcSelectOption v-for="option of stackFieldOptions" :key="option.value" :value="option.value">
                   <div class="w-full h-full flex gap-2 items-center justify-between" :title="option.label">
-                    <div class="flex items-center gap-1 max-w-[calc(100%_-_20px)]">
+                    <div class="flex items-center gap-2 max-w-[calc(100%_-_20px)]">
                       <SmartsheetHeaderIcon
                         v-if="option.value && metaColumnById[option.value]"
                         :column="metaColumnById[option.value]"
-                        class="!w-3.5 !h-3.5 opacity-80 !ml-0"
-                        color="text-current"
                       />
 
-                      <NcTooltip class="flex-1 max-w-[calc(100%_-_20px)] truncate" show-on-truncate-only>
+                      <NcTooltip class="flex-1 truncate" show-on-truncate-only>
                         <template #title>
                           {{ option.label }}
                         </template>
@@ -219,8 +217,8 @@ const handleChange = () => {
                       icon="check"
                       class="flex-none text-primary w-4 h-4"
                     />
-                  </div> </a-select-option
-                ><a-select-option
+                  </div> </NcSelectOption
+                ><NcSelectOption
                   v-for="option of unsupportedLinkFieldOptions"
                   :key="option.value"
                   :value="option.value"
@@ -228,26 +226,22 @@ const handleChange = () => {
                   class="nc-kanban-unsupported-stack-field"
                 >
                   <NcTooltip :title="$t('activity.kanban.linkTypeNotStackable')" placement="right">
-                    <div class="w-full h-full flex gap-1 items-center text-nc-content-gray-disabled">
-                      <SmartsheetHeaderIcon
-                        :column="option.column"
-                        class="!w-3.5 !h-3.5 !ml-0 grayscale opacity-50"
-                        color="text-current"
-                      />
+                    <div class="w-full h-full flex gap-2 items-center text-nc-content-gray-disabled">
+                      <SmartsheetHeaderIcon :column="option.column" class="grayscale opacity-50" />
                       <span class="truncate">{{ option.label }}</span>
                     </div>
-                  </NcTooltip> </a-select-option
-                ><a-select-option
+                  </NcTooltip> </NcSelectOption
+                ><NcSelectOption
                   v-for="option of newStackFieldOptions"
                   :key="option.value"
                   :value="option.value"
                   :class="`nc-kanban-create-stack-field-${option.uidt}`"
                 >
                   <div class="w-full h-full flex gap-2 items-center text-nc-content-brand">
-                    <GeneralIcon icon="plus" class="flex-none w-3.5 h-3.5" />
+                    <GeneralIcon icon="plus" class="flex-none" />
                     <span class="truncate">{{ option.label }}</span>
                   </div>
-                </a-select-option></a-select
+                </NcSelectOption></NcSelectBase
               >
             </div>
           </div>

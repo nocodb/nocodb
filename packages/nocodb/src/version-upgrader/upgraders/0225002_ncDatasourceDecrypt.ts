@@ -1,6 +1,7 @@
 import CryptoJS from 'crypto-js';
 import type { NcUpgraderCtx } from '~/version-upgrader/NcUpgrader';
 import { MetaTable, RootScopes } from '~/utils/globals';
+import { publishedJwtSecretForms } from '~/helpers/publishedJwtSecrets';
 
 const logger = {
   log: (message: string) => {
@@ -11,49 +12,57 @@ const logger = {
   },
 };
 
+const decryptWith = (encryptedConfig: string, secret: string) => {
+  const decryptedVal = CryptoJS.AES.decrypt(encryptedConfig, secret).toString(
+    CryptoJS.enc.Utf8,
+  );
+  // validate by parsing JSON
+  let parsedVal;
+  try {
+    parsedVal = JSON.parse(decryptedVal);
+  } catch (parseError) {
+    throw new Error(`JSON parse failed: ${parseError.message}`);
+  }
+  // A wrong key can still parse, as a bare number at most.
+  if (
+    parsedVal !== null &&
+    typeof parsedVal !== 'object' &&
+    typeof parsedVal !== 'string'
+  ) {
+    throw new Error('Decrypted value is not a config');
+  }
+  // if parsed value is null, return null
+  return parsedVal === null ? null : decryptedVal;
+};
+
 const decryptConfigWithFallbackKey = async ({
   encryptedConfig,
   secret,
-  fallbackSecret,
+  fallbackSecrets = [],
   fallbackToNullIfFailed = false,
 }: {
   encryptedConfig: string;
   secret: string;
-  fallbackSecret?: string;
+  fallbackSecrets?: string[];
   fallbackToNullIfFailed?: boolean;
 }) => {
   if (!encryptedConfig) return encryptedConfig;
 
-  try {
-    const decryptedVal = CryptoJS.AES.decrypt(encryptedConfig, secret).toString(
-      CryptoJS.enc.Utf8,
-    );
-
-    let parsedVal;
-
-    // validate by parsing JSON
+  let error: Error;
+  for (const key of [secret, ...fallbackSecrets].filter(Boolean)) {
     try {
-      parsedVal = JSON.parse(decryptedVal);
-    } catch (parseError) {
-      throw new Error(`JSON parse failed: ${parseError.message}`);
-    }
-    // if parsed value is null, return null
-    return parsedVal === null ? null : decryptedVal;
-  } catch (e) {
-    if (fallbackSecret) {
+      return decryptWith(encryptedConfig, key);
+    } catch (e) {
+      error ??= e;
       logger.log('Retrying decryption with a fallback mechanism');
-      return decryptConfigWithFallbackKey({
-        encryptedConfig,
-        secret: fallbackSecret,
-      });
     }
-
-    if (fallbackToNullIfFailed) {
-      return null;
-    }
-
-    throw e;
   }
+
+  if (fallbackToNullIfFailed) {
+    return null;
+  }
+
+  throw error ?? new Error('No key to decrypt with');
 };
 
 // decrypt datasource details in source table and integration table
@@ -74,6 +83,12 @@ export default async function ({ ncMeta }: NcUpgraderCtx) {
   } else {
     fallbackEncryptionKey = encryptionKeyFromMeta;
   }
+
+  // An instance started with the README's published secret may no longer pass it.
+  const fallbackSecrets = [
+    fallbackEncryptionKey,
+    ...publishedJwtSecretForms(),
+  ].filter((key) => key && key !== encryptionKey);
 
   // if encryption key is same as previous, just update is_encrypted flag and return
   if (
@@ -107,7 +122,7 @@ export default async function ({ ncMeta }: NcUpgraderCtx) {
         const decrypted = await decryptConfigWithFallbackKey({
           encryptedConfig: source.config,
           secret: encryptionKey,
-          fallbackSecret: fallbackEncryptionKey,
+          fallbackSecrets,
           // if source is meta, fallback to null if decryption failed as it is not required and the actual value is JSON `null` string
           fallbackToNullIfFailed: source.is_meta,
         });
@@ -140,7 +155,7 @@ export default async function ({ ncMeta }: NcUpgraderCtx) {
         const decrypted = await decryptConfigWithFallbackKey({
           encryptedConfig: integration.config,
           secret: encryptionKey,
-          fallbackSecret: fallbackEncryptionKey,
+          fallbackSecrets,
         });
         await ncMeta
           .knexConnection(MetaTable.INTEGRATIONS)

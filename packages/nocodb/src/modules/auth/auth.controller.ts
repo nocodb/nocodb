@@ -431,13 +431,14 @@ export class AuthController {
    * token exchange instead of a session. Returns true when it responded.
    */
   protected async sendMobileHandoff(
-    req: Pick<NcRequest, 'user' | 'headers' | 'ncSiteUrl'>,
+    req: NcRequest,
     res: Response,
+    user = req.user,
   ) {
-    const handoff = await this.usersService.mobileHandoff(req.user, req);
+    const handoff = await this.usersService.mobileHandoff(user, req);
     if (!handoff) return false;
     // The email lets the approve screen name the account the code signs in.
-    res.json({ ...handoff, email: req.user.email });
+    res.json({ ...handoff, email: user.email });
     return true;
   }
 }

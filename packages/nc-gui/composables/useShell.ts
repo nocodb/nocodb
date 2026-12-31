@@ -1,5 +1,3 @@
-import { message } from 'ant-design-vue'
-
 // Two shells can be mounted at once — base settings opens over a table's Tools
 // modal — so the teleport target is per shell. A shared DOM id would land one
 // shell's pane actions in whichever header the document happened to hold first.

@@ -101,7 +101,7 @@ onMounted(() => {
 
       <div class="nc-content-max-w flex-1 max-h-[calc(100vh_-_100px)] overflow-y-auto nc-scrollbar-thin flex flex-col gap-6 p-6">
         <div class="w-full justify-between flex items-center">
-          <a-input
+          <NcInput
             v-model:value="searchInput"
             allow-clear
             :placeholder="$t('placeholder.searchForAProject')"
@@ -113,7 +113,7 @@ onMounted(() => {
                 class="mr-2 h-4 w-4 text-nc-content-gray-muted group-hover:text-nc-content-gray-extreme"
               />
             </template>
-          </a-input>
+          </NcInput>
         </div>
 
         <NcTable
@@ -151,7 +151,7 @@ onMounted(() => {
                   meta: parseProp(base.workspace_meta),
                 }"
               />
-              <NcTooltip class="max-w-full" show-on-truncate-only>
+              <NcTooltip class="max-w-full truncate" show-on-truncate-only>
                 <template #title>
                   {{ base.workspace_title }}
                 </template>
@@ -176,7 +176,7 @@ onMounted(() => {
 }
 
 .ant-input:placeholder-shown {
-  @apply text-nc-content-gray-muted !text-md;
+  @apply text-nc-content-gray-muted;
 }
 
 .ant-input-affix-wrapper {

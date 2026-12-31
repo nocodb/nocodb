@@ -160,10 +160,10 @@ const getFormattedDate = (date: string, format?: string) => dayjs(date).format(f
   >
     <div
       style="box-shadow: 0px 8px 8px -4px rgba(0, 0, 0, 0.04), 0px 20px 24px -4px rgba(0, 0, 0, 0.1)"
-      class="bg-nc-bg-default p-6 flex flex-col w-[488px] rounded-2xl dark:(border-1 border-nc-border-gray-medium)"
+      class="bg-nc-bg-default p-6 flex flex-col w-[488px] rounded-2xl dark:border-1 dark:border-nc-border-gray-medium"
     >
       <div class="text-nc-content-gray-emphasis text-lg font-bold">{{ $t('labels.creatingMCPToken') }}</div>
-      <div class="text-nc-gray-subtle2 mt-2">
+      <div class="text-nc-content-gray-subtle2 mt-2">
         {{ $t('labels.creatingTokenDescription') }}
       </div>
 
@@ -212,13 +212,13 @@ const getFormattedDate = (date: string, format?: string) => dayjs(date).format(f
               {{ token.title }}
 
               <template #title>
-                <div class="text-captionSm uppercase pt-1 text-nc-content-brand-hover">
+                <div class="text-captionSm uppercase pt-1 text-nc-content-brand-hover dark:text-nc-content-gray-muted">
                   {{ $t('labels.createdOn') }}
                 </div>
                 <div class="mt-1 text-bodyDefaultSm">
                   {{ dayjs(token.created_at).format('D MMMM YYYY, hh:mm A') }}
                 </div>
-                <div class="text-captionSm uppercase mt-2 text-nc-content-brand-hover">
+                <div class="text-captionSm uppercase mt-2 text-nc-content-brand-hover dark:text-nc-content-gray-muted">
                   {{ $t('labels.createdBy') }}
                 </div>
                 <div class="mt-1 pb-1 text-bodyDefaultSm">
@@ -226,7 +226,7 @@ const getFormattedDate = (date: string, format?: string) => dayjs(date).format(f
                 </div>
               </template>
             </NcTooltip>
-            <a-input
+            <NcInput
               v-else
               ref="newTokenInputRef"
               v-model:value="newMcpTokenTitle"

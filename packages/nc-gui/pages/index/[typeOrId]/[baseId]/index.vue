@@ -135,7 +135,7 @@ const settingsTab = computed(() => {
 
 <style lang="scss" scoped>
 :global(#nc-sidebar-left .ant-layout-sider-collapsed) {
-  @apply !w-0 !max-w-0 !min-w-0 overflow-x-hidden;
+  @apply !w-0 !max-w-0 !min-w-0 !overflow-x-hidden;
 }
 
 .nc-left-sidebar {
@@ -157,6 +157,6 @@ const settingsTab = computed(() => {
 }
 
 .nc-sidebar-header {
-  @apply border-[var(--navbar-border)] !bg-[var(--navbar-bg)];
+  @apply !border-[var(--navbar-border)] !bg-[var(--navbar-bg)];
 }
 </style>

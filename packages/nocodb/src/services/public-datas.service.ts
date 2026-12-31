@@ -177,7 +177,7 @@ export class PublicDatasService {
 
     this.publicMetasService.checkViewBaseType(view, base);
 
-    if (!(await View.verifyPassword(view, password))) {
+    if (!(await View.verifySharePassword(view, password))) {
       return NcError.get(context).invalidSharedViewPassword();
     }
 
@@ -281,7 +281,7 @@ export class PublicDatasService {
 
     this.publicMetasService.checkViewBaseType(view, base);
 
-    if (!(await View.verifyPassword(view, password))) {
+    if (!(await View.verifySharePassword(view, password))) {
       return NcError.invalidSharedViewPassword();
     }
 
@@ -334,7 +334,7 @@ export class PublicDatasService {
 
     this.publicMetasService.checkViewBaseType(view, base);
 
-    if (!(await View.verifyPassword(view, param.password))) {
+    if (!(await View.verifySharePassword(view, param.password))) {
       return NcError.invalidSharedViewPassword();
     }
 
@@ -395,7 +395,7 @@ export class PublicDatasService {
 
     this.publicMetasService.checkViewBaseType(view, base);
 
-    if (!(await View.verifyPassword(view, param.password))) {
+    if (!(await View.verifySharePassword(view, param.password))) {
       return NcError.invalidSharedViewPassword();
     }
 
@@ -532,7 +532,7 @@ export class PublicDatasService {
       NcError.notFound('Not found');
     }
 
-    if (!(await View.verifyPassword(view, param.password))) {
+    if (!(await View.verifySharePassword(view, param.password))) {
       return NcError.invalidSharedViewPassword();
     }
 
@@ -574,7 +574,7 @@ export class PublicDatasService {
 
     this.publicMetasService.checkViewBaseType(view, base);
 
-    if (!(await View.verifyPassword(view, param.password))) {
+    if (!(await View.verifySharePassword(view, param.password))) {
       return NcError.invalidSharedViewPassword();
     }
 
@@ -732,7 +732,7 @@ export class PublicDatasService {
 
     this.publicMetasService.checkViewBaseType(view, base);
 
-    if (!(await View.verifyPassword(view, param.password))) {
+    if (!(await View.verifySharePassword(view, param.password))) {
       return NcError.invalidSharedViewPassword();
     }
 
@@ -950,7 +950,7 @@ export class PublicDatasService {
     const base = await Base.get(context, view.base_id);
 
     this.publicMetasService.checkViewBaseType(view, base);
-    if (!(await View.verifyPassword(view, param.password))) {
+    if (!(await View.verifySharePassword(view, param.password))) {
       NcError.invalidSharedViewPassword();
     }
 
@@ -1236,7 +1236,7 @@ export class PublicDatasService {
     const base = await Base.get(context, view.base_id);
 
     this.publicMetasService.checkViewBaseType(view, base);
-    if (!(await View.verifyPassword(view, param.password))) {
+    if (!(await View.verifySharePassword(view, param.password))) {
       NcError.invalidSharedViewPassword();
     }
 
@@ -1357,7 +1357,7 @@ export class PublicDatasService {
     const base = await Base.get(context, view.base_id);
 
     this.publicMetasService.checkViewBaseType(view, base);
-    if (!(await View.verifyPassword(view, param.password))) {
+    if (!(await View.verifySharePassword(view, param.password))) {
       NcError.invalidSharedViewPassword();
     }
 
@@ -1480,7 +1480,7 @@ export class PublicDatasService {
     const base = await Base.get(context, view.base_id);
 
     this.publicMetasService.checkViewBaseType(view, base);
-    if (!(await View.verifyPassword(view, password))) {
+    if (!(await View.verifySharePassword(view, password))) {
       return NcError.invalidSharedViewPassword();
     }
 
@@ -1532,7 +1532,7 @@ export class PublicDatasService {
     const base = await Base.get(context, view.base_id);
 
     this.publicMetasService.checkViewBaseType(view, base);
-    if (!(await View.verifyPassword(view, param.password))) {
+    if (!(await View.verifySharePassword(view, param.password))) {
       return NcError.invalidSharedViewPassword();
     }
 
@@ -1625,7 +1625,7 @@ export class PublicDatasService {
 
     this.publicMetasService.checkViewBaseType(view, base);
 
-    if (!(await View.verifyPassword(view, param.password))) {
+    if (!(await View.verifySharePassword(view, param.password))) {
       return NcError.invalidSharedViewPassword();
     }
 

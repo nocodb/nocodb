@@ -66,7 +66,7 @@ const hasTableCreatePermission = computed(() => {
               size="small"
               mobile-size="medium"
               full-width
-              class="nc-home-create-new-btn nc-home-create-new-dropdown-btn !text-nc-content-gray-subtle !hover:(text-nc-content-gray) !xs:hidden !w-full !px-3"
+              class="nc-home-create-new-btn nc-home-create-new-dropdown-btn !text-nc-content-gray-subtle hover:!text-nc-content-gray xs:!hidden !w-full !px-3"
               :class="isVisibleCreateNew ? 'active' : ''"
               data-testid="nc-home-create-new-btn"
             >
@@ -111,10 +111,10 @@ const hasTableCreatePermission = computed(() => {
 }
 
 :deep(.ant-collapse-header) {
-  @apply !mx-0 !pl-2 h-7 !xs:(pl-2 h-[3rem]) !pr-0.5 !py-0 hover:bg-nc-bg-gray-medium xs:(hover:bg-nc-bg-brand) !rounded-md;
+  @apply !mx-0 !pl-2 !h-7 xs:!pl-2 xs:!h-[3rem] !pr-0.5 !py-0 hover:bg-nc-bg-gray-medium xs:hover:bg-nc-bg-brand !rounded-md;
 
   .ant-collapse-arrow {
-    @apply !right-1 !xs:(flex-none border-1 border-nc-border-gray-medium w-6.5 h-6.5 mr-1);
+    @apply !right-1 xs:!flex-none xs:!border-1 xs:!border-nc-border-gray-medium xs:!w-6.5 xs:!h-6.5 xs:!mr-1;
   }
 }
 
@@ -142,7 +142,7 @@ const hasTableCreatePermission = computed(() => {
       }
 
       &:not(.nc-sidebar-expand) {
-        @apply !xs:hidden;
+        @apply xs:!hidden;
       }
     }
   }

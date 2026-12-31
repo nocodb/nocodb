@@ -80,7 +80,7 @@ watch(primaryKey, () => {
         </div>
 
         <div class="flex flex-col gap-1.5">
-          <span class="text-bodySm font-medium text-nc-content-gray-subtle">{{ $t('objects.field') }}</span>
+          <span class="text-body text-nc-content-gray-subtle">{{ $t('objects.field') }}</span>
           <NcListDropdown v-model:is-open="isFieldsOpen" default-slot-wrapper-class="w-full !pl-1.5">
             <SmartsheetExpandedFormSidebarAuditFilterPicks
               :picks="pickedFields"
@@ -89,8 +89,8 @@ watch(primaryKey, () => {
               @remove="removePick('fields', $event)"
             />
             <GeneralIcon
-              icon="chevronDown"
-              class="flex-none h-4 w-4 text-nc-content-gray-muted transition-transform"
+              icon="arrowDown"
+              class="nc-select-arrow transition-transform"
               :class="{ 'transform rotate-180': isFieldsOpen }"
             />
 
@@ -109,7 +109,7 @@ watch(primaryKey, () => {
                 @escape="onEsc"
               >
                 <template #listItemExtraLeft="{ option }">
-                  <SmartsheetHeaderIcon v-if="option.column" :column="option.column" color="text-nc-content-gray-muted" />
+                  <SmartsheetHeaderIcon v-if="option.column" :column="option.column" />
                 </template>
               </NcList>
             </template>
@@ -117,7 +117,7 @@ watch(primaryKey, () => {
         </div>
 
         <div v-if="personOptions.length || auditFilter.people.length" class="flex flex-col gap-1.5">
-          <span class="text-bodySm font-medium text-nc-content-gray-subtle">{{ $t('objects.users') }}</span>
+          <span class="text-body text-nc-content-gray-subtle">{{ $t('objects.users') }}</span>
           <NcListDropdown v-model:is-open="isPeopleOpen" default-slot-wrapper-class="w-full !pl-1.5">
             <SmartsheetExpandedFormSidebarAuditFilterPicks
               :picks="pickedPeople"
@@ -126,8 +126,8 @@ watch(primaryKey, () => {
               @remove="removePick('people', $event)"
             />
             <GeneralIcon
-              icon="chevronDown"
-              class="flex-none h-4 w-4 text-nc-content-gray-muted transition-transform"
+              icon="arrowDown"
+              class="nc-select-arrow transition-transform"
               :class="{ 'transform rotate-180': isPeopleOpen }"
             />
 

@@ -96,7 +96,7 @@ function chipStyle(color?: string) {
 
   // Rich and Smart Text: run headings and paragraphs together on one line.
   :deep(:is(h1, h2, h3, h4, h5, h6, p, ul, ol, li, blockquote)) {
-    @apply inline m-0 p-0 text-inherit leading-inherit;
+    @apply inline m-0 p-0 text-inherit leading-[inherit];
   }
 
   :deep(:is(h1, h2, h3, h4, h5, h6, p, li)::after) {

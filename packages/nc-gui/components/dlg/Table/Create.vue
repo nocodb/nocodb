@@ -249,8 +249,6 @@ const onAiEnter = async () => {
   }
 }
 
-const useForm = Form.useForm
-
 const enableDescription = ref(false)
 
 const removeDescription = () => {
@@ -412,12 +410,13 @@ watch(_baseId, () => {
     nc-modal-class-name="!p-0"
     class="!top-[25vh]"
     :mask-closable="!isAiSaving"
+    :keyboard="!isAiSaving"
     wrap-class-name="nc-modal-table-create-wrapper"
     @keydown.esc="dialogShow = false"
   >
     <div class="py-5 flex flex-col gap-5" @dblclick.stop="fullAuto">
       <div class="px-5 flex justify-between w-full items-center">
-        <div class="flex flex-row items-center gap-x-2 text-base font-semibold text-nc-content-gray">
+        <div class="text-subHeading2 flex flex-row items-center gap-x-2 text-nc-content-gray-emphasis">
           <GeneralIcon icon="table" class="!text-nc-content-gray-subtle2 w-5 h-5" />
           {{ aiMode ? $t('activity.createTable(s)') : $t('activity.createTable') }}
         </div>
@@ -430,7 +429,7 @@ watch(_baseId, () => {
         />
       </div>
 
-      <a-form
+      <NcForm
         layout="vertical"
         :model="table"
         name="create-new-table-form"
@@ -443,8 +442,8 @@ watch(_baseId, () => {
       >
         <div class="flex flex-col gap-5">
           <template v-if="!aiMode">
-            <a-form-item v-bind="validateInfos.title" class="relative nc-table-input-wrapper relative">
-              <a-input
+            <NcFormItem v-bind="validateInfos.title" class="relative nc-table-input-wrapper relative">
+              <NcInput
                 ref="inputEl"
                 v-model:value="table.title"
                 class="nc-table-input nc-input-sm nc-input-shadow"
@@ -452,7 +451,7 @@ watch(_baseId, () => {
                 data-testid="create-table-title-input"
                 :placeholder="$t('msg.info.enterTableName')"
               />
-            </a-form-item>
+            </NcFormItem>
 
             <NcListSourceSelector
               ref="sourceSelectorRef"
@@ -503,7 +502,7 @@ watch(_baseId, () => {
                               <div class="w-[150px]">You can only select {{ maxSelectionCount }} tables to create at a time.</div>
                             </template>
 
-                            <a-tag
+                            <NcTag
                               class="nc-ai-suggested-tag"
                               :class="{
                                 'nc-disabled':
@@ -522,7 +521,7 @@ watch(_baseId, () => {
 
                                 <div>{{ tb.title }}</div>
                               </div>
-                            </a-tag>
+                            </NcTag>
                           </NcTooltip>
                         </template>
                       </template>
@@ -584,7 +583,7 @@ watch(_baseId, () => {
               </template>
             </AiWizardTabs>
           </template>
-          <a-form-item
+          <NcFormItem
             v-if="enableDescription && !aiMode"
             v-bind="validateInfos.description"
             :class="{ '!mb-1': isSnowflake(sourceIdRef), '!mb-0': !isSnowflake(sourceIdRef) }"
@@ -598,7 +597,7 @@ watch(_baseId, () => {
               </NcButton>
             </div>
 
-            <a-textarea
+            <NcTextarea
               ref="inputEl"
               v-model:value="table.description"
               class="nc-input-sm nc-input-text-area nc-input-shadow px-3 !text-nc-content-gray max-h-[150px] min-h-[100px]"
@@ -606,12 +605,12 @@ watch(_baseId, () => {
               data-testid="create-table-title-input"
               :placeholder="$t('msg.info.enterTableDescription')"
             />
-          </a-form-item>
+          </NcFormItem>
 
           <template v-if="isSnowflake(sourceIdRef)">
-            <a-checkbox v-model:checked="table.is_hybrid" class="!flex flex-row items-center">
+            <NcCheckbox v-model:checked="table.is_hybrid" class="!flex flex-row items-center">
               {{ $t('labels.hybridTable') }}
-            </a-checkbox>
+            </NcCheckbox>
           </template>
         </div>
         <div v-if="isAdvanceOptVisible && !aiMode" class="nc-table-advanced-options" :class="{ active: isAdvanceOptVisible }">
@@ -621,25 +620,25 @@ watch(_baseId, () => {
               {{ $t('msg.info.defaultColumns') }}
             </div>
 
-            <a-row>
-              <a-checkbox-group
+            <NcRow>
+              <NcCheckboxGroup
                 v-model:value="table.columns"
                 :options="systemColumnsCheckboxInfo"
                 class="!flex flex-row justify-between w-full"
               >
                 <template #label="{ value }">
-                  <a-tooltip v-if="value === 'id'" placement="top" class="!flex">
+                  <NcTooltip v-if="value === 'id'" placement="top" class="!flex">
                     <template #title>
                       <span>{{ $t('msg.idColumnRequired') }}</span>
                     </template>
                     {{ $t('datatype.ID') }}
-                  </a-tooltip>
+                  </NcTooltip>
                   <div v-else class="flex">
                     {{ value }}
                   </div>
                 </template>
-              </a-checkbox-group>
-            </a-row>
+              </NcCheckboxGroup>
+            </NcRow>
           </div>
         </div>
         <div
@@ -713,7 +712,7 @@ watch(_baseId, () => {
             </NcButton>
           </div>
         </div>
-      </a-form>
+      </NcForm>
     </div>
   </NcModal>
 </template>
@@ -738,7 +737,7 @@ watch(_baseId, () => {
 }
 
 .nc-nocoai-footer {
-  @apply px-6 py-1 flex items-center gap-2 text-nc-content-purple-dark border-t-1 border-purple-100;
+  @apply px-6 py-1 flex items-center gap-2 text-nc-content-purple-dark border-t-1 border-nc-purple-100;
 
   .nc-nocoai-settings {
     &:not(:disabled) {
@@ -753,7 +752,7 @@ watch(_baseId, () => {
 :deep(.ant-form-item.nc-table-input-wrapper) {
   &.nc-ai-mode {
     .nc-ai-mode-table-input-wrapper {
-      @apply shadow-default hover:shadow-hover focus-within:(!shadow-selected border-nc-border-brand);
+      @apply shadow-input hover:shadow-input-hover focus-within:!shadow-selected focus-within:border-nc-border-brand;
     }
   }
 }
@@ -762,7 +761,7 @@ watch(_baseId, () => {
 <style lang="scss">
 .nc-modal-wrapper.nc-modal-table-create-wrapper {
   .ant-modal-content {
-    border-radius: 1.25rem !important;
+    border-radius: 0.75rem !important;
   }
 }
 </style>

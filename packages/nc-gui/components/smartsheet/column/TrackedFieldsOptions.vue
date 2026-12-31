@@ -66,7 +66,7 @@ setAdditionalValidations({
 <template>
   <div v-if="supportsFieldTracking" class="nc-lmt-fields-options w-full">
     <div class="text-small leading-[18px] text-nc-content-gray-subtle mb-2">{{ $t('labels.fieldEditor.trackedFields') }}</div>
-    <a-select
+    <NcSelectBase
       v-model:value="trackedFieldIds"
       v-e="['c:field:lmt:select-tracked-fields']"
       mode="multiple"
@@ -82,13 +82,13 @@ setAdditionalValidations({
         <GeneralIcon icon="arrowDown" class="text-nc-content-gray-subtle" />
       </template>
 
-      <a-select-option v-for="col of trackableFields" :key="col.id" :value="col.id" :label="col.title">
+      <NcSelectOption v-for="col of trackableFields" :key="col.id" :value="col.id" :label="col.title">
         <div class="flex items-center gap-2 w-full min-w-0">
-          <SmartsheetHeaderIcon :column="col" color="text-nc-content-gray-subtle2" class="!mx-0" />
+          <SmartsheetHeaderIcon :column="col" />
           <span class="flex-1 truncate">{{ col.title }}</span>
         </div>
-      </a-select-option>
-    </a-select>
+      </NcSelectOption>
+    </NcSelectBase>
     <div class="text-bodySm text-nc-content-gray-muted mt-1.5">{{ $t('labels.fieldEditor.trackedFieldsHelper') }}</div>
   </div>
 </template>

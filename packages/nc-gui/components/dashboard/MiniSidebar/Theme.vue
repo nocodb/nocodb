@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import type { TooltipPlacement } from 'ant-design-vue/lib/tooltip'
+import type { PopupPlacement } from '~/utils/popupPosition'
 
 interface Props {
-  placement?: TooltipPlacement
+  placement?: PopupPlacement
   renderAsBtn?: boolean
   buttonClass?: string
 }
@@ -59,7 +59,7 @@ const themeIcon = computed(
     @apply text-nc-content-gray-subtle rounded-lg flex-none flex justify-center items-center cursor-pointer hover:bg-nc-bg-gray-medium transition-all duration-200;
 
     .nc-mini-sidebar-btn {
-      @apply !p-1.5 flex items-center justify-center children:flex-none text-nc-content-gray-muted h-full w-full;
+      @apply !p-1.5 flex items-center justify-center *:flex-none text-nc-content-gray-muted h-full w-full;
     }
   }
 }

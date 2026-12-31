@@ -66,6 +66,7 @@ export class BulkDataAliasService {
       skipPermissionCheck?: boolean;
       skipAttachmentOwnershipCheck?: boolean;
       keepSystemTimestamps?: boolean;
+      keepSystemUsers?: boolean;
       // Internal jobs batch on their own; the cap guards client requests.
       skipPayloadLimit?: boolean;
       onInsertedPks?: (pks: (string | number)[]) => void;
@@ -88,6 +89,7 @@ export class BulkDataAliasService {
           skipPermissionCheck: param.skipPermissionCheck,
           skipAttachmentOwnershipCheck: param.skipAttachmentOwnershipCheck,
           keepSystemTimestamps: param.keepSystemTimestamps,
+          keepSystemUsers: param.keepSystemUsers,
           onInsertedPks: param.onInsertedPks,
         },
       ],

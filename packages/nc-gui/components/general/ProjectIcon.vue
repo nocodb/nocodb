@@ -132,11 +132,11 @@ const gradientId = computed(() => {
   </svg>
 </template>
 
-<style scoped>
+<style lang="scss" scoped>
 .nc-base-icon {
   @apply flex-none text-xl;
 }
 .nc-base-icon-hoverable {
-  @apply cursor-pointer !hover:bg-nc-bg-gray-medium !hover:bg-opacity-50;
+  @apply cursor-pointer hover:!bg-nc-bg-gray-medium/50;
 }
 </style>

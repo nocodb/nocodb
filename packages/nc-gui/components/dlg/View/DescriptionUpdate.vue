@@ -22,8 +22,6 @@ const inputEl = ref<ComponentPublicInstance>()
 
 const loading = ref(false)
 
-const useForm = Form.useForm
-
 const formState = reactive({
   description: '',
 })
@@ -92,25 +90,25 @@ const updateDescription = async () => {
       <div class="flex flex-row items-center gap-x-2">
         <GeneralViewIcon :meta="view" class="!w-5 !h-5" />
 
-        <span class="text-nc-content-gray-emphasis font-semibold">
+        <span class="text-subHeading2 text-nc-content-gray-emphasis">
           {{ view?.title }}
         </span>
       </div>
     </template>
     <div class="mt-1">
-      <a-form layout="vertical" :model="formState" name="create-new-table-form">
-        <a-form-item :label="$t('labels.description')" v-bind="validateInfos.description">
-          <a-textarea
+      <NcForm layout="vertical" :model="formState" name="create-new-table-form">
+        <NcFormItem :label="$t('labels.description')" v-bind="validateInfos.description">
+          <NcTextarea
             ref="inputEl"
             v-model:value="formState.description"
             class="nc-input-sm !py-2 nc-text-area !text-nc-content-gray nc-input-shadow"
             hide-details
             size="small"
-            :placeholder="$t('msg.info.enterTableDescription')"
+            :placeholder="$t('msg.info.enterViewDescription')"
             @keydown.enter.exact="() => updateDescription()"
           />
-        </a-form-item>
-      </a-form>
+        </NcFormItem>
+      </NcForm>
       <div class="flex flex-row justify-end gap-x-2 mt-5">
         <NcButton type="secondary" size="small" @click="dialogShow = false">{{ $t('general.cancel') }}</NcButton>
 
@@ -137,7 +135,7 @@ const updateDescription = async () => {
 }
 
 :deep(.ant-form-item-label > label) {
-  @apply !leading-[20px] font-base !text-md text-nc-content-gray flex;
+  @apply !leading-[20px] font-normal text-nc-content-gray-subtle flex;
 
   &.ant-form-item-required:not(.ant-form-item-required-mark-optional)::before {
     @apply content-[''] m-0;

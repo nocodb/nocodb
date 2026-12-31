@@ -28,23 +28,23 @@ vModel.value.meta = {
 <template>
   <div class="w-full">
     <NcTabs v-if="supportsFieldTracking" v-model:active-key="activeTabKey" class="nc-lmt-options-tabs">
-      <a-tab-pane key="fields">
+      <NcTabPane key="fields">
         <template #tab>
           <div class="tab" data-testid="nc-lmt-tab-fields">{{ $t('general.general') }}</div>
         </template>
         <div class="w-full pt-4">
           <SmartsheetColumnTrackedFieldsOptions v-model:value="vModel" />
         </div>
-      </a-tab-pane>
+      </NcTabPane>
 
-      <a-tab-pane key="formatting">
+      <NcTabPane key="formatting">
         <template #tab>
           <div class="tab" data-testid="nc-lmt-tab-formatting">{{ $t('labels.formatting') }}</div>
         </template>
         <div class="w-full pt-4">
           <SmartsheetColumnDateTimeOptions v-model:value="vModel" />
         </div>
-      </a-tab-pane>
+      </NcTabPane>
     </NcTabs>
 
     <SmartsheetColumnDateTimeOptions v-else v-model:value="vModel" />

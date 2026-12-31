@@ -562,7 +562,7 @@ onBeforeUnmount(() => {
 
 <template>
   <div tabindex="0" class="focus:outline-none focus-visible:outline-none" @paste="handlePaste" @keydown="handleKeyDown">
-    <NcDropdown v-model:visible="isExpanded" :disabled="readonly" overlay-class-name="nc-geodata-overlay-dropdown">
+    <NcDropdown v-model:visible="isExpanded" :disabled="readonly" overlay-class-name="nc-geodata-overlay-dropdown !rounded-xl">
       <div
         v-if="!isLocationSet"
         :class="{
@@ -637,7 +637,7 @@ onBeforeUnmount(() => {
       </div>
       <template #overlay>
         <div class="nc-geodata-picker-overlay" @click.stop @paste="handlePaste">
-          <a-form :model="formState" class="nc-geodata-form" @finish="handleFinish">
+          <NcForm :model="formState" class="nc-geodata-form" @finish="handleFinish">
             <!-- Modal content area -->
             <div class="nc-geodata-content">
               <!-- Coordinates section -->
@@ -645,7 +645,7 @@ onBeforeUnmount(() => {
               <div class="nc-geodata-coordinates-grid">
                 <div class="nc-geodata-input-group">
                   <label :for="identifier.latitude" class="nc-geodata-input-label">{{ $t('labels.latitude') }}</label>
-                  <a-input
+                  <NcInput
                     :id="identifier.latitude"
                     v-model:value="formState.latitude"
                     data-testid="nc-geo-data-latitude"
@@ -667,7 +667,7 @@ onBeforeUnmount(() => {
 
                 <div class="nc-geodata-input-group">
                   <label :for="identifier.longitude" class="nc-geodata-input-label">{{ $t('labels.longitude') }}</label>
-                  <a-input
+                  <NcInput
                     :id="identifier.longitude"
                     v-model:value="formState.longitude"
                     data-testid="nc-geo-data-longitude"
@@ -801,7 +801,7 @@ onBeforeUnmount(() => {
                   v-if="isLocationSet"
                   type="secondary"
                   size="small"
-                  class="!text-red-500 !hover:bg-red-50"
+                  class="!text-nc-content-red-medium hover:!bg-nc-bg-red-light"
                   data-testid="nc-geo-data-clear"
                   @click="clearValue"
                 >
@@ -816,7 +816,7 @@ onBeforeUnmount(() => {
                 </NcButton>
               </div>
             </div>
-          </a-form>
+          </NcForm>
         </div>
       </template>
     </NcDropdown>
@@ -866,7 +866,7 @@ onBeforeUnmount(() => {
 }
 
 .nc-geodata-section-label {
-  @apply text-nc-content-gray-subtle text-xs font-semibold uppercase tracking-wide mb-1;
+  @apply text-nc-content-gray-subtle text-bodySm font-semibold mb-1;
 }
 
 /* Two-column coordinates grid */
@@ -879,7 +879,7 @@ onBeforeUnmount(() => {
 }
 
 .nc-geodata-input-label {
-  @apply text-nc-content-gray text-small font-medium;
+  @apply text-nc-content-gray-subtle text-small;
 }
 
 .nc-geodata-input-field {
@@ -938,7 +938,7 @@ onBeforeUnmount(() => {
   margin-top: 4px;
   max-height: 180px;
   overflow-y: auto;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+  box-shadow: var(--nc-shadow-overlay);
 }
 
 .nc-geodata-search-result-item {
@@ -985,13 +985,6 @@ onBeforeUnmount(() => {
   @apply border-1 border-nc-border-gray-medium rounded-xl overflow-hidden;
   height: 300px;
   z-index: 0;
-}
-
-/* Dark mode: invert OSM tiles via CSS filter to preserve detail */
-:deep(.nc-geodata-map-picker .leaflet-tile-pane) {
-  html.dark & {
-    filter: invert(1) hue-rotate(180deg) brightness(0.95) contrast(0.9);
-  }
 }
 
 /* Wrapper positions the locate button absolutely on the map */
@@ -1043,7 +1036,7 @@ onBeforeUnmount(() => {
 }
 
 :deep(.nc-geodata-map-picker .leaflet-control-attribution) {
-  @apply text-[10px] bg-nc-bg-default/80 text-nc-content-gray-muted;
+  @apply text-[11px] bg-nc-bg-default/80 text-nc-content-gray-muted;
 
   a {
     @apply text-nc-content-gray-muted;
@@ -1071,11 +1064,16 @@ onBeforeUnmount(() => {
 
 <style lang="scss">
 .nc-geodata-overlay-dropdown {
-  min-width: 540px !important;
+  min-width: min(540px, 95vw) !important;
   max-width: 95vw !important;
 
   .ant-dropdown-content {
     @apply !p-0;
   }
+}
+
+/* Dark mode: invert OSM tiles via CSS filter to preserve detail */
+html.dark .nc-geodata-map-picker .leaflet-tile-pane {
+  filter: invert(1) hue-rotate(180deg) brightness(0.95) contrast(0.9);
 }
 </style>

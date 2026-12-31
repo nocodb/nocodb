@@ -20,13 +20,13 @@ const props = defineProps<{
     class="nc-view-icon group-hover"
     :style="{
       color: !props.ignoreColor ? viewIcons[view.type]?.color : undefined,
-      fontWeight: 500,
+      fontWeight: 400,
     }"
   />
 </template>
 
 <style scoped lang="scss">
 .nc-view-icon {
-  font-size: 1.05rem;
+  font-size: 16px;
 }
 </style>

@@ -15,7 +15,7 @@ const emits = defineEmits<{
 <template>
   <NcMenuItem :disabled="disabled" class="nc-menu-item-change-icon" @click="emits('changeIcon')">
     <div class="flex gap-2 items-center">
-      <GeneralIcon icon="ncSmile" class="opacity-80" />
+      <GeneralIcon icon="ncSmile" />
       {{ $t('general.changeIcon') }}
     </div>
   </NcMenuItem>

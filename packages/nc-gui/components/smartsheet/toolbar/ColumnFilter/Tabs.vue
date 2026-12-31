@@ -20,7 +20,7 @@ const activeKey = useVModel(props, 'activeKey', emits)
 
 <template>
   <NcTabs v-model:activeKey="activeKey" class="nc-filter-tabs">
-    <a-tab-pane v-for="tab in tabs" :key="tab.key">
+    <NcTabPane v-for="tab in tabs" :key="tab.key">
       <template #tab>
         <div class="flex items-center gap-1">
           {{ tab.label }}
@@ -36,7 +36,7 @@ const activeKey = useVModel(props, 'activeKey', emits)
           </NcTooltip>
         </div>
       </template>
-    </a-tab-pane>
+    </NcTabPane>
   </NcTabs>
 </template>
 

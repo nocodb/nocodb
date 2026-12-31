@@ -330,7 +330,7 @@ onBeforeUnmount(() => {
     >
       <div class="h-full flex flex-col">
         <div class="w-full px-4 py-3 flex gap-2 border-b-1 border-nc-border-gray-medium">
-          <div class="flex-1 flex items-center gap-3 text-xl font-semibold">
+          <div class="text-subHeading2 flex-1 flex items-center gap-3 text-nc-content-gray-emphasis">
             <GeneralIcon icon="cellAiButton" class="flex-none h-6 w-6" />
 
             {{ fieldTitle }}
@@ -397,14 +397,14 @@ onBeforeUnmount(() => {
                   </div>
                 </div>
               </div>
-              <a-form
+              <NcForm
                 v-model="vModel"
                 no-style
                 layout="vertical"
                 class="nc-ai-button-config-left-section flex flex-col h-[calc(100%_-_45px)] nc-scrollbar-thin"
                 @submit.prevent
               >
-                <a-form-item class="!my-0" v-bind="validateInfos.formula_raw">
+                <NcFormItem class="!my-0" v-bind="validateInfos.formula_raw">
                   <div class="flex flex-col gap-2">
                     <div class="font-bold">{{ $t('labels.inputPrompt') }}</div>
                     <div class="text-small leading-[18px] text-nc-content-gray-subtle2">
@@ -416,7 +416,7 @@ onBeforeUnmount(() => {
                       v-model="vModel.formula_raw"
                       :options="availableFields"
                       :placeholder="inputFieldPlaceholder"
-                      prompt-field-tag-class-name="!text-nc-content-purple-dark font-weight-500"
+                      prompt-field-tag-class-name="!text-nc-content-purple-dark font-normal"
                       suggestion-icon-class-name="!text-nc-content-purple-medium"
                     />
                     <div class="rounded-b-lg flex items-center gap-2 p-1">
@@ -432,9 +432,9 @@ onBeforeUnmount(() => {
                       </i18n-t>
                     </div>
                   </div>
-                </a-form-item>
+                </NcFormItem>
 
-                <a-form-item v-bind="validateInfos.output_column_ids" class="!mb-0 !mt-7">
+                <NcFormItem v-bind="validateInfos.output_column_ids" class="!mb-0 !mt-7">
                   <div class="flex flex-col gap-2">
                     <div class="font-bold">{{ $t('labels.chooseOutputFieldsForAi') }}</div>
                     <div class="text-small leading-[18px] text-nc-content-gray-subtle2">
@@ -457,6 +457,7 @@ onBeforeUnmount(() => {
                           v-model:value="outputColumnIds"
                           v-model:open="isOpenSelectOutputFieldDropdown"
                           :list="outputFieldOptions"
+                          variant="medium"
                           :search-input-placeholder="$t('general.search')"
                           option-label-key="title"
                           option-value-key="id"
@@ -471,11 +472,7 @@ onBeforeUnmount(() => {
                             <NcCheckbox :checked="isSelected" theme="ai" />
 
                             <div class="inline-flex items-center gap-2 flex-1 truncate">
-                              <SmartsheetHeaderIcon
-                                :column="option as ColumnType"
-                                class="!mx-0"
-                                color="text-nc-content-gray-subtle"
-                              />
+                              <SmartsheetHeaderIcon :column="option as ColumnType" />
 
                               <NcTooltip class="truncate flex-1" show-on-truncate-only>
                                 <template #title>
@@ -497,7 +494,7 @@ onBeforeUnmount(() => {
                   </div>
                   <div v-if="outputFieldOptions.length" class="flex flex-wrap gap-3 mt-3">
                     <template v-for="op in outputFieldOptions">
-                      <a-tag v-if="outputColumnIds.includes(op.id)" :key="op.id" class="nc-ai-button-output-field">
+                      <NcTag v-if="outputColumnIds.includes(op.id)" :key="op.id" class="nc-ai-button-output-field">
                         <div class="flex flex-row items-center gap-1 py-[2px] text-sm">
                           <SmartsheetHeaderIcon :column="op" class="!mx-0 !mr-1 opacity-80" />
 
@@ -514,11 +511,11 @@ onBeforeUnmount(() => {
                             />
                           </div>
                         </div>
-                      </a-tag>
+                      </NcTag>
                     </template>
                   </div>
-                </a-form-item>
-              </a-form>
+                </NcFormItem>
+              </NcForm>
             </div>
             <!-- Right side -->
             <div
@@ -550,13 +547,13 @@ onBeforeUnmount(() => {
                 <div class="nc-ai-button-config-right-section">
                   <div class="px-3 py-1 text-nc-content-gray-subtle2 text-sm">{{ $t('labels.inputFields') }}</div>
                   <div class="flex-1 flex border-1 bg-nc-bg-default border-nc-border-gray-medium rounded-xl mt-2 w-full">
-                    <a-collapse
+                    <NcCollapse
                       v-model:active-key="expansionInputPanel"
                       ghost
                       class="flex-1 nc-ai-button-config-right-collapse nc-collapse-input w-full"
                     >
                       <template #expandIcon> </template>
-                      <a-collapse-panel :key="ExpansionPanelKeys.input" collapsible="disabled">
+                      <NcCollapsePanel :key="ExpansionPanelKeys.input" collapsible="disabled">
                         <template #header>
                           <div
                             class="flex w-full p-2"
@@ -586,7 +583,7 @@ onBeforeUnmount(() => {
                                 <NcButton
                                   size="xs"
                                   type="text"
-                                  class="flex-1 children:children:w-full !font-bold !text-sm"
+                                  class="flex-1 *:*:w-full !font-bold !text-sm"
                                   :class="{
                                     '!text-nc-content-gray-emphasis !bg-nc-bg-gray-light': isOpenSelectRecordDropdown,
                                   }"
@@ -624,7 +621,7 @@ onBeforeUnmount(() => {
                                 <template #overlay>
                                   <div
                                     v-if="isLoadingViewData"
-                                    class="min-w-[500px] max-w-[576px] min-h-[296px] relative flex flex-col items-center justify-center gap-2 min-h-25 text-nc-content-brand"
+                                    class="min-w-[500px] max-w-[576px] min-h-[296px] relative flex flex-col items-center justify-center gap-2 text-nc-content-brand"
                                   >
                                     <GeneralLoader size="large" class="flex-none" />
                                     {{ $t('general.loadingRecords') }}
@@ -664,7 +661,7 @@ onBeforeUnmount(() => {
                         <div v-else class="flex flex-col gap-4 w-full">
                           <LazySmartsheetRow :key="selectedRecordPk" :row="selectedRecord.row">
                             <template v-for="field in inputColumns">
-                              <a-form-item
+                              <NcFormItem
                                 v-if="field.title"
                                 :key="`${field.id}-${generatingPreview}`"
                                 :name="field.title"
@@ -682,7 +679,7 @@ onBeforeUnmount(() => {
                                 </div>
 
                                 <LazySmartsheetDivDataCell
-                                  class="relative flex items-center min-h-8 children:h-full bg-nc-bg-gray-extralight max-w-full"
+                                  class="relative flex items-center min-h-8 *:h-full bg-nc-bg-gray-extralight max-w-full"
                                   :class="{
                                     '!select-text nc-system-field': isReadOnlyVirtualCell(field),
                                     '!select-text nc-readonly-div-data-cell': !isReadOnlyVirtualCell(field),
@@ -707,12 +704,12 @@ onBeforeUnmount(() => {
                                     :read-only="true"
                                   />
                                 </LazySmartsheetDivDataCell>
-                              </a-form-item>
+                              </NcFormItem>
                             </template>
                           </LazySmartsheetRow>
                         </div>
-                      </a-collapse-panel>
-                    </a-collapse>
+                      </NcCollapsePanel>
+                    </NcCollapse>
                   </div>
                 </div>
                 <div
@@ -726,13 +723,15 @@ onBeforeUnmount(() => {
                   <NcTooltip :disabled="!!(selectedRecordPk && outputColumnIds.length && inputColumns.length)">
                     <template #title>
                       <div class="flex flex-col gap-2 py-1 px-0.5">
-                        <div class="text-[10px] leading-[14px] text-nc-content-brand-hover uppercase mb-1">
+                        <div
+                          class="text-[11px] leading-[14px] text-nc-content-brand-hover dark:text-nc-content-gray-muted uppercase mb-1"
+                        >
                           {{ $t('labels.previewChecklist') }}
                         </div>
 
                         <div class="flex gap-2">
                           <div
-                            class="h-4 w-4 flex-none rounded-full grid place-items-center children:(h-3.5 w-3.5 flex-none)"
+                            class="h-4 w-4 flex-none rounded-full grid place-items-center *:h-3.5 *:w-3.5 *:flex-none"
                             :class="
                               inputColumns.length
                                 ? 'bg-nc-bg-green-dark text-nc-content-green-dark'
@@ -745,7 +744,7 @@ onBeforeUnmount(() => {
                         </div>
                         <div class="flex gap-2">
                           <div
-                            class="h-4 w-4 flex-none rounded-full grid place-items-center children:(h-3.5 w-3.5 flex-none)"
+                            class="h-4 w-4 flex-none rounded-full grid place-items-center *:h-3.5 *:w-3.5 *:flex-none"
                             :class="
                               outputColumnIds.length
                                 ? 'bg-nc-bg-green-dark text-nc-content-green-dark'
@@ -758,7 +757,7 @@ onBeforeUnmount(() => {
                         </div>
                         <div class="flex gap-2">
                           <div
-                            class="h-4 w-4 flex-none rounded-full grid place-items-center children:(h-3.5 w-3.5 flex-none)"
+                            class="h-4 w-4 flex-none rounded-full grid place-items-center *:h-3.5 *:w-3.5 *:flex-none"
                             :class="
                               selectedRecordPk
                                 ? 'bg-nc-bg-green-dark text-nc-content-green-dark'
@@ -820,13 +819,13 @@ onBeforeUnmount(() => {
                       'nc-is-already-generated': isAlreadyGenerated,
                     }"
                   >
-                    <a-collapse
+                    <NcCollapse
                       v-model:active-key="expansionOutputPanel"
                       ghost
                       class="flex-1 nc-ai-button-config-right-collapse nc-collapse-output w-full"
                     >
                       <template #expandIcon> </template>
-                      <a-collapse-panel :key="ExpansionPanelKeys.output" collapsible="disabled">
+                      <NcCollapsePanel :key="ExpansionPanelKeys.output" collapsible="disabled">
                         <template #header> </template>
                         <div
                           v-if="!outputColumnIds.length"
@@ -837,7 +836,7 @@ onBeforeUnmount(() => {
                         <div v-else class="flex flex-col gap-4 w-full">
                           <LazySmartsheetRow :row="previewOutputRow">
                             <template v-for="field in outputFieldOptions">
-                              <a-form-item
+                              <NcFormItem
                                 v-if="field.title && outputColumnIds.includes(field.id)"
                                 :key="`${field.id}-${generatingPreview}`"
                                 :name="field.title"
@@ -855,7 +854,7 @@ onBeforeUnmount(() => {
                                 </div>
 
                                 <LazySmartsheetDivDataCell
-                                  class="relative min-h-8 flex items-center children:h-full max-w-full"
+                                  class="relative min-h-8 flex items-center *:h-full max-w-full"
                                   :class="{
                                     '!select-text nc-system-field': isReadOnlyVirtualCell(field),
                                     '!select-text nc-readonly-div-data-cell': !isReadOnlyVirtualCell(field),
@@ -882,12 +881,12 @@ onBeforeUnmount(() => {
                                     :read-only="true"
                                   />
                                 </LazySmartsheetDivDataCell>
-                              </a-form-item>
+                              </NcFormItem>
                             </template>
                           </LazySmartsheetRow>
                         </div>
-                      </a-collapse-panel>
-                    </a-collapse>
+                      </NcCollapsePanel>
+                    </NcCollapse>
                   </div>
                 </div>
               </div>
@@ -912,7 +911,7 @@ onBeforeUnmount(() => {
 
 <style scoped lang="scss">
 :deep(.ant-form-item-label > label) {
-  @apply !text-sm !text-nc-content-gray flex;
+  @apply !text-sm !text-nc-content-gray-subtle flex;
 
   &.ant-form-item-required:not(.ant-form-item-required-mark-optional)::before {
     @apply content-[''] m-0;
@@ -921,12 +920,12 @@ onBeforeUnmount(() => {
 
 .nc-prompt-input-wrapper {
   @apply border-1 border-nc-border-gray-medium;
-  box-shadow: 0px 0px 4px 0px rgba(var(--rgb-base), 0.08);
+  box-shadow: var(--nc-shadow-input);
 }
 
 .nc-ai-button-options-preview {
   @apply rounded-lg border-1 border-nc-border-gray-medium;
-  box-shadow: 0px 0px 4px 0px rgba(var(--rgb-base), 0.08);
+  box-shadow: var(--nc-shadow-input);
 }
 
 .nc-ai-button-config-left-section {
@@ -944,7 +943,7 @@ onBeforeUnmount(() => {
 }
 
 .nc-ai-button-output-field {
-  @apply cursor-pointer !rounded-md !bg-nc-bg-gray-medium !text-nc-content-gray hover:!bg-nc-bg-gray-dark !border-none !mx-0;
+  @apply !cursor-pointer !rounded-md !bg-nc-bg-gray-medium !text-nc-content-gray hover:!bg-nc-bg-gray-dark !border-none !mx-0;
 }
 
 .nc-ai-button-test-generate-wrapper {
@@ -959,7 +958,7 @@ onBeforeUnmount(() => {
 }
 
 :deep(.ant-collapse-header) {
-  @apply !p-0 flex items-center !cursor-default children:first:flex;
+  @apply !p-0 !flex !items-center !cursor-default *:first:flex;
 }
 :deep(.ant-collapse-icon-position-right > .ant-collapse-item > .ant-collapse-header .ant-collapse-arrow) {
   @apply !right-0;
@@ -967,6 +966,11 @@ onBeforeUnmount(() => {
 
 :deep(.ant-collapse-content-box) {
   @apply !p-4;
+}
+
+// The white fill covered the rounded corners of the card
+:deep(.nc-collapse-output .ant-collapse-content) {
+  @apply rounded-xl;
 }
 
 :deep(.ant-collapse-item) {
@@ -981,7 +985,7 @@ onBeforeUnmount(() => {
 }
 
 :deep(.ant-select-selector) {
-  @apply !xs:(h-full);
+  @apply xs:!h-full;
 }
 
 .nc-data-cell {
@@ -1013,11 +1017,12 @@ onBeforeUnmount(() => {
 
   &:has(.nc-virtual-cell-qrcode .nc-qrcode-container),
   &:has(.nc-virtual-cell-barcode .nc-barcode-container) {
-    @apply !border-none px-0 !rounded-none;
+    @apply !border-none !px-0 !rounded-none;
     :deep(.nc-virtual-cell-qrcode),
     :deep(.nc-virtual-cell-barcode) {
       @apply px-0;
-      & > div {
+      & > .nc-qrcode-container,
+      & > .nc-barcode-container {
         @apply !px-0;
       }
       .barcode-wrapper {
@@ -1025,14 +1030,14 @@ onBeforeUnmount(() => {
       }
     }
     :deep(.nc-virtual-cell-qrcode) {
-      img {
+      .nc-qrcode-image {
         @apply !h-[84px] border-1 border-solid border-nc-border-gray-medium rounded;
       }
     }
     :deep(.nc-virtual-cell-barcode) {
       .nc-barcode-container {
         @apply border-1 rounded-lg border-nc-border-gray-medium h-[64px] max-w-full p-2;
-        svg {
+        .nc-barcode-svg {
           @apply !h-full;
         }
       }

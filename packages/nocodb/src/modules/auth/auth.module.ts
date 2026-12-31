@@ -3,7 +3,10 @@ import { PassportModule } from '@nestjs/passport';
 
 import { NocoModule } from '~/modules/noco.module';
 
-import { BasicStrategy } from '~/strategies/basic.strategy/basic.strategy';
+import {
+  BasicStrategy,
+  DeployHookBasicStrategy,
+} from '~/strategies/basic.strategy/basic.strategy';
 import { LocalStrategy } from '~/strategies/local.strategy';
 import { AuthTokenStrategy } from '~/strategies/authtoken.strategy/authtoken.strategy';
 import { OAuthTokenStrategy } from '~/strategies/oauth-token.strategy';
@@ -27,6 +30,7 @@ export const authModuleMetadata = {
     OAuthTokenStrategy,
     BaseViewStrategy,
     BasicStrategy,
+    DeployHookBasicStrategy,
     GoogleStrategyProvider,
   ],
   exports: [],

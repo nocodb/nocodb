@@ -31,7 +31,7 @@ const onNavigate = (action: 'next' | 'prev', event: MouseEvent) => {
 
       <NcButton
         v-e="`['c:calendar:calendar-${activeCalendarView}-prev-btn']`"
-        class="!w-7 !h-7 !rounded-lg prev-next-btn !hover:(text-nc-content-gray-subtle)"
+        class="!w-7 !h-7 !rounded-lg prev-next-btn hover:!text-nc-content-gray-subtle"
         inner-class="flex items-center justify-center"
         data-testid="nc-calendar-prev-btn"
         size="xs"
@@ -48,14 +48,14 @@ const onNavigate = (action: 'next' | 'prev', event: MouseEvent) => {
       </template>
       <NcButton
         v-e="`['c:calendar:calendar-${activeCalendarView}-next-btn']`"
-        class="!w-7 !h-7 !rounded-lg !hover:(text-nc-content-gray-subtle) prev-next-btn"
+        class="!w-7 !h-7 !rounded-lg hover:!text-nc-content-gray-subtle prev-next-btn"
         inner-class="flex items-center justify-center"
         data-testid="nc-calendar-next-btn"
         size="xs"
         type="text"
         @click="onNavigate('next', $event)"
       >
-        <GeneralIcon icon="ncChevronRight" class="h-4 !-ml-0.2 w-4" />
+        <GeneralIcon icon="ncChevronRight" class="h-4 !-ml-[0.8px] w-4" />
       </NcButton>
     </NcTooltip>
   </div>

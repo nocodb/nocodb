@@ -165,14 +165,12 @@ export const getSelectTypeFieldOptionBgColor = ({
     return getColor ? getColor('var(--nc-bg-gray-medium)') : 'var(--nc-bg-gray-medium)'
   }
 
-  color = toDisplayOptionColor(color, isDark)
-
-  if (isDark) {
-    // `shade` predates the chip resolver and no caller sets it — honour it only if one does.
-    return shade === undefined ? getSelectChipColors(color, isDark).bg : getAdaptiveTint(color, { isDarkMode: isDark, shade })
+  // `shade` predates the chip resolver and no caller sets it — honour it only if one does.
+  if (isDark && shade !== undefined) {
+    return getAdaptiveTint(toDisplayOptionColor(color, isDark), { isDarkMode: isDark, shade })
   }
 
-  return color
+  return getSelectChipColors(color, isDark).bg
 }
 
 export const getDarkModeCompatibleBgColor = ({ color, isDark, shade }: { color?: string; isDark: boolean; shade?: number }) => {

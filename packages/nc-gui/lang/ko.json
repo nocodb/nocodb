@@ -788,7 +788,8 @@
     "uploading": "업로드 중",
     "countAll": "전체 개수",
     "config": "구성",
-    "dismiss": "닫기"
+    "dismiss": "닫기",
+    "reconnect": "다시 연결"
   },
   "objects": {
     "script": "스크립트",
@@ -2109,7 +2110,7 @@
     "editFieldDescription": "필드 설명 편집",
     "convertToNewLink": "Upgrade field",
     "urlFormula": "URL 수식",
-    "visibilityCondition": "Visibility condition",
+    "visibilityCondition": "조건이 맞을 때만 표시",
     "selectIcon": "없음",
     "selectAWebhook": "-- 웹훅 선택 --",
     "selectAScript": "-- 스크립트 선택 --",
@@ -2350,8 +2351,8 @@
     "defaultNumberPercent": "기본 값(%)",
     "dateFormat": "날짜 형식",
     "timeFormat": "시간 형식",
-    "singularLabel": "단수 레이블",
-    "pluralLabel": "복수 레이블",
+    "singularLabel": "단수형 레이블",
+    "pluralLabel": "복수형 레이블",
     "selectDateField": "날짜 필드 선택",
     "endDateField": "종료 날짜 필드",
     "optional": "(선택사항)",
@@ -2500,7 +2501,7 @@
     "csv": "CSV",
     "csvFile": "CSV 파일",
     "json": "JSON",
-    "jsonCapitalized": "Json",
+    "jsonCapitalized": "JSON",
     "jsonFile": "JSON 파일",
     "excel": "엑셀",
     "microsoftExcel": "마이크로소프트 엑셀",
@@ -2511,7 +2512,7 @@
     "created": "생성",
     "addOption": "옵션 추가",
     "colorCodeOptions": "Color-code options",
-    "alphabetize": "Alphabetize",
+    "alphabetize": "A에서 Z순으로 정렬",
     "interfaceColor": "인터페이스 색상",
     "qrCodeValueTooLong": "QR코드에 문자가 너무 많습니다",
     "barcodeValueTooLong": "바코드에 문자가 너무 많습니다",
@@ -2613,9 +2614,9 @@
     "limitOptions": "제한 옵션",
     "limitOptionsSubtext": "사용자가 볼 수 있는 옵션을 선택하여 제한합니다",
     "clearSelection": "선택 지우기",
-    "displayAsProgress": "진행률로 표시",
+    "displayAsProgress": "진행률 표시줄로 표시",
     "relationType": "관계 유형",
-    "separator": "Thousands and decimal separators",
+    "separator": "구분 기호",
     "separatorLocale": "Locale",
     "separatorNonePeriod": "None and period",
     "separatorNoneComma": "None and comma",
@@ -2676,7 +2677,7 @@
     "enterJson": "JSON을 입력하세요",
     "airtableBase": "에어테이블 베이스",
     "useSameTimezoneForAllMembers": "모든 멤버에 대해 동일한 시간대 사용",
-    "displayTimezone": "시간대 표시",
+    "displayTimezone": "시간대 약어 표시",
     "upgradePlan": "요금제 업그레이드",
     "contactSales": "영업팀에 문의",
     "requestToContactSales": "영업 담당자에게 연락 요청",
@@ -2794,7 +2795,7 @@
     "andCountMore": "외 {count}개",
     "addIntegration": "연동 추가",
     "advancedLink": "고급 링크",
-    "allowAddingMultipleUsers": "여러 사용자 추가 허용",
+    "allowAddingMultipleUsers": "여러 사용자 허용",
     "addAiIntegration": "AI 연동 추가",
     "addValidation": "검증 추가",
     "allActivity": "모든 활동",
@@ -3011,7 +3012,10 @@
       "noChangesToField": "{field}에 변경 사항 없음",
       "noRecentChangesToField": "{field}에 최근 변경 사항 없음",
       "mayHaveOlderChanges": "더 오래된 항목이 있을 수 있습니다. {link}",
-      "showingRecentChanges": "최근 변경 사항만 표시하고 있습니다. {link}"
+      "showingRecentChanges": "최근 변경 사항만 표시하고 있습니다. {link}",
+      "viaMcpClient": "{client} 경유",
+      "viaMcpClientSelfReported": "MCP 경유, 클라이언트는 {client}(으)로 보고됨",
+      "viaMcp": "MCP 경유"
     },
     "appIsReady": "{app} 준비 완료",
     "appBuilding": "빌드 중…",
@@ -3020,7 +3024,6 @@
     "appBuildFailed": "빌드 실패",
     "appOpening": "앱을 여는 중…",
     "appNotPublishedYet": "이 앱은 아직 사용할 수 없습니다. 게시되면 다시 확인해 주세요.",
-    "appTheme": "테마",
     "appAssistant": "앱 내 채팅",
     "appAssistantHint": "게시된 앱 안에서 그 앱을 쓰는 사람을 위한 AI 채팅입니다.",
     "appAssistantEnable": "채팅 활성화",
@@ -3047,7 +3050,6 @@
     "appCustomDomain": "사용자 지정 도메인",
     "appCustomDomainHint": "app.example.com처럼 본인 소유 도메인에서 이 앱을 제공하세요. 기본 주소도 계속 작동합니다.",
     "appLiveAt": "다음 주소에서 서비스 중",
-    "appliesInstantly": "바로 반영됩니다",
     "appViewingAs": "다음 사용자로 보는 중",
     "appVersionsEmptyHint": "이 앱을 게시하면 첫 번째 버전이 만들어집니다.",
     "appVersionsHint": "이 앱의 게시된 모든 버전입니다. 언제든지 복원하세요.",
@@ -3713,7 +3715,7 @@
     "interfacePrintPage": "이 페이지 인쇄",
     "linkValueDelimiter": "구분 기호",
     "jumpToSelected": "선택한 항목으로 이동",
-    "largeNumberAbbreviation": "큰 수 축약 표기",
+    "largeNumberAbbreviation": "약어",
     "licenseLoadFailed": "이 라이선스를 불러오지 못했습니다. 연결을 확인하고 다시 시도해 주세요.",
     "inviteAs": "다음 역할로 참여합니다",
     "invoiceUpdate": "청구 내용 변경",
@@ -3844,7 +3846,7 @@
     "newInterface": "새 Interface",
     "newPage": "새 페이지",
     "nLevels": "{n}단계",
-    "nameYourInterface": "앱 이름을 지정하세요",
+    "nameYourInterface": "앱의 이름과 모양을 정하세요",
     "nMore": "+{count}개 더",
     "notifyMeOnlyForMentions": "{'@'} 멘션만 알려주기",
     "notifyMeAboutAllComments": "모든 댓글을 알려주기",
@@ -3914,26 +3916,19 @@
     "onboarding": {
       "placeholder": "예: 우리 대행사의 리드, 거래, 연락처를 관리하는 CRM",
       "creating": "만드는 중…",
-      "buildingTitle": "프로젝트를 만드는 중…",
-      "readySubtitle": "테이블, 뷰, 그리고 동작하는 앱.",
       "readyOpen": "프로젝트 열기",
       "readyOpenApp": "앱 열기",
       "buildFailed": "프로젝트 생성을 완료하지 못했습니다.",
       "openBaseToChat": "대화를 계속하려면 프로젝트를 여세요",
       "placeholderWebsite": "예: 메뉴와 주문 양식이 있는 우리 베이커리 랜딩 페이지",
-      "readySubtitleWebsite": "페이지, 콘텐츠, 그리고 공유할 수 있는 사이트.",
       "readyOpenWebsite": "웹사이트 열기",
       "placeholderTable": "예: 공급업체와 재주문 기준을 포함한 창고 세 곳의 재고",
-      "readySubtitleTable": "바로 사용할 수 있는 테이블, 필드, 뷰.",
       "readyOpenTable": "데이터 열기",
       "placeholderForm": "예: 워크숍 신청 양식 — 이름, 이메일, 세션, 식사 요청 사항",
-      "readySubtitleForm": "공유할 수 있는 양식과 응답을 담을 테이블.",
       "readyOpenForm": "양식 열기",
       "placeholderInterfaces": "예: 채용 중인 직무 대시보드와 지원자별 페이지가 있는 채용 파이프라인",
-      "readySubtitleInterfaces": "바로 사용할 수 있는 테이블, 뷰, 인터페이스.",
-      "readyOpenInterfaces": "인터페이스 열기",
+      "readyOpenInterfaces": "대시보드 열기",
       "placeholderWorkflow": "예: 거래가 14일 동안 조용하면 담당자에게 Slack 으로 알리기",
-      "readySubtitleWorkflow": "실행 중인 자동화와 그것이 동작하는 테이블.",
       "readyOpenWorkflow": "워크플로 열기",
       "homeHeadline": "오늘은 무엇을",
       "homeHeadlineAccent": "만들고 싶으신가요?",
@@ -3951,8 +3946,7 @@
       "starterEvents": "이벤트 플래너",
       "starterEventsPrompt": "이벤트, 참석자, 장소, 캘린더 뷰가 있는 이벤트 기획 데이터베이스를 만들어 주세요.",
       "starterEventsDesc": "이벤트, 참석자, 장소를 캘린더 뷰로 관리",
-      "readyTitle": "{name} 준비 완료",
-      "skip": "프로젝트로 바로 이동",
+      "readyTitle": "{name} 준비 완료.",
       "subtitleWebsite": "사이트를 설명해 주시면 페이지와 그 뒤의 콘텐츠를 만들어 드립니다.",
       "subtitleTable": "데이터를 설명해 주시면 테이블, 필드, 뷰를 만들어 드립니다.",
       "subtitleForm": "폼을 설명해 주시면 필드와 그 뒤의 테이블을 만들어 드립니다.",
@@ -3991,28 +3985,13 @@
       "tabDatabase": "데이터베이스",
       "tabWebsite": "웹사이트",
       "tabWorkflow": "워크플로",
-      "stepTemplate": "{name} 템플릿으로 시작",
-      "stepTailor": "요청에 맞게 조정",
-      "stepSchema": "데이터 모델 설계",
-      "stepTables": "테이블 생성",
-      "stepFields": "필드 추가",
-      "stepViews": "뷰 설정",
-      "stepInterfaces": "인터페이스 배치",
-      "stepApp": "앱 구성하기",
-      "countTables": "테이블 {count}개 | 테이블 {count}개",
-      "countFields": "필드 {count}개 | 필드 {count}개",
-      "countViews": "뷰 {count}개 | 뷰 {count}개",
       "groupBuildSuite": "빌드 모음",
       "groupAgents": "에이전트",
-      "stepRecords": "샘플 레코드 추가",
       "countRecords": "레코드 {count}개 | 레코드 {count}개",
       "titleAgent": "에이전트가 무엇을 하길 원하시나요?",
       "subtitleAgent": "업무를 설명해 주시면 에이전트와 트리거, 사용할 테이블을 설정해 드립니다.",
       "placeholderAgent": "예: 인바운드 리드를 선별하고 첫 미팅을 잡는 에이전트",
-      "readySubtitleAgent": "지침, 액세스 권한, 시작 프롬프트가 설정되었습니다. 열어서 사용해 보세요.",
       "readyOpenAgent": "에이전트 열기",
-      "stepAgent": "에이전트 설정",
-      "stepPlanAgent": "에이전트 계획",
       "starterAgentDigest": "주간 거래 요약",
       "starterAgentDigestDesc": "매주 월요일에 한 주를 요약합니다",
       "starterAgentDigestPrompt": "매주 월요일에 지난주의 신규 거래를 요약하고 조용해진 거래를 표시해 줘",
@@ -4072,7 +4051,7 @@
     "people": "사람",
     "planAndUsage": "요금제 및 사용량",
     "pickDateFormat": "형식을 선택하세요. 예시는 오늘 날짜를 사용합니다",
-    "progressBarShape": "진행 표시줄 모양",
+    "progressBarShape": "모양",
     "progressShapeBar": "막대",
     "progressShapeCircle": "원",
     "planChange": "요금제 변경",
@@ -4684,7 +4663,9 @@
         "cancelled": "중지됨",
         "stoppedAppSuspended": "중지됨 — 앱이 중단됨",
         "stoppedWorkspaceSuspended": "중지됨 — 워크스페이스가 중단됨",
-        "skipped": "건너뜀"
+        "skipped": "건너뜀",
+        "notRun": "실행 안 됨",
+        "notRunRecords": "실행 안 됨(레코드 {count}개)"
       },
       "reason": "사유",
       "stepResult": {
@@ -4746,7 +4727,24 @@
         "loopExit": "완료되면",
         "loopBodyHint": "모든 항목마다 한 번씩 실행됩니다",
         "loopExitHint": "모든 항목이 완료된 후 한 번 실행됩니다",
-        "itemOf": "{total}개 중 {current}번째 항목"
+        "itemOf": "{total}개 중 {current}번째 항목",
+        "workflowCompleted": {
+          "completed": "{workflow}이(가) 성공할 때",
+          "error": "{workflow}이(가) 실패할 때",
+          "cancelled": "{workflow}이(가) 취소될 때",
+          "several": "{workflow}이(가) 끝날 때"
+        },
+        "replyWith": "{status}(으)로 응답",
+        "waitsForReply": "최대 {seconds}초 동안 응답을 기다립니다",
+        "repeatTimes": "{count}번 반복 | {count}번 반복",
+        "repeatFrom": "{source}번 반복",
+        "loopBodyCount": "매번",
+        "loopBodyCountHint": "루프를 돌 때마다 한 번씩 실행됩니다",
+        "loopExitCountHint": "마지막 회차 뒤에 한 번만 실행됩니다",
+        "routerBranches": "분기 {n}개 | 분기 {n}개",
+        "routerBranchWhen": "{condition}일 때 실행됩니다. 단, 앞선 분기가 맞은 경우는 제외합니다",
+        "routerBranchWhenConditions": "조건이 충족될 때 실행됩니다. 단, 앞선 분기가 맞은 경우는 제외합니다",
+        "routerOtherwiseWhen": "맞는 분기가 없을 때 실행됩니다"
       },
       "stepStatus": {
         "testedSuccessfully": "성공적으로 테스트됨",
@@ -4901,7 +4899,51 @@
         "noRating": "평점 없음",
         "stars": "별 {count}개 | 별 {count}개"
       },
-      "respondNeedsWaitingWebhook": "트리거가 “다른 워크플로에서 호출될 때”이거나, “응답 대기”가 켜진 “웹훅 수신 시”일 때만 응답합니다."
+      "respondNeedsWaitingWebhook": "트리거가 “다른 워크플로에서 호출될 때”이거나, “응답 대기”가 켜진 “웹훅 수신 시”일 때만 응답합니다.",
+      "skipReason": {
+        "selfTriggered": "이 워크플로 자체의 변경으로 실행된 것이라 다시 실행되지 않았습니다.",
+        "chainDepthExceeded": "연쇄 한도 {limit}에 도달했습니다. 서로를 실행하는 워크플로와 에이전트는 {limit}단계 후에 멈춥니다."
+      },
+      "runByUser": "실행자: {user}",
+      "workflowCompleted": {
+        "workflow": "워크플로",
+        "selectWorkflow": "워크플로 선택",
+        "turnedOff": "꺼짐",
+        "whenItsRun": "실행될 때",
+        "succeeds": "성공함",
+        "fails": "실패함",
+        "cancelled": "취소됨",
+        "inputsHint": "{workflow}의 단계에서 이 워크플로에 쓸 값을 고르세요. 루프 안의 단계는 목록에 없습니다. 항목마다 결과가 따로 나오기 때문입니다.",
+        "noTestedSteps": "여기에서 값을 고를 수 있도록 {workflow}의 단계를 테스트하세요.",
+        "inputPlaceholder": "다른 워크플로에서 값 선택",
+        "stepMissing": "{workflow}에는 더 이상 “{step}”이라는 단계가 없으므로 이 입력은 비게 됩니다. 값을 다시 고르세요.",
+        "stepInLoop": "“{step}”은(는) {workflow}의 루프 안에서 실행되어 전달할 값이 하나로 정해지지 않습니다. 루프 밖의 단계를 고르세요.",
+        "issuesOnCard": "입력이 없는 단계를 읽고 있습니다",
+        "inLoopOnCard": "입력이 루프 안의 단계를 읽고 있습니다",
+        "watchedMissing": "지켜보던 워크플로가 이 베이스에 더 이상 없습니다. 다른 것을 고르세요.",
+        "watchedMissingOnCard": "지켜보던 워크플로가 사라졌습니다",
+        "duplicateName": "다른 입력이 이미 이 이름을 쓰고 있습니다",
+        "nameRequired": "이 입력에 이름을 지어 주세요",
+        "publishInLoop": "{steps}을(를) 읽지만 이 버전에서는 루프 안에서 실행되므로 해당 입력은 비게 됩니다.",
+        "publishTitle": "이 워크플로 다음에 다른 워크플로가 실행됩니다",
+        "publishNote": "아래 워크플로는 이 워크플로가 끝나면 시작됩니다. 게시하면 받는 내용이 달라집니다. | 아래 워크플로는 이 워크플로가 끝나면 시작됩니다. 게시하면 받는 내용이 달라집니다.",
+        "publishBreaks": "{steps}을(를) 읽지만 이 버전에는 없으므로 해당 입력은 비게 됩니다."
+      },
+      "router": {
+        "branches": "분기",
+        "firstMatchHint": "분기는 위에서 아래로 확인합니다. 조건이 먼저 맞는 분기가 실행됩니다.",
+        "untitledBranch": "분기 {n}",
+        "branchName": "분기 이름",
+        "branchActions": "분기 작업",
+        "addBranch": "분기 추가",
+        "moveUp": "위로 이동",
+        "moveDown": "아래로 이동",
+        "deleteBranch": "분기 삭제",
+        "deleteBranchTitle": "{title}을(를) 삭제할까요?",
+        "deleteBranchBody": "이 분기의 {n}개 단계도 함께 삭제됩니다. | 이 분기의 {n}개 단계도 함께 삭제됩니다.",
+        "otherwise": "그 외에는",
+        "otherwiseHint": "맞는 분기가 없을 때 실행됩니다. 비워 두면 여기서 멈춥니다."
+      }
     },
     "xAxis": "X축",
     "yAxisLeft": "Y축(왼쪽)",
@@ -5230,6 +5272,10 @@
           "headline": "다음 에이전트가 무엇을 하길 원하시나요?",
           "subtitle": "새 에이전트를 설명하거나, 기존 에이전트의 변경을 요청하세요.",
           "placeholder": "예: 주문 번호로 주문을 조회하고 상태를 설명해 주는 지원 에이전트"
+        },
+        "apps": {
+          "headline": "무엇을 만들고 싶으세요?",
+          "subtitle": "앱을 설명해 주세요. NocoAI가 이 프로젝트의 데이터로 만듭니다."
         }
       },
       "addFile": "파일 추가",
@@ -5263,7 +5309,33 @@
       "noChats": "아직 대화가 없습니다",
       "noChatsMatch": "검색과 일치하는 대화가 없습니다",
       "agentsPickToChat": "왼쪽에서 대화할 에이전트를 선택하세요.",
-      "noWorkflowsOrScripts": "아직 워크플로나 스크립트가 없습니다."
+      "noWorkflowsOrScripts": "아직 워크플로나 스크립트가 없습니다.",
+      "appExamples": {
+        "portal": "고객마다 자기 주문만 보이는 클라이언트 포털",
+        "dashboard": "이번 달 거래를 단계별로 보여주는 영업 대시보드",
+        "intake": "요청 폼과, 들어온 요청을 팀이 분류하는 보드",
+        "tracker": "재고가 부족한 품목을 표시하는 재고 추적기",
+        "approvals": "검토자와 댓글이 있는 지출 승인 흐름"
+      },
+      "appIdeasTitle": "아이디어에서 시작하기",
+      "appIdeas": {
+        "portal": {
+          "title": "클라이언트 포털",
+          "desc": "고객은 자기 레코드만 봅니다"
+        },
+        "dashboard": {
+          "title": "영업 대시보드",
+          "desc": "거래와 핵심 수치를 한눈에"
+        },
+        "intake": {
+          "title": "요청 보드",
+          "desc": "요청을 모으고 분류하기"
+        },
+        "tracker": {
+          "title": "재고 추적기",
+          "desc": "재고 수준, 부족 품목 표시"
+        }
+      }
     },
     "showMoreConnections": "연결 {count}개 더 보기",
     "chooseSignInProvider": "계속하려면 제공업체를 선택하세요",
@@ -5472,7 +5544,8 @@
       "mobileHandoffUnverifiedReturn": "이 기기의 어떤 앱이든 nocodb:// 링크를 등록할 수 있습니다. {product} 앱에서 직접 이 로그인을 시작한 경우에만 승인하세요.",
       "continuingWithGoogle": "Google로 계속하는 중…",
       "continuingWithApple": "Apple로 계속하는 중…",
-      "useAnotherMethod": "다른 방법 사용"
+      "useAnotherMethod": "다른 방법 사용",
+      "signingOut": "로그아웃하는 중…"
     },
     "useAVault": "볼트 사용",
     "useAPlainValue": "값을 직접 입력",
@@ -5660,17 +5733,42 @@
       "unpublishedChanges": "게시되지 않은 변경 사항",
       "recordCount": "레코드 {count}개 | 레코드 {count}개",
       "appName": "앱 이름",
-      "movedTitle": "앱은 이제 여기에 있습니다",
-      "movedBody": "AI 앱과 클래식 앱(이전 Interfaces)이 한곳에 모였습니다. 기존 인터페이스도 함께 옮겨졌습니다.",
-      "movedBodyClassicOnly": "Interfaces는 이제 클래식 앱이며 Apps 아래에 있습니다. 기존 인터페이스도 함께 옮겨졌습니다.",
-      "openApps": "Apps 열기",
+      "movedTitle": "인터페이스가 이제 Classic Apps입니다",
+      "movedBody": "기존 인터페이스는 여기 Classic Apps에 있습니다. Apps에서는 NocoAI가 프롬프트로 앱을 만듭니다.",
+      "movedBodyClassicOnly": "기존 인터페이스는 여기 Classic Apps에 있습니다.",
+      "openApps": "Classic Apps 열기",
       "wizardConnectSubtitle": "이 앱이 읽고 쓸 테이블을 선택하세요.",
       "dismiss": "닫기",
-      "viewAllApps": "앱 {count}개 모두 보기 | 앱 {count}개 모두 보기",
       "noAppsYet": "아직 앱이 없습니다",
       "noAppsYetSubtitle": "팀, 고객 또는 파트너가 사용할 앱을 프로젝트 중 하나에 만들어 보세요.",
-      "noAppsShared": "아직 공유된 앱이 없습니다",
-      "noAppsSharedSubtitle": "접근 권한을 받은 앱이 여기에 표시됩니다."
+      "classicHomeEmptyTitle": "{base}에서 첫 클래식 앱을 만드세요",
+      "classicHomeEmptySubtitle": "기존 뷰를 팀이 쓸 수 있는 추적기, 접수 폼 또는 대시보드로 바꾸세요.",
+      "classicHomeAiTitle": "팀에 무엇이 필요한가요?",
+      "classicHomeAiSubtitle": "추적기, 폼, 대시보드 중 무엇이든 설명해 보세요. NocoAI가 {base}의 뷰로 페이지를 구성하며, 모든 페이지를 편집할 수 있습니다.",
+      "classicExamples": {
+        "deals": "단계별 진행 중인 거래 대시보드와 새 거래를 기록하는 폼",
+        "requests": "접수 폼과 상태별 보드를 갖춘 요청 추적기",
+        "expenses": "지출을 하나씩 검토하고 승인하는 페이지",
+        "tasks": "이번 주 업무와 담당자를 한눈에 보는 개요",
+        "hiring": "지원자용 지원 폼과 각 지원자의 단계를 보여주는 테이블"
+      },
+      "classicHomeOrBuild": "직접 설정하시겠어요?",
+      "layoutNoDateField": "{table}에는 선택할 날짜 필드가 없어 레코드가 생성 시점을 기준으로 배치됩니다. 시작일과 종료일을 고르려면 날짜 필드를 추가하세요.",
+      "layoutNoDateFieldAtAll": "{table}에는 날짜 필드가 없어 이 페이지는 아직 레코드를 배치할 수 없습니다. 날짜 필드를 추가한 뒤 페이지에서 선택하세요.",
+      "layoutNoStackField": "{table}에는 쌓을 기준이 되는 단일 선택 필드가 없습니다. 레코드를 열로 묶으려면 하나 추가하세요.",
+      "layoutNeedsTable": "이 레이아웃은 레코드를 표시하는데 이 베이스에는 아직 테이블이 없습니다. 테이블을 추가하거나 데이터가 필요 없는 레이아웃을 선택하세요.",
+      "noTablesHint": "이 베이스에는 아직 테이블이 없습니다. 레코드를 표시하는 레이아웃에는 테이블이 필요하므로 먼저 테이블을 추가하거나 데이터가 필요 없는 레이아웃으로 계속하세요.",
+      "previewByWeek": "주별 {page}",
+      "previewFileCount": "파일 {count}개 | 파일 {count}개",
+      "previewSample": "처음 {count}개 레코드 | 처음 {count}개 레코드",
+      "classicHomeSampleApp": "팀 요청",
+      "sidebarStyle": "사이드바 스타일",
+      "allIcons": "모든 아이콘",
+      "layoutSubtitle": "첫 페이지가 레코드를 어떻게 보여줄지 선택하세요. 페이지는 나중에 더 추가할 수 있습니다.",
+      "nextStep": "다음: {step}",
+      "noIconsMatch": "“{query}”와 일치하는 아이콘이 없습니다",
+      "pageConnectSubtitle": "이 페이지가 읽고 쓸 테이블을 선택하세요.",
+      "pageLayoutSubtitle": "이 페이지가 레코드를 어떻게 보여줄지 선택하세요."
     },
     "createANewTeam": "새 팀 만들기",
     "factoryMachineApt": "시스템 (apt)",
@@ -5968,8 +6066,6 @@
     "workflowChangeRunAs": "실행 사용자 변경",
     "workflowServiceAccount": "서비스 계정",
     "wsEmpty": {
-      "title": "첫 프로젝트를 시작하세요",
-      "subtitle": "프로젝트에는 데이터와 그 위에 만들어진 앱이 담깁니다.",
       "sharedTitle": "아직 공유된 항목이 없습니다",
       "sharedSubtitle": "초대받은 프로젝트와 앱이 여기에 표시됩니다."
     },
@@ -7246,7 +7342,11 @@
       "localDev": "로컬 개발",
       "localDevHint": "NocoDB 에 있는 데이터, 액션, 연동을 대상으로 앱을 내 컴퓨터에서 실행하세요.",
       "createDevToken": "개발용 토큰 만들기",
-      "devTokenHint": "이것을 저장소의 .env.local 파일에 넣고 (git 이 무시합니다), 그런 다음 pnpm install 과 pnpm dev:nocodb 를 실행하세요. Claude Code 와 Cursor 는 .mcp.json 을 통해 같은 토큰을 읽으므로, 코딩 에이전트가 NocoDB 에 액션, 연결, 팀을 요청할 수 있습니다. 토큰은 한 번만 표시되며 30일 후 만료됩니다."
+      "devTokenHint": "이것을 저장소의 .env.local 파일에 넣고 (git 이 무시합니다), 그런 다음 pnpm install 과 pnpm dev:nocodb 를 실행하세요. Claude Code 와 Cursor 는 .mcp.json 을 통해 같은 토큰을 읽으므로, 코딩 에이전트가 NocoDB 에 액션, 연결, 팀을 요청할 수 있습니다. 토큰은 한 번만 표시되며 30일 후 만료됩니다.",
+      "topbarSynced": "{repo}와 동기화됨",
+      "topbarPending": "{repo}에 적용 대기 중인 커밋이 있습니다",
+      "startConnect": "GitHub 저장소 연결",
+      "startHint": "직접 쓰는 편집기를 선호하나요?"
     },
     "richTextEditorMode": "편집기 모드",
     "saveMine": "내 버전 저장",
@@ -7398,6 +7498,251 @@
       "noStartDate": "시작일 없음",
       "noEndDate": "종료일 없음",
       "noDates": "날짜 없음"
+    },
+    "fieldEditor": {
+      "saveField": "필드 저장",
+      "savingField": "필드 저장 중",
+      "emptyValuesAllowed": "빈 값을 허용합니다",
+      "selectAField": "필드 선택",
+      "selectAFormat": "형식 선택",
+      "locale": "로캘",
+      "currency": "통화",
+      "notifyWhenAdded": "추가될 때 사용자에게 알림",
+      "notifyWhenAddedHelper": "베이스 접근 권한이 있는 사용자에게 이메일을 보냅니다",
+      "editor": "편집기",
+      "plainTextHelper": "서식 없는 여러 줄 텍스트",
+      "richTextHelper": "굵게, 목록, 링크, 제목을 Markdown 형식으로 저장",
+      "generateWithAi": "AI로 생성",
+      "aiNeedsPlainText": "AI로 생성하려면 편집기를 일반 텍스트로 바꾸세요",
+      "noIcon": "아이콘 없음",
+      "buttonStyleSolid": "채움",
+      "buttonStyleLight": "밝게",
+      "buttonStyleText": "텍스트",
+      "rollupField": "롤업 필드",
+      "lookupField": "조회 필드",
+      "filterRecords": "레코드 필터링",
+      "limitRecords": "레코드 제한",
+      "evaluateRecursivelyHelper": "자기 참조 다대일 링크용",
+      "selectAFunction": "함수 선택",
+      "manyToMany": "다대다",
+      "oneToMany": "일대다",
+      "manyToOne": "다대일",
+      "oneToOne": "일대일",
+      "hasMany": "다수 보유",
+      "linkedTable": "연결된 테이블",
+      "selectATable": "테이블 선택",
+      "selectAView": "뷰 선택",
+      "limitChoicesToView": "선택지를 한 뷰로 제한",
+      "limitChoicesByFilter": "필터로 선택지 제한",
+      "fieldTypeLocked": "{type} 필드는 만든 뒤에 유형을 바꿀 수 없습니다. 대신 새 필드를 추가하세요.",
+      "kanbanFieldTypeLocked": "이 필드는 칸반 뷰를 묶고 있어 여기서 바꿀 수 없습니다.",
+      "logicalOpSetOnSecondRule": "두 번째 규칙에서 and/or를 설정하세요. 모든 규칙에 적용됩니다.",
+      "completeRuleFirst": "현재 규칙을 먼저 완성하세요.",
+      "linkSetupLocked": "링크를 만든 뒤에는 바꿀 수 없습니다. 대신 새 링크 필드를 추가하세요.",
+      "updateField": "필드 업데이트",
+      "updatingField": "필드 업데이트 중",
+      "timeZone": "표준 시간대",
+      "viewersLocalTime": "각 열람자의 현지 시간",
+      "smartTextHelper": "이미지와 표를 넣을 수 있는 블록 편집기, 검색과 필터 지원",
+      "smartText": "스마트 텍스트",
+      "trackedFields": "추적 필드",
+      "trackedFieldsHelper": "비워 두면 편집 가능한 모든 필드를 추적합니다",
+      "sortRecords": "레코드 정렬",
+      "useDifferentDisplayField": "다른 표시 필드 사용",
+      "urlFormula": "URL 수식",
+      "systemFieldTypeLocked": "시스템 필드는 유형을 바꿀 수 없습니다.",
+      "systemFieldLocked": "시스템 필드는 변경할 수 없습니다.",
+      "validEmailHelp": "name{'@'}example.com 같은 주소입니다. {'@'} 는 하나만 쓰고 그 뒤에 점이 있는 도메인이 옵니다. 값을 추가하거나 수정할 때마다 검사하며, 이미 저장된 값은 다시 검사하지 않습니다.",
+      "validUrlHelp": "example.com 또는 https://example.com 같은 웹 주소입니다. http, https, ftp, file, tel, mailto 링크를 받습니다. 값을 추가하거나 수정할 때마다 검사하며, 이미 저장된 값은 다시 검사하지 않습니다.",
+      "validPhoneHelp": "어느 나라의 휴대전화 번호든 됩니다. 공백, 하이픈, 마침표, 괄호는 무시합니다. 값을 추가하거나 수정할 때마다 검사하며, 이미 저장된 값은 다시 검사하지 않습니다."
+    },
+    "appNoAiTitle": "앱은 NocoAI로 만듭니다",
+    "appNoAiBody": "여기에는 NocoAI가 설정되어 있지 않아 이 앱을 아직 빌드할 수 없습니다. 그래도 뷰에서 클래식 앱을 만들 수 있습니다.",
+    "appNoAiPlanBody": "NocoAI 채팅은 현재 요금제에 포함되어 있지 않습니다. 이 앱을 빌드하려면 업그레이드하거나, 뷰에서 클래식 앱을 만드세요.",
+    "appNoAiClassic": "클래식 앱 만들기",
+    "allAppSettings": "모든 앱 설정",
+    "editAppUrl": "앱 URL 편집",
+    "buildStepsLookedAt": "데스크톱과 휴대폰에서 화면 {count}개를 확인했습니다 | 데스크톱과 휴대폰에서 화면 {count}개를 확인했습니다",
+    "appFirstLook": "빌더 자체 점검에 따른 첫인상입니다. 빌드가 끝나면 실시간 미리 보기가 열립니다.",
+    "appFirstBuildHint": "첫 빌드는 보통 10~15분 걸립니다.",
+    "railClassicApps": "클래식 앱",
+    "holidayDecorations": "명절 장식",
+    "hideHolidayDecorations": "명절 장식 숨기기",
+    "showHolidayDecorations": "명절 장식 표시",
+    "firstRun": {
+      "start": "시작하기",
+      "askAi": "어떤 AI를 사용하시나요?",
+      "noAi": "아직 없음",
+      "askRole": "알겠습니다. 어떤 일을 하시나요?",
+      "askRoleNoAi": "괜찮습니다. 어떤 일을 하시나요?",
+      "askGoal": "무엇부터 할까요?",
+      "listening": "듣고 있습니다.",
+      "confirmGoal": "만들까요?",
+      "building": "바로 시작할게요.",
+      "goHome": "홈으로 가기",
+      "copyFailed": "실패했습니다.",
+      "copyFailedHint": "{name} 설정에 실패했습니다. 다시 시도하거나, 빈 상태로 시작해 직접 테이블을 추가하세요.",
+      "ready": "프로젝트가 준비되었습니다.",
+      "speak": "말하기",
+      "build": "내 프로젝트 만들기",
+      "orStartWith": "또는 아래에서 하나로 시작하세요",
+      "goalPlaceholder": "말하거나 여기에 입력하세요",
+      "goalPlaceholderNoMic": "여기에 입력하세요",
+      "connect": "{name} 연결",
+      "roles": {
+        "sales": "영업",
+        "marketing": "마케팅",
+        "ops": "운영",
+        "eng": "엔지니어링",
+        "exec": "경영진",
+        "support": "고객 지원",
+        "finance": "재무",
+        "people": "인사",
+        "other": "기타"
+      },
+      "starters": {
+        "crm": {
+          "name": "CRM",
+          "goal": "첫 통화부터 계약까지 모든 거래 추적"
+        },
+        "orders": {
+          "name": "주문 및 청구서",
+          "goal": "배송과 결제까지 모든 주문 추적"
+        },
+        "competitors": {
+          "name": "경쟁사 트래커",
+          "goal": "가격과 기능으로 경쟁사 비교"
+        },
+        "content": {
+          "name": "콘텐츠 캘린더",
+          "goal": "무엇을 어디에 언제 게시할지 계획"
+        },
+        "events": {
+          "name": "행사 계획",
+          "goal": "일정과 예산에 맞춰 행사 진행"
+        },
+        "inventory": {
+          "name": "재고 관리",
+          "goal": "재고와 재주문할 항목 파악"
+        },
+        "assets": {
+          "name": "자산 대장",
+          "goal": "어떤 장비를 누가 갖고 있는지 파악"
+        },
+        "bugs": {
+          "name": "버그 트래커",
+          "goal": "버그를 기록하고 누가 무엇을 고치는지 확인"
+        },
+        "feedback": {
+          "name": "고객 피드백",
+          "goal": "피드백을 모아 가장 많이 나오는 내용 파악"
+        },
+        "projects": {
+          "name": "프로젝트 트래커",
+          "goal": "모든 프로젝트, 담당자, 마감일 확인"
+        },
+        "goals": {
+          "name": "회사 목표",
+          "goal": "목표를 세우고 매주 진행 상황 확인"
+        },
+        "resources": {
+          "name": "리소스 계획",
+          "goal": "누가 여유 있고 누가 과부하인지 확인"
+        },
+        "expenses": {
+          "name": "지출",
+          "goal": "지출 내역과 승인자 추적"
+        },
+        "compliance": {
+          "name": "컴플라이언스",
+          "goal": "모든 감사와 마감일을 한곳에 보관"
+        },
+        "hiring": {
+          "name": "채용",
+          "goal": "지원부터 입사까지 후보자 관리"
+        },
+        "newhires": {
+          "name": "신규 입사자 체크리스트",
+          "goal": "새 구성원이 첫 달에 적응하도록 지원"
+        },
+        "directory": {
+          "name": "임직원 명부",
+          "goal": "누구의 팀, 직무, 연락처든 찾기"
+        }
+      },
+      "cards": {
+        "month": "1월",
+        "sales": {
+          "status": "제안서 발송",
+          "event": "Acme와 데모",
+          "metric": "진행 중인 거래",
+          "value": "$48,200",
+          "chart": "파이프라인"
+        },
+        "marketing": {
+          "record": "봄 출시",
+          "status": "검토 중",
+          "event": "뉴스레터 발송",
+          "metric": "신규 가입",
+          "value": "1,284",
+          "chart": "캠페인"
+        },
+        "ops": {
+          "record": "책상 램프, 검정",
+          "status": "재고 부족",
+          "event": "배송 도착",
+          "metric": "보유 수량",
+          "value": "3,410",
+          "chart": "재고"
+        },
+        "eng": {
+          "record": "Safari에서 로그인 실패",
+          "status": "진행 중",
+          "event": "버전 2.4 출시",
+          "metric": "미해결 버그",
+          "value": "17",
+          "chart": "버그"
+        },
+        "exec": {
+          "record": "베를린 사무실 개설",
+          "status": "순조로움",
+          "event": "이사회",
+          "metric": "매출",
+          "value": "120만 달러",
+          "chart": "목표"
+        },
+        "support": {
+          "record": "비밀번호를 재설정할 수 없음",
+          "status": "우리 응답 대기",
+          "event": "Priya와 통화",
+          "metric": "미처리 티켓",
+          "value": "23",
+          "chart": "티켓"
+        },
+        "finance": {
+          "record": "리스본행 항공권",
+          "status": "승인됨",
+          "event": "급여 지급",
+          "metric": "이번 달 지출",
+          "value": "$9,640",
+          "chart": "지출"
+        },
+        "people": {
+          "status": "면접",
+          "event": "Tom의 첫 출근일",
+          "metric": "채용 중인 직무",
+          "value": "6",
+          "chart": "채용"
+        },
+        "other": {
+          "record": "주방 리모델링",
+          "status": "순조로움",
+          "event": "현장 방문",
+          "metric": "남은 작업",
+          "value": "12",
+          "chart": "프로젝트"
+        }
+      }
     }
   },
   "activity": {
@@ -7506,7 +7851,7 @@
       "projInfo": "프로젝트 정보 복사"
     },
     "sort": "정렬",
-    "addSort": "정렬 옵션 추가",
+    "addSort": "정렬 추가",
     "filter": "필터",
     "filters": "Filters",
     "addFilter": "필터 추가",
@@ -8283,9 +8628,57 @@
       "hideThinking": "Hide thinking",
       "approveAllTools": "Approve All",
       "denyAllTools": "Deny All",
-      "pendingApprovalCount": "{count} action requires approval | {count} actions require approval"
+      "pendingApprovalCount": "{count} action requires approval | {count} actions require approval",
+      "allowTool": "허용",
+      "approval": {
+        "approveAll": "{count}개 모두 승인",
+        "goesLive": "운영을 시작합니다",
+        "agentLive": "지금부터 모든 채팅과 실행에 적용됩니다",
+        "agentNew": "만들어지면 스스로 실행됩니다",
+        "gone": "완전히 삭제되었습니다. 휴지통에서 복원할 수 없습니다.",
+        "access": "액세스",
+        "codingMode": "자체 머신에서 GitHub 저장소를 다루고 풀 리퀘스트를 엽니다",
+        "counts": {
+          "records": "레코드 | 레코드",
+          "views": "뷰 | 뷰",
+          "fields": "필드 | 필드",
+          "widgets": "위젯 | 위젯",
+          "pages": "페이지 | 페이지"
+        },
+        "accessKey": {
+          "write_records": "레코드 변경",
+          "documents": "문서 읽기",
+          "web": "웹 검색"
+        },
+        "delivery": {
+          "email": "찾은 내용을 이메일로 보냅니다",
+          "slack": "찾은 내용을 Slack {channel}에 올립니다"
+        },
+        "action": {
+          "deleteTable": "테이블 삭제",
+          "deleteField": "필드 삭제",
+          "deleteView": "뷰 삭제",
+          "deleteRecords": "레코드 삭제 | 레코드 {count}개 삭제",
+          "deleteDashboard": "대시보드 삭제",
+          "deleteWidget": "위젯 삭제",
+          "deleteDocument": "문서 삭제",
+          "deleteInterface": "인터페이스 삭제",
+          "deleteInterfacePage": "페이지 삭제",
+          "publishWorkflow": "게시",
+          "editAgent": "변경 사항 적용",
+          "buildAgent": "에이전트 만들기"
+        },
+        "heading": {
+          "deleteField": "필드 삭제",
+          "deleteDashboard": "대시보드 삭제",
+          "deleteDocument": "문서 삭제",
+          "deleteInterface": "인터페이스 삭제",
+          "deleteInterfacePage": "인터페이스 페이지 삭제",
+          "buildAgent": "{title} 만들기"
+        }
+      }
     },
-    "autoNumberFieldInfo": "Automatically generates a unique incremented number for each record. Values are read-only and cannot be edited.",
+    "autoNumberFieldInfo": "새 레코드에 순서대로 번호를 매깁니다. 읽기 전용입니다.",
     "selectAttachmentFieldDescription": "Which field would you like to upload these files to?",
     "noMatchingComments": "No comments match the current filters",
     "documentUpdated": "This document has been updated. Reload to see the latest changes.",
@@ -8426,7 +8819,7 @@
     "noRecordsLinked": "항목이 연결되지 않았습니다",
     "noLinkedRecords": "연결된 기록 없음",
     "recordsLinked": "항목이 연결되었습니다",
-    "acceptOnlyValid": "유효한 {type}만 허용",
+    "acceptOnlyValid": "유효한 {type}만",
     "apiTokenCreate": "자동화나 외부 앱에서 사용할 개인 API 토큰을 만듭니다.",
     "selectFieldToSort": "정렬할 필드 선택",
     "selectFieldToGroup": "그룹 지정할 필드 선택",
@@ -8515,7 +8908,7 @@
       "convertLinkV1Description": "Your data will not be affected. The field will continue to display linked records after the upgrade.",
       "convertLinkV2Warning": "This change cannot be undone. {learnMore}",
       "convertLinkV2Success": "Link field upgraded successfully",
-      "upgradeLinkFieldAvailable": "A newer version of this link field is available.",
+      "upgradeLinkFieldAvailable": "새 버전이 있습니다.",
       "noTemplates": "No templates yet",
       "noTemplatesDesc": "Create a template to quickly add records with pre-filled values",
       "uploadingFiles": "Uploading {count} file... | Uploading {count} files...",
@@ -8828,10 +9221,9 @@
       "interfacePageNotShareableShort": "테이블 페이지와 대시보드 페이지만 공개적으로 공유할 수 있습니다",
       "interfaceHeroTitle": "데이터를 시각화하고 실행에 옮기세요",
       "interfaceHeroSubtitle": "복잡한 워크플로도 간단하게 만드는, 쓰기 쉬운 인터페이스를 만드세요. 팀 모두를 위해.",
-      "interfaceNameSubtitle": "앱은 공유하기 위한 것이므로 팀이 참조하기 쉬운 이름을 선택하세요.",
+      "interfaceNameSubtitle": "팀원들은 앱 사이드바와 공유 링크에서 이것을 봅니다. 나중에 변경할 수 있습니다.",
       "interfaceLayoutSubtitle": "레이아웃은 디자인과 워크플로를 안내해 주므로 쉽게 시작할 수 있는 방법입니다. 워크플로 시작 시 한 번만 선택합니다.",
       "interfaceConnectTableSubtitle": "이 앱이 읽고 쓸 테이블을 선택하세요.",
-      "interfaceIdentityPreviewHint": "입력하고 선택하는 대로 실시간으로 업데이트됩니다",
       "interfaceConnectMoreTablesLater": "나중에 이 앱에 테이블을 더 연결할 수 있습니다.",
       "interfaceCreateDiscard": "닫으면 설정 중이던 앱이 삭제됩니다.",
       "interfaceChangeSourceWarning": "이 페이지의 필터, 정렬, 필드 선택 및 기타 필드에 연결된 설정은 현재 테이블을 참조하므로 지워집니다.",
@@ -9803,7 +10195,18 @@
     "skillPreviewUnavailable": "이 스킬의 SKILL.md 를 불러오지 못했습니다.",
     "skillWebsiteInstallSoon": "이 스킬은 자체 웹사이트에 게시되어 있습니다. 웹사이트에서 설치하는 기능은 곧 제공됩니다. GitHub 의 스킬은 오늘부터 설치할 수 있습니다.",
     "invalidColumnSourceRemoved": "이 필드가 의존하는 필드가 제거되었거나 변경되었습니다. 이 필드를 편집해 수정하거나 삭제하세요.",
-    "workspaceSkillsEmpty": "이 워크스페이스에는 아직 설치된 스킬이 없습니다."
+    "workspaceSkillsEmpty": "이 워크스페이스에는 아직 설치된 스킬이 없습니다.",
+    "acceptOnlyValidEmail": "유효한 이메일만",
+    "acceptOnlyValidURL": "유효한 URL 주소만",
+    "acceptOnlyValidPhoneNumber": "유효한 전화번호만",
+    "agentFiles": {
+      "typeNotAllowed": "{names}: PDF, Word, Excel, CSV, 텍스트, 이미지 파일을 첨부하세요.",
+      "tooLarge": "{names}: 파일 하나당 최대 {size} MB입니다.",
+      "tooMany": "에이전트는 파일을 최대 {max}개까지 가질 수 있습니다."
+    },
+    "appGithubInstallUnavailable": "이 서버에는 {provider} 동기화가 설정되어 있지 않습니다. {provider} App 설치가 필요하지만 여기에는 구성된 것이 없습니다.",
+    "agentCodeSubtitle": "이 에이전트가 어디에서 일하고 결과를 어떻게 돌려주는지.",
+    "agentMachinesSubtitle": "모든 실행은 머신의 새 복사본에서 시작하므로 실행끼리 서로 방해하지 않습니다. 새 실행은 기본 머신을 사용합니다."
   },
   "trash": {
     "restore": "Restore",

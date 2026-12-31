@@ -158,6 +158,18 @@ interface NodeExecutionResult {
 
   // Loop context: Returned by loop nodes to control iteration
   loopContext?: LoopContext;
+
+  // Set by the V3 draft API: a Validate check, or a real run.
+  testHow?: 'check' | 'run';
+  // Set by the V3 draft API on a trigger test: where its data came from;
+  // `stand_in` is a record built from the table because it had no row.
+  sampleSource?:
+    | 'given'
+    | 'record'
+    | 'newest_row'
+    | 'example'
+    | 'none'
+    | 'stand_in';
 }
 
 // Loop context for loop nodes (iterate, etc.)

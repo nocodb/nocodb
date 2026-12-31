@@ -74,7 +74,7 @@ watch(
 <template>
   <div class="nc-kanban-stack-field-step flex flex-col gap-3">
     <div class="flex items-center gap-2">
-      <NcButton type="text" size="xsmall" class="nc-kanban-stack-field-back !px-1" @click="emits('back')">
+      <NcButton type="text" size="xsmall" class="nc-kanban-stack-field-back !px-1 -ml-2.5" @click="emits('back')">
         <div class="flex items-center gap-0.5 text-nc-content-brand">
           <GeneralIcon icon="ncChevronLeft" class="w-4 h-4" />
           {{ $t('general.back') }}
@@ -90,7 +90,7 @@ watch(
       <div class="text-sm text-nc-content-gray-subtle2">{{ $t('activity.kanban.chooseStackFieldDesc') }}</div>
 
       <div class="nc-kanban-stack-field-list flex flex-col max-h-[280px] overflow-y-auto nc-scrollbar-thin -mx-1">
-        <a-radio-group v-model:value="fieldId" class="!flex flex-col">
+        <NcRadioGroup v-model:value="fieldId" class="!flex flex-col">
           <NcTooltip
             v-for="option of options"
             :key="option.value"
@@ -99,7 +99,7 @@ watch(
             placement="right"
             class="w-full"
           >
-            <a-radio
+            <NcRadio
               :value="option.value"
               :disabled="option.disabled"
               class="nc-kanban-stack-field-option"
@@ -112,18 +112,18 @@ watch(
                 <SmartsheetHeaderIcon
                   v-if="option.col"
                   :column="option.col"
-                  class="!ml-0 flex-none"
+                  class="!ml-0 flex-none !w-3.5 !h-3.5"
                   :class="{ 'grayscale opacity-50': option.disabled }"
-                  color="text-current"
+                  color="text-nc-content-gray-muted"
                 />
                 <NcTooltip class="truncate" show-on-truncate-only>
                   <template #title>{{ option.label }}</template>
                   {{ option.label }}
                 </NcTooltip>
               </div>
-            </a-radio>
+            </NcRadio>
           </NcTooltip>
-        </a-radio-group>
+        </NcRadioGroup>
 
         <div
           v-for="option of createOptions"
@@ -136,11 +136,15 @@ watch(
           @keydown.enter.prevent="chooseNewField(option.value)"
         >
           <div class="w-4 h-5 flex-none flex items-center justify-center">
-            <GeneralIcon icon="plus" class="w-4 h-4 text-nc-content-gray-subtle" />
+            <GeneralIcon icon="plus" class="w-3.5 h-3.5 text-nc-content-gray-muted" />
           </div>
           <!-- the hint sits in the label's column, under its text -->
           <div class="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-1.5 min-w-0 flex-1">
-            <SmartsheetHeaderIcon :column="kindIconColumn(option.value)" class="!ml-0 flex-none" color="text-nc-content-gray" />
+            <SmartsheetHeaderIcon
+              :column="kindIconColumn(option.value)"
+              class="!ml-0 flex-none !w-3.5 !h-3.5"
+              color="text-nc-content-gray-muted"
+            />
             <span class="truncate text-nc-content-gray">{{ option.label }}</span>
             <div class="col-start-2 text-xs text-nc-content-gray-muted truncate">{{ kindHint(option.value) }}</div>
           </div>
@@ -156,12 +160,12 @@ watch(
 
     <template v-else>
       <div class="flex flex-col gap-1.5">
-        <div class="text-[13px] font-medium text-nc-content-gray">{{ $t('labels.columnName') }}</div>
-        <a-input
+        <div class="text-[13px] text-nc-content-gray-subtle">{{ $t('labels.columnName') }}</div>
+        <NcInput
           ref="titleInputEl"
           v-model:value="newFieldTitle"
           class="nc-kanban-stack-field-title nc-input-sm nc-input-shadow"
-          :class="{ '!border-nc-border-red': newFieldTitleError }"
+          :status="newFieldTitleError ? 'error' : undefined"
           @keydown.enter.prevent="emits('submit')"
         />
         <div v-if="newFieldTitleError" class="text-xs text-nc-content-red-medium">{{ newFieldTitleError }}</div>

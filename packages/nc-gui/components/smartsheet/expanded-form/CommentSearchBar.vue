@@ -183,7 +183,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <a-input
+  <NcInput
     ref="searchInputRef"
     v-model:value="query"
     allow-clear
@@ -231,7 +231,7 @@ onBeforeUnmount(() => {
         </NcButton>
       </div>
     </template>
-  </a-input>
+  </NcInput>
 </template>
 
 <style lang="scss">

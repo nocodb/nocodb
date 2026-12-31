@@ -75,7 +75,7 @@ export const RollupCellRenderer: CellRenderer = {
           x: (x ?? 0) + padding,
           y,
           maxWidth: (props.width ?? 0) - padding * 2,
-          fontFamily: `${props.pv ? 600 : 500} 13px Inter`,
+          fontFamily: `${props.pv ? 500 : 450} 13px Inter`,
           fillStyle: getColor(themeV4Colors.orange['700']),
           height: props.height,
         })

@@ -1,4 +1,3 @@
-import { Form } from 'ant-design-vue'
 import { diff } from 'deep-object-diff'
 import type {
   CustomFormBuilderValidator,
@@ -21,9 +20,7 @@ const [useProvideFormBuilderHelper, useFormBuilderHelper] = useInjectionState(
   }) => {
     const { formSchema, onSubmit, onChange, fetchOptions, initialState = ref({}), disabled = false } = props
 
-    const useForm = Form.useForm
-
-    const form = ref<typeof Form>()
+    const form = ref<any>()
 
     const isLoading = ref(false)
 

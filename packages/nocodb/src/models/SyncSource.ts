@@ -6,7 +6,7 @@ import Noco from '~/Noco';
 import { extractProps } from '~/helpers/extractProps';
 import { MetaTable } from '~/utils/globals';
 import { isReplay } from '~/helpers/replayScope';
-import { decryptPropIfRequired, encryptPropIfRequired } from '~/utils';
+import { CredentialCipher } from '~/utils/credentialCipher';
 import { sha256Hex } from '~/helpers/sha256';
 
 const logger = new Logger('SyncSource');
@@ -21,7 +21,7 @@ const parseDetails = (details: unknown) => {
   } catch {}
 
   try {
-    return decryptPropIfRequired({ data: { details }, prop: 'details' });
+    return CredentialCipher.configured().decryptConfig(details);
   } catch {
     logger.warn('Failed to decrypt sync source details');
     return null;
@@ -45,7 +45,7 @@ const serializeDetails = (details: unknown) => {
     >;
     details = rest;
   }
-  return encryptPropIfRequired({ data: { details }, prop: 'details' });
+  return CredentialCipher.configured().encryptConfig(details);
 };
 
 export const maskSyncDetails = <T extends { apiKey?: unknown } | undefined>(

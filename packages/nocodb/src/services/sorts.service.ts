@@ -19,6 +19,7 @@ import { AppHooksService } from '~/services/app-hooks/app-hooks.service';
 import { validatePayload } from '~/helpers';
 import { assertLookupSortLimitLicensed } from '~/helpers/lookupSortLimitGate';
 import { NcError } from '~/helpers/catchError';
+import { assertBasePermission } from '~/helpers/basePermission';
 import { assertViewConfigEditable } from '~/helpers/viewLockHelpers';
 import { Column, Sort, View } from '~/models';
 import NocoSocket from '~/socket/NocoSocket';
@@ -48,6 +49,13 @@ export class SortsService {
 
     if (!sort) {
       NcError.badRequest('Sort not found');
+    }
+
+    // A lookup field's sort belongs to no view, so the view lock and the
+    // personal-view allowance say nothing about it: hold it to the
+    // permission that creates one.
+    if (!sort.fk_view_id) {
+      assertBasePermission(context, param.req, 'lookupSortCreate');
     }
 
     const column = await Column.get(
@@ -148,6 +156,13 @@ export class SortsService {
 
     if (!sort) {
       NcError.badRequest('Sort not found');
+    }
+
+    // A lookup field's sort belongs to no view, so the view lock and the
+    // personal-view allowance say nothing about it: hold it to the
+    // permission that creates one.
+    if (!sort.fk_view_id) {
+      assertBasePermission(context, param.req, 'lookupSortCreate');
     }
 
     if (sort.fk_lookup_col_id && param.sort.fk_column_id) {

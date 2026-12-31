@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { PermissionEntity, PermissionKey } from 'nocodb-sdk'
-import type { TooltipPlacement } from 'ant-design-vue/lib/tooltip'
+import type { PopupPlacement } from '~/utils/popupPosition'
 
 interface Props {
   entity: PermissionEntity
@@ -8,7 +8,7 @@ interface Props {
   permission: PermissionKey
   title?: string
   description?: string
-  placement?: TooltipPlacement
+  placement?: PopupPlacement
   showIcon?: boolean
   showOverlay?: boolean
   defaultTooltip?: string

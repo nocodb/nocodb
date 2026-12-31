@@ -1,7 +1,9 @@
 <script lang="ts" setup>
-import { Checkbox, CheckboxGroup, Radio, RadioGroup } from 'ant-design-vue'
-import type { Select as AntSelect } from 'ant-design-vue'
 import { CURRENT_USER_TOKEN, type UserFieldRecordType } from 'nocodb-sdk'
+import NcCheckbox from 'nc-ui/Checkbox.vue'
+import NcCheckboxGroup from 'nc-ui/CheckboxGroup.vue'
+import NcRadio from 'nc-ui/Radio.vue'
+import NcRadioGroup from 'nc-ui/RadioGroup.vue'
 import { addInvitedUsersToValue, extractUserKeys, getOptions, getSelectedUsers, getSystemUserFilterOptions } from './utils'
 import MdiCloseCircle from '~icons/mdi/close-circle'
 
@@ -95,7 +97,7 @@ const rowHeight = inject(RowHeightInj, ref(undefined))
 
 const isSurveyForm = inject(IsSurveyFormInj, ref(false))
 
-const aselect = ref<typeof AntSelect>()
+const aselect = ref<any>()
 
 const isOpen = ref(false)
 
@@ -248,7 +250,7 @@ watch(isOpen, (n, _o) => {
     if (!n) {
       aselect.value?.$el?.querySelector('input')?.blur()
     } else {
-      aselect.value?.$el?.querySelector('input')?.focus()
+      aselect.value?.$el?.querySelector('input')?.focus({ preventScroll: true })
     }
   }
 })
@@ -305,13 +307,19 @@ useSelectedCellKeydownListener(
   },
 )
 
+// The press that closed the list, so the select's own handler still stops it
+let escapeThatClosed: KeyboardEvent | undefined
+
 // close dropdown list on escape
 useSelectedCellKeydownListener(
   isOpen,
   (e) => {
     if (e.key === 'Escape') {
       isOpen.value = false
+      escapeThatClosed = e
       canvasSelectCell?.trigger()
+      // The menu or dialog around it takes the next press
+      if (isForm.value) e.stopPropagation()
     }
   },
   {
@@ -320,8 +328,8 @@ useSelectedCellKeydownListener(
   },
 )
 
-const search = () => {
-  searchVal.value = aselect.value?.$el?.querySelector('.ant-select-selection-search-input')?.value
+const search = (text: string) => {
+  searchVal.value = text
 }
 
 const onTagClick = (e: Event, onClose: Function) => {
@@ -414,7 +422,8 @@ const onKeyDown = (e: KeyboardEvent) => {
   if (e.key === 'Tab') {
     isOpen.value = false
     return
-  } else if (e.key === 'Escape' && isForm.value) {
+  } else if (e.key === 'Escape') {
+    if ((isOpen.value || escapeThatClosed === e) && !isForm.value) e.stopPropagation()
     isOpen.value = false
     return
   }
@@ -460,7 +469,7 @@ onMounted(() => {
     <div v-if="isFormListView" class="w-full max-w-full">
       <div class="rounded-lg border-1 border-nc-border-gray-medium w-full max-w-full">
         <div v-if="nonDeletedOptions.length > 6" class="border-b-1 border-nc-border-gray-medium pl-1 group" @click.stop>
-          <a-input
+          <NcInput
             ref="inputRef"
             v-model:value="searchVal"
             :placeholder="$t('general.search')"
@@ -471,11 +480,11 @@ onMounted(() => {
           >
             <template #prefix>
               <GeneralIcon icon="search" class="nc-search-icon text-nc-content-gray-muted opacity-50 h-4 w-4 mr-1.5" /> </template
-          ></a-input>
+          ></NcInput>
         </div>
         <div class="w-full max-w-full max-h-[328px] nc-scrollbar-thin p-1">
           <component
-            :is="isMultiple ? CheckboxGroup : RadioGroup"
+            :is="isMultiple ? NcCheckboxGroup : NcRadioGroup"
             :value="vModelListLayout"
             :disabled="readOnly || !editAllowed"
             class="nc-field-layout-list nc-user-select-list"
@@ -488,13 +497,13 @@ onMounted(() => {
             <!-- If we have not rendered all options then update value will not work properly so we have to use display: hidden on option which is not visible -->
             <template v-for="op of options" :key="op.id || op.email">
               <component
-                :is="isMultiple ? Checkbox : Radio"
+                :is="isMultiple ? NcCheckbox : NcRadio"
                 v-if="!op.deleted"
                 :key="op.id || op.email"
                 :value="op.id"
                 :data-testid="`select-option-${column.title}-${location === 'filter' ? 'filter' : rowIndex}`"
                 :class="[
-                  `nc-select-option-${column.title}-${op.email}`,
+                  `nc-select-option-${toSafeClassName(column.title)}-${op.email}`,
                   {
                     '!hidden nc-hidden-option': !searchCompare([op.display_name, op.email], searchVal ?? ''),
                   },
@@ -506,7 +515,7 @@ onMounted(() => {
                   <div class="flex flex-col w-[calc(100%_-_40px)]">
                     <div class="w-full flex gap-3">
                       <NcTooltip
-                        class="text-bodyDefaultSmBold !leading-5 capitalize truncate max-w-full text-nc-content-gray"
+                        class="text-small !leading-5 font-row capitalize truncate max-w-full text-nc-content-gray"
                         :class="{
                           '!text-nc-content-gray-muted': !isCollaborator(op.id || op.email),
                         }"
@@ -548,7 +557,7 @@ onMounted(() => {
             v-if="nonDeletedOptions.length && searchVal && !filteredOptions.length"
             class="h-full text-center flex items-center justify-center gap-3 mt-4"
           >
-            <a-empty :image="Empty.PRESENTED_IMAGE_SIMPLE" :description="$t('labels.noUsersFound')" class="!my-0" />
+            <NcEmpty :description="$t('labels.noUsersFound')" class="!my-0" />
           </div>
         </div>
       </div>
@@ -561,7 +570,7 @@ onMounted(() => {
       </div>
     </div>
 
-    <a-select
+    <NcSelectBase
       v-else
       ref="aselect"
       v-model:value="vModel"
@@ -575,7 +584,8 @@ onMounted(() => {
       :open="isOpen && editAllowed"
       :disabled="readOnly || !editAllowed"
       :class="{ 'caret-transparent': !hasEditRoles }"
-      :dropdown-class-name="`nc-dropdown-user-select-cell !min-w-256px ${isInFilter ? '!min-w-256px' : '!min-w-180px'}  ${
+      :item-size="isInFilter ? 'medium' : 'relaxed'"
+      :dropdown-class-name="`nc-dropdown-user-select-cell !min-w-[256px] ${isInFilter ? '!min-w-[256px]' : '!min-w-[180px]'}  ${
         isOpen ? 'active' : ''
       }`"
       :filter-option="filterOption"
@@ -589,7 +599,7 @@ onMounted(() => {
         <GeneralIcon icon="arrowDown" class="text-nc-content-gray-subtle nc-select-expand-btn" />
       </template>
       <template #notFoundContent>
-        <a-empty :image="Empty.PRESENTED_IMAGE_SIMPLE" :description="$t('labels.noUsersFound')" class="!my-0" />
+        <NcEmpty :description="$t('labels.noUsersFound')" class="!my-0" />
       </template>
       <template v-if="canInvite" #dropdownRender="{ menuNode: menu }">
         <component :is="menu" />
@@ -597,22 +607,22 @@ onMounted(() => {
         <!-- mousedown.prevent keeps the select open until the click lands -->
         <div
           v-e="['c:base:invite:cell:open', { source: 'picker' }]"
-          class="nc-user-select-invite-btn mx-1 mb-1 px-2 py-2 flex items-center gap-2 rounded-md cursor-pointer text-bodyDefaultSm text-nc-content-gray-subtle hover:bg-nc-bg-gray-light"
+          class="nc-user-select-invite-btn mx-1.5 px-2 min-h-8 xs:min-h-13 flex items-center gap-2 rounded-md cursor-pointer text-small font-row text-nc-content-gray hover:bg-nc-bg-gray-light"
           data-testid="nc-user-cell-invite-new-user"
           @mousedown.prevent
           @click.stop="openInviteDlg(searchedEmail, true)"
         >
-          <GeneralIcon icon="ncUserPlus" class="flex-none h-4 w-4" />
+          <GeneralIcon icon="ncUserPlus" class="flex-none h-3.5 w-3.5 text-nc-content-gray-muted" />
           <span class="truncate">{{ $t('activity.inviteNewUser') }}</span>
         </div>
       </template>
       <template v-for="op of options" :key="op.id || op.email">
-        <a-select-option
+        <NcSelectOption
           v-if="!op.deleted"
           :value="op.id"
           :data-testid="`select-option-${column.title}-${location === 'filter' ? 'filter' : rowIndex}`"
           :class="[
-            `nc-select-option-${column.title}-${op.email}`,
+            `nc-select-option-${toSafeClassName(column.title)}-${op.email}`,
             {
               'nc-select-option-current-user mb-2': op.email === CURRENT_USER_TOKEN,
             },
@@ -635,7 +645,7 @@ onMounted(() => {
             >
               <div class="w-full flex gap-3">
                 <NcTooltip
-                  class="text-bodyDefaultSmBold !leading-5 capitalize truncate max-w-full"
+                  class="text-small !leading-5 font-row capitalize truncate max-w-full"
                   :class="{
                     'text-nc-content-brand': op.email === CURRENT_USER_TOKEN,
                     'text-nc-content-gray': op.email !== CURRENT_USER_TOKEN,
@@ -676,7 +686,7 @@ onMounted(() => {
               class="flex-none text-primary w-4 h-4"
             />
           </div>
-        </a-select-option>
+        </NcSelectOption>
       </template>
 
       <template #tagRender="{ label, value: val, onClose }">
@@ -697,7 +707,7 @@ onMounted(() => {
               @invite="openInviteDlg(optionsMap[val]?.email ?? '', false)"
             />
           </template>
-          <a-tag
+          <NcTag
             class="rounded-tag nc-selected-option !pl-0"
             :class="{
               '!my-0': !rowHeight || rowHeight === 1,
@@ -741,16 +751,16 @@ onMounted(() => {
                 :class="{
                   'text-nc-content-gray-muted': !isCollaborator(val) && val !== CURRENT_USER_TOKEN,
                   'text-nc-content-brand': val === CURRENT_USER_TOKEN,
-                  'font-600': isInFilter || isEditColumn,
+                  'font-medium': isInFilter || isEditColumn,
                 }"
               >
                 {{ tagLabel(val, label) }}
               </span>
             </span>
-          </a-tag>
+          </NcTag>
         </NcTooltip>
       </template>
-    </a-select>
+    </NcSelectBase>
   </div>
 </template>
 
@@ -768,8 +778,8 @@ onMounted(() => {
   transition: color 0.3s ease, opacity 0.15s ease;
   width: 12px;
   z-index: 1;
-  margin-right: -6px;
-  margin-left: 3px;
+  margin-inline-end: -6px;
+  margin-inline-start: 3px;
 }
 
 .ms-close-icon:before {
@@ -787,16 +797,16 @@ onMounted(() => {
 }
 
 .rounded-tag {
-  @apply bg-nc-bg-gray-medium px-2 rounded-[12px];
+  @apply bg-nc-bg-gray-medium px-2 rounded-xl;
 }
 
 :deep(.ant-tag) {
   /* keep in sync with .rounded-tag above */
-  @apply bg-nc-bg-gray-medium px-2 rounded-[12px] my-[1px];
+  @apply bg-nc-bg-gray-medium px-2 rounded-xl my-[1px];
 }
 
 :deep(.ant-select-selection-overflow-item) {
-  @apply "flex overflow-hidden";
+  @apply flex overflow-hidden;
 }
 
 :deep(.ant-select-selection-overflow) {
@@ -806,12 +816,12 @@ onMounted(() => {
 .nc-user-select:not(.read-only) {
   :deep(.ant-select-selector),
   :deep(.ant-select-selector input) {
-    @apply "!cursor-pointer";
+    @apply !cursor-pointer;
   }
 }
 
 :deep(.ant-select-selector) {
-  @apply !pl-0 flex-nowrap;
+  @apply !ps-0 flex-nowrap;
 }
 
 :deep(.ant-select-selection-search-input) {
@@ -819,7 +829,7 @@ onMounted(() => {
 }
 
 :deep(.nc-user-avatar) {
-  @apply min-h-4.2;
+  @apply min-h-[16.8px];
 }
 
 :deep(.nc-select-option-current-user) {
@@ -833,7 +843,7 @@ onMounted(() => {
   @apply !max-w-none;
 
   .ant-tooltip-inner {
-    @apply !p-0 !rounded-lg overflow-hidden !bg-nc-bg-default border-1 border-nc-border-gray-medium shadow-lg;
+    @apply !p-0 !rounded-lg !overflow-hidden !bg-nc-bg-default !border-1 !border-nc-border-gray-medium !shadow-overlay;
   }
 }
 

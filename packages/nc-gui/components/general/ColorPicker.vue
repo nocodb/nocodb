@@ -121,7 +121,7 @@ watch(
         }"
       >
         <button
-          class="nc-more-colors-trigger h-6 w-6 border-1 border-nc-border-gray-extra-dark rounded"
+          class="nc-more-colors-trigger h-6 w-6 border-1 border-nc-border-gray-extradark rounded"
           @click="isPickerOn = !isPickerOn"
         >
           <NcTooltip>
@@ -134,16 +134,16 @@ watch(
       </div>
     </div>
 
-    <a-card
-      v-if="props.advanced"
-      class="w-full mt-2"
+    <NcCard
+      v-if="props.advanced && isPickerOn"
+      class="w-full"
       :body-style="{ paddingLeft: '4px !important', paddingRight: '4px !important', backgroundColor: 'transparent' }"
       :bordered="false"
     >
-      <div v-if="isPickerOn" class="flex justify-center">
+      <div class="flex justify-center">
         <LazyGeneralChromeWrapper v-model="picked" class="!w-full !shadow-none !bg-transparent" />
       </div>
-    </a-card>
+    </NcCard>
   </div>
 </template>
 

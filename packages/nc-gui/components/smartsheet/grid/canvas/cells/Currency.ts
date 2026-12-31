@@ -45,7 +45,7 @@ export const CurrencyRenderer: CellRenderer = {
         textAlign: 'right',
         text: formattedValue,
         maxWidth: width - padding * 2,
-        fontFamily: `${pv ? 600 : 500} 13px Inter`,
+        fontFamily: `${pv ? 500 : 450} 13px Inter`,
         fillStyle: pv ? getColor(themeV4Colors.brand['500']) : getColor(textColor),
         height,
       })

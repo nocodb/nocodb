@@ -1,7 +1,10 @@
+import { Logger } from '@nestjs/common';
 import axios from 'axios';
 import { OperationSource } from 'nocodb-sdk';
 import type { IWebhookNotificationAdapter } from '~/types/nc-plugin';
 import { getFilteredAgents } from '~/utils/ssrf';
+
+const logger = new Logger('Teams');
 
 export default class Teams implements IWebhookNotificationAdapter {
   public init(): Promise<any> {
@@ -20,7 +23,10 @@ export default class Teams implements IWebhookNotificationAdapter {
           }),
         );
       } catch (e) {
-        console.log(e);
+        // the error object carries the request config, secrets included
+        logger.warn(
+          `Teams notification failed: ${e?.message} ${e?.code ?? ''}`,
+        );
         throw e;
       }
     }

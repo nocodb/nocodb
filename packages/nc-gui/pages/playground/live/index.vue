@@ -450,12 +450,12 @@ onMounted(async () => {
           data-testid="nc-playground-live-base"
           @change="(id: string) => selectTarget(id)"
         >
-          <a-select-option v-for="b in bases" :key="b.id" :value="b.id" :label="b.title">
+          <NcSelectOption v-for="b in bases" :key="b.id" :value="b.id" :label="b.title">
             <div class="flex items-center gap-2 min-w-0">
               <span class="truncate">{{ b.title }}</span>
               <NcBadge v-if="b.id === demo?.baseId" color="purple" :border="false" class="!h-4 text-captionXs">demo</NcBadge>
             </div>
-          </a-select-option>
+          </NcSelectOption>
         </NcSelect>
       </div>
       <div class="flex items-center gap-2">
@@ -469,13 +469,13 @@ onMounted(async () => {
           data-testid="nc-playground-live-table"
           @change="(id: string) => selectTarget(selectedBaseId!, id)"
         >
-          <a-select-option v-for="table in tables" :key="table.id" :value="table.id" :label="table.title">{{
+          <NcSelectOption v-for="table in tables" :key="table.id" :value="table.id" :label="table.title">{{
             table.title
-          }}</a-select-option>
+          }}</NcSelectOption>
         </NcSelect>
       </div>
 
-      <NcDivider type="vertical" class="!h-5 !mx-0" />
+      <div class="h-5 border-l-1 border-nc-border-gray-medium" />
 
       <NcSelect
         v-model:value="primaryKey"
@@ -484,21 +484,21 @@ onMounted(async () => {
         option-filter-prop="label"
         data-testid="nc-playground-live-page"
       >
-        <a-select-opt-group v-for="[group, items] in pageGroups" :key="group" :label="group">
-          <a-select-option v-for="p in items" :key="p.key" :value="p.key" :label="`${group} ${p.label}`">{{
+        <NcSelectOptGroup v-for="[group, items] in pageGroups" :key="group" :label="group">
+          <NcSelectOption v-for="p in items" :key="p.key" :value="p.key" :label="`${group} ${p.label}`">{{
             p.label
-          }}</a-select-option>
-        </a-select-opt-group>
+          }}</NcSelectOption>
+        </NcSelectOptGroup>
       </NcSelect>
 
       <template v-if="isSplit">
         <span class="text-captionSm text-nc-content-gray-muted">vs</span>
         <NcSelect v-model:value="secondaryKey" class="w-64" show-search option-filter-prop="label">
-          <a-select-opt-group v-for="[group, items] in pageGroups" :key="group" :label="group">
-            <a-select-option v-for="p in items" :key="p.key" :value="p.key" :label="`${group} ${p.label}`">
+          <NcSelectOptGroup v-for="[group, items] in pageGroups" :key="group" :label="group">
+            <NcSelectOption v-for="p in items" :key="p.key" :value="p.key" :label="`${group} ${p.label}`">
               {{ p.label }}
-            </a-select-option>
-          </a-select-opt-group>
+            </NcSelectOption>
+          </NcSelectOptGroup>
         </NcSelect>
       </template>
 
@@ -524,7 +524,7 @@ onMounted(async () => {
           </NcTooltip>
         </div>
         <NcSelect v-model:value="frameHeight" class="w-28" aria-label="Frame height">
-          <a-select-option v-for="h in ['600', '760', '960']" :key="h" :value="h">{{ h }}px</a-select-option>
+          <NcSelectOption v-for="h in ['600', '760', '960']" :key="h" :value="h">{{ h }}px</NcSelectOption>
         </NcSelect>
       </div>
     </div>

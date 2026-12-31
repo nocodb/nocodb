@@ -109,8 +109,6 @@ const isEditing = ref(false)
 /** Helper to check if editing was disabled before the view navigation timeout triggers */
 const isStopped = ref(false)
 
-const useForm = Form.useForm
-
 const formState = reactive({
   title: '',
 })
@@ -411,7 +409,7 @@ function onStopEdit() {
 function onKeyDown(event: KeyboardEvent) {
   if (event.key === 'Escape') {
     onKeyEsc(event)
-  } else if (event.key === 'Enter') {
+  } else if (event.key === 'Enter' && !event.isComposing && event.keyCode !== 229) {
     onKeyEnter(event)
   }
 }
@@ -569,11 +567,11 @@ const isMmTable = computed(() => !!table.value?.mm)
         </template>
         <div
           v-e="['a:table:open']"
-          class="flex-none flex-1 table-context flex items-center gap-1 h-full nc-tree-item-inner nc-sidebar-node pr-0.75 mb-0.25 rounded-md h-7 w-full group cursor-pointer hover:bg-nc-bg-gray-medium text-bodyDefaultSm font-medium"
+          class="flex-none flex-1 table-context flex items-center gap-1 nc-tree-item-inner nc-sidebar-node pr-0.75 mb-0.25 rounded-md h-7 w-full group cursor-pointer hover:bg-nc-bg-gray-medium text-bodyDefaultSm font-medium"
           :class="{
             'hover:bg-nc-bg-gray-medium': openedTableId !== table.id,
-            'pl-8 rtl:(pr-8 pl-0.75)': nested,
-            'pl-2 xs:(pl-2) rtl:(pr-2 pl-0.75) rtl:xs:(pr-2 pl-0.75)': !nested,
+            'pl-8 rtl:pr-8 rtl:pl-0.75': nested,
+            'pl-2 xs:pl-2 rtl:pr-2 rtl:pl-0.75 rtl:xs:pr-2 rtl:xs:pl-0.75': !nested,
           }"
           :data-testid="`nc-tbl-side-node-${table.title}`"
           @contextmenu="setMenuContext('table', table)"
@@ -586,7 +584,7 @@ const isMmTable = computed(() => !!table.value?.mm)
               <!-- Mobile: plain chevron before icon -->
               <div
                 v-if="!table.isViewsLoading"
-                class="hidden !xs:(flex items-center justify-center) -ml-1 w-6 h-6 flex-none cursor-pointer"
+                class="hidden xs:!flex xs:!items-center xs:!justify-center -ml-1 w-6 h-6 flex-none cursor-pointer"
                 @click.stop="onExpand"
               >
                 <GeneralIcon
@@ -601,7 +599,7 @@ const isMmTable = computed(() => !!table.value?.mm)
                   v-e="['c:table:toggle-expand']"
                   type="text"
                   size="xxsmall"
-                  class="nc-table-chevron-btn !absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-150 z-10 text-nc-content-gray-subtle2 hover:text-nc-content-gray !rounded-md !xs:hidden"
+                  class="nc-table-chevron-btn !absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-150 z-10 text-nc-content-gray-subtle2 hover:text-nc-content-gray !rounded-md xs:!hidden"
                   :aria-label="isExpanded ? $t('general.collapse') : $t('general.expand')"
                   @click.stop="onExpand"
                 >
@@ -631,34 +629,34 @@ const isMmTable = computed(() => !!table.value?.mm)
                       <component
                         :is="iconMap.ncZap"
                         v-if="table?.synced"
-                        class="nc-table-icon w-4 text-sm !text-nc-content-gray-muted"
+                        class="nc-table-icon w-4 text-[14px] !text-nc-content-gray-muted"
                       />
 
                       <component
                         :is="iconMap.table"
                         v-else-if="table.type === 'table'"
-                        class="nc-table-icon w-4 text-sm !text-nc-content-gray-muted"
+                        class="nc-table-icon w-4 text-[14px] !text-nc-content-gray-muted"
                       />
 
-                      <MdiEye v-else class="nc-table-iconflex w-5 text-sm !text-nc-content-gray-muted" />
+                      <MdiEye v-else class="nc-table-iconflex w-5 text-[14px] !text-nc-content-gray-muted" />
                     </template>
                   </LazyGeneralEmojiPicker>
                 </div>
               </div>
             </div>
           </div>
-          <a-form v-if="isEditing" :model="formState" name="rename-table-form" class="w-full" @finish.prevent>
-            <a-input
+          <NcForm v-if="isEditing" :model="formState" name="rename-table-form" class="w-full" @finish.prevent>
+            <NcInput
               ref="input"
               v-model:value="formState.title"
-              class="!bg-transparent !pr-1.5 !flex-1 mr-4 !rounded-md !h-6 animate-sidebar-node-input-padding"
+              class="!bg-transparent !pr-1.5 !flex-1 !h-6 animate-sidebar-node-input-padding"
               :style="{
                 fontWeight: 'inherit',
               }"
               @blur="onRename"
               @keydown.stop="onKeyDown($event)"
             />
-          </a-form>
+          </NcForm>
           <NcTooltip
             v-else
             class="nc-tbl-title nc-sidebar-node-title text-ellipsis overflow-hidden select-none !flex-1"
@@ -690,7 +688,7 @@ const isMmTable = computed(() => !!table.value?.mm)
                 <div class="whitespace-pre-wrap break-words">{{ table.description }}</div>
               </template>
 
-              <NcButton type="text" class="!hover:bg-transparent" size="xsmall">
+              <NcButton type="text" class="hover:!bg-transparent" size="xsmall">
                 <GeneralIcon
                   icon="info"
                   class="!w-3.5 !h-3.5 nc-info-icon group-hover:opacity-100 text-nc-content-gray-subtle2 opacity-0"
@@ -749,7 +747,7 @@ const isMmTable = computed(() => !!table.value?.mm)
                         @click="onRenameMenuClick(table)"
                       >
                         <div v-e="['c:table:rename']" class="flex gap-2 items-center">
-                          <GeneralIcon icon="rename" class="opacity-80" />
+                          <GeneralIcon icon="rename" />
                           {{ $t('general.rename') }} {{ $t('objects.table').toLowerCase() }}
                         </div>
                       </NcMenuItem>
@@ -775,7 +773,7 @@ const isMmTable = computed(() => !!table.value?.mm)
                         @click="duplicateTable(table)"
                       >
                         <div v-e="['c:table:duplicate']" class="flex-1 flex gap-2 items-center">
-                          <GeneralIcon icon="duplicate" class="opacity-80" />
+                          <GeneralIcon icon="duplicate" />
                           {{ $t('general.duplicate') }} {{ $t('objects.table').toLowerCase() }}
                         </div>
                       </NcMenuItem>
@@ -802,14 +800,14 @@ const isMmTable = computed(() => !!table.value?.mm)
                           @click="onToggleHideNewFields"
                         >
                           <div class="flex gap-2 items-start w-full">
-                            <GeneralIcon icon="eyeSlash" class="opacity-80 mt-0.5" />
+                            <GeneralIcon icon="eyeSlash" class="mt-0.5" />
                             <div class="flex-1 flex flex-col gap-0.5">
                               <span>{{ $t('title.hideNewFieldsInAllViews') }}</span>
                               <span class="max-w-52 text-bodySm text-nc-content-gray-subtle2 !whitespace-normal !leading-4">
                                 {{ $t('tooltip.hideNewFields') }}
                               </span>
                             </div>
-                            <NcSwitch :checked="isHideNewFieldsOn" size="xsmall" class="pointer-events-none mt-0.5" />
+                            <NcSwitch :checked="isHideNewFieldsOn" size="xsmall" class="pointer-events-none" />
                           </div>
                         </NcMenuItem>
                       </NcTooltip>
@@ -828,7 +826,7 @@ const isMmTable = computed(() => !!table.value?.mm)
                         @click="openTableDescriptionDialog(table)"
                       >
                         <div v-e="['c:table:update-description']" class="flex gap-2 items-center">
-                          <GeneralIcon icon="ncAlignLeft" class="opacity-80" />
+                          <GeneralIcon icon="ncAlignLeft" />
                           {{ $t('labels.editTableDescription') }}
                         </div>
                       </NcMenuItem>
@@ -851,12 +849,12 @@ const isMmTable = computed(() => !!table.value?.mm)
                             "
                           >
                             <div v-e="['c:table:permissions']" class="flex gap-2 items-center w-full">
-                              <GeneralIcon icon="ncLock" class="opacity-80" />
+                              <GeneralIcon icon="ncLock" />
                               <div class="flex-1">
                                 {{ $t('title.editTablePermissions') }}
                               </div>
 
-                              <LazyPaymentUpgradeBadge
+                              <PaymentUpgradeBadge
                                 :feature="PlanFeatureTypes.FEATURE_TABLE_AND_FIELD_PERMISSIONS"
                                 :title="$t('upgrade.upgradeToUseTableAndFieldPermissions')"
                                 :content="
@@ -886,10 +884,10 @@ const isMmTable = computed(() => !!table.value?.mm)
                             @click="click(PlanFeatureTypes.FEATURE_RLS, onRowLevelSecurity)"
                           >
                             <div v-e="['c:table:rls']" class="flex gap-2 items-center w-full">
-                              <GeneralIcon icon="ncShield" class="opacity-80" />
+                              <GeneralIcon icon="ncShield" />
                               <div class="flex-1">{{ $t('objects.permissions.rlsPolicy.rowLevelSecurity') }}</div>
 
-                              <LazyPaymentUpgradeBadge
+                              <PaymentUpgradeBadge
                                 :feature="PlanFeatureTypes.FEATURE_RLS"
                                 remove-click
                                 show-as-lock
@@ -917,9 +915,9 @@ const isMmTable = computed(() => !!table.value?.mm)
                           @click="click(PlanFeatureTypes.FEATURE_DATE_DEPENDENCY, onDateDependency)"
                         >
                           <div v-e="['c:table:date-dependency']" class="flex gap-2 items-center w-full">
-                            <GeneralIcon icon="ncCalendar" class="opacity-80" />
+                            <GeneralIcon icon="ncCalendar" />
                             <div class="flex-1">{{ $t('labels.dateDependency.title') }}</div>
-                            <LazyPaymentUpgradeBadge
+                            <PaymentUpgradeBadge
                               :feature="PlanFeatureTypes.FEATURE_DATE_DEPENDENCY"
                               :title="$t('upgrade.upgradeToUseDateDependency')"
                               :content="$t('upgrade.upgradeToUseDateDependencySubtitle')"
@@ -1022,7 +1020,7 @@ const isMmTable = computed(() => !!table.value?.mm)
 
 <style scoped lang="scss">
 .nc-tree-item {
-  @apply relative after:(pointer-events-none content-[''] rounded absolute top-0 left-0  w-full h-full right-0 !bg-current transition duration-100 opacity-0);
+  @apply relative after:pointer-events-none after:content-[''] after:rounded after:absolute after:top-0 after:left-0 after:w-full after:h-full after:right-0 after:!bg-current after:transition after:duration-100 after:opacity-0;
 }
 
 .nc-tree-item svg {

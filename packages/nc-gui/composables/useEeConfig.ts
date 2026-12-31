@@ -117,6 +117,8 @@ export const useEeConfig = createSharedComposable(() => {
   const blockSkillsOrg = computed(() => true)
   const showUpgradeToUseSkillsGovernance = (..._args: any[]) => {}
   const showUpgradeToUseSkillsOrg = (..._args: any[]) => {}
+  const blockConnectorsGovernance = computed(() => true)
+  const showUpgradeToUseConnectorsGovernance = (..._args: any[]) => {}
   const blockInterfaceToolbarToggles = computed(() => true)
   const blockInterfaceDrafts = computed(() => true)
   const blockInterfacePreviewAs = computed(() => true)
@@ -376,6 +378,10 @@ export const useEeConfig = createSharedComposable(() => {
   const showUpgradeToUseSync = (..._args: any[]) => {}
 
   const showUpgradeToUseTableSync = (..._args: any[]) => {}
+
+  const blockNotionImport = computed(() => true)
+
+  const showUpgradeToUseNotionImport = (..._args: any[]) => {}
 
   const showUpgradeToUseCustomSync = (..._args: any[]) => {}
 
@@ -663,6 +669,8 @@ export const useEeConfig = createSharedComposable(() => {
     blockSkillsOrg,
     showUpgradeToUseSkillsGovernance,
     showUpgradeToUseSkillsOrg,
+    blockConnectorsGovernance,
+    showUpgradeToUseConnectorsGovernance,
     blockInterfaceMetricColorConditions,
     blockPercentProgressColor,
     blockInterfacePivotWidget,
@@ -721,6 +729,8 @@ export const useEeConfig = createSharedComposable(() => {
     blockAutoNumberField,
     showUpgradeToUseSync,
     showUpgradeToUseTableSync,
+    blockNotionImport,
+    showUpgradeToUseNotionImport,
     showUpgradeToUseCustomSync,
     showUpgradeToUseRls,
     showUpgradeToUseUnique,

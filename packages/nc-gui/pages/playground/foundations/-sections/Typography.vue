@@ -2,7 +2,7 @@
 import PgDemo from '../../-components/PgDemo.vue'
 import { copyText, useResolvedVars } from './useResolvedVars'
 
-// literal class names so UnoCSS generates every preset rule (assets/nc-typography-preset.ts)
+// literal class names so Tailwind generates every text utility
 const TYPE_CLASSES = [
   'text-heading1',
   'text-heading2',
@@ -55,7 +55,7 @@ function family() {
 <template>
   <PgDemo :padded="false">
     <template #actions>
-      <a-input v-model:value="sample" size="small" class="nc-input-sm !w-72" />
+      <NcInput v-model:value="sample" size="small" class="nc-input-sm !w-72" />
     </template>
     <template #default>
       <div class="px-4 py-2 text-captionXs text-nc-content-gray-muted font-mono truncate border-b-1 border-nc-border-gray-light">

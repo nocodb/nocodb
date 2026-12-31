@@ -45,7 +45,7 @@ const buildBuyLicenseUrl = (seatCount?: number, instanceId?: string) => {
     ...(seatCount && seatCount > 0 ? { seat_count: seatCount } : {}),
     ...(instanceId ? { instance_id: instanceId } : {}),
   })
-  return `${licenseServerUrl}/account/self-hosted?state=${state}`
+  return selfHostedLink(`${licenseServerUrl}/account/self-hosted?state=${state}`, 'buy_license', 'buy')
 }
 
 const loadLicense = async () => {
@@ -220,7 +220,11 @@ const onBuyLicense = async () => {
   if (licenseStatus.value !== 'none') {
     const licenseServerUrl = appInfo.value.licenseServerUrl || NC_CLOUD_URL
     window.open(
-      `${licenseServerUrl}/account/self-hosted${instanceId ? `?instance_id=${encodeURIComponent(instanceId)}` : ''}`,
+      selfHostedLink(
+        `${licenseServerUrl}/account/self-hosted${instanceId ? `?instance_id=${encodeURIComponent(instanceId)}` : ''}`,
+        'buy_license',
+        'manage',
+      ),
       '_blank',
     )
     return
@@ -248,7 +252,7 @@ loadSeatUsage()
       </template>
     </NcPageHeader>
     <div class="flex-1 overflow-y-auto nc-scrollbar-thin flex flex-col items-center p-6">
-      <div class="flex flex-col gap-6 w-150">
+      <div class="flex flex-col gap-6 w-150 max-w-full">
         <template v-if="isPostgresRequired">
           <NcAlert visible type="warning" background>
             <template #description>
@@ -339,7 +343,7 @@ loadSeatUsage()
             </template>
 
             <template v-else>
-              <a-input
+              <NcInput
                 v-model:value="key"
                 :placeholder="$t('labels.enterLicenseKey')"
                 class="!rounded-lg nc-license-key-input"
@@ -354,7 +358,7 @@ loadSeatUsage()
                     </NcButton>
                   </NcTooltip>
                 </template>
-              </a-input>
+              </NcInput>
 
               <div class="flex gap-3">
                 <NcButton
@@ -482,6 +486,6 @@ loadSeatUsage()
 .nc-license-key-input,
 .nc-license-key-input .ant-input {
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace !important;
-  font-size: 14px !important;
+  font-size: 13px !important;
 }
 </style>

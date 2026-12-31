@@ -25,7 +25,7 @@ const onCopyToClipboard = async () => {
   try {
     await copy(code.value)
     // Copied to clipboard
-    message.info(t('msg.info.copiedToClipboard'))
+    message.toast(t('msg.info.copiedToClipboard'))
 
     isCopied.value = true
 
@@ -42,8 +42,8 @@ const onCopyToClipboard = async () => {
   <div class="nc-mcp-code-tab-wrapper h-80 flex flex-col mt-2" data-openreplay-hidden>
     <div class="flex h-9 bg-nc-bg-gray-extralight border-b-1 border-nc-border-gray-medium rounded-t-lg items-center px-3 py-0.5">
       <div class="flex-1 text-nc-content-gray leading-5">{{ $t('labels.mcpConfiguration') }}</div>
-      <NcButton type="text" size="small" class="!hover:bg-nc-bg-gray-medium" @click="onCopyToClipboard">
-        <div class="flex items-center gap-2 text-small leading-[18px] min-w-80px justify-center">
+      <NcButton type="text" size="small" class="hover:!bg-nc-bg-gray-medium" @click="onCopyToClipboard">
+        <div class="flex items-center gap-2 text-small leading-[18px] min-w-[80px] justify-center">
           <GeneralIcon
             :icon="isCopied ? 'circleCheckSolid' : 'copy'"
             class="h-4 w-4"
@@ -59,7 +59,7 @@ const onCopyToClipboard = async () => {
     <Suspense>
       <template #default>
         <MonacoEditor
-          class="h-72 !rounded-b-lg overflow-hidden !bg-nc-bg-gray-extralight"
+          class="!h-72 !rounded-b-lg overflow-hidden !bg-nc-bg-gray-extralight"
           :model-value="code"
           :read-only="true"
           :lang="lang"
@@ -112,13 +112,13 @@ const onCopyToClipboard = async () => {
 
 <style lang="scss">
 .nc-mcp-code-tab-wrapper {
-  @apply !bg-nc-bg-gray-extralight border-1 border-nc-border-gray-medium rounded-lg;
+  @apply !bg-nc-bg-gray-extralight !border-1 !border-nc-border-gray-medium !rounded-lg;
 
   .monaco-editor {
-    @apply !border-0 !rounded-b-lg pr-3 outline-none;
+    @apply !border-0 !rounded-b-lg !pr-3 !outline-none;
   }
   .overflow-guard {
-    @apply !border-0 !rounded-b-lg !rounded-t-0;
+    @apply !border-0 !rounded-b-lg !rounded-t-none;
   }
   .monaco-editor,
   .monaco-diff-editor,

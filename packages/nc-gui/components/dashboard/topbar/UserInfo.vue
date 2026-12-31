@@ -60,7 +60,7 @@ const accountUrl = computed(() => '/account/profile')
         <div
           class="nc-user-icon-wrapper border-1 w-8 h-8 flex-none rounded-full overflow-hidden transition-all duration-300 cursor-pointer"
           :class="{
-            'border-nc-gray-medium': !isMenuOpen,
+            'border-nc-border-gray-medium': !isMenuOpen,
             'active border-primary shadow-selected': isMenuOpen,
           }"
           data-testid="nc-sidebar-userinfo"
@@ -71,7 +71,7 @@ const accountUrl = computed(() => '/account/profile')
         <template #overlay>
           <NcMenu variant="small">
             <div
-              class="flex flex-col justify-center py-1 px-3 gap-x-2 text-gray-700 rounded-lg min-h-8 text-small leading-[18px]"
+              class="flex flex-col justify-center py-1 px-3 gap-x-2 text-nc-content-gray-subtle rounded-lg min-h-8 text-small leading-[18px]"
             >
               <div v-if="name?.trim()" class="capitalize text-nc-content-gray font-bold">
                 {{ name }}
@@ -107,11 +107,6 @@ const accountUrl = computed(() => '/account/profile')
 .menu-btn {
   line-height: 1.5;
 }
-.menu-icon {
-  @apply w-4 h-4;
-  font-size: 1rem;
-}
-
 .social-icon {
   @apply my-0.5 w-4 h-4 stroke-transparent;
   // Make icon black and white
@@ -125,7 +120,7 @@ const accountUrl = computed(() => '/account/profile')
 
 .social-icon-wrapper {
   .nc-icon {
-    @apply mr-0.15;
+    @apply mr-[0.6px];
   }
 
   &:hover {
@@ -141,18 +136,6 @@ const accountUrl = computed(() => '/account/profile')
   }
   :deep(img) {
     @apply !cursor-pointer;
-  }
-}
-</style>
-
-<style lang="scss">
-.nc-lang-menu-overlay {
-  .ant-popover-inner {
-    @apply !rounded-lg;
-  }
-
-  .ant-popover-inner-content {
-    @apply !bg-transparent;
   }
 }
 </style>

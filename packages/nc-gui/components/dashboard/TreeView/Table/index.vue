@@ -235,23 +235,23 @@ onKeyStroke('Escape', () => {
         :class="{ '!rotate-90': isExpanded }"
       />
     </div>
-    <div key="g1" class="overflow-x-hidden transition-max-height" :class="{ 'max-h-0': !isExpanded }">
+    <div key="g1" class="overflow-x-hidden transition-[max-height]" :class="{ 'max-h-0': !isExpanded }">
       <!-- Loading skeleton for initial load -->
       <DashboardTreeViewProjectListSkeletonEntity v-if="!baseTables.get(base?.id!)" class="!px-2.5 mt-2" />
 
       <template v-else-if="base && base?.sources">
         <div class="flex-1 overflow-y-auto overflow-x-hidden flex flex-col" :class="{ 'mb-[20px]': isSharedBase }">
           <div v-if="base?.sources?.[0]?.enabled && base.sources[0].id === ownSourceId" class="flex-1">
-            <div class="transition-height duration-200">
+            <div class="transition-[height] duration-200">
               <DashboardTreeViewTableList :base="base" :base-id="baseId" :source-index="0" />
             </div>
           </div>
 
-          <div v-if="base?.sources?.some((el) => el.enabled && el.id !== ownSourceId)" class="transition-height duration-200">
+          <div v-if="base?.sources?.some((el) => el.enabled && el.id !== ownSourceId)" class="transition-[height] duration-200">
             <div class="border-none sortable-list">
               <div v-for="(source, sourceIndex) of base.sources" :key="`source-${source.id}`">
                 <template v-if="source.id === ownSourceId"></template>
-                <a-collapse
+                <NcCollapse
                   v-else-if="source && source.enabled"
                   v-model:active-key="activeKey"
                   v-e="['c:source:toggle-expand']"
@@ -261,7 +261,7 @@ onKeyStroke('Escape', () => {
                   ghost
                 >
                   <template #expandIcon> </template>
-                  <a-collapse-panel :key="`collapse-${source.id}`">
+                  <NcCollapsePanel :key="`collapse-${source.id}`">
                     <template #header>
                       <div
                         :data-sourceId="source.id"
@@ -275,7 +275,7 @@ onKeyStroke('Escape', () => {
                           @contextmenu="setMenuContext('source', source)"
                         >
                           <div
-                            class="hidden !xs:(flex items-center justify-center -mr-1) w-6 h-6 flex-none cursor-pointer"
+                            class="hidden xs:!flex xs:!items-center xs:!justify-center xs:!-mr-1 w-6 h-6 flex-none cursor-pointer"
                             @click.stop="toggleSourceExpand(source.id!)"
                           >
                             <GeneralIcon
@@ -289,7 +289,7 @@ onKeyStroke('Escape', () => {
                               v-e="['c:source:toggle-expand']"
                               type="text"
                               size="xxsmall"
-                              class="nc-source-chevron-btn !absolute inset-0 flex items-center justify-center opacity-0 z-10 text-nc-content-gray-subtle2 hover:text-nc-content-gray !rounded-md !xs:hidden"
+                              class="nc-source-chevron-btn !absolute inset-0 flex items-center justify-center opacity-0 z-10 text-nc-content-gray-subtle2 hover:text-nc-content-gray !rounded-md xs:!hidden"
                               @click.stop="toggleSourceExpand(source.id!)"
                             >
                               <GeneralIcon
@@ -312,16 +312,16 @@ onKeyStroke('Escape', () => {
                               <div class="flex-none w-6 flex items-center justify-center">
                                 <GeneralBaseLogo
                                   :color="getSourceIconColor(source)"
-                                  class="flex-none min-w-4 !xs:(min-w-4.25 w-4.25 text-sm)"
+                                  class="flex-none min-w-4 xs:!min-w-4.25 xs:!w-4.25 xs:!text-sm"
                                 />
                               </div>
                             </NcTooltip>
                           </div>
-                          <a-input
+                          <NcInput
                             v-if="source.id && sourceRenameHelpers[source.id]?.editMode"
                             ref="input"
                             v-model:value="sourceRenameHelpers[source.id].tempTitle"
-                            class="capitalize !bg-transparent flex-1 mr-4 !pr-1.5 !text-nc-content-gray-subtle !rounded-md !h-6 animate-sidebar-node-input-padding"
+                            class="capitalize !bg-transparent flex-1 !pr-1.5 !text-nc-content-gray-subtle !h-6 animate-sidebar-node-input-padding"
                             :style="{
                               fontWeight: 'inherit',
                             }"
@@ -439,8 +439,8 @@ onKeyStroke('Escape', () => {
                     >
                       <DashboardTreeViewTableList :base="base" :base-id="baseId" :source-index="sourceIndex" nested />
                     </div>
-                  </a-collapse-panel>
-                </a-collapse>
+                  </NcCollapsePanel>
+                </NcCollapse>
               </div>
             </div>
           </div>

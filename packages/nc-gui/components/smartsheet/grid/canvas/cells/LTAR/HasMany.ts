@@ -189,7 +189,7 @@ export const HasManyCellRenderer: CellRenderer = {
         maxWidth: ellipsisWidth,
         textAlign: 'right',
         verticalAlign: 'middle',
-        fontFamily: '500 13px Inter',
+        fontFamily: '450 13px Inter',
         fillStyle: '#666',
         height,
       })

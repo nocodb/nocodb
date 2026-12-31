@@ -1,6 +1,5 @@
 <script lang="ts" setup>
 import { ProjectRoles, RoleColors, RoleIcons, RoleLabels } from 'nocodb-sdk'
-import type { SelectValue } from 'ant-design-vue/es/select'
 import type { IconMapKey } from '#imports'
 
 const props = withDefaults(
@@ -52,7 +51,7 @@ const isDropdownOpen = ref(false)
 
 const newRole = ref<null | keyof typeof RoleLabels>(null)
 
-async function onChangeRole(val: SelectValue) {
+async function onChangeRole(val: any) {
   if (val === role.value) return
 
   newRole.value = val as keyof typeof RoleLabels
@@ -146,7 +145,12 @@ const activeRole = computed(() => {
            on one line, so picking one does not mean opening the menu to find out. -->
       <div
         v-else-if="triggerVariant === 'field'"
-        class="nc-role-trigger-field flex items-center justify-between gap-2 w-full h-10 pl-3 pr-2.5 rounded-lg border-1 border-nc-border-gray-medium bg-nc-bg-default cursor-pointer select-none hover:bg-nc-bg-gray-extralight"
+        class="nc-role-trigger-field flex items-center justify-between gap-2 w-full h-10 pl-3 pr-2.5 rounded-lg border-1 bg-nc-bg-default cursor-pointer select-none transition-all"
+        :class="
+          isDropdownOpen
+            ? 'border-nc-border-brand shadow-selected'
+            : 'border-nc-border-gray-medium hover:bg-nc-bg-gray-extralight'
+        "
         data-testid="roles"
       >
         <span class="flex-1 min-w-0 truncate text-bodyDefault">
@@ -154,8 +158,8 @@ const activeRole = computed(() => {
           <span class="text-nc-content-gray-muted"> · {{ activeRole.description }}</span>
         </span>
         <GeneralIcon
-          icon="ncChevronDown"
-          class="flex-none h-4 w-4 text-nc-content-gray-subtle transition-transform duration-200"
+          icon="arrowDown"
+          class="nc-select-arrow transition-transform duration-200"
           :class="{ '-rotate-180': isDropdownOpen }"
         />
       </div>
@@ -173,23 +177,21 @@ const activeRole = computed(() => {
         />
         <div
           v-if="showInherit && role === ProjectRoles.INHERIT && !!inherit"
-          class="flex items-center gap-1 text-xs text-nc-content-gray-muted"
+          class="flex items-center gap-1 min-w-0 max-w-full text-xs text-nc-content-gray-muted"
         >
-          <GeneralIcon icon="role_inherit" class="h-3 w-3" />
-          <span>{{
+          <GeneralIcon icon="role_inherit" class="h-3 w-3 flex-none" />
+          <span class="truncate">{{
             inheritSource === 'team' ? $t('tooltip.roleInheritedFromTeam') : $t('tooltip.roleInheritedFromWorkspace')
           }}</span>
         </div>
       </div>
 
       <template #overlay="{ onEsc }">
-        <!-- item-height must match the real pitch or scrollTo lands mid-row and
-             clips the first one: 44px row + NcListItem's own my-[2px] = 46. -->
         <NcList
           v-model:open="isDropdownOpen"
           :value="role"
           :list="roleSelectorOptions"
-          :item-height="!description ? 36 : 46"
+          :item-height="!description ? 32 : 44"
           :min-items-for-search="8"
           class="!w-auto max-w-80"
           :class="{
@@ -214,23 +216,15 @@ const activeRole = computed(() => {
                     <!-- Monochrome on purpose: the row already names the role and
                          the tick marks the current one, so per-role hues only
                          added noise. Colour still lives on the badge/trigger. -->
-                    <GeneralIcon :icon="(option.icon as IconMapKey)" class="flex-none h-4 w-4 text-nc-content-gray-muted" />
-                    <span class="text-captionDropdownDefault text-nc-content-gray" :class="{ '!font-semibold': !description }">
+                    <GeneralIcon :icon="(option.icon as IconMapKey)" class="flex-none" />
+                    <span class="text-captionDropdownDefault !font-row text-nc-content-gray">
                       {{ option.label }}
                     </span>
                   </div>
                   <GeneralLoader v-if="option.value === newRole" size="medium" />
                   <GeneralIcon v-else-if="!newRole && option.value === role" icon="check" class="nc-role-check flex-none" />
                 </div>
-                <div
-                  v-if="description"
-                  class="text-bodySm !font-light ml-6 leading-snug truncate"
-                  :class="
-                    option.value === ProjectRoles.INHERIT
-                      ? 'text-nc-content-gray-muted dark:text-nc-content-gray-light'
-                      : 'text-nc-content-gray-muted'
-                  "
-                >
+                <div v-if="description" class="text-bodySm !font-normal ml-5.5 leading-snug truncate text-nc-content-gray-muted">
                   {{ option.description }}
                 </div>
               </div>
@@ -264,7 +258,7 @@ const activeRole = computed(() => {
 .nc-role-trigger-compact-caret {
   @apply flex-none h-3.5 w-3.5;
   color: var(--nc-content-gray-muted);
-  transition: transform 0.2s ease;
+  transition: rotate 0.2s ease;
 }
 </style>
 

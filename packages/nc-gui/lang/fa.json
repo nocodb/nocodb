@@ -788,7 +788,8 @@
     "uploading": "در حال بارگذاری",
     "countAll": "شمارش همه",
     "config": "پیکربندی",
-    "dismiss": "بستن"
+    "dismiss": "بستن",
+    "reconnect": "اتصال دوباره"
   },
   "objects": {
     "script": "اسکریپت",
@@ -1472,7 +1473,7 @@
     "quickImportNocoDB": "ایمپورت از NocoDB",
     "quickImportCSV": "Import CSV",
     "quickImportExcel": "Import Excel",
-    "quickImportJSON": "Import Json",
+    "quickImportJSON": "Import JSON",
     "comingSoon": "به زودی",
     "advancedSettings": "تنظیمات پیشرفته",
     "keyboardShortcut": "میانبر های کیبورد",
@@ -2109,7 +2110,7 @@
     "editFieldDescription": "ویرایش توضیحات فیلد",
     "convertToNewLink": "Upgrade field",
     "urlFormula": "فرمول URL",
-    "visibilityCondition": "Visibility condition",
+    "visibilityCondition": "فقط وقتی شرط‌ها برقرارند نمایش بده",
     "selectIcon": "هیچ کدام",
     "selectAWebhook": "--انتخاب یک وب‌هوک--",
     "selectAScript": "-- یک اسکریپت انتخاب کنید --",
@@ -2511,7 +2512,7 @@
     "created": "ایجاد شده",
     "addOption": "افزودن گزینه",
     "colorCodeOptions": "Color-code options",
-    "alphabetize": "Alphabetize",
+    "alphabetize": "مرتب‌سازی از الف تا ی",
     "interfaceColor": "رنگ رابط کاربری",
     "qrCodeValueTooLong": "کاراکتر های بیش از اندازه برای کیو آر کد",
     "barcodeValueTooLong": "کاراکتر های بیش از اندازه برای بارکد",
@@ -2613,9 +2614,9 @@
     "limitOptions": "محدود کردن گزینه‌ها",
     "limitOptionsSubtext": "گزینه‌های قابل مشاهده برای کاربران را با انتخاب گزینه‌های موجود محدود کنید",
     "clearSelection": "پاک کردن انتخاب",
-    "displayAsProgress": "نمایش به عنوان پیشرفت",
+    "displayAsProgress": "نمایش به صورت نوار پیشرفت",
     "relationType": "نوع ارتباط",
-    "separator": "Thousands and decimal separators",
+    "separator": "جداکننده‌ها",
     "separatorLocale": "Locale",
     "separatorNonePeriod": "None and period",
     "separatorNoneComma": "None and comma",
@@ -2676,7 +2677,7 @@
     "enterJson": "وارد کردن JSON",
     "airtableBase": "پایگاه Airtable",
     "useSameTimezoneForAllMembers": "استفاده از یک منطقهٔ زمانی برای همه اعضا",
-    "displayTimezone": "نمایش منطقهٔ زمانی",
+    "displayTimezone": "نمایش مخفف منطقهٔ زمانی",
     "upgradePlan": "ارتقاء پلن",
     "contactSales": "تماس با فروش",
     "requestToContactSales": "Request to Contact Sales",
@@ -2794,7 +2795,7 @@
     "andCountMore": "و {count} مورد دیگر",
     "addIntegration": "افزودن یکپارچه‌سازی",
     "advancedLink": "پیوند پیشرفته",
-    "allowAddingMultipleUsers": "اجازه افزودن چند کاربر",
+    "allowAddingMultipleUsers": "اجازه دادن به چند کاربر",
     "addAiIntegration": "افزودن یکپارچه‌سازی هوش مصنوعی",
     "addValidation": "افزودن اعتبارسنجی",
     "allActivity": "همه فعالیت‌ها",
@@ -3011,7 +3012,10 @@
       "noChangesToField": "هیچ تغییری در {field} نیست",
       "noRecentChangesToField": "هیچ تغییر اخیری در {field} نیست",
       "mayHaveOlderChanges": "ممکن است موارد قدیمی‌تری وجود داشته باشد. {link}",
-      "showingRecentChanges": "فقط تغییرات اخیر نمایش داده می‌شود. {link}"
+      "showingRecentChanges": "فقط تغییرات اخیر نمایش داده می‌شود. {link}",
+      "viaMcpClient": "از طریق {client}",
+      "viaMcpClientSelfReported": "از طریق MCP، کلاینت خود را {client} معرفی کرده است",
+      "viaMcp": "از طریق MCP"
     },
     "appIsReady": "{app} آماده است",
     "appBuilding": "در حال ساخت…",
@@ -3020,7 +3024,6 @@
     "appBuildFailed": "ساخت ناموفق بود",
     "appOpening": "در حال باز کردن برنامه…",
     "appNotPublishedYet": "این برنامه هنوز در دسترس نیست. پس از انتشار دوباره سر بزنید.",
-    "appTheme": "پوسته",
     "appAssistant": "گفتگو در برنامه",
     "appAssistantHint": "یک گفت‌وگوی هوش مصنوعی درون برنامهٔ منتشرشدهٔ شما، برای کسانی که از آن استفاده می‌کنند.",
     "appAssistantEnable": "فعال‌سازی گفتگو",
@@ -3047,7 +3050,6 @@
     "appCustomDomain": "دامنهٔ اختصاصی",
     "appCustomDomainHint": "این برنامه را روی دامنه‌ای که مالکش هستید ارائه کنید، مثل app.example.com. نشانی پیش‌فرض همچنان کار می‌کند.",
     "appLiveAt": "در دسترس در",
-    "appliesInstantly": "در همان لحظه اعمال می‌شود",
     "appViewingAs": "مشاهده در نقش",
     "appVersionsEmptyHint": "این برنامه را منتشر کنید تا نخستین نسخه‌اش ساخته شود.",
     "appVersionsHint": "هر نسخهٔ منتشرشدهٔ این برنامه. هر وقت خواستید بازگردانید.",
@@ -3713,7 +3715,7 @@
     "interfacePrintPage": "چاپ این صفحه",
     "linkValueDelimiter": "جداکننده",
     "jumpToSelected": "پرش به مورد انتخاب‌شده",
-    "largeNumberAbbreviation": "خلاصه‌نویسی اعداد بزرگ",
+    "largeNumberAbbreviation": "مخفف",
     "licenseLoadFailed": "نتوانستیم این مجوز را بارگذاری کنیم. اتصال خود را بررسی کنید و دوباره تلاش کنید.",
     "inviteAs": "با این نقش می‌پیوندند",
     "invoiceUpdate": "به‌روزرسانی فاکتور",
@@ -3844,7 +3846,7 @@
     "newInterface": "Interface تازه",
     "newPage": "صفحه تازه",
     "nLevels": "{n} سطح",
-    "nameYourInterface": "برای برنامه‌تان نامی انتخاب کنید",
+    "nameYourInterface": "به برنامهٔ خود یک نام و ظاهر بدهید",
     "nMore": "+{count} مورد دیگر",
     "notifyMeOnlyForMentions": "فقط برای اشاره‌های {'@'} به من خبر بده",
     "notifyMeAboutAllComments": "درباره همه دیدگاه‌ها به من خبر بده",
@@ -3914,26 +3916,19 @@
     "onboarding": {
       "placeholder": "مثلاً: یک CRM برای پیگیری سرنخ‌ها، معامله‌ها و مخاطبان آژانس من",
       "creating": "در حال ایجاد…",
-      "buildingTitle": "در حال ساخت پروژهٔ شما…",
-      "readySubtitle": "جدول‌ها، نماها و یک اپ که کار می‌کند.",
       "readyOpen": "باز کردن پروژهٔ شما",
       "readyOpenApp": "اپ خود را باز کنید",
       "buildFailed": "ساخت پروژهٔ شما به پایان نرسید.",
       "openBaseToChat": "برای ادامهٔ گفتگو پروژهٔ خود را باز کنید",
       "placeholderWebsite": "مثلاً: یک صفحه معرفی برای نانوایی من با منو و فرم سفارش",
-      "readySubtitleWebsite": "صفحه‌ها، محتوا و سایتی آماده اشتراک‌گذاری.",
       "readyOpenWebsite": "وب‌سایت خود را باز کنید",
       "placeholderTable": "مثلاً: موجودی در سه انبار، همراه با تأمین‌کنندگان و سطح سفارش مجدد",
-      "readySubtitleTable": "جدول‌ها، فیلدها و نماها، آماده استفاده.",
       "readyOpenTable": "داده‌های خود را باز کنید",
       "placeholderForm": "مثلاً: فرم ثبت‌نام کارگاه من: نام، ایمیل، جلسه، نیازهای غذایی",
-      "readySubtitleForm": "فرمی آماده اشتراک‌گذاری و جدولی برای پاسخ‌ها.",
       "readyOpenForm": "فرم خود را باز کنید",
       "placeholderInterfaces": "مثلاً: فرایند استخدام با داشبوردی از موقعیت‌های باز و یک صفحه برای هر داوطلب",
-      "readySubtitleInterfaces": "جدول‌ها، نماها و رابط‌ها، آماده استفاده.",
-      "readyOpenInterfaces": "رابط‌های خود را باز کنید",
+      "readyOpenInterfaces": "داشبورد خود را باز کنید",
       "placeholderWorkflow": "مثلاً: وقتی معامله‌ای ۱۴ روز بی‌حرکت ماند، به مسئول آن در Slack یادآوری کن",
-      "readySubtitleWorkflow": "یک خودکارسازی فعال و جدول‌هایی که روی آن‌ها اجرا می‌شود.",
       "readyOpenWorkflow": "گردش‌کار خود را باز کنید",
       "homeHeadline": "امروز می‌خواهید",
       "homeHeadlineAccent": "چه چیزی بسازید؟",
@@ -3951,8 +3946,7 @@
       "starterEvents": "برنامه‌ریز رویداد",
       "starterEventsPrompt": "یک پایگاه داده برنامه‌ریزی رویداد با رویدادها، شرکت‌کنندگان، مکان‌ها و نمای تقویم بساز.",
       "starterEventsDesc": "رویدادها، شرکت‌کنندگان و مکان‌ها با نمای تقویم",
-      "readyTitle": "{name} شما آماده است",
-      "skip": "رفتن مستقیم به پروژهٔ شما",
+      "readyTitle": "{name} آماده است.",
       "subtitleWebsite": "سایت خود را توضیح دهید تا صفحه‌ها و محتوای پشت آن‌ها را بسازیم.",
       "subtitleTable": "داده‌های خود را توضیح دهید تا جدول‌ها، فیلدها و نماها را بسازیم.",
       "subtitleForm": "فرم خود را توضیح دهید تا فیلدها و جدول پشت آن را بسازیم.",
@@ -3991,28 +3985,13 @@
       "tabDatabase": "پایگاه داده",
       "tabWebsite": "وب‌سایت",
       "tabWorkflow": "گردش‌های کاری",
-      "stepTemplate": "شروع از قالب {name}",
-      "stepTailor": "سازگار کردن آن با درخواست شما",
-      "stepSchema": "طراحی مدل داده",
-      "stepTables": "ساختن جدول‌ها",
-      "stepFields": "افزودن فیلدها",
-      "stepViews": "تنظیم نماها",
-      "stepInterfaces": "چیدمان رابط‌ها",
-      "stepApp": "سرهم کردن برنامه",
-      "countTables": "{count} جدول | {count} جدول",
-      "countFields": "{count} فیلد | {count} فیلد",
-      "countViews": "{count} نما | {count} نما",
       "groupBuildSuite": "مجموعه ساخت",
       "groupAgents": "عامل‌ها",
-      "stepRecords": "افزودن رکوردهای نمونه",
       "countRecords": "{count} رکورد | {count} رکورد",
       "titleAgent": "عامل شما چه کاری باید انجام دهد؟",
       "subtitleAgent": "کار را توصیف کنید تا ما عامل، ماشه‌های آن و جدول‌هایی را که روی آن‌ها کار می‌کند تنظیم کنیم.",
       "placeholderAgent": "مثلاً عاملی که سرنخ‌های ورودی را ارزیابی می‌کند و نخستین جلسات را تنظیم می‌کند",
-      "readySubtitleAgent": "دستورالعمل‌ها، دسترسی‌ها و پرامپت‌های آغازین آن آماده است. برای امتحان آن را باز کنید.",
       "readyOpenAgent": "عامل خود را باز کنید",
-      "stepAgent": "تنظیم عامل",
-      "stepPlanAgent": "برنامه‌ریزی عامل",
       "starterAgentDigest": "خلاصهٔ هفتگی معاملات",
       "starterAgentDigestDesc": "هر دوشنبه هفته را خلاصه می‌کند",
       "starterAgentDigestPrompt": "هر دوشنبه، معاملات جدید هفتهٔ گذشته را خلاصه کن و آن‌هایی را که متوقف شده‌اند علامت بزن",
@@ -4072,7 +4051,7 @@
     "people": "افراد",
     "planAndUsage": "طرح و مصرف",
     "pickDateFormat": "یک قالب انتخاب کنید. نمونه از تاریخ امروز استفاده می‌کند",
-    "progressBarShape": "شکل نوار پیشرفت",
+    "progressBarShape": "شکل",
     "progressShapeBar": "نوار",
     "progressShapeCircle": "دایره",
     "planChange": "تغییر طرح",
@@ -4685,7 +4664,9 @@
         "cancelled": "متوقف‌شده",
         "stoppedAppSuspended": "متوقف‌شده — برنامه معلق شده است",
         "stoppedWorkspaceSuspended": "متوقف‌شده — فضای کاری معلق شده است",
-        "skipped": "نادیده گرفته شد"
+        "skipped": "نادیده گرفته شد",
+        "notRun": "اجرا نشده",
+        "notRunRecords": "اجرا نشده ({count} رکورد)"
       },
       "reason": "دلیل",
       "stepResult": {
@@ -4747,7 +4728,24 @@
         "loopExit": "وقتی تمام شد",
         "loopBodyHint": "برای هر مورد یک‌بار اجرا می‌شود",
         "loopExitHint": "یک‌بار اجرا می‌شود، پس از اتمام همه موارد",
-        "itemOf": "مورد {current} از {total}"
+        "itemOf": "مورد {current} از {total}",
+        "workflowCompleted": {
+          "completed": "وقتی {workflow} موفق شود",
+          "error": "وقتی {workflow} ناموفق باشد",
+          "cancelled": "وقتی {workflow} لغو شود",
+          "several": "وقتی {workflow} پایان یابد"
+        },
+        "replyWith": "پاسخ {status}",
+        "waitsForReply": "تا {seconds} ثانیه منتظر پاسخ می‌ماند",
+        "repeatTimes": "{count} بار تکرار کن | {count} بار تکرار کن",
+        "repeatFrom": "{source} بار تکرار کن",
+        "loopBodyCount": "هر بار",
+        "loopBodyCountHint": "در هر دور حلقه یک بار اجرا می‌شود",
+        "loopExitCountHint": "یک بار، پس از آخرین دور اجرا می‌شود",
+        "routerBranches": "{n} شاخه | {n} شاخه",
+        "routerBranchWhen": "وقتی {condition} اجرا می‌شود، مگر آنکه شاخه‌ای پیش‌تر مطابقت کرده باشد",
+        "routerBranchWhenConditions": "وقتی شرط‌هایش برقرار باشد اجرا می‌شود، مگر آنکه شاخه‌ای پیش‌تر مطابقت کرده باشد",
+        "routerOtherwiseWhen": "وقتی هیچ شاخه‌ای مطابقت نداشته باشد اجرا می‌شود"
       },
       "stepStatus": {
         "testedSuccessfully": "با موفقیت آزمایش شد",
@@ -4902,7 +4900,51 @@
         "noRating": "بدون امتیاز",
         "stars": "{count} ستاره | {count} ستاره"
       },
-      "respondNeedsWaitingWebhook": "تنها زمانی پاسخ می‌دهد که راه‌انداز «هنگام فراخوانی توسط Workflow دیگر» باشد، یا «هنگام دریافت وب‌هوک» با فعال‌بودن «منتظر پاسخ بمان»."
+      "respondNeedsWaitingWebhook": "تنها زمانی پاسخ می‌دهد که راه‌انداز «هنگام فراخوانی توسط Workflow دیگر» باشد، یا «هنگام دریافت وب‌هوک» با فعال‌بودن «منتظر پاسخ بمان».",
+      "skipReason": {
+        "selfTriggered": "با تغییر خودِ این گردش‌کار فعال شد، بنابراین دوباره اجرا نشد.",
+        "chainDepthExceeded": "به حد زنجیرهٔ {limit} رسیدید: گردش‌کارها و عامل‌هایی که یکدیگر را فعال می‌کنند پس از {limit} مرحله متوقف می‌شوند."
+      },
+      "runByUser": "اجراکننده: {user}",
+      "workflowCompleted": {
+        "workflow": "گردش‌کار",
+        "selectWorkflow": "یک گردش‌کار انتخاب کنید",
+        "turnedOff": "خاموش",
+        "whenItsRun": "وقتی اجرا شود",
+        "succeeds": "موفق می‌شود",
+        "fails": "ناموفق می‌شود",
+        "cancelled": "لغو می‌شود",
+        "inputsHint": "از مراحل {workflow} مقادیری را برای استفاده در این گردش‌کار انتخاب کنید. مراحل درون حلقه فهرست نمی‌شوند: برای هر مورد نتیجه‌ای جداگانه دارند.",
+        "noTestedSteps": "مراحل {workflow} را آزمایش کنید تا بتوانید مقادیرشان را اینجا انتخاب کنید.",
+        "inputPlaceholder": "مقداری از گردش‌کار دیگر انتخاب کنید",
+        "stepMissing": "{workflow} دیگر مرحله‌ای به نام «{step}» ندارد، بنابراین این ورودی خالی خواهد بود. مقدار را دوباره انتخاب کنید.",
+        "stepInLoop": "«{step}» درون حلقه‌ای در {workflow} اجرا می‌شود، بنابراین مقدار یکتایی برای انتقال ندارد. مرحله‌ای بیرون از حلقه انتخاب کنید.",
+        "issuesOnCard": "یک ورودی مرحله‌ای را می‌خواند که وجود ندارد",
+        "inLoopOnCard": "یک ورودی مرحله‌ای درون حلقه را می‌خواند",
+        "watchedMissing": "گردش‌کاری که آن را می‌پاید دیگر در این پایگاه نیست. یکی دیگر انتخاب کنید.",
+        "watchedMissingOnCard": "گردش‌کاری که آن را می‌پاید ناپدید شده است",
+        "duplicateName": "ورودی دیگری همین نام را دارد",
+        "nameRequired": "برای این ورودی نامی بگذارید",
+        "publishInLoop": "{steps} را می‌خواند که در این نسخه درون حلقه اجرا می‌شود، بنابراین آن ورودی خالی خواهد بود.",
+        "publishTitle": "گردش‌کارهای دیگری پس از این اجرا می‌شوند",
+        "publishNote": "گردش‌کار زیر هنگام پایان این یکی آغاز می‌شود. انتشار آنچه را دریافت می‌کند تغییر می‌دهد. | گردش‌کارهای زیر هنگام پایان این یکی آغاز می‌شوند. انتشار آنچه را دریافت می‌کنند تغییر می‌دهد.",
+        "publishBreaks": "{steps} را می‌خواند که در این نسخه وجود ندارد، بنابراین آن ورودی خالی خواهد بود."
+      },
+      "router": {
+        "branches": "شاخه‌ها",
+        "firstMatchHint": "شاخه‌ها از بالا به پایین بررسی می‌شوند. نخستین شاخه‌ای که شرط‌هایش برقرار باشد اجرا می‌شود.",
+        "untitledBranch": "شاخهٔ {n}",
+        "branchName": "نام شاخه",
+        "branchActions": "عملیات شاخه",
+        "addBranch": "افزودن شاخه",
+        "moveUp": "انتقال به بالا",
+        "moveDown": "انتقال به پایین",
+        "deleteBranch": "حذف شاخه",
+        "deleteBranchTitle": "{title} حذف شود؟",
+        "deleteBranchBody": "{n} مرحله در این شاخه هم حذف می‌شود. | {n} مرحله در این شاخه هم حذف می‌شوند.",
+        "otherwise": "در غیر این صورت",
+        "otherwiseHint": "وقتی هیچ شاخه‌ای مطابقت نداشته باشد اجرا می‌شود. خالی بگذارید تا همان‌جا متوقف شود."
+      }
     },
     "xAxis": "محور X",
     "yAxisLeft": "محور Y (چپ)",
@@ -5231,6 +5273,10 @@
           "headline": "عامل بعدی شما چه کاری باید انجام دهد؟",
           "subtitle": "یک عامل جدید را توصیف کنید، یا تغییر عاملی را که دارید درخواست کنید.",
           "placeholder": "مثلاً یک عامل پشتیبانی که سفارش را با شماره‌اش پیدا می‌کند و وضعیتش را توضیح می‌دهد"
+        },
+        "apps": {
+          "headline": "می‌خواهید چه چیزی بسازید؟",
+          "subtitle": "برنامهٔ خود را توصیف کنید. NocoAI آن را روی داده‌های این پروژه می‌سازد."
         }
       },
       "addFile": "افزودن یک فایل",
@@ -5264,7 +5310,33 @@
       "noChats": "هنوز گفت‌وگویی نیست",
       "noChatsMatch": "هیچ گفت‌وگویی با جست‌وجوی شما مطابقت ندارد",
       "agentsPickToChat": "برای گفت‌وگو، عاملی را از سمت چپ انتخاب کنید.",
-      "noWorkflowsOrScripts": "هنوز گردش‌کار یا اسکریپتی وجود ندارد."
+      "noWorkflowsOrScripts": "هنوز گردش‌کار یا اسکریپتی وجود ندارد.",
+      "appExamples": {
+        "portal": "پرتال مشتری که در آن هر مشتری فقط سفارش‌های خودش را می‌بیند",
+        "dashboard": "داشبورد فروش با معاملات این ماه بر اساس مرحله",
+        "intake": "فرم درخواست، همراه با تابلویی که تیم ورودی‌ها را در آن دسته‌بندی می‌کند",
+        "tracker": "پیگیر موجودی که کالاهای رو به اتمام را علامت می‌زند",
+        "approvals": "جریان تأیید هزینه‌ها با یک بررسی‌کننده و یک دیدگاه"
+      },
+      "appIdeasTitle": "از یک ایده شروع کنید",
+      "appIdeas": {
+        "portal": {
+          "title": "پرتال مشتری",
+          "desc": "مشتریان فقط رکوردهای خودشان را می‌بینند"
+        },
+        "dashboard": {
+          "title": "داشبورد فروش",
+          "desc": "معاملات و اعداد کلیدی در یک نگاه"
+        },
+        "intake": {
+          "title": "تابلوی درخواست‌ها",
+          "desc": "جمع‌آوری درخواست‌ها و دسته‌بندی آن‌ها"
+        },
+        "tracker": {
+          "title": "پیگیر موجودی",
+          "desc": "سطح موجودی، کالاهای کم علامت‌گذاری شده"
+        }
+      }
     },
     "showMoreConnections": "نمایش {count} اتصال دیگر",
     "chooseSignInProvider": "برای ادامه یک ارائه‌دهنده را انتخاب کنید",
@@ -5473,7 +5545,8 @@
       "mobileHandoffUnverifiedReturn": "هر برنامه‌ای روی این دستگاه می‌تواند پیوندهای nocodb:// را ثبت کند. فقط در صورتی تأیید کنید که خودتان این ورود را از برنامهٔ {product} آغاز کرده باشید.",
       "continuingWithGoogle": "در حال ادامه با Google…",
       "continuingWithApple": "در حال ادامه با Apple…",
-      "useAnotherMethod": "استفاده از روشی دیگر"
+      "useAnotherMethod": "استفاده از روشی دیگر",
+      "signingOut": "در حال خروج از حساب…"
     },
     "useAVault": "استفاده از گاوصندوق",
     "useAPlainValue": "مقدار را مستقیم وارد کنید",
@@ -5662,17 +5735,42 @@
       "unpublishedChanges": "تغییرهای منتشرنشده",
       "recordCount": "{count} رکورد | {count} رکورد",
       "appName": "نام برنامه",
-      "movedTitle": "برنامه‌ها اکنون اینجا هستند",
-      "movedBody": "برنامه‌های هوش مصنوعی و برنامه‌های کلاسیک (پیش‌تر Interfaces) اکنون در یک جا هستند. رابط‌های موجود شما نیز با آن‌ها منتقل شدند.",
-      "movedBodyClassicOnly": "Interfaces اکنون برنامه‌های کلاسیک هستند و زیر Apps قرار دارند. رابط‌های موجود شما نیز با آن‌ها منتقل شدند.",
-      "openApps": "باز کردن Apps",
+      "movedTitle": "رابط‌ها اکنون Classic Apps هستند",
+      "movedBody": "رابط‌های موجود شما اینجا هستند، زیر Classic Apps. در Apps، NocoAI از یک پرامپت یک برنامه می‌سازد.",
+      "movedBodyClassicOnly": "رابط‌های موجود شما اینجا هستند، زیر Classic Apps.",
+      "openApps": "باز کردن Classic Apps",
       "wizardConnectSubtitle": "جدولی را انتخاب کنید که این برنامه از آن می‌خواند و در آن می‌نویسد.",
       "dismiss": "نادیده گرفتن",
-      "viewAllApps": "مشاهدهٔ {count} برنامه | مشاهدهٔ همهٔ {count} برنامه",
       "noAppsYet": "هنوز برنامه‌ای نیست",
       "noAppsYetSubtitle": "روی یکی از پروژه‌هایتان برنامه‌ای بسازید تا تیم، مشتریان یا شرکای شما از آن استفاده کنند.",
-      "noAppsShared": "هنوز برنامه‌ای با شما به اشتراک گذاشته نشده است",
-      "noAppsSharedSubtitle": "برنامه‌هایی که به آن‌ها دسترسی می‌گیرید اینجا نمایان می‌شوند."
+      "classicHomeEmptyTitle": "اولین برنامهٔ کلاسیک خود را در {base} بسازید",
+      "classicHomeEmptySubtitle": "نماهای موجود خود را به پیگیر، فرم دریافت یا داشبوردی تبدیل کنید که تیم‌تان از آن استفاده کند.",
+      "classicHomeAiTitle": "تیم شما به چه نیاز دارد؟",
+      "classicHomeAiSubtitle": "یک پیگیر، فرم یا داشبورد را توصیف کنید. NocoAI صفحه‌ها را از نماهای {base} می‌چیند و می‌توانید همه را ویرایش کنید.",
+      "classicExamples": {
+        "deals": "داشبوردی از معاملات باز بر اساس مرحله، همراه با فرمی برای ثبت معاملات تازه",
+        "requests": "پیگیر درخواست‌ها با فرم دریافت و تابلویی بر اساس وضعیت",
+        "expenses": "صفحه‌ای برای بررسی و تأیید هزینه‌ها یکی‌یکی",
+        "tasks": "نمای کلی کارهای این هفته و اینکه هر کدام با چه کسی است",
+        "hiring": "فرم درخواست برای داوطلبان و جدولی از مرحلهٔ هر کدام"
+      },
+      "classicHomeOrBuild": "ترجیح می‌دهید خودتان آن را تنظیم کنید؟",
+      "layoutNoDateField": "{table} هیچ فیلد تاریخی برای انتخاب ندارد، بنابراین رکوردها بر اساس زمان ایجادشان قرار می‌گیرند. برای انتخاب تاریخ شروع و پایان یک فیلد تاریخ اضافه کنید.",
+      "layoutNoDateFieldAtAll": "{table} فیلد تاریخ ندارد، بنابراین این صفحه هنوز نمی‌تواند رکوردها را قرار دهد. یک فیلد تاریخ اضافه کنید و سپس آن را در صفحه انتخاب کنید.",
+      "layoutNoStackField": "{table} فیلد تک‌انتخابی برای دسته‌بندی ندارد. یکی اضافه کنید تا رکوردها در ستون‌ها گروه‌بندی شوند.",
+      "layoutNeedsTable": "این چیدمان رکوردها را نشان می‌دهد و این پایگاه هنوز جدولی ندارد. یک جدول اضافه کنید یا چیدمانی انتخاب کنید که به داده نیاز ندارد.",
+      "noTablesHint": "این پایگاه هنوز جدولی ندارد. چیدمان‌هایی که رکورد نشان می‌دهند به جدول نیاز دارند، پس اول یک جدول اضافه کنید یا با چیدمانی ادامه دهید که به داده نیاز ندارد.",
+      "previewByWeek": "{page} بر اساس هفته",
+      "previewFileCount": "{count} فایل | {count} فایل",
+      "previewSample": "{count} رکورد اول | {count} رکورد اول",
+      "classicHomeSampleApp": "درخواست‌های تیم",
+      "sidebarStyle": "سبک نوار کناری",
+      "allIcons": "همهٔ آیکون‌ها",
+      "layoutSubtitle": "انتخاب کنید صفحهٔ اول چگونه رکوردهای شما را نشان دهد. بعداً می‌توانید صفحه‌های بیشتری اضافه کنید.",
+      "nextStep": "بعدی: {step}",
+      "noIconsMatch": "هیچ آیکونی با «{query}» مطابقت ندارد",
+      "pageConnectSubtitle": "جدولی را انتخاب کنید که این صفحه از آن می‌خواند و در آن می‌نویسد.",
+      "pageLayoutSubtitle": "انتخاب کنید این صفحه چگونه رکوردهای شما را نشان دهد."
     },
     "createANewTeam": "ساخت تیم جدید",
     "factoryMachineApt": "سیستم (apt)",
@@ -5971,8 +6069,6 @@
     "workflowChangeRunAs": "تغییر اجرا به‌عنوان",
     "workflowServiceAccount": "حساب سرویس",
     "wsEmpty": {
-      "title": "نخستین پروژهٔ خود را آغاز کنید",
-      "subtitle": "یک پروژه داده‌های شما و برنامه‌های ساخته‌شده روی آن‌ها را نگه می‌دارد.",
       "sharedTitle": "هنوز چیزی با شما به اشتراک گذاشته نشده است",
       "sharedSubtitle": "پروژه‌ها و برنامه‌هایی که به آن‌ها دعوت می‌شوید اینجا ظاهر می‌شوند."
     },
@@ -7249,7 +7345,11 @@
       "localDev": "توسعه محلی",
       "localDevHint": "برنامه را روی دستگاه خودتان با داده‌ها، کنش‌ها و یکپارچه‌سازی‌های آن روی NocoDB اجرا کنید.",
       "createDevToken": "ساخت توکن توسعه",
-      "devTokenHint": "این را در فایل .env.local داخل مخزن قرار دهید (git آن را نادیده می‌گیرد)، سپس pnpm install و pnpm dev:nocodb را اجرا کنید. ابزارهای Claude Code و Cursor همین توکن را از طریق .mcp.json می‌خوانند، بنابراین عامل برنامه‌نویسی شما می‌تواند کنش‌ها، اتصال‌ها و تیم‌ها را از NocoDB درخواست کند. توکن فقط یک بار نمایش داده می‌شود و پس از ۳۰ روز منقضی می‌گردد."
+      "devTokenHint": "این را در فایل .env.local داخل مخزن قرار دهید (git آن را نادیده می‌گیرد)، سپس pnpm install و pnpm dev:nocodb را اجرا کنید. ابزارهای Claude Code و Cursor همین توکن را از طریق .mcp.json می‌خوانند، بنابراین عامل برنامه‌نویسی شما می‌تواند کنش‌ها، اتصال‌ها و تیم‌ها را از NocoDB درخواست کند. توکن فقط یک بار نمایش داده می‌شود و پس از ۳۰ روز منقضی می‌گردد.",
+      "topbarSynced": "همگام‌شده با {repo}",
+      "topbarPending": "{repo} کامیت‌هایی دارد که منتظر اعمال شدن هستند",
+      "startConnect": "اتصال یک مخزن GitHub",
+      "startHint": "ویرایشگر خودتان را ترجیح می‌دهید؟"
     },
     "richTextEditorMode": "حالت ویرایشگر",
     "saveMine": "ذخیرهٔ نسخهٔ من",
@@ -7393,6 +7493,251 @@
       "noStartDate": "بدون تاریخ شروع",
       "noEndDate": "بدون تاریخ پایان",
       "noDates": "تاریخی ندارد"
+    },
+    "fieldEditor": {
+      "saveField": "ذخیرهٔ فیلد",
+      "savingField": "در حال ذخیرهٔ فیلد",
+      "emptyValuesAllowed": "مقادیر خالی مجاز هستند",
+      "selectAField": "یک فیلد انتخاب کنید",
+      "selectAFormat": "یک قالب انتخاب کنید",
+      "locale": "تنظیمات محلی",
+      "currency": "واحد پول",
+      "notifyWhenAdded": "اطلاع‌رسانی به کاربران هنگام افزودن",
+      "notifyWhenAddedHelper": "به کاربرانی که به پایگاه دسترسی دارند ایمیل می‌فرستد",
+      "editor": "ویرایشگر",
+      "plainTextHelper": "متن چندخطی بدون قالب‌بندی",
+      "richTextHelper": "پررنگ، فهرست‌ها، پیوندها و سرتیترها، ذخیره‌شده به صورت Markdown",
+      "generateWithAi": "تولید با هوش مصنوعی",
+      "aiNeedsPlainText": "برای تولید با هوش مصنوعی، ویرایشگر را به متن ساده تغییر دهید",
+      "noIcon": "بدون آیکون",
+      "buttonStyleSolid": "توپر",
+      "buttonStyleLight": "روشن",
+      "buttonStyleText": "متن",
+      "rollupField": "فیلد تجمیع",
+      "lookupField": "فیلد جست‌وجو",
+      "filterRecords": "فیلتر کردن رکوردها",
+      "limitRecords": "محدود کردن رکوردها",
+      "evaluateRecursivelyHelper": "برای پیوندهای «چندتایی» خودارجاع",
+      "selectAFunction": "یک تابع انتخاب کنید",
+      "manyToMany": "چند به چند",
+      "oneToMany": "یک به چند",
+      "manyToOne": "چند به یک",
+      "oneToOne": "یک به یک",
+      "hasMany": "چندتا دارد",
+      "linkedTable": "جدول پیوندخورده",
+      "selectATable": "یک جدول انتخاب کنید",
+      "selectAView": "یک نما انتخاب کنید",
+      "limitChoicesToView": "محدود کردن گزینه‌ها به یک نما",
+      "limitChoicesByFilter": "محدود کردن گزینه‌ها با فیلتر",
+      "fieldTypeLocked": "فیلدهای {type} پس از ایجاد نمی‌توانند نوعشان را تغییر دهند. به جای آن یک فیلد جدید اضافه کنید.",
+      "kanbanFieldTypeLocked": "این فیلد نمای کانبان را گروه‌بندی می‌کند و اینجا قابل تغییر نیست.",
+      "logicalOpSetOnSecondRule": "«و/یا» را روی قاعدهٔ دوم تنظیم کنید. برای همهٔ قاعده‌ها اعمال می‌شود.",
+      "completeRuleFirst": "اول قاعدهٔ فعلی را کامل کنید.",
+      "linkSetupLocked": "پس از ایجاد پیوند قابل تغییر نیست. به جای آن یک فیلد پیوند جدید اضافه کنید.",
+      "updateField": "به‌روزرسانی فیلد",
+      "updatingField": "در حال به‌روزرسانی فیلد",
+      "timeZone": "منطقهٔ زمانی",
+      "viewersLocalTime": "زمان محلی هر بیننده",
+      "smartTextHelper": "ویرایشگر بلوکی با تصاویر و جدول‌ها، قابل جست‌وجو و فیلتر",
+      "smartText": "متن هوشمند",
+      "trackedFields": "فیلدهای ردیابی‌شده",
+      "trackedFieldsHelper": "خالی بگذارید تا هر فیلد قابل ویرایش ردیابی شود",
+      "sortRecords": "مرتب‌سازی رکوردها",
+      "useDifferentDisplayField": "استفاده از فیلد نمایشی دیگر",
+      "urlFormula": "فرمول URL",
+      "systemFieldTypeLocked": "نوع فیلدهای سیستمی را نمی‌توان تغییر داد.",
+      "systemFieldLocked": "فیلدهای سیستمی را نمی‌توان تغییر داد.",
+      "validEmailHelp": "نشانی‌ای مانند name{'@'}example.com: یک {'@'} و سپس دامنه‌ای با نقطه. هر بار که مقداری افزوده یا ویرایش شود بررسی می‌شود؛ مقادیر ذخیره‌شده دوباره بررسی نمی‌شوند.",
+      "validUrlHelp": "نشانی وبی مانند example.com یا https://example.com. پیوندهای http، https، ftp، file، tel و mailto پذیرفته می‌شوند. هر بار که مقداری افزوده یا ویرایش شود بررسی می‌شود؛ مقادیر ذخیره‌شده دوباره بررسی نمی‌شوند.",
+      "validPhoneHelp": "شماره تلفن همراه از هر کشوری. فاصله‌ها، خط تیره‌ها، نقطه‌ها و پرانتزها نادیده گرفته می‌شوند. هر بار که مقداری افزوده یا ویرایش شود بررسی می‌شود؛ مقادیر ذخیره‌شده دوباره بررسی نمی‌شوند."
+    },
+    "appNoAiTitle": "برنامه‌ها با NocoAI ساخته می‌شوند",
+    "appNoAiBody": "NocoAI اینجا راه‌اندازی نشده است، بنابراین هنوز نمی‌توان این برنامه را ساخت. با این حال می‌توانید از نماهای خود یک برنامهٔ کلاسیک بسازید.",
+    "appNoAiPlanBody": "گفت‌وگوی NocoAI در طرح فعلی شما نیست. برای ساخت این برنامه ارتقا دهید، یا از نماهای خود یک برنامهٔ کلاسیک بسازید.",
+    "appNoAiClassic": "ساخت برنامهٔ کلاسیک",
+    "allAppSettings": "همهٔ تنظیمات برنامه",
+    "editAppUrl": "ویرایش نشانی URL برنامه",
+    "buildStepsLookedAt": "{count} صفحه روی رایانه و تلفن بررسی شد | {count} صفحه روی رایانه و تلفن بررسی شد",
+    "appFirstLook": "نگاه اول، از بررسی خود سازنده. پیش‌نمایش زنده وقتی ساخت تمام شود باز می‌شود.",
+    "appFirstBuildHint": "اولین ساخت معمولاً ۱۰ تا ۱۵ دقیقه طول می‌کشد.",
+    "railClassicApps": "برنامه‌های کلاسیک",
+    "holidayDecorations": "تزئینات مناسبتی",
+    "hideHolidayDecorations": "پنهان کردن تزئینات مناسبتی",
+    "showHolidayDecorations": "نمایش تزئینات مناسبتی",
+    "firstRun": {
+      "start": "شروع کنیم",
+      "askAi": "با کدام هوش مصنوعی کار می‌کنید؟",
+      "noAi": "هنوز هیچ‌کدام",
+      "askRole": "متوجه شدم. چه نوع کاری انجام می‌دهید؟",
+      "askRoleNoAi": "مشکلی نیست. چه نوع کاری انجام می‌دهید؟",
+      "askGoal": "اول چه کاری انجام دهیم؟",
+      "listening": "گوش می‌دهم.",
+      "confirmGoal": "بسازمش؟",
+      "building": "چشم، انجام می‌دهم.",
+      "goHome": "رفتن به خانه",
+      "copyFailed": "این کار نکرد.",
+      "copyFailedHint": "نتوانستیم {name} را راه‌اندازی کنیم. دوباره تلاش کنید، یا از حالت خالی شروع کنید و جدول‌های خود را اضافه کنید.",
+      "ready": "پروژه شما آماده است.",
+      "speak": "صحبت کنید",
+      "build": "ساخت پروژه من",
+      "orStartWith": "یا با یکی از اینها شروع کنید",
+      "goalPlaceholder": "بگویید، یا اینجا تایپ کنید",
+      "goalPlaceholderNoMic": "اینجا تایپ کنید",
+      "connect": "اتصال {name}",
+      "roles": {
+        "sales": "فروش",
+        "marketing": "بازاریابی",
+        "ops": "عملیات",
+        "eng": "مهندسی",
+        "exec": "رهبری",
+        "support": "پشتیبانی مشتری",
+        "finance": "مالی",
+        "people": "افراد و منابع انسانی",
+        "other": "چیز دیگری"
+      },
+      "starters": {
+        "crm": {
+          "name": "CRM",
+          "goal": "هر معامله را از اولین تماس تا امضا دنبال کنید"
+        },
+        "orders": {
+          "name": "سفارش‌ها و فاکتورها",
+          "goal": "هر سفارش را تا تحویل و پرداخت دنبال کنید"
+        },
+        "competitors": {
+          "name": "ردیاب رقبا",
+          "goal": "رقبا را از نظر قیمت و امکانات مقایسه کنید"
+        },
+        "content": {
+          "name": "تقویم محتوا",
+          "goal": "برنامه‌ریزی کنید چه چیزی، کجا و کی منتشر می‌کنیم"
+        },
+        "events": {
+          "name": "برنامه رویداد",
+          "goal": "رویدادی را به‌موقع و در بودجه برگزار کنید"
+        },
+        "inventory": {
+          "name": "انبار",
+          "goal": "بدانید چه چیزی موجود است و چه چیزی باید دوباره سفارش داده شود"
+        },
+        "assets": {
+          "name": "دفتر اموال",
+          "goal": "بدانید چه کسی چه تجهیزاتی دارد"
+        },
+        "bugs": {
+          "name": "ردیاب باگ",
+          "goal": "باگ‌ها را ثبت کنید و ببینید چه کسی چه چیزی را درست می‌کند"
+        },
+        "feedback": {
+          "name": "بازخورد مشتریان",
+          "goal": "بازخورد جمع کنید و ببینید چه چیزی بیشتر تکرار می‌شود"
+        },
+        "projects": {
+          "name": "ردیاب پروژه",
+          "goal": "هر پروژه، مسئول و مهلت را ببینید"
+        },
+        "goals": {
+          "name": "اهداف شرکت",
+          "goal": "هدف تعیین کنید و هر هفته پیشرفت را بررسی کنید"
+        },
+        "resources": {
+          "name": "برنامه منابع",
+          "goal": "ببینید چه کسی آزاد است و چه کسی بیش از حد مشغول"
+        },
+        "expenses": {
+          "name": "هزینه‌ها",
+          "goal": "دنبال کنید چه هزینه می‌کنیم و چه کسی تأیید کرده است"
+        },
+        "compliance": {
+          "name": "انطباق",
+          "goal": "همه ممیزی‌ها و مهلت‌ها را یک‌جا نگه دارید"
+        },
+        "hiring": {
+          "name": "استخدام",
+          "goal": "داوطلبان را از درخواست تا استخدام پیش ببرید"
+        },
+        "newhires": {
+          "name": "فهرست کارهای کارمند جدید",
+          "goal": "به افراد جدید کمک کنید در ماه اول جا بیفتند"
+        },
+        "directory": {
+          "name": "فهرست کارکنان",
+          "goal": "تیم، نقش و اطلاعات تماس هر کسی را پیدا کنید"
+        }
+      },
+      "cards": {
+        "month": "ژانویه",
+        "sales": {
+          "status": "پیشنهاد ارسال شد",
+          "event": "دمو با Acme",
+          "metric": "معاملات باز",
+          "value": "$48,200",
+          "chart": "قیف فروش"
+        },
+        "marketing": {
+          "record": "عرضه بهاری",
+          "status": "در حال بررسی",
+          "event": "ارسال خبرنامه",
+          "metric": "ثبت‌نام‌های جدید",
+          "value": "1,284",
+          "chart": "کمپین‌ها"
+        },
+        "ops": {
+          "record": "چراغ مطالعه، مشکی",
+          "status": "موجودی کم",
+          "event": "رسیدن محموله",
+          "metric": "واحدهای موجود",
+          "value": "3,410",
+          "chart": "موجودی"
+        },
+        "eng": {
+          "record": "ورود در Safari ناموفق است",
+          "status": "در حال انجام",
+          "event": "انتشار نسخه 2.4",
+          "metric": "باگ‌های باز",
+          "value": "17",
+          "chart": "باگ‌ها"
+        },
+        "exec": {
+          "record": "افتتاح دفتر برلین",
+          "status": "طبق برنامه",
+          "event": "جلسه هیئت‌مدیره",
+          "metric": "درآمد",
+          "value": "1.2 میلیون دلار",
+          "chart": "اهداف"
+        },
+        "support": {
+          "record": "بازنشانی رمز عبور ممکن نیست",
+          "status": "در انتظار ما",
+          "event": "تماس با Priya",
+          "metric": "تیکت‌های باز",
+          "value": "23",
+          "chart": "تیکت‌ها"
+        },
+        "finance": {
+          "record": "پروازها به لیسبون",
+          "status": "تأیید شد",
+          "event": "پرداخت حقوق",
+          "metric": "هزینه‌شده این ماه",
+          "value": "$9,640",
+          "chart": "هزینه‌ها"
+        },
+        "people": {
+          "status": "مصاحبه",
+          "event": "اولین روز Tom",
+          "metric": "موقعیت‌های باز",
+          "value": "6",
+          "chart": "استخدام"
+        },
+        "other": {
+          "record": "بازسازی آشپزخانه",
+          "status": "طبق برنامه",
+          "event": "بازدید از محل",
+          "metric": "کارهای باقی‌مانده",
+          "value": "12",
+          "chart": "پروژه‌ها"
+        }
+      }
     }
   },
   "activity": {
@@ -7501,7 +7846,7 @@
       "projInfo": "کپی اطلاعات پروژه"
     },
     "sort": "مرتب سازی",
-    "addSort": "افزودن گزینه مرتب‌سازی",
+    "addSort": "افزودن مرتب‌سازی",
     "filter": "فیلتر",
     "filters": "Filters",
     "addFilter": "افزودن فیلتر",
@@ -8278,9 +8623,57 @@
       "hideThinking": "Hide thinking",
       "approveAllTools": "Approve All",
       "denyAllTools": "Deny All",
-      "pendingApprovalCount": "{count} action requires approval | {count} actions require approval"
+      "pendingApprovalCount": "{count} action requires approval | {count} actions require approval",
+      "allowTool": "اجازه",
+      "approval": {
+        "approveAll": "تأیید همهٔ {count}",
+        "goesLive": "فعال می‌شود",
+        "agentLive": "از این پس برای هر گفت‌وگو و هر اجرا اعمال می‌شود",
+        "agentNew": "پس از ساخته شدن خودبه‌خود اجرا می‌شود",
+        "gone": "برای همیشه حذف شد. از سطل زباله قابل بازیابی نیست.",
+        "access": "دسترسی",
+        "codingMode": "روی مخازن GitHub در ماشین خودش کار می‌کند و pull request باز می‌کند",
+        "counts": {
+          "records": "رکورد | رکوردها",
+          "views": "نما | نماها",
+          "fields": "فیلد | فیلدها",
+          "widgets": "ابزارک | ابزارک‌ها",
+          "pages": "صفحه | صفحه‌ها"
+        },
+        "accessKey": {
+          "write_records": "تغییر رکوردها",
+          "documents": "خواندن اسناد",
+          "web": "جست‌وجو در وب"
+        },
+        "delivery": {
+          "email": "آنچه را می‌یابد برایتان ایمیل می‌کند",
+          "slack": "آنچه را می‌یابد در Slack {channel} منتشر می‌کند"
+        },
+        "action": {
+          "deleteTable": "حذف جدول",
+          "deleteField": "حذف فیلد",
+          "deleteView": "حذف نما",
+          "deleteRecords": "حذف رکورد | حذف {count} رکورد",
+          "deleteDashboard": "حذف داشبورد",
+          "deleteWidget": "حذف ابزارک",
+          "deleteDocument": "حذف سند",
+          "deleteInterface": "حذف رابط",
+          "deleteInterfacePage": "حذف صفحه",
+          "publishWorkflow": "انتشار",
+          "editAgent": "اعمال تغییرات",
+          "buildAgent": "ساخت عامل"
+        },
+        "heading": {
+          "deleteField": "حذف فیلد",
+          "deleteDashboard": "حذف داشبورد",
+          "deleteDocument": "حذف سند",
+          "deleteInterface": "حذف رابط",
+          "deleteInterfacePage": "حذف صفحهٔ رابط",
+          "buildAgent": "ساخت {title}"
+        }
+      }
     },
-    "autoNumberFieldInfo": "Automatically generates a unique incremented number for each record. Values are read-only and cannot be edited.",
+    "autoNumberFieldInfo": "رکوردهای جدید را به ترتیب شماره‌گذاری می‌کند. فقط‌خواندنی.",
     "selectAttachmentFieldDescription": "Which field would you like to upload these files to?",
     "noMatchingComments": "No comments match the current filters",
     "documentUpdated": "This document has been updated. Reload to see the latest changes.",
@@ -8421,7 +8814,7 @@
     "noRecordsLinked": "هیچ رکوردی مرتبط نیست",
     "noLinkedRecords": "رکوردهای پیوند شده‌ای وجود ندارد",
     "recordsLinked": "رکوردهای مرتبط",
-    "acceptOnlyValid": "فقط {type} معتبر قبول کنید",
+    "acceptOnlyValid": "فقط {type} معتبر",
     "apiTokenCreate": "توکن‌های API شخصی برای استفاده در اتوماسیون یا برنامه‌های خارجی ایجاد کنید.",
     "selectFieldToSort": "فیلد را برای مرتب‌سازی انتخاب کنید",
     "selectFieldToGroup": "انتخاب فیلد برای گروه‌بندی",
@@ -8510,7 +8903,7 @@
       "convertLinkV1Description": "Your data will not be affected. The field will continue to display linked records after the upgrade.",
       "convertLinkV2Warning": "This change cannot be undone. {learnMore}",
       "convertLinkV2Success": "Link field upgraded successfully",
-      "upgradeLinkFieldAvailable": "A newer version of this link field is available.",
+      "upgradeLinkFieldAvailable": "نسخهٔ جدیدتری در دسترس است.",
       "noTemplates": "No templates yet",
       "noTemplatesDesc": "Create a template to quickly add records with pre-filled values",
       "uploadingFiles": "Uploading {count} file... | Uploading {count} files...",
@@ -8823,10 +9216,9 @@
       "interfacePageNotShareableShort": "فقط صفحه‌های جدول و داشبورد را می‌توان به‌صورت عمومی به اشتراک گذاشت",
       "interfaceHeroTitle": "داده‌های خود را تصویرسازی کنید و بر اساس آن‌ها عمل کنید",
       "interfaceHeroSubtitle": "رابط‌هایی آسان بسازید که حتی گردش‌کارهای پیچیده را ساده می‌کنند. برای همه اعضای تیم شما.",
-      "interfaceNameSubtitle": "برنامه‌ها برای اشتراک‌گذاری ساخته می‌شوند، پس نامی انتخاب کنید که تیم شما بتواند به آن ارجاع دهد.",
+      "interfaceNameSubtitle": "تیم شما این را در نوار کناری برنامه و در پیوندهای اشتراکی می‌بیند. بعداً می‌توانید آن را تغییر دهید.",
       "interfaceLayoutSubtitle": "چیدمان‌ها راهی آسان برای شروع هستند، زیرا طراحی و گردش کار شما را هدایت می‌کنند. یک بار انتخاب می‌شوند، در آغاز گردش کار.",
       "interfaceConnectTableSubtitle": "جدولی را انتخاب کنید که این برنامه از آن می‌خواند و در آن می‌نویسد.",
-      "interfaceIdentityPreviewHint": "همزمان با تایپ و انتخاب شما زنده به‌روز می‌شود",
       "interfaceConnectMoreTablesLater": "بعداً می‌توانید جدول‌های بیشتری را به این برنامه وصل کنید.",
       "interfaceCreateDiscard": "با بستن، برنامه‌ای که در حال تنظیم آن بودید نادیده گرفته می‌شود.",
       "interfaceChangeSourceWarning": "فیلترها، مرتب‌سازی‌ها، انتخاب فیلدها و سایر تنظیمات وابسته به فیلد در این صفحه به جدول فعلی ارجاع می‌دهند و پاک خواهند شد.",
@@ -9798,7 +10190,18 @@
     "skillPreviewUnavailable": "بارگذاری فایل SKILL.md این مهارت ممکن نشد.",
     "skillWebsiteInstallSoon": "این مهارت در وب‌سایت اختصاصی خود منتشر می‌شود. نصب از وب‌سایت‌ها به‌زودی می‌آید؛ مهارت‌های موجود در GitHub همین امروز نصب می‌شوند.",
     "invalidColumnSourceRemoved": "فیلدی که این فیلد به آن وابسته است حذف یا تغییر کرده است. برای رفع مشکل این فیلد را ویرایش کنید یا آن را حذف کنید.",
-    "workspaceSkillsEmpty": "هنوز هیچ مهارتی برای این فضای کار نصب نشده است."
+    "workspaceSkillsEmpty": "هنوز هیچ مهارتی برای این فضای کار نصب نشده است.",
+    "acceptOnlyValidEmail": "فقط ایمیل‌های معتبر",
+    "acceptOnlyValidURL": "فقط نشانی‌های URL معتبر",
+    "acceptOnlyValidPhoneNumber": "فقط شماره تلفن‌های معتبر",
+    "agentFiles": {
+      "typeNotAllowed": "{names}: فایل‌های PDF، Word، Excel، CSV، متنی یا تصویری پیوست کنید.",
+      "tooLarge": "{names}: اندازهٔ هر فایل می‌تواند تا {size} مگابایت باشد.",
+      "tooMany": "هر عامل می‌تواند تا {max} فایل داشته باشد."
+    },
+    "appGithubInstallUnavailable": "همگام‌سازی {provider} روی این سرور تنظیم نشده است. به نصب {provider} App نیاز دارد و هیچ نصبی اینجا پیکربندی نشده است.",
+    "agentCodeSubtitle": "این عامل کجا کار می‌کند و چگونه کار را به شما تحویل می‌دهد.",
+    "agentMachinesSubtitle": "هر اجرا روی نسخه‌ای تازه از یک ماشین آغاز می‌شود تا اجراها هرگز مزاحم یکدیگر نشوند. اجراهای جدید از ماشین پیش‌فرض استفاده می‌کنند."
   },
   "trash": {
     "restore": "Restore",

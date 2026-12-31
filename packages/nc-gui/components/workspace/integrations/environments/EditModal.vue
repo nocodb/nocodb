@@ -91,7 +91,7 @@ async function onSave() {
   >
     <div class="py-5 flex flex-col gap-5">
       <div class="px-5 flex flex-col gap-1">
-        <div class="flex flex-row items-center gap-x-2 text-base font-semibold text-nc-content-gray">
+        <div class="text-subHeading2 flex flex-row items-center gap-x-2 text-nc-content-gray-emphasis">
           <GeneralIcon icon="ncSlidersHorizontal" class="!text-nc-content-gray-subtle2 w-5 h-5" />
           {{ isEdit ? $t('title.editEnvironment') : $t('title.newEnvironment') }}
         </div>
@@ -103,7 +103,7 @@ async function onSave() {
       <div class="px-5 flex flex-col gap-5">
         <div class="flex flex-col gap-2">
           <span class="text-nc-content-gray-subtle2 text-bodySm">{{ $t('general.name') }}</span>
-          <a-input
+          <NcInput
             ref="inputRef"
             v-model:value="form.title"
             class="nc-input-sm nc-input-shadow nc-environment-name-input"
@@ -137,7 +137,7 @@ async function onSave() {
               <GeneralIcon icon="delete" class="text-nc-content-gray-subtle w-3.5 h-3.5" />
             </NcButton>
           </div>
-          <a-textarea
+          <NcTextarea
             ref="descriptionRef"
             v-model:value="form.description"
             class="nc-input-sm nc-input-shadow nc-environment-description-input"

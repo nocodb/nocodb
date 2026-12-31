@@ -1,26 +1,20 @@
-import {
-  Body,
-  Column,
-  Head,
-  Heading,
-  Hr,
-  Html,
-  Img,
-  Preview,
-  Row,
-  Section,
-  Text,
-} from '@react-email/components';
+import { Img } from '@react-email/components';
 import * as React from 'react';
 import { UITypes } from 'nocodb-sdk';
 import type { WhiteLabelConfig } from 'nocodb-sdk';
 import {
   ContentWrapper,
   Footer,
-  RootWrapper,
   getFieldIconUrl,
+  Heading,
+  Kicker,
+  Label,
+  RootWrapper,
+  Section,
+  Strong,
+  Text,
 } from '~/services/mail/templates/components';
-import { NC_EMAIL_ASSETS_BASE_URL } from '~/constants';
+import { INK, INK2, LINE } from '~/services/mail/templates/components/tokens';
 
 interface FormSubmissionTemplateProps {
   formTitle: string;
@@ -36,6 +30,71 @@ interface FormSubmissionTemplateProps {
   submitterCopy?: boolean;
 }
 
+const Field = ({
+  title,
+  uidt,
+  value,
+}: {
+  title: string;
+  uidt: UITypes | string;
+  value: any;
+}) => (
+  <table
+    role="presentation"
+    cellPadding={0}
+    cellSpacing={0}
+    border={0}
+    width="100%"
+    style={{ marginTop: 18, borderCollapse: 'separate' }}
+  >
+    <tbody>
+      <tr>
+        <td style={{ paddingBottom: 6 }}>
+          <Img
+            src={getFieldIconUrl(uidt)}
+            width={14}
+            height={14}
+            alt=""
+            style={{ display: 'inline-block', verticalAlign: 'middle' }}
+          />
+          <span
+            style={{
+              marginLeft: 6,
+              fontSize: 13,
+              color: INK2,
+              verticalAlign: 'middle',
+              whiteSpace: 'pre-wrap',
+            }}
+          >
+            {title}
+          </span>
+        </td>
+      </tr>
+      <tr>
+        <td
+          style={{
+            padding: '10px 14px',
+            border: `1px solid ${LINE}`,
+            borderRadius: 8,
+            fontSize: 14.5,
+            lineHeight: '20px',
+            minHeight: 20,
+            color: INK,
+            whiteSpace: 'pre-wrap',
+            wordBreak: 'break-word',
+          }}
+        >
+          {value === null || value === undefined || value === ''
+            ? '\u00a0'
+            : typeof value === 'boolean'
+            ? String(value)
+            : value}
+        </td>
+      </tr>
+    </tbody>
+  </table>
+);
+
 const FormSubmission = ({
   formTitle,
   baseTitle,
@@ -44,128 +103,53 @@ const FormSubmission = ({
   branding,
   submitterCopy,
 }: FormSubmissionTemplateProps) => (
-  <Html>
-    <RootWrapper branding={branding}>
-      <Head />
-      <Preview>
-        {submitterCopy
-          ? 'Here is a copy of your response'
-          : 'You have a new response!'}
-      </Preview>
-      <Body className="bg-white">
-        <ContentWrapper branding={branding} disableContainerPadding>
-          <Section className="p-6 mx-auto">
-            <Heading className="text-gray-900 text-center font-bold m-auto text-xl md:text-2xl">
-              {submitterCopy
-                ? 'Thanks for your response!'
-                : 'You have a new response!'}
-            </Heading>
-
-            <Section
-              align="center"
-              className="my-6"
-              style={{ textAlign: 'center', lineHeight: '28px' }}
-            >
-              <table
-                cellPadding="0"
-                cellSpacing="0"
-                style={{ display: 'inline-block', verticalAlign: 'middle' }}
-              >
-                <tr>
-                  <td style={{ paddingRight: '8px', verticalAlign: 'middle' }}>
-                    <Img
-                      src={`${NC_EMAIL_ASSETS_BASE_URL}/icons/form-view.png`}
-                      alt="Form View Icon"
-                      height={24}
-                      width={24}
-                      className="!h-6 inline-block"
-                      style={{ verticalAlign: 'middle' }}
-                    />
-                  </td>
-                  <td style={{ verticalAlign: 'middle' }}>
-                    <span
-                      className="text-base font-bold mt-0.5 text-gray-900"
-                      style={{
-                        verticalAlign: 'middle',
-                        display: 'inline-block',
-                        lineHeight: '28px',
-                      }}
-                    >
-                      {formTitle}
-                    </span>
-                  </td>
-                </tr>
-              </table>
-            </Section>
-
-            {submitterCopy ? (
-              <Text className="text-center font-weight-thin text-gray-600 !my-0">
-                Your response to this form has been submitted.
-              </Text>
-            ) : (
-              <Text className="text-center font-weight-thin text-gray-600 !my-0">
-                Someone has responded to your form, a record has been added to
-                <span className="font-bold text-gray-800"> {tableTitle} </span>
-                in
-                <span className="font-bold text-gray-800"> {baseTitle}</span>.
-              </Text>
-            )}
-          </Section>
-
-          <Hr />
-
-          <Section className="p-6 mx-auto">
-            <Text className="text-lg font-bold text-center !my-0">
-              {submitterCopy
-                ? 'Here is a copy of your response'
-                : 'Here is a copy of the response'}
-            </Text>
-            <Section>
-              {submissionData.map((s) => (
-                <Section className="mt-6" key={s.columnTitle}>
-                  <Row>
-                    <Column className="flex align-middle items-center">
-                      <Img
-                        className="align-middle"
-                        width={16}
-                        height={16}
-                        src={getFieldIconUrl(s.uidt)}
-                      />
-                      <Section className="!ml-2 inline-block text-[13px] !my-0 !mr-0 leading-4.5 text-gray-600 align-middle max-w-xs whitespace-pre-wrap">
-                        {s.columnTitle}
-                      </Section>
-                    </Column>
-                  </Row>
-                  <Row
-                    className="px-4 py-2 border border-1 mt-2 border-solid rounded-lg border-gray-200"
-                    style={{
-                      boxShadow: `0px 0px 4px 0px rgba(0, 0, 0, 0.08)`,
-                    }}
-                  >
-                    <Column>
-                      <Text
-                        className="text-gray-800 !my-0 max-w-xs whitespace-pre-wrap"
-                        style={{ minHeight: '20px', lineHeight: '20px' }}
-                      >
-                        {s.parsedValue || ' '}
-                      </Text>
-                    </Column>
-                  </Row>
-                </Section>
-              ))}
-            </Section>
-          </Section>
-        </ContentWrapper>
-        <Footer branding={branding} />
-      </Body>
-    </RootWrapper>
-  </Html>
+  <RootWrapper
+    branding={branding}
+    preview={
+      submitterCopy
+        ? `Here is a copy of your response to ${formTitle}.`
+        : `New response to ${formTitle}.`
+    }
+  >
+    <ContentWrapper branding={branding}>
+      <Section>
+        <Kicker>Form response</Kicker>
+        <Heading>
+          {submitterCopy
+            ? `Thanks for responding to ${formTitle}`
+            : `New response to ${formTitle}`}
+        </Heading>
+        {submitterCopy ? (
+          <Text last>
+            We received your response. Here is a copy for your records.
+          </Text>
+        ) : (
+          <Text last>
+            Someone submitted the form, and a new record was added to{' '}
+            <Strong>{tableTitle}</Strong> in <Strong>{baseTitle}</Strong>.
+          </Text>
+        )}
+      </Section>
+      <Section>
+        <Label>{submitterCopy ? 'Your response' : 'The response'}</Label>
+        {submissionData.map((s) => (
+          <Field
+            key={s.columnTitle}
+            title={s.columnTitle}
+            uidt={s.uidt}
+            value={s.parsedValue}
+          />
+        ))}
+      </Section>
+      <Footer variant="transactional" branding={branding} />
+    </ContentWrapper>
+  </RootWrapper>
 );
 
 FormSubmission.PreviewProps = {
-  formTitle: 'Form Name',
-  tableTitle: 'Table Name',
-  baseTitle: 'Base Name',
+  formTitle: 'Log a deal',
+  tableTitle: 'Deals',
+  baseTitle: 'Sales CRM',
   submissionData: [
     {
       parsedValue: '$344',

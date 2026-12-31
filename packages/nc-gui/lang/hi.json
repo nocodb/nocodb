@@ -788,7 +788,8 @@
     "uploading": "अपलोड हो रहा है",
     "countAll": "सभी गिनें",
     "config": "कॉन्फ़िगरेशन",
-    "dismiss": "बंद करें"
+    "dismiss": "बंद करें",
+    "reconnect": "फिर से कनेक्ट करें"
   },
   "objects": {
     "script": "स्क्रिप्ट",
@@ -1472,7 +1473,7 @@
     "quickImportNocoDB": "NocoDB से त्वरित आयात",
     "quickImportCSV": "Import CSV",
     "quickImportExcel": "Import Excel",
-    "quickImportJSON": "Import Json",
+    "quickImportJSON": "Import JSON",
     "comingSoon": "जल्द आ रहा है",
     "advancedSettings": "Advanced Settings",
     "keyboardShortcut": "कीबोर्ड शॉर्टकट",
@@ -2109,7 +2110,7 @@
     "editFieldDescription": "फ़ील्ड विवरण संपादित करें",
     "convertToNewLink": "अपग्रेड क्षेत्र",
     "urlFormula": "URL सूत्र",
-    "visibilityCondition": "दृश्यता की स्थिति",
+    "visibilityCondition": "केवल तभी दिखाएँ जब शर्तें पूरी हों",
     "selectIcon": "कोई नहीं",
     "selectAWebhook": "--एक वेबहुक चुनें--",
     "selectAScript": "-- एक स्क्रिप्ट चुनें --",
@@ -2500,7 +2501,7 @@
     "csv": "CSV",
     "csvFile": "CSV फ़ाइल",
     "json": "JSON",
-    "jsonCapitalized": "Json",
+    "jsonCapitalized": "JSON",
     "jsonFile": "JSON फ़ाइल",
     "excel": "Excel",
     "microsoftExcel": "Microsoft Excel",
@@ -2511,7 +2512,7 @@
     "created": "बनाया था",
     "addOption": "विकल्प जोड़े",
     "colorCodeOptions": "रंग-कोड विकल्प",
-    "alphabetize": "वर्णानुक्रम करें",
+    "alphabetize": "A से Z क्रम में लगाएँ",
     "interfaceColor": "इंटरफेस रंग",
     "qrCodeValueTooLong": "क्यूआर कोड के लिए बहुत अधिक वर्ण",
     "barcodeValueTooLong": "बारकोड के लिए बहुत अधिक वर्ण",
@@ -2613,9 +2614,9 @@
     "limitOptions": "विकल्पों की सीमा",
     "limitOptionsSubtext": "उपलब्ध विकल्पों का चयन करके उपयोगकर्ताओं को दिखाई देने वाले विकल्पों को सीमित करें",
     "clearSelection": "चयन साफ़ करें",
-    "displayAsProgress": "प्रगति के रूप में प्रदर्शित करें",
+    "displayAsProgress": "प्रगति पट्टी के रूप में दिखाएँ",
     "relationType": "संबंध प्रकार",
-    "separator": "हजारों और दशमलव विभाजक",
+    "separator": "विभाजक",
     "separatorLocale": "स्थान",
     "separatorNonePeriod": "कोई नहीं और पूर्ण विराम",
     "separatorNoneComma": "कोई नहीं और अल्पविराम",
@@ -2676,7 +2677,7 @@
     "enterJson": "JSON दर्ज करें",
     "airtableBase": "Airtable base",
     "useSameTimezoneForAllMembers": "सभी सदस्यों के लिए एक ही टाइमज़ोन उपयोग करें",
-    "displayTimezone": "टाइम ज़ोन प्रदर्शित करें",
+    "displayTimezone": "समय क्षेत्र का संक्षिप्त रूप दिखाएँ",
     "upgradePlan": "योजना अपग्रेड करें",
     "contactSales": "सेल्स से संपर्क करें",
     "requestToContactSales": "सेल्स से संपर्क करने का अनुरोध",
@@ -2794,7 +2795,7 @@
     "andCountMore": "और {count} अन्य",
     "addIntegration": "एकीकरण जोड़ें",
     "advancedLink": "उन्नत लिंक",
-    "allowAddingMultipleUsers": "एक से अधिक उपयोगकर्ता जोड़ने की अनुमति दें",
+    "allowAddingMultipleUsers": "एक से अधिक उपयोगकर्ता की अनुमति दें",
     "addAiIntegration": "AI एकीकरण जोड़ें",
     "addValidation": "सत्यापन जोड़ें",
     "allActivity": "सारी गतिविधि",
@@ -3011,7 +3012,10 @@
       "noChangesToField": "{field} में कोई बदलाव नहीं",
       "noRecentChangesToField": "{field} में हाल ही में कोई बदलाव नहीं",
       "mayHaveOlderChanges": "इससे पुराने भी हो सकते हैं। {link}",
-      "showingRecentChanges": "केवल हाल के बदलाव दिखाए जा रहे हैं। {link}"
+      "showingRecentChanges": "केवल हाल के बदलाव दिखाए जा रहे हैं। {link}",
+      "viaMcpClient": "{client} के माध्यम से",
+      "viaMcpClientSelfReported": "MCP के माध्यम से, क्लाइंट ने स्वयं को {client} बताया",
+      "viaMcp": "MCP के माध्यम से"
     },
     "appIsReady": "{app} तैयार है",
     "appBuilding": "बिल्ड हो रहा है…",
@@ -3020,7 +3024,6 @@
     "appBuildFailed": "बिल्ड विफल रहा",
     "appOpening": "ऐप खुल रहा है…",
     "appNotPublishedYet": "यह ऐप अभी उपलब्ध नहीं है। प्रकाशित होने पर फिर देखें।",
-    "appTheme": "थीम",
     "appAssistant": "ऐप के भीतर चैट",
     "appAssistantHint": "आपके प्रकाशित ऐप के भीतर, उसका उपयोग करने वालों के लिए एक AI चैट।",
     "appAssistantEnable": "चैट सक्षम करें",
@@ -3047,7 +3050,6 @@
     "appCustomDomain": "अपना डोमेन",
     "appCustomDomainHint": "इस ऐप को अपने डोमेन पर परोसें, जैसे app.example.com। डिफ़ॉल्ट पता चलता रहता है।",
     "appLiveAt": "यहाँ चालू है",
-    "appliesInstantly": "तत्काल प्रभावी होता है",
     "appViewingAs": "इस रूप में देख रहे हैं",
     "appVersionsEmptyHint": "इसका पहला संस्करण बनाने के लिए यह ऐप प्रकाशित करें।",
     "appVersionsHint": "इस ऐप का हर प्रकाशित संस्करण। जब चाहें पुनर्स्थापित करें।",
@@ -3713,7 +3715,7 @@
     "interfacePrintPage": "यह पृष्ठ प्रिंट करें",
     "linkValueDelimiter": "विभाजक",
     "jumpToSelected": "चयनित पर जाएँ",
-    "largeNumberAbbreviation": "बड़ी संख्याओं का संक्षिप्त रूप",
+    "largeNumberAbbreviation": "संक्षिप्त रूप",
     "licenseLoadFailed": "हम यह लाइसेंस लोड नहीं कर सके। अपना कनेक्शन जाँचें और फिर से प्रयास करें।",
     "inviteAs": "वे इस रूप में शामिल होते हैं",
     "invoiceUpdate": "चालान में बदलाव",
@@ -3844,7 +3846,7 @@
     "newInterface": "नया Interface",
     "newPage": "नया पृष्ठ",
     "nLevels": "{n} स्तर",
-    "nameYourInterface": "अपने ऐप को नाम दें",
+    "nameYourInterface": "अपने ऐप को एक नाम और रूप दें",
     "nMore": "+{count} और",
     "notifyMeOnlyForMentions": "मुझे केवल {'@'} उल्लेखों की सूचना दें",
     "notifyMeAboutAllComments": "मुझे सभी टिप्पणियों की सूचना दें",
@@ -3914,26 +3916,19 @@
     "onboarding": {
       "placeholder": "जैसे मेरी एजेंसी के लीड, सौदे और संपर्क ट्रैक करने के लिए एक CRM",
       "creating": "बनाया जा रहा है…",
-      "buildingTitle": "आपका प्रोजेक्ट बनाया जा रहा है…",
-      "readySubtitle": "तालिकाएँ, दृश्य और एक चलता हुआ ऐप।",
       "readyOpen": "अपना प्रोजेक्ट खोलें",
       "readyOpenApp": "अपना ऐप खोलें",
       "buildFailed": "आपका प्रोजेक्ट बनाना पूरा नहीं हो सका।",
       "openBaseToChat": "बातचीत जारी रखने के लिए अपना प्रोजेक्ट खोलें",
       "placeholderWebsite": "जैसे मेरी बेकरी के लिए एक लैंडिंग पृष्ठ, मेन्यू और ऑर्डर फ़ॉर्म के साथ",
-      "readySubtitleWebsite": "पृष्ठ, सामग्री और साझा करने के लिए तैयार एक साइट।",
       "readyOpenWebsite": "अपनी वेबसाइट खोलें",
       "placeholderTable": "जैसे तीन गोदामों का माल, आपूर्तिकर्ताओं और पुनः ऑर्डर स्तरों के साथ",
-      "readySubtitleTable": "तालिकाएँ, फ़ील्ड और दृश्य, उपयोग के लिए तैयार।",
       "readyOpenTable": "अपना डेटा खोलें",
       "placeholderForm": "जैसे मेरी कार्यशाला के लिए पंजीकरण फ़ॉर्म: नाम, ईमेल, सत्र, भोजन संबंधी ज़रूरतें",
-      "readySubtitleForm": "साझा करने के लिए तैयार एक फ़ॉर्म, और जवाबों के लिए एक तालिका।",
       "readyOpenForm": "अपना फ़ॉर्म खोलें",
       "placeholderInterfaces": "जैसे खुली भूमिकाओं के डैशबोर्ड और हर उम्मीदवार के लिए एक पृष्ठ वाली भर्ती प्रक्रिया",
-      "readySubtitleInterfaces": "तालिकाएँ, दृश्य और इंटरफ़ेस, उपयोग के लिए तैयार।",
-      "readyOpenInterfaces": "अपने इंटरफ़ेस खोलें",
+      "readyOpenInterfaces": "अपना डैशबोर्ड खोलें",
       "placeholderWorkflow": "जैसे जब कोई सौदा 14 दिन तक ठप रहे, तो ज़िम्मेदार व्यक्ति को Slack पर याद दिलाएँ",
-      "readySubtitleWorkflow": "एक चालू स्वचालन, और वे तालिकाएँ जिन पर वह चलता है।",
       "readyOpenWorkflow": "अपना कार्यप्रवाह खोलें",
       "homeHeadline": "आज आप क्या",
       "homeHeadlineAccent": "बनाना चाहते हैं?",
@@ -3951,8 +3946,7 @@
       "starterEvents": "इवेंट प्लानर",
       "starterEventsPrompt": "इवेंट, प्रतिभागी, स्थल और एक कैलेंडर व्यू के साथ इवेंट प्लानिंग डेटाबेस बनाएँ।",
       "starterEventsDesc": "कैलेंडर व्यू के साथ इवेंट, प्रतिभागी और स्थल",
-      "readyTitle": "आपका {name} तैयार है",
-      "skip": "सीधे अपने प्रोजेक्ट पर जाएँ",
+      "readyTitle": "{name} तैयार है।",
       "subtitleWebsite": "अपनी साइट बताइए और हम पेज तथा उनके पीछे की सामग्री बना देंगे।",
       "subtitleTable": "अपना डेटा बताइए और हम टेबल, फ़ील्ड और व्यू तैयार कर देंगे।",
       "subtitleForm": "अपना फ़ॉर्म बताइए और हम फ़ील्ड और उसके पीछे की टेबल बना देंगे।",
@@ -3991,28 +3985,13 @@
       "tabDatabase": "डेटाबेस",
       "tabWebsite": "वेबसाइट",
       "tabWorkflow": "वर्कफ़्लो",
-      "stepTemplate": "{name} टेम्पलेट से शुरू करें",
-      "stepTailor": "इसे आपके अनुरोध के अनुसार ढालें",
-      "stepSchema": "डेटा मॉडल डिज़ाइन करें",
-      "stepTables": "तालिकाएँ बनाएँ",
-      "stepFields": "फ़ील्ड जोड़ें",
-      "stepViews": "व्यू सेट करें",
-      "stepInterfaces": "इंटरफ़ेस सजाएँ",
-      "stepApp": "ऐप जोड़ें",
-      "countTables": "{count} तालिका | {count} तालिकाएँ",
-      "countFields": "{count} फ़ील्ड | {count} फ़ील्ड",
-      "countViews": "{count} व्यू | {count} व्यू",
       "groupBuildSuite": "बिल्ड सुइट",
       "groupAgents": "एजेंट",
-      "stepRecords": "नमूना रिकॉर्ड जोड़ें",
       "countRecords": "{count} रिकॉर्ड | {count} रिकॉर्ड",
       "titleAgent": "आपका एजेंट क्या करे?",
       "subtitleAgent": "काम बताइए और हम एजेंट, उसके ट्रिगर और जिन तालिकाओं पर वह काम करता है, सेट कर देंगे।",
       "placeholderAgent": "उदा. एक एजेंट जो आने वाले लीड को परखता है और पहली बैठकें तय करता है",
-      "readySubtitleAgent": "इसके निर्देश, पहुँच और शुरुआती प्रॉम्प्ट तैयार हैं। आज़माने के लिए इसे खोलें।",
       "readyOpenAgent": "अपना एजेंट खोलें",
-      "stepAgent": "एजेंट सेट करें",
-      "stepPlanAgent": "एजेंट की योजना बनाएँ",
       "starterAgentDigest": "साप्ताहिक सौदा सारांश",
       "starterAgentDigestDesc": "हर सोमवार सप्ताह का सारांश बनाता है",
       "starterAgentDigestPrompt": "हर सोमवार को पिछले सप्ताह के नए सौदों का सारांश बनाओ और उन्हें चिह्नित करो जिनमें हलचल रुक गई है",
@@ -4072,7 +4051,7 @@
     "people": "लोग",
     "planAndUsage": "योजना और उपयोग",
     "pickDateFormat": "एक प्रारूप चुनें। उदाहरण आज की तारीख़ का उपयोग करता है",
-    "progressBarShape": "प्रगति पट्टी का आकार",
+    "progressBarShape": "आकृति",
     "progressShapeBar": "पट्टी",
     "progressShapeCircle": "वृत्त",
     "planChange": "योजना बदलाव",
@@ -4684,7 +4663,9 @@
         "cancelled": "बंद किया गया",
         "stoppedAppSuspended": "बंद किया गया — ऐप निलंबित",
         "stoppedWorkspaceSuspended": "बंद किया गया — कार्यस्थान निलंबित",
-        "skipped": "छोड़ा गया"
+        "skipped": "छोड़ा गया",
+        "notRun": "नहीं चला",
+        "notRunRecords": "नहीं चला ({count} रिकॉर्ड)"
       },
       "reason": "कारण",
       "stepResult": {
@@ -4746,7 +4727,24 @@
         "loopExit": "पूरा होने पर",
         "loopBodyHint": "हर आइटम के लिए एक बार चलता है",
         "loopExitHint": "सभी आइटम पूरे होने के बाद एक बार चलता है",
-        "itemOf": "{total} में से {current} आइटम"
+        "itemOf": "{total} में से {current} आइटम",
+        "workflowCompleted": {
+          "completed": "जब {workflow} सफल हो",
+          "error": "जब {workflow} विफल हो",
+          "cancelled": "जब {workflow} रद्द हो",
+          "several": "जब {workflow} समाप्त हो"
+        },
+        "replyWith": "{status} जवाब दें",
+        "waitsForReply": "जवाब के लिए अधिकतम {seconds} सेकंड प्रतीक्षा करता है",
+        "repeatTimes": "{count} बार दोहराएँ | {count} बार दोहराएँ",
+        "repeatFrom": "{source} बार दोहराएँ",
+        "loopBodyCount": "हर बार",
+        "loopBodyCountHint": "लूप के हर चक्र में एक बार चलता है",
+        "loopExitCountHint": "आखिरी चक्र के बाद एक बार चलता है",
+        "routerBranches": "{n} शाखा | {n} शाखाएँ",
+        "routerBranchWhen": "{condition} होने पर चलती है, बशर्ते पहले की कोई शाखा मेल न खाई हो",
+        "routerBranchWhenConditions": "इसकी शर्तें पूरी होने पर चलती है, बशर्ते पहले की कोई शाखा मेल न खाई हो",
+        "routerOtherwiseWhen": "जब कोई शाखा मेल न खाए तब चलती है"
       },
       "stepStatus": {
         "testedSuccessfully": "सफलतापूर्वक परीक्षण किया गया",
@@ -4901,7 +4899,51 @@
         "noRating": "कोई रेटिंग नहीं",
         "stars": "{count} तारा | {count} तारे"
       },
-      "respondNeedsWaitingWebhook": "केवल तभी उत्तर देता है जब ट्रिगर “जब किसी अन्य कार्यप्रवाह द्वारा बुलाया जाए” हो, या “प्रतिक्रिया की प्रतीक्षा करें” चालू होने के साथ “जब webhook प्राप्त हो” हो।"
+      "respondNeedsWaitingWebhook": "केवल तभी उत्तर देता है जब ट्रिगर “जब किसी अन्य कार्यप्रवाह द्वारा बुलाया जाए” हो, या “प्रतिक्रिया की प्रतीक्षा करें” चालू होने के साथ “जब webhook प्राप्त हो” हो।",
+      "skipReason": {
+        "selfTriggered": "इसी वर्कफ़्लो के अपने बदलाव से ट्रिगर हुआ, इसलिए यह दोबारा नहीं चला।",
+        "chainDepthExceeded": "{limit} की शृंखला सीमा पहुँच गई: एक-दूसरे को ट्रिगर करने वाले वर्कफ़्लो और एजेंट {limit} चरणों के बाद रुक जाते हैं।"
+      },
+      "runByUser": "चलाने वाला: {user}",
+      "workflowCompleted": {
+        "workflow": "वर्कफ़्लो",
+        "selectWorkflow": "कोई वर्कफ़्लो चुनें",
+        "turnedOff": "बंद",
+        "whenItsRun": "जब यह चलता है",
+        "succeeds": "सफल होता है",
+        "fails": "विफल होता है",
+        "cancelled": "रद्द हो जाता है",
+        "inputsHint": "{workflow} के चरणों से ऐसे मान चुनें जिन्हें इस वर्कफ़्लो में उपयोग करना है। लूप के भीतर के चरण सूचीबद्ध नहीं होते: उनका हर आइटम के लिए अलग परिणाम होता है।",
+        "noTestedSteps": "यहाँ उनके मान चुनने के लिए {workflow} के चरणों का परीक्षण करें।",
+        "inputPlaceholder": "दूसरे वर्कफ़्लो से कोई मान चुनें",
+        "stepMissing": "{workflow} में अब “{step}” नाम का कोई चरण नहीं है, इसलिए यह इनपुट खाली रहेगा। मान दोबारा चुनें।",
+        "stepInLoop": "“{step}” {workflow} में लूप के भीतर चलता है, इसलिए उसके पास देने के लिए कोई एक मान नहीं है। लूप के बाहर का चरण चुनें।",
+        "issuesOnCard": "कोई इनपुट ऐसा चरण पढ़ रहा है जो मौजूद नहीं है",
+        "inLoopOnCard": "कोई इनपुट लूप के भीतर का चरण पढ़ रहा है",
+        "watchedMissing": "जिस वर्कफ़्लो पर यह नज़र रखता है वह अब इस बेस में नहीं है। कोई दूसरा चुनें।",
+        "watchedMissingOnCard": "जिस वर्कफ़्लो पर यह नज़र रखता है वह गायब हो गया",
+        "duplicateName": "किसी दूसरे इनपुट का नाम पहले से यही है",
+        "nameRequired": "इस इनपुट को नाम दें",
+        "publishInLoop": "{steps} पढ़ता है, जो इस संस्करण में लूप के भीतर चलता है, इसलिए वह इनपुट खाली रहेगा।",
+        "publishTitle": "इसके बाद दूसरे वर्कफ़्लो चलते हैं",
+        "publishNote": "नीचे दिया वर्कफ़्लो इसके समाप्त होने पर शुरू होता है। प्रकाशित करने से वह जो पाता है वह बदल जाता है। | नीचे दिए वर्कफ़्लो इसके समाप्त होने पर शुरू होते हैं। प्रकाशित करने से वे जो पाते हैं वह बदल जाता है।",
+        "publishBreaks": "{steps} पढ़ता है, जो इस संस्करण में नहीं है, इसलिए वह इनपुट खाली रहेगा।"
+      },
+      "router": {
+        "branches": "शाखाएँ",
+        "firstMatchHint": "शाखाएँ ऊपर से नीचे जाँची जाती हैं। जिसकी शर्तें पहले मेल खाती हैं वही चलती है।",
+        "untitledBranch": "शाखा {n}",
+        "branchName": "शाखा का नाम",
+        "branchActions": "शाखा की क्रियाएँ",
+        "addBranch": "शाखा जोड़ें",
+        "moveUp": "ऊपर ले जाएँ",
+        "moveDown": "नीचे ले जाएँ",
+        "deleteBranch": "शाखा हटाएँ",
+        "deleteBranchTitle": "{title} हटाएँ?",
+        "deleteBranchBody": "इस शाखा का {n} चरण भी हट जाता है। | इस शाखा के {n} चरण भी हट जाते हैं।",
+        "otherwise": "अन्यथा",
+        "otherwiseHint": "जब कोई शाखा मेल न खाए तब चलती है। वहीं रुकने के लिए खाली छोड़ें।"
+      }
     },
     "xAxis": "X-अक्ष",
     "yAxisLeft": "Y-अक्ष (बाएँ)",
@@ -5230,6 +5272,10 @@
           "headline": "आपका अगला एजेंट क्या करे?",
           "subtitle": "नए एजेंट का वर्णन करें, या पहले से मौजूद किसी एजेंट में बदलाव के लिए कहें।",
           "placeholder": "उदा. एक सहायता एजेंट जो ऑर्डर नंबर से ऑर्डर ढूँढे और उसकी स्थिति समझाए"
+        },
+        "apps": {
+          "headline": "आप क्या बनाना चाहते हैं?",
+          "subtitle": "अपने ऐप का वर्णन करें। NocoAI इसे इस प्रोजेक्ट के डेटा पर बनाता है।"
         }
       },
       "addFile": "एक फ़ाइल जोड़ें",
@@ -5263,7 +5309,33 @@
       "noChats": "अभी तक कोई चैट नहीं",
       "noChatsMatch": "आपकी खोज से कोई चैट मेल नहीं खाती",
       "agentsPickToChat": "बातचीत करने के लिए बाईं ओर से एक एजेंट चुनें।",
-      "noWorkflowsOrScripts": "अभी तक कोई वर्कफ़्लो या स्क्रिप्ट नहीं।"
+      "noWorkflowsOrScripts": "अभी तक कोई वर्कफ़्लो या स्क्रिप्ट नहीं।",
+      "appExamples": {
+        "portal": "ग्राहक पोर्टल जहाँ हर ग्राहक अपने ही ऑर्डर देखता है",
+        "dashboard": "इस माह के सौदों को चरण के अनुसार दिखाने वाला बिक्री डैशबोर्ड",
+        "intake": "एक अनुरोध फ़ॉर्म, और एक बोर्ड जिस पर टीम आने वाले अनुरोध छाँटती है",
+        "tracker": "कम होती वस्तुओं को चिह्नित करने वाला इन्वेंट्री ट्रैकर",
+        "approvals": "समीक्षक और टिप्पणी वाला व्यय अनुमोदन प्रवाह"
+      },
+      "appIdeasTitle": "किसी विचार से शुरू करें",
+      "appIdeas": {
+        "portal": {
+          "title": "ग्राहक पोर्टल",
+          "desc": "ग्राहक केवल अपने ही रिकॉर्ड देखते हैं"
+        },
+        "dashboard": {
+          "title": "बिक्री डैशबोर्ड",
+          "desc": "सौदे और मुख्य आँकड़े एक नज़र में"
+        },
+        "intake": {
+          "title": "अनुरोध बोर्ड",
+          "desc": "अनुरोध इकट्ठा करें और छाँटें"
+        },
+        "tracker": {
+          "title": "इन्वेंट्री ट्रैकर",
+          "desc": "स्टॉक स्तर, कम वस्तुएँ चिह्नित"
+        }
+      }
     },
     "showMoreConnections": "{count} और कनेक्शन दिखाएँ",
     "chooseSignInProvider": "जारी रखने के लिए एक प्रदाता चुनें",
@@ -5472,7 +5544,8 @@
       "mobileHandoffUnverifiedReturn": "इस डिवाइस पर कोई भी ऐप nocodb:// लिंक पंजीकृत कर सकता है। केवल तभी स्वीकृत करें जब आपने यह साइन इन स्वयं {product} ऐप से शुरू किया हो।",
       "continuingWithGoogle": "Google के साथ जारी है…",
       "continuingWithApple": "Apple के साथ जारी है…",
-      "useAnotherMethod": "दूसरा तरीका इस्तेमाल करें"
+      "useAnotherMethod": "दूसरा तरीका इस्तेमाल करें",
+      "signingOut": "आपको साइन आउट किया जा रहा है…"
     },
     "useAVault": "वॉल्ट का उपयोग करें",
     "useAPlainValue": "मान सीधे दर्ज करें",
@@ -5660,17 +5733,42 @@
       "unpublishedChanges": "अप्रकाशित बदलाव",
       "recordCount": "{count} रिकॉर्ड | {count} रिकॉर्ड",
       "appName": "ऐप का नाम",
-      "movedTitle": "ऐप अब यहाँ हैं",
-      "movedBody": "AI ऐप और क्लासिक ऐप (पहले Interfaces) अब एक ही जगह हैं। आपके मौजूदा इंटरफ़ेस भी उनके साथ आ गए हैं।",
-      "movedBodyClassicOnly": "Interfaces अब क्लासिक ऐप हैं और Apps के नीचे मिलते हैं। आपके मौजूदा इंटरफ़ेस भी उनके साथ आ गए हैं।",
-      "openApps": "Apps खोलें",
+      "movedTitle": "इंटरफ़ेस अब Classic Apps हैं",
+      "movedBody": "आपके मौजूदा इंटरफ़ेस यहाँ, Classic Apps के अंतर्गत हैं। Apps में NocoAI किसी प्रॉम्प्ट से ऐप बनाता है।",
+      "movedBodyClassicOnly": "आपके मौजूदा इंटरफ़ेस यहाँ, Classic Apps के अंतर्गत हैं।",
+      "openApps": "Classic Apps खोलें",
       "wizardConnectSubtitle": "वह टेबल चुनें जिससे यह ऐप पढ़ेगा और जिसमें लिखेगा।",
       "dismiss": "खारिज करें",
-      "viewAllApps": "सभी {count} ऐप देखें | सभी {count} ऐप देखें",
       "noAppsYet": "अभी तक कोई ऐप नहीं",
       "noAppsYetSubtitle": "अपने किसी प्रोजेक्ट पर अपनी टीम, ग्राहकों या साझेदारों के लिए ऐप बनाएँ।",
-      "noAppsShared": "अभी तक आपके साथ कोई ऐप साझा नहीं किया गया",
-      "noAppsSharedSubtitle": "जिन ऐप तक आपको पहुँच मिलेगी, वे यहाँ दिखेंगे।"
+      "classicHomeEmptyTitle": "{base} पर अपना पहला क्लासिक ऐप बनाएँ",
+      "classicHomeEmptySubtitle": "अपने मौजूदा दृश्यों को ऐसे ट्रैकर, प्रवेश फ़ॉर्म या डैशबोर्ड में बदलें जिसे आपकी टीम इस्तेमाल कर सके।",
+      "classicHomeAiTitle": "आपकी टीम को क्या चाहिए?",
+      "classicHomeAiSubtitle": "किसी ट्रैकर, फ़ॉर्म या डैशबोर्ड का वर्णन करें। NocoAI {base} के दृश्यों से पृष्ठ तैयार करता है, और आप हर पृष्ठ संपादित कर सकते हैं।",
+      "classicExamples": {
+        "deals": "चरण के अनुसार खुले सौदों का डैशबोर्ड, और नए सौदे दर्ज करने के लिए एक फ़ॉर्म",
+        "requests": "प्रवेश फ़ॉर्म और स्थिति के अनुसार बोर्ड वाला अनुरोध ट्रैकर",
+        "expenses": "खर्चों को एक-एक करके जाँचने और मंज़ूरी देने के लिए एक पृष्ठ",
+        "tasks": "इस सप्ताह के कार्यों और हर एक के ज़िम्मेदार व्यक्ति का विवरण",
+        "hiring": "उम्मीदवारों के लिए आवेदन फ़ॉर्म, और हर एक के चरण की तालिका"
+      },
+      "classicHomeOrBuild": "इसे स्वयं सेट करना चाहेंगे?",
+      "layoutNoDateField": "{table} में चुनने के लिए कोई दिनांक फ़ील्ड नहीं है, इसलिए रिकॉर्ड उनके बनने के समय के अनुसार रखे जाते हैं। आरंभ और समाप्ति तिथि चुनने के लिए दिनांक फ़ील्ड जोड़ें।",
+      "layoutNoDateFieldAtAll": "{table} में कोई दिनांक फ़ील्ड नहीं है, इसलिए यह पृष्ठ अभी रिकॉर्ड नहीं रख सकता। दिनांक फ़ील्ड जोड़ें, फिर उसे पृष्ठ पर चुनें।",
+      "layoutNoStackField": "{table} में ढेर बनाने के लिए कोई एकल-चयन फ़ील्ड नहीं है। रिकॉर्ड को स्तंभों में समूहित करने के लिए एक जोड़ें।",
+      "layoutNeedsTable": "यह लेआउट रिकॉर्ड दिखाता है, और इस बेस में अभी कोई तालिका नहीं है। एक तालिका जोड़ें, या ऐसा लेआउट चुनें जिसे डेटा की ज़रूरत न हो।",
+      "noTablesHint": "इस बेस में अभी कोई तालिका नहीं है। रिकॉर्ड दिखाने वाले लेआउट को तालिका चाहिए, इसलिए पहले एक तालिका जोड़ें या ऐसे लेआउट के साथ आगे बढ़ें जिसे डेटा की ज़रूरत न हो।",
+      "previewByWeek": "सप्ताह के अनुसार {page}",
+      "previewFileCount": "{count} फ़ाइल | {count} फ़ाइलें",
+      "previewSample": "पहले {count} रिकॉर्ड | पहले {count} रिकॉर्ड",
+      "classicHomeSampleApp": "टीम के अनुरोध",
+      "sidebarStyle": "साइडबार की शैली",
+      "allIcons": "सभी आइकन",
+      "layoutSubtitle": "चुनें कि पहला पृष्ठ आपके रिकॉर्ड कैसे दिखाए। आप बाद में और पृष्ठ जोड़ सकते हैं।",
+      "nextStep": "आगे: {step}",
+      "noIconsMatch": "“{query}” से मेल खाता कोई आइकन नहीं",
+      "pageConnectSubtitle": "वह तालिका चुनें जिससे यह पृष्ठ पढ़ेगा और जिसमें लिखेगा।",
+      "pageLayoutSubtitle": "चुनें कि यह पृष्ठ आपके रिकॉर्ड कैसे दिखाए।"
     },
     "createANewTeam": "नई टीम बनाएँ",
     "factoryMachineApt": "सिस्टम (apt)",
@@ -5969,8 +6067,6 @@
     "workflowChangeRunAs": "'इस रूप में चलाएँ' बदलें",
     "workflowServiceAccount": "सेवा खाता",
     "wsEmpty": {
-      "title": "अपना पहला प्रोजेक्ट शुरू करें",
-      "subtitle": "एक प्रोजेक्ट आपका डेटा और उस पर बने ऐप्स रखता है।",
       "sharedTitle": "अभी तक आपके साथ कुछ भी साझा नहीं किया गया",
       "sharedSubtitle": "जिन प्रोजेक्ट और ऐप्स में आपको आमंत्रित किया जाएगा, वे यहाँ दिखेंगे।"
     },
@@ -7246,7 +7342,11 @@
       "localDev": "स्थानीय डेवलपमेंट",
       "localDevHint": "ऐप को अपनी मशीन पर चलाएँ, NocoDB पर मौजूद उसके डेटा, क्रियाओं और इंटीग्रेशन के साथ।",
       "createDevToken": "डेवलपमेंट टोकन बनाएँ",
-      "devTokenHint": "इसे रिपॉज़िटरी की .env.local फ़ाइल में रखें (git इसे अनदेखा करता है), फिर pnpm install और pnpm dev:nocodb चलाएँ। Claude Code और Cursor वही टोकन .mcp.json के ज़रिए पढ़ते हैं, जिससे आपका कोडिंग एजेंट NocoDB से क्रियाएँ, कनेक्शन और टीमें माँग सकता है। टोकन केवल एक बार दिखाया जाता है और 30 दिन में समाप्त हो जाता है।"
+      "devTokenHint": "इसे रिपॉज़िटरी की .env.local फ़ाइल में रखें (git इसे अनदेखा करता है), फिर pnpm install और pnpm dev:nocodb चलाएँ। Claude Code और Cursor वही टोकन .mcp.json के ज़रिए पढ़ते हैं, जिससे आपका कोडिंग एजेंट NocoDB से क्रियाएँ, कनेक्शन और टीमें माँग सकता है। टोकन केवल एक बार दिखाया जाता है और 30 दिन में समाप्त हो जाता है।",
+      "topbarSynced": "{repo} के साथ समन्वयित",
+      "topbarPending": "{repo} में लागू होने की प्रतीक्षा कर रहे कमिट हैं",
+      "startConnect": "GitHub रिपॉज़िटरी जोड़ें",
+      "startHint": "अपना संपादक पसंद करेंगे?"
     },
     "richTextEditorMode": "संपादक मोड",
     "saveMine": "मेरा सहेजें",
@@ -7390,6 +7490,251 @@
       "noStartDate": "आरंभ तिथि नहीं",
       "noEndDate": "समाप्ति तिथि नहीं",
       "noDates": "कोई तिथि नहीं"
+    },
+    "fieldEditor": {
+      "saveField": "फ़ील्ड सहेजें",
+      "savingField": "फ़ील्ड सहेजा जा रहा है",
+      "emptyValuesAllowed": "खाली मान स्वीकार्य हैं",
+      "selectAField": "एक फ़ील्ड चुनें",
+      "selectAFormat": "एक प्रारूप चुनें",
+      "locale": "क्षेत्रीय सेटिंग",
+      "currency": "मुद्रा",
+      "notifyWhenAdded": "जोड़े जाने पर उपयोगकर्ताओं को सूचित करें",
+      "notifyWhenAddedHelper": "बेस तक पहुँच रखने वाले उपयोगकर्ताओं को ईमेल भेजता है",
+      "editor": "संपादक",
+      "plainTextHelper": "बिना स्वरूपण के बहु-पंक्ति पाठ",
+      "richTextHelper": "बोल्ड, सूचियाँ, लिंक और शीर्षक, Markdown के रूप में संग्रहीत",
+      "generateWithAi": "AI से बनाएँ",
+      "aiNeedsPlainText": "AI से बनाने के लिए संपादक को सादा पाठ पर बदलें",
+      "noIcon": "कोई आइकन नहीं",
+      "buttonStyleSolid": "ठोस",
+      "buttonStyleLight": "हल्का",
+      "buttonStyleText": "पाठ",
+      "rollupField": "रोलअप फ़ील्ड",
+      "lookupField": "लुकअप फ़ील्ड",
+      "filterRecords": "रिकॉर्ड फ़िल्टर करें",
+      "limitRecords": "रिकॉर्ड सीमित करें",
+      "evaluateRecursivelyHelper": "स्वयं को संदर्भित करने वाले “अनेक हैं” लिंक के लिए",
+      "selectAFunction": "एक फ़ंक्शन चुनें",
+      "manyToMany": "अनेक से अनेक",
+      "oneToMany": "एक से अनेक",
+      "manyToOne": "अनेक से एक",
+      "oneToOne": "एक से एक",
+      "hasMany": "अनेक हैं",
+      "linkedTable": "जुड़ी हुई तालिका",
+      "selectATable": "एक तालिका चुनें",
+      "selectAView": "एक दृश्य चुनें",
+      "limitChoicesToView": "विकल्पों को एक दृश्य तक सीमित करें",
+      "limitChoicesByFilter": "फ़िल्टर से विकल्प सीमित करें",
+      "fieldTypeLocked": "{type} फ़ील्ड बनने के बाद अपना प्रकार नहीं बदल सकते। इसके बजाय नया फ़ील्ड जोड़ें।",
+      "kanbanFieldTypeLocked": "यह फ़ील्ड कानबान दृश्य को समूहित करता है और इसे यहाँ बदला नहीं जा सकता।",
+      "logicalOpSetOnSecondRule": "दूसरे नियम पर और/या सेट करें। यह सभी नियमों पर लागू होता है।",
+      "completeRuleFirst": "पहले मौजूदा नियम पूरा करें।",
+      "linkSetupLocked": "लिंक बन जाने के बाद इसे बदला नहीं जा सकता। इसके बजाय नया लिंक फ़ील्ड जोड़ें।",
+      "updateField": "फ़ील्ड अपडेट करें",
+      "updatingField": "फ़ील्ड अपडेट हो रहा है",
+      "timeZone": "समय क्षेत्र",
+      "viewersLocalTime": "हर दर्शक का स्थानीय समय",
+      "smartTextHelper": "छवियों और तालिकाओं वाला ब्लॉक एडिटर, खोजने और फ़िल्टर करने योग्य",
+      "smartText": "स्मार्ट टेक्स्ट",
+      "trackedFields": "ट्रैक किए गए फ़ील्ड",
+      "trackedFieldsHelper": "हर संपादन योग्य फ़ील्ड को ट्रैक करने के लिए खाली छोड़ें",
+      "sortRecords": "रिकॉर्ड क्रमबद्ध करें",
+      "useDifferentDisplayField": "कोई दूसरा प्रदर्शन फ़ील्ड उपयोग करें",
+      "urlFormula": "URL सूत्र",
+      "systemFieldTypeLocked": "सिस्टम फ़ील्ड का प्रकार नहीं बदला जा सकता।",
+      "systemFieldLocked": "सिस्टम फ़ील्ड बदले नहीं जा सकते।",
+      "validEmailHelp": "name{'@'}example.com जैसा पता: केवल एक {'@'}, उसके बाद बिंदु वाला डोमेन। हर बार मान जोड़ने या संपादित करने पर जाँच होती है; पहले से सहेजे गए मानों की दोबारा जाँच नहीं होती।",
+      "validUrlHelp": "example.com या https://example.com जैसा वेब पता। http, https, ftp, file, tel और mailto लिंक स्वीकार किए जाते हैं। हर बार मान जोड़ने या संपादित करने पर जाँच होती है; पहले से सहेजे गए मानों की दोबारा जाँच नहीं होती।",
+      "validPhoneHelp": "किसी भी देश का मोबाइल नंबर। स्पेस, डैश, बिंदु और कोष्ठक अनदेखे किए जाते हैं। हर बार मान जोड़ने या संपादित करने पर जाँच होती है; पहले से सहेजे गए मानों की दोबारा जाँच नहीं होती।"
+    },
+    "appNoAiTitle": "ऐप NocoAI से बनाए जाते हैं",
+    "appNoAiBody": "यहाँ NocoAI सेट नहीं है, इसलिए यह ऐप अभी नहीं बनाया जा सकता। फिर भी आप अपने दृश्यों से एक क्लासिक ऐप बना सकते हैं।",
+    "appNoAiPlanBody": "NocoAI चैट आपकी मौजूदा योजना में शामिल नहीं है। इस ऐप को बनाने के लिए अपग्रेड करें, या अपने दृश्यों से एक क्लासिक ऐप बनाएँ।",
+    "appNoAiClassic": "क्लासिक ऐप बनाएँ",
+    "allAppSettings": "ऐप की सभी सेटिंग्स",
+    "editAppUrl": "ऐप का URL संपादित करें",
+    "buildStepsLookedAt": "डेस्कटॉप और फ़ोन पर {count} स्क्रीन देखी गई | डेस्कटॉप और फ़ोन पर {count} स्क्रीन देखी गईं",
+    "appFirstLook": "बिल्डर की अपनी जाँच से पहली झलक। बिल्ड पूरा होने पर लाइव पूर्वावलोकन खुलेगा।",
+    "appFirstBuildHint": "पहला बिल्ड आमतौर पर 10 से 15 मिनट लेता है।",
+    "railClassicApps": "क्लासिक ऐप्स",
+    "holidayDecorations": "त्योहारी सजावट",
+    "hideHolidayDecorations": "त्योहारी सजावट छिपाएँ",
+    "showHolidayDecorations": "त्योहारी सजावट दिखाएँ",
+    "firstRun": {
+      "start": "चलिए शुरू करें",
+      "askAi": "आप किस AI के साथ काम करते हैं?",
+      "noAi": "अभी कोई नहीं",
+      "askRole": "समझ गया। आप किस तरह का काम करते हैं?",
+      "askRoleNoAi": "कोई बात नहीं। आप किस तरह का काम करते हैं?",
+      "askGoal": "हम सबसे पहले क्या करें?",
+      "listening": "मैं सुन रहा हूँ।",
+      "confirmGoal": "क्या मैं इसे बनाऊँ?",
+      "building": "बस करता हूँ।",
+      "goHome": "होम पर जाएँ",
+      "copyFailed": "यह काम नहीं आया।",
+      "copyFailedHint": "हम {name} सेट अप नहीं कर सके। फिर से कोशिश करें, या खाली शुरू करें और अपनी टेबल जोड़ें।",
+      "ready": "आपका प्रोजेक्ट तैयार है।",
+      "speak": "बोलें",
+      "build": "मेरा प्रोजेक्ट बनाएँ",
+      "orStartWith": "या इनमें से किसी एक से शुरू करें",
+      "goalPlaceholder": "बोलें, या यहाँ लिखें",
+      "goalPlaceholderNoMic": "यहाँ लिखें",
+      "connect": "{name} कनेक्ट करें",
+      "roles": {
+        "sales": "बिक्री",
+        "marketing": "मार्केटिंग",
+        "ops": "संचालन",
+        "eng": "इंजीनियरिंग",
+        "exec": "नेतृत्व",
+        "support": "ग्राहक सहायता",
+        "finance": "वित्त",
+        "people": "पीपल और HR",
+        "other": "कुछ और"
+      },
+      "starters": {
+        "crm": {
+          "name": "CRM",
+          "goal": "हर सौदे को पहली कॉल से हस्ताक्षर तक ट्रैक करें"
+        },
+        "orders": {
+          "name": "ऑर्डर और चालान",
+          "goal": "हर ऑर्डर को डिलीवरी और भुगतान तक ट्रैक करें"
+        },
+        "competitors": {
+          "name": "प्रतिस्पर्धी ट्रैकर",
+          "goal": "कीमत और सुविधाओं पर प्रतिस्पर्धियों की तुलना करें"
+        },
+        "content": {
+          "name": "कंटेंट कैलेंडर",
+          "goal": "तय करें हम क्या, कहाँ और कब प्रकाशित करते हैं"
+        },
+        "events": {
+          "name": "कार्यक्रम योजना",
+          "goal": "कार्यक्रम समय पर और बजट में करें"
+        },
+        "inventory": {
+          "name": "इन्वेंटरी",
+          "goal": "जानें क्या स्टॉक में है और क्या फिर से मँगाना है"
+        },
+        "assets": {
+          "name": "संपत्ति रजिस्टर",
+          "goal": "जानें किसके पास कौन-सा उपकरण है"
+        },
+        "bugs": {
+          "name": "बग ट्रैकर",
+          "goal": "बग दर्ज करें और देखें कौन क्या ठीक कर रहा है"
+        },
+        "feedback": {
+          "name": "ग्राहक फीडबैक",
+          "goal": "फीडबैक जुटाएँ और देखें क्या सबसे ज़्यादा आता है"
+        },
+        "projects": {
+          "name": "प्रोजेक्ट ट्रैकर",
+          "goal": "हर प्रोजेक्ट, मालिक और समय-सीमा देखें"
+        },
+        "goals": {
+          "name": "कंपनी के लक्ष्य",
+          "goal": "लक्ष्य तय करें और हर हफ़्ते प्रगति देखें"
+        },
+        "resources": {
+          "name": "संसाधन योजना",
+          "goal": "देखें कौन खाली है और कौन अतिभारित"
+        },
+        "expenses": {
+          "name": "खर्च",
+          "goal": "ट्रैक करें हम क्या खर्च करते हैं और किसने मंजूरी दी"
+        },
+        "compliance": {
+          "name": "अनुपालन",
+          "goal": "हर ऑडिट और समय-सीमा एक जगह रखें"
+        },
+        "hiring": {
+          "name": "भर्ती",
+          "goal": "उम्मीदवारों को आवेदन से नियुक्ति तक ले जाएँ"
+        },
+        "newhires": {
+          "name": "नए कर्मचारी की चेकलिस्ट",
+          "goal": "नए लोगों को पहले महीने में सहज बनाएँ"
+        },
+        "directory": {
+          "name": "कर्मचारी निर्देशिका",
+          "goal": "किसी की भी टीम, भूमिका और संपर्क जानकारी खोजें"
+        }
+      },
+      "cards": {
+        "month": "जन",
+        "sales": {
+          "status": "प्रस्ताव भेजा गया",
+          "event": "Acme के साथ डेमो",
+          "metric": "खुले सौदे",
+          "value": "$48,200",
+          "chart": "सेल्स पाइपलाइन"
+        },
+        "marketing": {
+          "record": "स्प्रिंग लॉन्च",
+          "status": "समीक्षा में",
+          "event": "न्यूज़लेटर जाएगा",
+          "metric": "नए साइन-अप",
+          "value": "1,284",
+          "chart": "अभियान"
+        },
+        "ops": {
+          "record": "डेस्क लैंप, काला",
+          "status": "कम स्टॉक",
+          "event": "डिलीवरी आएगी",
+          "metric": "उपलब्ध इकाइयाँ",
+          "value": "3,410",
+          "chart": "स्टॉक"
+        },
+        "eng": {
+          "record": "Safari पर लॉगिन विफल",
+          "status": "जारी है",
+          "event": "वर्शन 2.4 जारी होगा",
+          "metric": "खुले बग",
+          "value": "17",
+          "chart": "बग"
+        },
+        "exec": {
+          "record": "बर्लिन कार्यालय खोलें",
+          "status": "तय योजना पर",
+          "event": "बोर्ड बैठक",
+          "metric": "राजस्व",
+          "value": "12 लाख डॉलर",
+          "chart": "लक्ष्य"
+        },
+        "support": {
+          "record": "पासवर्ड रीसेट नहीं हो रहा",
+          "status": "हमारी ओर से लंबित",
+          "event": "Priya के साथ कॉल",
+          "metric": "खुले टिकट",
+          "value": "23",
+          "chart": "टिकट"
+        },
+        "finance": {
+          "record": "लिस्बन की उड़ानें",
+          "status": "स्वीकृत",
+          "event": "वेतन भुगतान",
+          "metric": "इस महीने खर्च",
+          "value": "$9,640",
+          "chart": "खर्च"
+        },
+        "people": {
+          "status": "साक्षात्कार",
+          "event": "Tom का पहला दिन",
+          "metric": "खुले पद",
+          "value": "6",
+          "chart": "भर्ती"
+        },
+        "other": {
+          "record": "रसोई नवीनीकरण",
+          "status": "तय योजना पर",
+          "event": "साइट विज़िट",
+          "metric": "बाकी कार्य",
+          "value": "12",
+          "chart": "प्रोजेक्ट"
+        }
+      }
     }
   },
   "activity": {
@@ -7498,7 +7843,7 @@
       "projInfo": "प्रोजेक्ट जानकारी कॉपी करें"
     },
     "sort": "Sort",
-    "addSort": "Add Sort Option",
+    "addSort": "क्रमबद्धता जोड़ें",
     "filter": "Filter",
     "filters": "फ़िल्टर",
     "addFilter": "फ़िल्टर जोड़ें",
@@ -8275,9 +8620,57 @@
       "hideThinking": "सोचना छिपाएँ",
       "approveAllTools": "सभी को अनुमोदित करें",
       "denyAllTools": "सभी को अस्वीकार करें",
-      "pendingApprovalCount": "{count} कार्रवाई के लिए अनुमोदन आवश्यक है | {count} कार्रवाइयों के लिए अनुमोदन आवश्यक है"
+      "pendingApprovalCount": "{count} कार्रवाई के लिए अनुमोदन आवश्यक है | {count} कार्रवाइयों के लिए अनुमोदन आवश्यक है",
+      "allowTool": "अनुमति दें",
+      "approval": {
+        "approveAll": "सभी {count} स्वीकृत करें",
+        "goesLive": "चालू हो जाता है",
+        "agentLive": "अब से हर चैट और हर रन पर लागू होता है",
+        "agentNew": "बनने के बाद अपने आप चलता है",
+        "gone": "हमेशा के लिए हटा दिया गया। इसे ट्रैश से वापस नहीं लाया जा सकता।",
+        "access": "पहुँच",
+        "codingMode": "अपनी मशीन पर GitHub रिपॉजिटरी में काम करता है और पुल रिक्वेस्ट खोलता है",
+        "counts": {
+          "records": "रिकॉर्ड | रिकॉर्ड",
+          "views": "दृश्य | दृश्य",
+          "fields": "फ़ील्ड | फ़ील्ड",
+          "widgets": "विजेट | विजेट",
+          "pages": "पृष्ठ | पृष्ठ"
+        },
+        "accessKey": {
+          "write_records": "रिकॉर्ड बदलना",
+          "documents": "दस्तावेज़ पढ़ना",
+          "web": "वेब पर खोजना"
+        },
+        "delivery": {
+          "email": "जो मिलता है वह आपको ईमेल करता है",
+          "slack": "जो मिलता है उसे Slack {channel} पर पोस्ट करता है"
+        },
+        "action": {
+          "deleteTable": "तालिका हटाएँ",
+          "deleteField": "फ़ील्ड हटाएँ",
+          "deleteView": "दृश्य हटाएँ",
+          "deleteRecords": "रिकॉर्ड हटाएँ | {count} रिकॉर्ड हटाएँ",
+          "deleteDashboard": "डैशबोर्ड हटाएँ",
+          "deleteWidget": "विजेट हटाएँ",
+          "deleteDocument": "दस्तावेज़ हटाएँ",
+          "deleteInterface": "इंटरफ़ेस हटाएँ",
+          "deleteInterfacePage": "पृष्ठ हटाएँ",
+          "publishWorkflow": "प्रकाशित करें",
+          "editAgent": "बदलाव लागू करें",
+          "buildAgent": "एजेंट बनाएँ"
+        },
+        "heading": {
+          "deleteField": "फ़ील्ड हटाएँ",
+          "deleteDashboard": "डैशबोर्ड हटाएँ",
+          "deleteDocument": "दस्तावेज़ हटाएँ",
+          "deleteInterface": "इंटरफ़ेस हटाएँ",
+          "deleteInterfacePage": "इंटरफ़ेस पृष्ठ हटाएँ",
+          "buildAgent": "{title} बनाएँ"
+        }
+      }
     },
-    "autoNumberFieldInfo": "यह प्रत्येक रिकॉर्ड के लिए स्वचालित रूप से एक अद्वितीय, क्रमागत संख्या उत्पन्न करता है। मान केवल-पठनीय हैं और संपादित नहीं किए जा सकते।",
+    "autoNumberFieldInfo": "नए रिकॉर्ड को क्रम से नंबर देता है। केवल पढ़ने के लिए।",
     "selectAttachmentFieldDescription": "आप इन फ़ाइलों को किस फ़ील्ड में अपलोड करना चाहेंगे?",
     "noMatchingComments": "वर्तमान फ़िल्टर से कोई टिप्पणी मेल नहीं खाती।",
     "documentUpdated": "यह दस्तावेज़ अपडेट किया गया है। नवीनतम परिवर्तनों को देखने के लिए पुनः लोड करें।",
@@ -8418,7 +8811,7 @@
     "noRecordsLinked": "कोई रिकॉर्ड नहीं जुड़ा",
     "noLinkedRecords": "कोई लिंक किया गया अभिलेख नहीं",
     "recordsLinked": "रिकॉर्ड जुड़ा",
-    "acceptOnlyValid": "केवल मान्य {type} स्वीकार करें",
+    "acceptOnlyValid": "केवल मान्य {type}",
     "apiTokenCreate": "स्वचालन या बाहरी ऐप्स में उपयोग करने के लिए व्यक्तिगत एपीआई टोकन बनाएं।",
     "selectFieldToSort": "सॉर्ट करने के लिए फ़ील्ड का चयन करें",
     "selectFieldToGroup": "समूह बनाने के लिए फ़ील्ड का चयन करें",
@@ -8507,7 +8900,7 @@
       "convertLinkV1Description": "आपका डेटा प्रभावित नहीं होगा। अपग्रेड के बाद यह फ़ील्ड लिंक किए गए रिकॉर्ड दिखाना जारी रखेगा।",
       "convertLinkV2Warning": "इस बदलाव को वापस नहीं किया जा सकता। {learnMore}",
       "convertLinkV2Success": "लिंक फ़ील्ड का सफलतापूर्वक उन्नयन किया गया।",
-      "upgradeLinkFieldAvailable": "इस लिंक फ़ील्ड का एक नया संस्करण उपलब्ध है।",
+      "upgradeLinkFieldAvailable": "नया संस्करण उपलब्ध है।",
       "noTemplates": "अभी तक कोई टेम्पलेट नहीं",
       "noTemplatesDesc": "पूर्व-भरे मानों के साथ रिकॉर्ड जल्दी जोड़ने के लिए एक टेम्पलेट बनाएँ।",
       "uploadingFiles": "{count} फ़ाइल अपलोड हो रही है... | {count} फ़ाइलें अपलोड हो रही हैं...",
@@ -8820,10 +9213,9 @@
       "interfacePageNotShareableShort": "केवल तालिका और डैशबोर्ड पृष्ठ सार्वजनिक रूप से साझा किए जा सकते हैं",
       "interfaceHeroTitle": "अपने डेटा को देखें और उस पर कार्रवाई करें",
       "interfaceHeroSubtitle": "ऐसे आसान इंटरफ़ेस बनाएँ जो जटिल वर्कफ़्लो को भी सरल कर दें। आपकी टीम में हर किसी के लिए।",
-      "interfaceNameSubtitle": "ऐप साझा करने के लिए बने हैं, इसलिए ऐसा नाम चुनें जिसका आपकी टीम हवाला दे सके।",
+      "interfaceNameSubtitle": "आपकी टीम इसे ऐप के साइडबार और साझा लिंक में देखती है। आप इसे बाद में बदल सकते हैं।",
       "interfaceLayoutSubtitle": "लेआउट शुरुआत करने का आसान तरीका हैं क्योंकि वे आपके डिज़ाइन और वर्कफ़्लो का मार्गदर्शन करते हैं। इन्हें एक ही बार, वर्कफ़्लो की शुरुआत में चुना जाता है।",
       "interfaceConnectTableSubtitle": "वह तालिका चुनें जिससे यह ऐप पढ़ेगा और जिसमें लिखेगा।",
-      "interfaceIdentityPreviewHint": "आपके टाइप करने और चुनने के साथ-साथ लाइव अपडेट होता है",
       "interfaceConnectMoreTablesLater": "आप बाद में इस ऐप से और टेबल जोड़ सकते हैं।",
       "interfaceCreateDiscard": "बंद करने पर वह ऐप हट जाएगा जिसे आप सेट कर रहे थे।",
       "interfaceChangeSourceWarning": "इस पृष्ठ के फ़िल्टर, क्रम, फ़ील्ड चयन और फ़ील्ड से जुड़ी अन्य सेटिंग्स मौजूदा तालिका को संदर्भित करती हैं और हटा दी जाएँगी।",
@@ -9795,7 +10187,18 @@
     "skillPreviewUnavailable": "इस कौशल की SKILL.md लोड नहीं हो सकी।",
     "skillWebsiteInstallSoon": "यह कौशल अपनी ही वेबसाइट पर प्रकाशित है। वेबसाइटों से इंस्टॉल करना जल्द आ रहा है; GitHub पर मौजूद कौशल आज ही इंस्टॉल हो जाते हैं।",
     "invalidColumnSourceRemoved": "जिस फ़ील्ड पर यह निर्भर है उसे हटा दिया गया या बदल दिया गया है। इसे ठीक करने के लिए यह फ़ील्ड संपादित करें, या इसे हटा दें।",
-    "workspaceSkillsEmpty": "इस कार्यस्थान के लिए अभी तक कोई कौशल इंस्टॉल नहीं है।"
+    "workspaceSkillsEmpty": "इस कार्यस्थान के लिए अभी तक कोई कौशल इंस्टॉल नहीं है।",
+    "acceptOnlyValidEmail": "केवल मान्य ईमेल",
+    "acceptOnlyValidURL": "केवल मान्य URL",
+    "acceptOnlyValidPhoneNumber": "केवल मान्य फ़ोन नंबर",
+    "agentFiles": {
+      "typeNotAllowed": "{names}: PDF, Word, Excel, CSV, टेक्स्ट या छवि फ़ाइलें संलग्न करें।",
+      "tooLarge": "{names}: हर फ़ाइल अधिकतम {size} MB तक हो सकती है।",
+      "tooMany": "एक एजेंट के पास अधिकतम {max} फ़ाइलें हो सकती हैं।"
+    },
+    "appGithubInstallUnavailable": "इस सर्वर पर {provider} सिंक सेट नहीं है। इसके लिए {provider} App इंस्टॉलेशन चाहिए, और यहाँ कोई कॉन्फ़िगर नहीं है।",
+    "agentCodeSubtitle": "यह एजेंट कहाँ काम करता है और काम आपको कैसे लौटाता है।",
+    "agentMachinesSubtitle": "हर रन मशीन की नई प्रति पर शुरू होता है, ताकि रन कभी एक-दूसरे के रास्ते में न आएँ। नए रन डिफ़ॉल्ट मशीन का उपयोग करते हैं।"
   },
   "trash": {
     "restore": "पुनर्स्थापित करें",

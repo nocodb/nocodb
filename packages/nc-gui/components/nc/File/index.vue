@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { AttachmentReqType, PublicAttachmentScope } from 'nocodb-sdk'
-import type { UploadFile } from 'ant-design-vue'
+import type { UploadFile } from '~/utils/uploadUtils'
 import { useProvideUploadState } from './UploadProviders/useUploadState'
 
 interface Props {

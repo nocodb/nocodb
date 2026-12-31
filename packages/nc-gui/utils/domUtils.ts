@@ -98,4 +98,25 @@ const focusModalWrap = async (wrapClassName: string) => {
   }
 }
 
-export { isElementInvisible, waitForScrollEnd, isScrollbarAlwaysVisible, focusModalWrap }
+/**
+ * Drops the rest of a multi-click (each press and click with `detail >= 2`) after a control removes itself or moves
+ * content under the pointer on the first click, so the repeat presses don't land on whatever is there now. Ends at the
+ * next single press.
+ */
+const swallowRepeatClicks = () => {
+  const drop = (e: MouseEvent) => {
+    if (e.detail < 2) {
+      if (e.type === 'mousedown') {
+        window.removeEventListener('mousedown', drop, true)
+        window.removeEventListener('click', drop, true)
+      }
+      return
+    }
+    e.preventDefault()
+    e.stopPropagation()
+  }
+  window.addEventListener('mousedown', drop, true)
+  window.addEventListener('click', drop, true)
+}
+
+export { isElementInvisible, waitForScrollEnd, isScrollbarAlwaysVisible, focusModalWrap, swallowRepeatClicks }

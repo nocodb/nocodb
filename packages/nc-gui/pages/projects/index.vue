@@ -1,5 +1,4 @@
 <script lang="ts" setup>
-import { Modal, message } from 'ant-design-vue'
 import type { BaseType } from 'nocodb-sdk'
 import { useI18n } from 'vue-i18n'
 import MaterialSymbolsFormatListBulletedRounded from '~icons/material-symbols/format-list-bulleted-rounded'
@@ -8,6 +7,8 @@ import MdiFolderOutline from '~icons/mdi/folder-outline'
 
 const { t } = useI18n()
 
+const { showWarningModal } = useNcConfirmModal()
+
 const navDrawerOptions = [
   {
     title: 'My NocoDB',
@@ -15,7 +16,7 @@ const navDrawerOptions = [
   },
   /* todo: implement the api and bring back the options below
    {
-    title: "Shared With Me",
+    title: "Shared with me",
     icon: MdiAccountGroup
   },
   {
@@ -36,14 +37,14 @@ const response = await $api.base.list({})
 const bases = ref(response.list)
 const activePage = ref(navDrawerOptions[0].title)
 const deleteProject = (base: BaseType) => {
-  Modal.confirm({
+  showWarningModal({
     title: t('msg.info.deleteProject'),
-    // icon: createVNode(ExclamationCircleOutlined),
     content: 'Some descriptions',
-    okText: t('general.yes'),
-    okType: 'danger',
-    cancelText: 'No',
-    async onOk() {
+    okText: t('general.delete'),
+    okProps: { type: 'danger' },
+    showCancelBtn: true,
+    maskClosable: false,
+    async okCallback() {
       try {
         await $api.base.delete(base.id as string)
         bases.value.splice(bases.value.indexOf(base), 1)
@@ -64,7 +65,7 @@ const deleteProject = (base: BaseType) => {
             <v-menu class="select-none">
               <template #activator="{ props }">
                 <div
-                  class="color-transition hover:(bg-nc-bg-gray-light) mr-auto select-none flex items-center gap-2 leading-8 cursor-pointer rounded-full border-1 border-nc-border-gray-dark px-5 py-2 shadow prose-lg font-semibold"
+                  class="color-transition hover:bg-nc-bg-gray-light mr-auto select-none flex items-center gap-2 leading-8 cursor-pointer rounded-full border-1 border-nc-border-gray-dark px-5 py-2 shadow text-lg font-semibold"
                   @click="props.onClick"
                 >
                   <component :is="iconMap.plus" class="text-primary text-2xl" />
@@ -75,28 +76,26 @@ const deleteProject = (base: BaseType) => {
               <v-list
                 class="!py-0 flex flex-col bg-nc-bg-default rounded-lg shadow-md border-1 border-nc-border-gray-dark mt-2 ml-2"
               >
-                <div
-                  class="grid grid-cols-12 cursor-pointer hover:bg-nc-bg-gray-medium flex items-center p-2"
-                  @click="navigateTo('/base/create')"
-                >
-                  <component :is="iconMap.plus" class="col-span-2 mr-1 mt-[1px] text-primary text-lg" />
-                  <div class="col-span-10 text-sm xl:text-md">{{ $t('activity.createProject') }}</div>
+                <div class="cursor-pointer hover:bg-nc-bg-gray-medium flex items-center p-2" @click="navigateTo('/base/create')">
+                  <component :is="iconMap.plus" class="col-span-2 mr-1 mt-[1px] text-primary text-[18px]" />
+                  <div class="col-span-10 text-sm">{{ $t('activity.createProject') }}</div>
                 </div>
                 <div
-                  class="grid grid-cols-12 cursor-pointer hover:bg-nc-bg-gray-medium flex items-center p-2"
+                  class="cursor-pointer hover:bg-nc-bg-gray-medium flex items-center p-2"
                   @click="navigateTo('/base/create-external')"
                 >
-                  <component :is="iconMap.database" class="col-span-2 mr-1 mt-[1px] text-nc-content-green-medium text-lg" />
-                  <div class="col-span-10 text-sm xl:text-md" v-html="$t('activity.createProjectExtended.extDB')" />
+                  <component :is="iconMap.database" class="col-span-2 mr-1 mt-[1px] text-nc-content-green-medium text-[18px]" />
+                  <div class="col-span-10 text-sm" v-html="$t('activity.createProjectExtended.extDB')" />
                 </div>
               </v-list>
             </v-menu>
           </div>
 
-          <a-menu class="pr-4 flex-1 border-0">
-            <a-menu-item
+          <NcMenu class="flex-1 border-0">
+            <NcMenuItem
               v-for="(option, index) in navDrawerOptions"
               :key="index"
+              :m-key="index"
               class="!rounded-r-lg"
               @click="activePage = option.title"
             >
@@ -107,8 +106,8 @@ const deleteProject = (base: BaseType) => {
                   {{ option.title }}
                 </span>
               </div>
-            </a-menu-item>
-          </a-menu>
+            </NcMenuItem>
+          </NcMenu>
 
           <general-social />
 
@@ -136,12 +135,10 @@ const deleteProject = (base: BaseType) => {
           </div>
         </div>
 
-        <a-divider class="!mb-4 lg:(!mb-8)" />
+        <NcDivider class="!mt-6 !mb-4 lg:!mb-8" />
 
         <NuxtPage :bases="bases" @delete-base="deleteProject" />
       </div>
-
-      <a-modal></a-modal>
     </NuxtLayout>
   </div>
 </template>

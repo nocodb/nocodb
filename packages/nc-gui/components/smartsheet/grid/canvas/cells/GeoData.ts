@@ -7,7 +7,7 @@ export const GeoDataCellRenderer: CellRenderer = {
     ctx,
     { value, x, y, width, height, spriteLoader, pv, readonly, padding, mousePosition, selected, setCursor, getColor },
   ) => {
-    ctx.font = `${pv ? 600 : 500} 13px Inter`
+    ctx.font = `${pv ? 500 : 450} 13px Inter`
     ctx.textBaseline = 'middle'
     ctx.textAlign = 'left'
 

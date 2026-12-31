@@ -1,7 +1,6 @@
 <script setup lang="ts">
-import type { RuleObject } from 'ant-design-vue/es/form'
-import type { Form, Input } from 'ant-design-vue'
 import type { VNodeRef } from '@vue/runtime-core'
+import type { RuleObject } from '~/utils/formRules'
 
 const props = defineProps<{
   modelValue: boolean
@@ -34,7 +33,7 @@ const nameValidationRules = [
   baseTitleValidator(),
 ] as RuleObject[]
 
-const form = ref<typeof Form>()
+const form = ref<any>()
 
 const formState = ref({
   title: '',
@@ -45,7 +44,7 @@ const formState = ref({
 
 const creating = ref(false)
 
-const input: VNodeRef = ref<typeof Input>()
+const input: VNodeRef = ref<any>()
 
 const createProject = async () => {
   if (formState.value.title) {
@@ -114,8 +113,8 @@ onMounted(() => {
   <NcModal v-model:visible="dialogShow" size="small" :show-separator="false" wrap-class-name="nc-modal-wrapper">
     <template #header>
       <!-- Create A New Base -->
-      <div class="flex flex-row items-center text-base text-nc-content-gray">
-        <GeneralProjectIcon :color="formState.meta.iconColor" :icon="formState.meta.icon" class="mr-2.5" />
+      <div class="text-subHeading2 flex flex-row items-center text-nc-content-gray-emphasis">
+        <GeneralProjectIcon :color="formState.meta.iconColor" :icon="formState.meta.icon" class="me-2.5" />
         {{
           $t('general.createEntity', {
             entity: $t('objects.project'),
@@ -125,7 +124,7 @@ onMounted(() => {
     </template>
 
     <div class="mt-1">
-      <a-form
+      <NcForm
         ref="form"
         :model="formState"
         name="basic"
@@ -135,16 +134,16 @@ onMounted(() => {
         autocomplete="off"
         @finish="createProject"
       >
-        <a-form-item name="title" :rules="nameValidationRules" class="!mb-0">
-          <a-input
+        <NcFormItem name="title" :rules="nameValidationRules" class="!mb-0">
+          <NcInput
             ref="input"
             v-model:value="formState.title"
             name="title"
             class="nc-metadb-base-name nc-input-sm nc-input-shadow"
             :placeholder="$t('general.title')"
           />
-        </a-form-item>
-      </a-form>
+        </NcFormItem>
+      </NcForm>
 
       <div class="flex flex-row justify-end mt-5 gap-x-2">
         <NcButton type="secondary" size="small" :disabled="creating" @click="dialogShow = false">{{
@@ -157,8 +156,8 @@ onMounted(() => {
           type="primary"
           size="small"
           :disabled="creating"
-          :label="`${$t('general.create')} ${$t('objects.project')}`"
-          :loading-label="`${$t('general.creating')} ${$t('objects.project')}`"
+          :label="`${$t('general.create')} ${toMidSentence($t('objects.project'))}`"
+          :loading-label="`${$t('general.creating')} ${toMidSentence($t('objects.project'))}`"
           @click="createProject"
         >
           {{

@@ -347,6 +347,9 @@ export enum AppEvents {
   TABLE_SYNC_FREEZE = 'tableSync.freeze',
   TABLE_SYNC_RESUME = 'tableSync.resume',
   TABLE_SYNC_RESYNC = 'tableSync.resync',
+  TABLE_SYNC_SOURCE_PASSWORD_CHANGED = 'tableSync.sourcePassword.changed',
+
+  NOTION_IMPORT_END = 'notionImport.end',
 
   WIDGET_CREATE = 'widget.create',
   WIDGET_UPDATE = 'widget.update',
@@ -543,6 +546,16 @@ export enum AppEvents {
   FACTORY_MACHINE_BUILD_CANCEL = 'factory.machine.build_cancel',
   FACTORY_MACHINE_ACTIVATE = 'factory.machine.activate',
   SKILL_POLICY_UPDATE = 'skill.policy.update',
+
+  MCP_CONNECTION_CREATE = 'mcp.connection.create',
+  MCP_CONNECTION_UPDATE = 'mcp.connection.update',
+  MCP_CONNECTION_DELETE = 'mcp.connection.delete',
+  MCP_TOOL_ALLOW = 'mcp.tool.allow',
+  MCP_CONNECTOR_CREATE = 'mcp.connector.create',
+  MCP_CONNECTOR_UPDATE = 'mcp.connector.update',
+  MCP_CONNECTOR_DELETE = 'mcp.connector.delete',
+  MCP_CONNECTOR_POLICY_UPDATE = 'mcp.connector.policy.update',
+  MCP_CONNECTOR_POLICY_RESET = 'mcp.connector.policy.reset',
 
   ROADMAP_ITEM_SUBMITTED = 'roadmap.item.submitted',
   ROADMAP_ITEM_UPDATED = 'roadmap.item.updated',

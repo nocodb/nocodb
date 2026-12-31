@@ -37,7 +37,7 @@ const onCancel = async () => {
   if (!nonSsoWorkspace) {
     // create a default workspace with username and navigate
     const defaultWorkspace = {
-      title: extractUserDisplayNameOrEmail(user.value) || 'Default Workspace',
+      title: extractUserDisplayNameOrEmail(user.value) || 'Default workspace',
     }
 
     nonSsoWorkspace = await workspaceStore.createWorkspace(defaultWorkspace)
@@ -65,6 +65,7 @@ const onCancel = async () => {
 <template>
   <NcModalConfirm
     v-model:visible="ssoLoginRequiredDlg"
+    :keyboard="false"
     :title="$t('labels.ssoLoginRequired')"
     content="You are trying to access a workspace that requires SSO login. Please click the button below to continue to SSO login."
     :ok-text="$t('labels.continueToSsoSignin')"

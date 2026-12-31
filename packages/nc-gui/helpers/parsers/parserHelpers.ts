@@ -1,4 +1,4 @@
-import { ButtonActionsType, type ColumnType, FieldNameFromUITypes, UITypes, UITypesName } from 'nocodb-sdk'
+import { ButtonActionsType, type ColumnType, FieldNameFromUITypes, UITypes } from 'nocodb-sdk'
 import isURL from 'validator/lib/isURL'
 import { pluralize } from 'inflection'
 
@@ -478,14 +478,14 @@ export const generateUniqueColumnName = ({
 
     case UITypes.Button: {
       if (formState?.type === ButtonActionsType.Ai) {
-        defaultColumnName = UITypesName.AIButton
+        defaultColumnName = 'AI Button'
       }
       break
     }
 
     case UITypes.LongText: {
       if (formState?.meta?.[LongTextAiMetaProp] === true) {
-        defaultColumnName = UITypesName.AIPrompt
+        defaultColumnName = 'AI Text'
       }
       break
     }

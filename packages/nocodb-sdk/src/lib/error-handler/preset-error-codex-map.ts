@@ -336,6 +336,22 @@ export const presetErrorCodexMap: Partial<
     message: (id: string) => `Skill '${id}' not found`,
     code: 404,
   },
+  [NcErrorType.ERR_MCP_CONNECTOR_NOT_FOUND]: {
+    message: (id: string) => `Connector '${id}' not found`,
+    code: 404,
+  },
+  [NcErrorType.ERR_MCP_CONNECTION_NOT_FOUND]: {
+    message: (id: string) => `Connection '${id}' not found`,
+    code: 404,
+  },
+  [NcErrorType.ERR_MCP_TOOL_NOT_FOUND]: {
+    message: (name: string) => `Connector tool '${name}' not found`,
+    code: 404,
+  },
+  [NcErrorType.ERR_INTEGRATION_ACTION_NOT_FOUND]: {
+    message: (name: string) => `Integration action '${name}' not found`,
+    code: 404,
+  },
   [NcErrorType.ERR_SKILL_SOURCE_INVALID]: {
     message: (ref: string) =>
       `'${ref}' is not a valid skill source — expected 'owner/repo' or 'owner/repo/skillName'`,
@@ -668,6 +684,47 @@ export const presetErrorCodexMap: Partial<
   [NcErrorType.ERR_WORKFLOW_NODE_NOT_FOUND]: {
     message: (message: string) => message,
     code: 400,
+  },
+  [NcErrorType.ERR_WORKFLOW_CHANGE_INVALID]: {
+    message: (message: string) => message,
+    code: 400,
+  },
+  [NcErrorType.ERR_WORKFLOW_REVISION_CONFLICT]: {
+    message: (current: string) =>
+      `The draft changed since you read it; it is at revision ${current}`,
+    code: 409,
+  },
+  [NcErrorType.ERR_WORKFLOW_NOT_READY]: {
+    message: (message: string) => message,
+    code: 400,
+  },
+  [NcErrorType.ERR_WORKFLOW_NOT_PUBLISHED]: {
+    message: (message: string) => message,
+    code: 409,
+  },
+  [NcErrorType.ERR_WORKFLOW_DISABLED]: {
+    message: (message: string) => message,
+    code: 409,
+  },
+  [NcErrorType.ERR_WORKFLOW_MANUAL_RUN_NOT_ALLOWED]: {
+    message: (message: string) => message,
+    code: 400,
+  },
+  [NcErrorType.ERR_WORKFLOW_EXECUTION_STATE]: {
+    message: (message: string) => message,
+    code: 409,
+  },
+  [NcErrorType.ERR_WORKFLOW_NODE_TYPE_NOT_FOUND]: {
+    message: (type: string) => `Node type '${type}' not found`,
+    code: 404,
+  },
+  [NcErrorType.ERR_WORKFLOW_STEP_NOT_READY]: {
+    message: (message: string) => message,
+    code: 409,
+  },
+  [NcErrorType.ERR_WORKFLOW_ACTIVATION_FAILED]: {
+    message: (message: string) => message,
+    code: 422,
   },
   [NcErrorType.ERR_WORKFLOW_EMPTY_NODE]: {
     message: 'This workflow has no steps to run',

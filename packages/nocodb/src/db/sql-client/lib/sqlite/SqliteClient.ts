@@ -2312,7 +2312,7 @@ class SqliteClient extends KnexClient {
       );
       addNewColumnQuery +=
         n.dtxp && n.dt !== 'text'
-          ? `(${this.genRaw(sanitiseDataTypePrecision(n.dtxp))})`
+          ? `(${sanitiseDataTypePrecision(n.dtxp, 'sqlite3')})`
           : '';
       addNewColumnQuery += n.cdf
         ? ` DEFAULT ${this.genValue(n.cdf)}`
@@ -2349,7 +2349,7 @@ class SqliteClient extends KnexClient {
       );
       query +=
         n.dtxp && n.dt !== 'text'
-          ? `(${this.genRaw(sanitiseDataTypePrecision(n.dtxp))})`
+          ? `(${sanitiseDataTypePrecision(n.dtxp, 'sqlite3')})`
           : '';
       query += n.cdf ? ` DEFAULT ${this.genValue(n.cdf)}` : ' ';
       query += n.rqd ? ` NOT NULL` : ' ';
@@ -2364,7 +2364,7 @@ class SqliteClient extends KnexClient {
       );
       query +=
         n.dtxp && n.dt !== 'text'
-          ? `(${this.genRaw(sanitiseDataTypePrecision(n.dtxp))})`
+          ? `(${sanitiseDataTypePrecision(n.dtxp, 'sqlite3')})`
           : '';
       query += n.cdf
         ? ` DEFAULT ${this.genValue(n.cdf)}`

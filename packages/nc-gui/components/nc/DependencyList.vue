@@ -71,7 +71,7 @@ const dependencyMessage = computed(() => {
     </div>
 
     <div v-else-if="status === 'done' && hasBreakingChanges && totalCount > 0">
-      <div class="flex items-start gap-2 p-3 bg-nc-orange-50 rounded-lg border border-orange-200">
+      <div class="flex items-start gap-2 p-3 bg-nc-orange-50 rounded-lg border border-nc-orange-200">
         <GeneralIcon icon="warning" class="flex-none text-orange-500 mt-0.5" />
         <div class="flex-1">
           <div class="font-semibold text-nc-content-gray-emphasis mb-3">

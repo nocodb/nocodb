@@ -114,7 +114,7 @@ onScopeDispose($destroy)
       <Panel
         v-if="showSkeleton && config.showAllColumns"
         :position="PanelPosition.BottomCenter"
-        class="color-transition z-5 cursor-pointer rounded shadow-sm text-nc-content-gray-muted font-semibold px-4 py-2 bg-nc-bg-gray-extralight hover:(text-nc-content-gray-emphasis ring ring-accent ring-opacity-100 bg-nc-bg-gray-light)"
+        class="color-transition z-5 cursor-pointer rounded shadow-sm text-nc-content-gray-muted font-semibold px-4 py-2 bg-nc-bg-gray-extralight hover:text-nc-content-gray-emphasis hover:ring hover:ring-accent hover:bg-nc-bg-gray-light"
         @click="zoomIn"
       >
         {{ $t('labels.zoomInToViewColumns') }}
@@ -125,13 +125,13 @@ onScopeDispose($destroy)
   </VueFlow>
 </template>
 
-<style>
+<style lang="scss">
 .vue-flow__controls {
   @apply !bg-transparent;
 }
 
 .nc-erd-zoom-btn {
-  @apply bg-nc-bg-default px-1.5 py-1 hover:(bg-nc-bg-gray-light text-nc-content-gray) cursor-pointer text-nc-content-gray-subtle2;
+  @apply bg-nc-bg-default px-1.5 py-1 hover:bg-nc-bg-gray-light hover:text-nc-content-gray cursor-pointer text-nc-content-gray-subtle2;
 }
 
 .nc-erd-flow {

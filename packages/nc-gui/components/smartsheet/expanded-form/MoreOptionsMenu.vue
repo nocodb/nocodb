@@ -272,7 +272,7 @@ useExpandedRecordCommands({
 </script>
 
 <template>
-  <NcTooltip v-if="visibleMoreOptions.copyRecordUrl && !isMobileMode && !compact" class="lt-lg:!hidden">
+  <NcTooltip v-if="visibleMoreOptions.copyRecordUrl && !isMobileMode && !compact" class="max-lg:!hidden">
     <template #title>
       {{ isRecordLinkCopied ? $t('labels.copiedRecordURL') : $t('labels.copyRecordURL') }}
     </template>
@@ -297,7 +297,7 @@ useExpandedRecordCommands({
     v-if="visibleMoreOptions.showMoreOptionsMenu"
     placement="bottomRight"
     :class="{
-      '!lg:hidden': visibleMoreOptions.allHiddenExceptCopyRecordUrl,
+      'lg:!hidden': visibleMoreOptions.allHiddenExceptCopyRecordUrl,
     }"
   >
     <NcButton
@@ -305,14 +305,13 @@ useExpandedRecordCommands({
       size="xsmall"
       class="nc-expand-form-more-actions !w-7 !h-7"
       :class="{
-        '!lg:hidden': visibleMoreOptions.allHiddenExceptCopyRecordUrl,
+        'lg:!hidden': visibleMoreOptions.allHiddenExceptCopyRecordUrl,
       }"
       :disabled="isLoading"
       :aria-label="$t('labels.moreOptions')"
     >
       <GeneralIcon
         icon="threeDotVertical"
-        class="text-md"
         :class="isLoading ? 'text-nc-content-brand-hover' : 'text-nc-content-inverted-secondary'"
       />
     </NcButton>
@@ -327,7 +326,7 @@ useExpandedRecordCommands({
         <NcMenuItem
           v-if="visibleMoreOptions.copyRecordUrl"
           type="secondary"
-          :class="{ '!lg:hidden': !compact }"
+          :class="{ 'lg:!hidden': !compact }"
           :disabled="isLoading"
           @click="copyRecordUrl()"
         >
@@ -360,7 +359,7 @@ useExpandedRecordCommands({
           <NcMenuItem disabled>
             <div class="flex gap-2 items-center" data-testid="nc-expanded-form-duplicate">
               <component :is="iconMap.duplicate" class="cursor-pointer nc-duplicate-row" />
-              <span class="-ml-0.25">
+              <span>
                 {{ $t('labels.duplicateRecord') }}
               </span>
             </div>
@@ -377,7 +376,7 @@ useExpandedRecordCommands({
             <NcMenuItem :disabled="!isAllowed" @click="!isNew ? onDuplicateRow() : () => {}">
               <div v-e="['c:row-expand:duplicate']" class="flex gap-2 items-center" data-testid="nc-expanded-form-duplicate">
                 <component :is="iconMap.duplicate" class="cursor-pointer nc-duplicate-row" />
-                <span class="-ml-0.25">
+                <span>
                   {{ $t('labels.duplicateRecord') }}
                 </span>
               </div>
@@ -406,7 +405,7 @@ useExpandedRecordCommands({
           <NcMenuItem danger disabled>
             <div class="flex gap-2 items-center" data-testid="nc-expanded-form-delete">
               <GeneralIcon icon="delete" class="cursor-pointer nc-delete-row" />
-              <span class="-ml-0.25">
+              <span>
                 {{
                   $t('general.deleteEntity', {
                     entity: $t('objects.record').toLowerCase(),
@@ -427,7 +426,7 @@ useExpandedRecordCommands({
             <NcMenuItem danger :disabled="!isAllowed" @click="!isNew && onDeleteRowClick()">
               <div v-e="['c:row-expand:delete']" class="flex gap-2 items-center" data-testid="nc-expanded-form-delete">
                 <GeneralIcon icon="delete" class="cursor-pointer nc-delete-row" />
-                <span class="-ml-0.25">
+                <span>
                   {{
                     $t('general.deleteEntity', {
                       entity: $t('objects.record').toLowerCase(),
@@ -449,10 +448,8 @@ useExpandedRecordCommands({
   >
     <template #entity-preview>
       <span>
-        <div
-          class="flex flex-row items-center py-2.25 px-2.5 bg-nc-bg-gray-extralight rounded-lg text-nc-content-inverted-secondary"
-        >
-          <div class="text-ellipsis overflow-hidden select-none w-full pl-1.75 break-keep whitespace-nowrap">
+        <div class="flex flex-row items-center py-2.25 px-2.5 bg-nc-bg-gray-extralight rounded-lg text-nc-content-gray-subtle">
+          <div class="text-ellipsis overflow-hidden select-none w-full break-keep whitespace-nowrap">
             <LazySmartsheetPlainCell v-if="displayField" v-model="displayValue" :column="displayField" />
           </div>
         </div>

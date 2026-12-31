@@ -31,7 +31,7 @@ const getButtonDimensions = ({
 
   let contentWidth = 0
 
-  ctx.font = '500 13px Inter'
+  ctx.font = '450 13px Inter'
   const maxTextWidth = maxButtonWidth - horizontalPadding * 2 - (hasIcon ? iconSize + iconSpacing : 0)
   const truncatedInfo = truncateText(ctx, label, maxTextWidth, true)
   const truncatedLabel = truncatedInfo.text
@@ -103,7 +103,7 @@ const renderAIButton = (
 
   if (isHovered) setCursor('pointer')
 
-  ctx.font = '600 13px Inter'
+  ctx.font = '500 13px Inter'
 
   if (disabled) {
     ctx.globalAlpha = 0.5

@@ -1,0 +1,72 @@
+// One look for the icons in option, list and menu rows: 14px, light grey.
+// The defaults have no specificity, so an icon with its own colour class keeps it.
+@mixin row-icon($rows, $own-color: null, $disabled: null) {
+  @layer nc-components {
+    :where(#{$rows}) {
+      --nc-row-icon: var(--nc-content-gray-muted);
+    }
+
+    // Icons follow a text colour that has a meaning
+    @each $color in 'brand', 'red', 'purple' {
+      :where(#{$rows}):where([class*=' text-nc-content-#{$color}'], [class*=' !text-nc-content-#{$color}']),
+      :where(#{$rows})
+        :where(
+          [class^='text-nc-content-#{$color}'],
+          [class*=' text-nc-content-#{$color}'],
+          [class^='!text-nc-content-#{$color}'],
+          [class*=' !text-nc-content-#{$color}']
+        ) {
+        --nc-row-icon: currentColor;
+      }
+    }
+
+    @if $own-color {
+      :where(#{$own-color}) {
+        --nc-row-icon: currentColor;
+      }
+    }
+
+    @if $disabled {
+      :where(#{$disabled}) {
+        --nc-row-icon: var(--nc-content-gray-disabled);
+      }
+    }
+
+    :where(#{$rows}) :where(svg.nc-icon:not(.nc-button *, .nc-badge *, .nc-upgrade-badge *, .nc-user-avatar *)) {
+      flex: none;
+      width: 14px;
+      height: 14px;
+      color: var(--nc-row-icon);
+    }
+  }
+
+  @include row-entity-icon($rows);
+}
+
+// Field, table, view and base icons bring their own size and margin for use elsewhere
+@mixin row-entity-icon($rows) {
+  :is(#{$rows}) :is(.nc-cell-icon, .nc-virtual-cell-icon, .nc-table-icon, .nc-view-icon, .nc-emoji) {
+    flex: none;
+    width: 14px;
+    height: 14px;
+    margin: 0;
+    font-size: 14px;
+    line-height: 14px;
+  }
+
+  // The cube has space around it, so its box is larger to look the same size
+  :is(#{$rows}) :is(.nc-base-icon, .nc-base-icon-picker-trigger) {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    margin: 0;
+  }
+
+  :is(#{$rows}) .nc-emoji svg {
+    font-size: 14px;
+  }
+
+  :is(#{$rows}) svg.nc-table-icon {
+    color: var(--nc-row-icon, var(--nc-content-gray-muted));
+  }
+}

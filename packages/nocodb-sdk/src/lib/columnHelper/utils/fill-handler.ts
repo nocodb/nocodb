@@ -166,6 +166,14 @@ export function populateFillHandleStringNumber({
     ) {
       const rowStr = ncIsUndefined(groupOfIndex.row) ? '' : groupOfIndex.row;
       result.push(`${groupOfIndex.group.prefix}${rowStr}`);
+    } else if (
+      groupOfIndex.group.prefix === nullPrefix &&
+      groupOfIndex.group.data.every(
+        (value) => `${value}` === `${groupOfIndex.group.data[0]}`
+      )
+    ) {
+      // The same number: copy it as it is, so phone numbers and leading zeros survive
+      result.push(`${groupOfIndex.row}`);
     } else {
       // if the modifier has decimal, round to nearest decimal
       if (

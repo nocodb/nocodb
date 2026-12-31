@@ -253,11 +253,11 @@ watch(filtered, () => {
 
 <template>
   <div ref="wrapper" class="nc-suggest-input relative w-full">
-    <a-input
+    <NcInput
       :value="query"
       :placeholder="placeholder"
       :disabled="disabled"
-      :read-only="readOnly"
+      :readonly="readOnly"
       :class="inputClass"
       v-bind="$attrs"
       @input="onInput"
@@ -270,7 +270,7 @@ watch(filtered, () => {
 
     <div
       v-if="isOpen && (hasSuggestions || loading)"
-      class="nc-suggest-input-menu absolute z-50 mt-1 w-full max-h-64 overflow-auto rounded-lg border-1 border-nc-border-gray-medium bg-nc-bg-default py-1 shadow-lg"
+      class="nc-suggest-input-menu absolute z-50 mt-1 w-full max-h-64 overflow-auto rounded-lg border-1 border-nc-border-gray-medium bg-nc-bg-default py-1 shadow-overlay"
       data-testid="nc-suggest-input-menu"
     >
       <div v-if="loading" class="px-3 py-2 text-bodySm text-nc-content-gray-muted">
@@ -286,14 +286,14 @@ watch(filtered, () => {
           <div
             v-for="option of section.options"
             :key="option.index"
-            class="nc-suggest-input-option cursor-pointer px-3 py-1.5 text-bodySm"
+            class="nc-suggest-input-option cursor-pointer flex flex-col justify-center mx-1 px-2 py-1 min-h-8 not-last:mb-px rounded-md text-small leading-5 font-row"
             :class="option.index === activeIndex ? 'bg-nc-bg-gray-light' : ''"
             :data-testid="`nc-suggest-input-option-${option.value}`"
             @mouseenter="activeIndex = option.index"
             @mousedown.prevent="choose(option)"
           >
             <div class="truncate text-nc-content-gray">{{ option.label ?? option.value }}</div>
-            <div v-if="option.description" class="truncate text-captionSm text-nc-content-gray-muted">
+            <div v-if="option.description" class="truncate text-bodySm text-nc-content-gray-muted">
               {{ option.description }}
             </div>
           </div>
@@ -304,7 +304,7 @@ watch(filtered, () => {
     <!-- Only once something is typed: an untouched empty list is normal. -->
     <div
       v-else-if="showEmpty && isOpen && query && !hasSuggestions"
-      class="nc-suggest-input-menu absolute z-50 mt-1 w-full rounded-lg border-1 border-nc-border-gray-medium bg-nc-bg-default px-3 py-2 text-bodySm text-nc-content-gray-muted shadow-lg"
+      class="nc-suggest-input-menu absolute z-50 mt-1 w-full rounded-lg border-1 border-nc-border-gray-medium bg-nc-bg-default px-3 py-2 text-bodySm text-nc-content-gray-muted shadow-overlay"
       data-testid="nc-suggest-input-empty"
     >
       {{ resolvedEmptyText }}

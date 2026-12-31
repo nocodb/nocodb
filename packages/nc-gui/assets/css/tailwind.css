@@ -1,0 +1,20 @@
+/* The tokens and utilities live in nc-ui; this file only says where nc-gui uses them. */
+@import 'tailwindcss/theme.css' theme(inline reference);
+
+/* Not in a layer, so component styles that load later win ties, and utilities win over nc-components. */
+@import 'tailwindcss/utilities.css' source(none);
+@import '../../../nc-ui/src/nc/styles/theme.css';
+@plugin '@tailwindcss/typography';
+
+@source '../../**/*.vue';
+@source '../../../nc-ui/src/{nc,general}/**/*.vue';
+@source '../../composables/useColumnFilteredOrSorted.ts';
+@source '../../components/smartsheet/header/*.ts';
+@source '../../components/smartsheet/grid/canvas/cells/**/*.ts';
+@source '../../components/cell/DateTime/utils.ts';
+@source '../../utils/{cssUtils,cellRenderUtils,workflowUtils,roadmapUtils}.ts';
+@source '../../ee/**/*.vue';
+@source '../../ee/components/smartsheet/**/*.ts';
+@source '../../ee/composables/{useManagedAppStatusBadge,useSharePasswordSyncWarning}.ts';
+@source '../../ee/utils/{cssUtils,cellRenderUtils,workflowUtils,roadmapUtils}.ts';
+@source not '../../**/node_modules/**';

@@ -173,17 +173,17 @@ watch(
             fullscreen,
           }"
         >
-          <a-result status="error" :title="$t('labels.extensionError')" class="nc-extension-error">
-            <template #subTitle>
-              <span class="text-nc-content-gray-muted">
-                {{ activeError }}
-              </span>
-            </template>
-            <template #extra>
+          <div class="nc-extension-error flex flex-col items-center text-center">
+            <GeneralIcon icon="ncXCircle" class="mb-3 h-8 w-8 text-nc-content-red-medium" />
+            <div class="text-base font-semibold text-nc-content-gray">{{ $t('labels.extensionError') }}</div>
+            <span class="text-nc-content-gray-muted">
+              {{ activeError }}
+            </span>
+            <div class="mt-3 flex items-center gap-2">
               <NcButton size="small" @click="onClearData">
                 <div class="flex items-center gap-2">
                   <GeneralIcon icon="reload" />
-                  {{ extensionAccess.update ? 'Clear Data' : 'Reload Extension' }}
+                  {{ extensionAccess.update ? 'Clear data' : 'Reload extension' }}
                 </div>
               </NcButton>
               <NcButton v-if="extensionAccess.delete" size="small" type="danger" @click="extension.delete()">
@@ -192,8 +192,8 @@ watch(
                   {{ $t('general.delete') }}
                 </div>
               </NcButton>
-            </template>
-          </a-result>
+            </div>
+          </div>
         </div>
       </template>
       <template v-else>
@@ -234,9 +234,9 @@ watch(
         </Teleport>
       </template>
 
-      <general-overlay :model-value="isLoadedExtension" inline transition class="!bg-opacity-15 rounded-xl overflow-hidden">
-        <div class="flex flex-col items-center justify-center h-full w-full !bg-nc-bg-default !bg-opacity-80">
-          <a-spin size="large" />
+      <general-overlay :model-value="isLoadedExtension" inline transition class="rounded-xl overflow-hidden">
+        <div class="flex flex-col items-center justify-center h-full w-full !bg-nc-bg-default/80">
+          <GeneralLoader size="xlarge" />
         </div>
       </general-overlay>
     </div>
@@ -266,7 +266,7 @@ watch(
   @apply absolute top-0 left-0 z-1000 w-full h-full bg-black/50 flex items-center justify-center;
 
   .extension-modal-content {
-    @apply bg-nc-bg-default rounded-2xl mx-auto flex flex-col overflow-hidden dark:(border-1 border-nc-border-gray-medium);
+    @apply bg-nc-bg-default rounded-2xl mx-auto flex flex-col overflow-hidden dark:border-1 dark:border-nc-border-gray-medium;
 
     &:not(.nc-extension-fullscreen) {
       @apply w-[90%] h-[90vh];
@@ -278,25 +278,7 @@ watch(
   }
 
   &:has(.nc-extension-fullscreen) {
-    @apply pt-[var(--topbar-height)] !items-start;
-  }
-}
-
-:deep(.nc-extension-error.ant-result) {
-  @apply p-0;
-  .ant-result-icon {
-    @apply mb-3;
-    & > span {
-      @apply text-[32px];
-    }
-  }
-
-  .ant-result-title {
-    @apply text-base text-nc-content-gray font-semibold;
-  }
-
-  .ant-result-extra {
-    @apply mt-3;
+    @apply !pt-[var(--topbar-height)] !items-start;
   }
 }
 </style>

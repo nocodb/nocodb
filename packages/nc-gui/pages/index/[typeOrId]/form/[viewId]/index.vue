@@ -35,9 +35,9 @@ onBeforeUnmount(removeAfterEach)
 
 <template>
   <div
-    class="scrollbar-thin scrollbar-track-transparent scrollbar-thumb-gray-200 hover-scrollbar-thumb-gray-300 nc-h-screen overflow-y-auto overflow-x-hidden flex flex-col color-transition p-4 lg:p-6 nc-form-view min-h-[600px]"
+    class="nc-scrollbar-thin nc-h-screen overflow-y-auto overflow-x-hidden flex flex-col color-transition p-4 lg:p-6 nc-form-view min-h-[600px]"
     :class="{
-      'children:(!h-auto my-auto)': sharedViewMeta?.surveyMode,
+      '*:!h-auto *:my-auto': sharedViewMeta?.surveyMode,
     }"
     :style="{
       background: backgroundAndTextColor.bgColor,
@@ -60,7 +60,11 @@ onBeforeUnmount(removeAfterEach)
   .nc-input {
     &:not(.layout-list) {
       &:not(:has(.form-attachment-cell.nc-has-attachments)) {
-        @apply !bg-nc-bg-default rounded-lg border-solid border-1 border-nc-border-gray-medium !focus-within:border-nc-border-brand;
+        @apply !bg-nc-bg-default !rounded-lg !border-solid !border-1 !border-nc-border-gray-medium focus-within:!border-nc-border-brand;
+
+        &[data-popup-open] {
+          @apply !border-nc-border-brand;
+        }
       }
     }
   }
@@ -71,6 +75,10 @@ onBeforeUnmount(removeAfterEach)
 
     &.nc-cell-checkbox {
       @apply color-transition !border-0;
+
+      > div {
+        @apply !pl-3;
+      }
 
       .nc-icon {
         @apply !text-2xl;
@@ -108,7 +116,7 @@ onBeforeUnmount(removeAfterEach)
           }
         }
         &.layout-list {
-          @apply h-auto !p-0 !bg-transparent !dark:bg-none;
+          @apply !h-auto !p-0 !bg-transparent dark:!bg-none;
         }
 
         .duration-cell-wrapper {
@@ -118,7 +126,7 @@ onBeforeUnmount(removeAfterEach)
             @apply !outline-none;
 
             &::placeholder {
-              @apply text-nc-content-gray-disabled;
+              @apply text-nc-content-gray-muted;
             }
           }
         }
@@ -128,12 +136,12 @@ onBeforeUnmount(removeAfterEach)
             input,
             textarea,
             &.nc-virtual-cell {
-              @apply bg-nc-bg-default !disabled:bg-transparent;
+              @apply bg-nc-bg-default disabled:!bg-transparent;
             }
           }
           &.nc-cell-longtext {
             textarea {
-              @apply bg-nc-bg-default !disabled:bg-transparent;
+              @apply bg-nc-bg-default disabled:!bg-transparent;
             }
           }
         }
@@ -167,7 +175,34 @@ onBeforeUnmount(removeAfterEach)
           }
         }
         &.nc-virtual-cell {
-          @apply px-2 py-1;
+          @apply !pl-3 pr-2 py-1;
+        }
+
+        // Every value starts on the same edge as the text inputs
+        &.nc-cell-date,
+        &.nc-cell-time,
+        &.nc-cell-year,
+        &.nc-cell-json,
+        &.nc-cell-singleselect,
+        &.nc-cell-multiselect,
+        &.nc-cell-user,
+        &.nc-cell-geodata {
+          @apply !pl-3;
+        }
+
+        &.nc-cell-colour {
+          @apply !pl-2.5;
+        }
+
+        &.nc-cell-rating {
+          @apply !pl-2.5 !pt-2.5;
+        }
+
+        &.nc-cell-datetime,
+        &.nc-cell-year {
+          > div {
+            @apply h-full;
+          }
         }
 
         &.nc-cell-json {
@@ -202,6 +237,11 @@ onBeforeUnmount(removeAfterEach)
   .nc-input:not(.layout-list):not(.nc-cell-attachment):not(:has(.form-attachment-cell.nc-has-attachments)) {
     background-color: var(--nc-bg-input) !important;
     border-color: var(--nc-border-input);
+  }
+
+  // The select's own search field: its box already has the fill
+  .nc-input.nc-input input.ant-select-selection-search-input {
+    background-color: transparent !important;
   }
 }
 </style>

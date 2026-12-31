@@ -267,7 +267,7 @@ onMounted(async () => {
                 : editingToken
                 ? $t('labels.editMcpConnection')
                 : $t('labels.newMcpConnection')
-              : $t('title.mcpServer')
+              : $t('labels.baseNav.nocodbMcp')
           }}
         </span>
       </template>
@@ -308,7 +308,7 @@ onMounted(async () => {
       >
         <!-- Nothing to search through, so no search box. -->
         <div v-if="shell && (accountMcpTokens.length || mcpSearch)" class="mb-6 flex items-center justify-between gap-3">
-          <a-input
+          <NcInput
             v-model:value="mcpSearch"
             type="text"
             class="nc-input-border-on-value !max-w-90 nc-input-sm"
@@ -319,7 +319,7 @@ onMounted(async () => {
             <template #prefix>
               <GeneralIcon icon="search" class="mr-2 h-4 w-4 text-nc-content-gray-muted" />
             </template>
-          </a-input>
+          </NcInput>
         </div>
 
         <!-- Shell: the title lives in the header band, the primary action in its action zone. -->
@@ -347,9 +347,8 @@ onMounted(async () => {
             <NcButton
               v-if="isEeUI"
               v-e="['c:mcp-connection:create:open']"
-              class="!rounded-md"
               data-testid="nc-mcp-new-connection"
-              size="middle"
+              size="small"
               type="primary"
               @click="openCreate"
             >
@@ -408,7 +407,7 @@ onMounted(async () => {
                 {{ token.title }}
 
                 <template #title>
-                  <div class="text-captionSm uppercase pt-1 text-nc-content-brand-hover">
+                  <div class="text-captionSm uppercase pt-1 text-nc-content-brand-hover dark:text-nc-content-gray-muted">
                     {{ $t('labels.createdOn') }}
                   </div>
                   <div class="mt-1 text-bodyDefaultSm">

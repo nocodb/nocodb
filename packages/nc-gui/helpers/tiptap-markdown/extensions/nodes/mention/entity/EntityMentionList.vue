@@ -10,7 +10,7 @@ const KIND_LABELS = {
   user: 'Users',
   dashboard: 'Dashboards',
   interface: 'Interfaces',
-  interfacePage: 'Interface Pages',
+  interfacePage: 'Interface pages',
   integration: 'Integrations',
   file: 'Files',
 }

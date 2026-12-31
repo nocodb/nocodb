@@ -184,7 +184,7 @@ const [useProvideIntegrationViewStore, _useIntegrationStore] = useInjectionState
 
       isLoadedIntegrations.value = true
     } catch (e) {
-      await message.error(await extractSdkResponseErrorMsg(e))
+      message.error(await extractSdkResponseErrorMsg(e))
       integrations.value = []
       integrationPaginationData.value.totalRows = 0
       integrationPaginationData.value.page = 1
@@ -241,7 +241,7 @@ const [useProvideIntegrationViewStore, _useIntegrationStore] = useInjectionState
         return
       }
 
-      await message.error(await extractSdkResponseErrorMsg(e))
+      message.error(await extractSdkResponseErrorMsg(e))
     }
     deleteConfirmText.value = null
   }
@@ -274,9 +274,9 @@ const [useProvideIntegrationViewStore, _useIntegrationStore] = useInjectionState
       pageMode.value = null
       activeIntegration.value = null
 
-      await message.toast(`Connection "${integration.title}" updated successfully`)
+      message.toast(`Connection "${integration.title}" updated successfully`)
     } catch (e) {
-      await message.error(await extractSdkResponseErrorMsg(e))
+      message.error(await extractSdkResponseErrorMsg(e))
     }
   }
 
@@ -305,9 +305,9 @@ const [useProvideIntegrationViewStore, _useIntegrationStore] = useInjectionState
       pageMode.value = null
       activeIntegration.value = null
 
-      await message.toast(`Connection "${integration.title}" set as default successfully`)
+      message.toast(`Connection "${integration.title}" set as default successfully`)
     } catch (e) {
-      await message.error(await extractSdkResponseErrorMsg(e))
+      message.error(await extractSdkResponseErrorMsg(e))
     }
   }
 
@@ -365,11 +365,11 @@ const [useProvideIntegrationViewStore, _useIntegrationStore] = useInjectionState
             successConfirmModal.value.isOpen = true
           }
         } else {
-          await message.toast(`Connection "${response.title}" created successfully`)
+          message.toast(`Connection "${response.title}" created successfully`)
         }
       }
     } catch (e) {
-      await message.error(await extractSdkResponseErrorMsg(e))
+      message.error(await extractSdkResponseErrorMsg(e))
     }
   }
 
@@ -389,7 +389,7 @@ const [useProvideIntegrationViewStore, _useIntegrationStore] = useInjectionState
         'duplicate',
       )
     } catch (e) {
-      await message.error(await extractSdkResponseErrorMsg(e))
+      message.error(await extractSdkResponseErrorMsg(e))
     } finally {
       isLoadingIntegrations.value = false
     }
@@ -417,7 +417,7 @@ const [useProvideIntegrationViewStore, _useIntegrationStore] = useInjectionState
         window.location.reload()
         return
       }
-      await message.error(await extractSdkResponseErrorMsg(e))
+      message.error(await extractSdkResponseErrorMsg(e))
     }
   }
 
@@ -453,7 +453,7 @@ const [useProvideIntegrationViewStore, _useIntegrationStore] = useInjectionState
 
       $e('c:integration:edit')
     } catch (e) {
-      await message.error(await extractSdkResponseErrorMsg(e))
+      message.error(await extractSdkResponseErrorMsg(e))
     }
   }
 
@@ -470,10 +470,10 @@ const [useProvideIntegrationViewStore, _useIntegrationStore] = useInjectionState
       requestIntegration.value.isOpen = false
       requestIntegration.value.msg = ''
 
-      await message.toast('Your request has been successfully submitted')
+      message.toast('Your request has been successfully submitted')
     } catch (e) {
       requestIntegration.value.isLoading = false
-      await message.error(await extractSdkResponseErrorMsg(e))
+      message.error(await extractSdkResponseErrorMsg(e))
     }
   }
 

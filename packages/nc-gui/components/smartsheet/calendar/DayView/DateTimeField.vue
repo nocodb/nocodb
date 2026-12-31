@@ -991,14 +991,14 @@ function onRecordContextMenu(event: MouseEvent, record: Row) {
               auto-close
             >
               <NcButton
-                class="!group-hover:block mr-10 my-auto ml-auto z-10 top-0 bottom-0 !group-hover:block absolute"
+                class="group-hover:!block mr-10 my-auto ml-auto z-10 top-0 bottom-0 group-hover:!block"
                 size="xsmall"
                 type="secondary"
               >
                 <component :is="iconMap.plus" class="h-4 w-4" />
               </NcButton>
               <template #overlay>
-                <NcMenu class="w-64">
+                <NcMenu variant="small" class="w-64">
                   <div class="px-3 py-1.5 text-captionSm text-nc-content-gray-muted">{{ $t('labels.selectDateFieldToAdd') }}</div>
                   <template v-for="(range, calIndex) in calendarRange" :key="calIndex">
                     <NcMenuItem
@@ -1029,7 +1029,7 @@ function onRecordContextMenu(event: MouseEvent, record: Row) {
                 !isSyncedTable
               "
               :class="{ '!block': hour.isSame(selectedTime), '!hidden': !hour.isSame(selectedTime) }"
-              class="!group-hover:block mr-10 my-auto ml-auto z-10 top-0 bottom-0 !group-hover:block relative"
+              class="group-hover:!block mr-10 my-auto ml-auto z-10 top-0 bottom-0 group-hover:!block relative"
             >
               <PermissionsTooltip
                 :entity="PermissionEntity.TABLE"
@@ -1147,7 +1147,7 @@ function onRecordContextMenu(event: MouseEvent, record: Row) {
 }
 
 .selected-hour {
-  @apply relative !bg-nc-bg-brand !border-nc-bg-brand;
+  @apply !relative !bg-nc-bg-brand !border-nc-bg-brand;
 }
 
 .nc-calendar-border-line::after {

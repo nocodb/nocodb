@@ -41,7 +41,7 @@ const currentOwner = computed(() => {
   return (
     (props.view && basesUser.value.get(props.view.base_id)?.find((u) => u.id === props.view.owned_by)) || {
       id: props.view.owned_by,
-      display_name: 'Unknown User',
+      display_name: 'Unknown user',
     }
   )
 })
@@ -113,15 +113,15 @@ const selectUser = (user) => {
   userSelectMenu.value = false
 }
 
-const inputEl = (el: HTMLInputElement) => {
-  setTimeout(() => el?.focus(), 100)
+const inputEl = (el: { focus?: () => void } | null) => {
+  setTimeout(() => el?.focus?.(), 100)
 }
 </script>
 
 <template>
   <NcModal v-model:visible="vModel" wrap-class-name="nc-modal-re-assign" width="448px">
     <div class="mb-5">
-      <div class="flex text-base font-bold mb-2 text-nc-content-gray-emphasis">
+      <div class="text-subHeading2 flex mb-2 text-nc-content-gray-emphasis">
         {{ isPersonalView ? $t('labels.reAssignThisView') : $t('labels.assignAsPersonalView') }}
       </div>
       <div class="flex text-sm text-nc-content-gray-subtle">
@@ -148,25 +148,23 @@ const inputEl = (el: HTMLInputElement) => {
           @click="userSelectMenu = true"
         >
           <template #append>
-            <GeneralIcon icon="arrowDown" class="text-gray-500" />
+            <GeneralIcon icon="arrowDown" class="text-nc-content-gray-muted" />
           </template>
         </UserItem>
 
-        <div v-else class="flex flex-row items-center h-12.5 p-2 nc-list-user-item">
-          <GeneralIcon icon="search" class="text-nc-content-gray-muted ml-3 flex-none" />
-          <input
-            :ref="inputEl"
-            v-model="searchQuery"
-            :placeholder="$t('placeholder.searchUserToAssign')"
-            class="border-0 px-2 outline-none nc-search-input flex-1"
-          />
-        </div>
+        <NcPopupSearch
+          v-else
+          :ref="inputEl"
+          v-model:value="searchQuery"
+          class="nc-search-input"
+          :placeholder="$t('placeholder.searchUserToAssign')"
+        />
 
-        <div v-if="!selectedUser || userSelectMenu" class="max-h-65 overflow-auto nc-scrollbar-thin">
+        <div v-if="!selectedUser || userSelectMenu" class="max-h-65 py-1 overflow-auto nc-scrollbar-thin">
           <UserItem
             v-for="user of filterdBaseUsers"
             :key="user.id"
-            class="cursor-pointer hover:(bg-nc-bg-gray-light) px-3 nc-list-user-item"
+            class="cursor-pointer hover:bg-nc-bg-gray-light mx-1 not-last:mb-px px-2 rounded-md nc-list-user-item"
             :class="{ 'bg-nc-bg-gray-light': selectedUser === user }"
             :user="user"
             @click="selectUser(user)"
@@ -174,7 +172,10 @@ const inputEl = (el: HTMLInputElement) => {
           </UserItem>
         </div>
 
-        <div v-if="!filterdBaseUsers?.length" class="h-25 p-2 text-gray-400 text-sm flex items-center justify-center">
+        <div
+          v-if="!filterdBaseUsers?.length"
+          class="h-25 p-2 text-nc-content-gray-muted text-sm flex items-center justify-center"
+        >
           {{ $t('placeholder.noBaseUsersFound') }}
         </div>
       </div>
@@ -197,16 +198,3 @@ const inputEl = (el: HTMLInputElement) => {
     </div>
   </NcModal>
 </template>
-
-<style scoped lang="scss">
-.nc-modal-re-assign {
-  .nc-search-input::placeholder {
-    @apply text-gray-400;
-  }
-
-  .nc-list-user-item:not(:last-of-type) {
-    border-bottom: 1px solid;
-    border-color: inherit;
-  }
-}
-</style>

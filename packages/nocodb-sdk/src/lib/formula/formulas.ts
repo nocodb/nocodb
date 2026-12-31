@@ -946,7 +946,7 @@ export const formulas: Record<string, FormulaMeta> = {
       },
     },
     description:
-      'Rounds the number to a specified decimal places or the nearest integer if precision is not specified',
+      'Rounds the number to the specified number of decimal places, or to the nearest integer if precision is not specified',
     syntax: 'ROUND(value, precision), ROUND(value)',
     examples: [
       'ROUND(3.1415) => 3',

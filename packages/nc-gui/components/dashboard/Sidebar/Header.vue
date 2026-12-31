@@ -16,7 +16,7 @@ const showSidebarBtn = computed(() => !(isMobileMode.value && !activeViewTitleOr
 
 <template>
   <div
-    class="flex items-center nc-sidebar-header w-full border-b-1 border-nc-border-gray-medium group md:(px-2 py-1.2) xs:(px-1 py-1)"
+    class="flex items-center nc-sidebar-header w-full border-b-1 border-nc-border-gray-medium group md:px-2 md:py-[4.8px] xs:px-1 xs:py-1"
     :data-workspace-title="activeWorkspace?.title"
     style="height: var(--topbar-height)"
   >
@@ -41,7 +41,7 @@ const showSidebarBtn = computed(() => !(isMobileMode.value && !activeViewTitleOr
           v-e="['c:leftSidebar:hideToggle']"
           :type="isMobileMode ? 'secondary' : 'text'"
           :size="isMobileMode ? 'medium' : 'small'"
-          class="nc-sidebar-left-toggle-icon !text-nc-content-gray-subtle !hover:text-nc-content-gray !xs:(h-10.5 max-h-10.5 max-w-10.5) !md:(hover:bg-nc-bg-gray-medium)"
+          class="nc-sidebar-left-toggle-icon !text-nc-content-gray-subtle hover:!text-nc-content-gray xs:!h-10.5 xs:!max-h-10.5 xs:!max-w-10.5 md:hover:!bg-nc-bg-gray-medium"
           @click="isLeftSidebarOpen = !isLeftSidebarOpen"
         >
           <div class="flex items-center text-inherit">
@@ -49,7 +49,7 @@ const showSidebarBtn = computed(() => !(isMobileMode.value && !activeViewTitleOr
             <GeneralIcon
               v-else
               icon="doubleLeftArrow"
-              class="duration-150 transition-all !text-lg -mt-0.5 !text-nc-content-gray-muted bg-opacity-50 transform rtl:rotate-180"
+              class="duration-150 transition-all !text-[18px] -mt-0.5 !text-nc-content-gray-muted transform rtl:rotate-180"
               :class="{
                 'rotate-180 rtl:rotate-0': !isLeftSidebarOpen,
               }"
@@ -59,8 +59,8 @@ const showSidebarBtn = computed(() => !(isMobileMode.value && !activeViewTitleOr
       </NcTooltip>
     </div>
     <div v-else class="flex flex-row items-center w-full mt-0.25 ml-2.5 gap-x-3">
-      <a-skeleton-input :active="true" class="!w-6 !h-6 !rounded overflow-hidden" />
-      <a-skeleton-input :active="true" class="!w-40 !h-6 !rounded overflow-hidden" />
+      <NcSkeletonInput :active="true" class="!w-6 !h-6 !rounded overflow-hidden" />
+      <NcSkeletonInput :active="true" class="!w-40 !h-6 !rounded overflow-hidden" />
     </div>
   </div>
 </template>

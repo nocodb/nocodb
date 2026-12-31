@@ -74,7 +74,7 @@ onMounted(async () => {
 
 <template>
   <div>
-    <a-modal
+    <NcDialog
       v-model:visible="showPluginInstallModal"
       :class="{ active: showPluginInstallModal }"
       :closable="false"
@@ -90,9 +90,9 @@ onMounted(async () => {
         @close="showPluginInstallModal = false"
         @saved="saved()"
       />
-    </a-modal>
+    </NcDialog>
 
-    <a-modal
+    <NcDialog
       v-model:visible="showPluginUninstallModal"
       :closable="false"
       width="24rem"
@@ -106,17 +106,17 @@ onMounted(async () => {
         </div>
         <div class="flex mt-6 justify-center space-x-2">
           <NcButton type="secondary" @click="showPluginUninstallModal = false"> {{ $t('general.cancel') }} </NcButton>
-          <NcButton type="danger" @click="resetPlugin"> {{ $t('general.confirm') }} </NcButton>
+          <NcButton type="danger" @click="resetPlugin"> {{ $t('general.reset') }} </NcButton>
         </div>
       </div>
-    </a-modal>
+    </NcDialog>
 
     <div class="mb-5">
-      <a-alert type="warning">
+      <NcInlineAlert type="warning">
         <template #message>
           <div class="flex flex-row items-center gap-3">
             <GeneralIcon icon="ncAlertCircle" class="text-nc-content-orange-medium w-6 h-6" />
-            <span class="font-weight-bold">{{ $t('labels.appStoreDeprecation') }}</span>
+            <span class="font-bold">{{ $t('labels.appStoreDeprecation') }}</span>
           </div>
         </template>
         <template #description>
@@ -124,36 +124,36 @@ onMounted(async () => {
             {{ $t('msg.info.appStoreDeprecationNotice') }}
           </div>
         </template>
-      </a-alert>
+      </NcInlineAlert>
     </div>
     <div class="flex flex-wrap w-full gap-5">
-      <a-card
+      <NcCard
         v-for="(app, i) in apps"
         :key="i"
         class="sm:w-100 md:w-130"
         :class="`relative flex overflow-x-hidden app-item-card !shadow-sm rounded-md w-full nc-app-store-card-${app.title}`"
       >
         <div class="install-btn flex flex-row justify-end space-x-1">
-          <a-button v-if="app.parsedInput" size="small" type="primary" @click="showInstallPluginModal(app)">
+          <NcButton v-if="app.parsedInput" size="xs" type="primary" @click="showInstallPluginModal(app)">
             <div class="flex flex-row justify-center items-center caption capitalize nc-app-store-card-edit">
               <IcRoundEdit class="pr-0.5" :height="12" />
               {{ $t('general.edit') }}
             </div>
-          </a-button>
+          </NcButton>
 
-          <a-button v-if="app.parsedInput" size="small" outlined @click="showResetPluginModal(app)">
+          <NcButton v-if="app.parsedInput" size="xs" type="secondary" @click="showResetPluginModal(app)">
             <div class="flex flex-row justify-center items-center caption capitalize nc-app-store-card-reset">
               <component :is="iconMap.closeCircle" />
               <div class="flex ml-0.5">{{ $t('general.reset') }}</div>
             </div>
-          </a-button>
+          </NcButton>
 
-          <a-button v-else size="small" type="primary" @click="showInstallPluginModal(app)">
+          <NcButton v-else size="xs" type="primary" @click="showInstallPluginModal(app)">
             <div class="flex flex-row justify-center items-center caption capitalize nc-app-store-card-install">
               <component :is="iconMap.plus" />
               {{ $t('general.install') }}
             </div>
-          </a-button>
+          </NcButton>
         </div>
 
         <div class="flex flex-row space-x-2 items-center justify-start w-full">
@@ -177,7 +177,7 @@ onMounted(async () => {
             {{ app.description }}
           </div>
         </div>
-      </a-card>
+      </NcCard>
     </div>
   </div>
 </template>
@@ -210,7 +210,7 @@ onMounted(async () => {
 }
 
 .caption {
-  font-size: 0.7rem;
+  font-size: 11px;
 }
 
 .avatar {

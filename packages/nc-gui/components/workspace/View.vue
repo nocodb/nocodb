@@ -170,7 +170,7 @@ onBeforeUnmount(() => {
 
         <NuxtLink
           :href="`/admin/${orgId}/workspaces`"
-          class="!hover:(text-nc-content-gray underline-nc-border-gray-underline) flex items-center !text-nc-content-gray-subtle !underline-transparent max-w-1/4"
+          class="hover:!text-nc-content-gray hover:!decoration-nc-border-gray-underline flex items-center !text-nc-content-gray-subtle !decoration-transparent max-w-1/4"
         >
           <div class="nc-breadcrumb-item">
             {{ $t('labels.workspaces') }}
@@ -201,7 +201,7 @@ onBeforeUnmount(() => {
         <div class="w-3"></div>
       </template>
       <template v-if="wsTabVisibility.collaborators">
-        <a-tab-pane key="collaborators" class="w-full h-full">
+        <NcTabPane key="collaborators" class="w-full h-full">
           <template #tab>
             <div class="tab-title">
               <GeneralIcon icon="users" class="h-4 w-4" />
@@ -210,14 +210,14 @@ onBeforeUnmount(() => {
           </template>
 
           <WorkspaceCollaboratorsList :workspace-id="currentWorkspace.id" :is-active="tab === 'collaborators'" />
-        </a-tab-pane>
+        </NcTabPane>
 
-        <a-tab-pane v-if="wsTabVisibility.teams" key="teams" class="w-full h-full">
+        <NcTabPane v-if="wsTabVisibility.teams" key="teams" class="w-full h-full">
           <template #tab>
             <div class="tab-title">
               <GeneralIcon icon="ncBuilding" class="h-4 w-4" />
               {{ $t('general.teams') }}
-              <LazyPaymentUpgradeBadge :feature="PlanFeatureTypes.FEATURE_TEAM_MANAGEMENT" remove-click />
+              <PaymentUpgradeBadge :feature="PlanFeatureTypes.FEATURE_TEAM_MANAGEMENT" remove-click />
             </div>
           </template>
 
@@ -230,11 +230,11 @@ onBeforeUnmount(() => {
             trigger-source="ws-teams-page"
           />
           <WorkspaceTeams v-else :workspace-id="currentWorkspace.id" :is-active="tab === 'teams'" />
-        </a-tab-pane>
+        </NcTabPane>
       </template>
       <template v-if="!isMobileMode">
         <template v-if="wsTabVisibility.billing">
-          <a-tab-pane key="billing" class="w-full">
+          <NcTabPane key="billing" class="w-full">
             <template #tab>
               <div class="tab-title" data-testid="nc-workspace-settings-tab-billing">
                 <GeneralIcon icon="ncDollarSign" class="flex-none h-4 w-4" />
@@ -243,11 +243,11 @@ onBeforeUnmount(() => {
             </template>
 
             <PaymentBillingPage />
-          </a-tab-pane>
+          </NcTabPane>
         </template>
 
         <template v-if="wsTabVisibility.usage">
-          <a-tab-pane key="usage" class="w-full">
+          <NcTabPane key="usage" class="w-full">
             <template #tab>
               <div class="tab-title" data-testid="nc-workspace-settings-tab-usage">
                 <GeneralIcon icon="ncBarChart2" class="flex-none h-4 w-4" />
@@ -256,16 +256,16 @@ onBeforeUnmount(() => {
             </template>
 
             <WorkspaceUsage :workspace-id="currentWorkspace.id" />
-          </a-tab-pane>
+          </NcTabPane>
         </template>
 
         <template v-if="wsTabVisibility.audits">
-          <a-tab-pane key="audits" class="w-full">
+          <NcTabPane key="audits" class="w-full">
             <template #tab>
               <div class="tab-title" data-testid="nc-workspace-settings-tab-audits">
                 <GeneralIcon icon="audit" class="h-4 w-4" />
                 {{ $t('title.audits') }}
-                <LazyPaymentUpgradeBadge
+                <PaymentUpgradeBadge
                   :feature="PlanFeatureTypes.FEATURE_AUDIT_WORKSPACE"
                   :feature-enabled-callback="() => isWsAuditEnabled"
                   remove-click
@@ -274,16 +274,16 @@ onBeforeUnmount(() => {
             </template>
             <WorkspaceAudits v-if="isWsAuditEnabled" />
             <div v-else>&nbsp;</div>
-          </a-tab-pane>
+          </NcTabPane>
         </template>
 
         <template v-if="wsTabVisibility.sso">
-          <a-tab-pane key="sso" class="w-full">
+          <NcTabPane key="sso" class="w-full">
             <template #tab>
               <div class="tab-title" data-testid="nc-workspace-settings-tab-sso">
                 <GeneralIcon icon="sso" class="flex-none h-4 w-4" />
                 {{ $t('title.sso') }}
-                <LazyPaymentUpgradeBadge
+                <PaymentUpgradeBadge
                   :feature="PlanFeatureTypes.FEATURE_SSO"
                   :feature-enabled-callback="() => !blockWorkspaceSso"
                   remove-click
@@ -293,11 +293,11 @@ onBeforeUnmount(() => {
 
             <WorkspaceSso v-if="!blockWorkspaceSso" class="!h-[calc(100vh-92px)]" />
             <div v-else>&nbsp;</div>
-          </a-tab-pane>
+          </NcTabPane>
         </template>
       </template>
 
-      <a-tab-pane v-if="wsTabVisibility.settings" key="settings" class="w-full">
+      <NcTabPane v-if="wsTabVisibility.settings" key="settings" class="w-full">
         <template #tab>
           <div class="tab-title" data-testid="nc-workspace-settings-tab-settings">
             <GeneralIcon icon="ncSettings" class="h-4 w-4" />
@@ -306,7 +306,7 @@ onBeforeUnmount(() => {
         </template>
 
         <WorkspaceSettings :workspace-id="currentWorkspace.id" />
-      </a-tab-pane>
+      </NcTabPane>
     </NcTabs>
   </div>
 </template>

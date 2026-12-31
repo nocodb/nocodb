@@ -34,7 +34,7 @@ function onSegmentClick(selfOnly: boolean) {
     <NcTooltip placement="top" class="flex">
       <template #title>{{ $t('tooltip.teamScopeThisOnlyDesc') }}</template>
       <div
-        class="nc-team-scope-segment px-1.5 py-0.5 text-[10px] leading-tight font-medium transition-colors cursor-pointer rounded-l-[5px]"
+        class="nc-team-scope-segment px-1.5 py-0.5 text-[11px] leading-tight font-medium transition-colors cursor-pointer rounded-l-md"
         :class="isSelfOnly ? 'bg-nc-fill-primary text-white' : 'text-nc-content-gray-subtle hover:bg-nc-bg-gray-light'"
         @click="onSegmentClick(true)"
       >
@@ -44,7 +44,7 @@ function onSegmentClick(selfOnly: boolean) {
     <NcTooltip placement="top" class="flex">
       <template #title>{{ $t('tooltip.teamScopeWithSubTeamsDesc') }}</template>
       <div
-        class="nc-team-scope-segment px-1.5 py-0.5 text-[10px] leading-tight font-medium transition-colors cursor-pointer rounded-r-[5px]"
+        class="nc-team-scope-segment px-1.5 py-0.5 text-[11px] leading-tight font-medium transition-colors cursor-pointer rounded-r-md"
         :class="!isSelfOnly ? 'bg-nc-fill-primary text-white' : 'text-nc-content-gray-subtle hover:bg-nc-bg-gray-light'"
         @click="onSegmentClick(false)"
       >

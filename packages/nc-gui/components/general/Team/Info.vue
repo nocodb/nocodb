@@ -68,8 +68,8 @@ const breadcrumb = computed(() => {
         :class="{ 'text-nc-content-gray-muted': disabled, 'text-nc-content-gray-subtle2': !disabled }"
         show-on-truncate-only
       >
-        <template #title> {{ team.members_count }} {{ $t('labels.members') }} </template>
-        {{ team.members_count }} {{ $t('labels.members') }}
+        <template #title> {{ $t('objects.membersCount', { count: team.members_count ?? 0 }) }} </template>
+        {{ $t('objects.membersCount', { count: team.members_count ?? 0 }) }}
       </NcTooltip>
     </div>
   </div>

@@ -56,11 +56,12 @@ const emitEdit = (...args: any[]) => {
 </script>
 
 <template>
-  <a-dropdown
+  <NcDropdown
+    bare
     v-model:visible="isOpen"
     :trigger="['click']"
     :placement="isExpandedForm ? 'bottomLeft' : 'bottomRight'"
-    :overlay-class-name="`nc-dropdown-column-operations ${isOpen ? 'active' : ''} !border-1 rounded-lg !shadow-xl`"
+    :overlay-class-name="`nc-dropdown-column-operations ${isOpen ? 'active' : ''} !border-1 rounded-lg !shadow-overlay`"
     @click.stop="openDropdown"
   >
     <div class="flex gap-1 items-center" @dblclick.stop>
@@ -105,7 +106,7 @@ const emitEdit = (...args: any[]) => {
         @edit="emitEdit"
       />
     </template>
-  </a-dropdown>
+  </NcDropdown>
 </template>
 
 <style scoped lang="scss">
@@ -113,7 +114,7 @@ const emitEdit = (...args: any[]) => {
   @apply !w-full;
 }
 .nc-header-menu-item {
-  @apply text-dropdown flex items-center gap-2;
+  @apply flex items-center gap-2;
 }
 
 .nc-column-options {

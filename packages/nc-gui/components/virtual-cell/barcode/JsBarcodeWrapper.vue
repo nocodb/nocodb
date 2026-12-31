@@ -72,6 +72,7 @@ onMounted(generate)
     <svg
       v-show="!errorForCurrentInput"
       ref="barcodeSvgRef"
+      class="nc-barcode-svg"
       :class="{
         'w-full': !isGallery,
         'w-auto': isGallery,
@@ -92,14 +93,14 @@ onMounted(generate)
       </NcTooltip>
     </div>
 
-    <div v-if="showDownload" class="flex justify-end gap-2 py-2 px-3">
+    <div v-if="showDownload" class="flex justify-end gap-2 px-4 pt-3 pb-4">
       <NcTooltip>
         <template #title>
           {{ $t('labels.clickToCopy') }}
         </template>
         <NcButton size="small" type="secondary" @click="performCopy(copyAsPng)">
           <template #icon>
-            <div class="flex children:flex-none relative h-4 w-4">
+            <div class="flex *:flex-none relative h-4 w-4">
               <Transition name="icon-fade" :duration="200">
                 <GeneralIcon v-if="isCopied" icon="check" class="h-4 w-4 opacity-80" />
                 <GeneralIcon v-else icon="copy" class="h-4 w-4 opacity-80" />

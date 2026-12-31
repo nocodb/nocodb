@@ -1,6 +1,10 @@
 <script lang="ts" setup>
 import type { OAuthAuthorization } from '#imports'
 
+const props = defineProps<Props>()
+
+const emits = defineEmits<Emits>()
+
 const { t } = useI18n()
 
 interface Props {
@@ -12,10 +16,6 @@ interface Emits {
   (event: 'update:modelValue', data: boolean): void
   (event: 'revoked'): void
 }
-
-const props = defineProps<Props>()
-
-const emits = defineEmits<Emits>()
 
 const { authorization } = props
 
@@ -55,9 +55,9 @@ async function onRevoke() {
         <span class="font-semibold">{{ authorization.client_name }} </span>.
       </div>
 
-      <div class="flex flex-row items-center mt-2 py-2 px-3 bg-nc-bg-gray-extralight rounded-lg text-gray-700">
+      <div class="flex flex-row items-center mt-2 py-2.25 px-2.5 bg-nc-bg-gray-extralight rounded-lg text-nc-content-gray-subtle">
         <div
-          class="capitalize text-ellipsis overflow-hidden font-bold select-none w-full pl-3"
+          class="text-ellipsis overflow-hidden select-none w-full"
           :style="{ wordBreak: 'keep-all', whiteSpace: 'nowrap', display: 'inline' }"
         >
           <span>

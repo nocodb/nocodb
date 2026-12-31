@@ -58,6 +58,7 @@ function confirmDisable() {
     title: t('title.disablePublicLink'),
     content: t('msg.info.abuseReport.disableConfirm'),
     okText: t('labels.abuseReport.disableLink'),
+    okProps: { type: 'danger' },
     showCancelBtn: true,
     okCallback: async () => {
       await run('disable', () => disableResource(props.reportId), t('msg.success.publicLinkDisabled'))
@@ -71,6 +72,7 @@ function confirmBlock(candidate: AbuseReportBlockCandidate) {
     title: t('title.blockUser'),
     content: t('msg.info.abuseReport.blockConfirm', { email: candidate.email }),
     okText: t('activity.blockUser'),
+    okProps: { type: 'danger' },
     showCancelBtn: true,
     okCallback: async () => {
       const reason = `Abuse report ${props.reportId}`
@@ -97,7 +99,7 @@ onMounted(load)
     <div class="flex flex-col gap-5 max-h-[80vh] overflow-y-auto nc-scrollbar-thin" data-testid="nc-admin-abuse-report-detail">
       <div class="flex items-start justify-between gap-3">
         <div class="flex flex-col gap-1 min-w-0">
-          <div class="text-base font-bold text-nc-content-gray-emphasis truncate">
+          <div class="text-subHeading2 text-nc-content-gray-emphasis truncate">
             {{ report?.resource_title || $t('labels.abuseReport.reportedItem') }}
           </div>
           <div v-if="report" class="flex items-center gap-2 text-xs text-nc-content-gray-muted">

@@ -172,7 +172,7 @@ const onOperatorChange = (rule: ProgressColorRule, conditionId: string, op: Prog
           <span class="flex-1 truncate text-left" :class="isLocked ? 'text-nc-content-gray-muted' : 'text-nc-content-gray'">
             {{ triggerLabel }}
           </span>
-          <GeneralIcon icon="arrowDown" class="w-4 h-4 text-nc-content-gray-subtle flex-none" />
+          <GeneralIcon icon="arrowDown" class="nc-select-arrow" />
         </button>
 
         <template #overlay>
@@ -267,8 +267,8 @@ const onOperatorChange = (rule: ProgressColorRule, conditionId: string, op: Prog
                             data-testid="nc-percent-color-logical-op"
                             @change="(v: 'and' | 'or') => patchRule(rule.id, { logical_op: v })"
                           >
-                            <a-select-option value="and">{{ $t('general.and').toLowerCase() }}</a-select-option>
-                            <a-select-option value="or">{{ $t('general.or').toLowerCase() }}</a-select-option>
+                            <NcSelectOption value="and">{{ $t('general.and').toLowerCase() }}</NcSelectOption>
+                            <NcSelectOption value="or">{{ $t('general.or').toLowerCase() }}</NcSelectOption>
                           </NcSelect>
                         </NcTooltip>
                       </div>
@@ -280,9 +280,9 @@ const onOperatorChange = (rule: ProgressColorRule, conditionId: string, op: Prog
                         data-testid="nc-percent-color-op"
                         @change="(op: ProgressColorOperator) => onOperatorChange(rule, condition.id, op)"
                       >
-                        <a-select-option v-for="op of operatorOptions" :key="op.value" :value="op.value">
+                        <NcSelectOption v-for="op of operatorOptions" :key="op.value" :value="op.value">
                           {{ op.label }}
-                        </a-select-option>
+                        </NcSelectOption>
                       </NcSelect>
 
                       <label class="nc-percent-color-value">
@@ -401,7 +401,7 @@ const onOperatorChange = (rule: ProgressColorRule, conditionId: string, op: Prog
 
 <style lang="scss" scoped>
 .nc-percent-color-trigger {
-  @apply w-full h-8 px-3 flex items-center gap-2 rounded-lg border-1 border-nc-border-gray-medium bg-nc-bg-default text-sm transition-colors;
+  @apply w-full h-8 pl-[11px] pr-[9px] rtl:pl-[9px] rtl:pr-[11px] flex items-center gap-2 rounded-lg border-1 border-nc-border-gray-medium bg-nc-bg-default text-sm transition-colors;
 
   &:not(.is-disabled):hover {
     @apply border-nc-border-brand;
@@ -413,10 +413,10 @@ const onOperatorChange = (rule: ProgressColorRule, conditionId: string, op: Prog
 }
 
 .nc-percent-color-value {
-  @apply h-8 flex-1 min-w-0 px-3 flex items-center gap-1 rounded-lg border-1 border-nc-border-gray-medium bg-nc-bg-default shadow-default text-sm cursor-text transition-shadow;
+  @apply h-8 flex-1 min-w-0 px-3 flex items-center gap-1 rounded-lg border-1 border-nc-border-gray-medium bg-nc-bg-default shadow-input text-sm cursor-text transition-shadow;
 
   &:hover {
-    @apply shadow-hover;
+    @apply shadow-input-hover;
   }
 
   &:focus-within {

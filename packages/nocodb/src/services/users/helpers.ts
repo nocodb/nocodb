@@ -48,6 +48,22 @@ export function setTokenCookie(res: Response, token, req?: any): void {
   res.cookie('refresh_token', token, cookieOptions);
 }
 
+export const DEVICE_COOKIE = 'nc_device';
+
+/** Marks the browser so a later sign-in from it isn't reported as a new device. */
+export function setDeviceCookie(res: Response, id: string, req?: any): void {
+  res.cookie(DEVICE_COOKIE, id, {
+    httpOnly: true,
+    sameSite: 'lax',
+    secure: req?.ncSiteUrl
+      ? req.ncSiteUrl.startsWith('https')
+      : !!ncSiteUrl?.startsWith('https'),
+    // Browsers cap cookie lifetime at 400 days.
+    maxAge: 400 * 24 * 60 * 60 * 1000,
+    domain: process.env.NC_BASE_HOST_NAME || undefined,
+  });
+}
+
 export function setAuthCookie(res: Response, token: string): void {
   res.cookie('nc_token', token, {
     httpOnly: true,

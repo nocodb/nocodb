@@ -227,7 +227,7 @@ const usernameInitials = computed(() => {
       class="font-semibold"
       :class="{
         '!text-[8px]': size === 'small',
-        '!text-md': size === 'base',
+        '!text-xs': size === 'base',
         '!text-3xl': size === 'large',
         '!text-4xl': size === 'xlarge',
         'text-white': isColorDark(getColor(backgroundColor)),
@@ -250,7 +250,7 @@ const usernameInitials = computed(() => {
   color: var(--nc-user-avatar-anonymous);
 }
 
-:global(.dark) .nc-user-avatar-anonymous {
+.dark .nc-user-avatar-anonymous {
   background-color: color-mix(in srgb, var(--nc-user-avatar-anonymous) 24%, var(--nc-bg-default));
   color: color-mix(in srgb, var(--nc-user-avatar-anonymous) 50%, white);
 }

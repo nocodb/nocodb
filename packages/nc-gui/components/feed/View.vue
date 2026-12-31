@@ -29,7 +29,7 @@ const tabs: Array<{
   {
     key: 'cloud',
     icon: 'ncCloud',
-    title: 'Cloud Changelog',
+    title: 'Cloud changelog',
     container: FeedChangelog,
   },
   {
@@ -83,7 +83,7 @@ onBeforeUnmount(() => {
 
   <div class="flex flex-col h-full">
     <NcTabs v-model:active-key="activeTab" :centered="!isMobileMode">
-      <a-tab-pane v-for="tab in tabs" :key="tab.key" class="bg-nc-bg-gray-extralight !h-full">
+      <NcTabPane v-for="tab in tabs" :key="tab.key" class="bg-nc-bg-gray-extralight !h-full">
         <template #tab>
           <div class="flex gap-2 items-center">
             <GeneralIcon
@@ -110,11 +110,11 @@ onBeforeUnmount(() => {
               'changelog-left': tab.key === 'github',
               'changelog-twitter': tab.key === 'twitter',
             }"
-            class="absolute social-card"
+            class="absolute social-card max-[1160px]:hidden"
           />
           <component :is="tab.container" :type="tab.key" />
         </div>
-      </a-tab-pane>
+      </NcTabPane>
     </NcTabs>
   </div>
 </template>

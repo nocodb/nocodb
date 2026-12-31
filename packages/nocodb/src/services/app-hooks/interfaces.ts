@@ -12,6 +12,7 @@ import type {
   PluginType,
   ProjectRoles,
   ProjectUserReqType,
+  SignupSource,
   SortType,
   SourceType,
   TableType,
@@ -21,6 +22,7 @@ import type {
 } from 'nocodb-sdk';
 import type { NcContext, NcRequest } from '~/interface/config';
 import type { CustomUrl } from '~/models';
+import type { UserSignupInfo } from '~/models/User';
 
 export type Optional<T, K extends keyof T> = Pick<Partial<T>, K> & Omit<T, K>;
 
@@ -149,6 +151,9 @@ export interface WelcomeEvent extends Optional<NcBaseEvent, 'context'> {
 
 export interface UserSignupEvent extends Optional<NcBaseEvent, 'context'> {
   user: UserType;
+  /** Cloud only */
+  signup?: UserSignupInfo;
+  signup_source?: SignupSource;
 }
 
 export interface UserInviteEvent extends Optional<NcBaseEvent, 'context'> {

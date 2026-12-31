@@ -167,7 +167,7 @@ const onClick = (e: Event) => {
 
 <template>
   <div
-    class="flex items-center w-full text-xs text-nc-content-gray-muted font-weight-medium group"
+    class="flex items-center w-full text-xs text-nc-content-gray-muted font-medium group"
     :class="{
       'h-full': column,
       'flex-col !items-start justify-center pt-0.5': isExpandedForm && !isMobileMenuHidden && !isExpandedBulkUpdateForm,
@@ -229,7 +229,7 @@ const onClick = (e: Event) => {
           'cursor-default': isForm || (!isUIAllowed('fieldEdit') && !fieldEditReason) || hideMenu,
           'truncate': !isForm,
         }"
-        class="name pl-1 max-w-full rtl:(pr-1 pl-0)"
+        class="name pl-1 max-w-full rtl:pr-1 rtl:pl-0"
         placement="bottom"
         show-on-truncate-only
         :disabled="isExpandedForm && !isExpandedBulkUpdateForm ? editColumnDropdown || isDropDownOpen : false"
@@ -255,7 +255,7 @@ const onClick = (e: Event) => {
         :permission="PermissionKey.RECORD_FIELD_EDIT"
         :show-pointer-event-none="false"
         hide-on-click
-        class="!ml-1 flex children:flex"
+        class="!ml-1 flex *:flex"
       >
         <GeneralIcon icon="ncLock" class="nc-column-lock-icon flex-none w-3.5 h-3.5 opacity-90" />
       </PermissionsTooltip>
@@ -265,7 +265,7 @@ const onClick = (e: Event) => {
           isExpandedForm && !isExpandedBulkUpdateForm && !isMobileMenuHidden && (isUIAllowed('fieldEdit') || !!fieldEditReason)
         "
         icon="arrowDown"
-        class="nc-column-context-menu flex-none cursor-pointer ml-1 group-hover:visible w-4 h-4"
+        class="nc-column-context-menu flex-none cursor-pointer ms-1 group-hover:visible w-4 h-4"
         :class="{
           visible: editColumnDropdown || isDropDownOpen,
           invisible: !(editColumnDropdown || isDropDownOpen),
@@ -313,12 +313,13 @@ const onClick = (e: Event) => {
       />
     </template>
 
-    <a-dropdown
+    <NcDropdown
       v-model:visible="editColumnDropdown"
+      bare
       class="h-full"
       :trigger="['click']"
       :placement="isExpandedForm && !isExpandedBulkUpdateForm ? 'bottomLeft' : 'bottomRight'"
-      :overlay-class-name="`nc-dropdown-edit-column ${editColumnDropdown ? 'active rounded-2xl' : ''}`"
+      :overlay-class-name="`nc-dropdown-edit-column ${editColumnDropdown ? 'active rounded-xl' : ''}`"
       @visible-change="onVisibleChange"
     >
       <div v-if="isExpandedForm && !isExpandedBulkUpdateForm" class="!h-[1px]" @dblclick.stop>&nbsp;</div>
@@ -340,14 +341,6 @@ const onClick = (e: Event) => {
           />
         </div>
       </template>
-    </a-dropdown>
+    </NcDropdown>
   </div>
 </template>
-
-<style scoped>
-.name {
-  max-width: calc(100% - 10px);
-  word-break: break-word;
-  white-space: pre-line;
-}
-</style>

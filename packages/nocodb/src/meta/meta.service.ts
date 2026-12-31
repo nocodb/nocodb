@@ -37,6 +37,9 @@ const nanoidWorkspace = customAlphabet(
   7,
 );
 
+// Built on first use: thousands of computed keys per bulk insert are slow.
+let idPrefixes: { [key: string]: string };
+
 @Injectable()
 export class MetaService {
   protected _knex: knex.Knex;
@@ -159,7 +162,7 @@ export class MetaService {
       return uuidv7();
     }
 
-    const prefixMap: { [key: string]: string } = {
+    idPrefixes ??= {
       [MetaTable.PROJECT]: 'p',
       [MetaTable.SOURCES]: 'b',
       [MetaTable.MODELS]: 'm',
@@ -200,6 +203,9 @@ export class MetaService {
       [MetaTable.AUTOMATION_EMAIL_SENDS]: 'aes',
       [MetaTable.IDEMPOTENCY_KEYS]: 'idk',
       [MetaTable.PUSH_DEVICES]: 'pshd',
+      [MetaTable.USER_RECENT_VIEWS]: 'urv',
+      [MetaTable.NOTION_IMPORTS]: 'nimp',
+      [MetaTable.NOTION_IMPORT_DATA]: 'nimd',
       [MetaTable.EXTENSIONS]: 'ext',
       [MetaTable.BASE_VARIABLES]: 'bv',
       [MetaTable.BASE_VARIABLE_ENV_VALUES]: 'bvv',
@@ -212,6 +218,9 @@ export class MetaService {
       [MetaTable.ENVIRONMENTS]: 'env',
       [MetaTable.INTEGRATION_ENV_CONFIGS]: 'iec',
       [MetaTable.INTEGRATION_USER_CONFIGS]: 'iuc',
+      [MetaTable.MCP_CONNECTORS]: 'mcpc',
+      [MetaTable.MCP_CONNECTIONS]: 'mcpn',
+      [MetaTable.MCP_CONNECTOR_POLICIES]: 'mcpp',
       [MetaTable.VAULTS]: 'vlt',
       [MetaTable.VAULT_PERMISSIONS]: 'vpm',
       [MetaTable.FILE_REFERENCES]: 'at',
@@ -307,7 +316,7 @@ export class MetaService {
       [MetaTable.APP_AGENT_MESSAGES]: 'agm',
     };
 
-    const prefix = prefixMap[target] || 'nc';
+    const prefix = idPrefixes[target] || 'nc';
 
     // using nanoid to avoid collision with existing ids when duplicating
     return `${prefix}${

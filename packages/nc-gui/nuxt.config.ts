@@ -1,12 +1,28 @@
 import { dirname, resolve } from 'node:path'
+import tailwindcss from '@tailwindcss/vite'
 import VueI18nPlugin from '@intlify/unplugin-vue-i18n/vite'
 import Icons from 'unplugin-icons/vite'
 import IconsResolver from 'unplugin-icons/resolver'
 import Components from 'unplugin-vue-components/vite'
-import { AntDesignVueResolver } from 'unplugin-vue-components/resolvers'
 import { FileSystemIconLoader } from 'unplugin-icons/loaders'
 
 import PurgeIcons from 'vite-plugin-purge-icons'
+import { ncAmpersandGuard } from './assets/nc-ampersand-guard'
+import { ncTailwindApply } from './assets/nc-tailwind-apply'
+
+/** nc-ui's components take these from nc-gui, so the app has one copy of each. */
+const NC_UI_DEPS = [
+  'vue',
+  'vue-i18n',
+  '@vueuse/core',
+  '@vueuse/motion',
+  '@floating-ui/vue',
+  'async-validator',
+  'dayjs',
+  'lodash-es',
+  'nocodb-sdk',
+]
+
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
   future: {
@@ -21,11 +37,8 @@ export default defineNuxtConfig({
    * enabled. The SDK is instead installed on demand from `useProvideChatwoot`, so an instance running
    * with `NC_DISABLE_SUPPORT_CHAT=true` never reaches out to chatwoot.
    */
-  modules: ['@vueuse/nuxt', '@unocss/nuxt', '@nuxt/image', '@pinia/nuxt'],
+  modules: ['@vueuse/nuxt', '@nuxt/image', '@pinia/nuxt'],
   ssr: false,
-
-  // 'uno.css' is imported from the `css` array instead, so it keeps WindiCSS's position.
-  unocss: { autoImport: false },
 
   // Nuxt 4 defaults srcDir to `app/`; this project keeps the flat v3 layout.
   srcDir: '.',
@@ -36,6 +49,17 @@ export default defineNuxtConfig({
     },
   },
   spaLoadingTemplate: false,
+
+  alias: {
+    'nc-ui': resolve(__dirname, '../nc-ui/src/nc'),
+  },
+
+  // Absolute paths: in the EE build `~/components` is ee/components
+  components: [
+    { path: resolve(__dirname, '../nc-ui/src/nc'), prefix: 'Nc', extensions: ['vue'], ignore: ['lib/**'] },
+    { path: resolve(__dirname, '../nc-ui/src/general'), prefix: 'General', extensions: ['vue'] },
+    { path: resolve(__dirname, 'components') },
+  ],
 
   app: {
     // out-in page transitions permanently blank the outlet on Nuxt 4: a re-keyed page <Suspense>
@@ -54,6 +78,8 @@ export default defineNuxtConfig({
     cdnURL: process.env.NODE_ENV === 'production' ? process.env.NC_CDN_URL || '/' : undefined,
     head: {
       htmlAttrs: { lang: 'en' },
+      // The first mention sets the layer order, whichever stylesheet loads first
+      style: [{ innerHTML: '@layer nc-base, nc-components;', tagPriority: 'critical' }],
       link: [
         {
           rel: 'icon',
@@ -65,19 +91,6 @@ export default defineNuxtConfig({
           href: '/apple-touch-icon-180x180.png',
           sizes: '180x180',
         },
-
-        ...(process.env.NC_CDN_URL
-          ? [
-              {
-                rel: 'preload',
-                as: 'font',
-                href: new URL('/shared/style/material.woff2', process.env.NC_CDN_URL).href,
-                type: 'font/woff2',
-                crossorigin: 'anonymous',
-              } as any,
-              { rel: 'stylesheet', href: new URL('/shared/style/fonts-new.css', process.env.NC_CDN_URL).href },
-            ]
-          : []),
       ],
       meta: [
         { charset: 'utf-8' },
@@ -129,12 +142,11 @@ export default defineNuxtConfig({
   },
 
   css: [
-    ...(process.env.NC_CDN_URL ? [] : ['~/assets/style/fonts-new.css']),
-    // Where 'virtual:windi.css' sat. @unocss/nuxt's own injection is a plugin, which lands after
-    // every entry below — that would put the base reset on top of the app's global stylesheets
-    // and flip every utility-vs-global tie. Paired with `unocss.autoImport: false`.
+    '~/assets/style/fonts-new.css',
     '~/assets/css/theme-overrides-base.scss',
-    'uno.css',
+    // Utilities sit before the app's own styles, so those win ties.
+    resolve(__dirname, '../nc-ui/src/nc/styles/base.css'),
+    resolve(__dirname, './assets/css/tailwind.css'),
     '~/assets/css/global.css',
     '~/assets/style.scss',
     '~/assets/css/theme-overrides.scss',
@@ -170,6 +182,14 @@ export default defineNuxtConfig({
   devtools: { enabled: false },
 
   vite: {
+    css: {
+      preprocessorOptions: {
+        scss: {
+          // A declaration may follow an expanded `@apply`.
+          silenceDeprecations: ['legacy-js-api', 'mixed-decls'],
+        },
+      },
+    },
     worker: {
       format: 'es',
     },
@@ -189,6 +209,10 @@ export default defineNuxtConfig({
       },
     },
     plugins: [
+      tailwindcss(),
+      // Reads the untouched source, so it goes ahead of the expansion.
+      ncAmpersandGuard(),
+      ncTailwindApply(),
       // ee/nuxt.config.ts re-declares these four, and Nuxt's `extends` concatenates
       // arrays — registering them here too made every SFC run through
       // unplugin-vue-components twice. EE owns its copies.
@@ -214,10 +238,6 @@ export default defineNuxtConfig({
             }),
             Components({
               resolvers: [
-                AntDesignVueResolver({
-                  importStyle: false,
-                  resolveIcons: false,
-                }),
                 IconsResolver({
                   prefix: false,
                   enabledCollections: [
@@ -298,6 +318,7 @@ export default defineNuxtConfig({
         'prosemirror-history',
         'prosemirror-gapcursor',
         'prosemirror-dropcursor',
+        ...NC_UI_DEPS,
       ],
     },
     optimizeDeps: {
@@ -402,15 +423,10 @@ export default defineNuxtConfig({
         '@tiptap/extension-task-item',
         // Vite finds these on first use otherwise, and a mid-session re-optimize
         // reloads the page.
-        '@ant-design/icons-vue',
         '@iconify/vue',
         '@sentry/vue',
         '@tiptap/extension-paragraph',
-        '@unocss/preset-mini/colors',
         '@vueuse/integrations/useJwt',
-        'ant-design-vue',
-        'ant-design-vue/es',
-        'ant-design-vue/es/index.js',
         'axios',
         'dayjs',
         'dayjs/plugin/advancedFormat',
@@ -454,10 +470,6 @@ export default defineNuxtConfig({
     dirs: ['./context', './utils/**', './lib', './composables/**', './store/**', './helpers'],
     imports: [
       { name: 'useI18n', from: 'vue-i18n' },
-      { name: 'message', from: 'ant-design-vue/es/index.js' },
-      { name: 'Modal', from: 'ant-design-vue/es/index.js' },
-      { name: 'Empty', from: 'ant-design-vue/es/index.js' },
-      { name: 'Form', from: 'ant-design-vue/es/index.js' },
       { name: 'useJwt', from: '@vueuse/integrations/useJwt' },
       { name: 'storeToRefs', from: 'pinia' },
     ],

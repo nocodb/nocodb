@@ -1,5 +1,4 @@
 <script lang="ts" setup>
-import type { Select as AntSelect } from 'ant-design-vue'
 import { getFilterSelectDropdownWidth } from '../SingleSelect/utils'
 import { type LocalSelectOptionType, type SelectInputOptionType, getOptions, getSelectedTitles } from './utils'
 import MdiCloseCircle from '~icons/mdi/close-circle'
@@ -46,7 +45,7 @@ const rowHeight = inject(RowHeightInj, ref(undefined))
 
 const isSurveyForm = inject(IsSurveyFormInj, ref(false))
 
-const aselect = ref<typeof AntSelect>()
+const aselect = ref<any>()
 
 const cellAriaLabel = useCellAriaLabel()
 
@@ -186,7 +185,7 @@ watch(isOpen, (n, _o) => {
     if (!n) {
       aselect.value?.$el?.querySelector('input')?.blur()
     } else {
-      aselect.value?.$el?.querySelector('input')?.focus()
+      aselect.value?.$el?.querySelector('input')?.focus({ preventScroll: true })
     }
   }
 })
@@ -236,11 +235,18 @@ useSelectedCellKeydownListener(
   },
 )
 
+// The press that closed the list, so the select's own handler still stops it
+let escapeThatClosed: KeyboardEvent | undefined
+
 // close dropdown list on escape
 useSelectedCellKeydownListener(
   isOpen,
   (e) => {
-    if (e.key === 'Escape') isOpen.value = false
+    if (e.key !== 'Escape') return
+    isOpen.value = false
+    escapeThatClosed = e
+    // The menu or dialog around it takes the next press
+    if (isForm.value) e.stopPropagation()
   },
   {
     isGridCell: false,
@@ -312,8 +318,8 @@ async function addIfMissingAndSave() {
   }
 }
 
-const search = () => {
-  searchVal.value = aselect.value?.$el?.querySelector('.ant-select-selection-search-input')?.value
+const search = (text: string) => {
+  searchVal.value = text
 }
 
 const onTagClick = (e: Event, onClose: Function) => {
@@ -354,7 +360,8 @@ const onKeyDown = (e: KeyboardEvent) => {
   if (e.key === 'Tab') {
     isOpen.value = false
     return
-  } else if (e.key === 'Escape' && isForm.value) {
+  } else if (e.key === 'Escape') {
+    if ((isOpen.value || escapeThatClosed === e) && !isForm.value) e.stopPropagation()
     isOpen.value = false
     return
   }
@@ -422,7 +429,7 @@ onMounted(() => {
       />
     </div>
 
-    <a-select
+    <NcSelectBase
       v-else
       ref="aselect"
       v-model:value="vModel"
@@ -435,7 +442,8 @@ onMounted(() => {
       :open="isOpen && editAllowed"
       :disabled="readOnly || !editAllowed"
       :class="{ 'caret-transparent': !hasEditRoles }"
-      :dropdown-class-name="`nc-dropdown-multi-select-cell ${location === 'filter' ? '' : '!min-w-156px'} ${
+      :item-size="location === 'filter' ? 'medium' : 'relaxed'"
+      :dropdown-class-name="`nc-dropdown-multi-select-cell ${location === 'filter' ? '' : '!min-w-[156px]'} ${
         isOpen ? 'active' : ''
       }`"
       :dropdown-match-select-width="dropdownMatchSelectWidth"
@@ -446,18 +454,18 @@ onMounted(() => {
       @blur="isOpen = false"
     >
       <template #suffixIcon>
-        <GeneralIcon icon="arrowDown" class="text-gray-700 nc-select-expand-btn" />
+        <GeneralIcon icon="arrowDown" class="text-nc-content-gray-subtle nc-select-expand-btn" />
       </template>
-      <a-select-option
+      <NcSelectOption
         v-for="op of dropdownOptions"
         :key="op.id || op.title"
         :value="op.title"
         class="gap-2"
         :data-testid="`select-option-${column.title}-${location === 'filter' ? 'filter' : rowIndex}`"
-        :class="`nc-select-option-${column.title}-${op.title}`"
+        :class="`nc-select-option-${toSafeClassName(column.title)}-${toSafeClassName(op.title)}`"
         @click.stop
       >
-        <a-tag class="rounded-tag max-w-full" :color="op.bgColor">
+        <NcTag class="rounded-tag max-w-full" :color="op.bgColor">
           <span
             :style="{
               color: op.textColor,
@@ -480,24 +488,24 @@ onMounted(() => {
               </span>
             </NcTooltip>
           </span>
-        </a-tag>
-      </a-select-option>
+        </NcTag>
+      </NcSelectOption>
 
-      <a-select-option
+      <NcSelectOption
         v-if="!isMetaReadOnly && searchVal && isOptionMissing && isNewOptionCreateEnabled"
         :key="searchVal"
         :value="searchVal"
       >
         <div class="flex gap-2 text-nc-content-gray-muted dark:text-nc-content-gray-subtle2 items-center h-full">
-          <component :is="iconMap.plusThick" class="min-w-4" />
+          <component :is="iconMap.plusThick" />
           <div class="text-xs whitespace-normal">
             {{ $t('msg.selectOption.createNewOptionNamed') }} <strong>{{ searchVal }}</strong>
           </div>
         </div>
-      </a-select-option>
+      </NcSelectOption>
 
       <template #tagRender="{ value: val, onClose }">
-        <a-tag
+        <NcTag
           v-if="options.find((el) => el.title === val)"
           class="rounded-tag nc-selected-option"
           :class="{
@@ -520,9 +528,9 @@ onMounted(() => {
           >
             {{ val }}
           </span>
-        </a-tag>
+        </NcTag>
       </template>
-    </a-select>
+    </NcSelectBase>
   </div>
 </template>
 
@@ -541,8 +549,8 @@ onMounted(() => {
   transition: color 0.3s ease, opacity 0.15s ease;
   width: 12px;
   z-index: 1;
-  margin-right: -6px;
-  margin-left: 3px;
+  margin-inline-end: -6px;
+  margin-inline-start: 3px;
 }
 
 .ms-close-icon:before {
@@ -560,16 +568,16 @@ onMounted(() => {
 }
 
 .rounded-tag {
-  @apply py-[0.5px] px-2 rounded-[12px];
+  @apply py-[0.5px] px-2 rounded-xl;
 }
 
 :deep(.ant-tag) {
   /* keep in sync with .rounded-tag above */
-  @apply py-[0.5px] px-2 rounded-[12px] my-[1px];
+  @apply py-[0.5px] px-2 rounded-xl my-[1px];
 }
 
 :deep(.ant-select-selection-overflow-item) {
-  @apply "flex overflow-hidden";
+  @apply flex overflow-hidden;
 }
 
 :deep(.ant-select-selection-overflow) {
@@ -579,12 +587,12 @@ onMounted(() => {
 .nc-multi-select:not(.read-only) {
   :deep(.ant-select-selector),
   :deep(.ant-select-selector input) {
-    @apply "!cursor-pointer";
+    @apply !cursor-pointer;
   }
 }
 
 :deep(.ant-select-selector) {
-  @apply !pl-0 flex-nowrap;
+  @apply !ps-0 flex-nowrap;
 }
 
 :deep(.ant-select-selection-search-input) {
@@ -629,8 +637,7 @@ onMounted(() => {
 </style>
 
 <style lang="scss">
-.ant-select-item-option-content,
-.ant-select-item-option-state {
+.nc-dropdown-multi-select-cell .ant-select-item-option-content {
   @apply !flex !items-center;
 }
 </style>

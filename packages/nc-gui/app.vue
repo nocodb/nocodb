@@ -31,13 +31,7 @@ const { isExperimentalFeatureModalOpen, initializeFeatures } = useBetaFeatureTog
 
 initializeFeatures()
 
-useAntDvTheme()
-
 useBrandingApply()
-
-const { isRtl } = useRtl()
-
-const antDirection = computed(() => (isRtl.value ? 'rtl' : 'ltr'))
 
 const { commandPalette } = useCommandPalette()
 
@@ -154,6 +148,8 @@ const debounce = (callback: (...args: any[]) => void, delay: number) => {
 }
 
 const _ = (window as any).ResizeObserver
+// Popups place themselves before the next paint, so they can't wait for the debounce
+;(window as any).__ncNativeResizeObserver = _
 ;(window as any).ResizeObserver = class ResizeObserver extends _ {
   constructor(callback: (...args: any[]) => void) {
     callback = debounce(callback, 20)
@@ -163,13 +159,11 @@ const _ = (window as any).ResizeObserver
 </script>
 
 <template>
-  <a-config-provider :direction="antDirection">
-    <NuxtLayout :name="disableBaseLayout ? false : 'base'">
-      <ErrorBoundary>
-        <NuxtPage :key="key" :transition="false" />
-      </ErrorBoundary>
-    </NuxtLayout>
-  </a-config-provider>
+  <NuxtLayout :name="disableBaseLayout ? false : 'base'">
+    <ErrorBoundary>
+      <NuxtPage :key="key" :transition="false" />
+    </ErrorBoundary>
+  </NuxtLayout>
 
   <ErrorBoundary>
     <div>

@@ -223,7 +223,7 @@ function checkboxLabel(value: any) {
 <template>
   <div v-for="columnKey of columnKeys" :key="columnKey" class="nc-audit-change" :class="{ 'nc-audit-initial': isInitial }">
     <div
-      class="w-full flex items-center gap-1 !text-nc-content-gray-subtle2 uppercase !text-[10px] tracking-wide font-weight-500 nc-audit-mini-item-header"
+      class="w-full flex items-center gap-1 !text-nc-content-gray-subtle2 uppercase !text-[11px] tracking-wide font-normal nc-audit-mini-item-header"
     >
       <NcTooltip
         class="truncate"
@@ -347,7 +347,7 @@ function checkboxLabel(value: any) {
           v-if="changes[columnKey].canExpand"
           v-e="['c:audit:full-text:toggle']"
           type="button"
-          class="nc-audit-long-text-toggle mt-1 text-xs font-weight-600 text-nc-content-brand hover:text-nc-content-brand-disabled"
+          class="nc-audit-long-text-toggle mt-1 text-xs font-medium text-nc-content-brand hover:text-nc-content-brand-disabled"
           @click="toggleExpanded(columnKey)"
         >
           {{ expanded[columnKey] ? $t('general.showLess') : $t('labels.audit.showFullText') }}
@@ -468,7 +468,7 @@ function checkboxLabel(value: any) {
   @apply bg-nc-bg-red-light text-nc-content-red-dark rounded-sm line-through;
 }
 .nc-audit-kind-h {
-  @apply font-weight-700;
+  @apply font-bold;
 }
 .nc-audit-kind-quote {
   @apply italic pl-2 border-l-2 border-nc-border-gray-medium;
@@ -495,7 +495,7 @@ function checkboxLabel(value: any) {
   .nc-date-picker,
   .nc-date-picker div,
   .duration-cell-wrapper {
-    @apply !text-inherit !font-weight-400;
+    @apply !text-inherit !font-normal;
   }
 }
 .nc-audit-mini-item-cell :deep(.nc-cell-datetime .nc-date-picker .px-1:first-child) {
@@ -527,7 +527,7 @@ function checkboxLabel(value: any) {
   }
 }
 .nc-audit-mini-item-cell :deep(.nc-cell-rating .ant-rate) {
-  @apply !p-0 transform -translate-y-[1px];
+  @apply !p-0 !transform !-translate-y-[1px];
 }
 .nc-audit-mini-item-cell :deep(.nc-cell-percent) {
   & > div > div {
@@ -543,7 +543,7 @@ function checkboxLabel(value: any) {
 }
 .nc-audit-mini-item-cell :deep(.nc-cell-datetime) {
   .nc-date-picker {
-    @apply !inline !text-inherit text-small1;
+    @apply !inline !text-inherit !text-small1;
 
     & > div {
       @apply !inline;
@@ -581,7 +581,7 @@ function checkboxLabel(value: any) {
     & > .ant-tag {
       @apply !m-0 !text-inherit !border-1 !border-nc-border-gray-dark !pr-1 !pl-0.5 !bg-nc-bg-gray-light !rounded-[17px];
       & > span > div + div {
-        @apply flex items-center !text-small1 font-weight-500 !leading-[16px];
+        @apply flex items-center !text-small1 font-normal !leading-[16px];
       }
       & > span {
         @apply gap-1;
@@ -596,7 +596,7 @@ function checkboxLabel(value: any) {
 }
 .nc-audit-mini-item-cell :deep(.nc-cell-user:has(.ant-tag + .ant-tag)) {
   .ant-tag {
-    @apply !border-1 !border-nc-border-gray-dark !py-0.5 !px-1 !bg-nc-bg-gray-light !rounded-[6px];
+    @apply !border-1 !border-nc-border-gray-dark !py-0.5 !px-1 !bg-nc-bg-gray-light !rounded-md;
   }
 }
 </style>
@@ -607,16 +607,14 @@ function checkboxLabel(value: any) {
     height: 12px;
   }
 }
-.nc-audit-mini-item-cell:has(.nc-cell-user .ant-tag + .ant-tag) {
-  .nc-cell-field > div {
-    @apply gap-1;
-  }
+.nc-audit-mini-item-cell .nc-cell-user .nc-cell-field > div {
+  @apply gap-1;
 }
 .nc-audit-mini-item-cell.nc-audit-removal:has(.nc-cell-user) {
   text-decoration: none;
-  .ant-tag div + div {
-    text-decoration: line-through;
-  }
+}
+.nc-audit-mini-item-cell.nc-audit-removal .nc-cell-user .ant-tag div + div {
+  text-decoration: line-through;
 }
 .nc-audit-mini-item-cell.nc-audit-mini-item-cell.nc-audit-mini-item-cell.nc-audit-mini-item-cell
   .nc-cell

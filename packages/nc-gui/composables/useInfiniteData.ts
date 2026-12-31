@@ -30,16 +30,24 @@ import type { InterfacePageDataApi } from '../lib/interfaceData'
 import { isInterfaceSyntheticViewId } from '../lib/interfaceData'
 import {
   classifyUnloadedRowUpdate,
+  createPeerRefreshLimiter,
   dataEventSubscriptionKey,
   flattenFiltersForEval,
   isPrevMembershipWithheld,
   isUnlistedRowsChange,
   peerAggregateChange,
   schedulePeerTableReload,
+  unloadedRowPatchKind,
   viewMembership,
 } from '~/utils/realtimeUtils'
 import type { ViewMembership } from '~/utils/realtimeUtils'
-import { invalidateChunksWithHoles, locateRow, shiftCachedRows } from '~/utils/infiniteCacheUtils'
+import {
+  findEditedRow,
+  invalidateChunksWithHoles,
+  locateRow,
+  placeUnloadedRowChange,
+  shiftCachedRows,
+} from '~/utils/infiniteCacheUtils'
 import { compareManualOrder, comparePrimaryKey } from '~/utils/sortUtils'
 import type { Row } from '#imports'
 import { validateRowFilters } from '~/utils/dataUtils'
@@ -144,7 +152,8 @@ export function useInfiniteData(args: {
     }) => void
     findGroupByPath?: (path?: Array<number>) => CanvasGroup | null
     // Resync counts and loaded rows without clearing what's on screen.
-    refreshInPlace?: () => void
+    // Peer-triggered only, through a rate limit that times it: return the run's promise.
+    refreshInPlace?: () => unknown
     // A peer's edit kept every group's rows; reload group aggregations a changed field feeds.
     refreshGroupAggregations?: (changedFields?: string[]) => void
     // Applies a peer's edit to a row this cache doesn't hold; true when nothing else needs reloading.
@@ -211,6 +220,7 @@ export function useInfiniteData(args: {
     rowMatchesSearchAndUrl,
     hasClientSideRowFilters,
     isViewerScopedView,
+    hasZonelessDateFilter,
     rowMatchesViewerScopedFilters,
     totalRowsWithSearchQuery,
     totalRowsWithoutSearchQuery,
@@ -232,6 +242,7 @@ export function useInfiniteData(args: {
         rowMatchesSearchAndUrl: () => true,
         hasClientSideRowFilters: computed(() => false),
         isViewerScopedView: computed(() => false),
+        hasZonelessDateFilter: computed(() => false),
         rowMatchesViewerScopedFilters: () => true,
         totalRowsWithSearchQuery: ref(0),
         totalRowsWithoutSearchQuery: ref(0),
@@ -484,14 +495,18 @@ export function useInfiniteData(args: {
     const offset = chunkId * CHUNK_SIZE
 
     try {
+      const requestedAt = Date.now()
       const newItems = await loadData({ offset, limit: CHUNK_SIZE }, false, path)
       if (!newItems) {
         dataCache.chunkStates.value[chunkId] = undefined
         return
       }
 
-      const removed = upsertCachedRows(dataCache.cachedRows.value, newItems, (row) =>
-        extractPkFromRow(row, meta.value?.columns as ColumnType[]),
+      const removed = upsertCachedRows(
+        dataCache.cachedRows.value,
+        newItems,
+        (row) => extractPkFromRow(row, meta.value?.columns as ColumnType[]),
+        requestedAt,
       )
       dataCache.chunkStates.value[chunkId] = 'loaded'
       invalidateChunksAt(dataCache.chunkStates.value, removed, CHUNK_SIZE, [chunkId])
@@ -697,8 +712,8 @@ export function useInfiniteData(args: {
         bulkRequests.push({
           where,
           ...searchQueryParams.value,
-          // A searched count is its own request (syncCount); a scan per chunk would repeat it.
-          ...(searchQueryParams.value.search ? { excludeCount: 'true' } : {}),
+          // The total comes from syncCount; a count per chunk would only repeat it.
+          excludeCount: 'true',
           offset: req.chunkId * CHUNK_SIZE,
           limit: CHUNK_SIZE,
           alias: `chunk_${req.chunkId}_${req.path.join('_')}`,
@@ -712,6 +727,7 @@ export function useInfiniteData(args: {
         bulkFilterArrs.push(filterArrJson)
       }
 
+      const requestedAt = Date.now()
       const bulkResponse = interfaceDataApi
         ? await fetchInterfaceBulkChunks(interfaceDataApi, bulkRequests, bulkFilterArrs)
         : !isPublic?.value
@@ -753,8 +769,11 @@ export function useInfiniteData(args: {
               getEvaluatedRowMetaRowColorInfo,
               evaluateButtonVisibility,
             )
-            const removed = upsertCachedRows(dataCache.cachedRows.value, rows, (row) =>
-              extractPkFromRow(row, meta.value?.columns as ColumnType[]),
+            const removed = upsertCachedRows(
+              dataCache.cachedRows.value,
+              rows,
+              (row) => extractPkFromRow(row, meta.value?.columns as ColumnType[]),
+              requestedAt,
             )
             dataCache.chunkStates.value[request.chunkId] = 'loaded'
             invalidateChunksAt(dataCache.chunkStates.value, removed, CHUNK_SIZE, [request.chunkId])
@@ -780,8 +799,11 @@ export function useInfiniteData(args: {
 
       for (const { request, rows, dataCache } of processedChunks) {
         try {
-          const removed = upsertCachedRows(dataCache.cachedRows.value, rows, (row) =>
-            extractPkFromRow(row, meta.value?.columns as ColumnType[]),
+          const removed = upsertCachedRows(
+            dataCache.cachedRows.value,
+            rows,
+            (row) => extractPkFromRow(row, meta.value?.columns as ColumnType[]),
+            requestedAt,
           )
 
           dataCache.chunkStates.value[request.chunkId] = 'loaded'
@@ -1013,12 +1035,13 @@ export function useInfiniteData(args: {
           })
 
       formattedData.forEach((row) => {
+        const id = extractPkFromRow(row.row, meta.value?.columns as ColumnType[])
+        // By record: a shift or refresh since the request can put another one at the row's index.
         const cachedRow = Array.from(dataCache.cachedRows.value.values()).find(
-          (cachedRow) => cachedRow.rowMeta.rowIndex === row.rowMeta.rowIndex,
+          (cachedRow) => extractPkFromRow(cachedRow.row, meta.value?.columns as ColumnType[]) === id,
         )
         if (!cachedRow) return
 
-        const id = extractPkFromRow(row.row, meta.value?.columns as ColumnType[])
         const entry = aggCommentCount?.find((c: Record<string, any>) => c.row_id === id)
         cachedRow.rowMeta.commentCount = +(entry?.count || 0)
         if (!interfaceDataApi) cachedRow.rowMeta.cellCommentCounts = entry?.cells ?? {}
@@ -1890,6 +1913,7 @@ export function useInfiniteData(args: {
           rowIndex: insertIndex,
           new: false,
           saving: false,
+          savedAt: Date.now(),
           isRlsHidden: !!insertedData?.__nc_rls_hidden,
           ...evaluateRowMeta({ ...insertedData, ...currentRow.row }),
         },
@@ -2009,8 +2033,7 @@ export function useInfiniteData(args: {
         columnsToUpdate.add(UITypes.Number)
       }
 
-      Object.assign(
-        toUpdate.row,
+      const syncedBack =
         metaValue?.columns?.reduce<Record<string, any>>((acc, col: ColumnType) => {
           if (
             col.title &&
@@ -2025,11 +2048,13 @@ export function useInfiniteData(args: {
             acc[col.title] = updatedRowData[col.title]
           }
           return acc
-        }, {}),
-      )
+        }, {}) ?? {}
+
+      Object.assign(toUpdate.row, syncedBack)
 
       Object.assign(toUpdate.oldRow, updatedRowData)
       Object.assign(toUpdate.rowMeta, evaluateRowMeta(toUpdate.row))
+      toUpdate.rowMeta.savedAt = Date.now()
 
       if (offlineEditQueue) settleOfflineEdit(toUpdate, property, offlineSeqAtStart, metaValue)
 
@@ -2038,9 +2063,17 @@ export function useInfiniteData(args: {
         toUpdate.rowMeta.isRlsHidden = true
       }
 
-      // Update the row in cachedRows
-      if (toUpdate.rowMeta.rowIndex !== undefined) {
-        dataCache.cachedRows.value.set(toUpdate.rowMeta.rowIndex, toUpdate)
+      // Update the row in cachedRows, unless another record holds its index by now.
+      const rowIndex = toUpdate.rowMeta.rowIndex
+      const cached = cachedRowOf(toUpdate, dataCache, metaValue?.columns)
+      // A refresh re-cached the record as another object while the save was in flight.
+      if (cached && toRaw(cached) !== toRaw(toUpdate)) {
+        Object.assign(cached.row, { [property]: toUpdate.row[property] }, syncedBack)
+        Object.assign(cached.oldRow, updatedRowData)
+        Object.assign(cached.rowMeta, evaluateRowMeta(cached.row), { savedAt: toUpdate.rowMeta.savedAt })
+      }
+      if (rowIndex !== undefined && (cached ? cached.rowMeta.rowIndex === rowIndex : !dataCache.cachedRows.value.has(rowIndex))) {
+        dataCache.cachedRows.value.set(rowIndex, toUpdate)
       }
       callbacks?.reloadAggregate?.({ fields: [{ title: property }], path })
 
@@ -2119,7 +2152,7 @@ export function useInfiniteData(args: {
 
     await new Promise((resolve) => {
       const checkStatus = () => {
-        cachedRow = dataCache.cachedRows.value.get(row.rowMeta.rowIndex!)
+        cachedRow = cachedRowOf(row, dataCache)
         // Wait until either the row is not saving OR the row is not new
         const isComplete = !cachedRow?.rowMeta?.saving || !cachedRow?.rowMeta?.new
 
@@ -2305,6 +2338,9 @@ export function useInfiniteData(args: {
     }
   }
 
+  // Count requests not yet answered: one may have read before a peer's write that arrives meanwhile.
+  let countsInFlight = 0
+
   /**
    * Resolves true when a search's first chunks came with the count. `withFirstChunk` reloads them
    * even when loaded (an in-place refresh); otherwise only when the first is unloaded.
@@ -2329,10 +2365,12 @@ export function useInfiniteData(args: {
 
     const isSearchCount = !path.length && !!fetchTotalRowsWithSearchQuery.value
     if (isSearchCount) searchCountPending.value++
+    countsInFlight++
 
     // Its chunks stay 'loading' until applied: no refresh refetches a loading chunk.
     let firstChunk: Awaited<ReturnType<typeof loadSearchedFirstChunks>>
     let isFirstChunkApplied = false
+    const requestedAt = Date.now()
 
     try {
       // A search reload: the first chunk carries the count, so the search runs once, not twice.
@@ -2430,8 +2468,11 @@ export function useInfiniteData(args: {
 
       if (firstChunk) {
         // With the count, so the grid never shows the rows ahead of their total.
-        const removed = upsertCachedRows(dataCache.cachedRows.value, firstChunk.rows, (row) =>
-          extractPkFromRow(row, meta.value?.columns as ColumnType[]),
+        const removed = upsertCachedRows(
+          dataCache.cachedRows.value,
+          firstChunk.rows,
+          (row) => extractPkFromRow(row, meta.value?.columns as ColumnType[]),
+          requestedAt,
         )
         // A chunk past the total stays unloaded, as a fetch would have left it.
         SEARCH_FIRST_CHUNKS.forEach(
@@ -2472,6 +2513,7 @@ export function useInfiniteData(args: {
       // Superseded (e.g. search fell back to another field) or failed after the rows came back.
       if (firstChunk && !isFirstChunkApplied) firstChunk.release()
       if (isSearchCount) searchCountPending.value--
+      countsInFlight--
     }
   }
 
@@ -2593,6 +2635,14 @@ export function useInfiniteData(args: {
     return null
   }
 
+  /**
+   * The cached row of the record `row` holds, wherever it is now; undefined once it left the cache.
+   * Never by index alone: a peer's delete or a refresh can put another record at `row`'s index.
+   */
+  function cachedRowOf(row: Row, dataCache: ReturnType<typeof getDataCache>, columns = meta.value?.columns) {
+    return findEditedRow(row, dataCache.cachedRows.value, (data) => extractPkFromRow(data, columns as ColumnType[]))
+  }
+
   const isOnline = offlineEditQueue ? useOnline() : null
 
   // Keeps the typed value and marks the cell pending; false when the row has no pk to retry by.
@@ -2636,7 +2686,7 @@ export function useInfiniteData(args: {
     dataCache: ReturnType<typeof getDataCache>,
   ) {
     const isValidationFailed = !passesRowFilters(data)
-    const newRow = dataCache.cachedRows.value.get(row.rowMeta.rowIndex!)
+    const newRow = cachedRowOf(row, dataCache)
     if (newRow) newRow.rowMeta.isValidationFailed = isValidationFailed
 
     // check if the column is part of group by and value changed
@@ -2697,7 +2747,7 @@ export function useInfiniteData(args: {
       path,
     })
 
-    const savedRow = dataCache.cachedRows.value.get(row.rowMeta.rowIndex!)
+    const savedRow = cachedRowOf(row, dataCache)
     if (savedRow) savedRow.rowMeta.isRowOrderUpdated = needsResorting
   }
 
@@ -2862,9 +2912,12 @@ export function useInfiniteData(args: {
   /**
    * Compares `row` to a cached row as the server orders them: the view's sorts, then the manual
    * order, then the primary key. Null when `row` lacks a field that needs or a sort can't be
-   * reproduced; the returned function gives null for a cached row lacking one.
+   * reproduced; the returned function gives null for a cached row lacking a sorted field, and 0
+   * for one that ties on the sorts but lacks the order or key to break it (a row placed from an
+   * update: its payload has no manual order). Callers refetch on a 0: the order is unknown.
+   * `sortsOnly`: by the view's sorts alone, 0 on a tie.
    */
-  function rowComparator(row: Record<string, any>) {
+  function rowComparator(row: Record<string, any>, { sortsOnly = false }: { sortsOnly?: boolean } = {}) {
     const columns = meta.value?.columns ?? []
     const orderTitle = orderColumn()?.title
     const pkColumns = columns.filter((c) => c.pk)
@@ -2873,11 +2926,13 @@ export function useInfiniteData(args: {
     const sortColumns = orderedSorts.map((sort) => columnsById.value[sort.fk_column_id!])
 
     if (!pkTitles.length || sortColumns.some((c) => !c || UNPLACEABLE_SORT_TYPES.has(c.uidt as UITypes))) return null
-    const titles = [...sortColumns.map((c) => c!.title!), ...(orderTitle ? [orderTitle] : []), ...pkTitles]
-    if (titles.some((title) => !(title in row))) return null
+    const tieBreakTitles = sortsOnly ? [] : [...(orderTitle ? [orderTitle] : []), ...pkTitles]
+    const sortedTitles = sortColumns.map((c) => c!.title!)
+    const titles = [...sortedTitles, ...tieBreakTitles]
+    if (!titles.length || titles.some((title) => !(title in row))) return null
 
     return (cached: Row): number | null => {
-      if (titles.some((title) => !(title in cached.row))) return null
+      if (sortedTitles.some((title) => !(title in cached.row))) return null
       for (const [i, sort] of orderedSorts.entries()) {
         const column = sortColumns[i]!
         const result = sortByUIType({
@@ -2888,6 +2943,8 @@ export function useInfiniteData(args: {
         })
         if (result) return result
       }
+      if (sortsOnly) return 0
+      if (tieBreakTitles.some((title) => !(title in cached.row))) return sortedTitles.length ? 0 : null
       if (orderTitle) {
         const result = compareManualOrder(row[orderTitle], cached.row[orderTitle])
         if (result) return result
@@ -2942,7 +2999,67 @@ export function useInfiniteData(args: {
   // Coalesces the per-row refreshes a bulk event would fire into one. Only the grid that owns
   // the caches refreshes: another instance on the same view (e.g. the page designer) shares its
   // group-by but not its groups, and must not reload that grid.
-  const requestInPlaceRefresh = useDebounceFn(() => callbacks?.refreshInPlace?.(), 300)
+  // Rate limited, and held while the tab is hidden: every client on the table hears the same events.
+  const documentVisibility = useDocumentVisibility()
+
+  const peerRefresh = createPeerRefreshLimiter(() => callbacks?.refreshInPlace?.(), {
+    isHidden: () => documentVisibility.value === 'hidden',
+  })
+
+  const requestInPlaceRefresh = peerRefresh.request
+
+  watch(documentVisibility, (visibility) => {
+    if (visibility === 'visible') peerRefresh.resume()
+  })
+
+  onBeforeUnmount(peerRefresh.cancel)
+
+  // Rows a peer's frame placed, awaiting their comment counts: one request for a bulk frame's rows.
+  let placedRows: Row[] = []
+
+  function queueCommentCount(row: Row) {
+    if (placedRows.push(row) > 1) return
+    queueMicrotask(() => {
+      const rows = placedRows
+      placedRows = []
+      loadAggCommentsCount(rows)
+    })
+  }
+
+  /** Applies a peer's update to an unloaded row of the flat grid from its payload. False: refetch. */
+  function patchUnloadedRowUpdate(data: DataPayload, wasIn: ViewMembership, isIn: ViewMembership, sortTitles: string[]) {
+    const kind = unloadedRowPatchKind({ wasIn, isIn, changedFields: data.changedFields, sortTitles })
+    const { payload } = data
+    if (!kind || !payload) return false
+    // The server matched such a filter in UTC; this viewer's list may disagree.
+    if (hasZonelessDateFilter.value) return false
+
+    const placeRow = rowComparator(payload) ?? (sortTitles.length ? rowComparator(payload, { sortsOnly: true }) : null)
+    if (!placeRow) return false
+
+    const dataCache = getDataCache()
+    const placed = placeUnloadedRowChange(kind, placeRow, dataCache.cachedRows.value, dataCache.totalRows.value)
+    if (!placed) return false
+
+    // The server leaves reader-dependent fields out of the frame: a row lacking a field stays a
+    // hole, which its chunk refetches.
+    const isCompleteRow = (meta.value?.columns ?? []).every((c) => !c.title || isSystemColumn(c) || c.title in payload)
+    if (placed.insertAt !== null && isCompleteRow) {
+      const row: Row = {
+        row: payload,
+        oldRow: { ...payload },
+        rowMeta: { new: false, rowIndex: placed.insertAt, path: [], ...evaluateRowMeta(payload) },
+      }
+      dataCache.cachedRows.value.set(placed.insertAt, row)
+      // Counts otherwise come only with a chunk.
+      if (!disableSmartsheet) queueCommentCount(row)
+    }
+    dataCache.totalRows.value = Math.max(0, dataCache.totalRows.value + placed.totalChange)
+    dataCache.actualTotalRows.value = Math.max(0, (dataCache.actualTotalRows.value || 0) + placed.totalChange)
+    invalidateCacheHoles(dataCache)
+    callbacks?.syncVisibleData?.()
+    return true
+  }
 
   const handleDataEvent = (data: DataPayload) => {
     const { id, action, payload, before } = data
@@ -3045,7 +3162,23 @@ export function useInfiniteData(args: {
         // Its values or order place it, even with a partial cache.
         const orderTitle = orderColumn()?.title
         const placeRow = activeSorts.value.length || (orderTitle && payload[orderTitle] != null) ? rowComparator(payload) : null
-        const spot = placeRow ? locateRow(placeRow, dataCache.cachedRows.value, dataCache.totalRows.value) : null
+        let isTied = false
+        const spot = placeRow
+          ? locateRow(
+              (row) => {
+                const result = placeRow(row)
+                if (result === 0) isTied = true
+                return result
+              },
+              dataCache.cachedRows.value,
+              dataCache.totalRows.value,
+            )
+          : null
+        // Its order against a cached row is unknown: neither side of it is safe.
+        if (isTied) {
+          requestInPlaceRefresh()
+          return
+        }
         if (spot) {
           shiftCachedRows(dataCache.cachedRows.value, spot.at, 1)
           if (spot.exact) {
@@ -3135,23 +3268,30 @@ export function useInfiniteData(args: {
         const found = findCachedRowByPk(dataCaches, id)
 
         if (!found) {
+          const prevIn = previousMembership(data)
+          const nowIn = currentMembership(data)
+          const isGrouped = isGroupBy.value && groupBy.value.length > 0
+          const sortTitles = activeSorts.value
+            .map((sort) => columnsById.value[sort.fk_column_id!]?.title)
+            .filter((title): title is string => !!title)
           const outcome = classifyUnloadedRowUpdate({
-            wasIn: previousMembership(data),
-            isIn: currentMembership(data),
+            wasIn: prevIn,
+            isIn: nowIn,
             changedFields: data.changedFields,
-            groupByTitles:
-              isGroupBy.value && groupBy.value.length
-                ? groupBy.value.map((g) => g.column?.title).filter((title): title is string => !!title)
-                : [],
-            sortTitles: activeSorts.value
-              .map((sort) => columnsById.value[sort.fk_column_id!]?.title)
-              .filter((title): title is string => !!title),
+            groupByTitles: isGrouped ? groupBy.value.map((g) => g.column?.title).filter((title): title is string => !!title) : [],
+            sortTitles,
             isPrevMembershipWithheld: isPrevMembershipWithheld(data),
           })
           if (outcome === 'aggregates') {
             if (!callbacks?.patchUnloadedRow?.(String(id), payload ?? {}))
               callbacks?.refreshGroupAggregations?.(data.changedFields)
-          } else if (outcome === 'refresh') requestInPlaceRefresh()
+          } else if (outcome === 'refresh') {
+            // A read sent before this write would land over the patch. Checked first: the patch unloads chunks.
+            const isReadInFlight = countsInFlight > 0 || getDataCache().chunkStates.value.includes('loading')
+            // Its payload may place the row: refetch only when it can't.
+            const isPatched = !isGrouped && patchUnloadedRowUpdate(data, prevIn, nowIn, sortTitles)
+            if (!isPatched || isReadInFlight) requestInPlaceRefresh()
+          }
           return
         }
 
@@ -3528,6 +3668,7 @@ export function useInfiniteData(args: {
     getDataCache,
     getRowPosition,
     refreshLoadedRows,
+    requestPeerRefresh: requestInPlaceRefresh,
     replayOfflineEdits,
     insertRow,
     updateRowProperty,

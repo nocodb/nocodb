@@ -1,24 +1,21 @@
-import {
-  Body,
-  Button,
-  Column,
-  Head,
-  Heading,
-  Html,
-  Img,
-  Preview,
-  Row,
-  Section,
-  Text,
-} from '@react-email/components';
 import * as React from 'react';
 import type { WhiteLabelConfig } from 'nocodb-sdk';
-import { NC_EMAIL_ASSETS_BASE_URL } from '~/constants';
 import {
+  Button,
+  ButtonRow,
   ContentWrapper,
   Footer,
+  Heading,
+  Kicker,
   resolveProductName,
+  roleAbility,
+  RoleChange,
+  roleChangeHeading,
+  roleTitle,
   RootWrapper,
+  Section,
+  Strong,
+  Text,
 } from '~/services/mail/templates/components';
 
 interface OrganizationRoleUpdateTemplateProps {
@@ -37,60 +34,37 @@ export const OrganizationRoleUpdate = ({
   name,
   link,
   branding,
-}: OrganizationRoleUpdateTemplateProps) => (
-  <Html>
-    <RootWrapper branding={branding}>
-      <Head />
-      <Preview>Your organization role has been updated</Preview>
-      <Body className="bg-white">
-        <ContentWrapper branding={branding}>
-          <Heading className="text-gray-900 !mb-0 text-center font-bold m-auto text-xl md:text-2xl">
-            Your organization role has been updated
-          </Heading>
-          <Section className="py-6 text-center">
-            <Row>
-              <Column className="flex max-w-[210px] mx-auto">
-                <Img
-                  src={`${NC_EMAIL_ASSETS_BASE_URL}/badges/${oldRole}.png`}
-                  alt={oldRole}
-                  className="h-7"
-                />
-                <Text className="h-5 text-gray-800 !mt-0.5 !ml-2">➜</Text>
-                <Img
-                  src={`${NC_EMAIL_ASSETS_BASE_URL}/badges/${newRole}.png`}
-                  alt={newRole}
-                  className="h-7 ml-2"
-                />
-              </Column>
-            </Row>
-          </Section>
-          <Text className="text-gray-600 text-center text-sm !mt-0 !mb-6">
-            Your access in {resolveProductName(branding)} has been updated to
-            <span className="font-bold text-gray-800 capitalize">
-              {' '}
-              {newRole}{' '}
-            </span>
-            by <span className="font-bold text-gray-800">{name}</span> ({email})
+}: OrganizationRoleUpdateTemplateProps) => {
+  const product = resolveProductName(branding);
+  const heading = roleChangeHeading(newRole, product);
+  return (
+    <RootWrapper branding={branding} preview={`${heading}.`}>
+      <ContentWrapper branding={branding}>
+        <Section>
+          <Kicker>Access changed</Kicker>
+          <Heading>{heading}</Heading>
+          <Text>
+            <Strong>{name}</Strong> ({email}) changed your account role.
           </Text>
-          <Button
-            className="text-center w-full text-base font-bold bg-brand-500 text-white rounded-lg h-10"
-            href={link}
-          >
-            <Text className="!my-[8px]">
-              Go to {resolveProductName(branding)}
-            </Text>
-          </Button>
-        </ContentWrapper>
-        <Footer branding={branding} />
-      </Body>
+          <RoleChange
+            from={roleTitle(oldRole)}
+            to={roleTitle(newRole)}
+            ability={roleAbility(newRole, 'org')}
+          />
+          <ButtonRow>
+            <Button href={link}>Go to {product}</Button>
+          </ButtonRow>
+        </Section>
+        <Footer variant="transactional" branding={branding} />
+      </ContentWrapper>
     </RootWrapper>
-  </Html>
-);
+  );
+};
 
 OrganizationRoleUpdate.PreviewProps = {
   newRole: 'creator',
-  oldRole: 'editor',
-  email: 'janedoe@nocodb.com',
+  oldRole: 'viewer',
+  email: 'janedoe@example.com',
   name: 'Jane Doe',
   link: 'https://nocodb.com',
 };

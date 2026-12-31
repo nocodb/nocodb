@@ -81,7 +81,8 @@ const onCreateBaseClick = () => {
 </script>
 
 <template>
-  <div class="nc-all-tables-view py-4 px-6 nc-scrollbar-thin h-full overflow-y-auto">
+  <!-- The EE page pads itself, so its empty states can reach the edges. -->
+  <div class="nc-all-tables-view nc-scrollbar-thin h-full overflow-y-auto" :class="{ 'py-4 px-6': !isEeUI }">
     <ProjectOverviewPage v-if="isEeUI" />
 
     <template v-else>
@@ -121,7 +122,7 @@ const onCreateBaseClick = () => {
               v-if="isUIAllowed('tableCreate', { source: base?.sources?.[0] })"
               v-e="['c:table:import']"
               data-testid="proj-view-btn__import-data"
-              :label="`${$t('activity.import')} ${$t('general.data')}`"
+              :label="`${$t('activity.import')} ${toMidSentence($t('general.data'))}`"
               :subtext="$t('msg.subText.importData')"
               @click="isImportModalOpen = true"
             >

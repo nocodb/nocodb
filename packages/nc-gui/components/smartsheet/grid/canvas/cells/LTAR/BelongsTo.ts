@@ -138,9 +138,7 @@ export const BelongsToCellRenderer: CellRenderer = {
         y: y + 7,
         icon: isSimpleLinkRecordList ? 'chevronDown' : 'ncPlus',
         size: 16,
-        color: isSimpleLinkRecordList
-          ? getColor(themeV4Colors.gray['500'])
-          : getColor(themeVariables.content['nc-content-gray'].subtle),
+        color: isSimpleLinkRecordList ? getColor(themeV4Colors.gray['500']) : getColor(themeV4Colors.gray['700']),
       })
 
       if (isBoxHovered({ x: x + width - 26, y: y + 7, width: 16, height: 16 }, mousePosition)) {

@@ -95,7 +95,7 @@ onMounted(() => {
           }"
         >
           <GeneralIcon icon="ncPuzzleSolid" class="h-6 w-6 flex-none text-nc-content-gray-subtle" />
-          <div class="flex-1 font-semibold text-xl">{{ $t('general.marketplace') }}</div>
+          <div class="text-subHeading2 flex-1 text-nc-content-gray-emphasis">{{ $t('general.marketplace') }}</div>
         </div>
         <div class="flex bg-nc-bg-gray-medium rounded-lg p-1">
           <div class="flex items-center">
@@ -131,7 +131,7 @@ onMounted(() => {
               <GeneralIcon icon="search" class="h-4 w-4 text-current" />
             </NcButton>
 
-            <a-input
+            <NcInput
               v-if="searchQuery || showSearchBox"
               ref="searchRef"
               v-model:value="searchQuery"
@@ -146,7 +146,7 @@ onMounted(() => {
                   class="mr-2 h-4 w-4 text-nc-content-gray-muted group-hover:text-nc-content-gray-extreme"
                 />
               </template>
-            </a-input>
+            </NcInput>
           </div>
           <NcButton size="small" type="text" @click="vModel = false">
             <GeneralIcon icon="close" class="text-nc-content-gray-subtle2" />

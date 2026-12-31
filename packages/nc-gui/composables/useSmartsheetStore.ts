@@ -11,7 +11,7 @@ import type { Ref } from 'vue'
 import type { CanvasEditEnabledType } from '~/lib/types'
 import { validateRowFilters } from '~/utils/dataUtils'
 import { isInterfaceSyntheticViewId } from '~/lib/interfaceData'
-import { flattenFiltersForEval, hasViewerScopedFilter } from '~/utils/realtimeUtils'
+import { flattenFiltersForEval, hasViewerScopedFilter, hasViewerZoneDateFilter } from '~/utils/realtimeUtils'
 
 // Saved-filter loads for roles below Editor, shared by the store instances of one view.
 const VIEWER_FILTER_LOAD_SHARE_MS = 1000
@@ -416,6 +416,10 @@ const [useProvideSmartsheetStore, useSmartsheetStore] = useInjectionState(
 
     const isViewerScopedView = computed(() => hasViewerScopedFilter(savedViewFilters.value))
 
+    const hasZonelessDateFilter = computed(() =>
+      hasViewerZoneDateFilter(savedViewFilters.value, ((meta.value as TableType)?.columns ?? []) as ColumnType[]),
+    )
+
     const rowMatchesViewerScopedFilters = (rowPayload: Record<string, any>) =>
       validateRowFilters(
         savedViewFilters.value,
@@ -569,6 +573,7 @@ const [useProvideSmartsheetStore, useSmartsheetStore] = useInjectionState(
       rowMatchesSearchAndUrl,
       hasClientSideRowFilters,
       isViewerScopedView,
+      hasZonelessDateFilter,
       rowMatchesViewerScopedFilters,
       isSyncedTable,
       totalRowsWithSearchQuery,

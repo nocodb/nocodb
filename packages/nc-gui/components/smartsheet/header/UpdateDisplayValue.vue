@@ -110,10 +110,10 @@ onMounted(() => {
 <template>
   <NcModal v-model:visible="isVisible" size="small">
     <div class="flex flex-col gap-4">
-      <h1 class="text-base text-nc-content-gray font-semibold">{{ $t('labels.changeDisplayValueField') }}</h1>
+      <h1 class="text-subHeading2 text-nc-content-gray-emphasis">{{ $t('labels.changeDisplayValueField') }}</h1>
 
-      <a-form layout="vertical" no-style>
-        <a-form-item
+      <NcForm layout="vertical" no-style>
+        <NcFormItem
           :label="$t('labels.displayValueField')"
           class="!mb-0"
           :validate-status="selectedFieldError ? 'error' : ''"
@@ -125,7 +125,7 @@ onMounted(() => {
             data-testid="nc-display-value-field-select"
           >
             <div class="flex-1 flex items-center gap-2 min-w-0">
-              <div v-if="selectedColumn" class="min-w-5 flex items-center justify-center">
+              <div v-if="selectedColumn" class="min-w-3.5 flex items-center justify-center">
                 <SmartsheetHeaderIcon :column="selectedColumn" class="!mx-0" color="text-nc-content-gray-muted" />
               </div>
               <NcTooltip hide-on-click class="flex-1 truncate" show-on-truncate-only>
@@ -134,8 +134,8 @@ onMounted(() => {
                 <span v-else class="text-sm truncate text-nc-content-gray-muted">{{ $t('placeholder.selectField') }}</span>
               </NcTooltip>
               <GeneralIcon
-                icon="ncChevronDown"
-                class="flex-none h-4 w-4 transition-transform opacity-70"
+                icon="arrowDown"
+                class="nc-select-arrow transition-transform"
                 :class="{ 'transform rotate-180': isFieldDropdownOpen }"
               />
             </div>
@@ -152,8 +152,8 @@ onMounted(() => {
                 @escape="onEsc"
               >
                 <template #listItemExtraLeft="{ option }">
-                  <div class="min-w-5 flex items-center justify-center">
-                    <SmartsheetHeaderIcon :column="option.column" class="!mx-0" color="text-nc-content-gray-muted" />
+                  <div class="min-w-3.5 flex items-center justify-center">
+                    <SmartsheetHeaderIcon :column="option.column" />
                   </div>
                 </template>
               </NcList>
@@ -162,8 +162,8 @@ onMounted(() => {
           <div v-if="currentDisplayValueHint" class="w-full mt-1" data-testid="nc-display-value-field-hint">
             <div class="text-xs text-nc-content-gray-muted">{{ currentDisplayValueHint }}</div>
           </div>
-        </a-form-item>
-      </a-form>
+        </NcFormItem>
+      </NcForm>
 
       <div class="flex w-full gap-2 justify-end">
         <NcButton type="secondary" size="small" @click="value = false">

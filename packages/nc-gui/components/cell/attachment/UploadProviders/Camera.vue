@@ -81,7 +81,7 @@ onBeforeUnmount(() => {
     </NcTooltip>
     <div v-if="!permissionGranted" class="w-full h-full flex bg-nc-bg-gray-extralight items-center justify-center">
       <div
-        class="flex flex-col hover:bg-nc-bg-default p-2 cursor-pointer rounded-md !transition-all transition-ease-in-out duration-300 gap-2 items-center justify-center"
+        class="flex flex-col hover:bg-nc-bg-default p-2 cursor-pointer rounded-md !transition-all ease-in-out duration-300 gap-2 items-center justify-center"
         @click="startCamera"
       >
         <div class="p-5 bg-nc-bg-default rounded-md shadow-sm">
@@ -119,17 +119,17 @@ onBeforeUnmount(() => {
         ></canvas>
 
         <div class="relative text-[12px] font-semibold text-nc-content-gray flex">
-          <div class="flex-auto truncate line-height-4">
+          <div class="flex-auto truncate leading-4">
             {{ capturedImage?.name }}
           </div>
-          <div class="flex-none hide-ui transition-all transition-ease-in-out !h-4 flex items-center bg-nc-bg-default">
+          <div class="flex-none hide-ui transition-all ease-in-out !h-4 flex items-center bg-nc-bg-default">
             <NcTooltip placement="bottom">
               <template #title> {{ $t('title.removeFile') }} </template>
               <component :is="iconMap.delete" class="!text-nc-content-red-medium cursor-pointer" @click="retakeImage" />
             </NcTooltip>
           </div>
         </div>
-        <div class="flex-none text-[10px] font-semibold text-nc-content-gray-muted">
+        <div class="flex-none text-[11px] font-semibold text-nc-content-gray-muted">
           {{ formatBytes(capturedImage?.size, 0) }}
         </div>
       </div>

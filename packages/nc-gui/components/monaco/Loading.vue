@@ -11,7 +11,7 @@ withDefaults(defineProps<Props>(), {
 <template>
   <div class="w-full flex items-center justify-center bg-nc-bg-gray-extralight" :class="[height]">
     <div class="text-center">
-      <a-spin size="large" />
+      <GeneralLoader size="xlarge" />
       <div class="mt-4 text-nc-content-gray-subtle2">{{ $t('msg.info.loadingMonacoEditor') }}</div>
     </div>
   </div>

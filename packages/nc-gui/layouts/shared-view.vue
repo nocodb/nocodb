@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import { PlanTitles } from 'nocodb-sdk'
+import { PlanTitles, withUtm } from 'nocodb-sdk'
 
 const { isLoading, appInfo } = useGlobal()
 
@@ -72,13 +72,13 @@ export default {
 </script>
 
 <template>
-  <a-layout id="nc-app">
-    <a-layout class="!flex-col bg-nc-bg-default">
+  <section class="ant-layout" id="nc-app">
+    <section class="ant-layout !flex-col bg-nc-bg-default">
       <GeneralPageDoesNotExist v-if="ncNotFound" />
       <template v-else>
-        <a-layout-header
+        <header
           v-if="!disableTopbar"
-          class="nc-table-topbar flex items-center justify-between !bg-transparent !px-3 !py-2 border-b-1 border-nc-border-gray-medium !h-[46px]"
+          class="ant-layout-header nc-table-topbar flex items-center justify-between gap-3 !bg-transparent !px-3 !py-2 border-b-1 border-nc-border-gray-medium !h-[46px]"
         >
           <div class="flex items-center gap-6 h-7 flex-1 min-w-0">
             <a
@@ -124,7 +124,7 @@ export default {
                     {{ sharedView?.description }}
                   </template>
 
-                  <NcButton type="text" class="!hover:bg-transparent" size="xsmall">
+                  <NcButton type="text" class="hover:!bg-transparent" size="xsmall">
                     <GeneralIcon icon="info" class="!w-3.5 !h-3.5 nc-info-icon text-nc-content-gray-subtle2" />
                   </NcButton>
                 </NcTooltip>
@@ -148,7 +148,7 @@ export default {
 
             <a
               v-if="showSignUpButton"
-              href="https://app.nocodb.com/signin"
+              :href="withUtm('https://app.nocodb.com/signin', { source: 'shared_view', medium: 'referral', campaign: 'sign_up' })"
               target="_blank"
               class="!no-underline xs:hidden"
               rel="noopener"
@@ -156,7 +156,7 @@ export default {
               <NcButton size="xs"> {{ $t('labels.signUpForFree') }} </NcButton>
             </a>
           </div>
-        </a-layout-header>
+        </header>
         <NcFullScreen v-model="isFullScreen" class="h-full" :page-only="true">
           <div
             class="nc-shared-view-container w-full overflow-hidden"
@@ -169,8 +169,8 @@ export default {
           </div>
         </NcFullScreen>
       </template>
-    </a-layout>
-  </a-layout>
+    </section>
+  </section>
 </template>
 
 <style lang="scss" scoped>

@@ -198,7 +198,7 @@ watch(dropdownOpen, (open) => {
       <div class="flex items-center flex-row">
         <div
           :style="highlightStyle"
-          class="highlight h-0.5 rounded-t-md absolute transition-all -bottom-0.7 bg-nc-content-brand"
+          class="highlight h-0.5 rounded-t-md absolute transition-all -bottom-[2.8px] bg-nc-content-brand"
         ></div>
 
         <div
@@ -208,7 +208,7 @@ watch(dropdownOpen, (open) => {
           class="cursor-pointer tab transition-all px-1 duration-300 flex items-center h-10 z-10 justify-center"
           :class="{
             'text-nc-content-brand font-bold  bg-transparent active': activeCalendarView === mode,
-            'text-nc-content-gray-subtle2 font-[500] hover:text-nc-content-gray-extreme ': activeCalendarView !== mode,
+            'text-nc-content-gray-subtle2 font-normal hover:text-nc-content-gray-extreme ': activeCalendarView !== mode,
           }"
           @click="setActiveCalendarMode(mode, $event)"
         >
@@ -237,7 +237,7 @@ watch(dropdownOpen, (open) => {
 
     <template #overlay>
       <!-- Mode list -->
-      <NcMenu v-if="panel === 'list'" class="!min-w-36" variant="small" data-testid="nc-calendar-view-mode-menu">
+      <NcMenu v-if="panel === 'list'" class="!min-w-36" options data-testid="nc-calendar-view-mode-menu">
         <NcMenuItem
           v-for="option in modes"
           :key="option"
@@ -306,9 +306,9 @@ watch(dropdownOpen, (open) => {
         </label>
         <!-- One combo box: numeric count + borderless unit select, with the standard input shadow. -->
         <div
-          class="nc-calendar-custom-combo flex items-center w-full h-8 rounded-lg border-1 border-nc-border-gray-medium shadow-default hover:shadow-hover focus-within:shadow-selected focus-within:border-nc-border-brand transition-all overflow-hidden"
+          class="nc-calendar-custom-combo flex items-center w-full h-8 rounded-lg border-1 border-nc-border-gray-medium shadow-input not-focus-within:hover:shadow-input-hover focus-within:shadow-selected focus-within:border-nc-border-brand transition-all overflow-hidden"
         >
-          <a-input-number
+          <NcInputNumber
             id="nc-calendar-custom-count-input"
             ref="countInputRef"
             v-model:value="draftCount"

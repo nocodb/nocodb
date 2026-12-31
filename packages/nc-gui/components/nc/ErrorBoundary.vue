@@ -1,6 +1,5 @@
 <script lang="ts">
 // modified version of default NuxtErrorBoundary component - https://github.com/nuxt/nuxt/blob/main/packages/nuxt/src/app/components/nuxt-error-boundary.ts
-import { message } from 'ant-design-vue'
 
 const MESSAGE_KEY = 'ErrorMessageKey'
 
@@ -102,7 +101,7 @@ export default {
         ncMessage.error(
           {
             key: MESSAGE_KEY,
-            title: 'Page Loading Error',
+            title: 'Page loading error',
             content: 'Something went wrong while loading page!',
             action:
               repeated[err.message] > 2
@@ -141,7 +140,7 @@ export default {
     const copyError = async () => {
       try {
         if (error.value) await copy(`message: ${error.value.message}\n\n${error.value.stack}`)
-        message.info('Error message copied to clipboard.')
+        message.toast('Error message copied to clipboard.')
       } catch (e) {
         message.error('Something went wrong while copying to clipboard, please copy from browser console.')
       }

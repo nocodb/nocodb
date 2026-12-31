@@ -1,165 +1,237 @@
-import {
-  Column,
-  Container,
-  Img,
-  Link,
-  Row,
-  Section,
-  Text,
-} from '@react-email/components';
 import * as React from 'react';
 import type { WhiteLabelConfig } from 'nocodb-sdk';
+import {
+  HAIRLINE_TOP,
+  INK,
+  INK2,
+  INK3,
+  LINE,
+  useBranding,
+} from '~/services/mail/templates/components/tokens';
+import {
+  emailLink,
+  MailCampaignContext,
+} from '~/services/mail/templates/components/links';
 import { NC_EMAIL_ASSETS_BASE_URL } from '~/constants';
 
+export const NOCODB_POSTAL_ADDRESS =
+  'NocoDB Inc. · 1209 Orange Street, Wilmington, DE 19801, USA';
+
 export interface FooterProps {
+  /** transactional: social and site links, address. lifecycle: reason line and opt-out links first. */
+  variant?: 'transactional' | 'lifecycle';
   branding?: WhiteLabelConfig | null;
+  /** Why the reader got this email (lifecycle). */
+  reason?: React.ReactNode;
+  /** "Turn off tips like this" target (lifecycle). */
+  unsubscribeUrl?: string;
+  /** "Manage email preferences" target (lifecycle). */
+  preferencesUrl?: string;
 }
 
-export const Footer = ({ branding }: FooterProps = {}) => {
-  // Whitelabelled emails get a stripped-down footer — no social/legal links
-  // pointing at nocodb.com, just the customer's own brand line.
-  if (branding?.enabled) {
-    const productName = branding.productName || '';
-    const footerText = branding.email?.footerText || null;
-    const footerUrl = branding.email?.footerUrl || null;
-    return (
-      <Container className="px-3">
-        {footerText ? (
-          <Text className="text-gray-500 m-auto text-sm max-w-[400px] text-center">
-            {footerText}
-          </Text>
-        ) : null}
-        <Section className="mt-6">
-          <Row>
-            <Column>
-              <Text className="text-center !my-0 text-gray-500 text-[13px]">
-                {footerUrl ? (
-                  <Link href={footerUrl} className="text-gray-500">
-                    {new Date().getFullYear()} — © {productName || 'All rights reserved'}
-                  </Link>
-                ) : (
-                  <>
-                    {new Date().getFullYear()}
-                    {productName ? ` — © ${productName}` : ''}
-                  </>
-                )}
-              </Text>
-            </Column>
-          </Row>
-        </Section>
-      </Container>
+// Same set as nocodb.com's footer.
+const SOCIAL = [
+  { icon: 'github', alt: 'GitHub', href: 'https://github.com/nocodb/nocodb' },
+  { icon: 'x', alt: 'X', href: 'https://x.com/nocodb' },
+  {
+    icon: 'linkedin',
+    alt: 'LinkedIn',
+    href: 'https://www.linkedin.com/company/nocodb',
+  },
+  { icon: 'youtube', alt: 'YouTube', href: 'https://www.youtube.com/@nocodb' },
+];
+
+const SITE_LINKS = [
+  { label: 'NocoDB.com', href: 'https://nocodb.com' },
+  { label: 'Docs', href: 'https://nocodb.com/docs/product' },
+  { label: 'Community', href: 'https://community.nocodb.com/' },
+];
+
+const LEGAL_LINKS = [
+  { label: 'Privacy Policy', href: 'https://nocodb.com/privacy' },
+  { label: 'Terms', href: 'https://nocodb.com/terms' },
+];
+
+const presentation = {
+  role: 'presentation',
+  cellPadding: 0,
+  cellSpacing: 0,
+  border: 0,
+} as const;
+
+const linkStyle = {
+  color: INK3,
+  textDecoration: 'underline',
+  textDecorationColor: LINE,
+} as const;
+
+const siteLinkStyle = {
+  color: INK,
+  textDecoration: 'underline',
+  textUnderlineOffset: 3,
+} as const;
+
+export const Footer = ({
+  variant = 'transactional',
+  branding,
+  reason,
+  unsubscribeUrl,
+  preferencesUrl,
+}: FooterProps) => {
+  const ctxBranding = useBranding();
+  const brand = branding ?? ctxBranding;
+  const lifecycle = variant === 'lifecycle';
+  const campaign = React.useContext(MailCampaignContext);
+  const tagged = (href: string) =>
+    campaign ? emailLink(href, campaign, 'footer') : href;
+
+  // White-labelled mail never shows NocoDB's address: the customer's own
+  // footer text and product line take its place.
+  let legal: React.ReactNode = null;
+  if (brand?.enabled) {
+    const productName = brand.productName || '';
+    const footerText = brand.email?.footerText || null;
+    const footerUrl = brand.email?.footerUrl || null;
+    const line = productName
+      ? `© ${new Date().getFullYear()} ${productName}`
+      : null;
+    if (footerText || line) {
+      legal = (
+        <>
+          {footerText ? <div>{footerText}</div> : null}
+          {line ? (
+            <div>
+              {footerUrl ? (
+                <a href={footerUrl} style={linkStyle}>
+                  {line}
+                </a>
+              ) : (
+                line
+              )}
+            </div>
+          ) : null}
+        </>
+      );
+    }
+  } else {
+    legal = (
+      <>
+        <table {...presentation} width="100%">
+          <tbody>
+            <tr>
+              <td valign="middle" style={{ fontSize: 14, color: INK2 }}>
+                {SITE_LINKS.map((l, i) => (
+                  <React.Fragment key={l.label}>
+                    {i ? ' · ' : null}
+                    <a href={tagged(l.href)} style={siteLinkStyle}>
+                      {l.label}
+                    </a>
+                  </React.Fragment>
+                ))}
+              </td>
+              {/* Icon-only links: in plain text they'd run together as bare URLs. */}
+              <td
+                valign="middle"
+                align="right"
+                data-skip-in-text="true"
+                style={{ whiteSpace: 'nowrap' }}
+              >
+                {SOCIAL.map((s, i) => (
+                  <a
+                    key={s.alt}
+                    href={s.href}
+                    style={{
+                      display: 'inline-block',
+                      marginLeft: i ? 14 : 0,
+                    }}
+                  >
+                    <img
+                      src={`${NC_EMAIL_ASSETS_BASE_URL}/social/mono/${s.icon}.png`}
+                      alt={s.alt}
+                      width={18}
+                      height={18}
+                      style={{ display: 'block', border: 0 }}
+                    />
+                  </a>
+                ))}
+              </td>
+            </tr>
+          </tbody>
+        </table>
+        <div style={{ marginTop: 14 }}>
+          © {new Date().getFullYear()} {NOCODB_POSTAL_ADDRESS}
+        </div>
+        <div style={{ marginTop: 6 }}>
+          {LEGAL_LINKS.map((l, i) => (
+            <React.Fragment key={l.label}>
+              {i ? ' · ' : null}
+              <a href={tagged(l.href)} style={linkStyle}>
+                {l.label}
+              </a>
+            </React.Fragment>
+          ))}
+        </div>
+      </>
     );
   }
-  return (
-    <Container className="px-3">
-      <Text className="text-gray-500 m-auto text-sm max-w-[400px] text-center">
-        NocoDB is your solution for all your no-code needs. Now on cloud, we
-        help organisations maintain critical data with our solutions.
-      </Text>
-      <Section className="mt-12">
-        <Row className="max-w-[100px] m-auto">
-          <Column>
-            <Link href="https://github.com/nocodb" target="_blank">
-              <Img
-                alt="Github"
-                src={`${NC_EMAIL_ASSETS_BASE_URL}/social/github.png`}
-                height={32}
-                width={32}
-              />
-            </Link>
-          </Column>
-          <Column>
-            <Link href="https://twitter.com/nocodb" target="_blank">
-              <Img
-                alt="X"
-                src={`${NC_EMAIL_ASSETS_BASE_URL}/social/x.png`}
-                height={32}
-                width={32}
-              />
-            </Link>
-          </Column>
-          <Column>
-            <Link href="https://www.youtube.com/@nocodb" target="_blank">
-              <Img
-                alt="Youtube"
-                height={32}
-                width={32}
-                src={`${NC_EMAIL_ASSETS_BASE_URL}/social/youtube.png`}
-              />
-            </Link>
-          </Column>
-          <Column>
-            <Link href="http://discord.nocodb.com/" target="_blank">
-              <Img
-                alt="Discord"
-                src={`${NC_EMAIL_ASSETS_BASE_URL}/social/discord.png`}
-                height={32}
-                width={32}
-              />
-            </Link>
-          </Column>
-          <Column>
-            <Link
-              href="https://www.linkedin.com/company/nocodb"
-              target="_blank"
-            >
-              <Img
-                alt="Linkedin"
-                src={`${NC_EMAIL_ASSETS_BASE_URL}/social/linkedin.png`}
-                height={32}
-                width={32}
-              />
-            </Link>
-          </Column>
-        </Row>
-      </Section>
-      <Section className="mt-6">
-        <Row className="max-w-[380px] m-auto">
-          <Column className="border pr-1 border-y-0 border-l-0 border-r-1 border-solid border-gray-200">
-            <Link href="https://app.nocodb.com/" target="_blank">
-              <Text className="text-center underline py-0 !my-0 text-gray-500 text-[13px]">
-                Getting Started
-              </Text>
-            </Link>
-          </Column>
-          <Column className="border border-y-0 px-1 border-l-0 border-r-1 border-solid border-gray-200">
-            <Link href="https://nocodb.com/blog" target="_blank">
-              <Text className="text-center underline py-0 !my-0 text-gray-500 text-[13px]">
-                Blog
-              </Text>
-            </Link>
-          </Column>
-          <Column className="border px-1 border-y-0 border-l-0 border-r-1 border-solid border-gray-200">
-            <Link href="https://nocodb.com/docs/" target="_blank">
-              <Text className="text-center underline py-0 !my-0 text-gray-500 text-[13px]">
-                Docs
-              </Text>
-            </Link>
-          </Column>
-          <Column className="pl-1">
-            <Link href="https://nocodb.com/terms-of-service" target="_blank">
-              <Text className="text-center underline py-0 !my-0 text-gray-500 text-[13px]">
-                Terms of Service
-              </Text>
-            </Link>
-          </Column>
-        </Row>
 
-        <Row className="mt-6">
-          <Column>
-            <Text className="text-center !my-0 text-gray-500 text-[13px]">
-              {new Date().getFullYear()} — © NocoDB Inc.
-            </Text>
-          </Column>
-        </Row>
-        <Row className="mt-6">
-          <Column>
-            <Text className="text-center !my-0 text-gray-500 text-[13px]">
-              All rights reserved.
-            </Text>
-          </Column>
-        </Row>
-      </Section>
-    </Container>
+  const links = lifecycle
+    ? [
+        unsubscribeUrl ? (
+          <a key="u" href={unsubscribeUrl} style={linkStyle}>
+            Turn off tips like this
+          </a>
+        ) : null,
+        preferencesUrl ? (
+          <a key="p" href={preferencesUrl} style={linkStyle}>
+            Manage email preferences
+          </a>
+        ) : null,
+      ].filter(Boolean)
+    : [];
+  const showReason = lifecycle && !!reason;
+
+  if (!legal && !showReason && !links.length) return null;
+
+  return (
+    <table
+      role="presentation"
+      cellPadding={0}
+      cellSpacing={0}
+      border={0}
+      width="100%"
+    >
+      <tbody>
+        <tr>
+          <td
+            className="nc-px"
+            style={{
+              padding: '28px 40px 32px',
+              ...HAIRLINE_TOP,
+              fontSize: 13.5,
+              lineHeight: '1.65',
+              color: INK3,
+            }}
+          >
+            {showReason ? <div>{reason}</div> : null}
+            {links.length ? (
+              <div>
+                {links.map((l, i) => (
+                  <React.Fragment key={i}>
+                    {i ? ' · ' : null}
+                    {l}
+                  </React.Fragment>
+                ))}
+              </div>
+            ) : null}
+            {legal ? (
+              <div style={{ marginTop: showReason || links.length ? 10 : 0 }}>
+                {legal}
+              </div>
+            ) : null}
+          </td>
+        </tr>
+      </tbody>
+    </table>
   );
 };

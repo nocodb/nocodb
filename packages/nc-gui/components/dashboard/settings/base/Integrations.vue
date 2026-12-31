@@ -167,7 +167,7 @@ const integrationsMap = computed(() => {
       value: cat.value,
       list: allIntegrations.filter(
         (i) =>
-          i.type === cat.value &&
+          listedCategoryOf(i, isEEFeatureBlocked.value) === cat.value &&
           i.isAvailable &&
           // OSS-only (e.g. SQLite) only on free, self-hosted (CE + unlicensed On-Prem)
           (isEEFeatureBlocked.value || !i.isOssOnly) &&
@@ -444,9 +444,9 @@ watch(baseId, reload)
   <div class="flex w-full flex-col h-full nc-base-integrations">
     <!-- Main page: active connections + integration categories -->
     <template v-if="viewMode === 'main'">
-      <div class="flex flex-col h-full pb-6 pt-3 nc-workspace-settings-integrations-list">
+      <div class="flex flex-col h-full pb-6 pt-2 nc-workspace-settings-integrations-list">
         <!-- Gutter sits on the scroller, not its parent, so the scrollbar rides the pane edge. -->
-        <div class="flex-1 overflow-y-auto nc-scrollbar-thin nc-shell-gutter">
+        <div class="flex-1 overflow-y-auto nc-scrollbar-thin nc-shell-gutter pt-1">
           <div class="flex flex-col space-y-6 w-full">
             <!-- Full-page skeleton during initial load -->
             <WorkspaceIntegrationsSkeleton v-if="!isLoaded" :connection-count="3" />
@@ -477,7 +477,7 @@ watch(baseId, reload)
                     </NcButton>
 
                     <NcButton type="primary" size="small" data-testid="nc-add-connection" @click="scrollToBrowse">
-                      <div class="flex items-center gap-1.5">
+                      <div class="flex items-center gap-2">
                         <GeneralIcon icon="plus" class="w-4 h-4" />
                         {{ $t('labels.addConnection') }}
                       </div>
@@ -569,7 +569,7 @@ watch(baseId, reload)
                   </div>
                   <span v-else />
 
-                  <a-input
+                  <NcInput
                     ref="mainSearchInputRef"
                     v-model:value="searchQuery"
                     type="text"
@@ -581,7 +581,7 @@ watch(baseId, reload)
                     <template #prefix>
                       <GeneralIcon icon="search" class="mr-2 h-4 w-4 text-nc-content-gray-muted" />
                     </template>
-                  </a-input>
+                  </NcInput>
                 </div>
 
                 <div class="nc-browse-grid">
@@ -646,7 +646,7 @@ watch(baseId, reload)
             />
             <span v-else />
 
-            <a-input
+            <NcInput
               ref="connectionsSearchInputRef"
               v-model:value="connectionsSearchQuery"
               type="text"
@@ -657,13 +657,13 @@ watch(baseId, reload)
               <template #prefix>
                 <GeneralIcon icon="search" class="mr-2 h-4 w-4 text-nc-content-gray-muted" />
               </template>
-            </a-input>
+            </NcInput>
           </div>
 
           <ShellActions>
             <WorkspaceIntegrationsAddConnectionDropdown v-if="canManage" mode="base">
               <NcButton v-e="['c:integration:add-connection']" type="primary" size="small" data-testid="nc-add-connection-btn">
-                <div class="flex items-center gap-1">
+                <div class="flex items-center gap-2">
                   <GeneralIcon icon="plus" />
                   <span>{{ $t('labels.addConnection') }}</span>
                 </div>
@@ -683,6 +683,7 @@ watch(baseId, reload)
             sticky-first-column
             row-height="54px"
             header-row-height="54px"
+            body-row-class-name="no-border-last"
             class="max-h-full min-h-0 w-full"
           >
             <template #bodyCell="{ column, record: integration }">

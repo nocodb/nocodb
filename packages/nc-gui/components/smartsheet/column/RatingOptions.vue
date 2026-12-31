@@ -55,8 +55,8 @@ watch(
 
 <template>
   <div class="grid grid-cols-3 gap-3">
-    <a-form-item :label="$t('labels.icon')">
-      <a-select
+    <NcFormItem :label="$t('labels.icon')">
+      <NcSelectBase
         v-model:value="vModel.meta.iconIdx"
         class="w-full"
         dropdown-class-name="nc-dropdown-rating-icon nc-field-editor-menu"
@@ -65,9 +65,9 @@ watch(
           <GeneralIcon icon="arrowDown" class="text-nc-content-gray-subtle" />
         </template>
 
-        <a-select-option v-for="(icon, i) of ratingIconList" :key="i" :value="i">
+        <NcSelectOption v-for="(icon, i) of ratingIconList" :key="i" :value="i">
           <div class="flex gap-2 w-full truncate items-center">
-            <div class="flex-1 flex items-center text-nc-content-gray-subtle gap-2 children:(h-4 w-4)">
+            <div class="flex-1 flex items-center text-nc-content-gray-subtle gap-2 *:h-3.5 *:w-3.5">
               <component :is="getMdiIcon(icon.full)" />
 
               <component :is="getMdiIcon(icon.empty)" />
@@ -80,10 +80,10 @@ watch(
               class="text-nc-content-brand w-4 h-4"
             />
           </div>
-        </a-select-option>
-      </a-select>
-    </a-form-item>
-    <a-form-item :label="$t('general.color')">
+        </NcSelectOption>
+      </NcSelectBase>
+    </NcFormItem>
+    <NcFormItem :label="$t('general.color')">
       <NcDropdown
         v-model:visible="isOpenColorPicker"
         placement="bottom"
@@ -92,10 +92,10 @@ watch(
         class="nc-color-picker-dropdown-trigger"
       >
         <div
-          class="flex-1 border-1 rounded-lg h-8 px-[11px] flex items-center justify-between transition-all cursor-pointer"
+          class="flex-1 border-1 rounded-lg h-8 pl-[11px] pr-[9px] rtl:pl-[9px] rtl:pr-[11px] flex items-center justify-between transition-all cursor-pointer"
           :class="isOpenColorPicker ? 'border-nc-border-brand shadow-selected' : 'border-nc-border-gray-medium'"
         >
-          <div class="flex-1 flex items-center gap-2 children:(h-4 w-4)">
+          <div class="flex-1 flex items-center gap-2 *:h-3.5 *:w-3.5">
             <component
               :is="getMdiIcon(ratingIconList[vModel.meta.iconIdx].full)"
               :style="{
@@ -110,7 +110,7 @@ watch(
             />
           </div>
 
-          <GeneralIcon icon="arrowDown" class="text-nc-content-gray-subtle h-4 w-4" />
+          <GeneralIcon icon="arrowDown" class="nc-select-arrow" />
         </div>
         <template #overlay>
           <div>
@@ -129,9 +129,9 @@ watch(
           </div>
         </template>
       </NcDropdown>
-    </a-form-item>
-    <a-form-item :label="$t('labels.max')">
-      <a-select
+    </NcFormItem>
+    <NcFormItem :label="$t('labels.max')">
+      <NcSelectBase
         v-model:value="vModel.meta.max"
         data-testid="nc-dropdown-rating-max"
         class="w-full"
@@ -141,7 +141,7 @@ watch(
           <GeneralIcon icon="arrowDown" class="text-nc-content-gray-subtle" />
         </template>
 
-        <a-select-option v-for="(v, i) in [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]" :key="i" :value="v">
+        <NcSelectOption v-for="(v, i) in [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]" :key="i" :value="v">
           <div class="flex gap-2 w-full justify-between items-center nc-dropdown-rating-max-option">
             {{ v }}
             <component
@@ -151,9 +151,9 @@ watch(
               class="text-nc-content-brand w-4 h-4"
             />
           </div>
-        </a-select-option>
-      </a-select>
-    </a-form-item>
+        </NcSelectOption>
+      </NcSelectBase>
+    </NcFormItem>
   </div>
 </template>
 

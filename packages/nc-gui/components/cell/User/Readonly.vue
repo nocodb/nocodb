@@ -1,6 +1,9 @@
 <script lang="ts" setup>
-import { Checkbox, CheckboxGroup, Radio, RadioGroup } from 'ant-design-vue'
 import { CURRENT_USER_TOKEN, type UserFieldRecordType } from 'nocodb-sdk'
+import NcCheckbox from 'nc-ui/Checkbox.vue'
+import NcCheckboxGroup from 'nc-ui/CheckboxGroup.vue'
+import NcRadio from 'nc-ui/Radio.vue'
+import NcRadioGroup from 'nc-ui/RadioGroup.vue'
 import { extractUserKeys, getOptions, getSelectedUsers, getSystemUserFilterOptions, isRecordStampingServiceUser } from './utils'
 
 interface Props {
@@ -144,21 +147,21 @@ const isCollaborator = (userIdOrEmail) => {
   <div class="nc-cell-field nc-user-select h-full w-full flex items-center read-only">
     <div v-if="isForm && parseProp(column.meta)?.isList" class="w-full max-w-full">
       <component
-        :is="isMultiple ? CheckboxGroup : RadioGroup"
+        :is="isMultiple ? NcCheckboxGroup : NcRadioGroup"
         :value="selectedUsersListLayout"
         class="nc-field-layout-list"
         disabled
       >
         <template v-for="op of options" :key="op.id || op.email">
           <component
-            :is="isMultiple ? Checkbox : Radio"
+            :is="isMultiple ? NcCheckbox : NcRadio"
             v-if="!op.deleted"
             :key="op.id || op.email"
-            :class="`nc-select-option-${column.title}-${op.email}`"
+            :class="`nc-select-option-${toSafeClassName(column.title)}-${op.email}`"
             :data-testid="`select-option-${column.title}-${location === 'filter' ? 'filter' : rowIndex}`"
             :value="op.id"
           >
-            <a-tag class="rounded-tag max-w-full !pl-0" color="'#ccc'">
+            <NcTag class="rounded-tag max-w-full !pl-0" color="#ccc">
               <span
                 :style="{
                   color: getSelectTypeOptionTextColor('#ccc', getColor),
@@ -187,7 +190,7 @@ const isCollaborator = (userIdOrEmail) => {
                   </span>
                 </NcTooltip>
               </span>
-            </a-tag>
+            </NcTag>
           </component>
         </template>
       </component>
@@ -212,7 +215,7 @@ const isCollaborator = (userIdOrEmail) => {
       "
     >
       <template v-for="selectedOpt of selectedUsers" :key="selectedOpt.value">
-        <a-tag
+        <NcTag
           :class="{
             '!my-0': !rowHeight || rowHeight === 1,
           }"
@@ -272,7 +275,7 @@ const isCollaborator = (userIdOrEmail) => {
                 :class="{
                   'text-nc-content-gray-muted': !isCollaborator(selectedOpt.value) && selectedOpt.value !== CURRENT_USER_TOKEN,
                   'text-nc-content-brand': selectedOpt.value === CURRENT_USER_TOKEN,
-                  'font-600': isInFilter,
+                  'font-medium': isInFilter,
                 }"
                 :style="{
                   wordBreak: 'keep-all',
@@ -285,7 +288,7 @@ const isCollaborator = (userIdOrEmail) => {
               </span>
             </NcTooltip>
           </span>
-        </a-tag>
+        </NcTag>
       </template>
     </div>
   </div>
@@ -305,8 +308,8 @@ const isCollaborator = (userIdOrEmail) => {
   transition: color 0.3s ease, opacity 0.15s ease;
   width: 12px;
   z-index: 1;
-  margin-right: -6px;
-  margin-left: 3px;
+  margin-inline-end: -6px;
+  margin-inline-start: 3px;
 }
 
 .ms-close-icon:before {
@@ -324,15 +327,15 @@ const isCollaborator = (userIdOrEmail) => {
 }
 
 .rounded-tag {
-  @apply bg-nc-bg-gray-medium px-2 rounded-[12px];
+  @apply bg-nc-bg-gray-medium px-2 rounded-xl;
 }
 
 :deep(.ant-tag) {
   /* keep in sync with .rounded-tag above */
-  @apply bg-nc-bg-gray-medium px-2 rounded-[12px] my-[1px];
+  @apply bg-nc-bg-gray-medium px-2 rounded-xl my-[1px];
 }
 
 :deep(.nc-user-avatar) {
-  @apply min-h-4.2;
+  @apply min-h-[16.8px];
 }
 </style>

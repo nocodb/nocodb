@@ -326,7 +326,7 @@ function applyHighlight(color: string) {
 }
 
 .nc-email-typo-btn {
-  @apply !w-auto !px-2 gap-1;
+  @apply !w-auto !px-2 !gap-1;
 
   .nc-email-typo-name {
     // No `truncate`: `activeFontName` is always one of the EMAIL_FONTS names, and the longest
@@ -335,10 +335,7 @@ function applyHighlight(color: string) {
     // a lot in content area (Georgia and Comic Sans MS are the deepest here).
     @apply whitespace-nowrap max-w-28;
     font-size: 13px;
-    // The label previews the font in itself, so it must render at 400. NcButton applies
-    // `font-medium`, which uno.config maps to 600 (the scale is shifted +100 for Inter's axis),
-    // and a target above 500 matches heavier faces first — so the web-safe stacks here, which
-    // ship only 400/700, snap to real bold.
+    // The label previews the font in itself, so it renders at 400 instead of the button's weight.
     font-weight: 400;
     line-height: 1.35;
   }
@@ -374,8 +371,8 @@ function applyHighlight(color: string) {
 
   .nc-email-typo-item {
     // min-height, not height: the size column previews at its real size, and 24px "Huge"
-    // overflows a fixed 30px row.
-    @apply flex items-center min-h-7.5 py-1 px-2 rounded-md cursor-pointer text-left whitespace-nowrap;
+    // overflows a fixed 32px row.
+    @apply flex items-center min-h-8 mb-px py-1 px-2 rounded-md cursor-pointer text-left whitespace-nowrap;
     @apply bg-transparent border-0 text-nc-content-gray;
     font-size: 13px;
     // Same reason as the trigger: previews must render at the face's own weight.

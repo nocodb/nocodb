@@ -106,12 +106,12 @@ const cardShadow = computed(() => {
         'h-7': size === 'small' && !isFlat,
         'h-[22px]': size === 'small' && isFlat,
         'h-full': size === 'auto',
-        'rounded-l-[4px] !border-r-0 ml-1': position === 'leftRounded' && !multiline,
-        'rounded-l-lg !border-r-0 ml-1': position === 'leftRounded' && multiline,
-        'rounded-r-[4px] !border-l-0 mr-1': position === 'rightRounded' && !multiline,
-        'rounded-r-lg !border-l-0 mr-1': position === 'rightRounded' && multiline,
-        'rounded-[4px] ml-0.8 mr-1': position === 'rounded' && !multiline,
-        'rounded-lg ml-0.8 mr-1': position === 'rounded' && multiline,
+        'rounded-s !border-e-0 ms-1': position === 'leftRounded' && !multiline,
+        'rounded-s-lg !border-e-0 ms-1': position === 'leftRounded' && multiline,
+        'rounded-e !border-s-0 me-1': position === 'rightRounded' && !multiline,
+        'rounded-e-lg !border-s-0 me-1': position === 'rightRounded' && multiline,
+        'rounded ms-[3.2px] me-1': position === 'rounded' && !multiline,
+        'rounded-lg ms-[3.2px] me-1': position === 'rounded' && multiline,
         'rounded-none !border-x-0': position === 'none',
         'nc-cal-card--hover': hover || dragging,
         'nc-cal-card--uncolored': !colors.hasColor,
@@ -125,19 +125,19 @@ const cardShadow = computed(() => {
     }"
   >
     <!-- Minimal makes the bar its defining mark, so it runs the full card height (flush). -->
-    <div v-if="showLeftBar" class="nc-cal-leftbar self-stretch -my-px -ml-px"></div>
+    <div v-if="showLeftBar" class="nc-cal-leftbar self-stretch -my-px -ms-px"></div>
 
     <SmartsheetRecordPresenceBadge v-if="isEeUI && record" :row="record" class="absolute top-1 right-1 z-10" />
 
     <div
       v-if="(position === 'leftRounded' || position === 'rounded') && resize"
-      class="mt-0.7 w-2 h-7.1 -left-1 absolute resize"
+      class="mt-[2.8px] w-2 h-[28.4px] -start-1 absolute resize"
       @mousedown.stop="emit('resizeStart', 'left', $event, record)"
     ></div>
 
     <div
       class="overflow-hidden gap-2 flex w-full"
-      :class="[multiline ? 'items-start py-1' : 'items-center justify-center', { 'pr-6': labelAttachment }]"
+      :class="[multiline ? 'items-start py-1' : 'items-center justify-center-safe', { 'pe-6': labelAttachment }]"
     >
       <!-- Centre the dot on the first line, not the whole card: wrap it in a box
            that matches the first line's line-height (leading-5 → h-5) and centre
@@ -145,7 +145,7 @@ const cardShadow = computed(() => {
            matched height only kicks in for the multiline (items-start) layout. -->
       <span
         v-if="(position === 'leftRounded' || position === 'rounded') && isDot"
-        class="flex items-center flex-none ml-1.5"
+        class="flex items-center flex-none ms-1.5"
         :class="{ 'h-4.5': multiline }"
       >
         <span class="nc-cal-dot"></span>
@@ -156,7 +156,7 @@ const cardShadow = computed(() => {
         v-if="position === 'rightRounded' || position === 'none'"
         :title="$t('labels.jumpToRecordStart')"
         hide-on-click
-        class="flex-none self-stretch flex items-center ml-1"
+        class="flex-none self-stretch flex items-center ms-1"
       >
         <button
           type="button"
@@ -165,7 +165,7 @@ const cardShadow = computed(() => {
           @mousedown.stop
           @click.stop="emit('jumpStart')"
         >
-          <GeneralIcon icon="ncChevronLeft" class="w-3.5 h-3.5" />
+          <GeneralIcon icon="ncChevronLeft" class="w-3.5 h-3.5 rtl:rotate-180" />
         </button>
       </NcTooltip>
       <span v-if="isPill && $slots.time" class="nc-cal-time-pill">
@@ -173,7 +173,7 @@ const cardShadow = computed(() => {
       </span>
       <slot v-else name="time" />
       <div
-        :class="[{ 'pr-8.5': position === 'leftRounded' }, multiline ? 'overflow-hidden' : 'mb-0.5 overflow-x-hidden truncate']"
+        :class="[{ 'pe-8.5': position === 'leftRounded' }, multiline ? 'overflow-hidden' : 'mb-0.5 overflow-x-hidden truncate']"
         class="flex w-full flex-col gap-1"
       >
         <!-- Multiline (all-day week): stacked fields; tooltip reveals the full
@@ -215,7 +215,7 @@ const cardShadow = computed(() => {
           overlay-class-name="nc-record-fields-tooltip"
           :show-on-truncate-only="!forceTooltip"
           wrap-child="span"
-          class="break-word whitespace-nowrap overflow-hidden pr-1"
+          class="whitespace-nowrap overflow-hidden pe-1"
           :class="{ 'text-ellipsis': ['leftRounded', 'rightRounded', 'rounded'].includes(position) }"
         >
           <slot class="text-sm text-nowrap text-nc-content-gray leading-7" />
@@ -237,19 +237,19 @@ const cardShadow = computed(() => {
       <!-- Range label, right-aligned (Airtable-style "with label") -->
       <span
         v-if="props.record?.rowMeta?.range?.label"
-        class="nc-cal-range-label flex-none self-center pl-1 pr-1.5 max-w-[40%] truncate text-[10px] leading-4 uppercase tracking-wide text-nc-content-gray-muted"
-        :class="{ 'pr-8': position === 'leftRounded' }"
+        class="nc-cal-range-label flex-none self-center ps-1 pe-1.5 max-w-[40%] truncate text-[11px] leading-4 uppercase tracking-wide text-nc-content-gray-muted"
+        :class="{ 'pe-8': position === 'leftRounded' }"
         data-testid="nc-calendar-card-range-tag"
       >
         {{ props.record.rowMeta.range.label }}
       </span>
-      <!-- Sits left of the label-image tile (right-0.5, w-5) when one is shown. -->
+      <!-- Sits left of the label-image tile (end-0.5, w-5) when one is shown. -->
       <NcTooltip
         v-if="position === 'leftRounded' || position === 'none'"
         :title="$t('labels.jumpToRecordEnd')"
         hide-on-click
         class="absolute z-10 top-0 bottom-0 flex items-center"
-        :class="labelAttachment ? 'right-6' : 'right-1.5'"
+        :class="labelAttachment ? 'end-6' : 'end-1.5'"
       >
         <button
           type="button"
@@ -258,7 +258,7 @@ const cardShadow = computed(() => {
           @mousedown.stop
           @click.stop="emit('jumpEnd')"
         >
-          <GeneralIcon icon="ncChevronRight" class="w-3.5 h-3.5" />
+          <GeneralIcon icon="ncChevronRight" class="w-3.5 h-3.5 rtl:rotate-180" />
         </button>
       </NcTooltip>
     </div>
@@ -266,10 +266,7 @@ const cardShadow = computed(() => {
     <!-- Rounded inset tile — anchored 2px off the card's right edge so the
          inset matches the vertical one regardless of the theme's own padding
          (the thumbnail's root is h-full/w-full, so the size lives on this box). -->
-    <div
-      v-if="labelAttachment"
-      class="nc-cal-card-image absolute right-0.5 top-0 bottom-0 my-auto w-5 h-5 rounded overflow-hidden"
-    >
+    <div v-if="labelAttachment" class="nc-cal-card-image absolute end-0.5 top-0 bottom-0 my-auto w-5 h-5 rounded overflow-hidden">
       <LazyCellAttachmentPreviewThumbnail
         :attachment="labelAttachment"
         thumbnail="tiny"
@@ -279,7 +276,7 @@ const cardShadow = computed(() => {
 
     <div
       v-if="(position === 'rightRounded' || position === 'rounded') && resize"
-      class="absolute mt-0.3 h-7.1 w-2 right-0 resize"
+      class="absolute mt-[1.2px] h-[28.4px] w-2 end-0 resize"
       @mousedown.stop="emit('resizeStart', 'right', $event, record)"
     ></div>
   </div>
@@ -291,7 +288,7 @@ const cardShadow = computed(() => {
 }
 
 .nc-cal-card {
-  @apply relative transition-all flex-none flex gap-2 group overflow-hidden;
+  @apply relative transition-all flex-none flex gap-2 overflow-hidden;
 }
 
 // Left colour bar (minimal theme).
@@ -320,7 +317,7 @@ const cardShadow = computed(() => {
 
 .nc-cal-card--bordered {
   // No left colour bar on this theme — a small inset keeps the text off the border.
-  @apply border-1 pl-1;
+  @apply border-1 ps-1;
   // Derive the fill + border from the accent so the chip stays visibly distinct
   // from the bar-only Minimal theme in BOTH light and dark (the row-colouring
   // tint resolves to near-black in dark mode and would read as transparent).
@@ -367,7 +364,7 @@ const cardShadow = computed(() => {
 // so the time badge / dot doesn't hug the day-cell border.
 .nc-cal-card--pill,
 .nc-cal-card--dot {
-  @apply pl-1;
+  @apply ps-1;
 }
 
 .nc-cal-card--dot,

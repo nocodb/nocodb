@@ -251,7 +251,7 @@ export const useBases = defineStore('basesStore', () => {
 
       bases.value.set(baseId, base)
     } catch (e: any) {
-      await message.error(await extractSdkResponseErrorMsg(e))
+      message.error(await extractSdkResponseErrorMsg(e))
     }
   }
 

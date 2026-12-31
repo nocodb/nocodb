@@ -26,9 +26,9 @@ export const QRCodeCellRenderer: CellRenderer = {
       renderMultiLineText(ctx, {
         x: x + padding,
         y,
-        text: 'Too many characters for a QR Code',
+        text: 'Too many characters for a QR code',
         maxWidth: width - padding * 2,
-        fontFamily: '500 13px Inter',
+        fontFamily: '450 13px Inter',
         fillStyle: getColor(themeV4Colors.orange['700']),
         height,
       })

@@ -80,7 +80,9 @@ const keydownEnter = (e: KeyboardEvent) => {
   }
 }
 const keydownSpace = (e: KeyboardEvent) => {
-  if (isSurveyForm.value) {
+  if (isSurveyForm.value || isForm?.value || isExpandedFormOpen.value) {
+    // Space would scroll the page
+    e.preventDefault()
     onClick(true, e)
     e.stopPropagation()
   }

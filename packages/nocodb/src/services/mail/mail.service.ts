@@ -1,17 +1,26 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { ncIsArray, RoleLabels } from 'nocodb-sdk';
-import { render } from '@react-email/render';
+import { createElement } from 'react';
+import { render, toPlainText } from '@react-email/render';
 import type { NcRequest, WhiteLabelConfig } from 'nocodb-sdk';
 import type { MailParams, RawMailParams } from '~/interface/Mail';
-import type { ComponentProps } from 'react';
+import type { ComponentProps, ElementType } from 'react';
 import * as MailTemplates from '~/services/mail/templates';
+import { withMsoGhostTable } from '~/services/mail/templates/components/ContentWrapper';
+import { formatMailTimestamp } from '~/services/mail/templates/components/dates';
+import {
+  mailCampaign,
+  MailCampaignContext,
+} from '~/services/mail/templates/components/links';
+import { roleChangeHeading } from '~/services/mail/templates/components/roleSummary';
+import { workspaceAvatar } from '~/services/mail/templates/components/workspaceAvatar';
 import { MailEvent, SKIP_STORING_MAIL_EVENTS } from '~/interface/Mail';
 import NcPluginMgrv2 from '~/helpers/NcPluginMgrv2';
 import NocoCache from '~/cache/NocoCache';
 import { CacheGetType, MetaTable, RootScopes } from '~/utils/globals';
 import Noco from '~/Noco';
 import config from '~/app.config';
-import { extractDisplayNameFromEmail } from '~/utils';
+import { extractDisplayNameFromEmail, isEE } from '~/utils';
 import { ncSiteUrl } from '~/utils/envs';
 
 type TemplateComponent<K extends keyof typeof MailTemplates> =
@@ -20,6 +29,14 @@ type TemplateProps<K extends keyof typeof MailTemplates> = Omit<
   ComponentProps<TemplateComponent<K>>,
   'branding'
 >;
+
+// html-to-text uppercases headings by default.
+export const PLAIN_TEXT_OPTIONS = {
+  selectors: ['h1', 'h2', 'h3'].map((selector) => ({
+    selector,
+    options: { uppercase: false },
+  })),
+};
 
 @Injectable()
 export class MailService {
@@ -153,8 +170,29 @@ export class MailService {
     branding: WhiteLabelConfig | null,
   ) {
     const Component = MailTemplates[template];
-    // TODO: Fix Type here
-    return await render(Component({ ...props, branding } as any));
+    // Rows saved before write-time validation can still hold a javascript:/data: link.
+    const footerUrl = branding?.email?.footerUrl?.trim();
+    const safeBranding =
+      footerUrl && !/^https?:\/\/[^\s]+$/i.test(footerUrl)
+        ? { ...branding, email: { ...branding.email, footerUrl: null } }
+        : branding;
+    return withMsoGhostTable(
+      await render(
+        createElement(
+          MailCampaignContext.Provider,
+          { value: mailCampaign(template) },
+          createElement(Component as ElementType, {
+            ...props,
+            branding: safeBranding,
+          }),
+        ),
+      ),
+    );
+  }
+
+  /** Cloud tags it. Here it leads to the customer's own server, so untouched. */
+  protected dashboardLink(url: string, _campaign: string): string {
+    return url;
   }
 
   /**
@@ -188,6 +226,7 @@ export class MailService {
         to: args.to,
         subject: args.subject,
         html: args.html,
+        text: toPlainText(args.html, PLAIN_TEXT_OPTIONS),
         ...(fromName ? { fromName } : {}),
       });
     } catch (e) {
@@ -376,11 +415,11 @@ export class MailService {
     const { payload, mailEvent } = params;
 
     // Validate NC_SITE_URL is configured for events that generate URLs
-    // FORM_SUBMISSION, ABUSE_REPORT and MOBILE_SIGN_IN build no links
+    // FORM_SUBMISSION, ABUSE_REPORT and NEW_SIGN_IN build no links
     if (
       mailEvent !== MailEvent.FORM_SUBMISSION &&
       mailEvent !== MailEvent.ABUSE_REPORT &&
-      mailEvent !== MailEvent.MOBILE_SIGN_IN
+      mailEvent !== MailEvent.NEW_SIGN_IN
     ) {
       if (!(await this.ensurePublicUrl(ncMeta))) return false;
     }
@@ -390,25 +429,32 @@ export class MailService {
     try {
       switch (mailEvent) {
         case MailEvent.BASE_INVITE: {
-          const { base, user, req, token } = payload;
+          const { base, user, req, token, role } = payload;
 
           const invitee = req.user;
           await this.dispatchAndLog(mailerAdapter, ncMeta, {
             event: mailEvent,
             fk_user_id: user.id,
             to: user.email,
-            subject: 'You’ve been invited to a Base',
+            subject: this.resolveSubject(
+              (productName) => `Join ${base.title} on ${productName}`,
+              branding,
+            ),
             html: await this.renderMail(
               'BaseInvite',
               {
                 baseTitle: base.title,
+                role: RoleLabels[role],
                 name: await this.inviterName(invitee, base.fk_workspace_id),
                 email: invitee.email,
-                link: this.buildUrl(req, {
-                  workspaceId: base.fk_workspace_id,
-                  baseId: base.id,
-                  token,
-                }),
+                link: this.dashboardLink(
+                  this.buildUrl(req, {
+                    workspaceId: base.fk_workspace_id,
+                    baseId: base.id,
+                    token,
+                  }),
+                  'invite',
+                ),
               },
               branding,
             ),
@@ -423,7 +469,7 @@ export class MailService {
             event: mailEvent,
             fk_user_id: user.id,
             to: user.email,
-            subject: 'Your Base role has been updated',
+            subject: roleChangeHeading(RoleLabels[newRole], base.title),
             html: await this.renderMail(
               'BaseRoleUpdate',
               {
@@ -442,17 +488,31 @@ export class MailService {
           });
           break;
         }
-        case MailEvent.MOBILE_SIGN_IN: {
-          const { user } = payload;
+        case MailEvent.NEW_SIGN_IN: {
+          const { user, req, device, ip } = payload;
+          const siteUrl = req?.ncSiteUrl || ncSiteUrl;
 
           await this.dispatchAndLog(mailerAdapter, ncMeta, {
             event: mailEvent,
             fk_user_id: user.id,
             to: user.email,
-            subject: 'New sign-in on the mobile app',
+            subject: this.resolveSubject(
+              (productName) => `New sign-in to your ${productName} account`,
+              branding,
+            ),
             html: await this.renderMail(
-              'MobileSignIn',
-              { email: user.email },
+              'NewSignIn',
+              {
+                email: user.email,
+                device,
+                ip,
+                signedInAt: formatMailTimestamp(new Date()),
+                // The devices list is an EE account page.
+                securityUrl:
+                  isEE && siteUrl
+                    ? `${siteUrl.replace(/\/+$/, '')}/account/security`
+                    : undefined,
+              },
               branding,
             ),
           });
@@ -507,7 +567,7 @@ export class MailService {
             fk_user_id: user.id,
             to: user.email,
             subject: this.resolveSubject(
-              (productName) => `Welcome to ${productName}!`,
+              (productName) => `Welcome to ${productName}`,
               branding,
             ),
             html: await this.renderMail(
@@ -515,6 +575,8 @@ export class MailService {
               {
                 email: user.email,
                 link: this.buildUrl(req, {}),
+                name: user.display_name || undefined,
+                workspaces: isEE,
               },
               branding,
             ),
@@ -529,7 +591,7 @@ export class MailService {
             fk_user_id: user.id,
             to: user.email,
             subject: this.resolveSubject(
-              (productName) => `You have been invited to join ${productName}`,
+              (productName) => `Join ${productName}`,
               branding,
             ),
             html: await this.renderMail(
@@ -540,9 +602,12 @@ export class MailService {
                   invitee.display_name,
                 ),
                 email: invitee.email,
-                link: this.buildUrl(req, {
-                  token,
-                }),
+                link: this.dashboardLink(
+                  this.buildUrl(req, {
+                    token,
+                  }),
+                  'invite',
+                ),
               },
               branding,
             ),
@@ -556,20 +621,27 @@ export class MailService {
             event: mailEvent,
             fk_user_id: user.id,
             to: user.email,
-            subject: 'You’ve been invited to a Workspace',
+            subject: this.resolveSubject(
+              (productName) => `Join ${workspace.title} on ${productName}`,
+              branding,
+            ),
             html: await this.renderMail(
               'WorkspaceInvite',
               {
                 workspaceTitle: workspace.title,
+                ...workspaceAvatar(workspace),
                 name: extractDisplayNameFromEmail(
                   invitee.email,
                   invitee.display_name,
                 ),
                 email: invitee.email,
-                link: this.buildUrl(req, {
-                  workspaceId: workspace.id,
-                  token,
-                }),
+                link: this.dashboardLink(
+                  this.buildUrl(req, {
+                    workspaceId: workspace.id,
+                    token,
+                  }),
+                  'invite',
+                ),
               },
               branding,
             ),
@@ -584,7 +656,8 @@ export class MailService {
             fk_user_id: user.id,
             to: user.email,
             subject: this.resolveSubject(
-              (productName) => `Role updated in ${productName}`,
+              (productName) =>
+                roleChangeHeading(RoleLabels[newRole], productName),
               branding,
             ),
             html: await this.renderMail(
@@ -615,8 +688,8 @@ export class MailService {
             subject: this.resolveSubject(
               (productName) =>
                 submitterCopy
-                  ? `${productName} Forms: Your response to ${formView.title}`
-                  : `${productName} Forms: Someone has responded to ${formView.title} (${model.title})`,
+                  ? `${productName} Forms: Thanks for responding to ${formView.title}`
+                  : `${productName} Forms: New response to ${formView.title}`,
               branding,
             ),
             html: await this.renderMail(
@@ -643,13 +716,21 @@ export class MailService {
               subject: this.resolveSubject(
                 (productName) =>
                   `${productName}: ${held} abuse ${
-                    held === 1 ? 'report was' : 'reports were'
-                  } held back`,
+                    held === 1 ? 'report is' : 'reports are'
+                  } waiting for review`,
                 branding,
               ),
               html: await this.renderMail(
                 'AbuseReportDigest',
-                { held },
+                {
+                  held,
+                  reviewUrl: Noco.config?.ncSiteUrl
+                    ? `${Noco.config.ncSiteUrl.replace(
+                        /\/+$/,
+                        '',
+                      )}/admin?tab=abuse-reports`
+                    : undefined,
+                },
                 branding,
               ),
             });

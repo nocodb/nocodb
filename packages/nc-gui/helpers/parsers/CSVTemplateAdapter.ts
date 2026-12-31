@@ -1,5 +1,5 @@
 import { parse } from 'papaparse'
-import type { UploadFile } from 'ant-design-vue'
+import type { UploadFile } from '~/utils/uploadUtils'
 import { type ColumnType, UITypes, getDateFormat, parseProp, validateDateWithUnknownFormat, workerWithTimezone } from 'nocodb-sdk'
 import {
   extractMultiOrSingleSelectProps,

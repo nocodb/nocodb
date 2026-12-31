@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { PlanFeatureTypes } from 'nocodb-sdk'
-import { LoadingOutlined } from '@ant-design/icons-vue'
 import type { ViewPageType } from '~/lib/types'
 
 // Unified "Tools" shell: a modal with a left tool-nav rail and a content area
@@ -60,13 +59,6 @@ const openBaseRelations = () => {
 }
 
 const WEBHOOK_DOCS_URL = 'https://nocodb.com/docs/product-docs/automation/webhook'
-
-const indicator = h(LoadingOutlined, {
-  style: {
-    fontSize: '2rem',
-  },
-  spin: true,
-})
 
 const { tabAvailability, toolGroups: railGroups } = useTableToolsNav()
 
@@ -287,12 +279,12 @@ watch(
             />
           </div>
 
-          <!-- Top space sits outside the scroll container, so the field table's sticky header pins flush. -->
+          <!-- Top space sits outside the scroll container, so the field table's sticky header pins flush. The 4px sides keep focus rings visible. -->
           <div v-else-if="openedViewsTab === 'permissions' && meta?.id" class="h-full pt-5">
             <PermissionsModalContent
               ref="permissionsRef"
               :table-id="meta.id"
-              class="nc-tools-permissions h-full !px-0"
+              class="nc-tools-permissions h-full -mx-1 !w-[calc(100%+8px)] !px-1"
               hide-section-title
               permissions-table-wrapper-class="!min-w-0 !mx-0"
               permissions-field-wrapper-class="!min-w-0 !mx-0"
@@ -317,7 +309,7 @@ watch(
           <template v-else-if="openedViewsTab === 'api'">
             <LazySmartsheetDetailsApi v-if="base && meta && view" in-modal />
             <div v-else class="h-full w-full flex flex-col justify-center items-center mt-28 mb-4">
-              <a-spin size="large" :indicator="indicator" />
+              <GeneralLoader size="xlarge" />
             </div>
           </template>
 

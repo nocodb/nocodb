@@ -67,6 +67,7 @@ export const permissionScopes = {
 
     // Misc
     'commandPalette',
+    'voiceSessionCreate',
     // Redeeming a link you already hold; the service does the real gating
     'inviteLinkAccept',
     'baseListAll',
@@ -341,6 +342,7 @@ export const permissionScopes = {
     'tableSyncList',
     'tableSyncGet',
     'tableSyncSourceSchema',
+    'tableSyncLinkReaders',
     'tableSyncCreate',
     'tableSyncUpdate',
     'tableSyncDelete',
@@ -348,6 +350,9 @@ export const permissionScopes = {
     'tableSyncFreeze',
     'tableSyncResume',
     'tableSyncResolveLink',
+    'tableSyncReconnectInfo',
+    'tableSyncReconnect',
+    'tableSyncViewUsage',
 
     // Data Import
     'dataImportPreview',
@@ -370,6 +375,12 @@ export const permissionScopes = {
 
     // Generic batch envelope (per-sub-op ACL runs inside the handler).
     'batch',
+
+    // Workflow drafts (V3); workflows are EE-only, listed so no op fails open.
+    'workflowDraftGet',
+    'workflowDraftUpdate',
+    'workflowDraftOptions',
+    'workflowDraftTest',
   ],
 };
 
@@ -402,6 +413,7 @@ const rolePermissions:
       mfaStatus: true,
       mfaRegenerateBackupCodes: true,
       commandPalette: true,
+      voiceSessionCreate: true,
       inviteLinkAccept: true,
       baseListAll: true,
       testConnection: true,
@@ -670,8 +682,8 @@ const rolePermissions:
       filterUpdate: true,
       filterDelete: true,
       filterBulkLogicalOpUpdate: true,
-      buttonFilterList: true,
-      buttonFilterCreate: true,
+      // Button visibility filters are part of the button field's config,
+      // which is Creator+ (as in EE): no buttonFilterList / buttonFilterCreate.
       viewColumnUpdate: true,
       viewColumnsBulkSetVisibility: true,
       hideAllColumns: true,
@@ -982,6 +994,7 @@ const permissionDescriptions: Record<string, string> = {
   pluginUpdate: 'update plugin configuration',
 
   commandPalette: 'access the command palette',
+  voiceSessionCreate: 'use voice input',
   baseListAll: 'list all workspaces and bases',
   instanceAdminStats: 'view instance admin statistics',
   instanceAdminWorkspaces: 'list all workspaces in instance admin',
@@ -1192,6 +1205,7 @@ const permissionDescriptions: Record<string, string> = {
   tableSyncList: 'view list of table syncs',
   tableSyncGet: 'view table sync details',
   tableSyncSourceSchema: 'view a table sync source schema',
+  tableSyncLinkReaders: 'count the table syncs reading from a base',
   tableSyncCreate: 'create a table sync',
   tableSyncUpdate: 'update a table sync',
   tableSyncDelete: 'delete a table sync',
@@ -1199,6 +1213,10 @@ const permissionDescriptions: Record<string, string> = {
   tableSyncFreeze: 'pause a table sync',
   tableSyncResume: 'resume a paused table sync',
   tableSyncResolveLink: 'resolve a source share link for a table sync',
+  tableSyncReconnectInfo:
+    'view the source views a table sync needs passwords for',
+  tableSyncReconnect: 'reconnect a table sync with a new share password',
+  tableSyncViewUsage: 'count the table syncs using a view',
 
   dataImportPreview: 'preview file for import',
   dataImportFile: 'import file into a table',
@@ -1215,6 +1233,11 @@ const permissionDescriptions: Record<string, string> = {
   bookmarkGroupCreate: 'create a new bookmark group',
   bookmarkGroupUpdate: 'update a bookmark group',
   bookmarkGroupDelete: 'delete a bookmark group',
+
+  workflowDraftGet: 'view a workflow draft',
+  workflowDraftUpdate: 'change a workflow draft',
+  workflowDraftOptions: 'view the choices for a workflow step setting',
+  workflowDraftTest: 'test workflow draft steps',
 };
 
 // Human-readable descriptions for roles

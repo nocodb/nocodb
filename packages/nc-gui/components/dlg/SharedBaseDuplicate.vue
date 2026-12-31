@@ -39,15 +39,16 @@ const filterWorkspace = (workspace: NcWorkspace) => {
   <GeneralModal
     v-model:visible="dialogShow"
     :mask-closable="!isLoading"
+    :keyboard="!isLoading"
     class="!w-[30rem]"
     wrap-class-name="nc-modal-project-duplicate"
   >
     <div>
-      <div class="prose-xl font-bold self-center">
+      <div class="text-subHeading2 self-center text-nc-content-gray-emphasis">
         <template v-if="isUseThisTemplate">
           {{ templateName || $t('labels.useThisTemplate') }}
         </template>
-        <template v-else> {{ $t('general.duplicate') }} {{ $t('labels.sharedBase') }} </template>
+        <template v-else> {{ $t('general.duplicate') }} {{ toMidSentence($t('labels.sharedBase')) }} </template>
       </div>
 
       <template v-if="isEeUI">
@@ -68,13 +69,13 @@ const filterWorkspace = (workspace: NcWorkspace) => {
       </template>
 
       <template v-if="!isUseThisTemplate">
-        <div class="prose-md self-center text-gray-500 mt-4">{{ $t('title.advancedSettings') }}</div>
+        <div class="self-center text-nc-content-gray-muted mt-4">{{ $t('title.advancedSettings') }}</div>
 
-        <a-divider class="!m-0 !p-0 !my-2" />
+        <NcDivider class="!m-0 !p-0 !my-2" />
 
-        <div class="text-xs p-2">
-          <a-checkbox v-model:checked="options.includeData">{{ $t('labels.includeData') }}</a-checkbox>
-          <a-checkbox v-model:checked="options.includeViews">{{ $t('labels.includeView') }}</a-checkbox>
+        <div class="flex flex-col items-start gap-2 pt-2">
+          <NcCheckbox v-model:checked="options.includeData">{{ $t('labels.includeData') }}</NcCheckbox>
+          <NcCheckbox v-model:checked="options.includeViews">{{ $t('labels.includeView') }}</NcCheckbox>
         </div>
       </template>
 
@@ -94,12 +95,13 @@ const filterWorkspace = (workspace: NcWorkspace) => {
         'mt-4.5': isUseThisTemplate,
       }"
     >
-      <NcButton key="back" type="secondary" :disabled="isLoading" @click="dialogShow = false">{{
+      <NcButton key="back" type="secondary" size="small" :disabled="isLoading" @click="dialogShow = false">{{
         $t('general.cancel')
       }}</NcButton>
       <NcButton
         key="submit"
         v-e="['a:shared-base:duplicate']"
+        size="small"
         :loading="isLoading"
         :disabled="!selectedWorkspace && isEeUI"
         @click="_duplicate"

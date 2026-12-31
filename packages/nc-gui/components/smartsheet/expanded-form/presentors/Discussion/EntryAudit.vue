@@ -61,10 +61,10 @@ const createdBy = computed(() => {
 </script>
 
 <template>
-  <div class="py-4 ml-15.8 rtl:(mr-15.8 ml-0 border-l-0 border-r) border-l border-nc-border-gray-dark">
+  <div class="py-4 ml-[63.2px] rtl:mr-[63.2px] rtl:ml-0 rtl:border-l-0 rtl:border-r border-l border-nc-border-gray-dark">
     <div class="flex items-center h-[32px] gap-2 mb-2">
       <div
-        class="w-[28px] h-[28px] bg-nc-bg-elevated flex items-center justify-center bg-nc-bg-elevated rounded-full border border-1 !border-nc-border-gray-medium shadow-sm -ml-3.5 rtl:(-mr-3.5 ml-0)"
+        class="w-[28px] h-[28px] bg-nc-bg-elevated flex items-center justify-center bg-nc-bg-elevated rounded-full border border-1 !border-nc-border-gray-medium shadow-sm -ml-3.5 rtl:-mr-3.5 rtl:ml-0"
       >
         <GeneralIcon icon="ncPenLine" class="w-[16px] h-[16px] text-nc-content-gray-muted" />
       </div>
@@ -79,33 +79,33 @@ const createdBy = computed(() => {
       <p class="text-small1 mb-0">
         <!-- mr-1: Vue's whitespace condense drops the newline between the two
              spans, fusing "User" into the action text ("Usercreated a record") -->
-        <span class="font-weight-700 mr-1 rtl:(mr-0 ml-1)">
+        <span class="font-bold mr-1 rtl:mr-0 rtl:ml-1">
           {{ createdBy }}
         </span>
-        <span v-if="auditAgent(props.auditGroup.audit, agents)" class="mr-1 rtl:(mr-0 ml-1) text-nc-content-gray-muted">
+        <span v-if="auditAgent(props.auditGroup.audit, agents)" class="mr-1 rtl:mr-0 rtl:ml-1 text-nc-content-gray-muted">
           {{
             auditAgent(props.auditGroup.audit, agents)?.title
               ? $t('labels.agentPersonal.viaAgent', { agent: auditAgent(props.auditGroup.audit, agents)?.title })
               : $t('labels.agentPersonal.viaAnAgent')
           }}
         </span>
-        <GeneralAuditWorkflowVia :audit="props.auditGroup.audit" class="mr-1 rtl:(mr-0 ml-1) text-nc-content-gray-muted" />
-        <span v-if="props.auditGroup.audit?.op_type === 'DATA_INSERT'" class="font-weight-500 text-nc-content-gray-subtle2">
+        <GeneralAuditWorkflowVia :audit="props.auditGroup.audit" class="mr-1 rtl:mr-0 rtl:ml-1 text-nc-content-gray-muted" />
+        <span v-if="props.auditGroup.audit?.op_type === 'DATA_INSERT'" class="font-normal text-nc-content-gray-subtle2">
           {{ $t('activity.createdARecord') }}
         </span>
-        <span v-else-if="props.auditGroup.audit?.op_type === 'DATA_UPDATE'" class="font-weight-500 text-nc-content-gray-subtle2">
+        <span v-else-if="props.auditGroup.audit?.op_type === 'DATA_UPDATE'" class="font-normal text-nc-content-gray-subtle2">
           {{ $t('activity.updatedFieldCount', { fieldsChanged }, Number(fieldsChanged) || 2) }}
         </span>
         <span
           v-else-if="props.auditGroup.audit?.op_type === 'DATA_CASCADE_UPDATE'"
-          class="font-weight-500 text-nc-content-gray-subtle2"
+          class="font-normal text-nc-content-gray-subtle2"
         >
           {{ $t('labels.dateDependency.cascadeUpdateDescription') }}
         </span>
-        <span v-else-if="props.auditGroup.audit?.op_type === 'DATA_LINK'" class="font-weight-500 text-nc-content-gray-subtle2">
+        <span v-else-if="props.auditGroup.audit?.op_type === 'DATA_LINK'" class="font-normal text-nc-content-gray-subtle2">
           {{ $t('activity.updatedOneField') }}
         </span>
-        <span v-else-if="buttonClick" class="font-weight-500 text-nc-content-gray-subtle2">
+        <span v-else-if="buttonClick" class="font-normal text-nc-content-gray-subtle2">
           {{
             $t(buttonClick.error ? 'labels.audit.clickedButtonFailed' : 'labels.audit.clickedButton', {
               button: buttonClick.button_title ?? '',
@@ -113,7 +113,7 @@ const createdBy = computed(() => {
           }}
         </span>
       </p>
-      <div class="text-xs font-weight-500 text-nc-content-gray-muted">
+      <div class="text-xs font-normal text-nc-content-gray-muted">
         <NcTooltip>
           <template #title>{{ parseStringDateTime(props.auditGroup.audit?.created_at) }}</template>
           {{ timeAgo(props.auditGroup.audit?.created_at) }}
@@ -124,23 +124,23 @@ const createdBy = computed(() => {
       <div class="nc-audit-body relative mb-2">
         <GeneralIcon
           icon="ncNode"
-          class="w-[16px] h-[16px] text-nc-content-gray-muted bg-nc-bg-elevated absolute top-1/2 left-0 rtl:(left-auto right-0 translate-x-1/2) transform -translate-y-1/2 -translate-x-1/2"
+          class="w-[16px] h-[16px] text-nc-content-gray-muted bg-nc-bg-elevated absolute top-1/2 left-0 rtl:left-auto rtl:right-0 rtl:translate-x-1/2 transform -translate-y-1/2 -translate-x-1/2"
         />
-        <p class="text-sm font-weight-500 mb-1 ml-6.5">{{ $t('activity.recordWasCreated') }}</p>
+        <p class="text-sm font-normal mb-1 ml-6.5">{{ $t('activity.recordWasCreated') }}</p>
       </div>
     </template>
     <div
       v-else-if="['DATA_UPDATE', 'DATA_CASCADE_UPDATE'].includes(props.auditGroup.audit?.op_type)"
-      class="nc-audit-card ml-6.5 rtl:(mr-6.5 ml-0) flex flex-col gap-3"
+      class="nc-audit-card ml-6.5 rtl:mr-6.5 rtl:ml-0 flex flex-col gap-3"
     >
       <SmartsheetExpandedFormSidebarAuditMiniItem :audit="props.auditGroup.audit" />
     </div>
     <div
       v-else-if="['DATA_LINK', 'DATA_UNLINK'].includes(props.auditGroup.audit?.op_type)"
-      class="nc-audit-card ml-6.5 rtl:(mr-6.5 ml-0)"
+      class="nc-audit-card ml-6.5 rtl:mr-6.5 rtl:ml-0"
     >
       <div
-        class="!text-nc-content-gray-subtle2 uppercase !text-[10px] tracking-wide font-weight-500 nc-audit-mini-item-header truncate"
+        class="!text-nc-content-gray-subtle2 uppercase !text-[11px] tracking-wide font-normal nc-audit-mini-item-header truncate"
       >
         {{ safeGetFromAuditDetails(props.auditGroup.audit, 'link_field_title') }}
       </div>

@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://www.nocodb.com">
+  <a href="https://www.nocodb.com/?utm_source=github&utm_medium=referral&utm_campaign=readme">
     <img src="../assets/banner.png" alt="NocoDB: bangun software yang menjalankan bisnis Anda. Database, aplikasi internal, otomatisasi, dan agen AI.">
   </a>
 </p>
@@ -12,12 +12,12 @@ Jalankan di cloud kami atau di server Anda sendiri.
 </p>
 
 <p align="center">
-    <a href="https://www.nocodb.com"><b>Situs Web</b></a> •
+    <a href="https://www.nocodb.com/?utm_source=github&utm_medium=referral&utm_campaign=readme"><b>Situs Web</b></a> •
     <a href="https://discord.gg/c7GEYrvFtT"><b>Discord</b></a> •
-    <a href="https://community.nocodb.com/"><b>Komunitas</b></a> •
+    <a href="https://community.nocodb.com/?utm_source=github&utm_medium=referral&utm_campaign=readme"><b>Komunitas</b></a> •
     <a href="https://twitter.com/nocodb"><b>Twitter</b></a> •
     <a href="https://www.reddit.com/r/NocoDB/"><b>Reddit</b></a> •
-    <a href="https://nocodb.com/docs"><b>Dokumentasi</b></a>
+    <a href="https://nocodb.com/docs/product?utm_source=github&utm_medium=referral&utm_campaign=readme"><b>Dokumentasi</b></a>
 </p>
 
 <p align="center"><a href="../../../README.md"><b>English</b></a> • <a href="README.md"><b>Bahasa lain »</b></a></p>
@@ -48,7 +48,7 @@ Sudah memakai PostgreSQL atau MySQL? Tidak perlu impor: hubungkan database Anda 
 
 # Instalasi
 
-Untuk mencoba NocoDB tanpa menginstal apa pun, [mulai gratis di NocoDB Cloud](https://www.nocodb.com).
+Untuk mencoba NocoDB tanpa menginstal apa pun, [mulai gratis di NocoDB Cloud](https://www.nocodb.com/?utm_source=github&utm_medium=referral&utm_campaign=readme).
 
 ## Satu perintah, di server Anda sendiri
 
@@ -85,13 +85,12 @@ docker run -d \
   -v "$(pwd)"/nocodb:/usr/app/data/ \
   -p 8080:8080 \
   -e NC_DB="pg://host.docker.internal:5432?u=root&p=password&d=d1" \
-  -e NC_AUTH_JWT_SECRET="569a1821-0a93-45e8-87ab-eb857f20a010" \
   nocodb/nocodb:latest
 ```
 
 ## Metode Lain
 
-Untuk metode instalasi lainnya, silakan lihat [dokumentasi kami](https://nocodb.com/docs/self-hosting)
+Untuk metode instalasi lainnya, silakan lihat [dokumentasi kami](https://nocodb.com/docs/self-hosting?utm_source=github&utm_medium=referral&utm_campaign=readme)
 
 > Saat dijalankan secara lokal, akses nocodb dengan membuka: [http://localhost:8080/dashboard](http://localhost:8080/dashboard)
 

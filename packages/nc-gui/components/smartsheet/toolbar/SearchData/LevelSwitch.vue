@@ -19,7 +19,7 @@ const { isMobileMode } = useGlobal()
     role="radiogroup"
     :aria-label="$t('labels.searchLevel')"
     class="nc-search-level-switch flex gap-0.5"
-    :class="isMobileMode ? 'p-[3px] rounded-[10px]' : 'p-0.5 rounded-lg'"
+    :class="isMobileMode ? 'p-[3px] rounded-lg' : 'p-0.5 rounded-lg'"
     data-testid="nc-search-level-switch"
   >
     <button

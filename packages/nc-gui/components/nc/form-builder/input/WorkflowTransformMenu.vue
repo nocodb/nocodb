@@ -32,7 +32,7 @@ const search = ref('')
 
 const activeIndex = ref(0)
 
-const searchRef = ref<HTMLInputElement>()
+const searchRef = ref<{ focus: () => void }>()
 
 // The test value is the truth (an item of a list could be anything); types are the fallback.
 const currentKind = computed(() => {
@@ -137,7 +137,7 @@ onMounted(() => searchRef.value?.focus())
 <template>
   <div class="nc-workflow-transform-menu flex flex-col w-[320px] max-h-[440px] rounded-xl bg-nc-bg-default overflow-hidden">
     <!-- The value and what has been done to it so far. -->
-    <div class="px-3 pt-3 pb-2 flex flex-col gap-2">
+    <div class="px-3 pt-3">
       <div class="flex items-center gap-1.5 min-w-0 flex-wrap" data-testid="nc-workflow-transform-chain">
         <span class="nc-workflow-transform-pill nc-workflow-transform-pill-value">{{ label }}</span>
         <template v-for="(step, index) in steps" :key="`${step.id}-${index}`">
@@ -148,21 +148,15 @@ onMounted(() => searchRef.value?.focus())
           {{ kindLabel(currentKind) }}
         </span>
       </div>
-
-      <div
-        class="flex items-center gap-1.5 h-8 px-2 rounded-lg border-1 border-nc-border-gray-medium focus-within:border-nc-border-brand"
-      >
-        <GeneralIcon icon="search" class="!w-3.5 !h-3.5 flex-none text-nc-content-gray-muted" />
-        <input
-          ref="searchRef"
-          v-model="search"
-          class="flex-1 min-w-0 bg-transparent outline-none text-bodyDefaultSm text-nc-content-gray placeholder:text-nc-content-gray-muted"
-          :placeholder="t('labels.workflow.transforms.search')"
-          data-testid="nc-workflow-transform-search"
-          @keydown="onSearchKeydown"
-        />
-      </div>
     </div>
+
+    <NcPopupSearch
+      ref="searchRef"
+      v-model:value="search"
+      :placeholder="t('labels.workflow.transforms.search')"
+      data-testid="nc-workflow-transform-search"
+      @keydown="onSearchKeydown"
+    />
 
     <div class="flex-1 min-h-0 overflow-y-auto nc-scrollbar-thin">
       <!-- Applied, in the order they run; only steps with settings need a row. -->
@@ -186,13 +180,13 @@ onMounted(() => searchRef.value?.focus())
                 "
                 @change="(value: string) => updateArg(index, arg.key, value)"
               />
-              <a-input
+              <NcInput
                 v-else
                 :value="step.args?.[arg.key] ?? arg.default"
                 :type="arg.type === 'number' ? 'number' : 'text'"
                 :step="arg.type === 'number' ? (isWholeNumberStep(step) ? 1 : 'any') : undefined"
                 size="small"
-                class="nc-input-sm !rounded-md min-w-0"
+                class="nc-input-sm min-w-0"
                 :class="arg.type === 'number' ? '!w-16' : 'flex-1'"
                 :placeholder="t(`labels.workflow.transforms.args.${arg.key}`)"
                 @input="(event: Event) => updateArg(index, arg.key, arg.type === 'number' ? Number((event.target as HTMLInputElement).value) : (event.target as HTMLInputElement).value)"
@@ -215,7 +209,7 @@ onMounted(() => searchRef.value?.focus())
           v-for="transform in group.transforms"
           :key="transform.id"
           type="button"
-          class="w-full flex items-center gap-2 px-3 h-8 text-left text-bodyDefaultSm text-nc-content-gray transition-colors"
+          class="w-[calc(100%_-_8px)] flex items-center gap-2 mx-1 px-2 h-8 not-last:mb-px rounded-md text-left text-small font-row text-nc-content-gray transition-colors"
           :class="flatOffered[activeIndex]?.id === transform.id ? 'bg-nc-bg-gray-light' : 'hover:bg-nc-bg-gray-light'"
           :data-testid="`nc-workflow-transform-${transform.id}`"
           @click="addStep(transform.id)"
@@ -259,6 +253,11 @@ onMounted(() => searchRef.value?.focus())
 </template>
 
 <style scoped lang="scss">
+// The menu renders inside the settings form, which boxes every input.
+.nc-workflow-transform-menu .nc-popup-search :deep(.ant-input-affix-wrapper) {
+  @apply !border-none !shadow-none;
+}
+
 .nc-workflow-transform-menu {
   box-shadow: 0 0 0 1px rgba(var(--rgb-base), 0.08), 0 8px 24px rgba(var(--rgb-base), 0.12);
 }

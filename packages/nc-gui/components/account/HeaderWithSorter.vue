@@ -8,7 +8,7 @@ const { header, field, toggleSort } = defineProps<{
 </script>
 
 <template>
-  <div class="flex items-center space-x-2 cursor-pointer text-gray-700" @click="toggleSort(field)">
+  <div class="flex items-center space-x-2 cursor-pointer text-nc-content-gray-subtle" @click="toggleSort(field)">
     <span>
       {{ header }}
     </span>

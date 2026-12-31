@@ -66,7 +66,7 @@ onClickOutside(contentEl, () => {
   --nc-cmdk-ease: cubic-bezier(0.2, 0, 0, 1);
 
   .cmdk-modal-content {
-    @apply dark:(border-1 border-nc-border-gray-medium);
+    @apply dark:border-1 dark:border-nc-border-gray-medium;
 
     position: relative;
     display: flex;
@@ -96,9 +96,9 @@ onClickOutside(contentEl, () => {
     appearance: none;
     background: transparent;
     outline: none;
-    font-size: 15px;
+    font-size: 14px;
     line-height: 22px;
-    box-shadow: var(--un-ring-inset) 0 0 0 calc(0px + var(--un-ring-offset-width)) var(--un-ring-color) !important;
+    box-shadow: none !important;
     caret-color: var(--nc-brand-accent);
     color: var(--nc-content-gray);
 
@@ -193,7 +193,7 @@ onClickOutside(contentEl, () => {
       @apply text-nc-content-gray-muted;
 
       .nc-shortcut-label {
-        @apply flex items-center h-4 min-h-0 leading-none text-[0.65rem];
+        @apply flex items-center h-4 min-h-0 leading-none text-[11px];
       }
     }
   }
@@ -207,12 +207,12 @@ onClickOutside(contentEl, () => {
     @apply border-dotted border-nc-border-gray-dark text-nc-content-gray;
 
     .nc-cmdk-chip-assumed {
-      @apply text-[0.65rem] text-nc-content-gray-muted;
+      @apply text-[11px] text-nc-content-gray-muted;
     }
   }
 
   .nc-cmdk-chip--swappable {
-    @apply cursor-pointer hover:(bg-nc-bg-gray-light text-nc-content-gray);
+    @apply cursor-pointer hover:bg-nc-bg-gray-light hover:text-nc-content-gray;
   }
 
   .nc-cmdk-textarea {
@@ -294,6 +294,22 @@ onClickOutside(contentEl, () => {
     > .nc-cell-icon {
       @apply h-4 w-4 m-0;
     }
+  }
+
+  // Rows follow the list icon look: 14px, light grey. Danger and disabled rows keep their own colour.
+  .nc-cmdk-row .nc-cmdk-icon-box {
+    > svg,
+    > .nc-virtual-cell-icon,
+    > .nc-cell-icon,
+    .nc-table-icon,
+    .nc-view-icon,
+    .nc-base-icon {
+      @apply h-3.5 w-3.5;
+    }
+  }
+
+  .nc-cmdk-row:not(.is-danger, .is-disabled) .nc-cmdk-icon-box {
+    @apply text-nc-content-gray-muted;
   }
 
   // Field-type icons carry per-type tints (links pink, lookups blue); rows use one ink.

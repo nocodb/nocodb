@@ -106,7 +106,7 @@ const onMenuClick = (e: Event) => {
 <template>
   <div
     :tabindex="0"
-    class="nc-base-node group relative flex items-center gap-3 p-4 rounded-xl cursor-pointer border-1 transition-all border-nc-border-gray-medium dark:(border-nc-border-gray-light hover:border-nc-border-gray-medium) hover:shadow-sm"
+    class="nc-base-node group relative flex items-center gap-3 p-4 rounded-xl cursor-pointer border-1 transition-all border-nc-border-gray-medium dark:border-nc-border-gray-light dark:hover:border-nc-border-gray-medium hover:shadow-sm"
     :class="{ 'is-marked': isMarked, 'is-editing': editMode }"
     :data-id="base.id"
     :data-testid="`nc-base-list-modal-base-title-${base.title}`"
@@ -132,11 +132,11 @@ const onMenuClick = (e: Event) => {
 
     <div class="flex-1 min-w-0 min-h-[28px] flex items-center gap-2">
       <!-- Inline Edit Input -->
-      <a-input
+      <NcInput
         v-if="editMode"
         ref="inputRef"
         v-model:value="tempTitle"
-        class="!bg-transparent !text-sm !font-medium !rounded-md !px-1 !h-7 !-ml-1.2"
+        class="!bg-transparent !text-base !font-medium !px-1 !h-7 !-ml-[4.8px]"
         @click.stop
         @keyup.enter="updateTitle"
         @keyup.esc="updateTitle"
@@ -145,7 +145,7 @@ const onMenuClick = (e: Event) => {
       />
       <template v-else>
         <!-- Title Display -->
-        <NcTooltip show-on-truncate-only class="min-w-0 truncate text-sm font-medium">
+        <NcTooltip show-on-truncate-only class="min-w-0 truncate text-base font-medium">
           {{ base.title }}
 
           <template #title>{{ base.title }}</template>
@@ -253,7 +253,7 @@ const onMenuClick = (e: Event) => {
   @apply bg-nc-bg-card;
 
   .nc-base-node-menu-btn {
-    @apply !hover:bg-nc-bg-gray-medium;
+    @apply hover:!bg-nc-bg-gray-medium;
   }
 
   &:hover,
@@ -262,7 +262,7 @@ const onMenuClick = (e: Event) => {
     background-color: var(--nc-bg-card-hover);
 
     .nc-base-node-menu-wrapper {
-      @apply w-6 !flex;
+      @apply !w-6 !flex;
 
       .nc-base-active-check {
         @apply !hidden;
@@ -301,7 +301,7 @@ const onMenuClick = (e: Event) => {
   }
 
   &.is-open {
-    @apply w-6 !flex;
+    @apply !w-6 !flex;
 
     .nc-base-three-dot {
       @apply !block;

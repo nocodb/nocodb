@@ -34,55 +34,9 @@ const searchQuery = ref('')
 
 const debouncedSearch = refDebounced(searchQuery, 200)
 
-const ncRecordPickerDropdownRef = ref<HTMLDivElement>()
-
 const vModel = useVModel(props, 'modelValue', emits)
 
-const randomClass = `record_picker_${Math.floor(Math.random() * 99999)}`
-
 const isOpen = ref(false)
-
-const addOrRemoveClass = (add = false) => {
-  const dropdownRoot = ncRecordPickerDropdownRef.value?.parentElement?.parentElement?.parentElement?.parentElement as HTMLElement
-  if (dropdownRoot) {
-    if (add) {
-      dropdownRoot.classList.add('inset-0', 'nc-record-picker-dropdown-root', `nc-root-${randomClass}`)
-    } else {
-      dropdownRoot.classList.remove('inset-0', 'nc-record-picker-dropdown-root', `nc-root-${randomClass}`)
-    }
-  }
-}
-
-watch(
-  isOpen,
-  (next) => {
-    if (next) {
-      onClickOutside(document.querySelector(`.${randomClass}`)! as HTMLDivElement, (e) => {
-        const targetEl = e?.target as HTMLElement
-
-        if (!targetEl?.classList.contains(`nc-root-${randomClass}`) || targetEl?.closest(`.nc-${randomClass}`)) {
-          return
-        }
-        isOpen.value = false
-
-        addOrRemoveClass(false)
-      })
-    } else {
-      addOrRemoveClass(false)
-    }
-  },
-  { flush: 'post' },
-)
-
-watch([ncRecordPickerDropdownRef, isOpen], () => {
-  if (!ncRecordPickerDropdownRef.value) return
-
-  if (isOpen.value) {
-    addOrRemoveClass(true)
-  } else {
-    addOrRemoveClass(false)
-  }
-})
 
 const { getMeta } = useMetas()
 
@@ -196,8 +150,7 @@ whenever(isOpen, () => {
     v-model:visible="isOpen"
     :disabled="props.disabled"
     :trigger="['click']"
-    :class="`.nc-${randomClass}`"
-    :overlay-class-name="`nc-record-picker-dropdown overflow-hidden !min-w-[540px] xs:(!min-w-[90vw]) ${isOpen ? 'active' : ''}`"
+    :overlay-class-name="`nc-record-picker-dropdown overflow-hidden !min-w-[540px] xs:!min-w-[90vw] ${isOpen ? 'active' : ''}`"
   >
     <NcButton
       type="secondary"
@@ -222,16 +175,16 @@ whenever(isOpen, () => {
       </span>
 
       <template #icon>
-        <GeneralIcon :icon="isOpen ? 'arrowUp' : 'arrowDown'" class="self-center text-nc-content-gray-subtle" />
+        <GeneralIcon :icon="isOpen ? 'arrowUp' : 'arrowDown'" class="nc-select-arrow self-center" />
       </template>
     </NcButton>
 
     <template #overlay>
-      <div ref="ncRecordPickerDropdownRef" :class="`${randomClass}`" class="nc-record-picker-dropdown-wrapper">
+      <div class="nc-record-picker-dropdown-wrapper">
         <div class="flex flex-col h-full w-full" :class="{ active: isOpen }" @keydown.enter.stop>
           <div class="bg-nc-bg-gray-light py-2 rounded-t-xl flex justify-between pl-3 pr-2 gap-2">
             <div class="flex-1 nc-record-picker-dropdown-record-search-wrapper flex items-center py-0.5 rounded-md">
-              <a-input
+              <NcInput
                 ref="filterQueryRef"
                 v-model:value="searchQuery"
                 :bordered="false"
@@ -244,10 +197,10 @@ whenever(isOpen, () => {
                 </template>
                 <template v-if="!isValidSearchQuery" #suffix>
                   <NcTooltip :title="$t('msg.error.invalidSearchQueryForVisibleFields')" class="flex">
-                    <GeneralIcon icon="ncInfo" class="flex-noneh-4 w-4 text-nc-content-red-medium" />
+                    <GeneralIcon icon="ncInfo" class="flex-none h-4 w-4 text-nc-content-red-medium" />
                   </NcTooltip>
                 </template>
-              </a-input>
+              </NcInput>
             </div>
           </div>
           <NRecordPickerRecords
@@ -269,21 +222,17 @@ whenever(isOpen, () => {
 
 <style lang="scss">
 .nc-record-picker-dropdown {
-  @apply rounded-xl !border-nc-border-gray-medium;
+  @apply !rounded-xl !border-nc-border-gray-medium;
   z-index: 1000 !important;
 }
 .nc-record-picker-dropdown-wrapper {
-  @apply h-[412px] w-[540px] xs:(w-[90vw] min-h-[312px] h-[312px]);
+  @apply h-[412px] w-[540px] xs:w-[90vw] xs:min-h-[312px] xs:h-[312px];
   overflow-y: auto;
   overflow-x: hidden;
   resize: vertical;
   min-height: 412px;
   max-height: 600px;
   max-width: 540px;
-}
-
-.nc-record-picker-dropdown-root {
-  z-index: 1000;
 }
 
 .nc-record-picker-dropdown-record-search-wrapper {

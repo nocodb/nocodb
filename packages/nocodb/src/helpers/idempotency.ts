@@ -1,6 +1,11 @@
 import { createHash } from 'crypto';
 import { Logger } from '@nestjs/common';
-import { NcApiVersion, NcErrorType } from 'nocodb-sdk';
+import {
+  isServiceUser,
+  NcApiVersion,
+  NcErrorType,
+  ServiceUserType,
+} from 'nocodb-sdk';
 import type { NcContext } from '~/interface/config';
 import { mapExceptionToResponse } from '~/filters/global-exception/exception-mapper';
 import { NcBaseErrorv2, NcError } from '~/helpers/catchError';
@@ -58,8 +63,15 @@ export async function runIdempotent<T>(
       `Idempotency-Key must be at most ${MAX_KEY_LENGTH} characters`,
     );
   }
-  // Without a user, callers in a base would share one key space.
-  if (!context.base_id || !context.user?.id) return write();
+  // Without a user, or as the anonymous user every public caller shares,
+  // different people in a base would share one key space.
+  if (
+    !context.base_id ||
+    !context.user?.id ||
+    isServiceUser(context.user, ServiceUserType.ANONYMOUS_USER)
+  ) {
+    return write();
+  }
 
   const requestHash = createHash('sha256')
     .update(

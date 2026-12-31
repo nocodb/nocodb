@@ -28,11 +28,11 @@ const showBaseOption = (source: SourceType) => {
 </script>
 
 <template>
-  <NcMenu variant="large" data-testid="nc-home-create-new-menu" @click="vVisible = false">
+  <NcMenu variant="small" data-testid="nc-home-create-new-menu" @click="vVisible = false">
     <NcMenuItem inner-class="w-full" class="nc-menu-item-combo" data-testid="create-new-table" @click="emits('newTable')">
       <div class="w-full flex items-center">
         <div class="flex-1 flex items-center gap-2 cursor-pointer">
-          <GeneralIcon icon="table" class="!w-4 !h-4" />
+          <GeneralIcon icon="table" />
           {{ $t('objects.table') }}
         </div>
         <template v-if="source && showBaseOption(source)">
@@ -43,11 +43,10 @@ const showBaseOption = (source: SourceType) => {
           <DashboardTreeViewBaseOptions
             v-model:base="base"
             :source="source"
-            variant="large"
+            variant="small"
             submenu-class="nc-sub-menu-item-icon-only"
             title-class="!p-0 hover:bg-nc-bg-brand dark:hover:bg-nc-bg-gray-medium group"
             show-noco-db-import
-            :popup-offset="[8, -2]"
           >
             <template #title>
               <div class="w-8 h-8 flex items-center justify-center rounded-lg cursor-pointer group-hover:text-nc-content-brand">
@@ -76,7 +75,7 @@ const showBaseOption = (source: SourceType) => {
   @apply !mx-0 -my-1;
 
   .ant-dropdown-menu-submenu-title {
-    @apply !px-0 !w-8 children:w-8 flex items-center !justify-center;
+    @apply !px-0 !w-8 *:w-8 flex items-center !justify-center;
   }
 }
 </style>

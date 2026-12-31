@@ -98,7 +98,7 @@ export const buildSourceTestConnectionBody = ({
 
 export const clientTypes = [
   {
-    text: 'MySql',
+    text: 'MySQL',
     value: ClientType.MYSQL,
   },
   {

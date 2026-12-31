@@ -76,7 +76,7 @@ const { message: templatedMessage } = useTemplatedMessage(
     />
 
     <div
-      class="transition-all duration-300 ease-in relative flex flex-col justify-center gap-2 w-full my-6 bg-nc-bg-default rounded-3xl border-1 border-nc-border-gray-medium px-4 py-8 lg:p-12 md:(p-8)"
+      class="transition-all duration-300 ease-in relative flex flex-col justify-center gap-2 w-full my-6 bg-nc-bg-default rounded-3xl border-1 border-nc-border-gray-medium px-4 py-8 lg:p-12 md:p-8"
     >
       <template v-if="sharedFormView">
         <div>
@@ -95,12 +95,12 @@ const { message: templatedMessage } = useTemplatedMessage(
           </div>
         </div>
 
-        <a-alert v-if="notFound" type="warning" class="!mt-2 !mb-4 text-center" :message="$t('labels.notFound')" />
+        <NcInlineAlert v-if="notFound" type="warning" class="!mt-2 !mb-4 text-center" :message="$t('labels.notFound')" />
 
         <template v-else-if="submitted">
           <div class="flex justify-center">
             <div v-if="sharedFormView" class="w-full">
-              <a-alert class="nc-shared-form-success-msg !mt-2 !mb-4 !py-4 text-left !rounded-lg" type="success" outlined>
+              <NcInlineAlert class="nc-shared-form-success-msg !mt-2 !mb-4 !py-4 text-left !rounded-lg" type="success">
                 <template #message>
                   <LazyCellRichText
                     v-if="templatedMessage"
@@ -112,7 +112,7 @@ const { message: templatedMessage } = useTemplatedMessage(
                   />
                   <span v-else> {{ $t('msg.successfullySubmittedFormData') }} </span>
                 </template>
-              </a-alert>
+              </NcInlineAlert>
 
               <div
                 v-if="
@@ -143,12 +143,12 @@ const { message: templatedMessage } = useTemplatedMessage(
         <template v-else>
           <GeneralOverlay class="bg-nc-bg-gray-extralight/75 rounded-3xl" :model-value="isLoading" inline transition>
             <div class="w-full h-full flex items-center justify-center">
-              <a-spin size="large" />
+              <GeneralLoader size="xlarge" />
             </div>
           </GeneralOverlay>
 
           <div class="nc-form-wrapper">
-            <a-form :model="formState">
+            <NcForm :model="formState">
               <div class="nc-form h-full">
                 <div class="flex flex-col gap-3 md:gap-6">
                   <div
@@ -178,7 +178,7 @@ const { message: templatedMessage } = useTemplatedMessage(
                     <div>
                       <NcTooltip :disabled="!field?.read_only">
                         <template #title> {{ $t('activity.preFilledFields.lockedFieldTooltip') }} </template>
-                        <a-form-item
+                        <NcFormItem
                           v-if="field.title && fieldMappings[field.title]"
                           :name="fieldMappings[field.title]"
                           class="!my-0 nc-input-required-error"
@@ -214,7 +214,7 @@ const { message: templatedMessage } = useTemplatedMessage(
                               "
                             />
                           </LazySmartsheetDivDataCell>
-                        </a-form-item>
+                        </NcFormItem>
                       </NcTooltip>
                     </div>
                   </div>
@@ -235,10 +235,10 @@ const { message: templatedMessage } = useTemplatedMessage(
                   </NcButton>
                 </div>
               </div>
-            </a-form>
+            </NcForm>
           </div>
           <div>
-            <a-divider class="!my-6 !md:my-8" />
+            <NcDivider class="!my-6 md:!my-8" />
             <div class="flex items-center justify-between gap-4">
               <div class="inline-block">
                 <GeneralFormBranding />
@@ -255,7 +255,7 @@ const { message: templatedMessage } = useTemplatedMessage(
 
 <style lang="scss" scoped>
 :deep(.nc-cell .nc-action-icon) {
-  @apply !p-1 !text-xs !w-7 !h-7 !flex !items-center !justify-center children:flex-none !cursor-pointer !transition;
+  @apply !p-1 !text-xs !w-7 !h-7 !flex !items-center !justify-center *:flex-none !cursor-pointer !transition;
 }
 .nc-shared-form-button {
   &.nc-button.ant-btn:focus {

@@ -125,7 +125,7 @@ onMounted(async () => {
         <span data-rec="true">{{ $t('labels.preferences') }}</span>
       </template>
     </NcPageHeader>
-    <div class="h-[calc(100vh_-_100px)] overflow-auto nc-scrollbar-thin">
+    <div class="h-[calc(100vh_-_100px)] xs:h-[calc(100svh_-_40px)] overflow-auto nc-scrollbar-thin">
       <div class="h-full nc-content-max-w p-6">
         <div class="flex flex-col gap-8 w-150 max-w-full mx-auto pb-6">
           <div v-if="isThemeEnabled" class="nc-settings-item-card-wrapper mt-5">
@@ -212,14 +212,14 @@ onMounted(async () => {
                   dropdown-class-name="nc-pref-language-dropdown"
                   @update:value="onSelectLanguage"
                 >
-                  <a-select-option
+                  <NcSelectOption
                     v-for="option of languageOptions"
                     :key="option.value"
                     :value="option.value"
                     :label="option.label"
                   >
                     <span class="capitalize">{{ option.label }}</span>
-                  </a-select-option>
+                  </NcSelectOption>
                 </NcSelect>
               </div>
               <div class="nc-settings-item md:!items-center">
@@ -256,7 +256,7 @@ onMounted(async () => {
                     dropdown-class-name="nc-pref-currency-locale-dropdown"
                     @update:value="(v: string) => onSelectDefaultCurrency({ currency_locale: v })"
                   >
-                    <a-select-option
+                    <NcSelectOption
                       v-for="option of currencyLocaleList"
                       :key="option.value"
                       :value="option.value"
@@ -266,7 +266,7 @@ onMounted(async () => {
                         <template #title>{{ option.text }}</template>
                         {{ option.text }}
                       </NcTooltip>
-                    </a-select-option>
+                    </NcSelectOption>
                   </NcSelect>
                   <NcSelect
                     :value="defaultCurrency.currency_code"
@@ -279,9 +279,9 @@ onMounted(async () => {
                     dropdown-class-name="nc-pref-currency-code-dropdown"
                     @update:value="(v: string) => onSelectDefaultCurrency({ currency_code: v })"
                   >
-                    <a-select-option v-for="code of currencyCodes" :key="code" :value="code" :label="code">
+                    <NcSelectOption v-for="code of currencyCodes" :key="code" :value="code" :label="code">
                       {{ code }}
-                    </a-select-option>
+                    </NcSelectOption>
                   </NcSelect>
                 </div>
               </div>
@@ -332,7 +332,7 @@ onMounted(async () => {
 }
 
 .nc-pref-theme-card {
-  @apply flex flex-col gap-2 p-0 border-0 bg-transparent cursor-pointer text-left;
+  @apply flex flex-col gap-2 p-0 border-0 bg-transparent cursor-pointer text-start;
 
   &:focus-visible {
     @apply outline-none;
@@ -350,6 +350,10 @@ onMounted(async () => {
   .is-on & {
     @apply border-nc-border-brand;
     box-shadow: none;
+  }
+
+  .nc-pref-theme-card:focus-visible & {
+    @apply shadow-focus;
   }
 }
 

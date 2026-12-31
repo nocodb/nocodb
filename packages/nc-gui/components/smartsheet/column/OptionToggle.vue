@@ -90,7 +90,7 @@ onBeforeUnmount(() => stopWatching?.())
         :disabled="disabled"
         size="xsmall"
         class="flex-none !mt-[3px]"
-        content-wrapper-class="flex !pl-3"
+        content-wrapper-class="flex !ps-3"
         v-bind="$attrs"
         @change="onChange"
       >

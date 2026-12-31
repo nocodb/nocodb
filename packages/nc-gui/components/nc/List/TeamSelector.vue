@@ -1,6 +1,5 @@
 <script lang="ts" setup>
 import type { SubjectHierarchyScope, TeamV3V3Type } from 'nocodb-sdk'
-import type { SelectValue } from 'ant-design-vue/es/select'
 
 const props = withDefaults(
   defineProps<{
@@ -54,7 +53,7 @@ function teamHasSubTeams(teamId: string | number) {
   return teamList.value.some((team: TeamV3V3Type & { fk_parent_team_id?: string | null }) => team.fk_parent_team_id === teamId)
 }
 
-async function onChangeTeam(val: SelectValue) {
+async function onChangeTeam(val: any) {
   if (props.isMultiSelect && deepCompare(value.value, val)) return
   if (!props.isMultiSelect && val === value.value) return
 
@@ -118,8 +117,8 @@ const selectedTeams = computed(() => {
         </span>
       </div>
       <GeneralIcon
-        icon="chevronDown"
-        class="flex-none h-4 w-4 text-nc-content-gray-muted transition-transform"
+        icon="arrowDown"
+        class="nc-select-arrow transition-transform"
         :class="{ 'transform rotate-180': isDropdownOpen }"
       />
 
@@ -128,7 +127,7 @@ const selectedTeams = computed(() => {
           v-model:open="isDropdownOpen"
           :value="value"
           :list="teamSelectorOptions"
-          :item-height="48"
+          :item-height="52"
           :is-multi-select="isMultiSelect"
           :close-on-select="!isMultiSelect"
           class="!w-auto"
@@ -149,7 +148,7 @@ const selectedTeams = computed(() => {
                 v-if="option.scope === 'org'"
                 :border="false"
                 color="blue"
-                class="text-[10px] leading-[14px] !h-[18px] font-semibold flex-none"
+                class="text-[11px] leading-[14px] !h-[18px] font-semibold flex-none"
               >
                 {{ $t('general.orgBadge') }}
               </NcBadge>

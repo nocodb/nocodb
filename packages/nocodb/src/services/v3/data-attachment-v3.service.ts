@@ -1,5 +1,5 @@
 import path from 'path';
-import { PassThrough } from 'stream';
+import { PassThrough, pipeline } from 'stream';
 import { forwardRef, Inject, Injectable, Logger } from '@nestjs/common';
 import axios from 'axios';
 import {
@@ -38,6 +38,11 @@ import { DataV3Service } from '~/services/v3/data-v3.service';
 import { SizeLimitedStream } from '~/services/v3/attachment-size-limited-stream';
 import { extractColsMetaForAudit, generateAuditV1Payload } from '~/utils';
 import { supportsThumbnails } from '~/utils/attachmentUtils';
+import {
+  attachmentUrlDeadline,
+  sourceFetchFailed,
+  streamFailure,
+} from '~/utils/pluginUtils';
 import { RootScopes } from '~/utils/globals';
 import NocoSocket from '~/socket/NocoSocket';
 
@@ -572,7 +577,7 @@ export class DataAttachmentV3Service {
       scope: string;
     },
   ) {
-    // Configure axios for download
+    const deadline = attachmentUrlDeadline();
     const response = await axios({
       method: 'GET',
       url: url,
@@ -582,6 +587,11 @@ export class DataAttachmentV3Service {
       maxRedirects: NC_ATTACHMENT_URL_MAX_REDIRECT,
       maxContentLength: NC_ATTACHMENT_FIELD_SIZE,
       ...getFilteredAgents({ url, source: OperationSource.ATTACHMENTS }),
+      ...deadline,
+    }).catch((e) => {
+      // The caller reports the HTTP status itself.
+      if (e?.response) throw e;
+      sourceFetchFailed(e, deadline);
     });
 
     // Extract file information from response headers (axios >=1.14 widens
@@ -599,10 +609,10 @@ export class DataAttachmentV3Service {
     // length-less (or lying) response would otherwise stream an oversized file
     // straight to storage. The limiter aborts the stream once the cap is passed.
     const sizeLimiter = new SizeLimitedStream(NC_ATTACHMENT_FIELD_SIZE);
-    sizeLimiter.on('error', () => {
-      // tear down the underlying download so it does not keep buffering
-      response.data.destroy();
-    });
+    // `pipeline` passes a failure on either stream to the other; `.pipe` would
+    // leave the storage write waiting when the download fails.
+    const downloadFailure = streamFailure(sizeLimiter);
+    pipeline(response.data, sizeLimiter, () => {});
 
     const storageAdapter = await NcPluginMgrv2.storageAdapter();
     const mimeType = contentType.split(';')[0].trim();
@@ -633,10 +643,20 @@ export class DataAttachmentV3Service {
           originalFileName,
         })
       : filePath;
-    const resultAttachmentUrl = await storageAdapter.fileCreateByStream(
-      filePathConstructed.storageDest,
-      response.data.pipe(sizeLimiter),
-    );
+    const resultAttachmentUrl = await Promise.race([
+      storageAdapter.fileCreateByStream(
+        filePathConstructed.storageDest,
+        sizeLimiter,
+      ),
+      downloadFailure,
+    ]).catch(async (e) => {
+      // Local storage keeps what was written so far.
+      await storageAdapter
+        .fileDelete(filePathConstructed.storageDest)
+        .catch(() => {});
+      if (sizeLimiter.errored) sourceFetchFailed(sizeLimiter.errored, deadline);
+      throw e;
+    });
     // sizeLimiter.bytesProcessed is the exact number of bytes streamed into
     // storage by the time fileCreateByStream resolves. Prefer it over the
     // Content-Length header, which can be absent (chunked), understated, or

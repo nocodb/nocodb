@@ -56,7 +56,7 @@ const onClick = useThrottleFn(() => {
       <TransitionGroup name="layout" :duration="500">
         <template v-if="!brandIcon && (animate || ping)">
           <div
-            :class="ping ? 'bg-primary bg-opacity-100' : 'animated-bg-gradient'"
+            :class="ping ? 'bg-primary' : 'animated-bg-gradient'"
             :style="{
               bottom: `${6.25 / (90 / size)}px`,
               right: `${6.25 / (90 / size)}px`,
@@ -72,7 +72,7 @@ const onClick = useThrottleFn(() => {
               width: `${1.375 / (90 / size)}rem`,
               height: `${1.375 / (90 / size)}rem`,
             }"
-            class="animate-ping bg-primary bg-opacity-50 rounded-full z-0 absolute"
+            class="animate-ping bg-primary/50 rounded-full z-0 absolute"
           />
         </template>
       </TransitionGroup>

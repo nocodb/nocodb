@@ -71,8 +71,16 @@ export class NcErrorV3 extends NcErrorV1 {
         message: (id: string) => `Workflow '${id}' not found`,
         code: 422,
       },
+      [NcErrorType.ERR_WORKFLOW_NODE_NOT_FOUND]: {
+        message: (message: string) => message,
+        code: 422,
+      },
       [NcErrorType.ERR_WORKFLOW_EXECUTION_NOT_FOUND]: {
         message: (id: string) => `Workflow execution '${id}' not found`,
+        code: 422,
+      },
+      [NcErrorType.ERR_WORKFLOW_NODE_TYPE_NOT_FOUND]: {
+        message: (type: string) => `Node type '${type}' not found`,
         code: 422,
       },
       [NcErrorType.ERR_AGENT_NOT_FOUND]: {

@@ -78,7 +78,7 @@ const managedApp = computed(() => (isManagedApp.value ? { managed_app_master: tr
           <div class="flex flex-col gap-1 w-40">
             <span class="text-captionXs text-nc-content-gray-muted font-mono">size</span>
             <NcSelect v-model:value="baseIconSize">
-              <a-select-option v-for="size in BASE_ICON_SIZES" :key="size" :value="size">{{ size }}</a-select-option>
+              <NcSelectOption v-for="size in BASE_ICON_SIZES" :key="size" :value="size">{{ size }}</NcSelectOption>
             </NcSelect>
           </div>
           <label class="flex items-center gap-2 h-8 cursor-pointer">

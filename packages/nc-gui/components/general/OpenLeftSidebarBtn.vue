@@ -28,15 +28,16 @@ const onClick = () => {
       <NcButton
         :type="isMobileMode ? 'secondary' : 'text'"
         :size="isMobileMode ? 'medium' : 'small'"
-        class="nc-sidebar-left-toggle-icon !text-nc-content-gray-subtle2 !hover:text-nc-content-gray w-8"
+        class="nc-sidebar-left-toggle-icon !text-nc-content-gray-subtle2 hover:!text-nc-content-gray w-8"
+        :aria-label="isLeftSidebarOpen ? $t('title.hideSidebar') : $t('title.showSidebar')"
         @click="onClick"
       >
         <div class="flex items-center text-inherit">
-          <GeneralIcon v-if="isMobileMode" icon="menu" class="text-lg -mt-0.25" />
+          <GeneralIcon v-if="isMobileMode" icon="menu" class="text-[18px] -mt-0.25" />
           <GeneralIcon
             v-else
             icon="doubleRightArrow"
-            class="duration-150 transition-all !text-lg -mt-0.25 !text-nc-content-gray-subtle2 bg-opacity-50 rtl:transform rtl:rotate-180"
+            class="duration-150 transition-all !text-[18px] -mt-0.25 !text-nc-content-gray-subtle2 rtl:transform rtl:rotate-180"
           />
         </div>
       </NcButton>

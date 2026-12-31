@@ -48,7 +48,7 @@ const activeDates = [dayjs().subtract(2, 'day'), dayjs().add(1, 'day'), dayjs().
       <PgDemo label="NcDatePicker" :hint="`type: ${pickerType}`">
         <template #actions>
           <NcSelect v-model:value="pickerType" size="small" class="w-24">
-            <a-select-option v-for="t in PICKER_TYPES" :key="t" :value="t">{{ t }}</a-select-option>
+            <NcSelectOption v-for="t in PICKER_TYPES" :key="t" :value="t">{{ t }}</NcSelectOption>
           </NcSelect>
         </template>
         <div class="pg-dropdown-overlay w-[256px] mx-auto">

@@ -92,7 +92,7 @@ async function showNullAndEmptyInFilterOnChange(evt: boolean) {
                 </span>
               </NcSwitch>
             </div>
-            <span class="text-nc-content-gray-muted pl-10">{{ $t('msg.info.showM2mTablesDesc') }}</span>
+            <span class="text-nc-content-gray-muted pl-9.5">{{ $t('msg.info.showM2mTablesDesc') }}</span>
           </div>
 
           <div class="flex w-full px-3 border-t-1 border-nc-border-gray-medium py-2 gap-2 flex-col">
@@ -108,7 +108,7 @@ async function showNullAndEmptyInFilterOnChange(evt: boolean) {
                 </span>
               </NcSwitch>
             </div>
-            <span class="text-nc-content-gray-muted pl-10">{{ $t('msg.info.showNullInCellsDesc') }}</span>
+            <span class="text-nc-content-gray-muted pl-9.5">{{ $t('msg.info.showNullInCellsDesc') }}</span>
           </div>
         </div>
       </div>
@@ -124,7 +124,11 @@ async function showNullAndEmptyInFilterOnChange(evt: boolean) {
         <div class="flex flex-col border-1 rounded-lg border-nc-border-gray-medium">
           <div class="flex w-full px-3 py-2 gap-2 flex-col">
             <div class="flex w-full gap-1 items-center">
-              <NcTooltip :title="isLaneInstance ? $t('tooltip.featureOnProductionOnly') : ''" :disabled="!isLaneInstance">
+              <NcTooltip
+                :title="isLaneInstance ? $t('tooltip.featureOnProductionOnly') : ''"
+                :disabled="!isLaneInstance"
+                class="flex items-center gap-1"
+              >
                 <NcSwitch
                   v-model:checked="showNullAndEmptyInFilter"
                   size="xsmall"
@@ -138,7 +142,7 @@ async function showNullAndEmptyInFilterOnChange(evt: boolean) {
                 </NcSwitch>
               </NcTooltip>
             </div>
-            <span class="text-nc-content-gray-muted pl-10">{{ $t('msg.info.showNullAndEmptyInFilterDesc') }}</span>
+            <span class="text-nc-content-gray-muted pl-9.5">{{ $t('msg.info.showNullAndEmptyInFilterDesc') }}</span>
           </div>
         </div>
       </div>

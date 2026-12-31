@@ -788,7 +788,8 @@
     "uploading": "Prijenos u tijeku",
     "countAll": "Prebroji sve",
     "config": "Konfiguracija",
-    "dismiss": "Odbaci"
+    "dismiss": "Odbaci",
+    "reconnect": "Ponovno se poveži"
   },
   "objects": {
     "script": "Skripta",
@@ -1472,7 +1473,7 @@
     "quickImportNocoDB": "Uvoz iz NocoDB-a",
     "quickImportCSV": "Import CSV",
     "quickImportExcel": "Import Excel",
-    "quickImportJSON": "Import Json",
+    "quickImportJSON": "Import JSON",
     "comingSoon": "Dolazi uskoro",
     "advancedSettings": "Napredne postavke",
     "keyboardShortcut": "Tipkovnički Prečaci",
@@ -2109,7 +2110,7 @@
     "editFieldDescription": "Uredi opis polja",
     "convertToNewLink": "Nadogradnja polja",
     "urlFormula": "Formula URL-a",
-    "visibilityCondition": "Uslov vidljivosti",
+    "visibilityCondition": "Prikaži samo kada su uvjeti ispunjeni",
     "selectIcon": "nijedna",
     "selectAWebhook": "--odaberite web-dojavnik--",
     "selectAScript": "-- odaberite skriptu --",
@@ -2350,8 +2351,8 @@
     "defaultNumberPercent": "Zadani Broj (%)",
     "dateFormat": "Format datuma",
     "timeFormat": "Format vremena",
-    "singularLabel": "Jednina Oznaka",
-    "pluralLabel": "Množina Oznaka",
+    "singularLabel": "Oznaka u jednini",
+    "pluralLabel": "Oznaka u množini",
     "selectDateField": "Odaberite polje datuma",
     "endDateField": "Krajnje polje datuma",
     "optional": "(Opcionalno)",
@@ -2511,7 +2512,7 @@
     "created": "Stvoren",
     "addOption": "Dodajte opciju",
     "colorCodeOptions": "Opcije boja",
-    "alphabetize": "Abecednim redom",
+    "alphabetize": "Sortiraj od A do Ž",
     "interfaceColor": "Boja Sučelja",
     "qrCodeValueTooLong": "Previše znakova za QR kod",
     "barcodeValueTooLong": "Previše znakova za barkod",
@@ -2613,9 +2614,9 @@
     "limitOptions": "Ograniči opcije",
     "limitOptionsSubtext": "Ograničite opcije vidljive korisnicima odabirom dostupnih opcija",
     "clearSelection": "Obriši odabir",
-    "displayAsProgress": "Prikaži kao napredak",
+    "displayAsProgress": "Prikaži kao traku napretka",
     "relationType": "Vrsta odnosa",
-    "separator": "Tisuće i razdjelnici decimalnog broja",
+    "separator": "Razdjelnici",
     "separatorLocale": "Lokacija",
     "separatorNonePeriod": "Nijedan i točka",
     "separatorNoneComma": "Ni i zarez",
@@ -2676,7 +2677,7 @@
     "enterJson": "Unesi JSON",
     "airtableBase": "Airtable baza",
     "useSameTimezoneForAllMembers": "Koristi istu vremensku zonu za sve članove",
-    "displayTimezone": "Prikaži vremensku zonu",
+    "displayTimezone": "Prikaži kraticu vremenske zone",
     "upgradePlan": "Nadogradi plan",
     "contactSales": "Kontaktiraj prodaju",
     "requestToContactSales": "Zahtjev za kontakt prodaje",
@@ -2794,7 +2795,7 @@
     "andCountMore": "i još {count}",
     "addIntegration": "Dodaj integraciju",
     "advancedLink": "Napredna poveznica",
-    "allowAddingMultipleUsers": "Dopusti dodavanje više korisnika",
+    "allowAddingMultipleUsers": "Dopusti više korisnika",
     "addAiIntegration": "Dodaj AI integraciju",
     "addValidation": "Dodaj provjeru",
     "allActivity": "Sva aktivnost",
@@ -3011,7 +3012,10 @@
       "noChangesToField": "Nema promjena u {field}",
       "noRecentChangesToField": "Nema nedavnih promjena u {field}",
       "mayHaveOlderChanges": "Možda postoje starije. {link}",
-      "showingRecentChanges": "Prikazuju se samo nedavne promjene. {link}"
+      "showingRecentChanges": "Prikazuju se samo nedavne promjene. {link}",
+      "viaMcpClient": "putem {client}",
+      "viaMcpClientSelfReported": "putem MCP, klijent se prijavljuje kao {client}",
+      "viaMcp": "putem MCP"
     },
     "appIsReady": "{app} je spremna",
     "appBuilding": "Izgradnja…",
@@ -3020,7 +3024,6 @@
     "appBuildFailed": "Izgradnja nije uspjela",
     "appOpening": "Otvaranje aplikacije…",
     "appNotPublishedYet": "Ova aplikacija još nije dostupna. Vratite se kad bude objavljena.",
-    "appTheme": "Tema",
     "appAssistant": "Razgovor u aplikaciji",
     "appAssistantHint": "Razgovor s AI-jem unutar vaše objavljene aplikacije, za ljude koji je koriste.",
     "appAssistantEnable": "Omogući razgovor",
@@ -3047,7 +3050,6 @@
     "appCustomDomain": "Vlastita domena",
     "appCustomDomainHint": "Poslužujte ovu aplikaciju na domeni koja je vaša, primjerice app.example.com. Zadana adresa i dalje radi.",
     "appLiveAt": "Radi na",
-    "appliesInstantly": "Djeluje istog trena",
     "appViewingAs": "Pregled kao",
     "appVersionsEmptyHint": "Objavite ovu aplikaciju da biste stvorili njezinu prvu verziju.",
     "appVersionsHint": "Svaka objavljena verzija ove aplikacije. Vratite je kad god želite.",
@@ -3712,7 +3714,7 @@
     "interfacePrintPage": "Ispiši ovu stranicu",
     "linkValueDelimiter": "Razdjelnik",
     "jumpToSelected": "Skoči na odabrano",
-    "largeNumberAbbreviation": "Kraćenje velikih brojeva",
+    "largeNumberAbbreviation": "Kratica",
     "licenseLoadFailed": "Nismo uspjeli učitati ovu licencu. Provjerite vezu i pokušajte ponovno.",
     "inviteAs": "Pridružuju se kao",
     "invoiceUpdate": "Promjena računa",
@@ -3843,7 +3845,7 @@
     "newInterface": "Novi Interface",
     "newPage": "Nova stranica",
     "nLevels": "Razina: {n}",
-    "nameYourInterface": "Dajte naziv svojoj aplikaciji",
+    "nameYourInterface": "Dajte svojoj aplikaciji naziv i izgled",
     "nMore": "+{count} više",
     "notifyMeOnlyForMentions": "Obavijesti me samo o spominjanjima s {'@'}",
     "notifyMeAboutAllComments": "Obavijesti me o svim komentarima",
@@ -3913,26 +3915,19 @@
     "onboarding": {
       "placeholder": "npr. CRM za praćenje potencijalnih klijenata, poslova i kontakata moje agencije",
       "creating": "Stvaramo…",
-      "buildingTitle": "Izrada vašeg projekta…",
-      "readySubtitle": "Tablice, prikazi i aplikacija koja radi.",
       "readyOpen": "Otvori svoj projekt",
       "readyOpenApp": "Otvori svoju aplikaciju",
       "buildFailed": "Izrada vašeg projekta nije dovršena.",
       "openBaseToChat": "Otvorite svoj projekt da biste nastavili razgovor",
       "placeholderWebsite": "npr. Odredišna stranica za moju pekarnicu s jelovnikom i obrascem za narudžbu",
-      "readySubtitleWebsite": "Stranice, sadržaj i web spreman za dijeljenje.",
       "readyOpenWebsite": "Otvori svoju web-stranicu",
       "placeholderTable": "npr. Zaliha u tri skladišta, s dobavljačima i razinama za ponovnu narudžbu",
-      "readySubtitleTable": "Tablice, polja i prikazi, spremni za upotrebu.",
       "readyOpenTable": "Otvori svoje podatke",
       "placeholderForm": "npr. Prijavnica za moju radionicu: ime, e-pošta, termin, prehrambene potrebe",
-      "readySubtitleForm": "Obrazac spreman za dijeljenje i tablica za odgovore.",
       "readyOpenForm": "Otvori svoj obrazac",
       "placeholderInterfaces": "npr. Proces zapošljavanja s nadzornom pločom otvorenih radnih mjesta i stranicom po kandidatu",
-      "readySubtitleInterfaces": "Tablice, prikazi i sučelja spremni za upotrebu.",
-      "readyOpenInterfaces": "Otvori svoja sučelja",
+      "readyOpenInterfaces": "Otvori svoju nadzornu ploču",
       "placeholderWorkflow": "npr. Kad posao miruje 14 dana, podsjeti vlasnika preko Slack-a",
-      "readySubtitleWorkflow": "Aktivna automatizacija i tablice na kojima radi.",
       "readyOpenWorkflow": "Otvori svoj tijek rada",
       "homeHeadline": "Što želiš",
       "homeHeadlineAccent": "izgraditi danas?",
@@ -3950,8 +3945,7 @@
       "starterEvents": "Planer događaja",
       "starterEventsPrompt": "Napravi bazu za planiranje događaja s događajima, sudionicima, lokacijama i prikazom kalendara.",
       "starterEventsDesc": "Događaji, sudionici i lokacije s prikazom kalendara",
-      "readyTitle": "{name} je spreman",
-      "skip": "Idi odmah na projekt",
+      "readyTitle": "{name} je spreman.",
       "subtitleWebsite": "Opiši svoju web stranicu i izgradit ćemo stranice i sadržaj koji stoji za njima.",
       "subtitleTable": "Opiši svoje podatke i pripremit ćemo tablice, polja i poglede.",
       "subtitleForm": "Opiši svoj obrazac i izgradit ćemo polja i tablicu koja stoji za njima.",
@@ -3990,28 +3984,13 @@
       "tabDatabase": "Baza podataka",
       "tabWebsite": "Web stranica",
       "tabWorkflow": "Radni tokovi",
-      "stepTemplate": "Kreni od predloška {name}",
-      "stepTailor": "Prilagodi to tvom zahtjevu",
-      "stepSchema": "Osmisli podatkovni model",
-      "stepTables": "Stvori tablice",
-      "stepFields": "Dodaj polja",
-      "stepViews": "Postavi prikaze",
-      "stepInterfaces": "Rasporedi sučelja",
-      "stepApp": "Sastavi aplikaciju",
-      "countTables": "{count} tablica | {count} tablica",
-      "countFields": "{count} polje | {count} polja",
-      "countViews": "{count} prikaz | {count} prikaza",
       "groupBuildSuite": "Paket za izgradnju",
       "groupAgents": "Agenti",
-      "stepRecords": "Dodaj primjere zapisa",
       "countRecords": "{count} zapis | {count} zapisa",
       "titleAgent": "Što bi vaš agent trebao raditi?",
       "subtitleAgent": "Opišite zadatak i mi ćemo postaviti agenta, njegove okidače i tablice s kojima radi.",
       "placeholderAgent": "npr. agent koji kvalificira dolazne upite i dogovara prve sastanke",
-      "readySubtitleAgent": "Njegove upute, pristupi i početni promptovi su spremni. Otvorite ga i isprobajte.",
       "readyOpenAgent": "Otvorite svog agenta",
-      "stepAgent": "Postavi agenta",
-      "stepPlanAgent": "Isplaniraj agenta",
       "starterAgentDigest": "Tjedni pregled poslova",
       "starterAgentDigestDesc": "Sažima tjedan svakog ponedjeljka",
       "starterAgentDigestPrompt": "Svakog ponedjeljka saberi nove poslove iz prošlog tjedna i označi one o kojima se utišalo",
@@ -4071,7 +4050,7 @@
     "people": "Ljudi",
     "planAndUsage": "Plan i potrošnja",
     "pickDateFormat": "Odaberite format. Primjer koristi današnji datum",
-    "progressBarShape": "Oblik trake napretka",
+    "progressBarShape": "Oblik",
     "progressShapeBar": "Traka",
     "progressShapeCircle": "Krug",
     "planChange": "Promjena plana",
@@ -4683,7 +4662,9 @@
         "cancelled": "Zaustavljeno",
         "stoppedAppSuspended": "Zaustavljeno — aplikacija suspendirana",
         "stoppedWorkspaceSuspended": "Zaustavljeno — radni prostor suspendiran",
-        "skipped": "Preskočeno"
+        "skipped": "Preskočeno",
+        "notRun": "Nije pokrenuto",
+        "notRunRecords": "Nije pokrenuto ({count} zapisa)"
       },
       "reason": "Razlog",
       "stepResult": {
@@ -4745,7 +4726,24 @@
         "loopExit": "Kad završi",
         "loopBodyHint": "Izvodi se jednom za svaku stavku",
         "loopExitHint": "Izvodi se jednom, nakon što su sve stavke gotove",
-        "itemOf": "Stavka {current} od {total}"
+        "itemOf": "Stavka {current} od {total}",
+        "workflowCompleted": {
+          "completed": "Kada {workflow} uspije",
+          "error": "Kada {workflow} ne uspije",
+          "cancelled": "Kada je {workflow} otkazan",
+          "several": "Kada {workflow} završi"
+        },
+        "replyWith": "Odgovori {status}",
+        "waitsForReply": "Čeka odgovor do {seconds} s",
+        "repeatTimes": "Ponovi {count} put | Ponovi {count} puta",
+        "repeatFrom": "Ponovi {source} puta",
+        "loopBodyCount": "Svaki put",
+        "loopBodyCountHint": "Pokreće se jednom pri svakom prolasku kroz petlju",
+        "loopExitCountHint": "Pokreće se jednom, nakon posljednjeg prolaska",
+        "routerBranches": "{n} grana | {n} grana",
+        "routerBranchWhen": "Pokreće se kada {condition}, osim ako se podudarala ranija grana",
+        "routerBranchWhenConditions": "Pokreće se kada su njezini uvjeti ispunjeni, osim ako se podudarala ranija grana",
+        "routerOtherwiseWhen": "Pokreće se kada se nijedna grana ne podudara"
       },
       "stepStatus": {
         "testedSuccessfully": "Uspješno testirano",
@@ -4900,7 +4898,51 @@
         "noRating": "Bez ocjene",
         "stars": "{count} zvjezdica | {count} zvjezdica"
       },
-      "respondNeedsWaitingWebhook": "Odgovara samo kada je okidač „Kada ga pozove drugi radni tok” ili „Kada je primljen webhook” s uključenom opcijom „Čekaj odgovor”."
+      "respondNeedsWaitingWebhook": "Odgovara samo kada je okidač „Kada ga pozove drugi radni tok” ili „Kada je primljen webhook” s uključenom opcijom „Čekaj odgovor”.",
+      "skipReason": {
+        "selfTriggered": "Pokrenuto vlastitom promjenom ovog radnog toka, pa se nije ponovno izvršio.",
+        "chainDepthExceeded": "Dosegnuto ograničenje lanca od {limit}: radni tokovi i agenti koji pokreću jedni druge zaustavljaju se nakon {limit} koraka."
+      },
+      "runByUser": "Pokrenuo {user}",
+      "workflowCompleted": {
+        "workflow": "Radni tok",
+        "selectWorkflow": "Odaberite radni tok",
+        "turnedOff": "Isključeno",
+        "whenItsRun": "Kada se pokrene",
+        "succeeds": "Uspijeva",
+        "fails": "Ne uspijeva",
+        "cancelled": "Otkazuje se",
+        "inputsHint": "Odaberite vrijednosti iz koraka {workflow} za upotrebu u ovom radnom toku. Koraci unutar petlje nisu navedeni: imaju rezultat po stavci.",
+        "noTestedSteps": "Testirajte korake {workflow} kako biste ovdje odabrali njihove vrijednosti.",
+        "inputPlaceholder": "Odaberite vrijednost iz drugog radnog toka",
+        "stepMissing": "{workflow} više nema korak pod nazivom „{step}”, pa će ovaj ulaz biti prazan. Ponovno odaberite vrijednost.",
+        "stepInLoop": "„{step}” izvodi se unutar petlje u {workflow}, pa nema jednu vrijednost za prosljeđivanje. Odaberite korak izvan petlje.",
+        "issuesOnCard": "Ulaz čita korak koji ne postoji",
+        "inLoopOnCard": "Ulaz čita korak unutar petlje",
+        "watchedMissing": "Radnog toka koji prati više nema u ovoj bazi. Odaberite drugi.",
+        "watchedMissingOnCard": "Radni tok koji prati nestao je",
+        "duplicateName": "Drugi ulaz već ima ovo ime",
+        "nameRequired": "Dajte ovom ulazu ime",
+        "publishInLoop": "Čita {steps}, koji se u ovoj verziji izvodi unutar petlje, pa će taj ulaz biti prazan.",
+        "publishTitle": "Drugi radni tokovi izvode se nakon ovoga",
+        "publishNote": "Radni tok u nastavku pokreće se kada ovaj završi. Objava mijenja ono što prima. | Radni tokovi u nastavku pokreću se kada ovaj završi. Objava mijenja ono što primaju.",
+        "publishBreaks": "Čita {steps}, čega ova verzija nema, pa će taj ulaz biti prazan."
+      },
+      "router": {
+        "branches": "Grane",
+        "firstMatchHint": "Grane se provjeravaju odozgo prema dolje. Pokreće se prva čiji se uvjeti podudaraju.",
+        "untitledBranch": "Grana {n}",
+        "branchName": "Naziv grane",
+        "branchActions": "Radnje grane",
+        "addBranch": "Dodaj granu",
+        "moveUp": "Pomakni gore",
+        "moveDown": "Pomakni dolje",
+        "deleteBranch": "Izbriši granu",
+        "deleteBranchTitle": "Izbrisati {title}?",
+        "deleteBranchBody": "{n} korak u ovoj grani također se briše. | {n} koraka u ovoj grani također se briše.",
+        "otherwise": "Inače",
+        "otherwiseHint": "Pokreće se kada se nijedna grana ne podudara. Ostavite prazno da se tu stane."
+      }
     },
     "xAxis": "Os X",
     "yAxisLeft": "Os Y (lijevo)",
@@ -5224,6 +5266,10 @@
           "headline": "Što bi vaš sljedeći agent trebao raditi?",
           "subtitle": "Opišite novog agenta ili zatražite izmjenu nekog postojećeg.",
           "placeholder": "npr. Agent podrške koji pronalazi narudžbu prema njezinu broju i objašnjava njezin status"
+        },
+        "apps": {
+          "headline": "Što želite izgraditi?",
+          "subtitle": "Opišite svoju aplikaciju. NocoAI je gradi na podacima ovog projekta."
         }
       },
       "addFile": "Dodaj datoteku",
@@ -5257,7 +5303,33 @@
       "noChats": "Još nema razgovora",
       "noChatsMatch": "Nijedan razgovor ne odgovara vašoj pretrazi",
       "agentsPickToChat": "Odaberite agenta s lijeve strane za razgovor s njim.",
-      "noWorkflowsOrScripts": "Još nema tijekova rada ni skripti."
+      "noWorkflowsOrScripts": "Još nema tijekova rada ni skripti.",
+      "appExamples": {
+        "portal": "Portal za klijente u kojem svaki klijent vidi vlastite narudžbe",
+        "dashboard": "Nadzorna ploča prodaje s poslovima ovog mjeseca po fazama",
+        "intake": "Obrazac zahtjeva s pločom na kojoj tim razvrstava ono što stiže",
+        "tracker": "Praćenje zaliha koje označava artikle koji ponestaju",
+        "approvals": "Tijek odobravanja troškova s recenzentom i komentarom"
+      },
+      "appIdeasTitle": "Krenite od ideje",
+      "appIdeas": {
+        "portal": {
+          "title": "Portal za klijente",
+          "desc": "Klijenti vide samo vlastite zapise"
+        },
+        "dashboard": {
+          "title": "Nadzorna ploča prodaje",
+          "desc": "Poslovi i ključni brojevi na jednom mjestu"
+        },
+        "intake": {
+          "title": "Ploča zahtjeva",
+          "desc": "Prikupljajte zahtjeve i razvrstavajte ih"
+        },
+        "tracker": {
+          "title": "Praćenje zaliha",
+          "desc": "Razine zaliha, niski artikli označeni"
+        }
+      }
     },
     "showMoreConnections": "Prikaži još {count} veza",
     "chooseSignInProvider": "Odaberite pružatelja za nastavak",
@@ -5467,7 +5539,8 @@
       "mobileHandoffUnverifiedReturn": "Bilo koja aplikacija na ovom uređaju može registrirati poveznice nocodb://. Odobrite samo ako ste ovu prijavu sami pokrenuli u aplikaciji {product}.",
       "continuingWithGoogle": "Nastavak s Googleom…",
       "continuingWithApple": "Nastavak s Appleom…",
-      "useAnotherMethod": "Upotrijebi drugi način"
+      "useAnotherMethod": "Upotrijebi drugi način",
+      "signingOut": "Odjavljivanje…"
     },
     "useAVault": "Koristi trezor",
     "useAPlainValue": "Unesi vrijednost izravno",
@@ -5654,17 +5727,42 @@
       "unpublishedChanges": "Neobjavljene promjene",
       "recordCount": "{count} zapis | {count} zapisa",
       "appName": "Naziv aplikacije",
-      "movedTitle": "Aplikacije su sada ovdje",
-      "movedBody": "AI aplikacije i klasične aplikacije (prije Interfaces) sada dijele isto mjesto. Vaša postojeća sučelja preselila su se s njima.",
-      "movedBodyClassicOnly": "Interfaces su sada klasične aplikacije i nalaze se pod Apps. Vaša postojeća sučelja preselila su se s njima.",
-      "openApps": "Otvori Apps",
+      "movedTitle": "Sučelja su sada Classic Apps",
+      "movedBody": "Vaša postojeća sučelja nalaze se ovdje, pod Classic Apps. U Apps NocoAI izrađuje aplikaciju iz prompta.",
+      "movedBodyClassicOnly": "Vaša postojeća sučelja nalaze se ovdje, pod Classic Apps.",
+      "openApps": "Otvori Classic Apps",
       "wizardConnectSubtitle": "Odaberite tablicu iz koje će ova aplikacija čitati i u koju će pisati.",
       "dismiss": "Odbaci",
-      "viewAllApps": "Prikaži {count} aplikaciju | Prikaži svih {count} aplikacija",
       "noAppsYet": "Još nema aplikacija",
       "noAppsYetSubtitle": "Izradite aplikaciju na jednom od svojih projekata, za svoj team, klijente ili partnere.",
-      "noAppsShared": "Još nijedna aplikacija nije podijeljena s vama",
-      "noAppsSharedSubtitle": "Aplikacije kojima dobijete pristup pojavit će se ovdje."
+      "classicHomeEmptyTitle": "Izradite svoju prvu klasičnu aplikaciju u {base}",
+      "classicHomeEmptySubtitle": "Pretvorite svoje postojeće prikaze u praćenje, ulazni obrazac ili nadzornu ploču koju vaš tim može koristiti.",
+      "classicHomeAiTitle": "Što vaš tim treba?",
+      "classicHomeAiSubtitle": "Opišite praćenje, obrazac ili nadzornu ploču. NocoAI slaže stranice iz prikaza baze {base}, a svaku možete urediti.",
+      "classicExamples": {
+        "deals": "Nadzorna ploča otvorenih poslova po fazama s obrascem za unos novih",
+        "requests": "Praćenje zahtjeva s ulaznim obrascem i pločom po statusu",
+        "expenses": "Stranica za pregled i odobravanje troškova jednog po jednog",
+        "tasks": "Pregled zadataka ovog tjedna i tko je za svaki zadužen",
+        "hiring": "Prijavni obrazac za kandidate i tablica s fazom svakog od njih"
+      },
+      "classicHomeOrBuild": "Radije biste to postavili sami?",
+      "layoutNoDateField": "{table} nema polje datuma koje bi se moglo odabrati pa se zapisi smještaju prema vremenu nastanka. Dodajte polje Datum kako biste odabrali datum početka i završetka.",
+      "layoutNoDateFieldAtAll": "{table} nema polje datuma pa ova stranica još ne može smjestiti zapise. Dodajte polje Datum, a zatim ga odaberite na stranici.",
+      "layoutNoStackField": "{table} nema polje jednostrukog odabira za slaganje. Dodajte ga kako biste zapise grupirali u stupce.",
+      "layoutNeedsTable": "Ovaj raspored prikazuje zapise, a ova baza još nema tablica. Dodajte tablicu ili odaberite raspored kojem podaci nisu potrebni.",
+      "noTablesHint": "Ova baza još nema tablica. Rasporedima koji prikazuju zapise ona je potrebna pa najprije dodajte tablicu ili nastavite s rasporedom kojem podaci nisu potrebni.",
+      "previewByWeek": "{page} po tjednima",
+      "previewFileCount": "{count} datoteka | {count} datoteka",
+      "previewSample": "Prvi {count} zapis | Prvih {count} zapisa",
+      "classicHomeSampleApp": "Zahtjevi tima",
+      "sidebarStyle": "Stil bočne trake",
+      "allIcons": "Sve ikone",
+      "layoutSubtitle": "Odaberite kako prva stranica prikazuje vaše zapise. Dodatne stranice možete dodati kasnije.",
+      "nextStep": "Dalje: {step}",
+      "noIconsMatch": "Nijedna ikona ne odgovara upitu „{query}”",
+      "pageConnectSubtitle": "Odaberite tablicu iz koje će ova stranica čitati i u koju će pisati.",
+      "pageLayoutSubtitle": "Odaberite kako ova stranica prikazuje vaše zapise."
     },
     "createANewTeam": "Stvori novi team",
     "factoryMachineApt": "Sustav (apt)",
@@ -5961,8 +6059,6 @@
     "workflowChangeRunAs": "Promijeni pokreni kao",
     "workflowServiceAccount": "Servisni račun",
     "wsEmpty": {
-      "title": "Pokrenite svoj prvi projekt",
-      "subtitle": "Projekt sadrži vaše podatke i aplikacije izgrađene na njima.",
       "sharedTitle": "S vama još ništa nije podijeljeno",
       "sharedSubtitle": "Projekti i aplikacije na koje vas pozovu pojavit će se ovdje."
     },
@@ -7236,7 +7332,11 @@
       "localDev": "Lokalni razvoj",
       "localDevHint": "Pokrenite aplikaciju na svojem računalu s njezinim podacima, akcijama i integracijama na NocoDB.",
       "createDevToken": "Stvori razvojni token",
-      "devTokenHint": "Stavite ovo u datoteku .env.local u repozitoriju (git je zanemaruje), a zatim pokrenite pnpm install i pnpm dev:nocodb. Claude Code i Cursor čitaju isti token putem .mcp.json, pa vaš agent za kod može od usluge NocoDB zatražiti akcije, veze i timove. Token se prikazuje samo jednom i istječe za 30 dana."
+      "devTokenHint": "Stavite ovo u datoteku .env.local u repozitoriju (git je zanemaruje), a zatim pokrenite pnpm install i pnpm dev:nocodb. Claude Code i Cursor čitaju isti token putem .mcp.json, pa vaš agent za kod može od usluge NocoDB zatražiti akcije, veze i timove. Token se prikazuje samo jednom i istječe za 30 dana.",
+      "topbarSynced": "Sinkronizirano s {repo}",
+      "topbarPending": "{repo} ima commitove koji čekaju primjenu",
+      "startConnect": "Poveži repozitorij GitHub",
+      "startHint": "Više volite vlastiti uređivač?"
     },
     "richTextEditorMode": "Način uređivača",
     "saveMine": "Spremi moju",
@@ -7378,6 +7478,251 @@
       "noStartDate": "Nema datuma početka",
       "noEndDate": "Nema datuma završetka",
       "noDates": "Nema datuma"
+    },
+    "fieldEditor": {
+      "saveField": "Spremi polje",
+      "savingField": "Spremanje polja",
+      "emptyValuesAllowed": "Prazne vrijednosti su dopuštene",
+      "selectAField": "Odaberite polje",
+      "selectAFormat": "Odaberite format",
+      "locale": "Regionalne postavke",
+      "currency": "Valuta",
+      "notifyWhenAdded": "Obavijesti korisnike pri dodavanju",
+      "notifyWhenAddedHelper": "Šalje e-poštu korisnicima s pristupom bazi",
+      "editor": "Uređivač",
+      "plainTextHelper": "Višeredni tekst bez oblikovanja",
+      "richTextHelper": "Podebljano, popisi, poveznice i naslovi, spremljeno kao Markdown",
+      "generateWithAi": "Generiraj s umjetnom inteligencijom",
+      "aiNeedsPlainText": "Prebacite uređivač na Obični tekst za generiranje s umjetnom inteligencijom",
+      "noIcon": "Bez ikone",
+      "buttonStyleSolid": "Puno",
+      "buttonStyleLight": "Svijetlo",
+      "buttonStyleText": "Tekst",
+      "rollupField": "Rollup polje",
+      "lookupField": "Polje pretraživanja",
+      "filterRecords": "Filtriraj zapise",
+      "limitRecords": "Ograniči zapise",
+      "evaluateRecursivelyHelper": "Za samoreferentne veze „ima mnogo”",
+      "selectAFunction": "Odaberite funkciju",
+      "manyToMany": "Mnogo prema mnogo",
+      "oneToMany": "Jedan prema mnogo",
+      "manyToOne": "Mnogo prema jedan",
+      "oneToOne": "Jedan prema jedan",
+      "hasMany": "Ima mnogo",
+      "linkedTable": "Povezana tablica",
+      "selectATable": "Odaberite tablicu",
+      "selectAView": "Odaberite prikaz",
+      "limitChoicesToView": "Ograniči izbor na jedan prikaz",
+      "limitChoicesByFilter": "Ograniči izbor filtrom",
+      "fieldTypeLocked": "Polja {type} ne mogu promijeniti vrstu nakon stvaranja. Umjesto toga dodajte novo polje.",
+      "kanbanFieldTypeLocked": "Ovo polje grupira Kanban prikaz i ovdje se ne može promijeniti.",
+      "logicalOpSetOnSecondRule": "Postavite i/ili na drugom pravilu. Primjenjuje se na sva pravila.",
+      "completeRuleFirst": "Najprije dovršite trenutno pravilo.",
+      "linkSetupLocked": "Ne može se promijeniti nakon što je veza stvorena. Umjesto toga dodajte novo polje veze.",
+      "updateField": "Ažuriraj polje",
+      "updatingField": "Ažuriranje polja",
+      "timeZone": "Vremenska zona",
+      "viewersLocalTime": "Lokalno vrijeme svakog gledatelja",
+      "smartTextHelper": "Uređivač blokova sa slikama i tablicama, s pretraživanjem i filtriranjem",
+      "smartText": "Pametan tekst",
+      "trackedFields": "Praćena polja",
+      "trackedFieldsHelper": "Ostavite prazno za praćenje svakog polja koje se može uređivati",
+      "sortRecords": "Sortiraj zapise",
+      "useDifferentDisplayField": "Koristi drugo prikazno polje",
+      "urlFormula": "Formula URL",
+      "systemFieldTypeLocked": "Sistemska polja ne mogu promijeniti vrstu.",
+      "systemFieldLocked": "Sistemska polja ne mogu se promijeniti.",
+      "validEmailHelp": "Adresa poput ime{'@'}primjer.com: jedan {'@'}, zatim domena s točkom. Provjerava se pri svakom dodavanju ili uređivanju vrijednosti; već spremljene vrijednosti ne provjeravaju se ponovno.",
+      "validUrlHelp": "Web-adresa poput example.com ili https://example.com. Prihvaćaju se poveznice http, https, ftp, file, tel i mailto. Provjerava se pri svakom dodavanju ili uređivanju vrijednosti; već spremljene vrijednosti ne provjeravaju se ponovno.",
+      "validPhoneHelp": "Mobilni broj iz bilo koje zemlje. Razmaci, crtice, točke i zagrade zanemaruju se. Provjerava se pri svakom dodavanju ili uređivanju vrijednosti; već spremljene vrijednosti ne provjeravaju se ponovno."
+    },
+    "appNoAiTitle": "Aplikacije se grade pomoću NocoAI",
+    "appNoAiBody": "NocoAI ovdje nije postavljen pa se ova aplikacija još ne može izgraditi. Ipak možete izraditi klasičnu aplikaciju iz svojih prikaza.",
+    "appNoAiPlanBody": "NocoAI chat nije uključen u vaš trenutni paket. Nadogradite paket kako biste izgradili ovu aplikaciju ili izradite klasičnu aplikaciju iz svojih prikaza.",
+    "appNoAiClassic": "Izradi klasičnu aplikaciju",
+    "allAppSettings": "Sve postavke aplikacije",
+    "editAppUrl": "Uredi URL aplikacije",
+    "buildStepsLookedAt": "Pregledan {count} zaslon na računalu i telefonu | Pregledano {count} zaslona na računalu i telefonu",
+    "appFirstLook": "Prvi dojam iz vlastite provjere graditelja. Pregled uživo otvara se kada izgradnja završi.",
+    "appFirstBuildHint": "Prva izgradnja obično traje 10 do 15 minuta.",
+    "railClassicApps": "Klasične aplikacije",
+    "holidayDecorations": "Blagdanski ukrasi",
+    "hideHolidayDecorations": "Sakrij blagdanske ukrase",
+    "showHolidayDecorations": "Prikaži blagdanske ukrase",
+    "firstRun": {
+      "start": "Krenimo",
+      "askAi": "S kojim AI-jem radiš?",
+      "noAi": "Još nijedan",
+      "askRole": "Razumijem. Kakav posao radiš?",
+      "askRoleNoAi": "Nema problema. Kakav posao radiš?",
+      "askGoal": "Što ćemo prvo?",
+      "listening": "Slušam.",
+      "confirmGoal": "Da ga izgradim?",
+      "building": "Odmah.",
+      "goHome": "Idi na početnu",
+      "copyFailed": "To nije uspjelo.",
+      "copyFailedHint": "Nismo uspjeli postaviti {name}. Pokušaj ponovno ili počni s praznim projektom i dodaj vlastite tablice.",
+      "ready": "Tvoj projekt je spreman.",
+      "speak": "Govori",
+      "build": "Izgradi moj projekt",
+      "orStartWith": "Ili počni s nekim od ovih",
+      "goalPlaceholder": "Reci to ili upiši ovdje",
+      "goalPlaceholderNoMic": "Upiši ovdje",
+      "connect": "Poveži {name}",
+      "roles": {
+        "sales": "Prodaja",
+        "marketing": "Marketing",
+        "ops": "Operacije",
+        "eng": "Inženjering",
+        "exec": "Vodstvo",
+        "support": "Korisnička podrška",
+        "finance": "Financije",
+        "people": "Ljudi i HR",
+        "other": "Nešto drugo"
+      },
+      "starters": {
+        "crm": {
+          "name": "CRM",
+          "goal": "Pratiti svaku priliku od prvog poziva do potpisa"
+        },
+        "orders": {
+          "name": "Narudžbe i računi",
+          "goal": "Pratiti svaku narudžbu do isporuke i plaćanja"
+        },
+        "competitors": {
+          "name": "Praćenje konkurencije",
+          "goal": "Usporediti konkurente po cijeni i značajkama"
+        },
+        "content": {
+          "name": "Kalendar sadržaja",
+          "goal": "Planirati što objavljujemo, gdje i kada"
+        },
+        "events": {
+          "name": "Plan događaja",
+          "goal": "Održati događaj na vrijeme i unutar proračuna"
+        },
+        "inventory": {
+          "name": "Zaliha",
+          "goal": "Znati što je na zalihi i što naručiti"
+        },
+        "assets": {
+          "name": "Registar imovine",
+          "goal": "Znati tko ima koju opremu"
+        },
+        "bugs": {
+          "name": "Praćenje grešaka",
+          "goal": "Bilježiti greške i vidjeti tko što popravlja"
+        },
+        "feedback": {
+          "name": "Povratne informacije kupaca",
+          "goal": "Prikupljati povratne informacije i uočiti što se najčešće ponavlja"
+        },
+        "projects": {
+          "name": "Praćenje projekata",
+          "goal": "Vidjeti svaki projekt, vlasnika i rok"
+        },
+        "goals": {
+          "name": "Ciljevi tvrtke",
+          "goal": "Postaviti ciljeve i svaki tjedan provjeravati napredak"
+        },
+        "resources": {
+          "name": "Plan resursa",
+          "goal": "Vidjeti tko je slobodan, a tko preopterećen"
+        },
+        "expenses": {
+          "name": "Troškovi",
+          "goal": "Pratiti koliko trošimo i tko je to odobrio"
+        },
+        "compliance": {
+          "name": "Usklađenost",
+          "goal": "Držati sve revizije i rokove na jednom mjestu"
+        },
+        "hiring": {
+          "name": "Zapošljavanje",
+          "goal": "Voditi kandidate od prijave do zapošljavanja"
+        },
+        "newhires": {
+          "name": "Lista za nove zaposlenike",
+          "goal": "Pomoći novim ljudima da se snađu u prvom mjesecu"
+        },
+        "directory": {
+          "name": "Imenik zaposlenika",
+          "goal": "Pronaći tim, ulogu i kontakt bilo koga"
+        }
+      },
+      "cards": {
+        "month": "sij",
+        "sales": {
+          "status": "Ponuda poslana",
+          "event": "Demo s Acme",
+          "metric": "Otvorene prilike",
+          "value": "$48,200",
+          "chart": "Prodajni lijevak"
+        },
+        "marketing": {
+          "record": "Proljetno lansiranje",
+          "status": "Na pregledu",
+          "event": "Newsletter izlazi",
+          "metric": "Nove registracije",
+          "value": "1,284",
+          "chart": "Kampanje"
+        },
+        "ops": {
+          "record": "Stolna lampa, crna",
+          "status": "Niska zaliha",
+          "event": "Stiže isporuka",
+          "metric": "Komada na zalihi",
+          "value": "3,410",
+          "chart": "Zaliha"
+        },
+        "eng": {
+          "record": "Prijava ne radi u Safariju",
+          "status": "U tijeku",
+          "event": "Izlazi verzija 2.4",
+          "metric": "Otvorene greške",
+          "value": "17",
+          "chart": "Greške"
+        },
+        "exec": {
+          "record": "Otvoriti ured u Berlinu",
+          "status": "Prema planu",
+          "event": "Sjednica uprave",
+          "metric": "Prihod",
+          "value": "1,2 mil. $",
+          "chart": "Ciljevi"
+        },
+        "support": {
+          "record": "Nije moguće ponovno postaviti lozinku",
+          "status": "Čeka na nas",
+          "event": "Poziv s Priyom",
+          "metric": "Otvoreni tiketi",
+          "value": "23",
+          "chart": "Tiketi"
+        },
+        "finance": {
+          "record": "Letovi za Lisabon",
+          "status": "Odobreno",
+          "event": "Obračun plaća",
+          "metric": "Potrošeno ovaj mjesec",
+          "value": "$9,640",
+          "chart": "Troškovi"
+        },
+        "people": {
+          "status": "Razgovor",
+          "event": "Tomov prvi dan",
+          "metric": "Otvorena radna mjesta",
+          "value": "6",
+          "chart": "Zapošljavanje"
+        },
+        "other": {
+          "record": "Preuređenje kuhinje",
+          "status": "Prema planu",
+          "event": "Posjet lokaciji",
+          "metric": "Preostali zadaci",
+          "value": "12",
+          "chart": "Projekti"
+        }
+      }
     }
   },
   "activity": {
@@ -7486,7 +7831,7 @@
       "projInfo": "Kopiraj podatke o projektu"
     },
     "sort": "Vrsta",
-    "addSort": "Dodaj opciju sortiranja",
+    "addSort": "Dodaj sortiranje",
     "filter": "filtar",
     "filters": "Filtri",
     "addFilter": "Dodajte filtar",
@@ -8263,9 +8608,57 @@
       "hideThinking": "Sakrij razmišljanje",
       "approveAllTools": "Odobri sve",
       "denyAllTools": "Odbaci sve",
-      "pendingApprovalCount": "{count} akcija zahtijeva odobrenje | {count} akcije zahtijevaju odobrenje"
+      "pendingApprovalCount": "{count} akcija zahtijeva odobrenje | {count} akcije zahtijevaju odobrenje",
+      "allowTool": "Dopusti",
+      "approval": {
+        "approveAll": "Odobri svih {count}",
+        "goesLive": "Postaje aktivno",
+        "agentLive": "Od sada vrijedi za svaki razgovor i svako pokretanje",
+        "agentNew": "Nakon stvaranja radi sam",
+        "gone": "Izbrisano zauvijek. Ne može se vratiti iz smeća.",
+        "access": "Pristup",
+        "codingMode": "Radi na GitHub repozitorijima na vlastitom stroju i otvara pull requeste",
+        "counts": {
+          "records": "zapis | zapisi",
+          "views": "pogled | pogledi",
+          "fields": "polje | polja",
+          "widgets": "widget | widgeti",
+          "pages": "stranica | stranice"
+        },
+        "accessKey": {
+          "write_records": "Promjena zapisa",
+          "documents": "Čitanje dokumenata",
+          "web": "Pretraživanje weba"
+        },
+        "delivery": {
+          "email": "Šalje vam e-poštom ono što pronađe",
+          "slack": "Objavljuje na Slack {channel} ono što pronađe"
+        },
+        "action": {
+          "deleteTable": "Izbriši tablicu",
+          "deleteField": "Izbriši polje",
+          "deleteView": "Izbriši pogled",
+          "deleteRecords": "Izbriši zapis | Izbriši {count} zapisa",
+          "deleteDashboard": "Izbriši nadzornu ploču",
+          "deleteWidget": "Izbriši widget",
+          "deleteDocument": "Izbriši dokument",
+          "deleteInterface": "Izbriši sučelje",
+          "deleteInterfacePage": "Izbriši stranicu",
+          "publishWorkflow": "Objavi",
+          "editAgent": "Primijeni promjene",
+          "buildAgent": "Stvori agenta"
+        },
+        "heading": {
+          "deleteField": "Izbriši polje",
+          "deleteDashboard": "Izbriši nadzornu ploču",
+          "deleteDocument": "Izbriši dokument",
+          "deleteInterface": "Izbriši sučelje",
+          "deleteInterfacePage": "Izbriši stranicu sučelja",
+          "buildAgent": "Stvori {title}"
+        }
+      }
     },
-    "autoNumberFieldInfo": "Automatski generira jedinstveni porastni broj za svaki zapis. Vrijednosti su samo za čitanje i ne mogu se uređivati.",
+    "autoNumberFieldInfo": "Numerira nove zapise redom. Samo za čitanje.",
     "selectAttachmentFieldDescription": "Na koje polje želite prenijeti ove datoteke?",
     "noMatchingComments": "Nema komentara koji odgovaraju trenutačnim filtrima.",
     "documentUpdated": "Ovaj dokument je ažuriran. Ponovno učitajte da biste vidjeli najnovije promjene.",
@@ -8406,7 +8799,7 @@
     "noRecordsLinked": "Nijedan zapis nije povezan",
     "noLinkedRecords": "Nema povezanih zapisa",
     "recordsLinked": "zapisi povezani",
-    "acceptOnlyValid": "Prihvaćaju se samo valjane {type}",
+    "acceptOnlyValid": "Samo valjani {type}",
     "apiTokenCreate": "Kreirajte osobne API token-e za korištenje u automatizaciji ili vanjskim aplikacijama.",
     "selectFieldToSort": "Odaberite polje za sortiranje",
     "selectFieldToGroup": "Odaberite polje za grupiranje",
@@ -8495,7 +8888,7 @@
       "convertLinkV1Description": "Vaši podaci neće biti pogođeni. Polje će i dalje prikazivati povezane zapise nakon nadogradnje.",
       "convertLinkV2Warning": "Ovu promjenu nije moguće poništiti. {learnMore}",
       "convertLinkV2Success": "Polje poveznice uspješno je nadograđeno.",
-      "upgradeLinkFieldAvailable": "Dostupna je novija verzija ovog polja za poveznice.",
+      "upgradeLinkFieldAvailable": "Dostupna je novija verzija.",
       "noTemplates": "Još nema predložaka",
       "noTemplatesDesc": "Napravite predložak za brzo dodavanje zapisa s unaprijed ispunjenim vrijednostima",
       "uploadingFiles": "Učitavanje datoteke {count} ... | Učitavanje datoteka {count}...",
@@ -8808,10 +9201,9 @@
       "interfacePageNotShareableShort": "Javno se mogu dijeliti samo stranice tablica i nadzornih ploča",
       "interfaceHeroTitle": "Vizualizirajte svoje podatke i djelujte na temelju njih",
       "interfaceHeroSubtitle": "Gradite sučelja jednostavna za upotrebu koja i složene tokove rada čine jednostavnima. Za sve u vašem timu.",
-      "interfaceNameSubtitle": "Aplikacije su namijenjene dijeljenju, pa odaberite naziv na koji se vaš team može pozvati.",
+      "interfaceNameSubtitle": "Vaš tim ovo vidi u bočnoj traci aplikacije i u dijeljenim poveznicama. Možete to promijeniti kasnije.",
       "interfaceLayoutSubtitle": "Rasporedi su jednostavan način za početak jer usmjeravaju vaš dizajn i tijek rada. Biraju se jednom, na početku tijeka rada.",
       "interfaceConnectTableSubtitle": "Odaberite tablicu iz koje će ova aplikacija čitati i u koju će pisati.",
-      "interfaceIdentityPreviewHint": "Ažurira se uživo dok tipkate i birate",
       "interfaceConnectMoreTablesLater": "Kasnije možete povezati još tablica s ovom aplikacijom.",
       "interfaceCreateDiscard": "Zatvaranjem ćete odbaciti aplikaciju koju ste postavljali.",
       "interfaceChangeSourceWarning": "Filtri, sortiranja, odabiri polja i druge postavke vezane uz polja na ovoj stranici odnose se na trenutačnu tablicu i bit će obrisani.",
@@ -9783,7 +10175,18 @@
     "skillPreviewUnavailable": "Nije bilo moguće učitati datoteku SKILL.md ove vještine.",
     "skillWebsiteInstallSoon": "Ova vještina objavljena je na vlastitom web-mjestu. Instalacija s web-mjesta stiže uskoro; vještine na GitHub mogu se instalirati već danas.",
     "invalidColumnSourceRemoved": "Polje o kojem ovo ovisi uklonjeno je ili promijenjeno. Uredite ovo polje da biste to popravili ili ga izbrišite.",
-    "workspaceSkillsEmpty": "Za ovaj radni prostor još nema instaliranih vještina."
+    "workspaceSkillsEmpty": "Za ovaj radni prostor još nema instaliranih vještina.",
+    "acceptOnlyValidEmail": "Samo valjane e-adrese",
+    "acceptOnlyValidURL": "Samo valjani URL-ovi",
+    "acceptOnlyValidPhoneNumber": "Samo valjani telefonski brojevi",
+    "agentFiles": {
+      "typeNotAllowed": "{names}: priložite datoteke PDF, Word, Excel, CSV, tekstualne ili slikovne.",
+      "tooLarge": "{names}: svaka datoteka može imati do {size} MB.",
+      "tooMany": "Agent može imati do {max} datoteka."
+    },
+    "appGithubInstallUnavailable": "Sinkronizacija {provider} nije postavljena na ovom poslužitelju. Zahtijeva instalaciju aplikacije {provider}, a ovdje nijedna nije konfigurirana.",
+    "agentCodeSubtitle": "Gdje ovaj agent radi i kako vam vraća posao.",
+    "agentMachinesSubtitle": "Svako pokretanje počinje na svježoj kopiji stroja, pa pokretanja nikada ne smetaju jedno drugome. Nova pokretanja koriste zadani stroj."
   },
   "trash": {
     "restore": "Obnovi",

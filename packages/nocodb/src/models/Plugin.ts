@@ -9,7 +9,7 @@ import {
   MetaTable,
   RootScopes,
 } from '~/utils/globals';
-import { decryptPropIfRequired } from '~/utils';
+import { CredentialCipher } from '~/utils/credentialCipher';
 import { NcError } from '~/helpers/catchError';
 
 const logger = new Logger('Plugin');
@@ -27,9 +27,7 @@ export const decryptPluginInput = (input: unknown) => {
   } catch {}
 
   try {
-    return JSON.stringify(
-      decryptPropIfRequired({ data: { input }, prop: 'input' }),
-    );
+    return JSON.stringify(CredentialCipher.configured().decryptConfig(input));
   } catch {
     return null;
   }

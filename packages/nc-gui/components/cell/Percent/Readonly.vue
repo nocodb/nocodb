@@ -134,22 +134,20 @@ const showInput = computed(() => !readOnly.value && (!isGrid.value || isExpanded
     @click="onWrapperFocus"
   >
     <div v-if="progressPercent !== null" class="px-2">
-      <a-progress
+      <NcProgress
         v-if="percentMeta.shape === 'circle'"
         type="circle"
         :percent="progressPercent"
         :width="18"
         :stroke-width="12"
-        status="normal"
         :stroke-color="progressColor ?? 'var(--nc-content-brand)'"
         trail-color="var(--nc-bg-brand-inverted)"
         :show-info="false"
       />
-      <a-progress
+      <NcProgress
         v-else
         :percent="progressPercent"
         size="small"
-        status="normal"
         :stroke-color="progressColor ?? 'var(--nc-content-brand)'"
         trail-color="var(--nc-bg-brand-inverted)"
         :show-info="false"

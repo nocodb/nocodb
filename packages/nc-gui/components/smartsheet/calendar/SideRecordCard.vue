@@ -130,11 +130,11 @@ const errorInfo = computed(() => {
            dot theme: a box the height of the title line (leading-4 → h-4), offset
            by the body's top padding (py-1) and centred, so it sits on the title
            rather than the middle of the 2-line card. -->
-      <span v-else-if="isDot" class="self-start mt-1 h-4 ml-2 flex items-center flex-none">
+      <span v-else-if="isDot" class="self-start mt-1 h-4 ms-2 flex items-center flex-none">
         <span class="nc-side-card-dot"></span>
       </span>
       <slot name="image" />
-      <div class="flex gap-1 py-1 flex-col" :class="{ 'pl-2': isSolid || isBordered }">
+      <div class="flex gap-1 py-1 flex-col" :class="{ 'ps-2': isSolid || isBordered }">
         <NcTooltip
           wrap-child="span"
           :disabled="!$slots.tooltip"
@@ -142,7 +142,7 @@ const errorInfo = computed(() => {
           :class="{
             '!max-w-35': invalid,
           }"
-          class="nc-side-card-title text-[13px] leading-4 max-w-56 font-500 truncate text-nc-content-gray"
+          class="nc-side-card-title text-[13px] leading-4 max-w-56 font-normal truncate text-nc-content-gray"
         >
           <template #title>
             <slot name="tooltip" />
@@ -163,7 +163,7 @@ const errorInfo = computed(() => {
         <NcTooltip
           v-if="showDate"
           show-on-truncate-only
-          class="nc-side-card-date text-xs font-500 truncate max-w-58 leading-4 text-nc-content-gray-subtle2"
+          class="nc-side-card-date text-xs font-normal truncate max-w-58 leading-4 text-nc-content-gray-subtle2"
         >
           {{
             fromDate && toDate

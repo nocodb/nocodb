@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { Tooltip as ATooltip, Empty } from 'ant-design-vue'
 import type { AuditType } from 'nocodb-sdk'
 import { timeAgo } from 'nocodb-sdk'
+import NcTooltip from 'nc-ui/Tooltip.vue'
 
 const { $api } = useNuxtApp()
 
@@ -50,7 +50,7 @@ onMounted(async () => {
   }
 })
 
-const tableHeaderRenderer = (label: string) => () => h('div', { class: 'text-gray-500' }, label)
+const tableHeaderRenderer = (label: string) => () => h('div', { class: 'text-nc-content-gray-muted' }, label)
 
 const columns = [
   {
@@ -86,7 +86,7 @@ const columns = [
     key: 'created_at',
     sort: 'desc',
     customRender: (value: { text: string }) =>
-      h(ATooltip, { placement: 'bottom', title: h('span', {}, value.text) }, () => timeAgo(value.text)),
+      h(NcTooltip, { placement: 'bottom' }, { default: () => timeAgo(value.text), title: () => value.text }),
     width: '10%',
   },
 ]
@@ -98,36 +98,55 @@ const columns = [
       {{ $t('msg.info.auditLogsDisabled') }}
     </div>
     <div class="flex flex-row justify-end items-center">
-      <a-button class="self-start !rounded-md" @click="loadAudits">
+      <NcButton type="secondary" size="small" class="self-start" @click="() => loadAudits()">
         <!-- Reload -->
-        <div class="flex items-center gap-2 text-nc-content-gray-subtle2 font-light">
+        <div class="flex items-center gap-2 text-nc-content-gray-subtle2 font-normal">
           <component :is="iconMap.reload" :class="{ 'animate-infinite animate-spin !text-success': isLoading }" />
 
           {{ $t('general.reload') }}
         </div>
-      </a-button>
+      </NcButton>
     </div>
 
-    <a-table
-      class="nc-audit-table w-full"
-      size="small"
-      :data-source="audits ?? []"
-      :columns="columns"
-      :pagination="false"
-      :loading="isLoading"
-      data-testid="audit-tab-table"
-    >
-      <template #emptyText>
-        <a-empty :image="Empty.PRESENTED_IMAGE_SIMPLE" :description="$t('labels.noData')" />
-      </template>
-    </a-table>
+    <div class="nc-audit-table relative w-full" data-testid="audit-tab-table">
+      <table class="w-full table-fixed border-collapse text-bodyDefaultSm">
+        <thead class="sticky top-0 z-1 bg-nc-bg-gray-extralight">
+          <tr>
+            <th
+              v-for="column of columns"
+              :key="column.key"
+              class="border-1 border-nc-border-gray-medium p-2 text-left font-medium"
+              :style="{ width: typeof column.width === 'number' ? `${column.width}px` : column.width }"
+            >
+              <component :is="column.title()" />
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="audit of audits ?? []" :key="audit.id" class="ant-table-row">
+            <td
+              v-for="column of columns"
+              :key="column.key"
+              class="ant-table-cell border-1 border-nc-border-gray-medium p-2 break-words"
+            >
+              <component :is="column.customRender({ text: audit[column.dataIndex] })" v-if="column.customRender" />
+              <template v-else>{{ audit[column.dataIndex] }}</template>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+      <NcEmpty v-if="!isLoading && !audits?.length" :description="$t('labels.noData')" />
+      <div v-if="isLoading" class="absolute inset-0 flex items-center justify-center bg-nc-bg-default opacity-60">
+        <GeneralLoader size="large" />
+      </div>
+    </div>
     <div class="flex flex-row justify-center items-center">
-      <a-pagination
+      <NcPagination
         v-model:current="currentPage"
-        v-model:page-size="currentLimit"
+        :page-size="currentLimit"
         :total="+totalRows"
-        show-less-items
-        @change="loadAudits"
+        entity-name="audit"
+        @update:current="(page: number) => loadAudits(page, currentLimit)"
       />
     </div>
   </div>

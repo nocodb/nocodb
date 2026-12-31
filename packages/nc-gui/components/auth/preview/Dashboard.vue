@@ -210,7 +210,7 @@ function tickY(value: number) {
           <span
             v-for="(peer, i) of peers"
             :key="peer.name"
-            class="w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-semibold text-white ring-2 ring-[var(--nc-bg-default)]"
+            class="w-6 h-6 rounded-full flex items-center justify-center text-[11px] font-semibold text-white ring-2 ring-[var(--nc-bg-default)]"
             :style="{ backgroundColor: peer.color, zIndex: 2 - i }"
           >
             {{ initials(peer.name) }}
@@ -307,7 +307,7 @@ function tickY(value: number) {
                     :y="donut.r - 2"
                     text-anchor="middle"
                     font-size="20"
-                    font-weight="700"
+                    font-weight="600"
                     style="fill: var(--nc-content-gray-emphasis)"
                   >
                     {{ Math.round(donut.total) }}

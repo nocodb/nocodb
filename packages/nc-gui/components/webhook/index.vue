@@ -71,8 +71,6 @@ const testSuccess = ref()
 
 const testConnectionError = ref('')
 
-const useForm = Form.useForm
-
 const triggerByFieldColumns = computed(() => {
   if (!meta.value?.columns) {
     return []
@@ -218,7 +216,7 @@ const notificationTypes = computed(() => {
   return [
     {
       type: 'URL',
-      label: 'HTTP Webhook',
+      label: 'HTTP webhook',
     },
     ...(hookRef.event !== 'view'
       ? [
@@ -1217,9 +1215,9 @@ const webhookV2AndV3Diff = computed(() => {
       <div class="flex w-full items-center pl-4 pr-3 py-3 justify-between">
         <div class="flex items-center gap-3 flex-1">
           <GeneralIcon class="text-nc-content-gray-emphasis h-5 w-5" icon="ncWebhook" />
-          <span class="text-nc-content-gray-emphasis font-semibold text-xl">
+          <span class="text-subHeading2 text-nc-content-gray-emphasis">
             <template v-if="activeTab === HookTab.Configuration">
-              {{ showUpgradeModal ? hookRef.title : !hook ? $t('activity.newWebhook') : 'Webhook Settings' }}
+              {{ showUpgradeModal ? hookRef.title : !hook ? $t('activity.newWebhook') : 'Webhook settings' }}
             </template>
             <template v-else-if="activeTab === HookTab.Log">
               {{ $t('activity.webhookLogs') }}
@@ -1417,7 +1415,7 @@ const webhookV2AndV3Diff = computed(() => {
                 </NcButton>
               </template>
             </NcAlert>
-            <a-form-item v-bind="validateInfos.title">
+            <NcFormItem v-bind="validateInfos.title">
               <div
                 class="flex flex-grow px-2 py-1 title-input items-center border-b-1 rounded-t-md border-nc-border-gray-medium bg-nc-bg-gray-light"
                 @click.prevent="titleDomRef?.focus()"
@@ -1432,9 +1430,9 @@ const webhookV2AndV3Diff = computed(() => {
                 />
                 <GeneralIcon icon="rename" class="cursor-text" @click="titleDomRef?.focus()" />
               </div>
-            </a-form-item>
+            </NcFormItem>
 
-            <a-form class="flex flex-col gap-8" :model="hookRef" name="create-or-edit-webhook">
+            <NcForm class="flex flex-col gap-8" :model="hookRef" name="create-or-edit-webhook">
               <div class="flex flex-col">
                 <div class="text-nc-content-gray text-base font-bold leading-6">
                   {{ $t('general.trigger') }}
@@ -1447,7 +1445,7 @@ const webhookV2AndV3Diff = computed(() => {
                   }"
                 >
                   <div class="w-full flex gap-3">
-                    <a-form-item class="w-full !my-0">
+                    <NcFormItem class="w-full !my-0">
                       <NcSelect
                         v-model:value="hookRef.event"
                         class="w-full webhook-event-select nc-select-shadow"
@@ -1455,19 +1453,19 @@ const webhookV2AndV3Diff = computed(() => {
                         dropdown-class-name="nc-modal-hook-event"
                         @change="handleEventChange"
                       >
-                        <a-select-option v-for="event of eventsEnum" :key="event.value"> {{ event.text }}</a-select-option>
+                        <NcSelectOption v-for="event of eventsEnum" :key="event.value"> {{ event.text }}</NcSelectOption>
                       </NcSelect>
-                    </a-form-item>
+                    </NcFormItem>
                     <NcDropdown
                       v-if="['field', 'view', 'after', 'comment'].includes(hookRef.event)"
                       v-model:visible="isDropdownOpen"
                     >
                       <div
-                        class="rounded-lg border-1 w-full transition-all cursor-pointer flex items-center border-nc-border-gray-medium h-8 py-1 gap-2 px-4 py-2 h-[36px] shadow-default"
+                        class="rounded-lg border-1 w-full transition-all cursor-pointer flex items-center border-nc-border-gray-medium h-9 py-1 gap-2 px-3"
                         data-testid="nc-dropdown-hook-operation"
                         :class="{
                           '!border-nc-border-brand !shadow-selected': isDropdownOpen,
-                          '!hover:shadow-hover': !isDropdownOpen,
+                          'shadow-input hover:shadow-input-hover hover:border-nc-border-gray-dark': !isDropdownOpen,
                         }"
                       >
                         <div class="text-nc-content-gray flex-1">
@@ -1478,9 +1476,8 @@ const webhookV2AndV3Diff = computed(() => {
                           :class="{
                             'transform rotate-180': isDropdownOpen,
                           }"
-                          class="transition-all"
-                          style="width: 12.5px; height: 12.5px; margin-right: -6px"
-                          icon="ncChevronDown"
+                          class="nc-select-arrow transition-all"
+                          icon="arrowDown"
                         />
                       </div>
 
@@ -1620,30 +1617,34 @@ const webhookV2AndV3Diff = computed(() => {
                 <div
                   class="mt-3 border-1 custom-select border-nc-border-gray-medium p-4"
                   :class="{
-                    'rounded-t-2xl border-b-0': hookRef.notification.type !== 'Script',
-                    'rounded-2xl': hookRef.notification.type === 'Script',
+                    'rounded-t-2xl border-b-0': hookRef.notification.type === 'URL',
+                    'rounded-2xl': hookRef.notification.type !== 'URL',
                   }"
                 >
-                  <div v-if="appInfo.ee" class="flex w-full my-3">
-                    <a-form-item v-bind="validateInfos['notification.type']" class="w-full">
+                  <div
+                    v-if="appInfo.ee"
+                    class="flex w-full"
+                    :class="{ 'mb-3': ['URL', 'Script'].includes(hookRef.notification.type) }"
+                  >
+                    <NcFormItem v-bind="validateInfos['notification.type']" class="w-full">
                       <NcSelect
                         v-model:value="hookRef.notification.type"
                         class="w-full nc-select-shadow nc-select-hook-notification-type"
                         data-testid="nc-dropdown-hook-notification-type"
                         @change="onNotificationTypeChange(true)"
                       >
-                        <a-select-option v-for="type in notificationTypes" :key="type.type" :value="type.type">
+                        <NcSelectOption v-for="type in notificationTypes" :key="type.type" :value="type.type">
                           <div class="flex items-center">
-                            <component :is="iconMap[type.type]" class="text-nc-content-gray-subtle mr-2" />
+                            <component :is="iconMap[type.type]" class="mr-2" />
                             {{ type.label }}
                           </div>
-                        </a-select-option>
+                        </NcSelectOption>
                       </NcSelect>
-                    </a-form-item>
+                    </NcFormItem>
                   </div>
 
                   <template v-if="appInfo.ee && hookRef.notification.type === 'Script'">
-                    <a-form-item class="flex w-full my-3" v-bind="validateInfos['notification.payload.scriptId']">
+                    <NcFormItem class="flex w-full" v-bind="validateInfos['notification.payload.scriptId']">
                       <NcListScriptSelector
                         v-model:value="hookRef.notification.payload.scriptId"
                         data-testid="nc-dropdown-hook-notification-type"
@@ -1653,13 +1654,13 @@ const webhookV2AndV3Diff = computed(() => {
                         :map-script="filterScripts"
                         :auto-select="false"
                       />
-                    </a-form-item>
+                    </NcFormItem>
                   </template>
 
                   <template v-if="hookRef.notification.type === 'URL'">
                     <div class="flex gap-3">
-                      <a-form-item class="w-1/3">
-                        <a-select
+                      <NcFormItem class="w-1/3">
+                        <NcSelectBase
                           v-model:value="hookRef.notification.payload.method"
                           size="medium"
                           class="nc-select-hook-url-method"
@@ -1671,7 +1672,7 @@ const webhookV2AndV3Diff = computed(() => {
                             <GeneralIcon icon="arrowDown" class="text-nc-content-gray-subtle" />
                           </template>
 
-                          <a-select-option v-for="(method, i) in methodList" :key="i" :value="method.title">
+                          <NcSelectOption v-for="(method, i) in methodList" :key="i" :value="method.title">
                             <div class="flex items-center gap-2 justify-between w-full">
                               <div>{{ method.title }}</div>
                               <component
@@ -1681,12 +1682,12 @@ const webhookV2AndV3Diff = computed(() => {
                                 class="text-primary w-4 h-4 flex-none"
                               />
                             </div>
-                          </a-select-option>
-                        </a-select>
-                      </a-form-item>
-                      <a-form-item class="w-2/3" v-bind="validateInfos['notification.payload.path']">
+                          </NcSelectOption>
+                        </NcSelectBase>
+                      </NcFormItem>
+                      <NcFormItem class="w-2/3" v-bind="validateInfos['notification.payload.path']">
                         <div class="flex flex-col gap-2">
-                          <a-input
+                          <NcInput
                             v-model:value="hookRef.notification.payload.path"
                             size="medium"
                             placeholder="http://example.com"
@@ -1696,7 +1697,7 @@ const webhookV2AndV3Diff = computed(() => {
                             {{ $t('msg.cyclicCallsWarning') }}
                           </div>
                         </div>
-                      </a-form-item>
+                      </NcFormItem>
                     </div>
                   </template>
                 </div>
@@ -1706,21 +1707,16 @@ const webhookV2AndV3Diff = computed(() => {
                   class="border-1 border-nc-border-gray-medium rounded-b-2xl pt-4 px-4 pb-2"
                 >
                   <NcTabs v-model:active-key="urlTabKey">
-                    <a-tab-pane key="params" :tab="$t('title.parameter')" force-render>
+                    <NcTabPane key="params" :tab="$t('title.parameter')" force-render>
                       <LazyApiClientParams v-model="hookRef.notification.payload.parameters" />
-                    </a-tab-pane>
+                    </NcTabPane>
 
-                    <a-tab-pane key="headers" :tab="$t('title.headers')" class="nc-tab-headers">
+                    <NcTabPane key="headers" :tab="$t('title.headers')" class="nc-tab-headers">
                       <LazyApiClientHeaders v-model="hookRef.notification.payload.headers" />
-                    </a-tab-pane>
+                    </NcTabPane>
 
-                    <a-tab-pane key="body" :tab="$t('labels.body')">
-                      <div
-                        style="
-                          box-shadow: 0px 0px 4px 0px rgba(var(--rgb-base), 0.08), 0px 0px 4px 0px rgba(var(--rgb-base), 0.08);
-                        "
-                        class="my-3 mx-1 rounded-lg overflow-hidden"
-                      >
+                    <NcTabPane key="body" :tab="$t('labels.body')">
+                      <div style="box-shadow: var(--nc-shadow-input)" class="my-3 mx-1 rounded-lg overflow-hidden">
                         <Suspense>
                           <template #default>
                             <MonacoEditor
@@ -1771,7 +1767,7 @@ const webhookV2AndV3Diff = computed(() => {
                           </template>
                         </Suspense>
                       </div>
-                    </a-tab-pane>
+                    </NcTabPane>
                   </NcTabs>
                 </div>
               </div>
@@ -1781,47 +1777,47 @@ const webhookV2AndV3Diff = computed(() => {
                 class="flex flex-col gap-4"
               >
                 <div v-if="hookRef.notification.type === 'Slack'" class="flex flex-col w-full gap-3">
-                  <a-form-item v-bind="validateInfos['notification.payload.channels']">
+                  <NcFormItem v-bind="validateInfos['notification.payload.channels']">
                     <WebhookChannelMultiSelect
                       v-model="hookRef.notification.payload.channels"
                       :selected-channel-list="hookRef.notification.payload.channels"
                       :available-channel-list="slackChannels"
                       :placeholder="$t('placeholder.selectSlackChannels')"
                     />
-                  </a-form-item>
+                  </NcFormItem>
                 </div>
 
                 <div v-if="hookRef.notification.type === 'Microsoft Teams'" class="flex flex-col w-full gap-3">
-                  <a-form-item v-bind="validateInfos['notification.payload.channels']">
+                  <NcFormItem v-bind="validateInfos['notification.payload.channels']">
                     <WebhookChannelMultiSelect
                       v-model="hookRef.notification.payload.channels"
                       :selected-channel-list="hookRef.notification.payload.channels"
                       :available-channel-list="teamsChannels"
                       :placeholder="$t('placeholder.selectTeamsChannels')"
                     />
-                  </a-form-item>
+                  </NcFormItem>
                 </div>
 
                 <div v-if="hookRef.notification.type === 'Discord'" class="flex flex-col w-full gap-3">
-                  <a-form-item v-bind="validateInfos['notification.payload.channels']">
+                  <NcFormItem v-bind="validateInfos['notification.payload.channels']">
                     <WebhookChannelMultiSelect
                       v-model="hookRef.notification.payload.channels"
                       :selected-channel-list="hookRef.notification.payload.channels"
                       :available-channel-list="discordChannels"
                       :placeholder="$t('placeholder.selectDiscordChannels')"
                     />
-                  </a-form-item>
+                  </NcFormItem>
                 </div>
 
                 <div v-if="hookRef.notification.type === 'Mattermost'" class="flex flex-col w-full gap-3">
-                  <a-form-item v-bind="validateInfos['notification.payload.channels']">
+                  <NcFormItem v-bind="validateInfos['notification.payload.channels']">
                     <WebhookChannelMultiSelect
                       v-model="hookRef.notification.payload.channels"
                       :selected-channel-list="hookRef.notification.payload.channels"
                       :available-channel-list="mattermostChannels"
                       :placeholder="$t('placeholder.selectMattermostChannels')"
                     />
-                  </a-form-item>
+                  </NcFormItem>
                 </div>
               </div>
 
@@ -1856,7 +1852,7 @@ const webhookV2AndV3Diff = computed(() => {
                         <GeneralIcon icon="info" class="text-nc-content-gray-disabled ml-1" />
                       </NcTooltip>
                     </div>
-                    <a-input-number
+                    <NcInputNumber
                       v-model:value="retriesValue"
                       :min="0"
                       :max="WEBHOOK_MAX_RETRIES"
@@ -1868,7 +1864,7 @@ const webhookV2AndV3Diff = computed(() => {
                     <div class="flex-1 text-nc-content-gray-subtle">
                       {{ $t('labels.webhookRetryInterval') }}
                     </div>
-                    <a-input-number
+                    <NcInputNumber
                       v-model:value="retryIntervalSeconds"
                       :min="1"
                       :max="WEBHOOK_RETRY_INTERVAL_MAX_SECONDS"
@@ -1886,7 +1882,7 @@ const webhookV2AndV3Diff = computed(() => {
                         <GeneralIcon icon="info" class="text-nc-content-gray-disabled ml-1" />
                       </NcTooltip>
                     </div>
-                    <a-input-number
+                    <NcInputNumber
                       v-model:value="timeoutSeconds"
                       :min="1"
                       :max="WEBHOOK_TIMEOUT_MAX_SECONDS"
@@ -1897,27 +1893,27 @@ const webhookV2AndV3Diff = computed(() => {
                 </div>
               </div>
 
-              <a-form-item v-if="formInput[hookRef.notification.type] && hookRef.notification.payload">
+              <NcFormItem v-if="formInput[hookRef.notification.type] && hookRef.notification.payload">
                 <div class="flex flex-col gap-4">
                   <div v-for="(input, i) in formInput[hookRef.notification.type]" :key="i">
-                    <a-form-item v-if="input.type === 'LongText'" v-bind="validateInfos[`notification.payload.${input.key}`]">
-                      <a-textarea
+                    <NcFormItem v-if="input.type === 'LongText'" v-bind="validateInfos[`notification.payload.${input.key}`]">
+                      <NcTextarea
                         v-model:value="hookRef.notification.payload[input.key]"
                         class="!rounded-lg !min-h-[120px] nc-scrollbar-thin nc-input-shadow"
                         :placeholder="input.label"
                       />
-                    </a-form-item>
+                    </NcFormItem>
 
-                    <a-form-item v-else v-bind="validateInfos[`notification.payload.${input.key}`]">
-                      <a-input
+                    <NcFormItem v-else v-bind="validateInfos[`notification.payload.${input.key}`]">
+                      <NcInput
                         v-model:value="hookRef.notification.payload[input.key]"
                         class="!rounded-lg nc-input-shadow !h-9"
                         :placeholder="input.label"
                       />
-                    </a-form-item>
+                    </NcFormItem>
                   </div>
                 </div>
-              </a-form-item>
+              </NcFormItem>
 
               <div v-if="hookRef.notification.type !== 'Script'">
                 <NcDivider />
@@ -1969,9 +1965,7 @@ const webhookV2AndV3Diff = computed(() => {
                         }"
                         :monaco-custom-theme="isDark ? jsonThemeDark : jsonThemeLight"
                         class="transition-all border-1 rounded-lg"
-                        style="
-                          box-shadow: 0px 0px 4px 0px rgba(var(--rgb-base), 0.08), 0px 0px 4px 0px rgba(var(--rgb-base), 0.08);
-                        "
+                        style="box-shadow: var(--nc-shadow-input)"
                         :class="{
                           'w-0 min-w-0': !isVisible,
                           'min-h-60 max-h-80': isVisible,
@@ -1984,7 +1978,7 @@ const webhookV2AndV3Diff = computed(() => {
                   </Suspense>
                 </div>
               </div>
-            </a-form>
+            </NcForm>
           </div>
         </div>
       </template>
@@ -2002,7 +1996,7 @@ const webhookV2AndV3Diff = computed(() => {
 .nc-modal-webhook-create-edit {
   z-index: 1050;
   a:not(.nc-link) {
-    @apply !no-underline !text-nc-content-gray-subtle !hover:text-primary;
+    @apply !no-underline !text-nc-content-gray-subtle hover:!text-primary;
   }
   .nc-modal-header {
     @apply !mb-0 !pb-0;
@@ -2025,13 +2019,13 @@ const webhookV2AndV3Diff = computed(() => {
   .webhook-event-select div.ant-select-selector {
     height: 36px !important;
     .ant-select-selection-item {
-      @apply font-500 text-nc-content-gray;
+      @apply font-normal text-nc-content-gray;
     }
   }
 
   .nc-webhook-version-diff {
     .monaco-editor {
-      @apply !border-t-0 !rounded-none pr-3;
+      @apply !border-t-0 !rounded-none !pr-3;
     }
     .overflow-guard {
       @apply !border-0 !rounded-none;
@@ -2059,20 +2053,20 @@ const webhookV2AndV3Diff = computed(() => {
 
 .title-input {
   &:focus-within {
-    @apply transition-all duration-0.3s border-b-nc-border-brand;
+    @apply transition-all duration-300 border-b-nc-border-brand;
     box-shadow: 0px 2px 0px 0px rgba(var(--nc-brand-accent-rgb), 0.24);
   }
 }
 
 :deep(.ant-radio-group .ant-radio-wrapper) {
-  @apply transition-all duration-0.3s;
+  @apply transition-all duration-300;
 
   &.ant-radio-wrapper-checked:not(.ant-radio-wrapper-disabled):focus-within {
     @apply shadow-selected;
   }
 
   &.ant-radio-wrapper-disabled {
-    @apply pointer-events-none !bg-[#f5f5f5];
+    @apply !pointer-events-none !bg-nc-bg-gray-light;
     box-shadow: none;
 
     &:hover {
@@ -2081,11 +2075,11 @@ const webhookV2AndV3Diff = computed(() => {
   }
 
   &:not(.ant-radio-wrapper-disabled):not(:hover):not(:focus-within):not(.shadow-selected) {
-    box-shadow: 0px 0px 4px 0px rgba(var(--rgb-base), 0.08);
+    box-shadow: var(--nc-shadow-input);
   }
 
   &:hover:not(:focus-within):not(.ant-radio-wrapper-disabled) {
-    box-shadow: 0px 0px 4px 0px rgba(var(--rgb-base), 0.24);
+    box-shadow: var(--nc-shadow-input-hover);
   }
 }
 
@@ -2105,12 +2099,12 @@ const webhookV2AndV3Diff = computed(() => {
 
     &:not(.ant-select-disabled):not(:hover):not(.ant-select-focused) .ant-select-selector,
     &:not(.ant-select-disabled):hover.ant-select-disabled .ant-select-selector {
-      box-shadow: 0px 0px 4px 0px rgba(var(--rgb-base), 0.08);
+      box-shadow: var(--nc-shadow-input);
     }
 
     &:hover:not(.ant-select-focused):not(.ant-select-disabled) .ant-select-selector {
       @apply border-nc-border-gray-dark;
-      box-shadow: 0px 0px 4px 0px rgba(var(--rgb-base), 0.24);
+      box-shadow: var(--nc-shadow-input-hover);
     }
 
     &.ant-select-disabled .ant-select-selector {
@@ -2144,7 +2138,7 @@ const webhookV2AndV3Diff = computed(() => {
 }
 
 :deep(.ant-form-item-explain) {
-  @apply !text-[10px] leading-normal;
+  @apply !text-[11px] !leading-normal;
 
   & > div:first-child {
     @apply mt-0.5;
@@ -2159,11 +2153,11 @@ const webhookV2AndV3Diff = computed(() => {
   @apply !rounded-lg !bg-transparent !border-none !p-0;
 
   .ant-alert-message {
-    @apply text-sm text-nc-content-gray font-weight-600;
+    @apply text-sm text-nc-content-gray font-medium;
   }
 
   .ant-alert-description {
-    @apply text-small text-nc-content-gray-muted font-weight-500;
+    @apply text-small text-nc-content-gray-muted font-normal;
   }
 }
 
@@ -2196,11 +2190,15 @@ const webhookV2AndV3Diff = computed(() => {
   @apply w-4;
 }
 .tab .tab-title {
-  @apply min-w-0 text-small;
+  @apply min-w-0 text-small font-normal;
   word-break: keep-all;
   white-space: nowrap;
   display: inline;
   line-height: 0.95;
+}
+
+.tab.active .tab-title {
+  @apply font-medium;
 }
 
 .active {
@@ -2218,7 +2216,7 @@ const webhookV2AndV3Diff = computed(() => {
 }
 
 .nc-webhook-version-diff {
-  @apply flex-1 !w-full flex items-stretch space-x-6 children:w-[calc(50%_-_12px)];
+  @apply flex-1 !w-full flex items-stretch space-x-6 *:w-[calc(50%_-_12px)];
 
   .nc-item {
     @apply bg-nc-bg-gray-extralight rounded-lg border-1 border-nc-border-gray-medium flex flex-col;

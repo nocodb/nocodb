@@ -192,7 +192,7 @@ onBeforeUnmount(() => {
 })
 
 watch(route, () => {
-  if (route.value.name === 'index-index') {
+  if (route.value.name === 'index-index' && !isMobileMode.value) {
     isLeftSidebarOpen.value = true
   }
 })
@@ -296,7 +296,7 @@ watch([isChatPanelExpanded, isEnvironmentDrawerOpen], () => {
           min-size="15%"
           :size="mobileNormalizedSidebarSize"
           max-size="60%"
-          class="nc-sidebar-splitpane !sm:max-w-140 relative !overflow-visible flex"
+          class="nc-sidebar-splitpane sm:!max-w-140 relative !overflow-visible flex"
           :class="{
             hidden: hideSidebar || hidesAppsSidebar,
           }"
@@ -307,7 +307,7 @@ watch([isChatPanelExpanded, isEnvironmentDrawerOpen], () => {
         >
           <div
             ref="wrapperRef"
-            class="nc-sidebar-wrapper relative nc-new-sidebar flex flex-col h-full justify-center !sm:(max-w-140) absolute overflow-visible"
+            class="nc-sidebar-wrapper relative nc-new-sidebar flex flex-col h-full justify-center sm:!max-w-140 absolute overflow-visible"
             :class="{
               'mobile': isMobileMode,
               'minimized-height': !isLeftSidebarOpen,
@@ -338,7 +338,7 @@ watch([isChatPanelExpanded, isEnvironmentDrawerOpen], () => {
 <style lang="scss">
 .nc-sidebar-wrapper.minimized-height {
   & > * {
-    @apply h-4/5 pb-2 !rounded-r-lg !border-1 !border-nc-border-gray-medium !shadow-lg;
+    @apply !h-4/5 !pb-2 !rounded-r-lg !border-1 !border-nc-border-gray-medium !shadow-lg;
     width: calc(100% + 4px);
   }
 

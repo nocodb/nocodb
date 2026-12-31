@@ -153,7 +153,7 @@ onMounted(() => {
 
     <div class="flex-none p-3 border-t-1 border-nc-border-gray-medium flex flex-col gap-2">
       <div v-if="isImportOpen" class="flex flex-col gap-2">
-        <a-textarea
+        <NcTextarea
           v-model:value="importText"
           :rows="4"
           placeholder="Paste exported JSON"

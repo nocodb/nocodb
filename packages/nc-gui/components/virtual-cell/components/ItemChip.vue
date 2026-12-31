@@ -185,12 +185,12 @@ export default {
           <template v-else>
             <div
               :class="{
-                'px-1 rounded-full flex-1': !isAttachment(column),
-                'border-nc-border-gray-medium rounded border-1 blue-chip':
+                'px-1 rounded-md flex-1': !isAttachment(column),
+                'border-nc-border-gray-medium border-1 blue-chip':
                   !isBlueprint &&
                   border &&
                   ![UITypes.Attachment, UITypes.MultiSelect, UITypes.SingleSelect].includes(column.uidt),
-                'rounded border-1 border-dashed blueprint-chip':
+                'border-1 border-dashed blueprint-chip':
                   isBlueprint && border && ![UITypes.Attachment, UITypes.MultiSelect, UITypes.SingleSelect].includes(column.uidt),
               }"
             >
@@ -261,7 +261,7 @@ export default {
     }
 
     &.nc-cell-checkbox {
-      @apply children:pl-0;
+      @apply *:pl-0;
       & > div {
         @apply !h-auto;
       }
@@ -290,26 +290,26 @@ export default {
   }
 
   .blue-chip {
-    @apply !bg-nc-bg-brand dark:!bg-nc-bg-gray-light !border-none px-2 py-[3px] rounded-lg;
+    @apply !bg-nc-bg-brand dark:!bg-nc-bg-gray-light !border-none !px-2 !py-[3px] !rounded-lg;
     &,
     & * {
       @apply !text-nc-content-brand !bg-nc-bg-brand dark:!bg-nc-bg-gray-light;
     }
 
     :deep(.clamped-text) {
-      @apply !block text-ellipsis;
+      @apply !block !text-ellipsis;
     }
   }
 
   .blueprint-chip {
-    @apply !bg-nc-bg-gray-extralight !border-nc-border-gray-medium px-2 py-[3px] rounded-lg;
+    @apply !bg-nc-bg-gray-extralight !border-nc-border-gray-medium !px-2 !py-[3px] !rounded-lg;
     &,
     & * {
       @apply !text-nc-content-gray-muted !bg-nc-bg-gray-extralight;
     }
 
     :deep(.clamped-text) {
-      @apply !block text-ellipsis;
+      @apply !block !text-ellipsis;
     }
   }
 }

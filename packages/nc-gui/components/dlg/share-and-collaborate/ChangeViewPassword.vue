@@ -55,7 +55,7 @@ watch(visible, (open) => {
   >
     <template #header>
       <div class="flex flex-col gap-2 w-full">
-        <div class="text-base font-bold text-nc-content-gray-emphasis">
+        <div class="text-subHeading2 text-nc-content-gray-emphasis">
           {{ props.title || $t('labels.changeViewPassword') }}
         </div>
         <div class="text-bodySm font-normal text-nc-content-gray-subtle">
@@ -65,10 +65,10 @@ watch(visible, (open) => {
     </template>
 
     <div class="flex flex-col gap-4 mt-2">
-      <a-input-password
+      <NcInputPassword
         v-model:value="passwordInput"
         :placeholder="$t('placeholder.password.enter')"
-        class="!rounded-lg !py-1.5"
+        class="nc-input-sm !rounded-lg"
         data-testid="nc-change-view-password-input"
         size="small"
         autofocus
@@ -77,7 +77,7 @@ watch(visible, (open) => {
         @press-enter="onSave"
       />
 
-      <div class="flex flex-row justify-end gap-2 pt-2 border-t-1 border-nc-border-gray-medium mt-2">
+      <div class="flex flex-row justify-end gap-2 mt-1">
         <NcButton data-testid="nc-change-view-password-cancel-btn" size="small" type="secondary" @click="onCancel">
           {{ $t('general.cancel') }}
         </NcButton>

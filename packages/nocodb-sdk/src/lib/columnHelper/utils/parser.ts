@@ -18,6 +18,7 @@ import {
 } from '~/lib/is';
 import { SerializerOrParserFnProps } from '../column.interface';
 import { constructTimeFormat } from '~/lib/dateTimeHelper';
+import { getNumberFormat } from '~/lib/numberFormat';
 import {
   checkboxTypeMap,
   SeparatorType,
@@ -130,13 +131,10 @@ export const parseDecimalValue = (
   }
 
   if (separator === SeparatorType.Locale) {
-    return Number(roundUpToPrecision(Number(value), precision)).toLocaleString(
-      options?.locale || undefined,
-      {
-        minimumFractionDigits: precision,
-        maximumFractionDigits: precision,
-      }
-    );
+    return getNumberFormat(options?.locale || undefined, {
+      minimumFractionDigits: precision,
+      maximumFractionDigits: precision,
+    }).format(Number(roundUpToPrecision(Number(value), precision)));
   }
 
   const { thousandSeparator, decimalSeparator } = getSeparatorChars(separator);

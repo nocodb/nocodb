@@ -5,7 +5,7 @@ import type {
   InputRequiredResult,
   McpServer,
 } from '@modelcontextprotocol/server';
-import type { NcContext, NcRequest, UserType } from 'nocodb-sdk';
+import type { McpOptInTool, NcContext, NcRequest, UserType } from 'nocodb-sdk';
 import type {
   McpToolAcl,
   McpToolScope,
@@ -52,6 +52,8 @@ export interface McpToolRegisterCtx {
   user: McpToolUser;
   roles: McpRoleFlags;
   scope: McpToolScope;
+  /** Whether the credential's owner switched this opt-in tool on; unset means no credential. */
+  optedIn?: (tool: McpOptInTool) => boolean;
 }
 
 /**

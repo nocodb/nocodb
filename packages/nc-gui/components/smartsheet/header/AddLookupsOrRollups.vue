@@ -367,7 +367,7 @@ watch(
   <NcModal v-model:visible="value" size="small">
     <div class="flex flex-col gap-3">
       <div>
-        <h1 class="text-base text-nc-content-gray font-semibold flex items-center gap-2">
+        <h1 class="text-subHeading2 text-nc-content-gray-emphasis flex items-center gap-2">
           <SmartsheetHeaderVirtualCellIcon
             :column-meta="{
               uidt: type,
@@ -392,11 +392,11 @@ watch(
       </div>
 
       <div class="flex w-full gap-2 justify-between items-center">
-        <a-input v-model:value="searchField" class="w-full h-8 flex-1" size="small" :placeholder="$t('placeholder.searchFields')">
+        <NcInput v-model:value="searchField" class="w-full h-8 flex-1" size="small" :placeholder="$t('placeholder.searchFields')">
           <template #prefix>
             <component :is="iconMap.search" class="w-4 text-nc-content-gray-muted h-4" />
           </template>
-        </a-input>
+        </NcInput>
         <div class="flex items-center gap-2">
           <NcButton size="small" type="text" class="!text-xs" @click="clearAll"> {{ $t('labels.clearAll') }} </NcButton>
           <NcButton size="small" type="text" class="!text-xs" @click="selectAll"> {{ $t('general.addAll') }} </NcButton>
@@ -429,7 +429,7 @@ watch(
               }"
               @click.stop="selectedFields[field.id] = !selectedFields[field.id]"
             >
-              <component :is="iconMap.drag" class="cursor-move !h-3.75 text-nc-content-gray-subtle2 mr-1" />
+              <component :is="iconMap.drag" class="cursor-move flex-none !h-3.5 !w-3.5 text-nc-content-gray-subtle2 mr-1" />
               <div class="flex flex-row items-center w-full cursor-pointer truncate ml-1 py-[5px] pr-2">
                 <SmartsheetHeaderIcon :column="field" class="!w-3.5 !h-3.5" color="text-nc-content-gray-muted" />
                 <NcTooltip class="flex-1 pl-1 pr-2 truncate" show-on-truncate-only>
@@ -480,7 +480,7 @@ watch(
 }
 
 .ant-input:placeholder-shown {
-  @apply text-nc-content-gray-muted !text-md;
+  @apply text-nc-content-gray-muted;
 }
 
 .ant-input-affix-wrapper {

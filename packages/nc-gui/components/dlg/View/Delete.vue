@@ -49,11 +49,11 @@ async function onDelete() {
     <template #entity-preview>
       <div
         v-if="view"
-        class="flex flex-row items-center py-2 px-3 bg-nc-bg-gray-extralight rounded-lg text-nc-content-gray-subtle"
+        class="flex flex-row items-center py-2.25 px-2.5 bg-nc-bg-gray-extralight rounded-lg text-nc-content-gray-subtle"
       >
-        <GeneralViewIcon :meta="props.view" class="nc-view-icon w-4 min-h-4"></GeneralViewIcon>
+        <GeneralViewIcon :meta="props.view" class="flex-none nc-view-icon w-4 min-h-4"></GeneralViewIcon>
         <div
-          class="capitalize text-ellipsis overflow-hidden select-none w-full pl-3"
+          class="text-ellipsis overflow-hidden select-none w-full pl-1.75"
           :style="{ wordBreak: 'keep-all', whiteSpace: 'nowrap', display: 'inline' }"
         >
           <span>
@@ -63,15 +63,14 @@ async function onDelete() {
       </div>
 
       <!-- Dependency Check Section -->
-      <div class="mt-4">
-        <NcDependencyList
-          :status="status"
-          :has-breaking-changes="dependency.hasBreakingChanges"
-          :entities="dependency.entities"
-          action="delete"
-          entity-type="view"
-        />
-      </div>
+      <NcDependencyList
+        class="mt-4 empty:mt-0"
+        :status="status"
+        :has-breaking-changes="dependency.hasBreakingChanges"
+        :entities="dependency.entities"
+        action="delete"
+        entity-type="view"
+      />
     </template>
   </GeneralDeleteModal>
 </template>

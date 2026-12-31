@@ -14,6 +14,7 @@ import {
   TimelineViewColumn,
   View,
   ViewSection,
+  Widget,
 } from '~/models';
 import RowColorCondition from '~/models/RowColorCondition';
 import { NcError } from '~/helpers/catchError';
@@ -202,8 +203,50 @@ export const personalViewOwnerAllowedPermissions = [
 ];
 
 /**
+ * The view a filter configures: its own, or the view of its row colour
+ * condition. Webhook, field, widget and policy filters have none.
+ */
+export async function resolveFilterViewId(
+  context: NcContext,
+  filter: Pick<Filter, 'fk_view_id' | 'fk_row_color_condition_id'>,
+): Promise<string | undefined> {
+  if (filter.fk_view_id) return filter.fk_view_id;
+  if (filter.fk_row_color_condition_id) {
+    return (
+      await RowColorCondition.getById(context, filter.fk_row_color_condition_id)
+    )?.fk_view_id;
+  }
+  return undefined;
+}
+
+/**
+ * The view that configures the request's filter or sort. `undefined` when the
+ * request names neither (or it does not exist; the handler 404s), `null` when
+ * it names one that configures no view (webhook, field, widget or policy
+ * filter, lookup sort).
+ */
+export async function resolveRequestChildView(
+  context: NcContext,
+  ids: { filterId?: string; sortId?: string },
+): Promise<View | null | undefined> {
+  let viewId: string | undefined;
+  if (ids.filterId) {
+    const filter = await Filter.get(context, ids.filterId);
+    if (!filter) return undefined;
+    viewId = await resolveFilterViewId(context, filter);
+  } else if (ids.sortId) {
+    const sort = await Sort.get(context, ids.sortId);
+    if (!sort) return undefined;
+    viewId = sort.fk_view_id;
+  } else {
+    return undefined;
+  }
+  return viewId ? (await View.get(context, viewId)) ?? null : null;
+}
+
+/**
  * The table a filter belongs to, through whichever table-bound owner it has.
- * Widget and RLS-policy filters (and any other owner) resolve to no table.
+ * RLS-policy filters (owner-only) and any other owner resolve to no table.
  */
 export async function resolveFilterTableId(
   context: NcContext,
@@ -215,14 +258,10 @@ export async function resolveFilterTableId(
     | 'fk_parent_column_id'
     | 'fk_link_col_id'
     | 'fk_button_col_id'
+    | 'fk_widget_id'
   >,
 ): Promise<string | undefined> {
-  let viewId = filter.fk_view_id;
-  if (!viewId && filter.fk_row_color_condition_id) {
-    viewId = (
-      await RowColorCondition.getById(context, filter.fk_row_color_condition_id)
-    )?.fk_view_id;
-  }
+  const viewId = await resolveFilterViewId(context, filter);
   if (viewId) {
     return (await View.get(context, viewId))?.fk_model_id;
   }
@@ -239,6 +278,33 @@ export async function resolveFilterTableId(
     return (await Column.get(context, { colId }))?.fk_model_id;
   }
 
+  // A widget built on a table is gated by that table's visibility, like the
+  // widget's own data. Widgets are EE-only; CE's model returns null here.
+  if (filter.fk_widget_id) {
+    const widget = (await Widget.get(context, filter.fk_widget_id)) as {
+      fk_model_id?: string;
+    } | null;
+    return widget?.fk_model_id ?? undefined;
+  }
+
+  return undefined;
+}
+
+/**
+ * The table a sort belongs to: its view's, or for the sort of a lookup
+ * field, the table that field is on.
+ */
+export async function resolveSortTableId(
+  context: NcContext,
+  sort: Pick<Sort, 'fk_view_id' | 'fk_lookup_col_id'>,
+): Promise<string | undefined> {
+  if (sort.fk_view_id) {
+    return (await View.get(context, sort.fk_view_id))?.fk_model_id;
+  }
+  if (sort.fk_lookup_col_id) {
+    return (await Column.get(context, { colId: sort.fk_lookup_col_id }))
+      ?.fk_model_id;
+  }
   return undefined;
 }
 
@@ -312,10 +378,13 @@ const CHILD_TABLE_RESOLVERS: Record<string, ChildTableResolver> = {
   buttonColId: columnTable,
   filterId: filterTable,
   filterParentId: filterTable,
-  sortId: viewOwnedTable(
-    (context, id) => Sort.get(context, id),
-    (context, id) => NcError.get(context).genericNotFound('Sort', id),
-  ),
+  sortId: {
+    tableOf: async (context, id) => {
+      const sort = await Sort.get(context, id);
+      return sort ? resolveSortTableId(context, sort) : undefined;
+    },
+    notFound: (context, id) => NcError.get(context).genericNotFound('Sort', id),
+  },
   rowColorConditionId: viewOwnedTable(
     (context, id) => RowColorCondition.getById(context, id),
     (context, id) =>
@@ -370,11 +439,17 @@ export async function resolveRequestTable(
   ...sources: Array<Record<string, unknown> | undefined>
 ): Promise<string | undefined> {
   for (const [key, resolver] of Object.entries(CHILD_TABLE_RESOLVERS)) {
-    const ids = sources.flatMap((source) =>
-      source?.[key] ? [source[key]].flat() : [],
-    );
+    const ids = sources.flatMap((source) => {
+      if (!source?.[key]) return [];
+      const list = [source[key]].flat();
+      // a lookup reads a nested list as the id and an object as a filter, so
+      // neither may pass unread
+      if (!list.length || list.some((id) => typeof id !== 'string')) {
+        NcError.get(context).badRequest(`'${key}' must be a single id`);
+      }
+      return list as string[];
+    });
     for (const id of ids) {
-      if (typeof id !== 'string') continue;
       const childTableId = await resolver.tableOf(context, id);
       if (!childTableId) continue;
       if (!tableId) tableId = childTableId;

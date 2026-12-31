@@ -1,9 +1,11 @@
 import { Readable, Writable } from 'stream';
 import { Injectable } from '@nestjs/common';
 import debug from 'debug';
+import PQueue from 'p-queue';
 import {
   getFirstNonPersonalView,
   isAllowedLmtTrackedField,
+  isCreatedOrLastModifiedByCol,
   isCreatedOrLastModifiedTimeCol,
   isCrossBaseLink,
   isLinksOrLTAR,
@@ -27,6 +29,7 @@ import type { LookupType, NcRequest, RollupType } from 'nocodb-sdk';
 import type { BaseModelSqlv2 } from '~/db/BaseModelSqlv2';
 import type { NcContext } from '~/interface/config';
 import type { Column, LinkToAnotherRecordColumn } from '~/models';
+import type { FileTransfer } from '~/helpers/exportImportHelpers';
 import type RowColorCondition from '~/models/RowColorCondition';
 import type { GetRowColorConditionsResult } from '~/helpers/rowColorViewHelpers';
 import type { ExcelNumberFormat } from '~/modules/jobs/jobs/export-import/excel-number-format';
@@ -229,6 +232,8 @@ export class ExportService {
        * artifact that never carried them.
        */
       includeSubjectEmails?: boolean;
+      /** Carry each comment's files; the caller signs them for the target. */
+      includeCommentAttachments?: boolean;
       compatibilityMode?: boolean;
     },
   ) {
@@ -767,6 +772,12 @@ export class ExportService {
             operation: hook.operation,
             notification: hook.notification,
             version: hook.version,
+            // Not `trigger_fields`: an older target would store these ids unmapped.
+            only_fields: hook.trigger_field
+              ? (hook.trigger_fields ?? [])
+                  .map((id) => idMap.get(id))
+                  .filter(Boolean)
+              : undefined,
             filters: export_filters,
           });
         }
@@ -800,6 +811,9 @@ export class ExportService {
             fk_model_id: idMap.get(comment.fk_model_id),
             row_id: comment.row_id,
             comment: comment.comment,
+            ...(param.includeCommentAttachments && comment.attachments?.length
+              ? { attachments: comment.attachments }
+              : {}),
             parent_comment_id: comment.parent_comment_id
               ? idMap.get(comment.parent_comment_id)
               : null,
@@ -813,6 +827,10 @@ export class ExportService {
           });
         }
       }
+
+      const viewOwnerEmails = includeSubjectEmails
+        ? await getUserEmails(model.base_id)
+        : null;
 
       const serializedPermissions = [];
 
@@ -931,6 +949,10 @@ export class ExportService {
           sorts: view.sorts,
           lock_type: view.lock_type,
           owned_by: view.owned_by,
+          // the owner's id means nothing on another instance
+          ...(viewOwnerEmails && {
+            owner_email: viewOwnerEmails.get(view.owned_by) ?? null,
+          }),
           row_coloring_mode: view.row_coloring_mode,
           columns: view.columns.map((column) => {
             const {
@@ -981,6 +1003,8 @@ export class ExportService {
       display_name: user.display_name,
       base_role: user.roles,
       workspace_role: (user as any).workspace_roles,
+      base_team_role: (user as any).base_team_roles,
+      workspace_team_role: (user as any).workspace_team_roles,
     }));
 
     return serializedUsers;
@@ -1010,10 +1034,8 @@ export class ExportService {
        */
       _fieldIds?: string[];
       ncSiteUrl?: string;
-      // emit absolute, fetchable attachment URLs (signed) instead of the raw
-      // stored path/url — used for cross-domain export so the destination can
-      // re-host the files. Off by default (same-domain/migrate keep verbatim).
-      signAttachmentUrls?: boolean;
+      // how files reach another instance; unset keeps the stored value verbatim
+      fileTransfer?: FileTransfer;
       delimiter?: string;
       excludeUsers?: boolean;
       includeCrossBaseColumns?: boolean;
@@ -1032,8 +1054,10 @@ export class ExportService {
       rawNumeric?: boolean;
       // awaited before each page so a slow reader holds the producer back
       waitForReader?: () => Promise<void>;
-      // Also export system CreatedTime/LastModifiedTime (snapshots only).
+      // Also export system CreatedTime/LastModifiedTime (snapshots, migrate).
       includeSystemTimestamps?: boolean;
+      // Also export system CreatedBy/LastModifiedBy, as emails (migrate only).
+      includeSystemUsers?: boolean;
     },
   ) {
     context = { ...context, cache: true };
@@ -1177,6 +1201,19 @@ export class ExportService {
     dataStream.setEncoding('utf8');
 
     const formatData = async (data: any) => {
+      // A page's files are sent side by side, after its rows are laid out.
+      const files: (() => Promise<void>)[] = [];
+      const transfer = (row: any, colId: string, run: () => Promise<any>) => {
+        row[colId] = null;
+        files.push(async () => {
+          try {
+            row[colId] = await run();
+          } catch (e) {
+            this.debugLog(e);
+          }
+        });
+      };
+
       for (const row of data) {
         for (const [k, v] of Object.entries(row)) {
           const col = model.columns.find((c) => c.title === k);
@@ -1193,25 +1230,23 @@ export class ExportService {
                 }
                 break;
               case UITypes.Attachment:
-                // Cross-domain export: emit absolute, signed URLs so the
-                // destination can download + re-host each file.
-                if (param.signAttachmentUrls && param.ncSiteUrl) {
-                  try {
-                    const attArr = typeof v === 'string' ? JSON.parse(v) : v;
-                    if (Array.isArray(attArr) && attArr.length) {
-                      const signed = await signAttachmentsForTransfer(
-                        context,
-                        attArr,
-                        param.ncSiteUrl,
-                      );
-                      row[colId] = JSON.stringify(signed);
-                    } else {
-                      row[colId] =
-                        typeof v === 'string' ? v : JSON.stringify(v);
-                    }
-                  } catch (e) {
+                if (param.fileTransfer) {
+                  if (!v) {
                     row[colId] = null;
+                    break;
                   }
+                  transfer(row, colId, async () => {
+                    const items = typeof v === 'string' ? JSON.parse(v) : v;
+                    return JSON.stringify(
+                      Array.isArray(items) && items.length
+                        ? await signAttachmentsForTransfer(
+                            context,
+                            items,
+                            param.fileTransfer,
+                          )
+                        : items,
+                    );
+                  });
                   break;
                 }
                 // Default (same-domain / migrate): keep the stored value verbatim.
@@ -1238,22 +1273,14 @@ export class ExportService {
                   } catch (e) {
                     row[colId] = v;
                   }
-                } else if (
-                  param.signAttachmentUrls &&
-                  param.ncSiteUrl &&
-                  isSmartText(col)
-                ) {
-                  // Cross-domain export: images as signed absolute URLs.
-                  // Like attachments, a value that can't be signed is dropped.
-                  try {
-                    row[colId] = await signSmartTextImagesForTransfer(
+                } else if (v && param.fileTransfer && isSmartText(col)) {
+                  transfer(row, colId, () =>
+                    signSmartTextImagesForTransfer(
                       context,
                       v as string,
-                      param.ncSiteUrl,
-                    );
-                  } catch (e) {
-                    row[colId] = null;
-                  }
+                      param.fileTransfer,
+                    ),
+                  );
                 } else {
                   row[colId] = v;
                 }
@@ -1321,6 +1348,9 @@ export class ExportService {
           }
         }
       }
+      if (files.length) {
+        await new PQueue({ concurrency: 8 }).addAll(files);
+      }
       return { data };
     };
 
@@ -1328,50 +1358,33 @@ export class ExportService {
       ? new Map(param._fieldIds.map((id, index) => [id, index]))
       : null;
 
-    const formatAndSerialize = async (data: any) => {
-      const includedColumns: {
-        col: Column;
-        viewOrder: number;
-      }[] = [];
-      for (const row of data) {
-        for (const [k, v] of Object.entries(row)) {
-          const col = model.columns.find((c) => c.title === k);
-          if (col) {
-            row[k] = await serializeCellValue(context, {
-              value: v,
-              column: col,
-              siteUrl: param.ncSiteUrl,
-              locale: param.locale,
-              rawNumeric: param.rawNumeric,
-            });
-            includedColumns.push({
-              col,
-              viewOrder: fieldIdOrder
-                ? fieldIdOrder.get(col.id) ?? includedColumns.length + 1
-                : viewCols.find((vCol) => vCol.fk_column_id === col.id)
-                    ?.order ?? includedColumns.length + 1,
-            });
-          }
-        }
-      }
-      const orderedColumns = includedColumns.sort(
-        (a, b) => a.viewOrder - b.viewOrder,
-      );
-      return {
-        data: data.map((row) => {
-          return orderedColumns.reduce((acc, cur) => {
-            acc[cur.col.title] = row[cur.col.title];
-            return acc;
-          }, {});
-        }),
-      };
-    };
+    const formatAndSerialize = (data: any) =>
+      this.serializeAndOrderRows(data, {
+        columns: model.columns,
+        serialize: (value, column) =>
+          serializeCellValue(context, {
+            value,
+            column,
+            siteUrl: param.ncSiteUrl,
+            locale: param.locale,
+            rawNumeric: param.rawNumeric,
+          }),
+        viewOrder: (col) =>
+          fieldIdOrder
+            ? fieldIdOrder.get(col.id)
+            : viewCols.find((vCol) => vCol.fk_column_id === col.id)?.order,
+      });
 
     const baseModel = await Model.getBaseModelSQL(context, {
       id: model.id,
       viewId: view?.id,
       dbDriver: await NcConnectionMgrv2.get(source),
     });
+
+    const addToRows =
+      param.includeSystemUsers && !param._fieldIds && !dataExportMode
+        ? await this.systemUserReader(context, baseModel, model)
+        : undefined;
 
     const limit = 200;
     const offset = 0;
@@ -1396,6 +1409,7 @@ export class ExportService {
           sortArrJson: param.sortArrJson,
           customConditions: param.customConditions,
           waitForReader: param.waitForReader,
+          addToRows,
         },
       );
     } catch (e) {
@@ -1569,42 +1583,19 @@ export class ExportService {
 
     dataStream.setEncoding('utf8');
 
-    const formatAndSerializeForJson = async (data: any) => {
-      const includedColumns: {
-        col: Column;
-        viewOrder: number;
-      }[] = [];
-      for (const row of data) {
-        for (const [k, v] of Object.entries(row)) {
-          const col = model.columns.find((c) => c.title === k);
-          if (col) {
-            row[k] = await serializeCellValue(context, {
-              value: v,
-              column: col,
-              siteUrl: param.ncSiteUrl,
-              locale: param.locale,
-            });
-            includedColumns.push({
-              col,
-              viewOrder:
-                viewCols.find((vCol) => vCol.fk_column_id === col.id)?.order ??
-                includedColumns.length + 1,
-            });
-          }
-        }
-      }
-      const orderedColumns = includedColumns.sort(
-        (a, b) => a.viewOrder - b.viewOrder,
-      );
-      return {
-        data: data.map((row) => {
-          return orderedColumns.reduce((acc, cur) => {
-            acc[cur.col.title] = row[cur.col.title];
-            return acc;
-          }, {});
-        }),
-      };
-    };
+    const formatAndSerializeForJson = (data: any) =>
+      this.serializeAndOrderRows(data, {
+        columns: model.columns,
+        serialize: (value, column) =>
+          serializeCellValue(context, {
+            value,
+            column,
+            siteUrl: param.ncSiteUrl,
+            locale: param.locale,
+          }),
+        viewOrder: (col) =>
+          viewCols.find((vCol) => vCol.fk_column_id === col.id)?.order,
+      });
 
     const baseModel = await Model.getBaseModelSQL(context, {
       id: model.id,
@@ -1772,6 +1763,7 @@ export class ExportService {
           query: {
             limit,
             offset,
+            excludeCount: true,
             filterArrJson: param.filterArrJson,
             where: param.where,
             sortArrJson: param.sortArrJson,
@@ -1859,7 +1851,7 @@ export class ExportService {
           }
         }
 
-        if (result.pageInfo.isLastPage || result.list.length === 0) {
+        if (result.list.length < limit) {
           break;
         }
 
@@ -1945,43 +1937,20 @@ export class ExportService {
       if (format) numericFormats.set(col.title, format);
     }
 
-    const formatAndSerialize = async (data: any) => {
-      const includedColumns: {
-        col: Column;
-        viewOrder: number;
-      }[] = [];
-      for (const row of data) {
-        for (const [k, v] of Object.entries(row)) {
-          const col = model.columns.find((c) => c.title === k);
-          if (col) {
-            row[k] = await serializeCellValue(context, {
-              value: v,
-              column: col,
-              siteUrl: param.ncSiteUrl,
-              locale: param.locale,
-              rawNumeric: numericFormats.has(col.title),
-            });
-            includedColumns.push({
-              col,
-              viewOrder:
-                viewCols.find((vCol) => vCol.fk_column_id === col.id)?.order ??
-                includedColumns.length + 1,
-            });
-          }
-        }
-      }
-      const orderedColumns = includedColumns.sort(
-        (a, b) => a.viewOrder - b.viewOrder,
-      );
-      return {
-        data: data.map((row) => {
-          return orderedColumns.reduce((acc, cur) => {
-            acc[cur.col.title] = row[cur.col.title];
-            return acc;
-          }, {});
-        }),
-      };
-    };
+    const formatAndSerialize = (data: any) =>
+      this.serializeAndOrderRows(data, {
+        columns: model.columns,
+        serialize: (value, column) =>
+          serializeCellValue(context, {
+            value,
+            column,
+            siteUrl: param.ncSiteUrl,
+            locale: param.locale,
+            rawNumeric: numericFormats.has(column.title),
+          }),
+        viewOrder: (col) =>
+          viewCols.find((vCol) => vCol.fk_column_id === col.id)?.order,
+      });
 
     const baseModel = await Model.getBaseModelSQL(context, {
       id: model.id,
@@ -2043,17 +2012,14 @@ export class ExportService {
       let headers: string[] | null = null;
       let offset = 0;
 
-      for (;;) {
-        const pageLimit = param.maxRows
-          ? Math.min(limit, param.maxRows - rows)
-          : limit;
-
-        const result = await this.datasService.dataList(context, {
+      const readPage = (pageOffset: number, pageLimit: number) =>
+        this.datasService.dataList(context, {
           model,
           view,
           query: {
             limit: pageLimit,
-            offset,
+            offset: pageOffset,
+            excludeCount: true,
             fields,
             nested: this.buildNestedLinkLimitQuery(model),
             filterArrJson: param.filterArrJson,
@@ -2065,6 +2031,13 @@ export class ExportService {
           limitOverride: pageLimit,
           skipSortBasedOnOrderCol: true,
         });
+
+      for (;;) {
+        const pageLimit = param.maxRows
+          ? Math.min(limit, param.maxRows - rows)
+          : limit;
+
+        const result = await readPage(offset, pageLimit);
 
         const { data } = await formatAndSerialize(result.list);
 
@@ -2100,20 +2073,14 @@ export class ExportService {
 
         rows += data.length;
 
-        if (param.maxRows && rows >= param.maxRows) {
-          // `isLastPage` is unreliable once the tail page shrinks: it assumes
-          // offset is a multiple of the page size.
-          const total = result.pageInfo?.totalRows;
-          truncated =
-            typeof total === 'number'
-              ? total > rows
-              : !result.pageInfo.isLastPage;
-          break;
-        }
-
-        if (result.pageInfo.isLastPage) break;
+        if (result.list.length < pageLimit) break;
 
         offset += pageLimit;
+
+        if (param.maxRows && rows >= param.maxRows) {
+          truncated = (await readPage(offset, 1)).list.length > 0;
+          break;
+        }
       }
 
       await worksheet.commit();
@@ -2149,6 +2116,7 @@ export class ExportService {
       query: {
         limit,
         offset,
+        excludeCount: true,
         fields,
         nested: this.buildNestedLinkLimitQuery(model),
         filterArrJson: param?.filterArrJson,
@@ -2186,7 +2154,7 @@ export class ExportService {
       stream.push(jsonRows);
     }
 
-    if (result.pageInfo.isLastPage) {
+    if (result.list.length < limit) {
       // Close JSON array
       stream.push('\n]');
       stream.push(null);
@@ -2310,6 +2278,48 @@ export class ExportService {
     return dropped;
   }
 
+  // Serializes cells in place and returns the rows keyed in view column order.
+  private async serializeAndOrderRows(
+    rows: any[],
+    {
+      columns,
+      serialize,
+      viewOrder,
+    }: {
+      columns: Column[];
+      serialize: (value: unknown, column: Column) => Promise<unknown>;
+      viewOrder: (column: Column) => number | undefined;
+    },
+  ) {
+    const included = new Map<string, { title: string; order: number }>();
+
+    for (const row of rows) {
+      for (const [key, value] of Object.entries(row)) {
+        const column = columns.find((c) => c.title === key);
+        if (!column) continue;
+
+        row[key] = await serialize(value, column);
+
+        if (!included.has(key)) {
+          included.set(key, {
+            title: column.title,
+            order: viewOrder(column) ?? included.size + 1,
+          });
+        }
+      }
+    }
+
+    const titles = [...included.values()]
+      .sort((a, b) => a.order - b.order)
+      .map((c) => c.title);
+
+    return {
+      data: rows.map((row) =>
+        Object.fromEntries(titles.map((title) => [title, row[title]])),
+      ),
+    };
+  }
+
   // Serialize export rows to CSV. For user-facing exports that emit the header row, the
   // column titles are escaped too (CWE-1236) — the title is as user-controlled as the
   // cells. PapaParse derives the header from the object keys, so escaping the keys would
@@ -2351,6 +2361,66 @@ export class ExportService {
     return nested;
   }
 
+  /**
+   * Adds the system CreatedBy/LastModifiedBy cells to a page of rows, which
+   * reads always leave out. A table without a primary key goes without.
+   */
+  private async systemUserReader(
+    context: NcContext,
+    baseModel: BaseModelSqlv2,
+    model: Model,
+  ) {
+    const userColumns = model.columns.filter(
+      (c) => c.system && isCreatedOrLastModifiedByCol(c),
+    );
+    const pks = model.primaryKeys;
+    if (!userColumns.length || !pks.length) return undefined;
+
+    const emails = new Map(
+      (await BaseUser.getUsersList(context, { base_id: model.base_id })).map(
+        (user) => [user.id, user.email],
+      ),
+    );
+
+    return async (rows: Record<string, any>[]) => {
+      if (!rows.length) return;
+
+      const qb = baseModel
+        .dbDriver(baseModel.tnPath)
+        .select([...pks, ...userColumns].map((c) => c.column_name));
+      if (pks.length === 1) {
+        qb.whereIn(
+          pks[0].column_name,
+          rows.map((row) => row[pks[0].title]),
+        );
+      } else {
+        for (const row of rows) {
+          qb.orWhere(
+            Object.fromEntries(pks.map((c) => [c.column_name, row[c.title]])),
+          );
+        }
+      }
+
+      const stored = new Map<string, Record<string, string>>();
+      for (const row of await baseModel.execAndParse(qb, null, { raw: true })) {
+        stored.set(
+          JSON.stringify(pks.map((c) => `${row[c.column_name]}`)),
+          row,
+        );
+      }
+
+      for (const row of rows) {
+        const match = stored.get(
+          JSON.stringify(pks.map((c) => `${row[c.title]}`)),
+        );
+        for (const { title, column_name } of userColumns) {
+          const id = match?.[column_name];
+          row[title] = id ? { id, email: emails.get(id) } : null;
+        }
+      }
+    };
+  }
+
   async recursiveRead(
     context: NcContext,
     formatter: (data: any) => { data: any } | Promise<{ data: any }>,
@@ -2370,6 +2440,7 @@ export class ExportService {
       sortArrJson: any;
       customConditions?: Filter[];
       waitForReader?: () => Promise<void>;
+      addToRows?: (rows: Record<string, any>[]) => Promise<void>;
     },
   ): Promise<void> {
     await param?.waitForReader?.();
@@ -2387,6 +2458,7 @@ export class ExportService {
           query: {
             limit,
             offset,
+            excludeCount: true,
             fields,
             nested: this.buildNestedLinkLimitQuery(model),
             filterArrJson: param?.filterArrJson,
@@ -2398,6 +2470,10 @@ export class ExportService {
           limitOverride: limit,
           skipSortBasedOnOrderCol: true,
           customConditions: param?.customConditions,
+        })
+        .then(async (result) => {
+          await param?.addToRows?.(result.list);
+          return result;
         })
         .then((result) => {
           if (result.list.length === 0 && offset === 0) {
@@ -2416,6 +2492,11 @@ export class ExportService {
               stream.push(null);
               resolve();
             });
+          }
+          // the row count was an exact multiple of the page size
+          if (result.list.length === 0) {
+            stream.push(null);
+            return resolve();
           }
           try {
             if (!header) {
@@ -2437,7 +2518,7 @@ export class ExportService {
                       escapeHeader: dataExportMode,
                     }),
                   );
-                  if (result.pageInfo.isLastPage) {
+                  if (result.list.length < limit) {
                     stream.push(null);
                     resolve();
                   } else {
@@ -2471,7 +2552,7 @@ export class ExportService {
                   escapeHeader: dataExportMode,
                 }),
               );
-              if (result.pageInfo.isLastPage) {
+              if (result.list.length < limit) {
                 stream.push(null);
                 resolve();
               } else {
@@ -2522,7 +2603,7 @@ export class ExportService {
         .getDataList(context, {
           model,
           view,
-          query: { limit, offset, fields },
+          query: { limit, offset, fields, excludeCount: true },
           baseModel,
           ignoreViewFilterAndSort: true,
           limitOverride: limit,
@@ -2544,7 +2625,7 @@ export class ExportService {
               linkStream.push(unparse(data, { header }));
             }
 
-            if (result.pageInfo.isLastPage) {
+            if (result.list.length < limit) {
               resolve(wrote);
             } else {
               this.recursiveLinkRead(

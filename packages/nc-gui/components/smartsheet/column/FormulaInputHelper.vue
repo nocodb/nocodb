@@ -25,6 +25,7 @@ import {
   type editor as MonacoEditor,
   Position,
   Range,
+  Selection,
   languages,
   editor as monacoEditor,
 } from 'monaco-editor'
@@ -136,6 +137,18 @@ const isDotMenuDismissed = ref(false)
 // highlighted when the menu opens to swap a clicked reference or function
 let preferredMenuLabel: string | undefined
 
+// a clicked chip's range, replaced by the pick; the caret stays at the chip's edge
+let swapTarget: { start: number; end: number } | undefined
+
+// a plain left click's press, read on mouseup: Monaco captures the pointer, so mouseup reports the
+// editor's lines, and a chip can shift under the pointer once the caret leaves a reference
+let mouseDownPress:
+  | { element: Element | null; position: Position | null; selection: Selection | null; version: number; x: number; y: number }
+  | undefined
+
+// pointer travel, in px, under which a press and release still count as a click
+const CLICK_MOVE_TOLERANCE = 4
+
 const chipIconHost = ref<HTMLElement>()
 
 // columns whose header icon is rendered once, then reused as a CSS mask in chips
@@ -229,8 +242,8 @@ onBeforeUnmount(() => {
 })
 
 const handleInputDeb = useDebounceFn(function () {
-  // the editor may have lost focus during the debounce
-  if (!editor?.hasTextFocus()) return
+  // the editor may have lost focus during the debounce; a chip clicked since then is being swapped
+  if (!editor?.hasTextFocus() || swapTarget) return
   handleInput()
 }, 250)
 
@@ -317,8 +330,39 @@ onMounted(async () => {
     editor.onKeyDown((e) => {
       if (e.keyCode !== KeyCode.Escape) isDotMenuDismissed.value = false
     })
-    editor.onMouseDown(() => {
+    editor.onMouseDown((e) => {
+      const { event } = e
+      // right-click and Mac Ctrl+click don't move the caret; Shift+click and double-click select;
+      // Alt+click adds a cursor
+      const isPlainClick =
+        event.leftButton && !event.shiftKey && !event.altKey && !(isMac() && event.ctrlKey) && event.detail === 1
+      // Monaco has already moved the caret, and the chip snap has run, when this fires. A press on text
+      // inside a selection starts a drag and leaves the selection; record the caret a click there
+      // leaves, which Monaco's own release without movement also gives. Other presses that leave a
+      // selection (the padding strip, the scrollbar) aren't clicks on the text
+      let selection = editor.getSelection()
+      const model = editor.getModel()
+      if (selection && !selection.isEmpty()) {
+        const position = e.target.type === monacoEditor.MouseTargetType.CONTENT_TEXT ? e.target.position : null
+        selection =
+          model && position && selection.containsPosition(position)
+            ? Selection.fromPositions(model.getPositionAt(formulaChips.clickOffset(model.getOffsetAt(position))))
+            : null
+      }
+      mouseDownPress =
+        isPlainClick && selection
+          ? {
+              element: e.target.element,
+              position: e.target.position,
+              selection,
+              version: model?.getVersionId() ?? 0,
+              x: event.posx,
+              y: event.posy,
+            }
+          : undefined
       isDotMenuDismissed.value = false
+      // a press that doesn't move the caret fires no cursor event; a click on a chip swaps again on mouseup
+      if (swapTarget) closeDotMenu()
     })
 
     // ⌘↵ / Ctrl+↵ saves the field
@@ -338,6 +382,8 @@ onMounted(async () => {
     editor.onDidBlurEditorText(() => closeDotMenu())
 
     editor.onDidChangeModelContent(async () => {
+      // an edit that keeps the caret in place (Delete) fires no cursor event, but moves the swapped range
+      if (swapTarget) closeDotMenu()
       value.value = editor.getValue()
       isDotMenuDismissed.value = false
       await handleInputDeb()
@@ -364,11 +410,24 @@ onMounted(async () => {
     // focus alone (on mount, or the window regaining focus) does not.
     // Deferred past the click's own caret move, which closes the menu.
     editor.onMouseUp((e) => {
+      // a press that started outside the editor, or wasn't a plain click, leaves nothing
+      const press = mouseDownPress
+      mouseDownPress = undefined
       if (!editor.getValue().trim()) return handleInput({ browse: true })
+      if (!press?.position || !press.selection) return
+      // a key pressed while the button is held (Backspace on the chip) changes the text before mouseup
+      if (editor.getModel()?.getVersionId() !== press.version) return
+      if (Math.hypot(e.event.posx - press.x, e.event.posy - press.y) >= CLICK_MOVE_TOLERANCE) return
+      // Monaco has no drag threshold, so a pixel of movement selects from the press;
+      // restore what the click itself left
+      if (!editor.getSelection()?.equalsSelection(press.selection)) {
+        editor.setSelection(press.selection)
+        // setSelection reads as typing, which opens the suggestion menu; a click only moves the caret
+        closeDotMenu()
+      }
       // a click on a chip or a function name opens the menu to swap it, like backspacing into it;
       // clicks on plain text only move the caret
-      if (!editor.getSelection()?.isEmpty()) return
-      openSwapMenu(e.target.element, e.target.position)
+      openSwapMenu(press.element, press.position)
     })
 
     forcedNextTick(() => {
@@ -402,13 +461,20 @@ function openSwapMenu(element: Element | null | undefined, position: Position | 
   if (!model || !position) return
   const offset = model.getOffsetAt(position)
 
-  // a chip: put the caret just inside its `{`, so a pick replaces the whole reference
+  // a chip: offer what could stand in its place, as if typed just inside its `{`;
+  // the caret stays outside, so the chip stays drawn and Backspace or typing act on it whole
   if (element?.closest('.nc-fx-chip-text, .nc-fx-chip-start, .nc-fx-chip-end')) {
     const chip = formulaChips.chips.value.find((c) => c.column && offset >= c.start && offset <= c.end)
     if (!chip) return
+    const before = model.getValue().slice(0, chip.start + 1)
+    const match = (chip.isBare ? null : matchFormulaDotPath(before) ?? matchFormulaFirstReference(before)) ?? {
+      segments: [],
+      hasBrace: false,
+      partial: '',
+    }
     preferredMenuLabel = chip.column?.title
-    editor.setPosition(model.getPositionAt(chip.start + 1))
-    handleInput()
+    showDotPathSuggestions(match)
+    swapTarget = { start: chip.start, end: chip.end }
     return
   }
 
@@ -756,6 +822,7 @@ function showDotPathSuggestions(match: FormulaDotPathMatch) {
 }
 
 function closeDotMenu() {
+  swapTarget = undefined
   dotPathRequest++
   dotMenu.value = null
 }
@@ -764,7 +831,14 @@ function selectDotMenuItem(item: DotPathMenuItem, openLink = false) {
   if (item.unsupported) return
   $e('c:field:formula:reference:insert', { kind: item.kind, openLink })
   appendDotPathText(item.kind === 'field' ? { type: 'column', text: item.label } : { type: 'function', text: `${item.label}()` })
-  if (openLink) insertStringAtPosition(editor, '.', true)
+  if (openLink) {
+    const model = editor.getModel()
+    const position = editor.getPosition()
+    const offset = model && position ? model.getOffsetAt(position) : -1
+    // a swapped link that already has a tail keeps it: there's no new hop to follow
+    if (model && /^\s*\./.test(model.getValue().slice(offset))) return closeDotMenu()
+    insertStringAtPosition(editor, '.', true)
+  }
   closeDotMenu()
   // follow the link straight into the next hop
   if (openLink) handleInput()
@@ -846,16 +920,17 @@ function appendDotPathText(item: Record<string, any>) {
 
   const offset = model.getOffsetAt(position)
   const value = model.getValue()
-  const start = offset - context.partial.length - (context.hasBrace ? 1 : 0)
+  const start = swapTarget ? swapTarget.start : offset - context.partial.length - (context.hasBrace ? 1 : 0)
   // the rest of the reference or word after the caret is replaced too, so picking
   // inside `{Bud|get}` or `SU|M` swaps it instead of leaving a fragment behind
-  let end = offset
-  if (context.hasBrace) {
+  // a clicked chip is replaced whole
+  let end = swapTarget ? swapTarget.end : offset
+  if (!swapTarget && context.hasBrace) {
     const close = value.indexOf('}', offset)
     const rest = close === -1 ? '' : value.slice(offset, close)
     // `{` is auto-closed, so a `}` may already follow the cursor
     if (close !== -1 && !/[{\n]/.test(rest)) end = close + 1
-  } else {
+  } else if (!swapTarget) {
     end += /^\w*/.exec(value.slice(offset))![0].length
   }
   // picking `IF` right before an existing `(` keeps that call's own parentheses
@@ -904,6 +979,8 @@ function matchRollupValuesMethod(textBeforeCursor: string): FormulaDotPathMatch 
 
 function handleInput({ browse = false }: { browse?: boolean } = {}) {
   if (!editor) return
+  // typing or moving the caret ends a chip swap; the menu then follows the caret
+  swapTarget = undefined
 
   const model = editor.getModel()
   const position = editor.getPosition()
@@ -1101,10 +1178,17 @@ const validationErrorDisplay = computed(() => {
   if (statusBar.value) return { ...fieldValidateInfo.value, help: undefined }
   return fieldValidateInfo.value
 })
+
+// the box turns red together with the status bar
+const hasError = computed(() => {
+  if (statusBar.value) return !statusBar.value.isValid
+  const status = validationErrorDisplay.value?.validateStatus
+  return !!status && status !== 'success'
+})
 </script>
 
 <template>
-  <a-form-item required class="nc-formula-input-form-item" v-bind="validationErrorDisplay">
+  <NcFormItem required class="nc-formula-input-form-item" v-bind="validationErrorDisplay">
     <!-- With a label, Formula Helper sits on the label's line instead of a row of its own -->
     <template v-if="label" #label>
       <div class="w-full flex items-center justify-between gap-2">
@@ -1126,10 +1210,8 @@ const validationErrorDisplay = computed(() => {
           height: editorHeight ?? '100px',
         }"
         :class="{
-          '!border-nc-border-red formula-error':
-            validationErrorDisplay?.validateStatus && validationErrorDisplay?.validateStatus !== 'success',
-          '!focus-within:border-nc-border-brand shadow-default hover:shadow-hover formula-success':
-            !validationErrorDisplay?.validateStatus || validationErrorDisplay?.validateStatus === 'success',
+          '!border-nc-border-red formula-error': hasError,
+          'focus-within:!border-nc-border-brand shadow-input hover:shadow-input-hover formula-success': !hasError,
           'bg-nc-bg-default': isAiModeFieldModal,
         }"
         class="formula-monaco transition-colors duration-300"
@@ -1213,7 +1295,7 @@ const validationErrorDisplay = computed(() => {
         {{ statusBar.errorMessage }}
       </div>
     </div>
-  </a-form-item>
+  </NcFormItem>
 
   <SmartsheetColumnFormulaDotPathMenu
     v-if="dotMenu"
@@ -1265,7 +1347,9 @@ const validationErrorDisplay = computed(() => {
           <div class="nc-triangle-bottom-bar"></div>
 
           <div class="flex items-center gap-2 pl-3 pr-1 py-1 border-b-1 border-transparent">
-            <div class="flex-1 text-small leading-[18px] font-bold text-nc-content-gray-subtle2">{{ $t('labels.prompt') }}</div>
+            <div class="flex-1 text-small leading-[18px] font-bold text-nc-content-gray-subtle2">
+              {{ $t('labels.prompt') }}
+            </div>
             <div class="flex items-center gap-2">
               <NcButton
                 v-if="fieldValidateInfo?.validateStatus === 'error'"
@@ -1312,11 +1396,11 @@ const validationErrorDisplay = computed(() => {
               </NcButton>
             </div>
           </div>
-          <a-textarea
+          <NcTextarea
             v-model:value="aiPrompt"
             class="nc-ai-formula-helper-input nc-input-shadow nc-ai-input nc-scrollbar-thin !min-h-[80px]"
             :placeholder="value ? $t('placeholder.enterPromptToModifyFormula') : $t('placeholder.enterPromptToGenerateFormula')"
-          ></a-textarea>
+          ></NcTextarea>
         </div>
       </div>
     </template>
@@ -1335,16 +1419,16 @@ const validationErrorDisplay = computed(() => {
 }
 
 .formula-monaco {
-  @apply rounded-md nc-scrollbar-md border-nc-border-gray-medium border-1 overflow-y-auto overflow-x-hidden resize-y;
+  @apply rounded-lg nc-scrollbar-thin border-nc-border-gray-medium border-1 overflow-y-auto overflow-x-hidden resize-y;
   max-height: 250px;
   min-height: 50px;
 
   &:focus-within:not(.formula-error) {
-    box-shadow: 0 0 0 2px var(--ant-primary-color-outline);
+    box-shadow: 0 0 0 2px rgba(var(--rgb-color-brand-500), 0.24);
   }
 
   &:focus-within:not(.formula-success) {
-    box-shadow: 0 0 0 2px var(--ant-error-color-outline);
+    box-shadow: 0 0 0 2px rgba(var(--rgb-color-red-500), 0.2);
   }
   .view-line {
     width: auto !important;
@@ -1362,13 +1446,13 @@ const validationErrorDisplay = computed(() => {
   }
 
   .prompt-input-wrapper {
-    @apply relative inline-block transition-all duration-300 shadow-default border-1 rounded-lg bg-nc-bg-gray-extralight border-nc-border-purple-light z-10;
+    @apply relative inline-block transition-all duration-300 shadow-input border-1 rounded-lg bg-nc-bg-gray-extralight border-nc-border-purple-light z-10;
 
     .nc-ai-formula-helper-input {
-      @apply rounded-b-lg !border-nc-border-purple-light !-m-[1px] !max-w-[calc(100%_+_2px)] !w-[calc(100%_+_2px)] !shadow-none;
+      @apply !rounded-b-lg !border-nc-border-purple-light !-m-[1px] !max-w-[calc(100%_+_2px)] !w-[calc(100%_+_2px)] !shadow-none;
 
       &:focus {
-        @apply rounded-lg !border-nc-border-purple !shadow-selected-ai;
+        @apply !rounded-lg !border-nc-border-purple !shadow-selected-ai;
       }
     }
   }
@@ -1376,6 +1460,12 @@ const validationErrorDisplay = computed(() => {
 </style>
 
 <style lang="scss">
+// dark: flat on the popover, like the other settings inputs
+.dark .formula-monaco .monaco-editor {
+  --vscode-editor-background: transparent;
+  --vscode-editorGutter-background: transparent;
+}
+
 .formula-monaco {
   // Monaco centres the thumb in the reserved gutter; keep it at the right edge, below the field button
   .scrollbar.vertical > .slider {
@@ -1415,7 +1505,7 @@ const validationErrorDisplay = computed(() => {
     border-bottom: 1px solid var(--nc-fx-border);
     padding: 2px 0;
     font-family: Inter, -apple-system, BlinkMacSystemFont, sans-serif;
-    font-weight: 500;
+    font-weight: 400;
   }
 
   .is-selected.nc-fx-chip-text,
@@ -1513,7 +1603,7 @@ const validationErrorDisplay = computed(() => {
 }
 
 .nc-formula-status-kbd {
-  @apply inline-flex items-center justify-center min-w-4 h-4 px-1 rounded border-1 border-nc-border-gray-medium bg-nc-bg-default text-[10px] leading-none text-nc-content-gray-subtle2 font-sans;
+  @apply inline-flex items-center justify-center min-w-4 h-4 px-1 rounded border-1 border-nc-border-gray-medium bg-nc-bg-default text-[11px] leading-none text-nc-content-gray-subtle2 font-sans;
 }
 
 .nc-formula-list-bar {

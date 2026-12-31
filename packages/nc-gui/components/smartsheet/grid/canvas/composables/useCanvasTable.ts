@@ -35,6 +35,7 @@ import {
   COLUMN_HEADER_HEIGHT_IN_PX,
   EDIT_INTERACTABLE,
   FROZEN_AREA_MAX_WIDTH_RATIO,
+  GRID_HEADER_FONT,
   MOBILE_ROW_META_COLUMN_WIDTH,
   ROW_COLOR_BORDER_WIDTH,
   ROW_META_COLUMN_WIDTH,
@@ -1828,7 +1829,7 @@ export function useCanvasTable({
     }
 
     // mirrors the header layout in useCanvasRender
-    ctx.font = '600 12px Inter'
+    ctx.font = GRID_HEADER_FONT
     let headerSpace = AUTO_FIT_HEADER_PADDING + (interfacePageDataApi ? 8 : 26)
     if (metaCol.description?.length) headerSpace += 18
     if (column.isInvalidColumn?.isInvalid && !column.isInvalidColumn?.ignoreTooltip) headerSpace += 18
@@ -2111,8 +2112,12 @@ export function useCanvasTable({
   watch(
     () => {
       if (isGroupBy.value && !activeCell.value.path) return null
-      const dataCache = getDataCache(activeCell.value.path)
-      return dataCache.cachedRows.value.get(editEnabled.value?.row.rowMeta.rowIndex ?? Infinity)
+      const edited = editEnabled.value?.row
+      if (!edited) return undefined
+      // By record, not index: a refresh can put another record at the editor's index.
+      return findEditedRow(edited, getDataCache(activeCell.value.path).cachedRows.value, (row) =>
+        extractPkFromRow(row, (meta.value?.columns ?? []) as ColumnType[]),
+      )
     },
     (row) => {
       if (row == null) return

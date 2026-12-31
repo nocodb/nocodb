@@ -119,14 +119,14 @@ async function onAfterClose() {
 <template>
   <GeneralDeleteModal
     v-model:visible="visible"
-    :entity-name="t('objects.fields')"
+    :entity-name="deletableColumns.length === 1 ? t('objects.field') : t('objects.fields')"
     :on-delete="onDelete"
-    :show-default-delete-msg="false"
+    :show-default-delete-msg="deletableColumns.length === 1"
     :disable-delete-btn="!deletableColumns.length"
     :after-close="onAfterClose"
   >
     <template #entity-preview>
-      <div class="mb-3 text-nc-content-gray">
+      <div v-if="deletableColumns.length !== 1" class="mb-3 text-nc-content-gray">
         {{ t('msg.areYouSureDeleteNFields', { count: deletableColumns.length }) }}
       </div>
 
@@ -134,12 +134,12 @@ async function onAfterClose() {
         <div
           v-for="col in deletableColumns"
           :key="col.id"
-          class="flex flex-row items-center py-1.5 px-3 bg-nc-bg-gray-extralight rounded-lg text-nc-content-gray-subtle2"
+          class="flex flex-row items-center py-2.25 px-2.5 bg-nc-bg-gray-extralight rounded-lg text-nc-content-gray-subtle"
         >
-          <SmartsheetHeaderIcon :column="col" class="nc-view-icon" />
+          <SmartsheetHeaderIcon :column="col" class="flex-none nc-view-icon" />
 
           <div
-            class="capitalize text-ellipsis overflow-hidden select-none w-full pl-1.5"
+            class="text-ellipsis overflow-hidden select-none w-full pl-1.75"
             :style="{ wordBreak: 'keep-all', whiteSpace: 'nowrap', display: 'inline' }"
           >
             {{ col.title }}

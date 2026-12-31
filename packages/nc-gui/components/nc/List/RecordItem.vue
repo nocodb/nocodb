@@ -133,12 +133,12 @@ const columnsToRender = computed(() => {
   <div
     class="nc-list-item-wrapper group px-[1px] hover:bg-nc-bg-gray-extralight border-y-1 border-nc-border-gray-medium border-t-transparent w-full"
   >
-    <a-card
+    <NcCard
       tabindex="0"
       class="nc-list-item !outline-none transition-all relative group-hover:bg-nc-bg-gray-extralight cursor-auto"
       :class="{
         '!bg-nc-bg-default': isLoading,
-        '!hover:bg-nc-bg-default': readOnly,
+        'hover:!bg-nc-bg-default': readOnly,
       }"
       :body-style="{ padding: '6px 10px !important', borderRadius: 0 }"
       :hoverable="false"
@@ -146,7 +146,7 @@ const columnsToRender = computed(() => {
       <div class="flex items-center gap-3">
         <template v-if="attachmentColumn">
           <div v-if="isMounted && attachments && attachments.length">
-            <a-carousel autoplay class="!w-11 !h-11 !max-h-11 !max-w-11">
+            <NcSlideshow autoplay class="!w-11 !h-11 !max-h-11 !max-w-11">
               <template #customPaging> </template>
               <template v-for="(attachmentObj, index) in attachments">
                 <LazyCellAttachmentPreviewImage
@@ -156,7 +156,7 @@ const columnsToRender = computed(() => {
                   :srcs="getPossibleAttachmentSrc(attachmentObj, 'tiny')"
                 />
               </template>
-            </a-carousel>
+            </NcSlideshow>
           </div>
           <div
             v-else
@@ -181,23 +181,18 @@ const columnsToRender = computed(() => {
             </NcTooltip>
           </div>
 
-          <div v-if="columnsToRender.length > 0" class="flex ml-[-0.25rem] sm:flex-row xs:(flex-col mt-2) gap-4 min-h-5">
-            <div v-for="column in columnsToRender" :key="column.id" class="sm:(w-1/3 max-w-1/3 overflow-hidden)">
+          <div v-if="columnsToRender.length > 0" class="flex ml-[-0.25rem] sm:flex-row xs:flex-col xs:mt-2 gap-4 min-h-5">
+            <div v-for="column in columnsToRender" :key="column.id" class="sm:w-1/3 sm:max-w-1/3 sm:overflow-hidden">
               <div v-if="!isRowEmpty(currentRow, column)" class="flex flex-col gap-[-1]">
                 <NcTooltip class="z-10 flex" placement="bottomLeft" :arrow-point-at-center="false">
                   <template #title>
                     <LazySmartsheetHeaderVirtualCell
                       v-if="isVirtualCol(column)"
-                      class="text-gray-100 !text-sm nc-link-record-cell-tooltip"
+                      class="!text-sm nc-link-record-cell-tooltip"
                       :column="column"
                       hide-menu
                     />
-                    <LazySmartsheetHeaderCell
-                      v-else
-                      class="text-gray-100 !text-sm nc-link-record-cell-tooltip"
-                      :column="column"
-                      hide-menu
-                    />
+                    <LazySmartsheetHeaderCell v-else class="!text-sm nc-link-record-cell-tooltip" :column="column" hide-menu />
                   </template>
                   <div class="nc-link-record-cell flex w-full max-w-full">
                     <LazySmartsheetVirtualCell
@@ -230,7 +225,7 @@ const columnsToRender = computed(() => {
           </div>
         </slot>
       </div>
-    </a-card>
+    </NcCard>
   </div>
 </template>
 
@@ -245,24 +240,24 @@ const columnsToRender = computed(() => {
 .nc-link-record-cell {
   :deep(.nc-cell),
   :deep(.nc-virtual-cell) {
-    @apply !text-small !text-nc-content-gray-subtle2 ml-1;
+    @apply !text-small !text-nc-content-gray-subtle2 !ml-1;
 
     .nc-cell-field,
     .nc-cell-field-link,
     input,
     textarea {
-      @apply !text-small !p-0 m-0;
+      @apply !text-small !p-0 !m-0;
     }
 
     &:not(.nc-display-value-cell) {
       @apply text-nc-content-gray-subtle2;
-      font-weight: 500;
+      font-weight: 400;
 
       .nc-cell-field,
       input,
       textarea {
         @apply text-nc-content-gray-subtle2;
-        font-weight: 500;
+        font-weight: 400;
       }
     }
 
@@ -291,27 +286,27 @@ const columnsToRender = computed(() => {
 
     .ant-picker-input {
       @apply text-small leading-4;
-      font-weight: 500;
+      font-weight: 400;
 
       input {
         @apply text-small leading-4;
-        font-weight: 500;
+        font-weight: 400;
       }
     }
 
     .ant-select:not(.ant-select-customize-input) {
       .ant-select-selector {
-        @apply !border-none flex-nowrap pr-4.5;
+        @apply !border-none !flex-nowrap !pe-4.5;
       }
       .ant-select-arrow,
       .ant-select-clear {
-        @apply right-[3px];
+        @apply end-[3px];
       }
     }
   }
 }
 .nc-link-record-cell-tooltip {
-  @apply !bg-transparent !hover:bg-transparent;
+  @apply !bg-transparent hover:!bg-transparent;
 
   :deep(.nc-cell-icon) {
     @apply !ml-0;
@@ -323,7 +318,8 @@ const columnsToRender = computed(() => {
 </style>
 
 <style lang="scss">
-.nc-list-item {
+// Only the record cards, not every NcList row
+:where(.nc-list-item-wrapper) .nc-list-item {
   @apply border-1 border-transparent;
 
   &:focus-visible {
@@ -345,7 +341,7 @@ const columnsToRender = computed(() => {
       .nc-textarea-rich-editor {
         @apply !overflow-hidden;
         .ProseMirror {
-          @apply !overflow-hidden line-clamp-1 h-[18px] pt-0.4;
+          @apply !overflow-hidden line-clamp-1 h-[18px] pt-[1.6px];
         }
       }
     }

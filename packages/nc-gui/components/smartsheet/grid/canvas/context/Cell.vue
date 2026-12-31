@@ -118,6 +118,8 @@ const { copy } = useCopy()
 const { t } = useI18n()
 
 const { toastWithUndo } = useUndoRedo()
+
+const { confirmDeleteRecords } = useConfirmDeleteRecords()
 const metaInj = inject(MetaInj, ref())
 const isPublic = inject(IsPublicInj, ref(false))
 
@@ -277,15 +279,24 @@ const confirmDeleteRow = async (row: number, path: Array<number>) => {
   }
 }
 
-async function deleteCheckedRows(path?: Array<number>) {
-  const count = await deleteSelectedRows(path)
-  if (count) toastWithUndo(t('msg.success.recordDeleted', { count }, count))
+function deleteCheckedRows(path?: Array<number>) {
+  return confirmDeleteRecords(selectedRows.value.length, async () => {
+    const count = await deleteSelectedRows(path)
+    if (count) toastWithUndo(t('msg.success.recordDeleted', { count }, count))
+  })
 }
 
-const deleteSelectedRangeOfRows = async (path: Array<number>) => {
+async function deleteSelectedRangeOfRows(path: Array<number>) {
+  // The selection can change while the dialog is open
+  const range = selection.value.clone()
+
+  await confirmDeleteRecords(range.end.row - range.start.row + 1, () => deleteRange(range, path))
+}
+
+async function deleteRange(range: CellRange, path: Array<number>) {
   let count: number | void
   try {
-    count = await deleteRangeOfRows?.(selection.value, path)
+    count = await deleteRangeOfRows?.(range, path)
   } catch {
     // Already reported; keep the selection.
     return
@@ -861,7 +872,7 @@ const execBulkAction = async (path: Array<number>) => {
             @click="execBulkAction(contextMenuPath || [])"
           >
             <div class="flex gap-2 items-center">
-              <GeneralIcon icon="ncAutoAwesome" class="h-4 w-4" />
+              <GeneralIcon icon="ncAutoAwesome" />
               {{ $t('labels.generateType', { type: selection.isSingleCell() ? $t('objects.cell') : $t('general.all') }) }}
             </div>
           </NcMenuItem>
@@ -876,7 +887,7 @@ const execBulkAction = async (path: Array<number>) => {
           @click="execBulkAction(contextMenuPath || [])"
         >
           <div class="flex gap-2 items-center">
-            <GeneralIcon icon="ncScript" class="h-4 w-4" />
+            <GeneralIcon icon="ncScript" />
             {{ $t('labels.executeType', { type: selection.isSingleCell() ? $t('objects.cell') : $t('general.all') }) }}
           </div>
         </NcMenuItem>
@@ -973,7 +984,7 @@ const execBulkAction = async (path: Array<number>) => {
                 @click="clearSelectedRangeOfCells(contextMenuPath)"
               >
                 <div class="flex gap-2 items-center">
-                  <GeneralIcon icon="closeBox" class="text-nc-content-gray-muted" />
+                  <GeneralIcon icon="close" />
                   {{ $t('general.clear') }} {{ $t('objects.cell').toLowerCase() }}
                 </div>
               </NcMenuItem>
@@ -1001,7 +1012,7 @@ const execBulkAction = async (path: Array<number>) => {
                 @click="clearSelectedRangeOfCells(contextMenuPath)"
               >
                 <div v-e="['a:row:clear-range']" class="flex gap-2 items-center">
-                  <GeneralIcon icon="closeBox" class="text-nc-content-gray-muted" />
+                  <GeneralIcon icon="close" />
                   {{ $t('general.clear') }} {{ $t('objects.cell').toLowerCase() }}
                 </div>
               </NcMenuItem>
@@ -1028,14 +1039,14 @@ const execBulkAction = async (path: Array<number>) => {
             @click="emits('commentCell', { row: contextMenuRow, col: contextMenuCol, path: contextMenuPath })"
           >
             <div v-e="['c:comment:cell:add']" class="flex gap-2 items-center">
-              <GeneralIcon icon="ncMessageSquare" class="h-4 w-4" />
+              <GeneralIcon icon="ncMessageSquare" />
               <span class="flex-1">{{ $t('activity.cellComments.commentOnCell') }}</span>
               <span class="text-captionSm text-nc-content-gray-muted">{{ cellCommentShortcut }}</span>
             </div>
           </NcMenuItem>
           <NcMenuItem key="add-comment" class="nc-base-menu-item" @click="commentRow(contextMenuRow, contextMenuPath)">
             <div v-e="['a:row:comment']" class="flex gap-2 items-center">
-              <MdiMessageOutline class="h-4 w-4" />
+              <MdiMessageOutline />
               {{ $t('activity.cellComments.commentOnRecord') }}
             </div>
           </NcMenuItem>
@@ -1050,7 +1061,7 @@ const execBulkAction = async (path: Array<number>) => {
             @click="emits('viewCellHistory', { row: contextMenuRow, col: contextMenuCol, path: contextMenuPath })"
           >
             <div v-e="['c:cell:history:open']" class="flex gap-2 items-center">
-              <GeneralIcon icon="ncHistory" class="h-4 w-4" />
+              <GeneralIcon icon="ncHistory" />
               {{ $t('activity.viewCellHistory') }}
             </div>
           </NcMenuItem>
@@ -1071,7 +1082,7 @@ const execBulkAction = async (path: Array<number>) => {
           <NcDivider />
           <NcMenuItem key="send-record" class="nc-base-menu-item" @click="emits('sendRecord', contextMenuRowId)">
             <div class="flex gap-2 items-center">
-              <GeneralIcon icon="mail" class="h-4 w-4" />
+              <GeneralIcon icon="mail" />
               {{ $t('activity.sendRecord') }}
             </div>
           </NcMenuItem>

@@ -1,8 +1,6 @@
 <script setup lang="ts">
 import { useAttachmentCell } from './utils'
 
-const { t } = useI18n()
-
 const props = withDefaults(
   defineProps<{
     attachment: Record<string, any>
@@ -37,6 +35,8 @@ const emits = defineEmits<{
   'update:dragging': [boolean]
   'onDelete': []
 }>()
+
+const { t } = useI18n()
 
 const isSelected = useVModel(props, 'selected', emits)
 const isDragging = useVModel(props, 'dragging', emits)
@@ -110,7 +110,7 @@ const handleFileDeleteStart = () => {
     <NcCheckbox
       v-if="allowSelection"
       v-model:checked="isSelected"
-      class="nc-attachment-checkbox absolute top-2 left-2 group-hover:(opacity-100) opacity-0 z-50"
+      class="nc-attachment-checkbox absolute top-2 left-2 group-hover:opacity-100 opacity-0 z-50"
       :class="{ '!opacity-100': isSelected }"
     />
 
@@ -137,7 +137,7 @@ const handleFileDeleteStart = () => {
           <div>{{ $t('msg.error.attachmentUrlDownloadFailed') }}</div>
           <div v-if="attachment.error" class="mt-1 text-nc-content-gray-muted">{{ attachment.error }}</div>
         </template>
-        <div class="h-full w-full flex flex-col items-center justify-center gap-1 px-2 bg-nc-bg-red-light rounded-t-[5px]">
+        <div class="h-full w-full flex flex-col items-center justify-center gap-1 px-2 bg-nc-bg-red-light rounded-t-md">
           <GeneralIcon icon="alertTriangle" class="text-nc-content-red-medium w-6 h-6 flex-none" />
           <div class="text-[11px] text-nc-content-red-dark text-center line-clamp-2">
             {{ $t('labels.attachmentDownloadFailed') }}
@@ -150,7 +150,7 @@ const handleFileDeleteStart = () => {
         thumbnail="card_cover"
         :class="previewClassOverride ? `${previewClassOverride}` : ''"
         object-fit="contain"
-        class="!w-full !m-0 rounded-t-[5px] justify-center"
+        class="!w-full !m-0 rounded-t-md justify-center"
         :icon-height="iconHeight"
         :icon-width="iconWidth"
       />
@@ -162,18 +162,18 @@ const handleFileDeleteStart = () => {
         :class="{ truncate: !isRenamingFile }"
         @dblclick.stop="allowRename && isEditAllowed && !isFailed && handleFileRenameStart()"
       >
-        <NcTooltip v-if="!isRenamingFile" class="truncate h-5 flex items-center" show-on-truncate-only>
+        <NcTooltip v-if="!isRenamingFile" class="truncate h-5 leading-5" show-on-truncate-only>
           {{ displayTitle }}
 
           <template #title>
             {{ displayTitle }}
           </template>
         </NcTooltip>
-        <a-input
+        <NcInput
           v-else
           ref="inputBox"
           v-model:value="renameTitle"
-          class="!text-[12px] !h-5 !p-0 !px-0.5 !mr-1 !bg-transparent !rounded-md"
+          class="!text-[12px] !h-5 !p-0 !px-0.5 !mr-1 !bg-transparent"
           type="text"
           @keydown.enter="handleFileRename"
           @keydown.escape.stop="handleResetFileRename"
@@ -181,7 +181,7 @@ const handleFileDeleteStart = () => {
         />
       </div>
       <div
-        class="nc-attachment-card-actions flex-none hide-ui transition-all transition-ease-in-out !h-5 gap-0.5 flex items-center bg-nc-bg-default"
+        class="nc-attachment-card-actions flex-none hide-ui transition-all ease-in-out !h-5 gap-0.5 flex items-center bg-nc-bg-default"
         :class="{ '!h-auto !w-auto !overflow-visible !whitespace-normal': isRenamingFile }"
       >
         <NcTooltip v-if="!isFailed" placement="bottom">
@@ -192,7 +192,7 @@ const handleFileDeleteStart = () => {
             type="text"
             @click="downloadAttachment(attachment)"
           >
-            <component :is="iconMap.download" class="!text-xs h-13px w-13px" />
+            <component :is="iconMap.download" class="!text-xs h-[13px] w-[13px]" />
           </NcButton>
         </NcTooltip>
 
@@ -204,7 +204,7 @@ const handleFileDeleteStart = () => {
             type="text"
             @click="handleFileRenameStart"
           >
-            <component :is="iconMap.rename" class="text-xs h-13px w-13px" />
+            <component :is="iconMap.rename" class="text-xs h-[13px] w-[13px]" />
           </NcButton>
         </NcTooltip>
 
@@ -216,10 +216,20 @@ const handleFileDeleteStart = () => {
             type="text"
             @click="handleFileDeleteStart"
           >
-            <component :is="iconMap.delete" class="text-xs h-13px w-13px" />
+            <component :is="iconMap.delete" class="text-xs h-[13px] w-[13px]" />
           </NcButton>
         </NcTooltip>
       </div>
     </div>
   </div>
 </template>
+
+<style lang="scss">
+.hide-ui {
+  @apply md:h-0 md:w-0 md:overflow-x-hidden md:whitespace-nowrap;
+
+  .group:hover & {
+    @apply h-auto w-auto overflow-visible whitespace-normal;
+  }
+}
+</style>

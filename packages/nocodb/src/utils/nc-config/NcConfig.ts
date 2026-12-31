@@ -6,6 +6,10 @@ import { DriverClient } from './interfaces';
 import type { DbConfig } from './interfaces';
 import { SqlClientFactory } from '~/db/sql-client/lib/SqlClientFactory';
 import { ncSiteUrl } from '~/utils/envs';
+import {
+  normalizeEnvDbConfig,
+  withEnvDbCredentials,
+} from '~/helpers/envDbLakebase';
 
 export class NcConfig {
   version: string;
@@ -60,9 +64,18 @@ export class NcConfig {
     worker?: boolean;
     dashboardPath?: string;
     ncSiteUrl?: string;
+    /** Names the variable in configuration errors. */
+    label?: string;
   }): Promise<NcConfig> {
     const { meta, secret, port, worker, tryMode, ncSiteUrl, dashboardPath } =
       param;
+    const label =
+      param.label ??
+      (meta?.metaUrl
+        ? 'NC_DB'
+        : meta?.metaJson
+        ? 'NC_DB_JSON'
+        : 'NC_DB_JSON_FILE');
 
     const ncConfig = new NcConfig();
 
@@ -114,6 +127,7 @@ export class NcConfig {
         });
         ncConfig.meta.db = JSON.parse(fileContent);
       }
+      ncConfig.meta.db = normalizeEnvDbConfig(ncConfig.meta.db, label);
     }
 
     if (ncSiteUrl) {
@@ -130,7 +144,9 @@ export class NcConfig {
       // make sure meta db exists
       await ncConfig.metaDbCreateIfNotExist();
     } catch (e) {
-      throw new Error(e);
+      // A Lakebase mint failure says what failed, not which variable.
+      const lakebase = !!(ncConfig.meta.db as { lakebase?: unknown })?.lakebase;
+      throw new Error(lakebase ? `${label}: ${e?.message ?? e}` : e);
     }
 
     return ncConfig;
@@ -167,7 +183,10 @@ export class NcConfig {
       }
       await metaSqlClient.knex.destroy();
     } else {
-      const metaSqlClient = await SqlClientFactory.create(this.meta.db);
+      // Its own knex, so the Lakebase password is resolved here.
+      const metaSqlClient = await SqlClientFactory.create(
+        withEnvDbCredentials(this.meta.db),
+      );
       if (this.meta.db?.connection?.database) {
         await metaSqlClient.createDatabaseIfNotExists(
           (this.meta.db as any).connection,

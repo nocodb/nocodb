@@ -82,19 +82,19 @@ const clearFilter = () => {
 
 <template>
   <div class="nc-base-list-header flex flex-col gap-2">
-    <div class="flex items-center gap-2">
+    <div class="flex flex-wrap md:flex-nowrap items-center gap-2">
       <!-- Search Input (mobile only) -->
-      <a-input
+      <NcInput
         v-if="['xs', 'sm'].includes(activeBreakpoint)"
         v-model:value="vSearchQuery"
-        class="nc-bases-search nc-input-sm flex-1"
+        class="nc-bases-search nc-input-sm flex-1 min-w-40"
         :placeholder="$t('activity.searchProject')"
         allow-clear
       >
         <template #prefix>
           <GeneralIcon icon="search" class="text-nc-content-gray-muted" />
         </template>
-      </a-input>
+      </NcInput>
 
       <!-- Bases count (desktop only) -->
       <div class="hidden md:flex items-baseline flex-1 gap-1.5 min-w-0 truncate overflow-hidden">
@@ -108,7 +108,7 @@ const clearFilter = () => {
         </slot>
       </div>
 
-      <div class="flex items-center gap-2 flex-shrink-0">
+      <div class="flex items-center gap-2 flex-shrink-0 ml-auto">
         <!-- Active filter pill (desktop only) -->
         <div v-if="isFilterActive && !isMobileMode && filterOptions.length" class="nc-filter-pill" @click.stop>
           <GeneralIcon :icon="activeFilterIcon" class="w-3.5 h-3.5" />
@@ -151,14 +151,14 @@ const clearFilter = () => {
               @escape="onEsc"
             >
               <template #listItemExtraLeft="{ option }">
-                <GeneralIcon :icon="option.icon" class="w-4 h-4 text-nc-content-gray-muted" />
+                <GeneralIcon :icon="option.icon" />
               </template>
             </NcList>
           </template>
         </NcListDropdown>
 
         <slot name="action">
-          <WorkspaceCreateProjectBtn type="primary" placement="bottomRight" centered inner-class="children:justify-center">
+          <WorkspaceCreateProjectBtn type="primary" placement="bottomRight" centered inner-class="*:justify-center">
             <div class="flex items-center gap-1.5">
               <GeneralIcon icon="plus" />
               <span class="hidden sm:inline">{{ $t('title.newProj') }}</span>
@@ -190,9 +190,7 @@ const clearFilter = () => {
 
 <style scoped lang="scss">
 .nc-filter-pill {
-  @apply flex items-center gap-1.5 px-2 py-1 rounded-full
-    bg-nc-bg-brand-soft text-nc-content-brand text-xs font-medium
-    border-1 border-nc-border-brand;
+  @apply flex items-center gap-1.5 px-2 py-1 rounded-full bg-nc-bg-brand text-nc-content-brand text-xs font-medium border-1 border-nc-border-brand;
 
   .nc-filter-pill-close {
     @apply rounded-full opacity-70 transition-opacity;

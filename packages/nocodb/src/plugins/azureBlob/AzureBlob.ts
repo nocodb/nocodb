@@ -171,35 +171,39 @@ export default class AzureBlob implements IStorageAdapterV2 {
     destPath: string,
     url: string,
     {
-      fetchOptions: { buffer } = { buffer: false },
+      fetchOptions: { buffer, timeout } = { buffer: false },
       source,
     }: FileCreateByUrlOptions = {},
   ): Promise<{ url: string; data: any }> {
-    return fetchSourceFile(url, { buffer, source }, async (response) => {
-      try {
-        const blob = this.blob(destPath);
-        const blobHTTPHeaders = {
-          blobContentType: String(
-            response.headers['content-type'] || 'application/octet-stream',
-          ),
-          blobCacheControl: CACHE_CONTROL,
-        };
+    return fetchSourceFile(
+      url,
+      { buffer, source, timeout },
+      async (response) => {
+        try {
+          const blob = this.blob(destPath);
+          const blobHTTPHeaders = {
+            blobContentType: String(
+              response.headers['content-type'] || 'application/octet-stream',
+            ),
+            blobCacheControl: CACHE_CONTROL,
+          };
 
-        if (buffer) {
-          await blob.uploadData(response.data, { blobHTTPHeaders });
-        } else {
-          await blob.uploadStream(response.data, undefined, undefined, {
-            blobHTTPHeaders,
-          });
+          if (buffer) {
+            await blob.uploadData(response.data, { blobHTTPHeaders });
+          } else {
+            await blob.uploadStream(response.data, undefined, undefined, {
+              blobHTTPHeaders,
+            });
+          }
+
+          return { url: blob.url, data: response.data };
+        } catch (e) {
+          NcError._.storageFileCreateError(
+            `Failed to create file from URL: ${errorMessage(e)}`,
+          );
         }
-
-        return { url: blob.url, data: response.data };
-      } catch (e) {
-        NcError._.storageFileCreateError(
-          `Failed to create file from URL: ${errorMessage(e)}`,
-        );
-      }
-    });
+      },
+    );
   }
 
   public async fileDelete(key: string): Promise<void> {

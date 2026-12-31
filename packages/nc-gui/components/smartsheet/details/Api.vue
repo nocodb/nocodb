@@ -28,6 +28,11 @@ const { copy } = useCopy()
 
 const isCopied = ref(false)
 
+// The font Monaco draws code in: loaded before the editor measures it, or long lines are cut
+const EDITOR_FONT = `'DM Mono', monospace`
+
+const isFontReady = ref(false)
+
 const langs = [
   {
     name: 'shell',
@@ -166,7 +171,7 @@ const onCopyToClipboard = async () => {
   try {
     await copy(code.value)
     // Copied to clipboard
-    message.info(t('msg.info.copiedToClipboard'))
+    message.toast(t('msg.info.copiedToClipboard'))
 
     isCopied.value = true
 
@@ -180,6 +185,12 @@ const onCopyToClipboard = async () => {
 
 watch(activeLang, (newLang) => {
   selectedClient.value = newLang?.clients?.[0]
+})
+
+onMounted(async () => {
+  await document.fonts.load(`13px ${EDITOR_FONT}`).catch(() => {})
+
+  isFontReady.value = true
 })
 
 const supportedDocs = [
@@ -218,7 +229,7 @@ const supportedDocs = [
     "
   >
     <div class="flex gap-4 h-full">
-      <NcMenu class="nc-api-snippets-menu !h-full w-[252px] min-w-[252px] nc-scrollbar-thin !pr-3 rtl:(!pl-3 !pr-0)">
+      <NcMenu class="nc-api-snippets-menu !h-full w-[252px] min-w-[252px] nc-scrollbar-thin !pr-3 rtl:!pl-3 rtl:!pr-0">
         <div class="p-2 text-xs text-nc-content-gray-muted uppercase font-semibold tracking-wide">
           {{ $t('general.languages') }}
         </div>
@@ -240,19 +251,19 @@ const supportedDocs = [
 
         <NcDivider class="!my-3" />
 
-        <div class="flex flex-col gap-1">
+        <div class="flex flex-col gap-1.5">
           <div class="p-2 text-xs text-nc-content-gray-muted uppercase font-semibold tracking-wide">
             {{ $t('labels.documentation') }}
           </div>
 
           <div v-for="(doc, idx) of supportedDocs" :key="idx" class="flex items-center gap-2 px-2 h-7">
-            <GeneralIcon icon="bookOpen" class="flex-none w-4 h-4 text-nc-content-gray-subtle2" />
+            <GeneralIcon icon="bookOpen" class="flex-none w-4 h-4 mx-0.5 text-nc-content-gray-subtle2" />
 
             <a
               :href="doc.href"
               target="_blank"
               rel="noopener noreferrer"
-              class="!text-nc-content-gray-subtle text-small leading-[18px] !no-underline !hover:underline"
+              class="!text-nc-content-gray-subtle text-small leading-[18px] !no-underline hover:!underline"
             >
               {{ doc.title }}
             </a>
@@ -261,7 +272,7 @@ const supportedDocs = [
       </NcMenu>
       <div dir="ltr" class="w-[calc(100%_-_264px)] flex flex-col gap-6 h-full max-h-full">
         <div class="nc-api-clents-tab-wrapper h-[calc(100%_-_56px)] flex flex-col mt-2">
-          <NcTabs v-model:active-key="selectedClient" class="nc-api-clents-tab">
+          <NcTabs v-model:active-key="selectedClient" class="nc-api-clents-tab flex-none">
             <template #rightExtra>
               <NcButton
                 v-e="[
@@ -270,10 +281,10 @@ const supportedDocs = [
                 ]"
                 type="text"
                 size="small"
-                class="!hover:bg-nc-bg-gray-medium"
+                class="hover:!bg-nc-bg-gray-medium"
                 @click="onCopyToClipboard"
               >
-                <div class="flex items-center gap-2 text-small leading-[18px] min-w-80px justify-center">
+                <div class="flex items-center gap-2 text-small leading-[18px] min-w-[80px] justify-center">
                   <GeneralIcon
                     :icon="isCopied ? 'circleCheckSolid' : 'copy'"
                     class="h-4 w-4"
@@ -287,60 +298,66 @@ const supportedDocs = [
               </NcButton>
             </template>
 
-            <a-tab-pane v-for="client in activeLang?.clients || ['default']" :key="client" class="!h-full">
+            <NcTabPane v-for="client in activeLang?.clients || ['default']" :key="client" class="!h-full">
               <template #tab>
                 <div class="text-small leading-[18px] capitalize select-none">
                   {{ client }}
                 </div>
               </template>
               <div></div>
-            </a-tab-pane>
+            </NcTabPane>
           </NcTabs>
+          <!-- Padding sits outside: Monaco wraps lines to its container's full width -->
           <Suspense>
             <template #default>
-              <MonacoEditor
-                class="h-[calc(100%_-_36px)] !bg-nc-bg-gray-extralight pl-2"
-                :model-value="code"
-                :read-only="true"
-                lang="typescript"
-                :validate="false"
-                :disable-deep-compare="true"
-                :monaco-config="{
-                  minimap: {
-                    enabled: false,
-                  },
-                  fontSize: 13,
-                  lineHeight: 18,
-                  padding: {
-                    top: 12,
-                    bottom: 12,
-                  },
-                  overviewRulerBorder: false,
-                  overviewRulerLanes: 0,
-                  hideCursorInOverviewRuler: true,
-                  lineDecorationsWidth: 12,
-                  lineNumbersMinChars: 0,
-                  roundedSelection: false,
-                  selectOnLineNumbers: false,
-                  scrollBeyondLastLine: false,
-                  contextmenu: false,
-                  glyphMargin: false,
-                  folding: false,
-                  bracketPairColorization: { enabled: false },
-                  wordWrap: 'on',
-                  scrollbar: {
-                    horizontal: 'hidden',
-                    verticalScrollbarSize: 6,
-                  },
-                  wrappingStrategy: 'advanced',
-                  renderLineHighlight: 'none',
-                  tabSize: 4,
-                  detectIndentation: false,
-                  insertSpaces: true,
-                  lineNumbers: 'off',
-                }"
-                hide-minimap
-              />
+              <div class="h-[calc(100%_-_36px)] ps-2 pe-3">
+                <MonacoLoading v-if="!isFontReady" class="h-full w-full" />
+                <MonacoEditor
+                  v-else
+                  class="!h-full !bg-nc-bg-gray-extralight"
+                  :model-value="code"
+                  :read-only="true"
+                  lang="typescript"
+                  :validate="false"
+                  :disable-deep-compare="true"
+                  :monaco-config="{
+                    minimap: {
+                      enabled: false,
+                    },
+                    fontFamily: EDITOR_FONT,
+                    fontSize: 13,
+                    lineHeight: 18,
+                    padding: {
+                      top: 12,
+                      bottom: 12,
+                    },
+                    overviewRulerBorder: false,
+                    overviewRulerLanes: 0,
+                    hideCursorInOverviewRuler: true,
+                    lineDecorationsWidth: 12,
+                    lineNumbersMinChars: 0,
+                    roundedSelection: false,
+                    selectOnLineNumbers: false,
+                    scrollBeyondLastLine: false,
+                    contextmenu: false,
+                    glyphMargin: false,
+                    folding: false,
+                    bracketPairColorization: { enabled: false },
+                    wordWrap: 'on',
+                    scrollbar: {
+                      horizontal: 'hidden',
+                      verticalScrollbarSize: 6,
+                    },
+                    wrappingStrategy: 'advanced',
+                    renderLineHighlight: 'none',
+                    tabSize: 4,
+                    detectIndentation: false,
+                    insertSpaces: true,
+                    lineNumbers: 'off',
+                  }"
+                  hide-minimap
+                />
+              </div>
             </template>
             <template #fallback>
               <MonacoLoading class="h-[calc(100%_-_36px)] w-full" />
@@ -360,7 +377,7 @@ const supportedDocs = [
     @apply h-7 leading-5 my-1.5 px-2 text-nc-content-gray-subtle flex items-center;
 
     .nc-menu-item-inner {
-      @apply text-small leading-[18px] text-current font-weight-500;
+      @apply text-small leading-[18px] text-current font-normal;
     }
     &:hover:not(.active-menu) {
       @apply !bg-nc-bg-gray-light;
@@ -384,10 +401,6 @@ const supportedDocs = [
       & + .ant-tabs-tab {
         @apply !ml-2;
       }
-
-      &.ant-tabs-tab-active {
-        @apply font-semibold;
-      }
     }
   }
   .ant-tabs-content {
@@ -406,7 +419,7 @@ const supportedDocs = [
   @apply bg-nc-bg-gray-extralight border-1 border-nc-border-gray-medium rounded-lg flex-1 overflow-hidden;
 
   .monaco-editor {
-    @apply !border-0 !rounded-none pr-3;
+    @apply !border-0 !rounded-none;
   }
   .overflow-guard {
     @apply !border-0 !rounded-none;

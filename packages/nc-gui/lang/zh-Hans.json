@@ -788,7 +788,8 @@
     "uploading": "上传中",
     "countAll": "统计全部",
     "config": "配置",
-    "dismiss": "关闭"
+    "dismiss": "关闭",
+    "reconnect": "重新连接"
   },
   "objects": {
     "script": "脚本",
@@ -1472,7 +1473,7 @@
     "quickImportNocoDB": "从 NocoDB 导入",
     "quickImportCSV": "Import CSV",
     "quickImportExcel": "Import Excel",
-    "quickImportJSON": "Import Json",
+    "quickImportJSON": "Import JSON",
     "comingSoon": "即将推出",
     "advancedSettings": "高级设置",
     "keyboardShortcut": "快捷键",
@@ -2109,7 +2110,7 @@
     "editFieldDescription": "编辑字段描述",
     "convertToNewLink": "升级字段",
     "urlFormula": "URL 公式",
-    "visibilityCondition": "可见性条件",
+    "visibilityCondition": "仅在条件满足时显示",
     "selectIcon": "无",
     "selectAWebhook": "--选择一个 webhook--",
     "selectAScript": "-- 选择脚本 --",
@@ -2511,7 +2512,7 @@
     "created": "创建了",
     "addOption": "添加选项",
     "colorCodeOptions": "颜色代码选项",
-    "alphabetize": "Alphabetize",
+    "alphabetize": "按 A 到 Z 排序",
     "interfaceColor": "界面颜色",
     "qrCodeValueTooLong": "字数超出二维码容量",
     "barcodeValueTooLong": "字数超出条形码容量",
@@ -2613,9 +2614,9 @@
     "limitOptions": "限制选项",
     "limitOptionsSubtext": "限制用户可见",
     "clearSelection": "清除选择",
-    "displayAsProgress": "显示为进度",
+    "displayAsProgress": "显示为进度条",
     "relationType": "关系类型",
-    "separator": "千位小数位分隔符",
+    "separator": "分隔符",
     "separatorLocale": "区域设置",
     "separatorNonePeriod": "无和经期",
     "separatorNoneComma": "无和逗号",
@@ -2676,7 +2677,7 @@
     "enterJson": "输入JSON",
     "airtableBase": "Airtable 数据库",
     "useSameTimezoneForAllMembers": "为所有成员使用同一时区",
-    "displayTimezone": "显示时区",
+    "displayTimezone": "显示时区缩写",
     "upgradePlan": "升级方案",
     "contactSales": "联系销售",
     "requestToContactSales": "请求联系销售人员",
@@ -2794,7 +2795,7 @@
     "andCountMore": "以及其他 {count} 项",
     "addIntegration": "添加集成",
     "advancedLink": "高级链接",
-    "allowAddingMultipleUsers": "允许添加多个用户",
+    "allowAddingMultipleUsers": "允许多个用户",
     "addAiIntegration": "添加 AI 集成",
     "addValidation": "添加校验",
     "allActivity": "全部动态",
@@ -3011,7 +3012,10 @@
       "noChangesToField": "{field} 没有变更",
       "noRecentChangesToField": "{field} 最近没有变更",
       "mayHaveOlderChanges": "可能还有更早的记录。{link}",
-      "showingRecentChanges": "仅显示最近的变更。{link}"
+      "showingRecentChanges": "仅显示最近的变更。{link}",
+      "viaMcpClient": "通过 {client}",
+      "viaMcpClientSelfReported": "通过 MCP，客户端自报为 {client}",
+      "viaMcp": "通过 MCP"
     },
     "appIsReady": "{app} 已就绪",
     "appBuilding": "构建中…",
@@ -3020,7 +3024,6 @@
     "appBuildFailed": "构建失败",
     "appOpening": "正在打开应用…",
     "appNotPublishedYet": "此应用尚不可用。等它发布后再来看看。",
-    "appTheme": "主题",
     "appAssistant": "应用内聊天",
     "appAssistantHint": "在您已发布的应用中，为使用它的人提供的 AI 聊天。",
     "appAssistantEnable": "启用聊天",
@@ -3047,7 +3050,6 @@
     "appCustomDomain": "自定义域名",
     "appCustomDomainHint": "在您自己的域名上提供此应用，例如 app.example.com。默认地址仍然可用。",
     "appLiveAt": "线上地址",
-    "appliesInstantly": "即刻生效",
     "appViewingAs": "当前身份",
     "appVersionsEmptyHint": "发布此应用以创建它的第一个版本。",
     "appVersionsHint": "此应用发布过的每个版本，随时可以还原。",
@@ -3713,7 +3715,7 @@
     "interfacePrintPage": "打印此页",
     "linkValueDelimiter": "分隔符",
     "jumpToSelected": "跳到所选项",
-    "largeNumberAbbreviation": "大数字缩写",
+    "largeNumberAbbreviation": "缩写",
     "licenseLoadFailed": "无法加载此许可证。请检查网络后重试。",
     "inviteAs": "他们将以此身份加入",
     "invoiceUpdate": "账单变更",
@@ -3844,7 +3846,7 @@
     "newInterface": "新建 Interface",
     "newPage": "新建页面",
     "nLevels": "{n} 级",
-    "nameYourInterface": "为你的应用命名",
+    "nameYourInterface": "为你的应用取个名字并设定外观",
     "nMore": "+{count} 项",
     "notifyMeOnlyForMentions": "仅在被 {'@'} 提及时通知我",
     "notifyMeAboutAllComments": "所有评论都通知我",
@@ -3914,26 +3916,19 @@
     "onboarding": {
       "placeholder": "例如：一个 CRM，用来跟进我们公司的线索、商机和联系人",
       "creating": "正在创建…",
-      "buildingTitle": "正在构建你的项目…",
-      "readySubtitle": "表格、视图，以及一个能用的应用。",
       "readyOpen": "打开你的项目",
       "readyOpenApp": "打开你的应用",
       "buildFailed": "无法完成你的项目构建。",
       "openBaseToChat": "打开你的项目以继续对话",
       "placeholderWebsite": "例如：我家面包店的落地页，带菜单和订购表单",
-      "readySubtitleWebsite": "页面、内容，以及一个可以分享的站点。",
       "readyOpenWebsite": "打开你的网站",
       "placeholderTable": "例如：三个仓库的库存，含供应商和补货水位",
-      "readySubtitleTable": "表格、字段和视图，开箱即用。",
       "readyOpenTable": "打开你的数据",
       "placeholderForm": "例如：我的工作坊报名表，收集姓名、邮箱、场次和饮食需求",
-      "readySubtitleForm": "一份可以分享的表单，以及一张存放回复的表。",
       "readyOpenForm": "打开你的表单",
       "placeholderInterfaces": "例如：一条招聘流程，带在招职位的仪表盘和每位候选人的页面",
-      "readySubtitleInterfaces": "表格、视图和界面，开箱即用。",
-      "readyOpenInterfaces": "打开你的界面",
+      "readyOpenInterfaces": "打开你的仪表板",
       "placeholderWorkflow": "例如：商机停滞 14 天后，在 Slack 上提醒负责人",
-      "readySubtitleWorkflow": "一个已上线的自动化，以及它所依赖的表。",
       "readyOpenWorkflow": "打开你的工作流",
       "homeHeadline": "今天你想",
       "homeHeadlineAccent": "做点什么？",
@@ -3951,8 +3946,7 @@
       "starterEvents": "活动策划",
       "starterEventsPrompt": "搭建一个活动策划数据库，包含活动、参与者、场地和日历视图。",
       "starterEventsDesc": "活动、参与者和场地，配合日历视图",
-      "readyTitle": "你的{name}已就绪",
-      "skip": "直接前往你的项目",
+      "readyTitle": "{name} 已就绪。",
       "subtitleWebsite": "描述你的站点，我们来搭建页面和背后的内容。",
       "subtitleTable": "描述你的数据，我们来搭建数据表、字段和视图。",
       "subtitleForm": "描述你的表单，我们来搭建字段和它背后的数据表。",
@@ -3991,28 +3985,13 @@
       "tabDatabase": "数据库",
       "tabWebsite": "网站",
       "tabWorkflow": "工作流",
-      "stepTemplate": "从 {name} 模板开始",
-      "stepTailor": "按你的需求进行调整",
-      "stepSchema": "设计数据模型",
-      "stepTables": "创建表格",
-      "stepFields": "添加字段",
-      "stepViews": "配置视图",
-      "stepInterfaces": "布置界面",
-      "stepApp": "组装应用",
-      "countTables": "{count} 张表格 | {count} 张表格",
-      "countFields": "{count} 个字段 | {count} 个字段",
-      "countViews": "{count} 个视图 | {count} 个视图",
       "groupBuildSuite": "搭建套件",
       "groupAgents": "智能体",
-      "stepRecords": "添加示例记录",
       "countRecords": "{count} 条记录 | {count} 条记录",
       "titleAgent": "你的智能体应该做什么？",
       "subtitleAgent": "描述工作内容，我们会为你设置智能体、它的触发器以及它处理的表。",
       "placeholderAgent": "例如：一个筛选入站线索并预约首次会议的智能体",
-      "readySubtitleAgent": "它的指令、访问权限和初始提示词都已设置好。打开试试看。",
       "readyOpenAgent": "打开你的智能体",
-      "stepAgent": "设置智能体",
-      "stepPlanAgent": "规划智能体",
       "starterAgentDigest": "每周交易摘要",
       "starterAgentDigestDesc": "每周一汇总一周情况",
       "starterAgentDigestPrompt": "每周一汇总上周的新交易，并标记出没有进展的交易",
@@ -4072,7 +4051,7 @@
     "people": "成员",
     "planAndUsage": "套餐与用量",
     "pickDateFormat": "选择一种格式。示例使用今天的日期",
-    "progressBarShape": "进度条形状",
+    "progressBarShape": "形状",
     "progressShapeBar": "条形",
     "progressShapeCircle": "圆形",
     "planChange": "套餐变更",
@@ -4685,7 +4664,9 @@
         "cancelled": "已停止",
         "stoppedAppSuspended": "已停止 — 应用已暂停",
         "stoppedWorkspaceSuspended": "已停止 — 工作区已暂停",
-        "skipped": "已跳过"
+        "skipped": "已跳过",
+        "notRun": "未运行",
+        "notRunRecords": "未运行（{count} 条记录）"
       },
       "reason": "原因",
       "stepResult": {
@@ -4747,7 +4728,24 @@
         "loopExit": "完成时",
         "loopBodyHint": "每一项运行一次",
         "loopExitHint": "在所有项完成后运行一次",
-        "itemOf": "第 {current} 项，共 {total} 项"
+        "itemOf": "第 {current} 项，共 {total} 项",
+        "workflowCompleted": {
+          "completed": "当 {workflow} 成功时",
+          "error": "当 {workflow} 失败时",
+          "cancelled": "当 {workflow} 被取消时",
+          "several": "当 {workflow} 结束时"
+        },
+        "replyWith": "回复 {status}",
+        "waitsForReply": "最多等待 {seconds} 秒以获取回复",
+        "repeatTimes": "重复 {count} 次 | 重复 {count} 次",
+        "repeatFrom": "重复 {source} 次",
+        "loopBodyCount": "每一次",
+        "loopBodyCountHint": "循环每运行一轮就执行一次",
+        "loopExitCountHint": "在最后一轮之后执行一次",
+        "routerBranches": "{n} 个分支 | {n} 个分支",
+        "routerBranchWhen": "当 {condition} 时运行，除非更早的分支已匹配",
+        "routerBranchWhenConditions": "当其条件满足时运行，除非更早的分支已匹配",
+        "routerOtherwiseWhen": "当没有分支匹配时运行"
       },
       "stepStatus": {
         "testedSuccessfully": "测试成功",
@@ -4902,7 +4900,51 @@
         "noRating": "无评分",
         "stars": "{count} 星 | {count} 星"
       },
-      "respondNeedsWaitingWebhook": "仅当触发器为“当被另一个工作流程调用时”，或开启了“等待响应”的“当收到 Webhook 时”才会回复。"
+      "respondNeedsWaitingWebhook": "仅当触发器为“当被另一个工作流程调用时”，或开启了“等待响应”的“当收到 Webhook 时”才会回复。",
+      "skipReason": {
+        "selfTriggered": "由该工作流自身的更改触发，因此没有再次运行。",
+        "chainDepthExceeded": "已达到 {limit} 的链式上限：相互触发的工作流和代理会在 {limit} 步后停止。"
+      },
+      "runByUser": "运行者：{user}",
+      "workflowCompleted": {
+        "workflow": "工作流",
+        "selectWorkflow": "选择一个工作流",
+        "turnedOff": "已关闭",
+        "whenItsRun": "当它运行时",
+        "succeeds": "成功",
+        "fails": "失败",
+        "cancelled": "被取消",
+        "inputsHint": "从 {workflow} 的步骤中选择要在此工作流中使用的值。循环内的步骤不会列出：它们每个项目都有各自的结果。",
+        "noTestedSteps": "请测试 {workflow} 的步骤，以便在此选择它们的值。",
+        "inputPlaceholder": "从另一个工作流中选择一个值",
+        "stepMissing": "{workflow} 中已不存在名为“{step}”的步骤，因此此输入将为空。请重新选择值。",
+        "stepInLoop": "“{step}”在 {workflow} 的循环内运行，因此没有单一的值可传递。请选择循环之外的步骤。",
+        "issuesOnCard": "有输入读取了不存在的步骤",
+        "inLoopOnCard": "有输入读取了循环内的步骤",
+        "watchedMissing": "它监视的工作流已不在此库中。请另选一个。",
+        "watchedMissingOnCard": "它监视的工作流已消失",
+        "duplicateName": "另一个输入已使用此名称",
+        "nameRequired": "请为此输入命名",
+        "publishInLoop": "读取 {steps}，但在此版本中它在循环内运行，因此该输入将为空。",
+        "publishTitle": "此工作流之后还会运行其他工作流",
+        "publishNote": "下面的工作流会在此工作流结束时启动。发布会改变它接收的内容。 | 下面的工作流会在此工作流结束时启动。发布会改变它们接收的内容。",
+        "publishBreaks": "读取 {steps}，但此版本中没有该步骤，因此该输入将为空。"
+      },
+      "router": {
+        "branches": "分支",
+        "firstMatchHint": "分支按从上到下的顺序检查。第一个条件匹配的分支会运行。",
+        "untitledBranch": "分支 {n}",
+        "branchName": "分支名称",
+        "branchActions": "分支操作",
+        "addBranch": "添加分支",
+        "moveUp": "上移",
+        "moveDown": "下移",
+        "deleteBranch": "删除分支",
+        "deleteBranchTitle": "删除 {title}？",
+        "deleteBranchBody": "该分支中的 {n} 个步骤也会被删除。 | 该分支中的 {n} 个步骤也会被删除。",
+        "otherwise": "否则",
+        "otherwiseHint": "当没有分支匹配时运行。留空则到此停止。"
+      }
     },
     "xAxis": "X 轴",
     "yAxisLeft": "Y 轴（左）",
@@ -5231,6 +5273,10 @@
           "headline": "你希望下一个智能体做什么？",
           "subtitle": "描述一个新的智能体，或要求修改已有的智能体。",
           "placeholder": "例如：一个支持智能体，根据订单号查找订单并说明其状态"
+        },
+        "apps": {
+          "headline": "你想构建什么？",
+          "subtitle": "描述你的应用。NocoAI 会基于此项目的数据来构建。"
         }
       },
       "addFile": "添加文件",
@@ -5264,7 +5310,33 @@
       "noChats": "暂无对话",
       "noChatsMatch": "没有与搜索匹配的对话",
       "agentsPickToChat": "在左侧选择一个智能体开始聊天。",
-      "noWorkflowsOrScripts": "暂无工作流或脚本。"
+      "noWorkflowsOrScripts": "暂无工作流或脚本。",
+      "appExamples": {
+        "portal": "每位客户只能看到自己订单的客户门户",
+        "dashboard": "按阶段展示本月交易的销售仪表板",
+        "intake": "请求表单，以及供团队分流来件的看板",
+        "tracker": "标出库存不足商品的库存跟踪器",
+        "approvals": "带审核人和评论的支出审批流程"
+      },
+      "appIdeasTitle": "从一个想法开始",
+      "appIdeas": {
+        "portal": {
+          "title": "客户门户",
+          "desc": "客户只能看到自己的记录"
+        },
+        "dashboard": {
+          "title": "销售仪表板",
+          "desc": "一眼看清交易与关键数字"
+        },
+        "intake": {
+          "title": "请求看板",
+          "desc": "收集请求并分流"
+        },
+        "tracker": {
+          "title": "库存跟踪器",
+          "desc": "库存水平，标出低库存商品"
+        }
+      }
     },
     "showMoreConnections": "再显示 {count} 个连接",
     "chooseSignInProvider": "选择一个服务商以继续",
@@ -5473,7 +5545,8 @@
       "mobileHandoffUnverifiedReturn": "此设备上的任何应用都可以注册 nocodb:// 链接。只有当你亲自在 {product} 应用中发起此次登录时才批准。",
       "continuingWithGoogle": "正在通过 Google 继续…",
       "continuingWithApple": "正在通过 Apple 继续…",
-      "useAnotherMethod": "使用其他方式"
+      "useAnotherMethod": "使用其他方式",
+      "signingOut": "正在退出登录…"
     },
     "useAVault": "使用保险库",
     "useAPlainValue": "直接输入值",
@@ -5661,17 +5734,42 @@
       "unpublishedChanges": "未发布的更改",
       "recordCount": "{count} 条记录 | {count} 条记录",
       "appName": "应用名称",
-      "movedTitle": "应用现在在这里",
-      "movedBody": "AI 应用和经典应用（原 Interfaces）现在共用一个入口。你已有的界面也一并迁移过来了。",
-      "movedBodyClassicOnly": "Interfaces 现在叫经典应用，位于 Apps 下。你已有的界面也一并迁移过来了。",
-      "openApps": "打开 Apps",
+      "movedTitle": "界面现已改为 Classic Apps",
+      "movedBody": "你现有的界面在这里，位于 Classic Apps 下。在 Apps 中，NocoAI 会根据提示词生成应用。",
+      "movedBodyClassicOnly": "你现有的界面在这里，位于 Classic Apps 下。",
+      "openApps": "打开 Classic Apps",
       "wizardConnectSubtitle": "选择该应用读取和写入的表。",
       "dismiss": "忽略",
-      "viewAllApps": "查看全部 {count} 个应用 | 查看全部 {count} 个应用",
       "noAppsYet": "还没有应用",
       "noAppsYetSubtitle": "在你的某个项目上构建一个应用，供团队、客户或合作伙伴使用。",
-      "noAppsShared": "还没有人与你共享应用",
-      "noAppsSharedSubtitle": "你获得访问权限的应用会显示在这里。"
+      "classicHomeEmptyTitle": "在 {base} 中创建你的第一个经典应用",
+      "classicHomeEmptySubtitle": "把现有视图变成团队可用的跟踪器、受理表单或仪表板。",
+      "classicHomeAiTitle": "你的团队需要什么？",
+      "classicHomeAiSubtitle": "描述一个跟踪器、表单或仪表板。NocoAI 会根据 {base} 的视图排布页面，每个页面你都可以编辑。",
+      "classicExamples": {
+        "deals": "按阶段展示进行中交易的仪表板，并配有记录新交易的表单",
+        "requests": "带受理表单和按状态分组看板的请求跟踪器",
+        "expenses": "逐条审阅和批准支出的页面",
+        "tasks": "本周任务及各自负责人的概览",
+        "hiring": "面向候选人的申请表单，以及记录每人所处阶段的表格"
+      },
+      "classicHomeOrBuild": "更想自己来设置？",
+      "layoutNoDateField": "{table} 没有可选的日期字段，因此记录按创建时间排列。添加日期字段即可选择开始和结束日期。",
+      "layoutNoDateFieldAtAll": "{table} 没有日期字段，因此此页面还无法排列记录。请添加日期字段，然后在页面上选择它。",
+      "layoutNoStackField": "{table} 没有可用于分组的单选字段。添加一个即可把记录分到各列。",
+      "layoutNeedsTable": "此布局会显示记录，而此数据库还没有表格。请添加表格，或选择不需要数据的布局。",
+      "noTablesHint": "此数据库还没有表格。显示记录的布局需要表格，请先添加表格，或继续使用不需要数据的布局。",
+      "previewByWeek": "按周查看{page}",
+      "previewFileCount": "{count} 个文件 | {count} 个文件",
+      "previewSample": "前 {count} 条记录 | 前 {count} 条记录",
+      "classicHomeSampleApp": "团队请求",
+      "sidebarStyle": "侧边栏样式",
+      "allIcons": "所有图标",
+      "layoutSubtitle": "选择首页如何展示你的记录。之后可以再添加页面。",
+      "nextStep": "下一步：{step}",
+      "noIconsMatch": "没有与“{query}”匹配的图标",
+      "pageConnectSubtitle": "选择此页面读取和写入的表格。",
+      "pageLayoutSubtitle": "选择此页面如何展示你的记录。"
     },
     "createANewTeam": "创建新团队",
     "factoryMachineApt": "系统 (apt)",
@@ -5972,8 +6070,6 @@
     "workflowChangeRunAs": "更改运行身份",
     "workflowServiceAccount": "服务账号",
     "wsEmpty": {
-      "title": "开始你的第一个项目",
-      "subtitle": "项目保存你的数据，以及基于这些数据构建的应用。",
       "sharedTitle": "还没有人与你共享内容",
       "sharedSubtitle": "你被邀请加入的项目和应用会显示在这里。"
     },
@@ -7249,7 +7345,11 @@
       "localDev": "本地开发",
       "localDevHint": "在你自己的机器上运行此应用，对接它在 NocoDB 上的数据、操作和集成。",
       "createDevToken": "创建开发令牌",
-      "devTokenHint": "把它放到仓库中的 .env.local 文件里（git 会忽略该文件），然后运行 pnpm install 和 pnpm dev:nocodb。Claude Code 和 Cursor 会通过 .mcp.json 读取同一个令牌，这样你的编码代理就能向 NocoDB 请求操作、连接和团队。令牌只显示一次，30 天后过期。"
+      "devTokenHint": "把它放到仓库中的 .env.local 文件里（git 会忽略该文件），然后运行 pnpm install 和 pnpm dev:nocodb。Claude Code 和 Cursor 会通过 .mcp.json 读取同一个令牌，这样你的编码代理就能向 NocoDB 请求操作、连接和团队。令牌只显示一次，30 天后过期。",
+      "topbarSynced": "已与 {repo} 同步",
+      "topbarPending": "{repo} 有待应用的提交",
+      "startConnect": "连接 GitHub 仓库",
+      "startHint": "更想用自己的编辑器？"
     },
     "richTextEditorMode": "编辑器模式",
     "saveMine": "保存我的版本",
@@ -7401,6 +7501,251 @@
       "noStartDate": "无开始日期",
       "noEndDate": "无结束日期",
       "noDates": "无日期"
+    },
+    "fieldEditor": {
+      "saveField": "保存字段",
+      "savingField": "正在保存字段",
+      "emptyValuesAllowed": "允许为空值",
+      "selectAField": "选择字段",
+      "selectAFormat": "选择格式",
+      "locale": "区域设置",
+      "currency": "货币",
+      "notifyWhenAdded": "添加用户时通知",
+      "notifyWhenAddedHelper": "向有该数据库访问权限的用户发送邮件",
+      "editor": "编辑器",
+      "plainTextHelper": "不带格式的多行文本",
+      "richTextHelper": "粗体、列表、链接和标题，以 Markdown 存储",
+      "generateWithAi": "用 AI 生成",
+      "aiNeedsPlainText": "将编辑器切换为纯文本即可使用 AI 生成",
+      "noIcon": "无图标",
+      "buttonStyleSolid": "实心",
+      "buttonStyleLight": "浅色",
+      "buttonStyleText": "文本",
+      "rollupField": "聚合字段",
+      "lookupField": "查找字段",
+      "filterRecords": "筛选记录",
+      "limitRecords": "限制记录",
+      "evaluateRecursivelyHelper": "适用于自引用的一对多链接",
+      "selectAFunction": "选择函数",
+      "manyToMany": "多对多",
+      "oneToMany": "一对多",
+      "manyToOne": "多对一",
+      "oneToOne": "一对一",
+      "hasMany": "单对多",
+      "linkedTable": "关联表格",
+      "selectATable": "选择表格",
+      "selectAView": "选择视图",
+      "limitChoicesToView": "将选项限制在某个视图",
+      "limitChoicesByFilter": "用筛选条件限制选项",
+      "fieldTypeLocked": "{type} 字段创建后无法更改类型。请改为添加新字段。",
+      "kanbanFieldTypeLocked": "此字段用于看板视图分组，无法在此更改。",
+      "logicalOpSetOnSecondRule": "在第二条规则上设置 and/or，它会应用到所有规则。",
+      "completeRuleFirst": "请先完成当前规则。",
+      "linkSetupLocked": "链接创建后无法更改。请改为添加新的链接字段。",
+      "updateField": "更新字段",
+      "updatingField": "正在更新字段",
+      "timeZone": "时区",
+      "viewersLocalTime": "每位查看者的当地时间",
+      "smartTextHelper": "支持图片和表格的块编辑器，可搜索、可筛选",
+      "smartText": "智能文本",
+      "trackedFields": "跟踪的字段",
+      "trackedFieldsHelper": "留空则跟踪每个可编辑字段",
+      "sortRecords": "排序记录",
+      "useDifferentDisplayField": "使用其他显示字段",
+      "urlFormula": "URL 公式",
+      "systemFieldTypeLocked": "系统字段无法更改类型。",
+      "systemFieldLocked": "系统字段无法更改。",
+      "validEmailHelp": "类似 name{'@'}example.com 的地址：只有一个 {'@'} ，后面是带点的域名。每次添加或编辑值时都会检查；已保存的值不会重新检查。",
+      "validUrlHelp": "类似 example.com 或 https://example.com 的网址。支持 http、https、ftp、file、tel 和 mailto 链接。每次添加或编辑值时都会检查；已保存的值不会重新检查。",
+      "validPhoneHelp": "任意国家或地区的手机号码。空格、连字符、句点和括号会被忽略。每次添加或编辑值时都会检查；已保存的值不会重新检查。"
+    },
+    "appNoAiTitle": "应用由 NocoAI 构建",
+    "appNoAiBody": "这里尚未配置 NocoAI，因此还无法构建此应用。你仍可以用现有视图创建经典应用。",
+    "appNoAiPlanBody": "当前套餐不包含 NocoAI 聊天。升级后可构建此应用，或用现有视图创建经典应用。",
+    "appNoAiClassic": "创建经典应用",
+    "allAppSettings": "所有应用设置",
+    "editAppUrl": "编辑应用 URL",
+    "buildStepsLookedAt": "已在桌面端和手机上查看 {count} 个页面 | 已在桌面端和手机上查看 {count} 个页面",
+    "appFirstLook": "这是构建器自检后的初步效果。构建完成后会打开实时预览。",
+    "appFirstBuildHint": "首次构建通常需要 10 到 15 分钟。",
+    "railClassicApps": "经典应用",
+    "holidayDecorations": "节日装饰",
+    "hideHolidayDecorations": "隐藏节日装饰",
+    "showHolidayDecorations": "显示节日装饰",
+    "firstRun": {
+      "start": "开始吧",
+      "askAi": "你在用哪种 AI？",
+      "noAi": "还没有",
+      "askRole": "明白了。你是做什么工作的？",
+      "askRoleNoAi": "没问题。你是做什么工作的？",
+      "askGoal": "我们先做什么？",
+      "listening": "我在听。",
+      "confirmGoal": "要我来创建吗？",
+      "building": "这就来。",
+      "goHome": "返回首页",
+      "copyFailed": "没有成功。",
+      "copyFailedHint": "我们无法设置 {name}。请重试，或从空白开始并添加你自己的数据表。",
+      "ready": "你的项目已就绪。",
+      "speak": "说话",
+      "build": "创建我的项目",
+      "orStartWith": "或从以下模板开始",
+      "goalPlaceholder": "说出来，或在这里输入",
+      "goalPlaceholderNoMic": "在这里输入",
+      "connect": "连接 {name}",
+      "roles": {
+        "sales": "销售",
+        "marketing": "市场营销",
+        "ops": "运营",
+        "eng": "工程",
+        "exec": "管理层",
+        "support": "客户支持",
+        "finance": "财务",
+        "people": "人力资源",
+        "other": "其他"
+      },
+      "starters": {
+        "crm": {
+          "name": "CRM",
+          "goal": "跟进每笔交易，从首次通话到签约"
+        },
+        "orders": {
+          "name": "订单与发票",
+          "goal": "跟踪每笔订单直到交付和付款"
+        },
+        "competitors": {
+          "name": "竞品跟踪",
+          "goal": "按价格和功能比较竞争对手"
+        },
+        "content": {
+          "name": "内容日历",
+          "goal": "规划我们发布什么、在哪里、什么时候"
+        },
+        "events": {
+          "name": "活动计划",
+          "goal": "按时按预算办好一场活动"
+        },
+        "inventory": {
+          "name": "库存",
+          "goal": "了解库存情况和需要补货的商品"
+        },
+        "assets": {
+          "name": "资产登记",
+          "goal": "了解谁在使用哪些设备"
+        },
+        "bugs": {
+          "name": "缺陷跟踪",
+          "goal": "记录缺陷，查看谁在修复什么"
+        },
+        "feedback": {
+          "name": "客户反馈",
+          "goal": "收集反馈，找出最常出现的问题"
+        },
+        "projects": {
+          "name": "项目跟踪",
+          "goal": "查看每个项目、负责人和截止日期"
+        },
+        "goals": {
+          "name": "公司目标",
+          "goal": "设定目标并每周检查进度"
+        },
+        "resources": {
+          "name": "资源计划",
+          "goal": "查看谁有空、谁超负荷"
+        },
+        "expenses": {
+          "name": "支出",
+          "goal": "跟踪我们的支出以及审批人"
+        },
+        "compliance": {
+          "name": "合规",
+          "goal": "把所有审计和截止日期集中在一处"
+        },
+        "hiring": {
+          "name": "招聘",
+          "goal": "推进候选人从投递到入职"
+        },
+        "newhires": {
+          "name": "新员工清单",
+          "goal": "帮助新同事在第一个月顺利适应"
+        },
+        "directory": {
+          "name": "员工通讯录",
+          "goal": "查找任何人的团队、职位和联系方式"
+        }
+      },
+      "cards": {
+        "month": "1月",
+        "sales": {
+          "status": "方案已发送",
+          "event": "与 Acme 的演示",
+          "metric": "进行中的交易",
+          "value": "$48,200",
+          "chart": "销售漏斗"
+        },
+        "marketing": {
+          "record": "春季发布",
+          "status": "审核中",
+          "event": "发送新闻通讯",
+          "metric": "新注册用户",
+          "value": "1,284",
+          "chart": "营销活动"
+        },
+        "ops": {
+          "record": "台灯，黑色",
+          "status": "库存不足",
+          "event": "货品到达",
+          "metric": "现有库存",
+          "value": "3,410",
+          "chart": "库存"
+        },
+        "eng": {
+          "record": "Safari 上登录失败",
+          "status": "进行中",
+          "event": "2.4 版本发布",
+          "metric": "未解决缺陷",
+          "value": "17",
+          "chart": "缺陷"
+        },
+        "exec": {
+          "record": "开设柏林办公室",
+          "status": "按计划进行",
+          "event": "董事会会议",
+          "metric": "收入",
+          "value": "120万美元",
+          "chart": "目标"
+        },
+        "support": {
+          "record": "无法重置密码",
+          "status": "等待我们处理",
+          "event": "与 Priya 通话",
+          "metric": "未处理工单",
+          "value": "23",
+          "chart": "工单"
+        },
+        "finance": {
+          "record": "飞往里斯本的机票",
+          "status": "已批准",
+          "event": "发放工资",
+          "metric": "本月支出",
+          "value": "$9,640",
+          "chart": "支出"
+        },
+        "people": {
+          "status": "面试",
+          "event": "Tom 的第一天",
+          "metric": "空缺职位",
+          "value": "6",
+          "chart": "招聘"
+        },
+        "other": {
+          "record": "厨房改造",
+          "status": "按计划进行",
+          "event": "现场走访",
+          "metric": "剩余任务",
+          "value": "12",
+          "chart": "项目"
+        }
+      }
     }
   },
   "activity": {
@@ -7509,7 +7854,7 @@
       "projInfo": "复制项目信息"
     },
     "sort": "排序",
-    "addSort": "添加排序选项",
+    "addSort": "添加排序",
     "filter": "筛选",
     "filters": "筛选器",
     "addFilter": "添加过滤器",
@@ -8286,9 +8631,57 @@
       "hideThinking": "隐藏思维方式",
       "approveAllTools": "全部批准",
       "denyAllTools": "拒绝所有",
-      "pendingApprovalCount": "{count} 需要批准的行动 | {count} 需要批准的行动"
+      "pendingApprovalCount": "{count} 需要批准的行动 | {count} 需要批准的行动",
+      "allowTool": "允许",
+      "approval": {
+        "approveAll": "全部批准（{count}）",
+        "goesLive": "开始生效",
+        "agentLive": "从现在起适用于每次聊天和每次运行",
+        "agentNew": "创建后会自行运行",
+        "gone": "已永久删除。无法从回收站恢复。",
+        "access": "访问权限",
+        "codingMode": "在自己的机器上操作 GitHub 仓库并提交拉取请求",
+        "counts": {
+          "records": "记录 | 记录",
+          "views": "视图 | 视图",
+          "fields": "字段 | 字段",
+          "widgets": "小组件 | 小组件",
+          "pages": "页面 | 页面"
+        },
+        "accessKey": {
+          "write_records": "更改记录",
+          "documents": "读取文档",
+          "web": "搜索网页"
+        },
+        "delivery": {
+          "email": "把找到的内容通过电子邮件发给你",
+          "slack": "把找到的内容发布到 Slack {channel}"
+        },
+        "action": {
+          "deleteTable": "删除表格",
+          "deleteField": "删除字段",
+          "deleteView": "删除视图",
+          "deleteRecords": "删除记录 | 删除 {count} 条记录",
+          "deleteDashboard": "删除仪表板",
+          "deleteWidget": "删除小组件",
+          "deleteDocument": "删除文档",
+          "deleteInterface": "删除界面",
+          "deleteInterfacePage": "删除页面",
+          "publishWorkflow": "发布",
+          "editAgent": "应用更改",
+          "buildAgent": "创建代理"
+        },
+        "heading": {
+          "deleteField": "删除字段",
+          "deleteDashboard": "删除仪表板",
+          "deleteDocument": "删除文档",
+          "deleteInterface": "删除界面",
+          "deleteInterfacePage": "删除界面页面",
+          "buildAgent": "创建 {title}"
+        }
+      }
     },
-    "autoNumberFieldInfo": "自动为每个记录生成一个独特的递增编号。值是只读的，不能编辑。",
+    "autoNumberFieldInfo": "按顺序为新记录编号。只读。",
     "selectAttachmentFieldDescription": "您想要上传这些文件到哪个字段？",
     "noMatchingComments": "没有符合当前过滤条件的评论",
     "documentUpdated": "此文档已更新。重新加载以查看最新更改。",
@@ -8429,7 +8822,7 @@
     "noRecordsLinked": "没有链接记录",
     "noLinkedRecords": "暂无引用数据",
     "recordsLinked": "链接的记录",
-    "acceptOnlyValid": "仅接受有效的 {type}",
+    "acceptOnlyValid": "仅限有效的 {type}",
     "apiTokenCreate": "创建个人 API tokens，以便在自动化或外部应用程序中使用。",
     "selectFieldToSort": "选择要排序的字段",
     "selectFieldToGroup": "选择要分组的字段",
@@ -8518,7 +8911,7 @@
       "convertLinkV1Description": "您的数据将不会受到影响。该字段将在升级后继续显示链接记录。",
       "convertLinkV2Warning": "这一更改无法撤销。 {learnMore}",
       "convertLinkV2Success": "链接字段升级成功",
-      "upgradeLinkFieldAvailable": "此链接字段的更新版本可用。",
+      "upgradeLinkFieldAvailable": "有更新的版本可用。",
       "noTemplates": "尚无模板",
       "noTemplatesDesc": "创建模板快速添加预填数值的记录",
       "uploadingFiles": "上传 {count} 文件...| 上传 {count} 文件...",
@@ -8831,10 +9224,9 @@
       "interfacePageNotShareableShort": "只有表格页面和仪表板页面可以公开共享",
       "interfaceHeroTitle": "可视化您的数据并据此采取行动",
       "interfaceHeroSubtitle": "构建易于使用的界面，让复杂的工作流也变得简单。为团队中的每个人。",
-      "interfaceNameSubtitle": "应用是用来共享的，请选择一个便于团队引用的名称。",
+      "interfaceNameSubtitle": "你的团队会在应用侧边栏和共享链接中看到它。之后可以修改。",
       "interfaceLayoutSubtitle": "布局是一种轻松上手的方式，可为您的设计和工作流提供指引。布局只在工作流开始时选择一次。",
       "interfaceConnectTableSubtitle": "选择此应用将读取和写入的表。",
-      "interfaceIdentityPreviewHint": "随着您的输入和选择实时更新",
       "interfaceConnectMoreTablesLater": "之后你可以为该应用连接更多表。",
       "interfaceCreateDiscard": "关闭将丢弃你正在设置的应用。",
       "interfaceChangeSourceWarning": "此页面上的筛选器、排序、字段选择以及其他与字段绑定的设置引用的是当前表，将会被清除。",
@@ -9806,7 +10198,18 @@
     "skillPreviewUnavailable": "无法加载该技能的 SKILL.md 。",
     "skillWebsiteInstallSoon": "该技能发布在自己的网站上。从网站安装的功能即将推出； GitHub 上的技能现在就可以安装。",
     "invalidColumnSourceRemoved": "该字段所依赖的字段已被删除或更改。请编辑该字段以修复，或将其删除。",
-    "workspaceSkillsEmpty": "该工作区尚未安装任何技能。"
+    "workspaceSkillsEmpty": "该工作区尚未安装任何技能。",
+    "acceptOnlyValidEmail": "仅限有效的电子邮件地址",
+    "acceptOnlyValidURL": "仅限有效的 URL",
+    "acceptOnlyValidPhoneNumber": "仅限有效的电话号码",
+    "agentFiles": {
+      "typeNotAllowed": "{names}：请附加 PDF、Word、Excel、CSV、文本或图片文件。",
+      "tooLarge": "{names}：每个文件最大 {size} MB。",
+      "tooMany": "一个代理最多可拥有 {max} 个文件。"
+    },
+    "appGithubInstallUnavailable": "此服务器未设置 {provider} 同步。它需要安装 {provider} App ，而这里没有配置任何安装。",
+    "agentCodeSubtitle": "此代理在何处工作，以及它如何把成果交还给你。",
+    "agentMachinesSubtitle": "每次运行都在一台机器的全新副本上开始，因此多次运行互不干扰。新的运行使用默认机器。"
   },
   "trash": {
     "restore": "恢复",

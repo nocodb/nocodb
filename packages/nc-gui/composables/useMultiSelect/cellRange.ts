@@ -16,6 +16,13 @@ export class CellRange {
     this._oldEnd = end ?? this._start
   }
 
+  clone() {
+    const range = new CellRange()
+    range._start = this._start && { ...this._start }
+    range._end = this._end && { ...this._end }
+    return range
+  }
+
   isEmpty() {
     return this._start == null || this._end == null
   }

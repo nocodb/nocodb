@@ -93,9 +93,9 @@ const _duplicate = async () => {
   }
 }
 
-onKeyStroke('Enter', () => {
+onKeyStroke('Enter', (e) => {
   // should only trigger this when our modal is open
-  if (dialogShow.value) {
+  if (dialogShow.value && !isLoading.value && isDialogConfirmKey(e)) {
     _duplicate()
   }
 })
@@ -112,17 +112,14 @@ defineExpose({
     :mask-closable="!isLoading"
     :keyboard="!isLoading"
     centered
-    :mask-style="{
-      'background-color': 'rgba(0, 0, 0, 0.08)',
-    }"
     wrap-class-name="nc-modal-column-duplicate"
     :footer="null"
     class="!w-[30rem]"
     @keydown.esc="dialogShow = false"
   >
     <div>
-      <div class="text-base text-nc-content-gray-emphasis leading-6 font-bold self-center">
-        {{ $t('general.duplicate') }} {{ $t('objects.column') }} "{{ column.title }}"
+      <div class="text-subHeading2 text-nc-content-gray-emphasis self-center">
+        {{ $t('general.duplicate') }} {{ toMidSentence($t('objects.column')) }} "{{ column.title }}"
       </div>
 
       <div class="mt-5 flex gap-3 flex-col">

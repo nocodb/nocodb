@@ -214,9 +214,9 @@ export const AttachmentCellRenderer: CellRenderer = {
       })
 
       ctx.fillStyle = getColor(themeV4Colors.gray['700'])
-      ctx.font = '500 11px Inter'
+      ctx.font = '400 11px Inter'
       ctx.textBaseline = 'middle'
-      ctx.fillText('Add File(s)', buttonX + 28, buttonY + (buttonHeight + 2) / 2)
+      ctx.fillText('Add file(s)', buttonX + 28, buttonY + (buttonHeight + 2) / 2)
       return
     }
 

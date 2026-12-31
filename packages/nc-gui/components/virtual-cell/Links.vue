@@ -238,7 +238,7 @@ onUnmounted(() => {
             :is="isUnderLookup ? 'span' : 'a'"
             v-e="['c:cell:links:modal:open']"
             :title="textVal"
-            class="text-center nc-datatype-link underline-transparent nc-canvas-links-text font-weight-500"
+            class="text-center nc-datatype-link decoration-transparent nc-canvas-links-text font-normal"
             :class="{ '!text-nc-content-brand-hover': !textVal }"
             :tabindex="readOnly ? -1 : 0"
             @click.stop.prevent="onTextClick"
@@ -261,7 +261,7 @@ onUnmounted(() => {
         >
           <GeneralIcon
             :icon="isSimpleLinkRecordList ? 'chevronDown' : 'plus'"
-            class="select-none !text-md text-nc-content-gray-subtle nc-action-icon nc-plus !xs:visible invisible group-hover:visible group-focus:visible"
+            class="select-none text-nc-content-gray-subtle nc-action-icon nc-plus xs:!visible invisible group-hover:visible group-focus:visible"
             :class="{ '!text-nc-content-gray-muted': isSimpleLinkRecordList }"
             @click.stop="hasEditPermission ? openListDlg() : openChildList()"
           />

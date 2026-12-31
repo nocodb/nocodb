@@ -1,9 +1,8 @@
 <script lang="ts" setup>
-import type { UploadChangeParam, UploadFile } from 'ant-design-vue'
-import { Upload } from 'ant-design-vue'
 import { Picker } from 'emoji-mart-vue-fast/src'
 import 'emoji-mart-vue-fast/css/emoji-mart.css'
 import { IconType } from 'nocodb-sdk'
+import type { UploadChangeParam, UploadFile } from '~/utils/uploadUtils'
 
 interface Props {
   icon: string | Record<string, any>
@@ -194,7 +193,7 @@ const beforeUpload = (file: UploadFile) => {
   if (exceedLimit) {
     message.error(`File ${file.name} is too big. The accepted file size is less than 2MB.`)
   }
-  return !exceedLimit || Upload.LIST_IGNORE
+  return !exceedLimit || UPLOAD_IGNORE
 }
 
 const onVisibilityChange = (value: boolean) => {
@@ -289,7 +288,7 @@ watch(isOpen, (newValue) => {
           ref="triggerRef"
           type="button"
           tabindex="-1"
-          class="sr-only outline-none ring-0 shadow-none focus:(outline-none shadow-none)"
+          class="sr-only outline-none ring-0 shadow-none focus:outline-none focus:shadow-none"
         ></button>
 
         <slot name="default" :is-open="isOpen" :icon="vIcon" :icon-type="vIconType"> </slot>
@@ -307,7 +306,7 @@ watch(isOpen, (newValue) => {
                 </NcButton>
               </div>
             </template>
-            <a-tab-pane v-for="tabItem of tabs" :key="tabItem.value" class="w-full" :disabled="isLoading">
+            <NcTabPane v-for="tabItem of tabs" :key="tabItem.value" class="w-full" :disabled="isLoading">
               <template #tab>
                 <div class="tab-title">
                   <GeneralIcon :icon="tabItem.icon" class="flex-none" />
@@ -316,17 +315,17 @@ watch(isOpen, (newValue) => {
               </template>
 
               <div v-if="tabItem.value === IconType.ICON" class="h-full overflow-y-auto nc-scrollbar-visible flex flex-col">
-                <div class="!sticky top-0 flex gap-2 bg-nc-bg-default px-2 py-2">
-                  <a-input
-                    ref="inputRef"
-                    v-model:value="searchQuery"
-                    :placeholder="$t('placeholder.searchIcons')"
-                    class="nc-dropdown-search-unified-input z-10"
-                  >
-                  </a-input>
-                </div>
+                <NcPopupSearch
+                  ref="inputRef"
+                  v-model:value="searchQuery"
+                  :placeholder="$t('placeholder.searchIcons')"
+                  class="sticky top-0 z-10 !pt-1 bg-nc-bg-default"
+                />
 
-                <div v-if="icons.length" class="grid px-3 auto-rows-max pb-2 gap-3 grid-cols-10">
+                <div
+                  v-if="icons.length"
+                  class="grid px-3 auto-rows-max pt-1 pb-2 gap-y-3 grid-cols-[repeat(10,24px)] justify-between"
+                >
                   <component
                     :is="i"
                     v-for="({ icon: i, name }, idx) in icons"
@@ -338,7 +337,7 @@ watch(isOpen, (newValue) => {
                   />
                 </div>
                 <div v-else class="flex-1 grid place-items-center">
-                  <a-empty :image="Empty.PRESENTED_IMAGE_SIMPLE" :description="$t('labels.noData')" class="!my-0" />
+                  <NcEmpty :description="$t('labels.noData')" class="!my-0" />
                 </div>
               </div>
 
@@ -370,7 +369,8 @@ watch(isOpen, (newValue) => {
                   </div>
                 </div>
                 <div class="flex-1">
-                  <a-upload-dragger
+                  <NcUpload
+                    dragger
                     v-model:file-list="fileList"
                     name="file"
                     accept="image/*"
@@ -395,7 +395,7 @@ watch(isOpen, (newValue) => {
                       <span class="text-nc-content-brand hover:underline">{{ $t('labels.csvImport.browseFile') }}</span>
                       <div class="mt-1">{{ $t('labels.supportedImageFormats') }}</div>
                     </div>
-                  </a-upload-dragger>
+                  </NcUpload>
                 </div>
               </div>
 
@@ -415,7 +415,7 @@ watch(isOpen, (newValue) => {
                   @click.stop="() => {}"
                 ></Picker>
               </div>
-            </a-tab-pane>
+            </NcTabPane>
           </NcTabs>
         </div>
       </template>
@@ -443,10 +443,6 @@ watch(isOpen, (newValue) => {
 
     .ant-tabs-tab {
       @apply px-0 pt-1 pb-2;
-
-      &.ant-tabs-tab-active {
-        @apply font-medium;
-      }
 
       & + .ant-tabs-tab {
         @apply ml-4;
@@ -484,13 +480,13 @@ watch(isOpen, (newValue) => {
 }
 </style>
 
-<style>
+<style lang="scss">
 .nc-icon-selector-image-uploader {
   &.ant-upload.ant-upload-drag {
-    @apply !rounded-lg !bg-nc-bg-default !hover:bg-nc-bg-gray-light !transition-colors duration-300;
+    @apply !rounded-lg !bg-nc-bg-default hover:!bg-nc-bg-gray-light !transition-colors !duration-300;
   }
   .ant-upload-btn {
-    @apply !flex flex-col items-center justify-center !min-h-[176px];
+    @apply !flex !flex-col !items-center !justify-center !min-h-[176px];
   }
 }
 
@@ -509,14 +505,14 @@ watch(isOpen, (newValue) => {
   .emoji-mart-anchor {
     @apply h-8 py-1.5;
     svg {
-      @apply h-3.5 !important;
+      @apply !h-3.5;
     }
   }
 
   .emoji-mart-search {
     @apply px-2 mt-2;
     input {
-      @apply text-sm pl-[11px] rounded-lg !py-5px transition-all duration-300 !outline-none ring-0;
+      @apply text-sm pl-[11px] rounded-lg !py-[5px] transition-all duration-300 !outline-none ring-0;
 
       &:focus {
         @apply !outline-none ring-0 shadow-selected border-primary;
@@ -525,10 +521,7 @@ watch(isOpen, (newValue) => {
   }
 
   .emoji-mart-scroll {
-    /* Replaces the library's `overflow: overlay`, which keeps the bar hidden until the user
-       scrolls. Spelled out rather than `@apply nc-scrollbar-visible` because the utility's
-       ::-webkit-scrollbar rules cannot be inlined into a declaration list — keep in sync with
-       ncScrollbarPreset. */
+    /* The library's `overflow: overlay` hides the bar until the user scrolls. */
     @apply mt-1 px-1 overflow-x-hidden overflow-y-auto;
 
     scrollbar-gutter: stable;

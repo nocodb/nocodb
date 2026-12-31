@@ -24,7 +24,7 @@ enum MailEvent {
   BASE_INVITE = 'BASE_INVITE',
   APP_INVITE = 'APP_INVITE',
   WELCOME = 'WELCOME',
-  MOBILE_SIGN_IN = 'MOBILE_SIGN_IN',
+  NEW_SIGN_IN = 'NEW_SIGN_IN',
   FORM_SUBMISSION = 'FORM_SUBMISSION',
   ABUSE_REPORT = 'ABUSE_REPORT',
   RESET_PASSWORD = 'RESET_PASSWORD', //OSS
@@ -141,6 +141,14 @@ interface WelcomePayload {
   user: UserType;
 }
 
+interface NewSignInPayload {
+  req: NcRequest;
+  user: UserType;
+  /** e.g. "Chrome on macOS", "NocoDB app on iOS". */
+  device: string;
+  ip?: string;
+}
+
 interface OrganizationInvitePayload {
   user: UserType;
   req: NcRequest;
@@ -239,8 +247,8 @@ type MailParams =
       payload: WelcomePayload;
     }
   | {
-      mailEvent: MailEvent.MOBILE_SIGN_IN;
-      payload: WelcomePayload;
+      mailEvent: MailEvent.NEW_SIGN_IN;
+      payload: NewSignInPayload;
     }
   | {
       mailEvent: MailEvent.RESET_PASSWORD;

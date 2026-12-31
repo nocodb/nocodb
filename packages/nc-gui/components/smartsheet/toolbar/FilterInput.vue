@@ -179,7 +179,7 @@ const componentProps = computed(() => {
     case 'isFloat':
     case 'isLinks':
     case 'isInt': {
-      return { class: 'h-32px', showReadonlyField: props.filter?.readOnly || props?.disabled }
+      return { class: 'h-[32px]', showReadonlyField: props.filter?.readOnly || props?.disabled }
     }
     case 'isDuration': {
       return { showValidationError: false, showReadonlyField: props.filter?.readOnly || props?.disabled }
@@ -234,7 +234,7 @@ const isSingleOrMultiSelect = computed(() => {
 </script>
 
 <template>
-  <a-select
+  <NcSelectBase
     v-if="column && isBoolean(column, abstractType)"
     v-model:value="filterInput"
     :disabled="filter.readOnly || props.disabled"

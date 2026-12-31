@@ -56,6 +56,7 @@ import { AuthTokenHashBackfillMigration } from '~/modules/jobs/migration-jobs/nc
 import { AppMembersPassMigration } from '~/modules/jobs/migration-jobs/nc_job_023_app_members_pass';
 import { SelfLinkReverseRegularFieldMigration } from '~/modules/jobs/migration-jobs/nc_job_024_self_link_reverse_regular_field';
 import { BearerTokenPlaintextCleanupMigration } from '~/modules/jobs/migration-jobs/nc_job_025_bearer_token_plaintext_cleanup';
+import { DateFilterSubOpMigration } from '~/modules/jobs/migration-jobs/nc_job_026_date_filter_sub_op';
 
 // Jobs Module Related
 import { JobsLogService } from '~/modules/jobs/jobs/jobs-log.service';
@@ -137,6 +138,7 @@ export const JobsModuleMetadata = {
     AppMembersPassMigration,
     SelfLinkReverseRegularFieldMigration,
     BearerTokenPlaintextCleanupMigration,
+    DateFilterSubOpMigration,
   ],
   exports: [
     'JobsService',

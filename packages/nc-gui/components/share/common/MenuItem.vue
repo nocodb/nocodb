@@ -65,7 +65,7 @@ defineEmits<{
       <GeneralIcon v-else :icon="icon" class="flex-none !w-4 !h-4" />
     </template>
     <div class="flex flex-col flex-1 min-w-0">
-      <span class="truncate font-weight-600">{{ label }}</span>
+      <span class="truncate font-medium">{{ label }}</span>
       <span v-if="hint" class="text-bodySm text-nc-content-gray-subtle leading-snug mt-0.5 truncate">
         {{ hint }}
       </span>

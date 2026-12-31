@@ -67,15 +67,15 @@ onBeforeMount(() => setAvailableChannelWithIdxList(availableChannelList))
 </script>
 
 <template>
-  <a-select
+  <NcSelectBase
     v-model:value="localChannelValues"
     mode="multiple"
     :placeholder="placeholder"
     max-tag-count="responsive"
     dropdown-class-name="nc-dropdown-webhook-channel"
   >
-    <a-select-option v-for="channel of availableChannelWithIdxList" :key="channel.idx" :value="channel.idx">
+    <NcSelectOption v-for="channel of availableChannelWithIdxList" :key="channel.idx" :value="channel.idx">
       {{ channel.channel }}
-    </a-select-option>
-  </a-select>
+    </NcSelectOption>
+  </NcSelectBase>
 </template>

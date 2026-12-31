@@ -81,7 +81,19 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/User"
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/User"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "onboarding": {
+                        "$ref": "#/components/schemas/UserOnboardingReq"
+                      }
+                    }
+                  }
+                ]
               }
             }
           }
@@ -29787,6 +29799,44 @@
           "id": "hcruzlenrwb2x"
         }
       },
+      "UserOnboardingReq": {
+        "description": "How a user left the first-run onboarding, and what they answered",
+        "title": "User Onboarding Request Model",
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000,
+            "description": "Which onboarding flow asked; the keys in `answers` depend on it."
+          },
+          "skipped": {
+            "type": "boolean"
+          },
+          "time_taken": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2147483647,
+            "description": "Seconds from opening the flow to leaving it."
+          },
+          "answers": {
+            "type": "object",
+            "maxProperties": 20,
+            "propertyNames": {
+              "maxLength": 50
+            },
+            "additionalProperties": {
+              "type": "string",
+              "maxLength": 500
+            }
+          }
+        },
+        "required": [
+          "version",
+          "skipped"
+        ],
+        "additionalProperties": false
+      },
       "UserInfo": {
         "description": "Model for User Info",
         "examples": [
@@ -31557,6 +31607,10 @@
           },
           "order": {
             "description": "The order of the workflow in the list",
+            "type": "number"
+          },
+          "draft_revision": {
+            "description": "Revision of the draft; send it back on a draft save to be refused (409) if it changed since",
             "type": "number"
           },
           "fk_automation_section_id": {

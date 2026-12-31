@@ -130,9 +130,15 @@ export class BaseModelDelete {
           logical_op: 'and',
         }),
         ...(args.viewId
-          ? await Filter.rootFilterList(this.baseModel.context, {
-              viewId: args.viewId,
-            })
+          ? [
+              new Filter({
+                children:
+                  (await Filter.rootFilterList(this.baseModel.context, {
+                    viewId: args.viewId,
+                  })) || [],
+                is_group: true,
+              }),
+            ]
           : []),
       ],
       qb,

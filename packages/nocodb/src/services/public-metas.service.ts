@@ -125,7 +125,7 @@ export class PublicMetasService {
 
     if (!view) NcError.get(context).viewNotFound(param.sharedViewUuid);
 
-    if (!(await View.verifyPassword(view, param.password))) {
+    if (!(await View.verifySharePassword(view, param.password))) {
       NcError.get(context).invalidSharedViewPassword();
     }
 

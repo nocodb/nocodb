@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import { IntegrationCategoryType, PlanFeatureTypes } from 'nocodb-sdk'
-import NcModal from '~/components/nc/Modal.vue'
+import NcModal from 'nc-ui/Modal.vue'
 
 import { type IntegrationItemType, SyncDataType } from '#imports'
 
@@ -155,7 +155,7 @@ const getIntegrationsByCategory = (category: IntegrationCategoryType, query: str
     return (
       isOssOnlyAllowed &&
       filterIntegration(i) &&
-      i.type === category &&
+      listedCategoryOf(i, isEEFeatureBlocked.value) === category &&
       integrationLabel(i.title).toLowerCase().includes(query.trim().toLowerCase())
     )
   })
@@ -348,14 +348,14 @@ watch(activeViewTab, (value) => {
     wrap-class-name="nc-modal-available-integrations-list"
     @keydown.esc="isAddNewIntegrationModalOpen = false"
   >
-    <a-layout>
-      <a-layout-content class="nc-integration-layout-content">
+    <section class="ant-layout">
+      <main class="ant-layout-content nc-integration-layout-content">
         <div v-if="isModal" class="p-4 w-full flex items-center justify-between gap-3 border-b-1 border-nc-border-gray-medium">
           <NcButton type="text" size="small" @click="isAddNewIntegrationModalOpen = false">
-            <GeneralIcon icon="arrowLeft" />
+            <GeneralIcon icon="arrowLeft" class="rtl:rotate-180" />
           </NcButton>
           <GeneralIcon icon="gitCommit" class="flex-none h-5 w-5" />
-          <div class="flex-1 text-base font-weight-700">{{ $t('labels.newConnection') }}</div>
+          <div class="flex-1 text-base font-bold">{{ $t('labels.newConnection') }}</div>
           <div class="flex items-center gap-3">
             <NcButton size="small" type="text" @click="isAddNewIntegrationModalOpen = false">
               <GeneralIcon icon="close" class="text-nc-content-gray-subtle2" />
@@ -389,7 +389,7 @@ watch(activeViewTab, (value) => {
                 </div>
               </div>
 
-              <a-input
+              <NcInput
                 ref="searchInputRef"
                 v-model:value="searchQuery"
                 type="text"
@@ -407,7 +407,7 @@ watch(activeViewTab, (value) => {
                 <template #prefix>
                   <GeneralIcon icon="search" class="mr-2 h-4 w-4 text-nc-content-gray-muted" />
                 </template>
-              </a-input>
+              </NcInput>
             </div>
           </div>
 
@@ -433,6 +433,8 @@ watch(activeViewTab, (value) => {
                   <WorkspaceIntegrationsVaultBanner
                     v-if="isEeUI && showActiveConnections && !isModal && isUIAllowed('vaultList') && showEnterpriseVaults"
                   />
+
+                  <WorkspaceIntegrationsConnectorsHint v-if="isEeUI && showActiveConnections && !isModal" />
 
                   <!-- Active connections section (shown as first section when not modal) -->
                   <WorkspaceIntegrationsActiveConnectionsSection
@@ -479,7 +481,7 @@ watch(activeViewTab, (value) => {
                             <GeneralIntegrationIcon :type="item.integration.sub_type" size="md" />
                           </span>
 
-                          <span class="flex-1 min-w-0 text-left text-bodyDefaultSm font-semibold text-nc-content-gray truncate">
+                          <span class="flex-1 min-w-0 text-start text-bodyDefaultSm font-semibold text-nc-content-gray truncate">
                             {{ integrationLabel(item.integration.title) }}
                           </span>
 
@@ -488,7 +490,7 @@ watch(activeViewTab, (value) => {
                             v-if="item.categoryKey === IntegrationCategoryType.AI && blockAiIntegrations"
                             class="nc-browse-plan-badge flex-none"
                           >
-                            <LazyPaymentUpgradeBadge
+                            <PaymentUpgradeBadge
                               :feature="PlanFeatureTypes.FEATURE_AI_INTEGRATIONS"
                               :feature-enabled-callback="() => !blockAiIntegrations"
                               icon-only
@@ -525,7 +527,7 @@ watch(activeViewTab, (value) => {
                         <span class="nc-browse-logo nc-browse-logo-request">
                           <GeneralIcon icon="ncPlus" class="w-4.5 h-4.5" />
                         </span>
-                        <span class="flex-1 min-w-0 text-left text-bodyDefaultSm font-semibold text-nc-content-gray truncate">
+                        <span class="flex-1 min-w-0 text-start text-bodyDefaultSm font-semibold text-nc-content-gray truncate">
                           {{ $t('labels.requestIntegration') }}
                         </span>
                       </button>
@@ -533,7 +535,7 @@ watch(activeViewTab, (value) => {
                   </div>
 
                   <div v-if="isEmptyList" class="h-full text-center flex items-center justify-center gap-3">
-                    <a-empty :image="Empty.PRESENTED_IMAGE_SIMPLE" :description="$t('labels.noData')" class="!my-0" />
+                    <NcEmpty :description="$t('labels.noData')" class="!my-0" />
                   </div>
                 </template>
               </div>
@@ -542,14 +544,14 @@ watch(activeViewTab, (value) => {
           </div>
         </div>
         <WorkspaceIntegrationsRequestDialog />
-      </a-layout-content>
-    </a-layout>
+      </main>
+    </section>
   </component>
 </template>
 
 <style lang="scss" scoped>
 .nc-integration-layout-sidebar {
-  @apply !bg-nc-bg-default border-r-1 border-nc-border-gray-medium !min-w-[260px] !max-w-[260px];
+  @apply !bg-nc-bg-default !border-r-1 !border-nc-border-gray-medium !min-w-[260px] !max-w-[260px];
 
   flex: 1 1 260px !important;
 
@@ -572,11 +574,11 @@ watch(activeViewTab, (value) => {
       @apply flex-1 flex flex-col gap-1;
 
       .nc-integration-category-item-title {
-        @apply text-sm text-nc-content-gray font-weight-500;
+        @apply text-sm text-nc-content-gray font-normal;
       }
 
       .nc-integration-category-item-subtitle {
-        @apply text-xs text-nc-content-gray-muted font-weight-500;
+        @apply text-xs text-nc-content-gray-muted font-normal;
       }
     }
   }
@@ -607,7 +609,7 @@ watch(activeViewTab, (value) => {
 .source-card-link {
   @apply !text-nc-content-gray-extreme !no-underline;
   .nc-new-integration-type-title {
-    @apply text-sm font-weight-600 text-nc-content-gray-subtle2;
+    @apply text-sm font-medium text-nc-content-gray-subtle2;
   }
 }
 
@@ -687,7 +689,7 @@ watch(activeViewTab, (value) => {
 
           .integration-upvote-btn {
             &.selected {
-              @apply shadow-selected !text-nc-content-brand !border-nc-border-brand !cursor-not-allowed pointer-events-none;
+              @apply !shadow-selected !text-nc-content-brand !border-nc-border-brand !cursor-not-allowed !pointer-events-none;
             }
           }
         }
@@ -695,7 +697,7 @@ watch(activeViewTab, (value) => {
     }
 
     .category-type-title {
-      @apply text-sm text-nc-content-gray-subtle font-weight-700;
+      @apply text-sm text-nc-content-gray-subtle font-bold;
     }
   }
 }
@@ -752,7 +754,7 @@ watch(activeViewTab, (value) => {
 }
 
 .nc-browse-card {
-  @apply flex items-center gap-3 px-3 py-2.5 rounded-xl cursor-pointer text-left
+  @apply flex items-center gap-3 px-3 py-2.5 rounded-xl cursor-pointer text-start
     border-1 border-nc-border-gray-medium bg-nc-bg-default transition-all duration-150;
 
   &:hover {

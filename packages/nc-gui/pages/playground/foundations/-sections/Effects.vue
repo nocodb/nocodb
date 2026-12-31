@@ -6,10 +6,10 @@ const props = defineProps<{
   kind: 'shadows' | 'radii' | 'spacing' | 'surfaces'
 }>()
 
-// literal class names so UnoCSS generates them (boxShadow in uno.config.ts)
+// literal class names so Tailwind generates them (--shadow-* in tailwind.css)
 const SHADOWS = [
-  'shadow-default',
-  'shadow-hover',
+  'shadow-none',
+  'shadow-none',
   'shadow-nc-sm',
   'shadow-selected',
   'shadow-selected-ai',
@@ -136,7 +136,7 @@ function setEl(key: string, el: unknown) {
         v-for="(s, i) in SURFACES"
         :key="s.cssVar"
         class="w-40 h-28 rounded-xl border-1 border-nc-border-gray-medium p-3 flex flex-col justify-between"
-        :class="{ 'shadow-default': i >= 5 }"
+        :class="{ 'shadow-none': i >= 5 }"
         :style="{ background: s.cssVar === TOOLTIP_VAR ? TOOLTIP_BG : `var(${s.cssVar}, transparent)` }"
       >
         <span

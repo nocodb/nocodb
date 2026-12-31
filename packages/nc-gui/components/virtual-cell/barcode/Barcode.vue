@@ -80,7 +80,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <a-modal
+  <NcDialog
     v-model:visible="modalVisible"
     :class="{ active: modalVisible }"
     wrap-class-name="nc-barcode-large barcode-modal"
@@ -92,7 +92,7 @@ onMounted(() => {
   >
     <template #title>
       <div class="flex gap-2 items-center w-full">
-        <h1 class="font-weight-700 m-0">{{ column?.title }}</h1>
+        <h1 class="text-subHeading2 m-0 text-nc-content-gray-emphasis">{{ column?.title }}</h1>
         <div class="h-5 px-1 bg-nc-bg-gray-medium text-nc-content-gray-subtle2 rounded-md justify-center items-center flex">
           <SmartsheetHeaderIcon
             v-if="meta?.columnsById?.[valueFieldId]"
@@ -104,7 +104,7 @@ onMounted(() => {
         </div>
         <div class="flex-1"></div>
         <NcButton class="nc-barcode-close !px-1" type="text" size="xs" @click="modalVisible = false">
-          <GeneralIcon class="text-md text-nc-content-gray-subtle h-4 w-4" icon="close" />
+          <GeneralIcon class="text-nc-content-gray-subtle h-4 w-4" icon="close" />
         </NcButton>
       </div>
     </template>
@@ -115,7 +115,7 @@ onMounted(() => {
       show-download
       is-modal
     />
-  </a-modal>
+  </NcDialog>
   <div
     v-if="!tooManyCharsForBarcode"
     class="flex w-full items-center barcode-wrapper"
@@ -136,7 +136,7 @@ onMounted(() => {
       @on-click-barcode="showBarcodeModal"
     >
       <template #barcodeRenderError>
-        <div class="text-left text-wrap mt-2 text-[#e65100] text-xs" data-testid="barcode-invalid-input-message">
+        <div class="text-left text-wrap mt-2 text-nc-content-orange-dark text-xs" data-testid="barcode-invalid-input-message">
           {{ $t('msg.warning.barcode.renderError') }}
         </div>
       </template>
@@ -150,7 +150,7 @@ onMounted(() => {
       @on-click-barcode="showBarcodeModal"
     >
       <template #barcodeRenderError>
-        <div class="text-left text-wrap mt-2 text-[#e65100] text-xs" data-testid="barcode-invalid-input-message">
+        <div class="text-left text-wrap mt-2 text-nc-content-orange-dark text-xs" data-testid="barcode-invalid-input-message">
           {{ $t('msg.warning.barcode.renderError') }}
         </div>
       </template>
@@ -173,10 +173,10 @@ onMounted(() => {
     </NcTooltip>
   </div>
 
-  <div v-if="tooManyCharsForBarcode" class="nc-cell-field text-left text-wrap text-[#e65100] text-xs">
+  <div v-if="tooManyCharsForBarcode" class="nc-cell-field text-left text-wrap text-nc-content-orange-dark text-xs">
     {{ $t('labels.barcodeValueTooLong') }}
   </div>
-  <div v-if="showClearNonEditableFieldWarning" class="nc-cell-field text-left text-wrap mt-2 text-[#e65100] text-xs">
+  <div v-if="showClearNonEditableFieldWarning" class="nc-cell-field text-left text-wrap mt-2 text-nc-content-orange-dark text-xs">
     {{ $t('msg.warning.nonEditableFields.barcodeFieldsCannotBeDirectlyChanged') }}
   </div>
 </template>
@@ -184,7 +184,7 @@ onMounted(() => {
 <style lang="scss" scoped>
 .barcode-wrapper {
   & > div {
-    @apply max-w-8.2rem;
+    @apply max-w-[8.2rem];
   }
 }
 </style>
@@ -193,11 +193,7 @@ onMounted(() => {
 .barcode-modal .ant-modal-content {
   padding: 0 !important;
   .ant-modal-header {
-    @apply border-b-1 border-b-nc-border-gray-medium;
-    position: relative;
-    padding: 8px 16px;
-    border-top-left-radius: 1em;
-    border-top-right-radius: 1em;
+    @apply relative mb-0 px-4 py-2 rounded-t-xl;
     .ant-modal-title {
       height: 30px;
       display: flex;
@@ -208,7 +204,7 @@ onMounted(() => {
 
 .nc-data-cell {
   &:has(.nc-virtual-cell-barcode) {
-    @apply !border-none outline-none;
+    @apply !border-none !outline-none;
     box-shadow: none !important;
 
     &:focus-within:not(.nc-readonly-div-data-cell):not(.nc-system-field) {

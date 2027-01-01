@@ -1,6 +1,7 @@
 import {
   serializeCurrencyValue,
   serializeDecimalValue,
+  serializeDurationValue,
   serializeExcelDateValue,
   serializeImportValue,
   serializeIntValue,
@@ -447,6 +448,52 @@ describe('serializeExcelDateValue', () => {
         '2025-01-01 18:00:00+00:00'
       );
     });
+  });
+});
+
+describe('serializeDurationValue', () => {
+  const durationCol = (duration?: number) =>
+    ({ uidt: UITypes.Duration, meta: { duration } } as any);
+
+  it.each<[string | number, number, number]>([
+    ['90.5', 2, 90.5],
+    ['90.25', 3, 90.25],
+    ['90.125', 4, 90.125],
+    [90.25, 3, 90.25],
+    // rounded to the digits the format shows
+    ['90.26', 2, 90.3],
+    ['59.96', 2, 60],
+  ])(
+    'keeps the fraction of %p seconds with format %s',
+    (value, durationType, expected) => {
+      expect(
+        serializeDurationValue(value as string, durationCol(durationType))
+      ).toBe(expected);
+    }
+  );
+
+  it.each([undefined, 0, 1, 5, 9])(
+    'drops the fraction when format %s has none',
+    (durationType) => {
+      expect(serializeDurationValue('90.9', durationCol(durationType))).toBe(
+        90
+      );
+    }
+  );
+
+  it.each([0, 1, 2, 3, 4, 5])(
+    'reads a whole number as seconds with format %s',
+    (durationType) => {
+      expect(serializeDurationValue('90', durationCol(durationType))).toBe(90);
+    }
+  );
+
+  it('still parses formatted text', () => {
+    expect(serializeDurationValue('0:01:30.5', durationCol(2))).toBe(90.5);
+  });
+
+  it('keeps the fraction when importing', () => {
+    expect(serializeImportValue('90.5', durationCol(2))).toBe(90.5);
   });
 });
 

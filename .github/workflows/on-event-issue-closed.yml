@@ -5,6 +5,9 @@ on:
     types: [closed]
 
 
+# only posts to a Discord webhook; the GITHUB_TOKEN is not used
+permissions: {}
+
 jobs:
   notify:
     name: 'Discord'

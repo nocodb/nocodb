@@ -9,6 +9,9 @@ on:
       - '.github/workflows/bats-test.yml'
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   prepare:
     runs-on: ubuntu-22.04

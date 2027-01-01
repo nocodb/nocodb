@@ -5,6 +5,9 @@ on:
   push:
     branches: [ develop ]
 
+# the dispatch authenticates with OSS_DISPATCH; the GITHUB_TOKEN is not used
+permissions: {}
+
 jobs:
   push:
     runs-on: ubicloud-standard-2

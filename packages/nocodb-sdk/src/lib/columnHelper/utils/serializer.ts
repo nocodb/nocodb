@@ -181,14 +181,19 @@ export const serializeDurationValue = (
   value: string | null,
   col: ColumnType
 ) => {
+  const durationType = parseProp(col.meta).duration ?? 0;
+
   // Check if the value is a pure number (interpreted as seconds)
   if (!ncIsNaN(value)) {
+    // h:mm:ss.s, h:mm:ss.ss and h:mm:ss.sss show 1, 2 and 3 decimals of a second
+    if (durationType >= 2 && durationType <= 4) {
+      const precision = 10 ** (durationType - 1);
+      return Math.round(Number(value) * precision) / precision;
+    }
     return parseInt(value, 10); // Directly return seconds
   }
 
-  const columnMeta = parseProp(col.meta);
-
-  const res = convertDurationToSeconds(value, columnMeta.duration ?? 0);
+  const res = convertDurationToSeconds(value, durationType);
 
   return res._isValid ? res._sec : null;
 };

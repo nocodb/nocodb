@@ -189,6 +189,25 @@ export const VERIFIED_MCP_CONNECTORS: McpVerifiedConnector[] = [
     ],
   },
   {
+    id: 'atomicmail',
+    title: 'Atomic Mail',
+    developer: 'Atomic Mail',
+    description:
+      'Let AI agents search an email inbox, read messages and reply in the same thread.',
+    category: 'communication',
+    url: 'https://mcp.atomicmail.ai/mcp',
+    transport: 'http',
+    auth: 'oauth_dcr',
+    websiteUrl: 'https://atomicmail.ai/',
+    privacyUrl: 'https://atomicmail.ai/privacy-policy-for-agents',
+    termsUrl: 'https://atomicmail.ai/terms-of-service-agents',
+    docsUrl: 'https://docs.atomicmail.ai/mcp-remote',
+    prompts: [
+      'Find the latest email from this contact and summarise it in the Notes field',
+      'Match shipping updates in my inbox to the order numbers in this table',
+    ],
+  },
+  {
     id: 'attio',
     title: 'Attio',
     developer: 'Attio',

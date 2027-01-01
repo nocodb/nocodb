@@ -5,6 +5,7 @@ import {
   serializeImportValue,
   serializeIntValue,
   serializeTimeValue,
+  serializeYearValue,
 } from './serializer';
 import { parseCurrencyValue } from './parser';
 import { SeparatorType } from './common';
@@ -470,6 +471,32 @@ describe('serializeTimeValue', () => {
     ['9:05 am', '09:05'],
   ])('keeps the real time %s', (value, expected) => {
     expect(serializeTimeValue(value, params)).toContain(` ${expected}:`);
+  });
+});
+
+describe('serializeYearValue', () => {
+  it.each(['n/a', 'unknown', '-', '01.05.1998'])(
+    'returns null, not the current year, for an unreadable value: %s',
+    (value) => {
+      expect(serializeYearValue(value)).toBeNull();
+    }
+  );
+
+  it.each(['', '  ', null, undefined])(
+    'returns null for an empty value: %p',
+    (value) => {
+      expect(serializeYearValue(value)).toBeNull();
+    }
+  );
+
+  it.each([
+    [2024, 2024],
+    ['2024', 2024],
+    [' 2024 ', 2024],
+    ['2,024', 2024],
+    ['2024-05-01', 2024],
+  ])('reads the year from %p', (value, expected) => {
+    expect(serializeYearValue(value)).toBe(expected);
   });
 });
 

@@ -408,7 +408,10 @@ export const serializeYearValue = (value: any) => {
 
   value = serializeIntValue(value);
 
-  const parsedDate = dayjs(value?.toString());
+  // dayjs(undefined) is today, so an unreadable value would become this year
+  if (value === null) return null;
+
+  const parsedDate = dayjs(value.toString());
 
   return parsedDate.isValid() ? +parsedDate.format('YYYY') : null;
 };

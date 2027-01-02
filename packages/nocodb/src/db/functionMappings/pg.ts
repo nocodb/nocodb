@@ -1,3 +1,4 @@
+import { roundScaledValueSql } from '~/db/functionMappings/roundScaleSql';
 import dayjs from 'dayjs';
 import { customAlphabet } from 'nanoid';
 import { ClientType, FormulaDataTypes, JSEPNode, UITypes } from 'nocodb-sdk';
@@ -948,7 +949,12 @@ END`,
 
     return {
       builder: knex.raw(
-        `(FLOOR((${valueBuilder}) * POWER(10, ${precisionBuilder})) / POWER(10, ${precisionBuilder})::numeric(30,${precisionBuilder}))`,
+        roundScaledValueSql(
+          'FLOOR',
+          `${valueBuilder}`,
+          `${precisionBuilder}`,
+          'pg',
+        ),
       ),
     };
   },
@@ -962,7 +968,12 @@ END`,
 
     return {
       builder: knex.raw(
-        `(CEIL((${valueBuilder}) * POWER(10, ${precisionBuilder})) / POWER(10, ${precisionBuilder})::numeric(30,${precisionBuilder}))`,
+        roundScaledValueSql(
+          'CEIL',
+          `${valueBuilder}`,
+          `${precisionBuilder}`,
+          'pg',
+        ),
       ),
     };
   },

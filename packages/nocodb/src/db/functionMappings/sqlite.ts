@@ -10,6 +10,7 @@ import commonFns, {
   safeDateAddUnitSQL,
   validateDateAddUnit,
 } from './commonFns';
+import type { Knex } from 'knex';
 import type { MapFnArgs } from '../mapFunctionName';
 import type { WorkdaySqlDialect } from '~/db/functionMappings/workday';
 import type { DateCompareSqlDialect } from '~/db/functionMappings/dateCompare';
@@ -281,6 +282,36 @@ const sqlite3 = {
   },
   DATEADD: async ({ fn, knex, pt }: MapFnArgs) => {
     const source = (await fn(pt.arguments[0])).builder;
+    // SQLite rolls 31 January + 1 month over into March. After a whole month or
+    // year shift, take the extra days off to end on the target month's last day.
+    // The source is bound once, so nested calls don't multiply the SQL. A CTE
+    // and not nested subqueries: those overflow SQLite's parser stack sooner
+    const shiftSource = (modifier: string | Knex.Raw) => ({
+      builder: knex.raw(
+        `(WITH nc_args AS (SELECT ? AS src, ? AS shift LIMIT -1 OFFSET 0),
+        nc_zone AS (
+          SELECT src, shift,
+            CASE WHEN src LIKE '%:%' THEN 'utc' ELSE '0 day' END AS zone
+          FROM nc_args
+        ),
+        nc_clamp AS (
+          SELECT src, shift, CASE
+            WHEN (shift LIKE '%month' OR shift LIKE '%year')
+              AND CAST(shift AS REAL) = CAST(shift AS INTEGER)
+              AND STRFTIME('%d', src, zone, shift) < STRFTIME('%d', src, zone)
+            THEN '-' || STRFTIME('%d', src, zone, shift) || ' day'
+            ELSE '0 day' END AS clamp
+          FROM nc_zone
+        )
+        SELECT CASE
+        WHEN src LIKE '%:%' THEN
+          STRFTIME('%Y-%m-%dT%H:%M:%fZ', DATETIME(src, 'utc', shift, clamp))
+        ELSE
+          DATE(src, shift, clamp)
+        END FROM nc_clamp)`,
+        [source, modifier],
+      ),
+    });
     const amountBuilder = (await fn(pt.arguments[1])).builder;
     const dateIN = Number(
       typeof amountBuilder === 'object' && amountBuilder.toQuery
@@ -309,32 +340,12 @@ const sqlite3 = {
         const fullModifier = knex.raw(`? || '${sqliteUnit}'`, [
           isWeek ? weeksAsDaysSql : amountSql,
         ]);
-        return {
-          builder: knex.raw(
-            `CASE
-        WHEN ? LIKE '%:%' THEN
-          STRFTIME('%Y-%m-%dT%H:%M:%fZ', DATETIME(?, 'utc', ?))
-        ELSE
-          DATE(?, ?)
-        END`,
-            [source, source, fullModifier, source, fullModifier],
-          ),
-        };
+        return shiftSource(fullModifier);
       }
       const amount = isWeek ? dateIN * 7 : dateIN;
       const fullModifierRaw = `${amount > 0 ? '+' : ''}${amount} ${sqliteUnit}`;
 
-      return {
-        builder: knex.raw(
-          `CASE
-        WHEN ? LIKE '%:%' THEN
-          STRFTIME('%Y-%m-%dT%H:%M:%fZ', DATETIME(?, 'utc', ?))
-        ELSE
-          DATE(?, ?)
-        END`,
-          [source, source, fullModifierRaw, source, fullModifierRaw],
-        ),
-      };
+      return shiftSource(fullModifierRaw);
     }
 
     // Dynamic unit (field reference) — build modifier as a SQL expression
@@ -349,17 +360,7 @@ const sqlite3 = {
       [safeUnit, weeksAsDaysSql, unitModifier],
     );
 
-    return {
-      builder: knex.raw(
-        `CASE
-      WHEN ? LIKE '%:%' THEN
-        STRFTIME('%Y-%m-%dT%H:%M:%fZ', DATETIME(?, 'utc', ?))
-      ELSE
-        DATE(?, ?)
-      END`,
-        [source, source, fullModifier, source, fullModifier],
-      ),
-    };
+    return shiftSource(fullModifier);
   },
   DATETIME_DIFF: async ({ fn, knex, pt }: MapFnArgs) => {
     let datetime_expr1 = (await fn(pt.arguments[0])).builder;

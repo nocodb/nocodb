@@ -68,6 +68,12 @@ const updateTitle = () => {
   tempTitle.value = ''
 }
 
+/** Ignore the Enter that confirms an IME candidate; only commit once composition is done */
+const onTitleKeyEnter = (event: KeyboardEvent) => {
+  if (isComposingKeyEvent(event)) return
+  updateTitle()
+}
+
 const handleDuplicate = () => {
   onDuplicate(props.base)
   isMenuOpen.value = false
@@ -138,7 +144,7 @@ const onMenuClick = (e: Event) => {
         v-model:value="tempTitle"
         class="!bg-transparent !text-base !font-medium !px-1 !h-7 !-ml-[4.8px]"
         @click.stop
-        @keyup.enter="updateTitle"
+        @keydown.enter.stop.prevent="onTitleKeyEnter"
         @keyup.esc="updateTitle"
         @blur="updateTitle"
         @keydown.stop

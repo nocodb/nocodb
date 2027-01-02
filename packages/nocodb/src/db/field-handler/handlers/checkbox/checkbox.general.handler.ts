@@ -160,12 +160,17 @@ export class CheckboxGeneralHandler extends GenericFieldHandler {
     );
   }
 
-  // `eq`/`neq` values arrive as 'true'/'false', which pg can't cast to integer.
+  // `eq`/`neq` values arrive as 'true'/'false', which pg can't cast to integer
+  // and sqlite compares as text against the stored 1/0.
   private integerFilterValue(
     val: any,
     rootArgs: { knex: CustomKnex; column: Column },
   ) {
-    if (!isPgIntegerColumn(rootArgs.knex.clientType(), rootArgs.column)) {
+    const clientType = rootArgs.knex.clientType();
+    if (clientType === 'sqlite3') {
+      return booleanIsOperand(val) ?? val;
+    }
+    if (!isPgIntegerColumn(clientType, rootArgs.column)) {
       return val;
     }
     const parsed = parseCheckboxValue(val);

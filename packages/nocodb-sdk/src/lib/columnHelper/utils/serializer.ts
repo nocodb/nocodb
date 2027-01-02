@@ -2,6 +2,8 @@ import dayjs from 'dayjs';
 import { ColumnType, SelectOptionsType } from '~/lib/Api';
 import { convertDurationToSeconds } from '~/lib/durationUtils';
 import { parseProp } from '~/lib/helperFunctions';
+import { SeparatorType } from './common';
+import { normalizeLocalizedDigits } from '~/lib/numberUtils';
 import { hasDateOverflow } from '~/lib/dateTimeHelper';
 import {
   ncIsArray,
@@ -74,6 +76,17 @@ export const serializeDecimalValue = (
       return ncIsNaN(value) ? null : Number(value);
     }
 
+    // A value can arrive with any locale's digits and separators (Arabic-Indic, Persian,
+    // Bengali, the Arabic decimal and thousands marks). Fold them to ASCII first: every
+    // strip below reads `\d`, which is Latin digits only, so `١٢٬٣٤٥٫٦` used to come out
+    // as an empty string and the cell was left blank.
+    const normalized = normalizeLocalizedDigits(value);
+    // true when the value carried another locale's digits or the Arabic marks
+    const wasLocalized = normalized !== value;
+    // true when the value carried one of the two marks the fold rewrites
+    const hadArabicMarks = /[\u066B\u066C]/.test(value);
+    value = normalized;
+
     // Intl.NumberFormat renders negatives with U+2212 MINUS SIGN in 36 locales
     // (sv, fi, nb, nn, hr, et, sl, lt, eu, fo, gsw, se, ksh), so copying one of
     // our own cells and pasting it back dropped the sign. Normalize to ASCII '-'
@@ -100,10 +113,27 @@ export const serializeDecimalValue = (
       cleanedValue = callback(value);
     } else if (params?.col) {
       const separator = resolveColumnSeparator(parseProp(params.col.meta));
-      const { thousandSeparator, decimalSeparator } =
+      let { thousandSeparator, decimalSeparator } =
         getSeparatorChars(separator);
 
       cleanedValue = value;
+
+      // Read the value the ASCII way instead of stripping its marks as noise, which left
+      // `١٢٬٣٤٥٫٦` empty and read the formatter's own `12٬345٫6` as 123456. Two cases qualify:
+      // the Arabic marks, because the fold rewrote them into ',' and '.' and the value is now
+      // in the ASCII shape whatever the column is set to; and a Locale column, which has no
+      // marks of its own to prefer. Digits alone do not qualify: `١٢,٥` carries the column's
+      // own comma, so the column still says where its decimal is. A value already in ASCII
+      // keeps the column's separators as before, even where that reading is old and wrong
+      // (`12,345.6` in an ar-EG column). That is a separate defect.
+      if (
+        hadArabicMarks ||
+        (separator === SeparatorType.Locale && wasLocalized)
+      ) {
+        thousandSeparator = ',';
+        decimalSeparator = '.';
+      }
+
       // Remove thousand separators
       if (thousandSeparator) {
         cleanedValue = cleanedValue.replace(

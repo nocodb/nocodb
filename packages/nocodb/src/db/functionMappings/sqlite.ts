@@ -8,6 +8,7 @@ import commonFns, {
   isDatetimeInstantNode,
   jsonPathFromLiteral,
   safeDateAddUnitSQL,
+  treatArgAsConditionalExp,
   validateDateAddUnit,
 } from './commonFns';
 import type { MapFnArgs } from '../mapFunctionName';
@@ -687,6 +688,7 @@ const sqlite3 = {
       ),
     };
   },
+  // per-type truthiness, as pg: raw text is cast to a number here, so 'Ana' is 0
   AND: async (args: MapFnArgs) => {
     const predicates = (args.pt.arguments.map(() => '?') as string[]).join(
       ' AND ',
@@ -694,7 +696,7 @@ const sqlite3 = {
 
     const parsedArguments = await Promise.all(
       args.pt.arguments.map(async (ar) => {
-        const argsStr = (await args.fn(ar, '', 'AND')).builder;
+        const argsStr = (await treatArgAsConditionalExp(args, ar)).builder;
         return { builder: argsStr };
       }),
     );
@@ -717,7 +719,7 @@ const sqlite3 = {
 
     const parsedArguments = await Promise.all(
       args.pt.arguments.map(async (ar) => {
-        const argsStr = (await args.fn(ar, '', 'OR')).builder;
+        const argsStr = (await treatArgAsConditionalExp(args, ar)).builder;
         return { builder: argsStr };
       }),
     );

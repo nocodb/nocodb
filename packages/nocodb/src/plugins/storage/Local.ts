@@ -16,6 +16,32 @@ import { NcError } from '~/helpers/ncError';
 import { fetchSourceFile } from '~/utils/pluginUtils';
 import { getToolDir } from '~/utils/nc-config';
 
+// Flush a new file and its directory entries to disk, so an upload survives
+// a power cut once it is answered. `madeDir` is the first dir mkdirp made.
+async function syncToDisk(filePath: string, madeDir?: string | void) {
+  const file = await fs.promises.open(filePath, 'r+');
+  try {
+    await file.sync();
+  } finally {
+    await file.close();
+  }
+
+  // Windows cannot fsync a directory
+  if (process.platform === 'win32') return;
+
+  // Sync the file's dir, and the parent of every dir mkdirp just made
+  const lastDir = path.dirname(madeDir || filePath);
+  for (let dir = path.dirname(filePath); ; dir = path.dirname(dir)) {
+    const handle = await fs.promises.open(dir, 'r');
+    try {
+      await handle.sync();
+    } finally {
+      await handle.close();
+    }
+    if (dir === lastDir || dir === path.dirname(dir)) break;
+  }
+}
+
 export default class Local implements IStorageAdapterV2 {
   name = 'Local';
   protected logger = new Logger(Local.name);
@@ -23,9 +49,10 @@ export default class Local implements IStorageAdapterV2 {
   public async fileCreate(key: string, file: XcFile): Promise<any> {
     const destPath = validateAndNormaliseLocalPath(key);
     try {
-      await mkdirp(path.dirname(destPath));
+      const madeDir = await mkdirp(path.dirname(destPath));
       const data = await promisify(fs.readFile)(file.path);
       await promisify(fs.writeFile)(destPath, data);
+      await syncToDisk(destPath, madeDir);
       await promisify(fs.unlink)(file.path);
       // await fs.promises.rename(file.path, destPath);
     } catch (e) {
@@ -61,9 +88,10 @@ export default class Local implements IStorageAdapterV2 {
       },
       async (response) => {
         try {
-          await mkdirp(path.dirname(destPath));
           if (buffer) {
+            const madeDir = await mkdirp(path.dirname(destPath));
             await fs.promises.writeFile(destPath, Buffer.from(response.data));
+            await syncToDisk(destPath, madeDir);
             return {
               url: null,
               data: response.data,
@@ -92,9 +120,11 @@ export default class Local implements IStorageAdapterV2 {
     const destPath = validateAndNormaliseLocalPath(key);
 
     try {
-      await mkdirp(path.dirname(destPath));
+      const madeDir = await mkdirp(path.dirname(destPath));
 
       await pipeline(stream, fs.createWriteStream(destPath));
+
+      await syncToDisk(destPath, madeDir);
 
       // destPath is already resolved; don't re-key it through fileRead
       await fs.promises.access(destPath, fs.constants.R_OK);

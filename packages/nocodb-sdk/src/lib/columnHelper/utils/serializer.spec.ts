@@ -473,6 +473,23 @@ describe('serializeTimeValue', () => {
   });
 });
 
+describe('serializeImportValue — Checkbox', () => {
+  const col = { uidt: UITypes.Checkbox } as ColumnType;
+
+  it.each([
+    [1, true],
+    [0, false],
+    ['1', true],
+    ['0', false],
+  ])('reads %p as %p', (raw, expected) => {
+    expect(serializeImportValue(raw, col)).toBe(expected);
+  });
+
+  it('leaves other numbers empty', () => {
+    expect(serializeImportValue(2, col)).toBeNull();
+  });
+});
+
 describe('serializeImportValue — Date/DateTime in the field format', () => {
   const dateTimeCol = (date_format: string, time_format = 'HH:mm:ss') =>
     ({ uidt: UITypes.DateTime, meta: { date_format, time_format } } as any);

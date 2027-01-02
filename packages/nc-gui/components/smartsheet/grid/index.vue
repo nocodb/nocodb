@@ -545,7 +545,7 @@ const viewWidth = ref(0)
 const smartsheetEvents = (event: SmartsheetStoreEvents, payload?: { tableId?: string; inPlace?: boolean }) => {
   if (!isTableEventForMeta(payload, meta.value, metas.value)) return
 
-  if (event === SmartsheetStoreEvents.GROUP_BY_RELOAD || event === SmartsheetStoreEvents.DATA_RELOAD) {
+  if (event === SmartsheetStoreEvents.ADD_NEW_ROW && !isCanvasRendering.value && !isGroupBy.value) { if (!isInfiniteScrollingEnabled.value) pAddEmptyRow(); else _addEmptyRow() } else if (event === SmartsheetStoreEvents.GROUP_BY_RELOAD || event === SmartsheetStoreEvents.DATA_RELOAD) {
     if (payload?.inPlace) refreshInPlace()
     else reloadViewDataHook?.trigger()
   }

@@ -229,8 +229,13 @@ const mysql2 = {
   RIGHT: async (args: MapFnArgs) => {
     const source = (await args.fn(args.pt.arguments[0])).builder;
     const needle = (await args.fn(args.pt.arguments[1])).builder;
+    // SUBSTR(x, -(-1)) is SUBSTR(x, 1), the whole string, in MySQL, so a
+    // count below 1 needs its own case, as on SQLite; a zero count already
+    // gives '' either way. NULL falls through and stays NULL.
     return {
-      builder: args.knex.raw(`SUBSTR(?, -(?))`, [source, needle]),
+      builder: args.knex.raw(
+        `CASE WHEN ${needle} < 1 THEN '' ELSE SUBSTR(${source}, -(${needle})) END`,
+      ),
     };
   },
   MID: async (args: MapFnArgs) => mysqlSubstr(args),

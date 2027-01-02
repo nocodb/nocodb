@@ -798,6 +798,10 @@ export const binaryExpressionBuilder = async ({
       // pg raises on a zero divisor (a blank one is COALESCEd to 0), failing
       // every row; blank that row instead.
       sql = `${left} % NULLIF(${right}, 0)`;
+    } else if (pt.operator === '%' && knex.clientType() === 'sqlite3') {
+      // SQLite's `%` casts both sides to integers (5.5 % 2 is 1); mod() keeps
+      // the decimals but returns a float, so whole numbers stay on `%`
+      sql = `(CASE WHEN typeof(${left}) = 'integer' AND typeof(${right}) = 'integer' THEN ${left} % ${right} ELSE mod(${left}, ${right}) END)`;
     } else if (pt.operator === '/') {
       // handle divide by zero
       const right = await callExpressionBuilder({

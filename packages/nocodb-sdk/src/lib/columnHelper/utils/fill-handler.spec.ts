@@ -153,6 +153,22 @@ describe('fill-handler.utils', () => {
         '33.24',
       ]);
     });
+    it('keeps decimal places beyond 2 (#15422)', () => {
+      const fill = (highlightedData: any[], numberOfRows: number) =>
+        populateFillHandleStringNumber({
+          highlightedData,
+          column: {} as any,
+          numberOfRows,
+        });
+      expect(fill(['0.001', '0.002'], 5)).toEqual(['0.003', '0.004', '0.005']);
+      expect(fill([10.125, 10.25], 5)).toEqual(['10.375', '10.5', '10.625']);
+      expect(fill([12.345, 12.35], 5)).toEqual(['12.355', '12.36', '12.365']);
+      expect(fill(['1.005', '1.01'], 4)).toEqual(['1.015', '1.02']);
+      expect(fill(['0.0000001', '0.0000002'], 4)).toEqual(['3e-7', '4e-7']);
+      // an average step keeps its own decimals
+      expect(fill(['1', '2', '4'], 5)).toEqual(['5.5', '7']);
+      expect(fill(['0.1', '0.2'], 4)).toEqual(['0.3', '0.4']);
+    });
   });
 
   describe('populateFillHandleStrictCopy', () => {

@@ -284,4 +284,22 @@ describe('DecimalHelper.populateFillHandle', () => {
       1500.5, 1500.5,
     ]);
   });
+
+  it('continues a series with 3 decimal places (#15422)', () => {
+    const params = {
+      col: { meta: JSON.stringify({ precision: 3 }) },
+      skipAbbreviation: true,
+      isMultipleCellPaste: true,
+    } as any;
+    const result = helper
+      .populateFillHandle({
+        column: params.col,
+        highlightedData: [0.001, 0.002].map((value) =>
+          helper.parseValue(value, params)
+        ),
+        numberOfRows: 5,
+      })
+      .map((value) => helper.serializeValue(value, params));
+    expect(result).toEqual([0.003, 0.004, 0.005]);
+  });
 });

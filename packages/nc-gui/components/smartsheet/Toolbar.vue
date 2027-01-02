@@ -303,7 +303,7 @@ function triggerToolbarControl(selector: string) {
       </template>
 
       <NcButton v-if="isGrid && !isPublic && !isSharedBase && !isLocked" size="small" type="primary" data-testid="nc-toolbar-new-record-btn" @click="eventBus.emit(SmartsheetStoreEvents.ADD_NEW_ROW)"><GeneralIcon icon="plus" /> {{ $t('activity.newRecord') }}</NcButton>    <!-- Kept mounted but visually hidden — the component registers record template
-           state/listeners that the AddNewRowMenu depends on. Will be fully removed
+           <!-- Kept mounted but visually hidden. The component registers record template state/listeners that the AddNewRowMenu depends on. Will be fully removed
            once record templates are decoupled from the toolbar lifecycle. -->
       <SmartsheetToolbarRecordTemplatesButton
         v-if="isEeUI && isGrid && isUIAllowed('viewOperations') && !isPublic && !isSharedBase && !isMobileMode"

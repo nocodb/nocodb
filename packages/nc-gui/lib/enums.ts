@@ -71,6 +71,7 @@ export enum SmartsheetStoreEvents {
   FILTER_RELOAD = 'filter-reload',
   GROUP_BY_RELOAD = 'group-by-reload',
   DATA_RELOAD = 'data-reload',
+    ADD_NEW_ROW = 'add-new-row',
   FIELD_RELOAD = 'field-reload',
   FIELD_ADD = 'field-add',
   MAPPED_BY_COLUMN_CHANGE = 'mapped-by-column-change',

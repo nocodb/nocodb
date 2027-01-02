@@ -3949,7 +3949,7 @@ watch(
 )
 
 const smartsheetEvents = async (event: SmartsheetStoreEvents, payload) => {
-  if (event === SmartsheetStoreEvents.CLEAR_NEW_ROW) {
+  if (event === SmartsheetStoreEvents.ADD_NEW_ROW) { if (!isAddingEmptyRowAllowed.value || removeInlineAddRecord.value) return; if (selectedTemplate.value) { await onSelectedTemplateClick() } else if (isAddNewRecordGridMode.value && !isGroupBy.value) { await addEmptyRow() } else { onNewRecordToFormClick() } } else if (event === SmartsheetStoreEvents.CLEAR_NEW_ROW) {
     selection.value.clear()
     activeCell.value.row = -1
     activeCell.value.column = -1

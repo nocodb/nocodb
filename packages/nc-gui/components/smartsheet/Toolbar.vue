@@ -11,7 +11,7 @@ const isSearchInTopbar = inject(SearchInTopbarInj, ref(false))
 
 const activeView = inject(ActiveViewInj, ref())
 
-const { isGrid, isGallery, isKanban, isMap, isCalendar, isList, isForm, isViewOperationsAllowed, allFilters, isTimeline } =
+const { isGrid, eventBus, isGallery, isKanban, isMap, isCalendar, isList, isForm, isViewOperationsAllowed, allFilters, isTimeline } =
   useSmartsheetStoreOrThrow()
 
 const { numberOfHiddenFields } = useViewColumnsOrThrow()
@@ -302,7 +302,7 @@ function triggerToolbarControl(selector: string) {
         </SmartsheetToolbarMoreMenu>
       </template>
 
-      <!-- Kept mounted but visually hidden — the component registers record template
+      <NcButton v-if="isGrid && !isPublic && !isSharedBase && !isLocked" size="small" type="primary" data-testid="nc-toolbar-new-record-btn" @click="eventBus.emit(SmartsheetStoreEvents.ADD_NEW_ROW)"><GeneralIcon icon="plus" /> {{ $t('activity.newRecord') }}</NcButton>    <!-- Kept mounted but visually hidden — the component registers record template
            state/listeners that the AddNewRowMenu depends on. Will be fully removed
            once record templates are decoupled from the toolbar lifecycle. -->
       <SmartsheetToolbarRecordTemplatesButton

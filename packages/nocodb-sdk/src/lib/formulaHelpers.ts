@@ -272,9 +272,8 @@ function escapeLiteral(v: string) {
       // 2️⃣ Escape unescaped backslashes (replace \ to \\, escape only unescaped \); keep \" and \' as escaped quotes
       .replace(/([^\\]|^)\\(?![\\"'])/g, `$1\\\\`)
 
-      // 3️⃣ Escape quotes (replace " to \" and ' to \')
-      .replace(/([^\\]|^)"/g, `$1\\"`)
-      .replace(/([^\\]|^)'/g, `$1\\'`)
+      // 3️⃣ Escape quotes (replace " to \" and ' to \'), skipping over escaped characters
+      .replace(/\\[\s\S]|["']/g, (m) => (m.length === 1 ? `\\${m}` : m))
 
       // 4️⃣ Restore protected newline and tab
       .replace(/__NC_NEWLINE__/g, '\\n')

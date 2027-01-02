@@ -131,7 +131,8 @@ onBeforeUnmount(() => {
       <div v-if="!tempFiles.length" class="flex cursor-pointer items-center justify-center flex-col gap-4">
         <template v-if="!isOverDropZone">
           <component :is="iconMap.upload" class="w-8 h-8 text-nc-content-gray-muted" />
-          <span class="p-4">
+          <span v-if="isMobileMode" class="p-4 font-semibold text-nc-content-brand">{{ $t('labels.uploadFile') }}</span>
+          <span v-else class="p-4">
             {{ $t('labels.clickTo') }}
 
             <span class="font-semibold text-nc-content-brand"> {{ $t('labels.browseFiles') }} </span>
